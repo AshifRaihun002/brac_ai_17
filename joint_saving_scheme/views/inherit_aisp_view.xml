@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_partner_form_inherit_jss" model="ir.ui.view">
+        <field name="name">aisp.form.jss</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
+                    <page string="Joint Saving Scheme">
+                        <group>
+                            <field name="eligible_for_jss" widget="radio" options="{'horizontal': true}" groups="base.group_system"/>
+                            <field name="jss_start_date"/>
+                            <field name="total_jss_amount"/>
+                        </group>
+                    </page>
+                </xpath>
+            </data>
+        </field>
+    </record>
+</odoo>

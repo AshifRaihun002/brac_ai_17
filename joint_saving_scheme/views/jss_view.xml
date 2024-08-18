@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sales_settings_inherit_jss" model="ir.ui.view">
+        <field name="name">sale.config.settings.jss</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <block title="JSS Configuration" name="jss_setting_container">
+                    <setting id="jss_eligible_years" string="Eligible Number of Years" help="Set the minimum number of years required for JSS eligibility.">
+                        <field name="eligible_years"/>
+                    </setting>
+                    <setting id="jss_eligible_sales_quantity" string="Eligible Sales Quantity" help="Set the minimum sales quantity (dose per month) required for JSS eligibility.">
+                        <field name="eligible_sales_quantity"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+<!--    <record id="view_jss_configuration_form" model="ir.ui.view">-->
+<!--        <field name="name">jss.configuration.form</field>-->
+<!--        <field name="model">jss.configuration</field>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <form string="JSS Configuration">-->
+<!--                <sheet>-->
+<!--                    <group>-->
+<!--                        <field name="eligible_years"/>-->
+<!--                        <field name="eligible_sales_quantity"/>-->
+<!--                    </group>-->
+<!--                </sheet>-->
+<!--            </form>-->
+<!--        </field>-->
+<!--    </record>-->
+
+<!--    <record id="action_jss_configuration" model="ir.actions.act_window">-->
+<!--        <field name="name">JSS Configuration</field>-->
+<!--        <field name="res_model">jss.configuration</field>-->
+<!--        <field name="view_mode">form</field>-->
+<!--        <field name="view_id" ref="view_jss_configuration_form"/>-->
+<!--        <field name="target">new</field>-->
+<!--    </record>-->
+<!--    <menuitem id="menu_jss_configuration"-->
+<!--              name="JSS Configuration"-->
+<!--              parent="sale.sale_menu_config"-->
+<!--              action="action_jss_configuration"-->
+<!--              sequence="10"/>-->
+</odoo>

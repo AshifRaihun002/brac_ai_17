@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_with_carrier" model="ir.ui.view">
+        <field name="name">delivery.sale.order.form.view.with_insurance</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <div name="so_button_below_order_lines" position="inside">
+                <button
+                    string="Add Insurance"
+                    name="action_apply_insurance"
+                    type="object"/>
+            </div>
+<!--            <xpath expr="//field[@name='order_line']/form/group/group/field[@name='price_unit']" position="before">-->
+<!--                <field name="recompute_delivery_price" invisible="1"/>-->
+<!--                <field name="is_delivery" invisible="1"/>-->
+<!--            </xpath>-->
+<!--            <xpath expr="//field[@name='order_line']/tree/field[@name='price_unit']" position="before">-->
+<!--                <field name="recompute_delivery_price" column_invisible="True"/>-->
+<!--                <field name="is_delivery" column_invisible="True"/>-->
+<!--            </xpath>-->
+<!--            <xpath expr="//field[@name='order_line']/tree" position="attributes">-->
+<!--                <attribute name="decoration-warning">recompute_delivery_price and is_delivery</attribute>-->
+<!--            </xpath>-->
+<!--            <label for="commitment_date" position="before">-->
+<!--                <field name="shipping_weight" readonly="True"/>-->
+<!--            </label>-->
+        </field>
+    </record>
+</odoo>

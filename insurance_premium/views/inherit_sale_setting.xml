@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sales_settings_inherit_jss" model="ir.ui.view">
+        <field name="name">sale.config.settings.jss</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <block title="Insurance Premium" name="insurance_premium_container">
+                    <setting id="insurance_product_id" string="Insurance Premium" help="Set insurance premiums.">
+                        <field name="insurance_product_id"/>
+                    </setting>
+                    <setting id="insurance_product_price" string="Insurance Premium Amount" help="Set the amount for the selected insurance premium.">
+                        <field name="insurance_product_price"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_joint_saving_scheme_joint_saving_scheme,joint_saving_scheme.joint_saving_scheme,model_joint_saving_scheme_joint_saving_scheme,base.group_user,1,1,1,1
