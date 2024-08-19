@@ -52,7 +52,7 @@ class SaleOrder(models.Model):
             if total_jss_quantity > 0:
                 self.env['sale.order.line'].create({
                     'order_id': order.id,
-                    'product_id': product.id,
+                    'product_id': product.product_variant_id.id,
                     'product_uom_qty': total_jss_quantity,
                     'price_unit': float(aisp_contributed_jss),
                     'tax_id': [(6, 0, [])],

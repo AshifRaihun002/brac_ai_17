@@ -41,6 +41,7 @@ class JSSConfiguration(models.TransientModel):
                                              config_parameter='joint_saving_scheme.eligible_sales_quantity')
     jss_product_id = fields.Many2one(
         'product.template',
+        domain=[('detailed_type', '=', 'service')],
         string='AISP JSS Amount',
         help='List of products associated with this AISP JSS configuration.',
         config_parameter='joint_saving_scheme.jss_product_id'
@@ -49,4 +50,3 @@ class JSSConfiguration(models.TransientModel):
                                           config_parameter='joint_saving_scheme.aisp_contributed_jss')
     brac_contributed_jss = fields.Integer(string='JSS amount contributed by BRAC',
                                           config_parameter='joint_saving_scheme.brac_contributed_jss')
-

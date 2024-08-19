@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="view_order_form_with_carrier" model="ir.ui.view">
+    <record id="view_order_form_with_insurance" model="ir.ui.view">
         <field name="name">delivery.sale.order.form.view.with_insurance</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
@@ -10,8 +10,19 @@
                     <field name="brac_contribution_jss"/>
                     <field name="aisp_contribution_jss"/>
                 </group>
-
             </xpath>
         </field>
     </record>
+    <record id="view_order_tree_with_insurance" model="ir.ui.view">
+        <field name="name">delivery.sale.order.tree.view.with_insurance</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='company_id']" position="after">
+                <field name="brac_contribution_jss" optional="hide"/>
+                <field name="aisp_contribution_jss" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>
