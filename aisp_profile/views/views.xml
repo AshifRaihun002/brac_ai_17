@@ -1,0 +1,21 @@
+<odoo>
+    <data>
+        <record id="view_res_partner_form_inherit" model="ir.ui.view">
+            <field name="name">aisp.form</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet/group[1]/group[1]/span[@name='address_name']" position="before">
+                        <field name="aisp_id" readonly="1"/>
+                        <field name="zone_id"/>
+                        <field name="region_id"/>
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="after">
+                        <field name="asc_id"/>
+                        <field name="date_of_joining"/>
+                        <field name="date_of_discontinuation"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

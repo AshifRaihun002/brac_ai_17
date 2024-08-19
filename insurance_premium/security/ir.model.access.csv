@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_insurance_premium_insurance_premium,insurance_premium.insurance_premium,model_insurance_premium_insurance_premium,base.group_user,1,1,1,1

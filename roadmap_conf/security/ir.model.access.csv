@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_misl_zone,misl.zone,model_misl_zone,base.group_user,1,1,1,1
+access_misl_region,misl.region,model_misl_region,base.group_user,1,1,1,1
+access_misl_district,misl.district,model_misl_district,base.group_user,1,1,1,1
+access_misl_division,misl.division,model_misl_division,base.group_user,1,1,1,1
+access_misl_roadmap,misl.roadmap,model_misl_roadmap,base.group_user,1,1,1,1
+access_misl_bull_information,misl.bull_information,model_misl_bull_information,base.group_user,1,1,1,1

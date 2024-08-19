@@ -1,0 +1,60 @@
+<odoo>
+  <data>
+    <!-- explicit list view definition -->
+<!--
+    <record model="ir.ui.view" id="brac_ai_utils.list">
+      <field name="name">brac_ai_utils list</field>
+      <field name="model">brac_ai_utils.brac_ai_utils</field>
+      <field name="arch" type="xml">
+        <tree>
+          <field name="name"/>
+          <field name="value"/>
+          <field name="value2"/>
+        </tree>
+      </field>
+    </record>
+-->
+
+    <!-- actions opening views on models -->
+<!--
+    <record model="ir.actions.act_window" id="brac_ai_utils.action_window">
+      <field name="name">brac_ai_utils window</field>
+      <field name="res_model">brac_ai_utils.brac_ai_utils</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+-->
+
+    <!-- server action to the one above -->
+<!--
+    <record model="ir.actions.server" id="brac_ai_utils.action_server">
+      <field name="name">brac_ai_utils server</field>
+      <field name="model_id" ref="model_brac_ai_utils_brac_ai_utils"/>
+      <field name="state">code</field>
+      <field name="code">
+        action = {
+          "type": "ir.actions.act_window",
+          "view_mode": "tree,form",
+          "res_model": model._name,
+        }
+      </field>
+    </record>
+-->
+
+    <!-- Top menu item -->
+<!--
+    <menuitem name="brac_ai_utils" id="brac_ai_utils.menu_root"/>
+-->
+    <!-- menu categories -->
+<!--
+    <menuitem name="Menu 1" id="brac_ai_utils.menu_1" parent="brac_ai_utils.menu_root"/>
+    <menuitem name="Menu 2" id="brac_ai_utils.menu_2" parent="brac_ai_utils.menu_root"/>
+-->
+    <!-- actions -->
+<!--
+    <menuitem name="List" id="brac_ai_utils.menu_1_list" parent="brac_ai_utils.menu_1"
+              action="brac_ai_utils.action_window"/>
+    <menuitem name="Server to list" id="brac_ai_utils" parent="brac_ai_utils.menu_2"
+              action="brac_ai_utils.action_server"/>
+-->
+  </data>
+</odoo>
