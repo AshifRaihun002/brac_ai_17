@@ -10,9 +10,19 @@
                     <setting id="jss_eligible_years" string="Eligible Number of Years" help="Set the minimum number of years required for JSS eligibility.">
                         <field name="eligible_years"/>
                     </setting>
-                    <setting id="jss_eligible_sales_quantity" string="Eligible Sales Quantity" help="Set the minimum sales quantity (dose per month) required for JSS eligibility.">
+                    <setting id="jss_eligible_sales_quantity" string="Eligible Sales Quantity" help="Set the minimum sales quantity required for JSS eligibility.">
                         <field name="eligible_sales_quantity"/>
                     </setting>
+                    <setting id="jss_product_id" string="AISP JSS Amount" help="Product associated with this AISP JSS configuration.">
+                        <field name="jss_product_id"/>
+                    </setting>
+                    <setting id="aisp_contributed_jss_amount" string="JSS amount contributed by AISP" help="Set the JSS Amount for AISP.">
+                        <field name="aisp_contributed_jss"/>
+                    </setting>
+                    <setting id="brac_contributed_jss_amount" string="JSS amount contributed by BRAC" help="Set the JSS Amount for BRAC.">
+                        <field name="brac_contributed_jss"/>
+                    </setting>
+
                 </block>
             </xpath>
         </field>

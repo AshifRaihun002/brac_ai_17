@@ -12,20 +12,22 @@ class JSSInheritAISP(models.Model):
     jss_start_date = fields.Datetime(string='JSS Start Date', readonly=True)
 
     def _is_eligible_for_jss(self):
-        if not self.eligible_for_jss:
-            sale_order = self.env['sale.order'].sudo()
-            res_setting = self.env['res.config.settings'].sudo()
-            for record in self:
-                if record.date_of_joining - fields.datetime.utcnow() >= timedelta(days=365):
+        for record in self:
+            if not record.eligible_for_jss:
+                sale_order = self.env['sale.order'].sudo()
+                res_setting = self.env['res.config.settings'].sudo()
+                if record.date_of_joining and (
+                        record.date_of_joining - fields.datetime.utcnow() >= timedelta(days=365)):
                     record.eligible_for_jss = True
                 else:
                     total_sales_quantity = sale_order.search([
-                        ('partner_id', '=', record.asc_id.id),
+                        ('partner_id', '=', record.id),
                     ]).mapped('order_line.product_uom_qty')
                     total_sales_amount = sum(total_sales_quantity)
                     if total_sales_amount >= res_setting.eligible_sales_quantity:
                         record.eligible_for_jss = True
 
+    @api.depends('eligible_for_jss')
     def _compute_total_jss_amount(self):
         sale_order = self.env['sale.order'].sudo()
         for record in self:

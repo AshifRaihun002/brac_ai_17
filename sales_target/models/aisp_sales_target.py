@@ -15,12 +15,13 @@ class AISP(models.Model):
 
     sale_order_ids = fields.One2many('sale.order', 'partner_id', string="Sales Orders")
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
+
     def _calculate_total_years(self):
         if self.date_of_joining:
             join_date = fields.Date.from_string(self.date_of_joining)
             current_date = fields.Date.today()
             total_years = current_date.year - join_date.year - (
-                        (current_date.month, current_date.day) < (join_date.month, join_date.day))
+                    (current_date.month, current_date.day) < (join_date.month, join_date.day))
             return total_years
         return 0
 
@@ -69,8 +70,11 @@ class AISPSalesTargetLine(models.Model):
     _description = 'AISP Sales Target Line'
 
     name = fields.Char(string="Description", required=True)
-    aisp_id = fields.Many2one('res.partner', string='AISP', domain=[('is_company', '=', False)], required=True, ondelete='cascade')
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target Line', required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='sales_target_id.asc_id',
+                             required=True)
+    aisp_id = fields.Many2one('res.partner', string='AISP', domain=[('asc_id', '=', asc_id)], required=True,
+                              ondelete='cascade')
     # product_id = fields.Many2one('product.product', related='sales_target_line_id.product_id', string="Product",
     #                              store=True, readonly=True)
     target_value = fields.Float(string="Assigned Target")
@@ -87,14 +91,15 @@ class AISPSalesTargetLine(models.Model):
         for record in self:
             total_sales = SaleOrder.search([
                 ('partner_id', '=', record.aisp_id.id),
-                ('date_order', '>=', record.sales_target_id.from_date),
-                ('date_order', '<=', record.sales_target_id.to_date),
+                ('date_order', '>=', record.sales_target_id.date_from),
+                ('date_order', '<=', record.sales_target_id.date_to),
                 ('state', '=', 'sale')  # or 'done' if that's the final state
             ]).mapped('order_line.product_qty')
             total_sales_amount = sum(total_sales)
-            #willbe removed afer saleorder properly integrated
+            # willbe removed afer saleorder properly integrated
             record.target_achieved = total_sales_amount
-            record.completion_percentage = (total_sales_amount / record.target_value) * 100 if record.target_value else 0
+            record.completion_percentage = (
+                                                       total_sales_amount / record.target_value) * 100 if record.target_value else 0
             # record.completion_percentage = (total_sales_amount / record.target_achieved) * 100 if record.target_achieved else 0
 
     # @api.depends('target_value', 'target_achieved')

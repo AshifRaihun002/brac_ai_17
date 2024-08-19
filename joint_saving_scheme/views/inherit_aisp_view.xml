@@ -9,12 +9,37 @@
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <page string="Joint Saving Scheme">
                         <group>
-                            <field name="eligible_for_jss" widget="radio" options="{'horizontal': true}" groups="base.group_system"/>
+                            <field name="eligible_for_jss" widget="radio" options="{'horizontal': true}"
+                                   groups="base.group_system"/>
                             <field name="jss_start_date"/>
                             <field name="total_jss_amount"/>
                         </group>
                     </page>
                 </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="action_view_aisp_sales_orders" model="ir.actions.act_window">
+        <field name="name">Sales Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('partner_id', '=', active_id), ('aisp_contribution_jss', '!=', 0),()]</field>
+        <field name="context">{'default_partner_id': active_id}</field>
+    </record>
+    <record id="view_jss_smart_button_view" model="ir.ui.view">
+        <field name="name">view.jss.smart.button.partner</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field eval="5" name="priority"/>
+        <field name="arch" type="xml">
+            <data>
+                <div name="button_box" position="inside">
+                    <button name="%(action_view_aisp_sales_orders)d" type="action"
+                            class="oe_stat_button" icon="fa-money">
+                        <span class="o_stat_text">JSS</span>
+                        <field string="Total JSS" name="total_jss_amount" widget="monetary"/>
+                    </button>
+                </div>
             </data>
         </field>
     </record>

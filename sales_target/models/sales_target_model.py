@@ -45,13 +45,14 @@ class SalesTarget(models.Model):
 
     asc_id = fields.Many2one('misl.area.sales.center', string="ASC", required=True)
     # zone_id = fields.Many2one('misl.zone', string="Zone", compute='_compute_zone_region', store=True)
-    zone_id = fields.Many2one('misl.zone', string="Zone",related='asc_id.zone_id', store=True)
-    asm_id = fields.Many2one('hr.employee', related='asc_id.asm_id', string='ASM', tracking=True, required=True,
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', store=True)
+    asm_id = fields.Many2one('hr.employee', related='asc_id.asm_id', string='ASM', required=True,
                              store=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True)
-    fiscal_year = fields.Char(string="Fiscal Year")
-    from_date = fields.Date(string="From Date", required=True)
-    to_date = fields.Date(string="To Date", required=True)
+    # fiscal_year = fields.Char(string="Fiscal Year")
+    fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
+    date_from = fields.Date(string="From Date", related='fiscal_year.date_from', required=True)
+    date_to = fields.Date(string="To Date", related='fiscal_year.date_to', required=True)
     yearly_sales_target_quantity = fields.Float(string="Yearly Sales Target Quantity",
                                                 compute='_compute_yearly_sales_target_quantity', store=True)
     weekly_target_quantity = fields.Float(string="Weekly Target Quantity", compute='_compute_weekly_target_quantity',
@@ -91,12 +92,13 @@ class SalesTarget(models.Model):
         for record in self:
             total_sales = SaleOrder.search([
                 ('asc_id', '=', record.asc_id.id),
-                ('date_order', '>=', record.from_date),
-                ('date_order', '<=', record.to_date),
+                ('date_order', '>=', record.date_from),
+                ('date_order', '<=', record.date_to),
                 ('state', '=', 'sale')
             ]).mapped('order_line.product_qty')
             total_sales_amount = sum(total_sales)
-            record.target_achieved_percentage = (total_sales_amount / record.yearly_sales_target_quantity) * 100 if record.yearly_sales_target_quantity else 0
+            record.target_achieved_percentage = (
+                                                        total_sales_amount / record.yearly_sales_target_quantity) * 100 if record.yearly_sales_target_quantity else 0
 
     @api.model
     def create(self, vals):

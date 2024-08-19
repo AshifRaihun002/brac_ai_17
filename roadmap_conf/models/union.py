@@ -5,7 +5,7 @@ class District(models.Model):
     _name = 'misl.union'
     _description = 'Union configuration in roadmap_conf'
 
-    name = fields.Char(required=True, String='Union')
+    name = fields.Char(required=True, string='Union')
     # region_id = fields.Many2one('misl.region', string='Region', required=True)
     thana_id = fields.Many2one('misl.thana', string='Thana', required=True)
     district_id = fields.Many2one('misl.district', string='District', required=True)

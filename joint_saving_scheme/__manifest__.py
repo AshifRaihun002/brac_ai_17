@@ -27,6 +27,8 @@ Long description of module's purpose
         'views/templates.xml',
         'views/jss_view.xml',
         'views/inherit_aisp_view.xml',
+        'views/inherit_sale_order.xml',
+        'views/inherit_product.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
