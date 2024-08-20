@@ -12,19 +12,19 @@ class InsuranceResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
 
     insurance_product_id = fields.Many2one(
-        'product.template',
+        'product.product',
         string='Insurance Premium Product',
-        domain=[('is_insurance', '=', True)],
+        domain=[('detailed_type', '=', 'service'), ('is_insurance', '=', True)],
         config_parameter='insurance_premium.insurance_product_id',
         help="Select the product used for insurance premiums."
     )
-    insurance_product_price = fields.Float(
-        string='Insurance Premium Amount',
-        related='insurance_product_id.list_price',
-        help="Set the price for the selected insurance premium product."
+    aisp_insurance_price = fields.Float(
+        string='AISP Insurance Premium Amount',
+        config_parameter='insurance_premium.aisp_insurance_price',
+        help="Set the amount for the aisp insurance premium."
     )
-
-    @api.onchange('insurance_product_price')
-    def _onchange_insurance_product_price(self):
-        if self.insurance_product_id and self.insurance_product_price:
-            self.insurance_product_id.list_price = self.insurance_product_price
+    brac_insurance_price = fields.Float(
+        string='AISP Insurance Premium Amount',
+        config_parameter='insurance_premium.brac_insurance_price',
+        help="Set the amount for the brac insurance premium."
+    )

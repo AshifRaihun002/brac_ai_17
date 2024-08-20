@@ -23,7 +23,7 @@
         <field name="name">Sales Orders</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">tree,form</field>
-        <field name="domain">[('partner_id', '=', active_id), ('aisp_contribution_jss', '!=', 0),()]</field>
+        <field name="domain">[('partner_id', '=', active_id), ('aisp_contribution_jss', '!=', 0)]</field>
         <field name="context">{'default_partner_id': active_id}</field>
     </record>
     <record id="view_jss_smart_button_view" model="ir.ui.view">

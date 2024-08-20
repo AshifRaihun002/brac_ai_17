@@ -40,9 +40,9 @@ class JSSConfiguration(models.TransientModel):
     eligible_sales_quantity = fields.Integer(string='Quantity for JSS eligibility',
                                              config_parameter='joint_saving_scheme.eligible_sales_quantity')
     jss_product_id = fields.Many2one(
-        'product.template',
+        'product.product',
         domain=[('detailed_type', '=', 'service')],
-        string='AISP JSS Amount',
+        string='AISP JSS product',
         help='List of products associated with this AISP JSS configuration.',
         config_parameter='joint_saving_scheme.jss_product_id'
     )

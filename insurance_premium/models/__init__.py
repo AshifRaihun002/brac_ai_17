@@ -3,3 +3,4 @@
 from . import models
 from . import insurance_premium
 from . import inherit_sale_order
+from . import inherit_res_partner

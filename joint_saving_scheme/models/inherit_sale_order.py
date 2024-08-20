@@ -41,7 +41,7 @@ class SaleOrder(models.Model):
             # return res
         aisp_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
             'joint_saving_scheme.aisp_contributed_jss')
-        product = self.env['product.template'].sudo().search([('id', '=', int(product_id))])
+        product = self.env['product.product'].sudo().search([('id', '=', int(product_id))])
         # product.list_price = float(brac_contributed_jss)
         # Add a sale order line with this product
         for order in self:
@@ -52,7 +52,7 @@ class SaleOrder(models.Model):
             if total_jss_quantity > 0:
                 self.env['sale.order.line'].create({
                     'order_id': order.id,
-                    'product_id': product.product_variant_id.id,
+                    'product_id': product.id,
                     'product_uom_qty': total_jss_quantity,
                     'price_unit': float(aisp_contributed_jss),
                     'tax_id': [(6, 0, [])],

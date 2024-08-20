@@ -18,9 +18,9 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
-            <xpath expr="//tree/field[@name='company_id']" position="after">
-                <field name="brac_contribution_jss" optional="hide"/>
-                <field name="aisp_contribution_jss" optional="hide"/>
+            <xpath expr="//tree/field[@name='company_id'][2]" position="after">
+                <field name="brac_contribution_jss" optional="show" invisible="brac_contribution_jss == 0"/>
+                <field name="aisp_contribution_jss" optional="show" invisible="aisp_contribution_jss == 0"/>
             </xpath>
         </field>
     </record>
