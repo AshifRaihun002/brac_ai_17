@@ -43,10 +43,20 @@ class JSSConfiguration(models.TransientModel):
         'product.product',
         domain=[('detailed_type', '=', 'service')],
         string='AISP JSS product',
-        help='List of products associated with this AISP JSS configuration.',
+        help='product associated with this AISP JSS configuration.',
         config_parameter='joint_saving_scheme.jss_product_id'
     )
     aisp_contributed_jss = fields.Integer(string='JSS amount contributed by AISP',
                                           config_parameter='joint_saving_scheme.aisp_contributed_jss')
     brac_contributed_jss = fields.Integer(string='JSS amount contributed by BRAC',
                                           config_parameter='joint_saving_scheme.brac_contributed_jss')
+
+    jss_journal = fields.Many2one('account.journal',
+                                  string='JSS Journal',
+                                  domain=[('type', '=', 'general')], config_parameter='joint_saving_scheme.jss_journal',
+                                  help='journal associated with JSS configuration.', )
+
+    jss_expense_account = fields.Many2one('account.account',
+                                  string='JSS Expense Account',
+                                  domain=[('account_type', '=', 'expense')], config_parameter='joint_saving_scheme.jss_expense_account',
+                                  help='Expense account for JSS Management', )

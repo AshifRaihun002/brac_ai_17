@@ -18,7 +18,7 @@ Joint saving scheme management
     'version': '17.0.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'sale_management', 'aisp_profile'],
+    'depends': ['base', 'sale_management', 'aisp_profile','account'],
 
     # always loaded
     'data': [
