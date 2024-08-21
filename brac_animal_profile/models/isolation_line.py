@@ -1,0 +1,23 @@
+from odoo import api, fields, models
+
+
+class IsolationLine(models.Model):
+    _name = 'isolation.line'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
+    _description = 'Isolation Line'
+
+    start_date = fields.Date(string="Isolation Start Date", required=True, help="Isolation Start Date of the Animal")
+    end_date = fields.Date(string="Isolation End Date", help="Isolation End Date of the Animal")
+    weight = fields.Float(string="Weight", help="Weight of the Animal at isolation")
+    uom_id = fields.Many2one('uom.uom', string="UoM", required=True)
+    height = fields.Float(string="Height", help="Height of the Animal at isolation")
+    bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string="BCS Score")
+    animal_id = fields.Many2one('animal.profile', string="Animal ID", default=lambda self: self._default_animal_id(),
+                                readonly=True)
+    findings = fields.Text(string="Findings")
+    treatment = fields.Text(string="Treatment")
+    remarks = fields.Text(string="Remarks")
+
+    @api.model
+    def _default_animal_id(self):
+        return self.env.context.get('default_animal_id')

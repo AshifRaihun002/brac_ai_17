@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_deworming_schedule_form" model="ir.ui.view">
+        <field name="name">deworming.schedule.form</field>
+        <field name="model">deworming.schedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="animal_id"/>
+                            <field name="product_id"/>
+                            <field name="attachment"/>
+                            <field name="remarks"/>
+                            <field name="next_deworming_date"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_deworming_schedule_tree" model="ir.ui.view">
+        <field name="name">deworming.schedule.tree</field>
+        <field name="model">deworming.schedule</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="animal_id"/>
+                <field name="product_id"/>
+                <field name="remarks"/>
+                <field name="next_deworming_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_vaccination_schedule_form" model="ir.ui.view">
+        <field name="name">vaccination.schedule.form</field>
+        <field name="model">vaccination.schedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="animal_id"/>
+                            <field name="product_id"/>
+                            <field name="attachment"/>
+                            <field name="remarks"/>
+                            <field name="next_vaccination_date"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_vaccination_schedule_tree" model="ir.ui.view">
+        <field name="name">vaccination.schedule.tree</field>
+        <field name="model">vaccination.schedule</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="animal_id"/>
+                <field name="product_id"/>
+                <field name="remarks"/>
+                <field name="next_vaccination_date"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_disease_history_form" model="ir.ui.view">
+        <field name="name">disease.history.form</field>
+        <field name="model">disease.history</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="animal_id"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="findings"/>
+                            <field name="treatment"/>
+                            <field name="prognosis"/>
+                            <field name="attachment"/>
+                            <field name="remarks"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_disease_history_tree" model="ir.ui.view">
+        <field name="name">disease.history.tree</field>
+        <field name="model">disease.history</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="animal_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="findings"/>
+                <field name="treatment"/>
+                <field name="prognosis"/>
+                <field name="remarks"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_test_history_form" model="ir.ui.view">
+        <field name="name">test.history.form</field>
+        <field name="model">test.history</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="animal_id"/>
+                            <field name="test_name"/>
+                            <field name="attachment"/>
+                            <field name="remarks"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_test_history_tree" model="ir.ui.view">
+        <field name="name">test.history.tree</field>
+        <field name="model">test.history</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="animal_id"/>
+                <field name="test_name"/>
+                <field name="remarks"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="action_deworming_schedule" model="ir.actions.act_window">
+        <field name="name">Deworming Schedule</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">deworming.schedule</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_vaccination_schedule" model="ir.actions.act_window">
+        <field name="name">Vaccination Schedule</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">vaccination.schedule</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_disease_history" model="ir.actions.act_window">
+        <field name="name">Disease History</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">disease.history</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_test_history" model="ir.actions.act_window">
+        <field name="name">Test History</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">test.history</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="deworming_schedule_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_deworming_schedule"
+              name="Deworming Schedule"
+              sequence="10"/>
+
+    <menuitem id="vaccination_schedule_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_vaccination_schedule"
+              name="Vaccination Schedule"
+              sequence="20"/>
+
+    <menuitem id="disease_history_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_disease_history"
+              name="Disease History"
+              sequence="30"/>
+
+    <menuitem id="test_history_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_test_history"
+              name="Test History"
+              sequence="34"/>
+</odoo>

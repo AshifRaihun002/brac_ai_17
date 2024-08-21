@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_animal_culling_form" model="ir.ui.view">
+        <field name="name">animal.culling.form</field>
+        <field name="model">animal.culling</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="is_approved" invisible="1"/>
+
+                    <button name="button_sale_order" type="object" string="Create Sale Order"
+                            invisible="culling_type != 'sale' or is_approved == False" class="btn-outline-success"
+                            groups="brac_animal_profile.group_culling_disposal_user"
+                            confirm="Are you sure that you want to create a sale order?"/>
+
+                    <button name="button_death_dispose" type="object" string="Dispose / Death"
+                            invisible="culling_type not in ('death', 'disposal') or is_approved == False"
+                            class="btn-outline-primary" groups="brac_animal_profile.group_culling_disposal_user"
+                            confirm="Are you sure that you want to create disposal / death?"/>
+
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="action_sent_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="is_approved == True"/>
+
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_sale_order" type="object" class="oe_stat_button" icon="fa-id-card-o"
+                                invisible="order_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="order_count"/>
+                                </span>
+                                <span class="o_stat_text">Sale Order</span>
+                            </div>
+                        </button>
+
+                        <button name="action_open_stock_move" type="object" class="oe_stat_button" icon="fa-id-card-o"
+                                invisible="move_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="move_count"/>
+                                </span>
+                                <span class="o_stat_text">Stock Move</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="General Information">
+                            <field name="animal_id"/>
+                            <field name="animal_name"/>
+                            <field name="culling_type"/>
+                            <field name="approval_type"/>
+                            <field name="partner_id" invisible="culling_type != 'sale'"
+                                   required="culling_type == 'sale'"/>
+                        </group>
+
+                        <group string="Disposal Information" invisible="culling_type != 'disposal'">
+                            <field name="disposal_method_id"/>
+                            <field name="disposal_date"/>
+                            <field name="disinfectant"/>
+                            <field name="disposed_employee_id"/>
+                            <field name="checked_employee_id"/>
+                            <field name="disposal_reason"/>
+                        </group>
+                    </group>
+
+                    <group string="Death Information" invisible="culling_type != 'death'">
+                        <field name="death_date"/>
+                        <field name="death_reason"/>
+                        <field name="attachment"/>
+                    </group>
+
+                    <notebook>
+                        <page name="approval_history" string="Approval History">
+                            <field name="approval_history_line_ids">
+                                <tree create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="from_stage_id"/>
+                                    <field name="to_stage_id"/>
+                                    <field name="user_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_animal_culling_tree" model="ir.ui.view">
+        <field name="name">animal.culling.tree</field>
+        <field name="model">animal.culling</field>
+        <field name="arch" type="xml">
+            <tree string="Animal Culling">
+                <field name="name"/>
+                <field name="animal_id"/>
+                <field name="animal_name"/>
+                <field name="culling_type"/>
+                <field name="approval_type" string="Approval Stage"/>
+                <field name="state" string="Status" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_culling" model="ir.actions.act_window">
+        <field name="name">Culling</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.culling</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="root_culling_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Culling"
+              groups="brac_animal_profile.group_culling_user"
+              sequence="35"/>
+
+    <menuitem id="culling_menu"
+              parent="brac_animal_profile.root_culling_menu"
+              action="action_culling"
+              name="Culling"
+              sequence="10"/>
+</odoo>

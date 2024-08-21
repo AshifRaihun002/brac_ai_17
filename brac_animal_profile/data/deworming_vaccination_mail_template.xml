@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="deworming_email_template" model="mail.template">
+        <field name="name">Next Deoworming Date Mail Notification</field>
+        <field name="model_id" ref="brac_animal_profile.model_deworming_schedule"/>
+        <field name="subject">Next Deoworming Date Reminder for {{ object.animal_id.name }}</field>
+        <field name="description">Next Deoworming Date Mail Notification</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                This is to remind you of the next deworming date of
+                <strong>
+                    <t t-out="object.animal_id.name"/>.
+                </strong>
+                The next deworming date is:
+                <strong>
+                    <t t-out="object.next_deworming_date"/>
+                </strong>
+                <br/>
+                Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards,
+                <br/>
+                <strong>
+                    <t t-out="object.company_id.name"/>
+                </strong>
+            </div>
+        </field>
+    </record>
+
+    <record id="vaccination_email_template" model="mail.template">
+        <field name="name">Next Vaccination Date Mail Notification</field>
+        <field name="model_id" ref="brac_animal_profile.model_vaccination_schedule"/>
+        <field name="subject">Next Vaccination Date Reminder for {{ object.animal_id.name }}</field>
+        <field name="description">Next Vaccination Date Mail Notification</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                This is to remind you of the next vaccination date of
+                <strong>
+                    <t t-out="object.animal_id.name"/>.
+                </strong>
+                The next vaccination date is:
+                <strong>
+                    <t t-out="object.next_vaccination_date"/>
+                </strong>
+                <br/>
+                Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards,
+                <br/>
+                <strong>
+                    <t t-out="object.company_id.name"/>
+                </strong>
+            </div>
+        </field>
+    </record>
+</odoo>
