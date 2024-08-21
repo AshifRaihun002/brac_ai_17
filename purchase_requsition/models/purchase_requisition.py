@@ -1,0 +1,437 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
+from datetime import datetime
+import random
+
+
+class PurchaseRequisitionLine(models.Model):
+    _name = 'purchase.requisition.line'
+    _description = 'Purchase Requisition Line'
+
+    requisition_id = fields.Many2one(
+        comodel_name='purchase.requisition',
+        string="Order Reference",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
+    is_processed = fields.Boolean(string="Processed", default=False)
+    selected = fields.Boolean(string='Selected')
+    wizard_id = fields.Many2one('purchase.requisition.wizard', string='Wizard')
+    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
+    specification = fields.Text(sting='Specification')
+    product_uom_qty = fields.Float(string='Quantity', required=True)
+    selected_qty = fields.Float(string='Selected Quantity', required=True)
+    remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
+    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+    subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+    budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
+    remarks = fields.Text(translate=True)
+    process_id = fields.Many2one('procurement.process', string='Procurement Process')
+
+    @api.depends('product_uom_qty', 'selected_qty')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_uom_qty + line.selected_qty
+
+    @api.depends('product_uom_qty', 'price_unit')
+    def _compute_subtotal(self):
+        for line in self:
+            line.subtotal = line.product_uom_qty * line.price_unit
+
+    @api.depends('product_id')
+    def _compute_price_unit(self):
+        for line in self:
+            if line.product_id:
+                line.price_unit = line.product_id.standard_price
+            else:
+                line.price_unit = 0.0
+
+    @api.depends('product_id')
+    def _compute_uom_id(self):
+        for line in self:
+            if line.product_id:
+                line.uom_id = line.product_id.uom_id.id
+            else:
+                line.uom_id = False
+
+    def action_generate_pp(self):
+        for requisition_line in self:
+
+            self.env.ref('purchase_requsition.seq_lot_number').write({
+                'prefix': 'LOT-',
+                'padding': 3,
+                'number_next': 1,
+                'number_increment': 1,
+            })
+
+            # Generate the lot number using the sequence
+            lot_number = self.env['ir.sequence'].next_by_code('lot.number.sequence')
+            if not lot_number:
+                raise ValidationError("Sequence for Lot Number not found.")
+            # Create RFQ
+            # rfq = self.env['procurement.process.line'].create({
+            #     # 'lot_number': self.env['ir.sequence'].create({
+            #     #     'code': 'seq.lot.number',
+            #     #     'name': 'Lot Number Sequence',
+            #     #      }).id,
+            #     'lot_number': lot_number,
+            #     'initiator': requisition_line.initiator.id,
+            #     'requisition_date': fields.Date.today(),
+            #     'state': 'draft',
+            #     'procurement_method': requisition.procurement_method,
+            # })
+
+            # Filter selected lines
+            selected_lines = requisition_line.filtered(lambda l: l.selected)
+
+            if not selected_lines:
+                raise ValidationError("No lines selected in the purchase requisition.")
+            for line in selected_lines:
+                self.env['procurement.process.line'].create({
+                    'pp_id': requisition_line.process_id.id,  # Assuming the process ID is already linked
+                    'lot_number': lot_number,
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.product_uom_qty,
+                    'price_unit': line.price_unit,
+                    'uom_id': line.uom_id.id,
+                })
+
+                # Optionally, update the requisition lines' remaining_qty or any other field
+            for line in selected_lines:
+                line.remaining_qty -= line.product_uom_qty
+
+                # Update the remaining_qty in all matching PurchaseRequisitionLine records
+                # purchase_lines = self.env['purchase.requisition.line'].search([
+                #     ('requisition_id', '=', line.order_id.id),
+                #     ('product_id', '=', line.product_id.id)
+                # ])
+
+                # for purchase_line in purchase_lines:
+                #     purchase_line.selected_qty -= line.selected_qty  # Subtract the selected quantity from the remaining quantity
+
+        return True
+
+
+class PurchaseRequisitionDeliverySchedule(models.Model):
+    _name = 'purchase.requisition.delivery.schedule'
+    _description = 'Purchase Requisition Delivery Schedule'
+
+    requisition_id = fields.Many2one(
+        comodel_name='purchase.requisition',
+        string="Requisition Reference",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False)
+
+    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
+    assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
+    delivery_qty = fields.Float(string='Delivery Quantity', required=True)
+    assigned_date = fields.Datetime(string='Assigned Date', required=True)
+    accepted_date = fields.Datetime(string='Accepted Date', required=True)
+    receive_date = fields.Datetime(string='Receive Date', required=True)
+    delivery_place = fields.Many2one('stock.location', string='Delivery Location', auto_join=True)
+    source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+
+    @api.constrains('product_id', 'delivery_qty')
+    def _check_product_and_qty(self):
+        for schedule in self:
+            requisition_line = self.env['purchase.requisition.line'].search([
+                ('requisition_id', '=', schedule.requisition_id.id),
+                ('product_id', '=', schedule.product_id.id)
+            ], limit=1)
+            if not requisition_line:
+                raise ValidationError(_('The product %s is not listed in the requisition lines.') % schedule.product_id.name)
+            if schedule.delivery_qty > requisition_line.product_uom_qty:
+                raise ValidationError(_(
+                    'The delivery quantity (%s) for product %s exceeds the available quantity (%s) in the requisition line.'
+                ) % (schedule.delivery_qty, schedule.product_id.name, requisition_line.product_uom_qty))
+
+    @api.depends('product_id')
+    def _compute_uom_id(self):
+        for line in self:
+            if line.product_id:
+                line.uom_id = line.product_id.uom_id.id
+            else:
+                line.uom_id = False
+
+
+class PurchaseRequisition(models.Model):
+    _name = 'purchase.requisition'
+    _inherit = ['mail.thread']
+    _description = 'Purchase Requisition'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
+    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,)
+    purchase_type = fields.Selection(
+        [('local', 'Local'),
+         ('central', 'Central')],
+        string='Purchase Type',
+        default='local',
+        required=True
+    )
+    department_name = fields.Many2one('hr.department', string='Department')
+    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.', default= datetime.today())
+    budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('approval_pending', "Approval Pending"),
+        ('done', "Approved"),
+        ('sent_back', 'Sent Back'),
+        ('cancel', "cancel"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+
+    remarks = fields.Text(translate=True)
+
+    line_ids = fields.One2many(
+        comodel_name='purchase.requisition.line',
+        inverse_name='requisition_id',
+        string="Purchase Requisition Line",
+        copy=True, auto_join=True
+    )
+
+    delivery_schedule_ids = fields.One2many(
+        comodel_name='purchase.requisition.delivery.schedule',
+        inverse_name='requisition_id',
+        string="Delivery Schedules",
+        copy=True, auto_join=True
+    )
+
+    approval_history_ids = fields.One2many(
+        comodel_name='approval.history',
+        inverse_name='requisition_id',
+        string="Approval History",
+        copy=True, auto_join=True
+    )
+    requisition_id = fields.Many2one(
+        comodel_name='purchase.requisition',
+        string="Requisition Reference",
+        required=True,
+        ondelete='cascade',
+        index=True
+    )
+
+    stage_id = fields.Many2one(
+        "approval.line",
+        "Approval Stage",
+        copy=False,
+        tracking=True,
+        default=lambda self: self.env["approval.line"].search(
+            [('config_id.approval_type', '=', 'requisition')],
+            order="sequence asc",
+            limit=1,
+        ),
+    )
+
+    user_can_approve = fields.Boolean(
+        "Can Approve",
+        default=False,
+        compute="_compute_user_requisition_can_approve",
+    )
+
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
+
+    @api.model
+    def create(self, vals):
+        # Generate the sequence number
+        if vals.get('name', '/') == '/':
+            requested_date = datetime.today().date()
+            new_seq = self.env['ir.sequence'].next_by_code('purchase.requisition', requested_date) or '/'
+            # Add your custom string to the sequence number
+            vals['name'] = new_seq
+
+        # Create the requisition
+        requisition = super(PurchaseRequisition, self).create(vals)
+
+        return requisition
+
+    def generate_procurement_process(self):
+
+        res = self.env.ref('procurement_process.view_procurement_process_form')
+        print('res', res)
+        result = {'name': _('Procurement Process'),
+                  'view_type': 'form',
+                  'view_mode': 'form',
+                  'view_id': res.id if res else False,
+                  'res_model': 'procurement.process',
+
+                  'type': 'ir.actions.act_window',
+                  'target': 'current',
+                    'context': {
+                               'requisition_ids': self.ids,
+                                       },
+                  }
+
+        return result
+
+    def add_product_line(self):
+        for rec in self:
+            self.env['purchase.requisition.line'].create({
+                'requisition_id': rec.id,
+                'product_id': False,  # Default value or required initial value
+                'product_uom_qty': 0,
+                'uom_id': self.env['uom.uom'].search([], limit=1).id,
+                'price_unit': 0,
+            })
+
+    @api.model
+    def _default_product_id(self):
+        return self.env['product.product'].search([], limit=1)
+
+    # @api.onchange("procurement_mathod")
+    # def _onchange_stage_id(self):
+    #     for rec in self:
+    #         rec.stage_id = (
+    #             self.env["approval.config"].search(
+    #                 [('approval_type', '=', 'requisition')],
+    #                 limit=1
+    #             ).id
+    #         )
+
+    def action_approval_cancel(self):
+        for records in self:
+            if records.state == 'done':
+                raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
+            records.state = 'cancel'
+
+    def _compute_user_requisition_can_approve(self):
+        for records in self:
+            if records.sudo().stage_id.self_approval:
+                if self.env.user in records.stage_id.initiator_id:
+                    records.sudo().user_can_approve = True
+                    return
+            else:
+                current_sequence = records.stage_id.sequence
+                next_stage = self.env['approval.config'].sudo().search(
+                    [
+                        ("sequence", ">", current_sequence),
+                        ("approval_type", "=", 'purchase_requisition')
+                    ],
+                    limit=1,
+                )
+                records.sudo().user_can_approve = (
+                        self.env.user
+                        in next_stage.approval_template_ids.mapped("user_ids")
+                        + next_stage.approval_template_ids.mapped("group_ids.users")
+                )
+
+
+
+    def approve_requisition(self):
+        for record in self:
+            # Validation: Check if there are any product lines in the requisition
+            if not record.line_ids:
+                raise ValidationError(_("No products added to the requisition. Please add products to proceed."))
+
+            # Validation: Check if the approval config exists
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
+            if not approval_config:
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            current_stage_sequence = record.stage_id.sequence
+
+
+                # Find the next stage based on the current stage's sequence
+            next_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id', '=', approval_config.id),
+                    ('sequence', '>', current_stage_sequence),
+                ],
+                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+
+            # Prepare history data
+            history_data = {
+                'action_type': 'authorized',
+                'requisition_id': record.id,
+                'stage_id': record.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now()
+            }
+
+            if next_stage:
+                # Check if the next stage is the final stage
+                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
+
+                # If the next stage is the final stage, mark the requisition as done
+                record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+
+                # Create the approval history record
+                self.env['approval.history'].create(history_data)
+            elif record.state == 'approval_pending':
+                record.write({'state': 'done'})
+                self.env['approval.history'].create(history_data)
+            else:
+                # If no next stage, raise an error (this should technically not happen)
+                raise ValidationError(_("No Approval Remaining"))
+
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('SendBack Note'),
+            'res_model': 'sent.back.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'requisition_id': self.id,
+            },
+        }
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_administration = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
+                if self.env.user in group.users:
+                    is_administration = True
+
+            rec.is_user_approver = has_approval_access or is_administration
+
+    def action_open_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Requisition Wizard',
+            'res_model': 'purchase.requisition.wizard',
+            'view_mode': 'form',
+            'view_id': self.env.ref('purchase_requsition.view_purchase_requisition_wizard_form').id,
+            'target': 'new',
+            'context': {
+                'active_id': self.id
+            }
+        }
+
+    def action_generate_rfq(self):
+        for requisition in self:
+            rfq = self.env['request.for.quotation'].create({
+                # 'name': requisition.name,
+                'initiator': requisition.initiator.id,
+                'requisition_date': fields.Date.today(),
+                'state': 'draft',
+                'procurement_method': requisition.procurement_mathod,
+            })
+
+            for line in requisition.line_ids:
+                self.env['request.for.quotation.line'].create({
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.product_uom_qty,
+                    'price_unit': line.price_unit,
+                    'rfq_id': rfq.id,
+                    'lot_number': self._generate_lot_number(),
+                })
+
+        return True
+
+    def _generate_lot_number(self):
+        return 'LOT-' + str(random.randint(1000, 9999))
+
