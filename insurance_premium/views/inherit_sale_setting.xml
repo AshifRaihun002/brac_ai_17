@@ -48,6 +48,14 @@
                              help="Set the amount for the brac insurance premium.">
                         <field name="brac_insurance_price"/>
                     </setting>
+                    <setting id="insurance_journal" string="Insurance Premium Journal"
+                             help="Set the journal for the brac insurance premium.">
+                        <field name="insurance_journal"/>
+                    </setting>
+                    <setting id="insurance_expense_account" string="Insurance Premium Expense Accouunt"
+                             help="Set the expense account for the brac insurance premium.">
+                        <field name="insurance_expense_account"/>
+                    </setting>
 
                 </block>
             </block>

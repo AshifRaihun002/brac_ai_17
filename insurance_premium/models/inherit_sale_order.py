@@ -7,8 +7,10 @@ class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     # aisp_id = fields.Many2one('res.partner', string='AISP ID')
-    aisp_insurance_amount = fields.Float(string='Insurance Amount (AISP)', help='Insurance Amount paid by AISP')
-    brac_insurance_amount = fields.Float(string='Insurance Amount (BRAC)', help='Insurance Amount paid by BRAC')
+    aisp_insurance_amount = fields.Float(string='Insurance Amount (AISP)', help='Insurance Amount paid by AISP',
+                                         readonly=True)
+    brac_insurance_amount = fields.Float(string='Insurance Amount (BRAC)', help='Insurance Amount paid by BRAC',
+                                         readonly=True)
 
     def get_fiscal_year_start(self):
         today = fields.Date.today()
@@ -39,7 +41,7 @@ class SaleOrder(models.Model):
             raise ValidationError(_("Insurance has already been applied to this order."))
         fiscal_year_start = self.get_fiscal_year_start()
         existing_insurance = self.env['sale.order.line'].search([
-            ('order_id', '=', self.id),
+            ('order_id.partner_id', '=', self.partner_id.id),
             ('product_id', '=', insurance_product_variant.id),
             ('create_date', '>=', fiscal_year_start)
         ])
@@ -53,7 +55,23 @@ class SaleOrder(models.Model):
             'product_uom_qty': 1,
             'product_uom': insurance_product_variant.uom_id.id,
             'price_unit': float(aisp_contributed_insurance),
+            'is_insurance_line': True,
         }
         self.order_line = [(0, 0, insurance_line_vals)]
         self.aisp_insurance_amount = float(aisp_contributed_insurance)
         self.brac_insurance_amount = float(brac_contributed_insurance)
+
+    class SaleOrderLine(models.Model):
+        _inherit = 'sale.order.line'
+
+        is_insurance_line = fields.Boolean(string='Is a Insurance Line', default=False)
+
+        def _prepare_invoice_line(self, **optional_values):
+            res = super()._prepare_invoice_line(**optional_values)
+
+            res.update(
+                {
+                    'is_insurance_line': self.is_insurance_line
+                }
+            )
+            return res

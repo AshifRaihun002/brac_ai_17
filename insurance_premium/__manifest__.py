@@ -15,10 +15,10 @@ Maintain BRAC's AISP Insurance Premium
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.2',
+    'version': '17.0.0.3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'sale_management', 'product'],
+    'depends': ['base', 'sale_management', 'product', 'account'],
 
     # always loaded
     'data': [
@@ -27,7 +27,7 @@ Maintain BRAC's AISP Insurance Premium
         'views/inherit_product.xml',
         'views/inherit_sale_order.xml',
         'views/inherit_sale_setting.xml',
-
+        'views/inherit_account_move.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

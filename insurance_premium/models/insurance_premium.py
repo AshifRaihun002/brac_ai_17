@@ -28,3 +28,12 @@ class InsuranceResConfigSettings(models.TransientModel):
         config_parameter='insurance_premium.brac_insurance_price',
         help="Set the amount for the brac insurance premium."
     )
+    insurance_journal = fields.Many2one('account.journal',
+                                  string='insurance Journal',
+                                  domain=[('type', '=', 'general')], config_parameter='insurance_premium.insurance_journal',
+                                  help='journal associated with Insurance Premium configuration.', )
+
+    insurance_expense_account = fields.Many2one('account.account',
+                                  string='Insurance Expense Account',
+                                  domain=[('account_type', '=', 'expense')], config_parameter='insurance_premium.insurance_expense_account',
+                                  help='Expense account for Insurance Management', )
