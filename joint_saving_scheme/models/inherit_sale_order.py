@@ -56,6 +56,7 @@ class SaleOrder(models.Model):
                     'product_uom_qty': total_jss_quantity,
                     'price_unit': float(aisp_contributed_jss),
                     'tax_id': [(6, 0, [])],
+                    'is_jss_line': True
                 })
 
         return res
@@ -70,3 +71,14 @@ class SaleOrderLine(models.Model):
         store=True,
         readonly=True  # This makes the field automatically reflect the product's eligibility
     )
+    is_jss_line = fields.Boolean(string='Is a JSS Line', default=False)
+
+    def _prepare_invoice_line(self, **optional_values):
+        res = super()._prepare_invoice_line(**optional_values)
+
+        res.update(
+            {
+                'is_jss_line': self.is_jss_line
+            }
+        )
+        return res

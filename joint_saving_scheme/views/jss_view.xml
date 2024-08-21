@@ -27,6 +27,14 @@
                              help="Set the JSS Amount for BRAC.">
                         <field name="brac_contributed_jss"/>
                     </setting>
+                    <setting id="jss_journal" string="JSS Journal"
+                             help="Set the journal for the brac JSS.">
+                        <field name="jss_journal"/>
+                    </setting>
+                    <setting id="insurance_expense_account" string="JSS Expense Accouunt"
+                             help="Set the expense account for the brac JSS.">
+                        <field name="jss_expense_account"/>
+                    </setting>
                 </block>
             </block>
         </field>
