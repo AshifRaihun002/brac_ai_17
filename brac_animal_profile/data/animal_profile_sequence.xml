@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_animal_profile" model="ir.sequence">
+            <field name="name">Animal Profile Sequence</field>
+            <field name="code">animal.profile</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_embryo_transfer" model="ir.sequence">
+            <field name="name">Embryo Transfer Sequence</field>
+            <field name="code">embryo.transfer</field>
+            <field name="prefix">ET-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_animal_culling" model="ir.sequence">
+            <field name="name">Animal Culling Sequence</field>
+            <field name="code">animal.culling</field>
+            <field name="prefix">CULL-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>
