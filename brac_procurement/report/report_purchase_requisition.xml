@@ -1,0 +1,294 @@
+<odoo>
+    <template id="report_purchase_requisition">
+        <t t-call="web.external_layout">
+            <main> <!-- Add this main tag -->
+                <t t-foreach="docs" t-as="doc">
+                    <div class="page">
+                        <style>
+                            /* title/head section */
+                            div.title{
+                                width:100%;
+                                display: flex;
+                                justify-content: space-between;
+                            }
+                            .barcode>img{
+                                float: right;
+                            }
+                            .barcode{
+                                text-align: center;
+                            }
+                            /* End title/head section */
+
+                            /* sub title section */
+                            .sub-title>div>strong, .sour>strong, .req-date>strong{
+                                display:block;
+                                width: 180px;
+                                padding: 5px;
+                                background-color: gray;
+                                color: white;
+                                margin-right: 5px;
+                            }
+                            .sub-title>div{
+                                display:flex;
+                                margin-bottom: 10px;
+                            }
+                            .sub-title-sr{
+                                display:flex;
+                                justify-content: space-between;
+                            }
+                            .sour, .req-date{
+                                display:flex;
+                            }
+                            /* End sub title section */
+
+                            /* Table section */
+                            table, th, td {
+                                border: 1px solid black;
+                                border-collapse: collapse;
+                                text-align: center;
+                            }
+                            th{
+                                vertical-align: middle;
+                            }
+                            .b-rm-r{
+                                border-right-style: none;
+                            }
+                            .b-rm-l{
+                                border-left-style: none;
+                            }
+                            .b-rm-t{
+                                border-top-style: none;
+                            }
+                            .b-rm-b{
+                                border-bottom-style: none;
+                            }
+                        </style>
+                        <div class="title">
+                            <div class="logo">
+                                <img width="120px" height="60px"
+                                     t-attf-src="/brac_procurement/static/src/brac_logo.png" alt="Logo"/>
+                            </div>
+                            <div class="form-title" style="text-align:center;">
+                                <h5>FORM BPD-1</h5>
+                                <h4>REQUISITION FORM (RF)</h4>
+                            </div>
+                            <div class="barcode">
+                                <img t-if="doc.name"
+                                     style="width:300px;height:40px;"
+                                     t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
+                                        width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
+                                <br/>
+                                <span t-field="doc.name"/>
+                            </div>
+
+                        </div>
+                        <div class="sub-title">
+                            <div>
+                                <strong>Project/Program/Dept</strong>
+                                <span t-field="doc.department_name.name"/>
+                            </div>
+                            <div class="sub-title-sr">
+                                <div class="sour">
+                                    <strong>Source of Fund</strong>
+                                    <span><b>BRAC Fund</b></span>
+                                </div>
+                                <div class="req-date">
+                                    <strong>Requisition Date</strong>
+                                    <span t-field="doc.requisition_date"/>
+                                </div>
+                            </div>
+                            <div>
+                                <strong>Remarks:</strong>
+                                <span t-field="doc.remarks"/>
+                            </div>
+                        </div>
+                        <hr/>
+
+                        <h5>Requisition Details</h5>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2">SI</th>
+                                    <th rowspan="2">Budget Code</th>
+                                    <th rowspan="2">Item/Service Name and Specificaton</th>
+                                    <th rowspan="2">Unit</th>
+                                    <th rowspan="2">Quantity</th>
+                                    <th colspan="2">Approx. Const</th>
+                                    <th rowspan="2">Present Stock Position</th>
+                                    <th rowspan="2">Remarks</th>
+                                </tr>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Total Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!--Item's row-->
+                                <!--It's taken for serial number-->
+                                <t t-set="si" t-value="1"/>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td>
+                                        <t t-esc="si"/>
+                                        <t t-set="si" t-value="si+1"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.budget_code"/>
+                                    </td>
+                                    <td style="text-align:left;">
+                                        <div>
+                                            <strong>
+                                                <b>
+                                                    <span t-field="line.product_id"/>
+                                                </b>
+                                                <br/>
+                                                <b>
+                                                    <u>Specification</u>
+                                                </b>
+                                            </strong>
+                                            <br/>
+                                            <span t-field="line.specification"/>
+
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.uom_id.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.product_uom_qty"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.price_unit"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.subtotal"/>
+                                    </td>
+                                    <td>
+
+                                    </td>
+                                    <td>
+                                        <span t-field="line.remarks"/>
+                                    </td>
+                                </tr>
+
+                                <!--Grand total row-->
+                                <tr>
+                                    <td style="text-align:right;" colspan="7">
+                                        <strong>Grand Total:</strong>
+                                    </td>
+                                    <td style="text-align:left;" colspan="3">
+                                        <strong>
+                                            <span t-esc="sum(line.subtotal for line in doc.line_ids)"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                                <!--Amount in world row-->
+                                <tr>
+                                    <td style="text-align:left;" colspan="2">Amount in Word:</td>
+                                    <td style="text-align:left;" colspan="8">
+                                        <strong>
+                                            <span t-esc="order_line_total"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!--Delivery Schedule table area-->
+                        <h5>Delivery Schedule</h5>
+                        <table t-foreach="doc.delivery_schedule_ids" t-as="schedule_line" class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" class="b-rm-r">Item/Service</th>
+                                    <th rowspan="2" colspan="5" class="b-rm-l">Air Conditioner (Split Type)</th>
+                                    <th colspan="5" class="b-rm-r b-rm-b">Assigned Person:
+                                        <span t-field="schedule_line.assign_person.name"/>
+                                    </th>
+                                    <td class="b-rm-l b-rm-b">Assigned Date:
+                                        <span t-field="schedule_line.assigned_date"/>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <th colspan="5" class="b-rm-r b-rm-t">Mobile:
+                                        <span t-field="schedule_line.assign_person.mobile_phone"/>
+                                    </th>
+                                    <td class="b-rm-l b-rm-t">Accepted Date:
+                                        <span t-field="schedule_line.accepted_date"/>
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <th>SI</th>
+                                    <th colspan="2">Quantity</th>
+                                    <th colspan="2">Item Receive Date</th>
+                                    <th colspan="7">Delivery Place</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!--It's taken for serial number-->
+                                <t t-set="si" t-value="1"/>
+                                <tr>
+                                    <td>
+                                        <t t-esc="si"/>
+                                        <t t-set="si" t-value="si+1"/>
+                                    </td>
+                                    <td colspan="2">
+                                        <span t-field="schedule_line.delivery_qty"/>
+                                    </td>
+                                    <td colspan="2">
+                                        <span t-field="schedule_line.receive_date"/>
+                                    </td>
+                                    <td colspan="7">
+                                        <span t-field="schedule_line.source_location.name"/>,
+                                        <span t-field="schedule_line.source_location.company_id.street"/>,
+                                        Mobile: <span t-if="schedule_line.source_location.company_id.mobile" t-field="schedule_line.source_location.company_id.mobile"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!--Approval History table area-->
+                        <h5>Approval History</h5>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>SI</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Action Taken By</th>
+                                    <th>Date</th>
+                                    <th>Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="si" t-value="1"/>
+                                <tr t-foreach="doc.approval_history_ids" t-as="approval">
+                                    <td>
+                                        <t t-esc="si"/>
+                                        <t t-set="si" t-value="si+1"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="approval.stage_id.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-if="approval.action_type" t-field="approval.action_type"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="approval.user_id.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="approval.date"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="approval.note"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </t>
+            </main> <!-- End of main tag -->
+        </t>
+    </template>
+</odoo>
