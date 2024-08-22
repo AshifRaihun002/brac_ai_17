@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem id="root_brac_animal_menu"
+              name="Animal Profile"
+              sequence="30"/>
+
+    <menuitem id="root_brac_animal_configuration"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Configuration"
+              sequence="200"/>
+
+    <menuitem id="root_animal_health_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Health"
+              sequence="50"/>
+</odoo>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_animal_profile_form" model="ir.ui.view">
+        <field name="name">animal.profile.form</field>
+        <field name="model">animal.profile</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!--                    <button name="button_generate_payment_schedule" type="object" class="btn-outline-success"-->
+                    <!--                            string="Generate Payment Schedule"/>-->
+
+                    <!--                    <button name="button_register_payment" type="object" string="Register Payment" class="btn-success"/>-->
+
+                    <!--                    <button name="button_adjust_journal" type="object" string="Adjust" class="btn-info"/>-->
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="General Information">
+                            <field name="animal_name"/>
+                            <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="species_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_type"/>
+                            <field name="type" widget="radio"/>
+                            <field name="date_of_birth"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                            <field name="blood_percentage_id"/>
+                        </group>
+
+                        <group string="Purchase Information">
+                            <field name="purchase_order_id"/>
+                            <field name="purchase_date"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Quarantine" name="quarantine_tab">
+                            <group string="Quarantine Information">
+                                <field name="quarantine_start_date"/>
+                                <field name="quarantine_end_date"/>
+                                <field name="quarantine_height"/>
+                                <field name="quarantine_bcs_score"/>
+                                <field name="transfer_regular_shed_id"/>
+                                <field name="rearing_start_date"/>
+                                <field name="transfer_to_regular_shed_date"/>
+                            </group>
+                        </page>
+
+                        <page string="Rearing" name="rearing_tab">
+                            <field name="rearing_line_ids">
+                                <tree string="Rearing Lines" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="body_weight"/>
+                                    <field name="height"/>
+                                    <field name="testicular_size"/>
+                                    <field name="body_structure"/>
+                                    <field name="bcs_score"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Trial" name="trial_tab" invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')">
+                            <group>
+                                <field name="is_ntrc_approved"/>
+                            </group>
+                            <field name="trial_line_ids">
+                                <tree string="Trial Lines" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="trial_type"/>
+                                    <field name="reaction_score"/>
+                                    <field name="mounting_score"/>
+                                    <field name="thrusting_score"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Breeding" name="breeding_tab" invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
+                            <field name="breeding_line_ids">
+                                <tree string="Breeding Lines" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="type"/>
+                                    <field name="product_id"/>
+                                    <field name="heat_result"/>
+                                    <field name="pregnancy_result"/>
+                                    <field name="expected_delivery_date"/>
+                                    <field name="actual_delivery_date"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Isolation" name="isolation_tab">
+                            <field name="isolation_line_ids">
+                                <tree editable="bottom">
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="height"/>
+                                    <field name="weight"/>
+                                    <field name="uom_id"/>
+                                    <field name="bcs_score"/>
+                                    <field name="findings"/>
+                                    <field name="treatment"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Milk Production" name="milk_production_tab" invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
+                            <field name="milk_production_line_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="period"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Milk Composition" name="milk_composition_tab" invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
+                            <field name="milk_composition_test_line_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="fat"/>
+                                    <field name="total_solid"/>
+                                    <field name="snf"/>
+                                    <field name="protein"/>
+                                    <field name="temperature"/>
+                                    <field name="density"/>
+                                    <field name="lactose"/>
+                                    <field name="added_water"/>
+                                    <field name="scc"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Body Weight" name="body_weight_tab">
+                            <field name="body_weight_line_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="body_weight"/>
+                                    <field name="uom_id"/>
+                                    <field name="stage"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_animal_profile_tree" model="ir.ui.view">
+        <field name="name">animal.profile.tree</field>
+        <field name="model">animal.profile</field>
+        <field name="arch" type="xml">
+            <tree string="Animal Profile">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="animal_name"/>
+                <field name="breed_id"/>
+                <field name="bull_station_id"/>
+                <field name="shed_id"/>
+                <field name="species_id"/>
+                <field name="blood_percentage_id"/>
+                <field name="date_of_birth"/>
+                <field name="gender"/>
+                <field name="type"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_animal_profile" model="ir.actions.act_window">
+        <field name="name">Animal Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="animal_profile_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              action="action_animal_profile"
+              name="Animal Profile"
+              sequence="30"/>
+</odoo>
