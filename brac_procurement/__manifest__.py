@@ -3,7 +3,7 @@
 
 {
     'name': 'Brac Purchase Requisition',
-    'version': '17.0.1.2',
+    'version': '17.0.1.3',
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
     'description': 'Purchase Requisition in Odoo 17',
@@ -20,12 +20,13 @@
         'wizard/send_back_note.xml',
         'wizard/req_to_rfq_view.xml',
         'wizard/req_wizard_view.xml',
-
+        'wizard/rfq_send_back.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
         'views/purchase_requisition_view.xml',
         'views/procurement_process.xml',
+        'views/request_for_quotation.xml',
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',  # Report action file
     ],

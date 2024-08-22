@@ -12,7 +12,7 @@
                     <field name="purchase_type"/>
                     <field name="department_name"/>
                     <field name="requisition_date"/>
-                    <field name="budget_code"/>
+<!--                    <field name="budget_code"/>-->
                     <field name="state"/>
 <!--                    <field name="procurement_mathod"/>-->
                 </tree>
@@ -70,7 +70,7 @@
 
                         <group>
                             <field name="requisition_date"/>
-                            <field name="budget_code"/>
+<!--                            <field name="budget_code"/>-->
 <!--                            <field name="procurement_mathod"/>-->
                         </group>
                         <group>
@@ -203,14 +203,14 @@
         <!-- Menu Item -->
         <menuitem id="menu_purchase_requisition_root" name="REQ"
                   web_icon="brac_procurement,static/description/purchase.png" sequence="10"/>
-        <menuitem id="menu_purchase_requisition" name="Purchase Requisitions" parent="menu_purchase_requisition_root"
+        <menuitem id="menu_purchase_requisition" name="Purchase Requisitions" parent="purchase.menu_purchase_root"
                   action="action_purchase_requisition" sequence="12"/>
 
         <menuitem id="menu_purchase_requisition_config" name="Configuration" parent="menu_purchase_requisition_root"
                   sequence="20"/>
 
          Submenu for REQ Approval Config under Configuration
-        <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="menu_purchase_requisition_config"
+        <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"
                   action="action_req_approval" sequence="11"/>
     </data>
 </odoo>
