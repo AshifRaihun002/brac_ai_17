@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.2',
+    'version': '17.0.0.3',
 
 
     # any module necessary for this one to work correctly
@@ -27,6 +27,7 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'views/views.xml',
         'views/templates.xml',
+        'wizard/send_back_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

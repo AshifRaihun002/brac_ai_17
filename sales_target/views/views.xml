@@ -5,10 +5,16 @@
         <field name="model">brac.sales.target</field>
         <field name="arch" type="xml">
             <form string="Sales Target">
-                <!--                <header>-->
-                <!--                    <button name="action_revise_target" type="object" string="Revise Target" class="oe_highlight"/>-->
-                <!--                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>-->
-                <!--                </header>-->
+                <header>
+                    <field name="is_approved" invisible="1"/>
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="is_approved == True"/>
+
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
@@ -50,15 +56,26 @@
                                 </tree>
                             </field>
                         </page>
-                         <page string="AISP Target">
+                        <page string="AISP Target">
                             <!-- Content for AISP Target -->
                             <field name="aisp_sales_target_line_ids">
                                 <tree editable="bottom">
                                     <field name="aisp_id"/>
-<!--                                    <field name="product_id"/>-->
+                                    <!--                                    <field name="product_id"/>-->
                                     <field name="target_value"/>
                                     <field name="target_achieved"/>
                                     <field name="completion_percentage"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="approval_history" string="Approval History">
+                            <field name="approval_history_line_ids">
+                                <tree create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="from_stage_id"/>
+                                    <field name="to_stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="notes"/>
                                 </tree>
                             </field>
                         </page>
@@ -82,7 +99,7 @@
             </tree>
         </field>
     </record>
-<!--    <menuitem id="menu_sales_management" name="Sales Target" sequence="10"/>-->
+    <!--    <menuitem id="menu_sales_management" name="Sales Target" sequence="10"/>-->
     <record id="action_sales_target" model="ir.actions.act_window">
         <field name="name">Sales Targets</field>
         <field name="res_model">brac.sales.target</field>
