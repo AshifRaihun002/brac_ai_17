@@ -24,7 +24,7 @@ class PurchaseRequisitionLine(models.Model):
     product_uom_qty = fields.Float(string='Quantity', required=True)
     selected_qty = fields.Float(string='Selected Quantity', required=True)
     remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
-    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
+    price_unit = fields.Float(string='Unit Price', readonly=False)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
@@ -167,7 +167,7 @@ class PurchaseRequisition(models.Model):
     _description = 'Purchase Requisition'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
-    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True, )
+    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True, readonly=True)
     purchase_type = fields.Selection(
         [('local', 'Local'),
          ('central', 'Central')],

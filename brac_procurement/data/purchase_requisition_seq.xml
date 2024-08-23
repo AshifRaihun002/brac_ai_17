@@ -28,6 +28,22 @@
             <field name="company_id" eval="False"/>
         </record>
 
+         <record id="seq_request_for_quotation" model="ir.sequence">
+            <field name="name">Request for Quotation</field>
+            <field name="code">request.for.quotation</field>
+            <field name="prefix">RFQ-%(year)s-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_lot_number" model="ir.sequence">
+            <field name="name">Lot Number Sequence</field>
+            <field name="code">seq.lot.number</field>
+            <field name="prefix">LOT-</field>
+            <field name="padding">3</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+        </record>
 
 
 

@@ -37,5 +37,23 @@
             <field name="category_id" ref="module_category_procurement_process"/>
         </record>
 
+        <record id="module_category_request_for_quotation" model="ir.module.category">
+            <field name="name">Request for Quotations</field>
+            <field name="description">Module for managing requests for quotations.</field>
+            <field name="sequence" eval="10"/>
+        </record>
+
+        <!-- Define a group for RFQ managers -->
+        <record id="group_rfq_manager" model="res.groups">
+            <field name="name">RFQ Manager</field>
+            <field name="category_id" ref="module_category_request_for_quotation"/>
+        </record>
+
+        <!-- Define a group for RFQ users -->
+        <record id="group_rfq_user" model="res.groups">
+            <field name="name">RFQ User</field>
+            <field name="category_id" ref="module_category_request_for_quotation"/>
+        </record>
+
     </data>
 </odoo>
