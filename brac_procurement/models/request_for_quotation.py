@@ -110,7 +110,7 @@ class RequestForQuotation(models.Model):
                                      string='Purchase Type', default='local', required=True)
     department_name = fields.Many2one('hr.department', string='Department')
     requisition_date = fields.Date(string='Requisition Date', required=True, help='Requisition Date.')
-    req_id = fields.Many2one('purchase.requisition', string='Requisition Reference')
+    req_id = fields.Many2one('brac.purchase.requisition', string='Requisition Reference')
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     state = fields.Selection([
         ('draft', "Draft"),
@@ -256,18 +256,6 @@ class RequestForQuotation(models.Model):
     @api.model
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
-
-    # stage_id = fields.Many2one(
-    #     "approval.config",
-    #     "Approval Stage",
-    #     copy=False,
-    #     tracking=True,
-    #     default=lambda self: self.env["approval.config"].search(
-    #         [('approval_type', '=', 'rfq')],
-    #         order="sequence asc",
-    #         limit=1,
-    #     ),
-    # )
 
     user_can_approve = fields.Boolean(
         "Can Approve",

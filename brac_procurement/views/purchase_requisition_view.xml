@@ -4,7 +4,7 @@
         <!-- Tree View -->
         <record id="view_purchase_requisition_tree" model="ir.ui.view">
             <field name="name">purchase.requisition.tree</field>
-            <field name="model">purchase.requisition</field>
+            <field name="model">brac.purchase.requisition</field>
             <field name="arch" type="xml">
                 <tree string="Purchase Requisitions">
                     <field name="name"/>
@@ -22,7 +22,7 @@
         <!-- Form View -->
         <record id="view_purchase_requisition_form" model="ir.ui.view">
             <field name="name">purchase.requisition.form</field>
-            <field name="model">purchase.requisition</field>
+            <field name="model">brac.purchase.requisition</field>
             <field name="arch" type="xml">
                 <form string="Purchase Requisition">
                     <header>
@@ -40,7 +40,7 @@
                                 type="object"
                                 class="oe_highlight" invisible="state in ('done')" />
 
-                        <button name="action_generate_rfq" type="object" string="Generate RFQ" class="btn-primary" invisible="state in ('draft','confirm','in_process') or not is_user_approver"/>
+<!--                        <button name="action_generate_rfq" type="object" string="Generate RFQ" class="btn-primary" invisible="state in ('draft','confirm','in_process') or not is_user_approver"/>-->
                         <!--                        <button string="Cancel" visible="{'invisible': [('state', '!=', 'confirm')]}"  name="action_approval_cancel" type="object" class="oe_highlight"/>-->
 
 <!--                        <button string="Send Back" name="send_back" type="object" class="btn btn-warning" invisible="state in ('draft','done') or not is_user_approver"/>-->
@@ -50,8 +50,9 @@
                         class="btn btn-warning"
                         invisible="state in ('draft','done') or not is_user_approver"/>
 
+
                         <button string="Cancel"
-                                invisible="state not in ('confirm','in_progress','done')"
+                                invisible="state in ('confirm','in_progress','done')"
                                 name="action_approval_cancel"
                                 type="object"
                                 class="oe_highlight btn btn-danger" status="confirm"/>
@@ -66,6 +67,7 @@
                             <field name="initiator"/>
                             <field name="purchase_type" widget="radio"/>
                             <field name="department_name"/>
+                            <field name="company_id"/>
                         </group>
 
                         <group>
@@ -80,7 +82,6 @@
                             <page string="Purchase Requisition Lines">
                                 <field name="line_ids">
                                     <tree editable="bottom">
-<!--                                        <field name="selected" widget="boolean"/>-->
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
                                         <field name="specification"/>
@@ -91,6 +92,7 @@
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
+                                        <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object" icon="fa-check"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -109,7 +111,7 @@
                                 <!-- Add fields or elements for the first extra tab here -->
 
                                 <field name="delivery_schedule_ids">
-                                    <tree editable="bottom">
+                                    <tree create ="false">
                                         <field name="product_id"/>
                                         <field name="uom_id"/>
                                         <field name="assign_person"/>
@@ -128,7 +130,7 @@
                                 <!-- Add fields or elements for the second extra tab here -->
 
                                 <field name="approval_history_ids">
-                                    <tree editable="bottom">
+                                    <tree create ="false">
                                         <field name="stage_id"/>
                                         <field name="action_type"/>
                                         <field name="user_id"/>
@@ -157,7 +159,7 @@
         <!-- Search View -->
         <record id="view_purchase_requisition_search" model="ir.ui.view">
             <field name="name">purchase.requisition.search</field>
-            <field name="model">purchase.requisition</field>
+            <field name="model">brac.purchase.requisition</field>
             <field name="arch" type="xml">
                 <search string="Search Purchase Requisitions">
                     <field name="name"/>
@@ -185,7 +187,7 @@
 
         <record id="action_purchase_requisition" model="ir.actions.act_window">
             <field name="name">Purchase Requisitions</field>
-            <field name="res_model">purchase.requisition</field>
+            <field name="res_model">brac.purchase.requisition</field>
             <field name="view_mode">tree,form</field>
         </record>
 
@@ -197,6 +199,14 @@
             </field>
             <field name="domain">[('approval_type', '=', 'requisition')]</field>
         </record>
+
+<!--        <record id="action_purchase_requisition_delivery_schedule" model="ir.actions.act_window">-->
+<!--            <field name="name">Delivery Schedule</field>-->
+<!--            <field name="res_model">purchase.requisition.delivery.schedule</field>-->
+<!--            <field name="view_mode">form</field>-->
+<!--            <field name="context">{'default_requisition_line_id': active_id}-->
+<!--            </field>-->
+<!--        </record>-->
 
 
 

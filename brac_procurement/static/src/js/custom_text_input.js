@@ -22,7 +22,7 @@ odoo.define('brac_procurement.CustomTextInput', function (require) {
                         click: function () {
                             var inputText = this.$el.find('textarea').val();
                             self._rpc({
-                                model: 'approval.history',
+                                model: 'req.approval.history',
                                 method: 'your_method',
                                 args: [self.record.id, inputText],
                             });

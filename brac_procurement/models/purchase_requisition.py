@@ -5,11 +5,11 @@ import random
 
 
 class PurchaseRequisitionLine(models.Model):
-    _name = 'purchase.requisition.line'
+    _name = 'brac.purchase.requisition.line'
     _description = 'Purchase Requisition Line'
 
     requisition_id = fields.Many2one(
-        comodel_name='purchase.requisition',
+        comodel_name='brac.purchase.requisition',
         string="Order Reference",
         required=True,
         ondelete='cascade',
@@ -18,7 +18,6 @@ class PurchaseRequisitionLine(models.Model):
     )
     is_processed = fields.Boolean(string="Processed", default=False)
     selected = fields.Boolean(string='Selected')
-    wizard_id = fields.Many2one('purchase.requisition.wizard', string='Wizard')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True)
@@ -34,7 +33,7 @@ class PurchaseRequisitionLine(models.Model):
     @api.depends('product_uom_qty', 'selected_qty')
     def _compute_remaining_qty(self):
         for line in self:
-            line.remaining_qty = line.product_uom_qty + line.selected_qty
+            line.remaining_qty = line.product_uom_qty - line.selected_qty
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
@@ -103,16 +102,27 @@ class PurchaseRequisitionLine(models.Model):
             for line in selected_lines:
                 line.remaining_qty -= line.product_uom_qty
 
-                # Update the remaining_qty in all matching PurchaseRequisitionLine records
-                # purchase_lines = self.env['purchase.requisition.line'].search([
-                #     ('requisition_id', '=', line.order_id.id),
-                #     ('product_id', '=', line.product_id.id)
-                # ])
-
-                # for purchase_line in purchase_lines:
-                #     purchase_line.selected_qty -= line.selected_qty  # Subtract the selected quantity from the remaining quantity
-
         return True
+
+    #delivery schedule prepare for each line of product
+
+    def delivery_schedule_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Delivery Schedule'),
+            'res_model': 'delivery.schedule.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_requisition_line': self.id,
+                'default_requisition_id': self.requisition_id.id,
+                'default_product_id': self.product_id.id,  # Adjust if needed
+                'default_uom_id': self.uom_id.id,          # Adjust if needed
+            },
+        }
+
+
 
 
 class PurchaseRequisitionDeliverySchedule(models.Model):
@@ -120,12 +130,17 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     _description = 'Purchase Requisition Delivery Schedule'
 
     requisition_id = fields.Many2one(
-        comodel_name='purchase.requisition',
+        comodel_name='brac.purchase.requisition',
         string="Requisition Reference",
         required=True,
         ondelete='cascade',
         index=True,
         copy=False)
+
+    requisition_line = fields.Many2one( comodel_name= 'brac.purchase.requisition.line', string=" Requisition Line Ref", required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
@@ -133,14 +148,14 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     assigned_date = fields.Datetime(string='Assigned Date', required=True)
     accepted_date = fields.Datetime(string='Accepted Date', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
-    delivery_place = fields.Many2one('stock.location', string='Delivery Location', auto_join=True)
+    delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
         for schedule in self:
-            requisition_line = self.env['purchase.requisition.line'].search([
+            requisition_line = self.env['brac.purchase.requisition.line'].search([
                 ('requisition_id', '=', schedule.requisition_id.id),
                 ('product_id', '=', schedule.product_id.id)
             ], limit=1)
@@ -161,7 +176,7 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
 
 
 class PurchaseRequisition(models.Model):
-    _name = 'purchase.requisition'
+    _name = 'brac.purchase.requisition'
     _inherit = ['mail.thread']
     _description = 'Purchase Requisition'
 
@@ -175,7 +190,7 @@ class PurchaseRequisition(models.Model):
         required=True
     )
     department_name = fields.Many2one('hr.department', string='Department')
-    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.', default= datetime.today())
+    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.', default= datetime.today(), readonly=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     state = fields.Selection([
         ('draft', "Draft"),
@@ -188,7 +203,7 @@ class PurchaseRequisition(models.Model):
     remarks = fields.Text(translate=True)
 
     line_ids = fields.One2many(
-        comodel_name='purchase.requisition.line',
+        comodel_name='brac.purchase.requisition.line',
         inverse_name='requisition_id',
         string="Purchase Requisition Line",
         copy=True, auto_join=True
@@ -202,18 +217,11 @@ class PurchaseRequisition(models.Model):
     )
 
     approval_history_ids = fields.One2many(
-        comodel_name='approval.history',
+        comodel_name='req.approval.history',
         inverse_name='requisition_id',
         string="Approval History",
         copy=True, auto_join=True
     )
-    # requisition_id = fields.Many2one(
-    #     comodel_name='purchase.requisition',
-    #     string="Requisition Reference",
-    #     required=True,
-    #     ondelete='cascade',
-    #     index=True
-    # )
 
     stage_id = fields.Many2one(
         "approval.line",
@@ -238,12 +246,14 @@ class PurchaseRequisition(models.Model):
         compute='_compute_is_user_approver'
     )
 
+    company_id = fields.Many2one(comodel_name='res.company', readonly=True, default=lambda self: self.env.user.company_id)
+
     @api.model
     def create(self, vals):
         # Generate the sequence number
         if vals.get('name', '/') == '/':
             requested_date = datetime.today().date()
-            new_seq = self.env['ir.sequence'].next_by_code('purchase.requisition', requested_date) or '/'
+            new_seq = self.env['ir.sequence'].next_by_code('brac.purchase.requisition', requested_date) or '/'
             # Add your custom string to the sequence number
             vals['name'] = new_seq
 
@@ -285,15 +295,6 @@ class PurchaseRequisition(models.Model):
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
 
-    # @api.onchange("procurement_mathod")
-    # def _onchange_stage_id(self):
-    #     for rec in self:
-    #         rec.stage_id = (
-    #             self.env["approval.config"].search(
-    #                 [('approval_type', '=', 'requisition')],
-    #                 limit=1
-    #             ).id
-    #         )
 
     def action_approval_cancel(self):
         for records in self:
@@ -365,10 +366,10 @@ class PurchaseRequisition(models.Model):
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
 
                 # Create the approval history record
-                self.env['approval.history'].create(history_data)
+                self.env['req.approval.history'].create(history_data)
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
-                self.env['approval.history'].create(history_data)
+                self.env['req.approval.history'].create(history_data)
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))

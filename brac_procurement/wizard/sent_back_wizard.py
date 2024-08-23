@@ -9,7 +9,7 @@ class SentBackWizard(models.TransientModel):
 
     def send_back(self):
         requisition_id = self.env.context.get('active_id')
-        requisition = self.env['purchase.requisition'].browse(requisition_id)
+        requisition = self.env['brac.purchase.requisition'].browse(requisition_id)
         if not requisition_id:
             raise ValidationError(_("No requisition associated with this record."))
 
@@ -27,7 +27,7 @@ class SentBackWizard(models.TransientModel):
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
-            self.env['approval.history'].create({
+            self.env['req.approval.history'].create({
                 'action_type': 'sent_back',
                 'requisition_id': requisition_id,
                 'stage_id': requisition.stage_id.id,
