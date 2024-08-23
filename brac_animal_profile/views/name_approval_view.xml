@@ -84,7 +84,6 @@
     <menuitem id="root_name_approval_menu"
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Name Approval"
-              groups="brac_animal_profile.group_culling_user"
               sequence="32"/>
 
     <menuitem id="name_approval_menu"
