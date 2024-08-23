@@ -17,6 +17,7 @@ class PurchaseRequisitionReport(models.AbstractModel):
             'data': data,
             'docs': docs,
             'order_line_total': account_word.upper(),
+            'company': self.env.user.company_id
         }
 
     @staticmethod

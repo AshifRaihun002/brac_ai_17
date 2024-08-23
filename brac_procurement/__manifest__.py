@@ -29,11 +29,13 @@
         'views/request_for_quotation.xml',
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',  # Report action file
+        'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
     ],
 
     'assets': {
         'web.assets_backend': [
             'brac_procurement/static/description/**/*',
+            'brac_procurement/static/src/**/*',
         ],
     },
 }
