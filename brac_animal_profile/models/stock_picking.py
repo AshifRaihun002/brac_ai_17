@@ -23,8 +23,10 @@ class StockPicking(models.Model):
                                     'purchase_order_id': purchase_line.order_id.id,
                                     'date_of_birth': purchase_line.date_of_birth,
                                     'type': 'ex_situ',  # Set the type as 'ex_situ'
-                                    'animal_type': 'bull',
+                                    'breed_id': purchase_line.breed_id.id,
                                     'product_id': purchase_line.product_id.id,
+                                    'blood_percentage_id': purchase_line.blood_percentage_id.id,
+                                    'animal_type': 'none',
                                     'lot_id': move_line.lot_id.id
                                 }
                                 self.env['animal.profile'].create(animal_vals)

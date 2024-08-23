@@ -27,7 +27,7 @@ class StockMove(models.Model):
                 purchase_year = purchase_line.order_id.date_order.strftime('%y')
 
                 # Generate a unique serial number for each lot
-                custom_lot_name = f"{purchase_year}-{serial_number}-{dob_month}-{dob_year}"
+                custom_lot_name = f"{purchase_year}{serial_number}{dob_month}{dob_year}"
                 move_line.lot_name = custom_lot_name
 
                 # Increment the serial number for the next move line

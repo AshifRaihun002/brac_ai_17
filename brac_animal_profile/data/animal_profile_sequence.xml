@@ -8,6 +8,13 @@
             <field name="company_id" eval="False"/>
         </record>
 
+        <record id="seq_animal_profile_insitu" model="ir.sequence">
+            <field name="name">Calf Sequence</field>
+            <field name="code">animal.profile.calf</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
         <record id="seq_embryo_transfer" model="ir.sequence">
             <field name="name">Embryo Transfer Sequence</field>
             <field name="code">embryo.transfer</field>
@@ -23,5 +30,22 @@
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>
+
+        <record id="seq_animal_breeding" model="ir.sequence">
+            <field name="name">Animal Breeding Sequence</field>
+            <field name="code">animal.breeding</field>
+            <field name="prefix">BREEDING-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_name_approval" model="ir.sequence">
+            <field name="name">Name Approval Sequence</field>
+            <field name="code">name.approval</field>
+            <field name="prefix">NA-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
     </data>
 </odoo>
