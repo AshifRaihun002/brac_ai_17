@@ -145,7 +145,8 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
                 ('product_id', '=', schedule.product_id.id)
             ], limit=1)
             if not requisition_line:
-                raise ValidationError(_('The product %s is not listed in the requisition lines.') % schedule.product_id.name)
+                raise ValidationError(
+                    _('The product %s is not listed in the requisition lines.') % schedule.product_id.name)
             if schedule.delivery_qty > requisition_line.product_uom_qty:
                 raise ValidationError(_(
                     'The delivery quantity (%s) for product %s exceeds the available quantity (%s) in the requisition line.'
@@ -166,7 +167,7 @@ class PurchaseRequisition(models.Model):
     _description = 'Purchase Requisition'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
-    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,)
+    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True, )
     purchase_type = fields.Selection(
         [('local', 'Local'),
          ('central', 'Central')],
@@ -175,7 +176,8 @@ class PurchaseRequisition(models.Model):
         required=True
     )
     department_name = fields.Many2one('hr.department', string='Department')
-    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.', default= datetime.today())
+    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.',
+                                   default=datetime.today())
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     state = fields.Selection([
         ('draft', "Draft"),
@@ -206,13 +208,6 @@ class PurchaseRequisition(models.Model):
         inverse_name='requisition_id',
         string="Approval History",
         copy=True, auto_join=True
-    )
-    requisition_id = fields.Many2one(
-        comodel_name='purchase.requisition',
-        string="Requisition Reference",
-        required=True,
-        ondelete='cascade',
-        index=True
     )
 
     stage_id = fields.Many2one(
@@ -255,7 +250,7 @@ class PurchaseRequisition(models.Model):
     def generate_procurement_process(self):
 
         res = self.env.ref('brac_procurement.view_procurement_process_form')
-        print('res', res)
+
         result = {'name': _('Procurement Process'),
                   'view_type': 'form',
                   'view_mode': 'form',
@@ -264,9 +259,9 @@ class PurchaseRequisition(models.Model):
 
                   'type': 'ir.actions.act_window',
                   'target': 'current',
-                    'context': {
-                               'requisition_ids': self.ids,
-                                       },
+                  'context': {
+                      'requisition_ids': self.ids,
+                  },
                   }
 
         return result
@@ -284,16 +279,6 @@ class PurchaseRequisition(models.Model):
     @api.model
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
-
-    # @api.onchange("procurement_mathod")
-    # def _onchange_stage_id(self):
-    #     for rec in self:
-    #         rec.stage_id = (
-    #             self.env["approval.config"].search(
-    #                 [('approval_type', '=', 'requisition')],
-    #                 limit=1
-    #             ).id
-    #         )
 
     def action_approval_cancel(self):
         for records in self:
@@ -322,8 +307,6 @@ class PurchaseRequisition(models.Model):
                         + next_stage.approval_template_ids.mapped("group_ids.users")
                 )
 
-
-
     def approve_requisition(self):
         for record in self:
             # Validation: Check if there are any product lines in the requisition
@@ -337,8 +320,7 @@ class PurchaseRequisition(models.Model):
 
             current_stage_sequence = record.stage_id.sequence
 
-
-                # Find the next stage based on the current stage's sequence
+            # Find the next stage based on the current stage's sequence
             next_stage = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
@@ -434,4 +416,3 @@ class PurchaseRequisition(models.Model):
 
     def _generate_lot_number(self):
         return 'LOT-' + str(random.randint(1000, 9999))
-

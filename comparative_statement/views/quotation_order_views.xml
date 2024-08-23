@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_quotation_order_form" model="ir.ui.view">
+        <field name="name">view.quotation.order.form</field>
+        <field name="model">quotation.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="vendor_id"/>
+                        <field name="product_id"/>
+                        <field name="partner_ref"/>
+                        <field name="status"/>
+                        <field name="expected_date"/>
+                        <field name="product_qty"/>
+                        <field name="unit_of_measure"/>
+                        <field name="price_unit"/>
+                        <field name="price_subtotal"/>
+                        <field name="payment_terms"/>
+                        <field name="vat_and_ait"/>
+                        <field name="taxes_id" widget="many2many_tags"/>
+                        <field name="price_with_tax"/>
+                        <field name="position" invisible="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_quotation_order_tree" model="ir.ui.view">
+        <field name="name">view.quotation.order.tree</field>
+        <field name="model">quotation.order</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="vendor_id"/>
+                <field name="product_id"/>
+                <field name="partner_ref"/>
+                <field name="status"/>
+                <field name="expected_date"/>
+                <field name="product_qty"/>
+                <field name="unit_of_measure"/>
+                <field name="price_unit"/>
+                <field name="price_subtotal"/>
+                <field name="payment_terms"/>
+                <field name="vat_and_ait"/>
+                <field name="taxes_id"/>
+                <field name="price_with_tax"/>
+            </tree>
+        </field>
+    </record>
+    <!-- Action -->
+    <record id="quotation_order_action" model="ir.actions.act_window">
+        <field name="name">Quotation Order</field>
+        <field name="res_model">quotation.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_quotation_order_tree"/>
+    </record>
+
+</odoo>

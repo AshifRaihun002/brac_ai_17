@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+comparative_statement.access_comparative_statement,access_comparative_statement,comparative_statement.model_comparative_statement,base.group_user,1,1,1,1
+comparative_statement.access_quotation_order,access_quotation_order,comparative_statement.model_quotation_order,base.group_user,1,1,1,1
