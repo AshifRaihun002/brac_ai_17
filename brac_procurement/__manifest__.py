@@ -21,6 +21,7 @@
         'wizard/req_to_rfq_view.xml',
         'wizard/req_wizard_view.xml',
         'wizard/rfq_send_back.xml',
+        'wizard/delivery_schedule_wizard.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
