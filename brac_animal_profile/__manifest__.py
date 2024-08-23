@@ -48,6 +48,7 @@ Long description of module's purpose
         'views/breeding_view.xml',
         'views/name_approval_view.xml',
         'wizard/sent_back_wizard_view.xml',
+        'views/res_config.xml'
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode

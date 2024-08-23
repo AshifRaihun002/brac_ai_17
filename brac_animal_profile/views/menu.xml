@@ -2,6 +2,7 @@
 <odoo>
     <menuitem id="root_brac_animal_menu"
               name="Animal Profile"
+              web_icon="brac_animal_profile,static/description/icon.png"
               sequence="30"/>
 
     <menuitem id="root_brac_animal_configuration"

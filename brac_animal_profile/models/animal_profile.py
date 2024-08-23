@@ -17,7 +17,8 @@ class AnimalProfile(models.Model):
                               ('production', 'Production'),
                               ('isolation', 'Isolation'),
                               ('culling', 'Culling'),
-                              ('dry', 'Dry')], string="State", tracking=True)
+                              ('dry', 'Dry'),
+                              ('lactating', 'Lactating')], string="State", tracking=True)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     animal_name = fields.Char(string="Name", help="Name of the Animal", tracking=True)
     breed_id = fields.Many2one('animal.breed', string="Breed", tracking=True, help="Breed of the Animal")
@@ -232,4 +233,5 @@ class AnimalProfile(models.Model):
 
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = f"{rec.animal_name} - {rec.name}"
+            animal_name = rec.animal_name if rec.animal_name else ''
+            rec.display_name = f"{animal_name} {rec.name}"
