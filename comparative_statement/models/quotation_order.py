@@ -2,7 +2,7 @@ from odoo import api, fields, models, _
 
 
 class QuotationOrder(models.Model):
-    _name = 'quotation.order'
+    _name = 'cs.quotation.order'
     _description = 'Quotation Order'
 
     name = fields.Char(
@@ -36,7 +36,7 @@ class QuotationOrder(models.Model):
         """ Create a sequence for the quotation model """
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
-                vals['name'] = self.env['ir.sequence'].next_by_code('quotation.order')
+                vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
         return super(QuotationOrder, self).create(vals_list)
 
     @api.onchange('product_qty', 'unit_of_measure', 'price_unit')

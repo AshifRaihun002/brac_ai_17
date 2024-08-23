@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_quotation_order_form" model="ir.ui.view">
-        <field name="name">view.quotation.order.form</field>
-        <field name="model">quotation.order</field>
+        <field name="name">view.cs.quotation.order.form</field>
+        <field name="model">cs.quotation.order</field>
         <field name="arch" type="xml">
             <form>
                 <sheet>
@@ -28,8 +28,8 @@
         </field>
     </record>
     <record id="view_quotation_order_tree" model="ir.ui.view">
-        <field name="name">view.quotation.order.tree</field>
-        <field name="model">quotation.order</field>
+        <field name="name">view.cs.quotation.order.tree</field>
+        <field name="model">cs.quotation.order</field>
         <field name="arch" type="xml">
             <tree>
                 <field name="name"/>
@@ -52,7 +52,7 @@
     <!-- Action -->
     <record id="quotation_order_action" model="ir.actions.act_window">
         <field name="name">Quotation Order</field>
-        <field name="res_model">quotation.order</field>
+        <field name="res_model">cs.quotation.order</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_quotation_order_tree"/>
     </record>

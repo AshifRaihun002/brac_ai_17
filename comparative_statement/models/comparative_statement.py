@@ -16,7 +16,7 @@ class ComparativeStatement(models.Model):
     request_by_id = fields.Many2one('res.users', string="Request By", default=lambda self: self.env.user)
     date = fields.Date(string='Date', default=_default_example_date, store=True)
     product_id = fields.Many2one('product.product', string='Product')
-    quotation_ids = fields.One2many('quotation.order', 'cs_lines', string='Quotation Order')
+    quotation_ids = fields.One2many('cs.quotation.order', 'cs_lines', string='Quotation Order')
     lowest_price = fields.Float(string='Lowest Price')
     lowest_bidder = fields.Many2one('res.partner', string='Lowest Bidder')
     lowest_price_ref = fields.Char(string='Lowest Price Ref')
