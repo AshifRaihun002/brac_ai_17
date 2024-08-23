@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_animal_breeding_form" model="ir.ui.view">
+        <field name="name">animal.breeding.form</field>
+        <field name="model">animal.breeding</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="button_create_calf" type="object" string="Create Calf" class="btn-success"
+                            confirm="Are you sure want to create a calf?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="General Information">
+                            <field name="animal_id" domain="[('animal_type', '=', 'bull_mother')]"
+                                   string="Bull Mother"/>
+                            <field name="animal_name"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Breeding" name="breeding_tab">
+                            <field name="breeding_line_ids">
+                                <tree string="Breeding Lines" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="type" required="1"/>
+                                    <field name="product_id"/>
+                                    <field name="bull_id" domain="[('animal_type', '=', 'bull')]"/>
+                                    <field name="heat_result"/>
+                                    <field name="pregnancy_result"/>
+                                    <field name="expected_delivery_date"/>
+                                    <field name="actual_delivery_date"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_animal_breeding_tree" model="ir.ui.view">
+        <field name="name">animal.breeding.tree</field>
+        <field name="model">animal.breeding</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="animal_id"/>
+                <field name="animal_name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_breeding" model="ir.actions.act_window">
+        <field name="name">Breeding</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.breeding</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="root_breeding_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Breeding"
+              groups="brac_animal_profile.group_culling_user"
+              sequence="33"/>
+
+    <menuitem id="breeding_menu"
+              parent="brac_animal_profile.root_breeding_menu"
+              action="action_breeding"
+              name="Breeding"
+              sequence="8"/>
+</odoo>

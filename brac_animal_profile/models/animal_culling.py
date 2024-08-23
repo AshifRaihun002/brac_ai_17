@@ -43,16 +43,17 @@ class AnimalCulling(models.Model):
     move_count = fields.Integer(string="Move Count", compute='_compute_stock_move_count')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
-    approval_history_line_ids = fields.One2many('approval.history', 'culling_id', string="Approval History")
+    approval_history_line_ids = fields.One2many('animal.approval.history', 'culling_id', string="Approval History")
 
-    def _log_approval_history(self, from_stage, to_stage):
-        self.env['approval.history'].create({
+    def _log_approval_history(self, from_stage, to_stage, notes=''):
+        self.env['animal.approval.history'].create({
             'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
             'date': fields.Datetime.now(),
             'from_stage_id': from_stage.id,
             'to_stage_id': to_stage.id,
             'user_id': self.env.user.id,
             'culling_id': self.id,
+            'notes': notes
         })
 
     def action_approve_stage(self):
@@ -63,20 +64,25 @@ class AnimalCulling(models.Model):
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
 
-        if next_stage.is_final():
-            self.approval_stage_id = next_stage.id
-            self.write({
-                'is_approved': True,
-                'state': 'approved'
-            })
-        elif next_stage and self.env.user in next_stage.user_ids:
+        # if next_stage.is_final():
+        #     self.approval_stage_id = next_stage.id
+        #     self.write({
+        #         'is_approved': True,
+        #         'state': 'approved'
+        #     })
+        if next_stage and self.env.user in next_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
         elif next_stage and not self.env.user in next_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
+        else:
+            self.write({
+                'is_approved': True,
+                'state': 'approved'
+            })
 
-    def action_sent_back(self):
+    def action_sent_back(self, notes=''):
         self.ensure_one()
         current_stage = self.approval_stage_id
 
@@ -91,12 +97,23 @@ class AnimalCulling(models.Model):
 
         # Check if the user is allowed to send back to the previous stage
         if previous_stage and self.env.user in previous_stage.user_ids:
-            self._log_approval_history(current_stage, previous_stage)
+            self._log_approval_history(current_stage, previous_stage, notes=notes)
             self.approval_stage_id = previous_stage.id
             self.is_approved = False
             self.state = 'approval_pending'
         else:
             raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    def button_sent_back(self):
+        return {
+            'name': "Approval Send Back",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'approval.sent.back.wizard',
+            'view_id': self.env.ref('brac_animal_profile.sent_back_wizard_form').id,
+            'target': 'new',
+        }
 
     @api.model
     def create(self, vals):

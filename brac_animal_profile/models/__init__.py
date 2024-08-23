@@ -4,4 +4,4 @@ from . import animal_breed, animal_species, heat_sync_protocol, animal_shed, dis
     rearing_line, trial_line, body_weight_lines, deworming_schedule, test_history, vaccination_scedule, disease_history, \
     isolation_line, milk_production_line, milk_composition_test_line, breeding_line, embryo_transfer_line, \
     embryo_transfer, animal_culling, approval_config, purchase_order, stock_move, blood_percentage, product_template, \
-    stock_picking, bull_station, approval_history
+    stock_picking, bull_station, approval_history, animal_breeding, name_approval
