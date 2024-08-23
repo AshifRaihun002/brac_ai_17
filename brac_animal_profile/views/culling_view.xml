@@ -20,7 +20,7 @@
 
                     <button name="action_approve_stage" type="object" string="Approve"
                             class="btn-success" invisible="is_approved == True"/>
-                    <button name="action_sent_back" type="object" string="Sent Back" class="btn-info"
+                    <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
                             invisible="is_approved == True"/>
 
                     <field name="state" widget="statusbar"/>
@@ -87,6 +87,7 @@
                                     <field name="from_stage_id"/>
                                     <field name="to_stage_id"/>
                                     <field name="user_id"/>
+                                    <field name="notes"/>
                                 </tree>
                             </field>
                         </page>

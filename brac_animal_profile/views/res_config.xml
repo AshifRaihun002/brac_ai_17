@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.animal.profile</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="15"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Animal Profile" string="Animal Profile" name="animal_profile">
+                    <block title="Animal Profile Settings" name="animal_profile">
+                        <setting string="Asset Model"
+                                 help="Select the Asset Model"
+                                 id="asset_model_setting">
+                            <field name="asset_model_id"/>
+                            <div class="content-group"
+                                 id="group_asset_model_id_setting">
+                                <div class="text-warning mt16">
+                                    <strong>Save</strong>
+                                    this page and come back here to set up the
+                                    feature!
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_action" model="ir.actions.act_window">
+        <field name="name">Configuration</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module' : 'brac_animal_profile', 'bin_size': False}</field>
+    </record>
+
+    <menuitem id="animal_profile_settings_menu_action"
+              name="Settings"
+              parent="brac_animal_profile.root_brac_animal_configuration"
+              action="res_config_settings_action"
+              sequence="7"/>
+
+</odoo>

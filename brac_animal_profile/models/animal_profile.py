@@ -1,12 +1,14 @@
 from odoo import models, fields, api, _
 from datetime import datetime, timedelta, date
 from dateutil.relativedelta import relativedelta
+from odoo.exceptions import UserError
 
 
 class AnimalProfile(models.Model):
     _name = 'animal.profile'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Animal Profile'
+    _rec_names_search = ['animal_name', 'name']
 
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
     state = fields.Selection([('quarantine', 'Quarantine'),
@@ -15,7 +17,8 @@ class AnimalProfile(models.Model):
                               ('production', 'Production'),
                               ('isolation', 'Isolation'),
                               ('culling', 'Culling'),
-                              ('dry', 'Dry')], string="State", tracking=True)
+                              ('dry', 'Dry'),
+                              ('lactating', 'Lactating')], string="State", tracking=True)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     animal_name = fields.Char(string="Name", help="Name of the Animal", tracking=True)
     breed_id = fields.Many2one('animal.breed', string="Breed", tracking=True, help="Breed of the Animal")
@@ -28,7 +31,15 @@ class AnimalProfile(models.Model):
                               help="Gender of the Animal")
     blood_percentage_id = fields.Many2one('blood.percentage', string="Blood Percentage",
                                           help="Blood Percentage of the Animal", tracking=True)
-    mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder", help="Mark the bull as Repeat Breeder")
+    sire_id = fields.Char(string="Sire", help="Sire of the Animal", tracking=True)
+    dam_id = fields.Char(string="Dam", help="Dam of the Animal", tracking=True)
+    grand_sire_id = fields.Char(string="Grand Sire", help="Grand Sire of the Animal", tracking=True)
+    grand_dam_id = fields.Char(string="Grand Dam", help="Grand Dam of the Animal", tracking=True)
+    grand_grand_sire_id = fields.Char(string="Grand Grand Sire", help="Grand Grand Sire of the Animal", tracking=True)
+    grand_grand_dam_id = fields.Char(string="Grand Grand Dam", help="Grand Grand Dam of the Animal", tracking=True)
+    calf_id = fields.Char(string="Calf", help="Calf ID of the Animal", tracking=True)
+    mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder", help="Mark the bull as Repeat Breeder",
+                                            tracking=True)
     purchase_order_id = fields.Many2one('purchase.order', string="Purchase Order Reference",
                                         help="Purchase Order of the Animal")
     purchase_date = fields.Date(string="Purchase Date", help="Purchase Date of the Animal",
@@ -46,7 +57,8 @@ class AnimalProfile(models.Model):
     quarantine_height = fields.Float(string="Quarantine Height", help="Quarantine Height of the Animal")
     quarantine_bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
                                             string="BCS Score at quarantine", help="BCS Score at quarantine")
-    animal_type = fields.Selection([('bull', 'Bull'),
+    marked_as_bull = fields.Boolean(string="Mark as Bull", help="Mark the Animal as Bull", tracking=True)
+    animal_type = fields.Selection([('none', 'None'), ('bull', 'Bull'),
                                     ('bull_mother', 'Bull Mother'),
                                     ('calf', 'Calf'),
                                     ('heifer', 'Heifer'),
@@ -67,9 +79,9 @@ class AnimalProfile(models.Model):
     milk_production_line_ids = fields.One2many('milk.production.line', 'animal_id', string="Milk Production Lines")
     milk_composition_test_line_ids = fields.One2many('milk.composition.test.line', 'animal_id',
                                                      string="Milk Composition Test Lines")
-    breeding_line_ids = fields.One2many('breeding.line', 'animal_id', string="Breeding Lines")
+    animal_breeding_line_ids = fields.One2many('animal.breeding', 'animal_id', string="Breeding Ref")
     product_id = fields.Many2one('product.product', string="Product", help="Product of the Animal")
-    lot_id = fields.Many2one('stock.quant', string="Lot", help="Lot of the Animal")
+    lot_id = fields.Many2one('stock.lot', string="Lot", help="Lot of the Animal")
 
     @api.depends('date_of_birth')
     def _compute_animal_age(self):
@@ -104,7 +116,122 @@ class AnimalProfile(models.Model):
                     vals['date_of_birth']).strftime('%m') or False
                 dob_year = vals.get('date_of_birth', False) and fields.Date.from_string(
                     vals['date_of_birth']).strftime('%y') or False
-                vals['name'] = f"{purchase_year}-{int(sequence_number)}-{dob_month}-{dob_year}"
+                vals['name'] = f"{purchase_year}{int(sequence_number)}{dob_month}{dob_year}"
+            elif type == 'in_situ':
+                current_year = fields.Date.today().strftime('%y')
+                breed_name = self.breed_id.name[
+                             :3].upper() if self.breed_id else ''  # Use first 3 letters of breed name
+
+                # Generate a random sequence
+                random_sequence = self.env['ir.sequence'].next_by_code('animal.profile.calf') or '000'
+
+                # Construct the calf sequence name
+                sequence = f"B{current_year}{breed_name}{random_sequence}"
+                vals['name'] = sequence
             else:
                 vals['name'] = self.env['ir.sequence'].next_by_code('animal.profile')
         return super(AnimalProfile, self).create(vals)
+
+    # def button_create_calf(self):
+    #     for record in self:
+    #         if not record.bull_station_id:
+    #             raise UserError(_('Please select Bull Station.'))
+    #         if not record.breed_id:
+    #             raise UserError(_('Please select Breed.'))
+    #
+    #         # Get the current year and breed name
+    #         current_year = fields.Date.today().strftime('%y')
+    #         breed_name = record.breed_id.name[
+    #                      :3].upper() if record.breed_id else ''  # Use first 3 letters of breed name
+    #
+    #         # Generate a random sequence
+    #         random_sequence = self.env['ir.sequence'].next_by_code('animal.profile.calf') or '000'
+    #
+    #         # Construct the calf sequence name
+    #         calf_sequence = f"B{current_year}{breed_name}{random_sequence}"
+    #
+    #         # Create a new animal profile for the calf
+    #         calf_values = {
+    #             'name': calf_sequence,
+    #             'date_of_birth': fields.Date.today(),
+    #             'breed_id': record.breed_id.id,
+    #             'bull_station_id': record.bull_station_id.id,
+    #             'animal_type': 'calf',  # Set animal_type to 'calf'
+    #             'dam_id': record.name,  # Assuming this animal is the dam
+    #             'type': 'in_situ',  # Automatically set to in-situ
+    #         }
+    #         calf = self.env['animal.profile'].create(calf_values)
+    #
+    #         # Check if there is a product linked to the animal profile
+    #         if record.product_id:
+    #             # Create a new lot
+    #             lot_values = {
+    #                 'name': calf_sequence,  # Use the calf sequence as the lot name
+    #                 'product_id': record.product_id.id,
+    #             }
+    #             lot = self.env['stock.lot'].create(lot_values)
+    #
+    #             # Create a new stock quant linked to the newly created lot
+    #             quant_values = {
+    #                 'product_id': record.product_id.id,
+    #                 'location_id': record.bull_station_id.warehouse_id.lot_stock_id.id,  # Set appropriate location
+    #                 'quantity': 1,
+    #                 'lot_id': lot.id,  # Link to the newly created lot
+    #             }
+    #             self.env['stock.quant'].create(quant_values)
+    #
+    #             # Link the created lot with the new calf profile
+    #             calf.lot_id = lot.id
+    #
+    #     return True
+
+    def button_mark_bull(self):
+        for record in self:
+            # Ensure this action is only applicable to calves
+            if record.animal_type != 'calf':
+                raise UserError(_('This action is only applicable to calves.'))
+            if not record.breed_id:
+                raise UserError(_('Please select Breed.'))
+            if not record.bull_station_id:
+                raise UserError(_('Please select Bull Station.'))
+            if record.marked_as_bull:
+                raise UserError(_('This bull is already marked as bull.'))
+
+            # Get the current year and breed name
+            current_year = fields.Date.today().strftime('%y')
+            breed_name = record.breed_id.name[
+                         :3].upper() if record.breed_id else 'UNK'  # Use first 3 letters of breed name
+
+            # Generate a sequence for the new bull
+            sequence_number = self.env['ir.sequence'].next_by_code('animal.profile') or '000'
+
+            # Construct the bull ID
+            bull_id = f"B{current_year}{breed_name}{sequence_number}"
+            if record.lot_id:
+                record.lot_id.name = bull_id
+
+            # Create a new animal profile for the bull
+            bull_values = {
+                'name': bull_id,
+                'date_of_birth': record.date_of_birth,
+                'breed_id': record.breed_id.id,
+                'shed_id': record.shed_id.id,
+                'species_id': record.species_id.id,
+                'dam_id': record.dam_id,
+                'type': record.type,
+                'animal_type': 'none',
+                'product_id': record.product_id.id,  # Use the same product_id as the calf
+                'lot_id': record.lot_id.id,  # Use the same lot_id as the calf
+                'bull_station_id': record.bull_station_id.id,
+                'calf_id': record.name,
+                'marked_as_bull': True,
+            }
+            self.write({'marked_as_bull': True})
+            self.env['animal.profile'].create(bull_values)
+
+        return True
+
+    def _compute_display_name(self):
+        for rec in self:
+            animal_name = rec.animal_name if rec.animal_name else ''
+            rec.display_name = f"{animal_name} {rec.name}"

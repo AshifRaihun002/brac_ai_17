@@ -23,16 +23,11 @@
             <field name="arch" type="xml">
                 <form string="Procurement Process">
                     <header>
-<!--                        <field name="stage_id" domain="[('approval_module', '=', 'procurement_process_approval_module'),('approval_type','=','procurement_process')]" widget="statusbar"/>-->
-<!--                        <button string="Approve"-->
-<!--                            name="approve_pp"-->
-<!--                            type="object"-->
-<!--                            class="oe_highlight" invisible="state in ('draft','done')"/>-->
 
-                        <button string="Confirm" name="confirm" type="object" class="oe_highlight" invisible="state in ('confirm','in_process','done')" />
-                        <button string="LOT-Generate" name="action_generate_lot" type="object" class="oe_highlight" invisible="state in ('draft','done','lot_generated')"/>
-                        <button string="LOT-Reset" name="reset_lot" type="object" class="oe_highlight" invisible="state in ('confirm','done')"    />
-                        <button string="RFQ-Generate" name="action_generate_rfq" type="object" class="oe_highlight" invisible="state in ('confirm','draft','done')"/>
+                        <button string="Confirm" name="confirm" type="object" class="oe_highlight" invisible="state in ('confirm','lot_generated','done')" />
+                        <button string="LOT-Generate" name="action_generate_lot" type="object" class="oe_highlight" invisible="state in ('draft','done',)"/>
+                        <button string="LOT-Reset" name="reset_lot" type="object" class="oe_highlight" invisible="state in ('done')"    />
+                        <button string="RFQ-Generate" name="action_generate_rfq" type="object" class="oe_highlight" invisible="state in ('confirm','draft')"/>
                         <button string="Cancel"
                                 invisible="state not in ('confirm','in_process','done')"
                                 name="action_approval_cancel"

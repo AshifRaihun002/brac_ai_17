@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.1',
+    'version': '17.0.0.3',
 
 
     # any module necessary for this one to work correctly
@@ -45,6 +45,10 @@ Long description of module's purpose
         'views/blood_configuration_view.xml',
         'views/product_template_view.xml',
         'views/bull_station_view.xml',
+        'views/breeding_view.xml',
+        'views/name_approval_view.xml',
+        'wizard/sent_back_wizard_view.xml',
+        'views/res_config.xml'
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode
