@@ -19,13 +19,10 @@ class BreedingLine(models.Model):
     actual_delivery_date = fields.Date(string="Actual Delivery Date", help="Actual Delivery Date of the Animal")
     remarks = fields.Text(string="Remarks")
     product_id = fields.Many2one('product.product', string="Straw/Semen", help="Straw/Semen used for AI")
-    animal_id = fields.Many2one('animal.profile', string="Animal", index=True, ondelete='cascade',
-                                default=lambda self: self._default_animal_id(), readonly=True)
+    bull_id = fields.Many2one('animal.profile', string="Bull", help="Which Bull's Straw/Semen is used")
     company_id = fields.Many2one('res.company', string="Company", default=lambda self: self.env.company)
-
-    @api.model
-    def _default_animal_id(self):
-        return self.env.context.get('default_animal_id')
+    breeding_id = fields.Many2one('animal.breeding', string="Breeding")
+    is_mail_sent = fields.Boolean(string="Is Mail Sent", default=False)
 
     @api.depends('pregnancy_result', 'date')
     def _compute_expected_delivery_date(self):
@@ -39,6 +36,8 @@ class BreedingLine(models.Model):
         template = self.env.ref('brac_animal_profile.breeding_email_template')
         future_date = fields.Date.today() + timedelta(days=15)
         delivery_mail_to_send = self.sudo().search(
-            [("expected_delivery_date", "=", future_date), ("pregnancy_result", "=", "positive")])
+            [("expected_delivery_date", "=", future_date), ("pregnancy_result", "=", "positive"),
+             ("is_mail_sent", "=", False)])
         for record in delivery_mail_to_send:
             template.send_mail(record.id, force_send=True)
+            record.write({'is_mail_sent': True})
