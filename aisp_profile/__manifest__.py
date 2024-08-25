@@ -17,7 +17,7 @@ Long description of module's purpose
     'version': '17.0.0.4',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'sale', 'roadmap_conf', 'area_sales_center', 'sale_management'],
+    'depends': ['base', 'sale', 'roadmap_conf', 'area_sales_center', 'sale_management','hr'],
 
     # always loaded
     'data': [
