@@ -1,5 +1,56 @@
 <odoo>
   <data>
+
+    <record model="ir.ui.view" id="view_advance_management_form">
+        <field name="name">brac.advance.management.form</field>
+        <field name="model">brac.advance.management</field>
+        <field name="arch" type="xml">
+            <form string="Advance Management">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="reference_code"/>
+                            <field name="date_of_advance"/>
+                        </group>
+                        <group>
+                            <field name="aisp_name"/>
+                            <field name="aisp_id"/>
+                        </group>
+                        <group>
+                            <field name="zone"/>
+                            <field name="region"/>
+                            <field name="asc_id"/>
+                        </group>
+                        <group>
+                            <field name="advance_received"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="view_advance_management_tree">
+        <field name="name">brac.advance.management.tree</field>
+        <field name="model">brac.advance.management</field>
+        <field name="arch" type="xml">
+            <tree string="Advance Management">
+                <field name="reference_code"/>
+                <field name="date_of_advance"/>
+                <field name="aisp_name"/>
+                <field name="zone"/>
+                <field name="region"/>
+                <field name="advance_received"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_advance_management" model="ir.actions.act_window">
+        <field name="name">Advance Management</field>
+        <field name="res_model">brac.advance.management</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_advance_management_tree"/>
+    </record>
+
+    <menuitem id="menu_sales_target" name="Advance Management" parent="sale.sale_menu_root" action="action_advance_management"/>
     <!-- explicit list view definition -->
 <!--
     <record model="ir.ui.view" id="advance_for_aisp.list">

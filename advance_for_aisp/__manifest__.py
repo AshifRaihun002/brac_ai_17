@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'account'],
+    'depends': ['area_sales_center','aisp_profile','base', 'account','sale_management'],
 
     # always loaded
     'data': [
