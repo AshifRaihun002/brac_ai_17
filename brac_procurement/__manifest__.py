@@ -28,6 +28,9 @@
         'views/purchase_requisition_view.xml',
         'views/procurement_process.xml',
         'views/request_for_quotation.xml',
+        'views/brac_evalualition_criteria.xml',
+        'views/brac_tender_submission.xml',
+        'views/brac_tender_template_view.xml',
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',  # Report action file
     ],

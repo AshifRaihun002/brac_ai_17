@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View for Brac Evaluation Criteria -->
+    <record id="view_brac_evaluation_criteria_form" model="ir.ui.view">
+        <field name="name">brac.evaluation.criteria.form</field>
+        <field name="model">brac.evaluation.criteria</field>
+        <field name="arch" type="xml">
+            <form string="Brac Evaluation Criteria" create="true" edit="true">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="brac_evaluation_type" widget="radio"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Brac Evaluation Criteria -->
+    <record id="view_brac_evaluation_criteria_tree" model="ir.ui.view">
+        <field name="name">brac.evaluation.criteria.tree</field>
+        <field name="model">brac.evaluation.criteria</field>
+        <field name="arch" type="xml">
+            <tree string="Brac Evaluation Criteria">
+                <field name="name"/>
+                <field name="brac_evaluation_type" widget="radio"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action to open the views -->
+    <record id="action_brac_evaluation_criteria" model="ir.actions.act_window">
+        <field name="name">Brac Evaluation Criteria</field>
+        <field name="res_model">brac.evaluation.criteria</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_brac_evaluation_criteria_tree"/>
+    </record>
+
+    <!-- Menu Item to access Brac Evaluation Criteria -->
+    <menuitem id="menu_brac_evaluation_criteria"
+              name="Evaluation Criteria"
+              parent="purchase.menu_purchase_config"
+              action="action_brac_evaluation_criteria"
+              sequence="16"/>
+</odoo>

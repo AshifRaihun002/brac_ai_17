@@ -154,6 +154,26 @@ class RequestForQuotation(models.Model):
     #     compute='_compute_lot_number',
     #     store=True
     # )
+
+    brac_evaluation_id = fields.One2many(
+        comodel_name='brac.evaluation.criteria',
+        inverse_name='rfq_id',
+        string= "Evaluation Criteria",
+        copy=True, auto_join=True
+    )
+    brac_tender_submission_id = fields.One2many(
+        comodel_name='brac.tender.submission.criteria',
+        inverse_name='rfq_id',
+        string="Tender Submission Criteria",
+        copy=True, auto_join=True
+    )
+
+    brac_tender_template= fields.One2many(
+        comodel_name='brac.tender.template',
+        inverse_name='rfq_id',
+        string="Tender Template",
+        copy=True, auto_join=True)
+
     procurement_id = fields.Many2one(
         comodel_name='procurement.process',
         string='Procurement Process',
@@ -181,6 +201,16 @@ class RequestForQuotation(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
+
+    tender_submission_date = fields.Datetime(string='Tender Submission Date', required=False, default=datetime.today())
+    tnder_pendaing_date = fields.Datetime(string='Pending Date')
+    offer_validity = fields.Selection([('yse', 'Yes'),
+                                           ('no', 'NO')],
+                                          string='Offer Validity', required=False)
+    is_noal = fields.Boolean(
+        "Is NOAL",
+        default=False)
+    is_alternative_offer = fields.Boolean(string="Is Alternative Offer", default=False)
 
     def _compute_user_requisition_can_approve(self):
         for records in self:

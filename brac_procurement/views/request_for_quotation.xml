@@ -52,6 +52,7 @@
                             <field name="initiator"/>
                             <field name="purchase_type" widget="radio"/>
                             <field name="department_name"/>
+
                         </group>
 
                         <group>
@@ -112,6 +113,36 @@
                                     </tree>
                                 </field>
                             </page>
+                            <page string="RFQ Evaluation Criteria">
+                                 <field name="brac_evaluation_id">
+                                    <tree string="Evaluation Criteria">
+                                        <field name="name"/>
+                                        <field name="brac_evaluation_type" widget="radio"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Tender Submission Criteria">
+                                <field name="brac_tender_submission_id" options="{'no_create': False, 'no_open': False}" >
+                                </field>
+                            </page>
+
+                             <page string="Tender Template">
+                                <field name="brac_tender_template" options="{'no_create': False, 'no_open': False}" >
+                                </field>
+                            </page>
+
+                            <page string="Tender Submission Details">
+
+                                <group>
+                                    <field name="tender_submission_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
+                                    <field name="tnder_pendaing_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
+                                    <field name="offer_validity" options="{'no_create': False, 'no_open': False}" widget="radio"/>
+                                    <field name="is_noal" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
+                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
+                                </group>
+
+                            </page>
+
                         </notebook>
                     </sheet>
                     <div class="oe_chatter">
