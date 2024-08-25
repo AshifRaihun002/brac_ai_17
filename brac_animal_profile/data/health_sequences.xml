@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_deworming_schedule" model="ir.sequence">
+            <field name="name">Deworming Schedule Sequence</field>
+            <field name="code">deworming.schedule</field>
+            <field name="prefix">DS-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_vaccination_schedule" model="ir.sequence">
+            <field name="name">Vaccination Schedule Sequence</field>
+            <field name="code">vaccination.schedule</field>
+            <field name="prefix">VS-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_disease_history" model="ir.sequence">
+            <field name="name">Disease History Sequence</field>
+            <field name="code">disease.history</field>
+            <field name="prefix">DH-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_test_history" model="ir.sequence">
+            <field name="name">Test History Sequence</field>
+            <field name="code">test.history</field>
+            <field name="prefix">TH-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

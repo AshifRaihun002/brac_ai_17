@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_with_insurance" model="ir.ui.view">
+        <field name="name">sale.order.form.view.insurance</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group[@name='sale_header']/group[@name='order_details']" position="after">
+                <group name="insurance_premium">
+                    <field name="aisp_insurance_amount"/>
+                    <field name="brac_insurance_amount"/>
+                </group>
+            </xpath>
+            <div name="so_button_below_order_lines" position="inside">
+                <button
+                        string="Add Insurance"
+                        name="action_apply_insurance"
+                        type="object"/>
+            </div>
+        </field>
+    </record>
+    <record id="view_order_tree_with_insurance" model="ir.ui.view">
+        <field name="name">sale.order.tree.view.insurance</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='company_id'][2]" position="after">
+                <field name="aisp_insurance_amount" optional="show" invisible="aisp_insurance_amount == 0"/>
+                <field name="brac_insurance_amount" optional="show" invisible="brac_insurance_amount == 0"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,59 @@
+# -*- coding: utf-8 -*-
+{
+    'name': "Animal Profile",
+
+    'summary': "This module is for managing all kinds of animal profiles.",
+
+    'description': """
+Long description of module's purpose
+    """,
+
+    'author': "Farhan",
+    'website': "https://www.mirinfosys.com",
+
+    # Categories can be used to filter modules in modules listing
+    # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
+    # for the full list
+    'category': 'Uncategorized',
+
+    'version': '17.0.0.3',
+
+
+    # any module necessary for this one to work correctly
+    'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock'],
+
+    # always loaded
+    'data': [
+        'security/ir.model.access.csv',
+        'security/security_groups.xml',
+        'data/animal_profile_sequence.xml',
+        'data/health_sequences.xml',
+        'data/deworming_vaccination_mail_template.xml',
+        'data/breeding_mail_template.xml',
+        'data/animal_cron_data.xml',
+        'views/menu.xml',
+        'views/breed_configurations_view.xml',
+        'views/species_configurations_view.xml',
+        'views/disposal_method_configurations_view.xml',
+        'views/heat_sync_configurations_view.xml',
+        'views/shed_configurations_view.xml',
+        'views/animal_profile_view.xml',
+        'views/health_view.xml',
+        'views/embryo_transfer_view.xml',
+        'views/culling_view.xml',
+        'views/purchase_order.xml',
+        'views/blood_configuration_view.xml',
+        'views/product_template_view.xml',
+        'views/bull_station_view.xml',
+        'views/breeding_view.xml',
+        'views/name_approval_view.xml',
+        'wizard/sent_back_wizard_view.xml',
+        'views/res_config.xml'
+        # 'views/stock_picking_view.xml',
+    ],
+    # only loaded in demonstration mode
+    'demo': [
+        'demo/demo.xml',
+    ],
+    'license': 'LGPL-3',
+}

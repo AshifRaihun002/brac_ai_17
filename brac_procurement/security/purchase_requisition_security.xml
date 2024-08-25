@@ -1,0 +1,59 @@
+<odoo>
+    <data noupdate="1">
+        <!-- Define the module category for Purchase Requisitions -->
+        <record id="module_category_purchase_requisition" model="ir.module.category">
+            <field name="name">Purchase Requisitions</field>
+            <field name="description">Module for managing purchase requisitions.</field>
+            <field name="sequence" eval="10"/>
+        </record>
+
+        <!-- Define a group for purchase requisition managers -->
+        <record id="group_purchase_requisition_manager" model="res.groups">
+            <field name="name">Requisition Manager</field>
+            <field name="category_id" ref="module_category_purchase_requisition"/>
+        </record>
+
+        <!-- Define a group for purchase requisition users -->
+        <record id="group_purchase_requisition_user" model="res.groups">
+            <field name="name">Requisition User</field>
+            <field name="category_id" ref="module_category_purchase_requisition"/>
+        </record>
+
+        <record id="module_category_procurement_process" model="ir.module.category">
+            <field name="name">Procurement Process</field>
+            <field name="description">Module for managing the procurement process.</field>
+            <field name="sequence" eval="10"/>
+        </record>
+
+        <!-- Define a group for Procurement Process managers -->
+        <record id="group_procurement_process_manager" model="res.groups">
+            <field name="name">Procurement Process Manager</field>
+            <field name="category_id" ref="module_category_procurement_process"/>
+        </record>
+
+        <!-- Define a group for Procurement Process users -->
+        <record id="group_procurement_process_user" model="res.groups">
+            <field name="name">Procurement Process User</field>
+            <field name="category_id" ref="module_category_procurement_process"/>
+        </record>
+
+        <record id="module_category_request_for_quotation" model="ir.module.category">
+            <field name="name">Request for Quotations</field>
+            <field name="description">Module for managing requests for quotations.</field>
+            <field name="sequence" eval="10"/>
+        </record>
+
+        <!-- Define a group for RFQ managers -->
+        <record id="group_rfq_manager" model="res.groups">
+            <field name="name">RFQ Manager</field>
+            <field name="category_id" ref="module_category_request_for_quotation"/>
+        </record>
+
+        <!-- Define a group for RFQ users -->
+        <record id="group_rfq_user" model="res.groups">
+            <field name="name">RFQ User</field>
+            <field name="category_id" ref="module_category_request_for_quotation"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="breeding_email_template" model="mail.template">
+        <field name="name">Expected Delivery Date Mail Notification</field>
+        <field name="model_id" ref="brac_animal_profile.model_breeding_line"/>
+        <field name="subject">Expected Delivery Date Reminder for {{ object.bull_id.name }}</field>
+        <field name="description">Expected Delivery Date Mail Notification</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                This is to remind you of the Expected Delivery date of Bull Mother
+                <strong>
+                    <t t-out="object.bull_id.name"/>.
+                </strong>
+                The Expected Delivery date is:
+                <strong>
+                    <t t-out="object.expected_delivery_date"/>
+                </strong>
+                <br/>
+                Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards,
+                <br/>
+                <strong>
+                    <t t-out="object.company_id.name"/>
+                </strong>
+            </div>
+        </field>
+    </record>
+
+    <record id="et_delivery_email_template" model="mail.template">
+        <field name="name">Expected Delivery Date Mail Notification</field>
+        <field name="model_id" ref="brac_animal_profile.model_embryo_transfer_line"/>
+        <field name="subject">Expected Delivery Date Reminder for {{ object.embryo_transfer_id.animal_id.name }}</field>
+        <field name="description">Expected Delivery Date Mail Notification</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                This is to remind you of the Expected Delivery date of Bull Mother
+                <strong>
+                    <t t-out="object.embryo_transfer_id.animal_id.name"/>
+                </strong>
+                , and the embryo transfer reference is
+                <strong>
+                    <t t-out="object.embryo_transfer_id.name"/>
+                </strong>.
+                The Expected Delivery date is:
+                <strong>
+                    <t t-out="object.expected_delivery_date"/>
+                </strong>
+                <br/>
+                Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards,
+                <br/>
+                <strong>
+                    <t t-out="object.company_id.name"/>
+                </strong>
+            </div>
+        </field>
+    </record>
+</odoo>

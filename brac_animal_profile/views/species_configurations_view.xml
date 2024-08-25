@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_animal_species_form" model="ir.ui.view">
+        <field name="name">animal.species.form</field>
+        <field name="model">animal.species</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_species_tree" model="ir.ui.view">
+        <field name="name">animal.species.tree</field>
+        <field name="model">animal.species</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_species" model="ir.actions.act_window">
+        <field name="name">Species</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.species</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <menuitem id="animal_species_menu"
+              parent="brac_animal_profile.root_brac_animal_configuration"
+              action="action_species"
+              name="Species"
+              sequence="20"/>
+</odoo>

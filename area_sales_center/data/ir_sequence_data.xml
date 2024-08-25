@@ -1,0 +1,11 @@
+<!-- data/ir_sequence_data.xml -->
+<odoo>
+    <data noupdate="1">
+        <record id="seq_area_sales_center" model="ir.sequence">
+            <field name="name">Area Sales Center</field>
+            <field name="code">area.sales.center.sequence</field>
+            <field name="prefix">ASC-</field>
+            <field name="padding">3</field>
+        </record>
+    </data>
+</odoo>

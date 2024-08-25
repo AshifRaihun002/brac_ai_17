@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_brac_sales_target,brac.sales.target,model_brac_sales_target,base.group_user,1,1,1,1
+access_brac_sales_target_line,brac.sales.target.line,model_brac_sales_target_line,base.group_user,1,1,1,1
+access_brac_aisp_sales_target_line,brac.aisp.sales.target.line,model_brac_aisp_sales_target_line,base.group_user,1,1,1,1
+access_target_approval_history,target.approval.history,model_target_approval_history,base.group_user,1,1,1,1
+sales_target.access_approval_send_back_wizard,access_approval_send_back_wizard,sales_target.model_approval_send_back_wizard,base.group_user,1,1,1,1

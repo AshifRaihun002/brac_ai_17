@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sales_settings_inherit_jss" model="ir.ui.view">
+        <field name="name">sale.config.settings.jss</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="connectors_setting_container" position="after">
+                <block title="JSS Configuration" name="jss_setting_container">
+                    <setting id="jss_eligible_years" string="Eligible Number of Years"
+                             help="Set the minimum number of years required for JSS eligibility.">
+                        <field name="eligible_years"/>
+                    </setting>
+                    <setting id="jss_eligible_sales_quantity" string="Eligible Sales Quantity"
+                             help="Set the minimum sales quantity required for JSS eligibility.">
+                        <field name="eligible_sales_quantity"/>
+                    </setting>
+                    <setting id="jss_product_id" string="AISP JSS Product"
+                             help="Product associated with this AISP JSS configuration.">
+                        <field name="jss_product_id"/>
+                    </setting>
+                    <setting id="aisp_contributed_jss_amount" string="JSS amount contributed by AISP"
+                             help="Set the JSS Amount for AISP.">
+                        <field name="aisp_contributed_jss"/>
+                    </setting>
+                    <setting id="brac_contributed_jss_amount" string="JSS amount contributed by BRAC"
+                             help="Set the JSS Amount for BRAC.">
+                        <field name="brac_contributed_jss"/>
+                    </setting>
+                    <setting id="jss_journal" string="JSS Journal"
+                             help="Set the journal for the brac JSS.">
+                        <field name="jss_journal"/>
+                    </setting>
+                    <setting id="insurance_expense_account" string="JSS Expense Accouunt"
+                             help="Set the expense account for the brac JSS.">
+                        <field name="jss_expense_account"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+    <!--    <record id="view_jss_configuration_form" model="ir.ui.view">-->
+    <!--        <field name="name">jss.configuration.form</field>-->
+    <!--        <field name="model">jss.configuration</field>-->
+    <!--        <field name="arch" type="xml">-->
+    <!--            <form string="JSS Configuration">-->
+    <!--                <sheet>-->
+    <!--                    <group>-->
+    <!--                        <field name="eligible_years"/>-->
+    <!--                        <field name="eligible_sales_quantity"/>-->
+    <!--                    </group>-->
+    <!--                </sheet>-->
+    <!--            </form>-->
+    <!--        </field>-->
+    <!--    </record>-->
+
+    <!--    <record id="action_jss_configuration" model="ir.actions.act_window">-->
+    <!--        <field name="name">JSS Configuration</field>-->
+    <!--        <field name="res_model">jss.configuration</field>-->
+    <!--        <field name="view_mode">form</field>-->
+    <!--        <field name="view_id" ref="view_jss_configuration_form"/>-->
+    <!--        <field name="target">new</field>-->
+    <!--    </record>-->
+    <!--    <menuitem id="menu_jss_configuration"-->
+    <!--              name="JSS Configuration"-->
+    <!--              parent="sale.sale_menu_config"-->
+    <!--              action="action_jss_configuration"-->
+    <!--              sequence="10"/>-->
+</odoo>

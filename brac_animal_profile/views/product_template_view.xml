@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="product_template_view_form_animal" model="ir.ui.view">
+        <field name="name">product.template.view.form.animal</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[@name='options']/span[2]" position="after">
+                <span class="d-inline-block">
+                    <field name="is_animal_product"/>
+                    <label for="is_animal_product"/>
+                </span>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='general_information']/group[1]/group[1]/field[@name='detailed_type']"
+                   position="after">
+                <field name="blood_percentage_id" invisible="is_animal_product == False" required="is_animal_product == True"/>
+                <field name="breed_id" invisible="is_animal_product == False" required="is_animal_product == True"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

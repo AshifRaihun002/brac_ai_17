@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_heat_sync_protocol_form" model="ir.ui.view">
+        <field name="name">heat.sync.protocol.form</field>
+        <field name="model">heat.sync.protocol</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_heat_sync_protocol_tree" model="ir.ui.view">
+        <field name="name">heat.sync.protocol.tree</field>
+        <field name="model">heat.sync.protocol</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_heat_sync_protocol" model="ir.actions.act_window">
+        <field name="name">Heat Sync Protocol</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">heat.sync.protocol</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <menuitem id="animal_heat_sync_protocol_menu"
+              parent="brac_animal_profile.root_brac_animal_configuration"
+              action="action_heat_sync_protocol"
+              name="Heat Sync Protocol"
+              sequence="70"/>
+</odoo>
