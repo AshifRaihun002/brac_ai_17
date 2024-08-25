@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sales_requisition,sales.requisition,model_sales_requisition,base.group_user,1,1,1,1
+access_sales_requisition_approval_history,sales.requisition.approval.history,model_sales_requisition_approval_history,base.group_user,1,1,1,1
+access_sales_requisition_line,sales.requisition.line,model_sales_requisition_line,base.group_user,1,1,1,1

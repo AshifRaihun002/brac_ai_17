@@ -21,7 +21,7 @@ class AdvanceManagement(models.Model):
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", related='aisp_id.asc_id')
     zone = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id')
     region = fields.Many2one('misl.region', string="Region", related='asc_id.region_id')
-    date_of_advance = fields.Date(string="Date of Advance", required=True)
+    date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.today(), required=True)
     advance_received = fields.Float(string="Advance received", required=True)
     account_id = fields.Many2one('account.account', string="Account")
     journal_id = fields.Many2one('account.journal', string="Journal")
@@ -52,6 +52,7 @@ class AdvanceManagement(models.Model):
     def create(self, vals):
         vals['reference_code'] = self.env['ir.sequence'].next_by_code('brac.advance') or 'New'
         return super(AdvanceManagement, self).create(vals)
+
     def action_approve_stage(self):
         self.ensure_one()
         current_stage = self.approval_stage_id

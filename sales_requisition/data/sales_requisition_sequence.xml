@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_requisition_id" model="ir.sequence">
+            <field name="name">Requisition ID</field>
+            <field name="code">sales.requisition.number</field>
+            <field name="prefix">REQ-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_requisition_name_id" model="ir.sequence">
+            <field name="name">Requisition Name</field>
+            <field name="code">sales.requisition.name</field>
+            <field name="prefix">REQ-</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

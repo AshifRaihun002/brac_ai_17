@@ -1,0 +1,154 @@
+<odoo>
+    <data>
+        <record id="view_sale_requisition_form" model="ir.ui.view">
+            <field name="name">sales.requisition.form</field>
+            <field name="model">sales.requisition</field>
+            <field name="arch" type="xml">
+
+                <form string="Sales Requisition">
+                    <header>
+                        <field name="is_approved" invisible="1"/>
+                        <button name="action_approve_stage" type="object" string="Approve"
+                                class="btn-success" invisible="is_approved == True"/>
+                        <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                                invisible="is_approved == True"/>
+
+                        <field name="state" widget="statusbar"/>
+                        <field name="approval_stage_id" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="requisition_number" string="Requisition Number" required="1"/>
+                                <field name="aisp_id" string="AISP" required="1"/>
+                            </group>
+                            <group>
+                                <field name="asc_id" readonly="1"/>
+                                <field name="region_id" readonly="1"/>
+                                <field name="zone_id" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="total_amount" readonly="1"/>
+                                <field name="received_amount" required="1"/>
+                                <field name="remaining_amount" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="state" readonly="1"/>
+                                <field name="type" required="1"/>
+                                <field name="material_type" required="1"/>
+                                <field name="payment_type" readonly="type == 'semen_requisition'"/>
+                                <field name="requisition_date" required="1"/>
+
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Requisition Lines">
+                                <field name="requisition_line_ids" readonly="is_approved == True">
+                                    <tree editable="bottom">
+                                        <field name="product_id" string="Product" required="1"/>
+                                        <field name="product_uom_qty" string="Quantity" required="1"/>
+                                    </tree>
+                                </field>
+                                <group name="note_group" col="6" class="mt-2 mt-md-0">
+
+                                    <group class="oe_subtotal_footer" colspan="2" name="sale_total">
+                                        <field name="total_amount" string="Total"
+                                               colspan="2" readonly="1"/>
+                                    </group>
+                                    <div class="clearfix"/>
+                                </group>
+                            </page>
+                            <page name="approval_history" string="Approval History">
+                                <field name="approval_history_line_ids">
+                                    <tree create="false" delete="false">
+                                        <field name="date"/>
+                                        <field name="from_stage_id"/>
+                                        <field name="to_stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="notes"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_sale_requisition_tree" model="ir.ui.view">
+            <field name="name">sale.requisition.tree</field>
+            <field name="model">sales.requisition</field>
+            <field name="arch" type="xml">
+                <tree string="Sales Requisitions">
+                    <field name="requisition_number"/>
+                    <field name="aisp_id"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+        <record id="action_sale_requisition" model="ir.actions.act_window">
+            <field name="name">Sales Requisitions</field>
+            <field name="res_model">sales.requisition</field>
+            <field name="view_mode">tree,form</field>
+            <!--        <field name="view_id" ref="view_sale_requisition_tree"/>-->
+        </record>
+        <menuitem id="menu_sales_requisition" name="Sales Requisition" parent="sale.sale_menu_root"
+                  action="action_sale_requisition"/>
+        <!-- explicit list view definition -->
+        <!--
+            <record model="ir.ui.view" id="demand_intent.list">
+              <field name="name">demand_intent list</field>
+              <field name="model">demand_intent.demand_intent</field>
+              <field name="arch" type="xml">
+                <tree>
+                  <field name="name"/>
+                  <field name="value"/>
+                  <field name="value2"/>
+                </tree>
+              </field>
+            </record>
+        -->
+
+        <!-- actions opening views on models -->
+        <!--
+            <record model="ir.actions.act_window" id="demand_intent.action_window">
+              <field name="name">demand_intent window</field>
+              <field name="res_model">demand_intent.demand_intent</field>
+              <field name="view_mode">tree,form</field>
+            </record>
+        -->
+
+        <!-- server action to the one above -->
+        <!--
+            <record model="ir.actions.server" id="demand_intent.action_server">
+              <field name="name">demand_intent server</field>
+              <field name="model_id" ref="model_demand_intent_demand_intent"/>
+              <field name="state">code</field>
+              <field name="code">
+                action = {
+                  "type": "ir.actions.act_window",
+                  "view_mode": "tree,form",
+                  "res_model": model._name,
+                }
+              </field>
+            </record>
+        -->
+
+        <!-- Top menu item -->
+        <!--
+            <menuitem name="demand_intent" id="demand_intent.menu_root"/>
+        -->
+        <!-- menu categories -->
+        <!--
+            <menuitem name="Menu 1" id="demand_intent.menu_1" parent="demand_intent.menu_root"/>
+            <menuitem name="Menu 2" id="demand_intent.menu_2" parent="demand_intent.menu_root"/>
+        -->
+        <!-- actions -->
+        <!--
+            <menuitem name="List" id="demand_intent.menu_1_list" parent="demand_intent.menu_1"
+                      action="demand_intent.action_window"/>
+            <menuitem name="Server to list" id="demand_intent" parent="demand_intent.menu_2"
+                      action="demand_intent.action_server"/>
+        -->
+    </data>
+</odoo>

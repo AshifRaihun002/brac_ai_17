@@ -1,0 +1,161 @@
+# -*- coding: utf-8 -*-
+from odoo import models, fields, api, _
+from odoo.exceptions import UserError
+
+import logging
+
+from odoo.odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
+
+
+class SalesRequisitionLine(models.Model):
+    _name = 'sales.requisition.line'
+    _description = 'Sales Requisition Line'
+
+    requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.product', string="Product", required=True)
+    product_uom_qty = fields.Float(string="Quantity", required=True)
+
+
+class SalesRequisition(models.Model):
+    _name = 'sales.requisition'
+    _description = 'Sales Requisition'
+
+    requisition_number = fields.Char(string="Requisition Number", readonly=True, default='New', required=True,
+                                     copy=False)
+    name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
+                       copy=False)
+    aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='cascade')
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", related='aisp_id.asc_id',
+                             readonly=True)
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='aisp_id.asc_id.zone_id', readonly=True)
+    region_id = fields.Many2one('misl.region', string="Region", related='aisp_id.asc_id.region_id', readonly=True)
+    requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
+    received_amount = fields.Float(string="Received Amount", required=True)
+    # requested_quantity = fields.Float(string="Requested Quantity", required=True)
+    remaining_amount = fields.Float(string="Remaining Quantity", compute='_compute_remaining_quantity', store=True,
+                                    readonly=True)
+
+    total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
+
+    type = fields.Selection([('semen_requisition', 'Semen Requisition'),
+                             ('material', 'Material')],
+                            string="Type", required=True, default='material')
+
+    material_type = fields.Selection([('saleable', 'Saleable'),
+                                      ('non_saleable', 'Non Saleable')],
+                                     string="Material Type", required=True, default='saleable')
+
+    payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'),('none', 'None')], string="Payment Type",
+                                    required=True,
+                                    default='cash')
+    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
+                              ('canceled', 'Canceled')],
+                             string='State', readonly=True, default='draft', tracking=True)
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', 'sales_requisition')]",
+                                        readonly=True, default=lambda self: self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'sales_requisition')
+        ], order='sequence', limit=1).id,
+                                        help="Current approval stage.")
+    is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
+                                 help="Indicates if the approval process is fully approved.")
+    approval_history_line_ids = fields.One2many('sales.requisition.approval.history', 'req_id',
+                                                string="Approval History")
+    # is_semen_requisition = fields.Boolean(string="Is Semen Requisition", compute="_compute_is_semen_requisition",
+    #                                       default=False, store=True)
+
+    requisition_line_ids = fields.One2many('sales.requisition.line', 'requisition_id', string="Requisition Lines",
+                                           copy=True, auto_join=True)
+
+    @api.depends('requisition_line_ids.product_uom_qty', 'requisition_line_ids.product_id')
+    def _compute_total_amount(self):
+        for record in self:
+            record.total_amount = sum(
+                line.product_id.lst_price * line.product_uom_qty for line in record.requisition_line_ids)
+
+    @api.model
+    def create(self, vals):
+        vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
+        vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+        return super(SalesRequisition, self).create(vals)
+
+    @api.onchange('type', 'material_type')
+    def _onchange_type(self):
+        if self.type == 'semen_requisition':
+            self.payment_type = 'cash'
+            self.material_type = 'saleable'
+        if self.type == 'material' and self.material_type == 'non_saleable':
+            # self.payment_type = fields.Selection(selection_add=[('none', 'None')])
+            self.payment_type = 'none'
+        if self.type == 'material' and self.material_type == 'saleable' and self.payment_type == 'none':
+            self.payment_type = 'cash'
+            # raise ValidationError("You can't select 'Saleable' material type with 'None' payment type")
+
+    def _check_is_valid_payment_type(self):
+        if self.payment_type == 'none' and self.type == 'material'and self.material_type == 'saleable':
+            raise ValidationError("You can't select 'None' payment type with 'Material' type")
+
+    @api.depends('total_amount', 'received_amount')
+    def _compute_remaining_quantity(self):
+        for record in self:
+            record.remaining_amount = record.total_amount - record.received_amount
+
+    def action_approve_stage(self):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+        next_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'sales_requisition'),
+            ('sequence', '>', current_stage.sequence)
+        ], order='sequence', limit=1)
+        if next_stage.is_final():
+            self.approval_stage_id = next_stage.id
+            self._check_is_valid_payment_type()
+            self.is_approved = True
+            self.state = 'approved'
+        elif next_stage and self.env.user in next_stage.user_ids:
+            self._log_approval_history(current_stage, next_stage)
+            self.approval_stage_id = next_stage.id
+            self.state = 'approval_pending'
+        elif next_stage and not self.env.user in next_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+
+    def action_send_back(self):
+        return {
+            'name': "Approval Send Back",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'approval.send.back.wizard',
+            'view_id': self.env.ref('approval_send_back.send_back_wizard_form').id,
+            'target': 'new',
+        }
+
+    def sent_back(self, notes=''):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+        previous_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'sales_requisition'),
+            ('sequence', '<', current_stage.sequence)
+        ], order='sequence DESC', limit=1)
+        if not previous_stage:
+            raise UserError(_("This is the first stage, you cannot send it back further."))
+        if previous_stage and self.env.user in previous_stage.user_ids:
+            self._log_approval_history(current_stage, previous_stage, notes=notes)
+            self.approval_stage_id = previous_stage.id
+            self.is_approved = False
+            self.state = 'approval_pending'
+        else:
+            raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    def _log_approval_history(self, from_stage, to_stage, notes=''):
+        self.env['approval.history'].sudo().create({
+            'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
+            'date': fields.Datetime.now(),
+            'from_stage_id': from_stage.id,
+            'to_stage_id': to_stage.id,
+            'user_id': self.env.user.id,
+            'target_id': self.id,
+            'notes': notes
+        })
