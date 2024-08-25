@@ -1,111 +1,137 @@
 <odoo>
-  <data>
+    <data>
 
-    <record model="ir.ui.view" id="view_advance_management_form">
-        <field name="name">brac.advance.management.form</field>
-        <field name="model">brac.advance.management</field>
-        <field name="arch" type="xml">
-            <form string="Advance Management">
-                <sheet>
-                    <group>
+        <record model="ir.ui.view" id="view_brac_advance_management_form">
+            <field name="name">brac.advance.management.form</field>
+            <field name="model">brac.advance.management</field>
+            <field name="arch" type="xml">
+                <form string="Advance Management">
+                    <header>
+                    <field name="is_approved" invisible="1"/>
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="is_approved == True"/>
+
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+                    <sheet>
                         <group>
-                            <field name="reference_code"/>
-                            <field name="date_of_advance"/>
+                            <group>
+                                <field name="reference_code"/>
+                                <field name="date_of_advance"/>
+                            </group>
+                            <group>
+                                <field name="aisp_name"/>
+                                <field name="aisp_id"/>
+                            </group>
+                            <group>
+                                <field name="zone"/>
+                                <field name="region"/>
+                                <field name="asc_id"/>
+                            </group>
+                            <group>
+                                <field name="advance_received"/>
+                                <field name="account_id"/>
+                                <field name="journal_id"/>
+                            </group>
                         </group>
-                        <group>
-                            <field name="aisp_name"/>
-                            <field name="aisp_id"/>
-                        </group>
-                        <group>
-                            <field name="zone"/>
-                            <field name="region"/>
-                            <field name="asc_id"/>
-                        </group>
-                        <group>
-                            <field name="advance_received"/>
-                        </group>
-                    </group>
-                </sheet>
-            </form>
-        </field>
-    </record>
-    <record model="ir.ui.view" id="view_advance_management_tree">
-        <field name="name">brac.advance.management.tree</field>
-        <field name="model">brac.advance.management</field>
-        <field name="arch" type="xml">
-            <tree string="Advance Management">
-                <field name="reference_code"/>
-                <field name="date_of_advance"/>
-                <field name="aisp_name"/>
-                <field name="zone"/>
-                <field name="region"/>
-                <field name="advance_received"/>
-            </tree>
-        </field>
-    </record>
-    <record id="action_advance_management" model="ir.actions.act_window">
-        <field name="name">Advance Management</field>
-        <field name="res_model">brac.advance.management</field>
-        <field name="view_mode">tree,form</field>
-        <field name="view_id" ref="view_advance_management_tree"/>
-    </record>
+                        <notebook>
+                            <page name="approval_history" string="Approval History">
+                                <field name="approval_history_line_ids">
+                                    <tree create="false" delete="false">
+                                        <field name="date"/>
+                                        <field name="from_stage_id"/>
+                                        <field name="to_stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="notes"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="view_brac_advance_management_tree" model="ir.ui.view">
+            <field name="name">brac.advance.management.tree</field>
+            <field name="model">brac.advance.management</field>
+            <field name="arch" type="xml">
+                <tree string="Advance Management">
+                    <field name="reference_code"/>
+                    <field name="date_of_advance"/>
+                    <field name="aisp_name"/>
+                    <field name="zone"/>
+                    <field name="region"/>
+                    <field name="advance_received"/>
+                </tree>
+            </field>
+        </record>
+        <record id="action_advance_management" model="ir.actions.act_window">
+            <field name="name">Advance Management</field>
+            <field name="res_model">brac.advance.management</field>
+            <field name="view_mode">tree,form</field>
+<!--            <field name="view_id" ref="view_brac_advance_management_tree"/>-->
+        </record>
 
-    <menuitem id="menu_sales_target" name="Advance Management" parent="sale.sale_menu_root" action="action_advance_management"/>
-    <!-- explicit list view definition -->
-<!--
-    <record model="ir.ui.view" id="advance_for_aisp.list">
-      <field name="name">advance_for_aisp list</field>
-      <field name="model">advance_for_aisp.advance_for_aisp</field>
-      <field name="arch" type="xml">
-        <tree>
-          <field name="name"/>
-          <field name="value"/>
-          <field name="value2"/>
-        </tree>
-      </field>
-    </record>
--->
+        <menuitem id="menu_advance_management" name="Advance Management" parent="sale.sale_menu_root"
+                  action="action_advance_management"/>
+        <!-- explicit list view definition -->
+        <!--
+            <record model="ir.ui.view" id="advance_for_aisp.list">
+              <field name="name">advance_for_aisp list</field>
+              <field name="model">advance_for_aisp.advance_for_aisp</field>
+              <field name="arch" type="xml">
+                <tree>
+                  <field name="name"/>
+                  <field name="value"/>
+                  <field name="value2"/>
+                </tree>
+              </field>
+            </record>
+        -->
 
-    <!-- actions opening views on models -->
-<!--
-    <record model="ir.actions.act_window" id="advance_for_aisp.action_window">
-      <field name="name">advance_for_aisp window</field>
-      <field name="res_model">advance_for_aisp.advance_for_aisp</field>
-      <field name="view_mode">tree,form</field>
-    </record>
--->
+        <!-- actions opening views on models -->
+        <!--
+            <record model="ir.actions.act_window" id="advance_for_aisp.action_window">
+              <field name="name">advance_for_aisp window</field>
+              <field name="res_model">advance_for_aisp.advance_for_aisp</field>
+              <field name="view_mode">tree,form</field>
+            </record>
+        -->
 
-    <!-- server action to the one above -->
-<!--
-    <record model="ir.actions.server" id="advance_for_aisp.action_server">
-      <field name="name">advance_for_aisp server</field>
-      <field name="model_id" ref="model_advance_for_aisp_advance_for_aisp"/>
-      <field name="state">code</field>
-      <field name="code">
-        action = {
-          "type": "ir.actions.act_window",
-          "view_mode": "tree,form",
-          "res_model": model._name,
-        }
-      </field>
-    </record>
--->
+        <!-- server action to the one above -->
+        <!--
+            <record model="ir.actions.server" id="advance_for_aisp.action_server">
+              <field name="name">advance_for_aisp server</field>
+              <field name="model_id" ref="model_advance_for_aisp_advance_for_aisp"/>
+              <field name="state">code</field>
+              <field name="code">
+                action = {
+                  "type": "ir.actions.act_window",
+                  "view_mode": "tree,form",
+                  "res_model": model._name,
+                }
+              </field>
+            </record>
+        -->
 
-    <!-- Top menu item -->
-<!--
-    <menuitem name="advance_for_aisp" id="advance_for_aisp.menu_root"/>
--->
-    <!-- menu categories -->
-<!--
-    <menuitem name="Menu 1" id="advance_for_aisp.menu_1" parent="advance_for_aisp.menu_root"/>
-    <menuitem name="Menu 2" id="advance_for_aisp.menu_2" parent="advance_for_aisp.menu_root"/>
--->
-    <!-- actions -->
-<!--
-    <menuitem name="List" id="advance_for_aisp.menu_1_list" parent="advance_for_aisp.menu_1"
-              action="advance_for_aisp.action_window"/>
-    <menuitem name="Server to list" id="advance_for_aisp" parent="advance_for_aisp.menu_2"
-              action="advance_for_aisp.action_server"/>
--->
-  </data>
+        <!-- Top menu item -->
+        <!--
+            <menuitem name="advance_for_aisp" id="advance_for_aisp.menu_root"/>
+        -->
+        <!-- menu categories -->
+        <!--
+            <menuitem name="Menu 1" id="advance_for_aisp.menu_1" parent="advance_for_aisp.menu_root"/>
+            <menuitem name="Menu 2" id="advance_for_aisp.menu_2" parent="advance_for_aisp.menu_root"/>
+        -->
+        <!-- actions -->
+        <!--
+            <menuitem name="List" id="advance_for_aisp.menu_1_list" parent="advance_for_aisp.menu_1"
+                      action="advance_for_aisp.action_window"/>
+            <menuitem name="Server to list" id="advance_for_aisp" parent="advance_for_aisp.menu_2"
+                      action="advance_for_aisp.action_server"/>
+        -->
+    </data>
 </odoo>
