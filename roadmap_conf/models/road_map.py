@@ -23,19 +23,22 @@ class RoadmapConf(models.Model):
     _description = 'Roadmap configuration for brac Ai'
 
     name = fields.Char(string='Name', required=True)
-    code = fields.Char(string='Roadmap Code', required=True, copy=False, readonly=True, index=True, default='New',store=True)
+    code = fields.Char(string='Roadmap Code', required=True, copy=False, readonly=True, index=True, default='New',
+                       store=True)
 
     zone_id = fields.Many2one('misl.zone', string='Zone', compute='_compute_zone_id', store=True)
     region_ids = fields.One2many('misl.region', 'roadmap_id', string='Regions', store=True)
     district_ids = fields.One2many('misl.district', 'roadmap_id', string='Districts', store=True)
     division_ids = fields.One2many('misl.division', 'roadmap_id', string='Division', store=True)
 
-    # zsm_id = fields.Many2one('hr.employee', 'roadmap_id', string='ZSM', compute='_compute_zsm_id', store=True)
-    # rsm_ids = fields.Many2many('hr.employee','roadmap_id', string='RSMs', compute='_compute_rsm_ids', store=True)
-
+    zsm_id = fields.Many2one('hr.employee', string='ZSM', related='zone_id.zsm_id', store=True)
+    # rsm_ids = fields.One2many('hr.employee', 'roadmap_id', string='RSMs', compute='_compute_rsm_ids', store=True)
+    # rsm_ids = fields.One2many('hr.employee', compute='_compute_rsm_ids', string='RSMs', store=True)
 
     bull_information_ids = fields.One2many('misl.bull_information', 'roadmap_id', string='Bull Information')
+
     total_semen_straw = fields.Integer(string='Total Semen Straw', compute='_compute_total_semen_straw', store=True)
+
 
     @api.model
     def create(self, vals):
