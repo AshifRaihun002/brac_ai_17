@@ -103,12 +103,12 @@ class ProcurementProcess(models.Model):
     _description = 'Procurement Process'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
-    requisition_ids = fields.Many2many('purchase.requisition', string='Purchase Requisition', default=lambda self:self.env.context.get('requisition_ids'))
-    requisition_line_ids = fields.One2many('purchase.requisition.line', 'process_id', string='Requisition Lines', domain="""[('requisition_id', 'in', requisition_ids)]""")
+    requisition_ids = fields.Many2many('brac.purchase.requisition', string='Purchase Requisition', default=lambda self:self.env.context.get('requisition_ids'))
+    requisition_line_ids = fields.One2many('brac.purchase.requisition.line', 'process_id', string='Requisition Lines', domain="""[('requisition_id', 'in', requisition_ids)]""")
     lot_number = fields.Char(string='Lot Number')
-    initiator = fields.Many2one('res.users', string='Initiator', auto_join=True, default=lambda self: self.env.user.id)
+    initiator = fields.Many2one('res.users', string='Initiator', auto_join=True, default=lambda self: self.env.user.id, readonly=True)
 
-    department_name = fields.Many2one('hr.department', string='Department')
+    department_name = fields.Many2one('hr.department', string='Department',default=lambda self: self.env.user.department_id.id)
 
     state = fields.Selection([
         ('draft', "Draft"),
@@ -201,35 +201,6 @@ class ProcurementProcess(models.Model):
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
 
-    # stage_id = fields.Many2one(
-    #     "approval.config",
-    #     "Approval Stage",
-    #     copy=False,
-    #     tracking=True,
-    #     default=lambda self: self.env["approval.config"].search(
-    #         [('approval_type', '=', 'procurement_process')],
-    #         order="sequence asc",
-    #         limit=1,
-    #     ),
-    # )
-    # next_stage_id = fields.Many2one(
-    #     related="stage_id.next_stage_id", string="Next Stage", store=True
-    # )
-    # user_can_approve = fields.Boolean(
-    #     "Can Approve",
-    #     default=False,
-    #     compute="_compute_user_pp_can_approve",
-    # )
-
-    # @api.onchange("procurement_method")
-    # def _onchange_stage_id(self):
-    #     for rec in self:
-    #         rec.stage_id = (
-    #             self.env["approval.config"].search(
-    #                 [('approval_type', '=', 'procurement_process')],
-    #                 limit=1
-    #             ).id
-    #         )
 
     def action_approval_cancel(self):
         for records in self:
@@ -245,78 +216,6 @@ class ProcurementProcess(models.Model):
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
 
-    # def _compute_user_pp_can_approve(self):
-    #     for records in self:
-    #         if records.sudo().stage_id.self_approval:
-    #             if self.env.user in records.stage_id.initiator_id:
-    #                 records.sudo().user_can_approve = True
-    #                 return
-    #         else:
-    #             current_sequence = records.stage_id.sequence
-    #             next_stage = self.env['approval.config'].sudo().search(
-    #                 [
-    #                     ("sequence", ">", current_sequence),
-    #                     ("approval_type", "=", 'procurement_process')
-    #                 ],
-    #                 order="sequence asc", limit=1
-    #             )
-    #
-    #             if next_stage:
-    #                 if self.env.user in next_stage.initiator_id:
-    #                     records.sudo().user_can_approve = True
-    #                 else:
-    #                     records.sudo().user_can_approve = False
-    #             else:
-    #                 records.sudo().user_can_approve = False
-
-    # def approve_pp(self):
-    #     for record in self:
-    #         if not record.line_ids:
-    #             raise ValidationError(_("No products added to the PP. Please add products to proceed."))
-    #         elif not self.env["approval.config"].search([("approval_type", "=", 'procurement_process')]):
-    #             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-    #
-    #         current_stage_sequence = record.stage_id.sequence
-    #         next_stage = self.env['approval.config'].sudo().search(
-    #             [('approval_module', '=', 'procurement_process_approval_module'),
-    #              ('approval_type', '=', 'procurement_process'),
-    #              ('sequence', '>', current_stage_sequence),
-    #              ],
-    #             limit=1
-    #         )
-    #         history_data = {
-    #             'action_type': 'approval',
-    #             'pp_id': record.id,
-    #             'from_stage': record.stage_id.id,
-    #             'to_stage': next_stage.id,
-    #             'user_id': self.env.user.id,
-    #             'date': fields.Datetime.now()
-    #         }
-    #         if next_stage:
-    #             final_stage = self.env["approval.config"].search(
-    #                 [('approval_type', '=', 'procurement_process')],
-    #                 order='sequence desc',
-    #                 limit=1
-    #             )
-    #
-    #             if next_stage == final_stage:
-    #                 record.sudo().write({'state': 'done'})
-    #                 self.env['pp.approval.history'].create(history_data)
-    #
-    #             else:
-    #                 record.sudo().write({'state': 'in_progress'})
-    #                 record.write({'stage_id': next_stage.id})
-    #                 self.env['pp.approval.history'].create(history_data)
-
-    # def action_next_stage_id(self):
-    #     for rec in self:
-    #         if not rec.stage_id.next_stage_id:
-    #             raise ValidationError(
-    #                 _("You have no further stage to move your approval process forward.")
-    #             )
-    #         rec.write({"stage_id": rec.stage_id.next_stage_id.id})
-    #         rec._log_pp_approval_data()
-    #         rec._compute_user_pp_can_approve()
 
     def action_previous_stage_id(self):
         for rec in self:
@@ -413,7 +312,7 @@ class ProcurementProcess(models.Model):
                     'product_uom_qty': line.product_uom_qty,  # Quantity
                     'price_unit': line.price_unit,  # Unit price
                     'rfq_id': rfq.id,  # Link to the RFQ
-                    'lot_number': line.lot_number,  # Lot number if applicable
+                    # 'lot_number': line.lot_number,  # Lot number if applicable
                     'uom_id': line.uom_id.id,  # Unit of measure
                 })
 
@@ -422,7 +321,7 @@ class ProcurementProcess(models.Model):
 
 
 class PurchaseRequisitionLine(models.Model):
-    _inherit = 'purchase.requisition.line'
+    _inherit = 'brac.purchase.requisition.line'
 
     process_id = fields.Many2one('procurement.process', string='Procurement Process')
 
