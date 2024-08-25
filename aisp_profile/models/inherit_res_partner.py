@@ -15,11 +15,11 @@ class AISP(models.Model):
     target_value = fields.Integer(string='Target Value')
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
 
-    date_of_joining = fields.Datetime(string='Date of Joining', required=True)
+    date_of_joining = fields.Datetime(string='Date of Joining')
     date_of_discontinuation = fields.Datetime(string='Date of Discontinuation')
 
-    training_completed = fields.Boolean(string='Training Completed', readonly=True)
-    internship_completed = fields.Boolean(string='Internship Completed', readonly=True)
+    training_completed = fields.Boolean(string='Training Completed')
+    internship_completed = fields.Boolean(string='Internship Completed')
     training_certificate = fields.Binary(string='Training Certificate')
     internship_certificate = fields.Binary(string='Internship Certificate')
 
