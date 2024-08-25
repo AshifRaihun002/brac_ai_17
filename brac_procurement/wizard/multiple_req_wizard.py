@@ -11,7 +11,7 @@ class ReqOrderLineWizard(models.TransientModel):
 
     selected = fields.Boolean(string='Selected')
     wizard_id = fields.Many2one('req.order.wizard', string='Wizard')
-    order_id = fields.Many2one('purchase.requisition', string='Order Reference')
+    order_id = fields.Many2one('brac.purchase.requisition', string='Order Reference')
     product_id = fields.Many2one('product.product', string='Product')
     product_uom_qty = fields.Float(string='Quantity')
     selected_qty = fields.Float(string='Selected Quantity')
@@ -36,7 +36,7 @@ class ReqOrderWizard(models.TransientModel):
 
     initiator = fields.Many2one('res.users', string='Initiator', auto_join=True)
     requisition_date = fields.Date(string='Requisition ', required=True, help='requisition Date.')
-    sale_order_ids = fields.Many2many('purchase.requisition', string='Purchase Requisition')
+    sale_order_ids = fields.Many2many('brac.purchase.requisition', string='Purchase Requisition')
     sale_order_line_ids = fields.One2many(
         comodel_name='req.order.line.wizard',
         inverse_name='wizard_id',
@@ -110,7 +110,7 @@ class ReqOrderWizard(models.TransientModel):
         purchase_requisition_ids = self.env.context.get('active_ids', [])
 
         if purchase_requisition_ids:
-            purchase_requisitions = self.env['purchase.requisition'].browse(purchase_requisition_ids)
+            purchase_requisitions = self.env['brac.purchase.requisition'].browse(purchase_requisition_ids)
             lines = []
             for requisition in purchase_requisitions:
                 for line in requisition.line_ids:
@@ -161,7 +161,7 @@ class ReqOrderWizard(models.TransientModel):
             self.sale_order_line_ids = [(5, 0, 0)]
 
             for requisition in self.sale_order_ids:
-                purchase_requisition = self.env['purchase.requisition'].search([('name', '=', requisition.name)],
+                purchase_requisition = self.env['brac.purchase.requisition'].search([('name', '=', requisition.name)],
                                                                                limit=1)
 
                 if purchase_requisition:
@@ -263,7 +263,7 @@ class ReqOrderWizard(models.TransientModel):
                 })
 
                 # Update the remaining_qty in all matching PurchaseRequisitionLine records
-                purchase_lines = self.env['purchase.requisition.line'].search([
+                purchase_lines = self.env['brac.purchase.requisition.line'].search([
                     ('requisition_id', '=', line.order_id.id),
                     ('product_id', '=', line.product_id.id)
                 ])

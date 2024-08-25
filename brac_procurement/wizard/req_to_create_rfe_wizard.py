@@ -19,15 +19,15 @@ class PurchaseRequisitionWizard(models.Model):
     product_uom_qty = fields.Float(string='Quantity')
     subtotal = fields.Float(string='Subtotal')
 
-    requisition_id = fields.Many2one('purchase.requisition', string='Requisition', readonly=True)
-    line_ids = fields.One2many('purchase.requisition.line', 'requisition_id', string='Lines')
+    requisition_id = fields.Many2one('brac.purchase.requisition', string='Requisition', readonly=True)
+    line_ids = fields.One2many('brac.purchase.requisition.line', 'requisition_id', string='Lines')
 
     @api.model
     def default_get(self, fields_list):
         res = super(PurchaseRequisitionWizard, self).default_get(fields_list)
         active_id = self.env.context.get('active_id')
         if active_id:
-            requisition = self.env['purchase.requisition'].browse(active_id)
+            requisition = self.env['brac.purchase.requisition'].browse(active_id)
             if requisition:
                 res.update({
                     'requisition_id': requisition.id,

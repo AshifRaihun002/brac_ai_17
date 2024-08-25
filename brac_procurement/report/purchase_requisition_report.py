@@ -8,12 +8,12 @@ class PurchaseRequisitionReport(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
-        docs = self.env['purchase.requisition'].browse(docids)
+        docs = self.env['brac.purchase.requisition'].browse(docids)
         subtotal = sum(line.subtotal for line in docs.line_ids)
         account_word = self.amount_to_word(subtotal)
         return {
             'doc_ids': docids,
-            'doc_model': 'purchase.requisition',
+            'doc_model': 'brac.purchase.requisition',
             'data': data,
             'docs': docs,
             'order_line_total': account_word.upper(),
