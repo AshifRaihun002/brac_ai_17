@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_misl_area_sales_center,misl.area_sales_center,model_misl_area_sales_center,base.group_user,1,1,1,1
+# access_misl_area_sales_center,misl.area_sales_center,model_misl_area_sales_center,area_sales_center.group_asm,1,1,1,1
 access_misl_sale_day,misl.sale_day,model_misl_sale_day,base.group_user,1,1,1,1
+# access_misl_sale_day,misl.sale_day,model_misl_sale_day,base.group_user,1,1,1,1

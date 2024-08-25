@@ -6,7 +6,7 @@ class BracZone(models.Model):
     _description = 'Zone configuration in roadmap_conf'
 
     name = fields.Char(string="Zone Name", required=True)
-    code = fields.Char(string="Zone Code", compute='_calculate_zone', required=True, readonly=True, store=True)
+    code = fields.Char(string="Zone Code", compute='_calculate_zone', readonly=True, store=True)
     zsm_id = fields.Many2one('hr.employee', string='ZSM', required=True)
 
     @api.depends('name')
