@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.2',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'roadmap_config', 'brac_approval', 'area_sales_center'],
+    'depends': ['base', 'brac_approval', 'area_sales_center'],
 
     # always loaded
     'data': [
