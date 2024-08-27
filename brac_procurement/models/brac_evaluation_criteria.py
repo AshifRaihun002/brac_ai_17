@@ -23,7 +23,7 @@ class BracEvaluationCriteria(models.Model):
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
         string="RFQ Reference",
-        required=True,
+        required=False,
         index=True,
         copy=False
     )

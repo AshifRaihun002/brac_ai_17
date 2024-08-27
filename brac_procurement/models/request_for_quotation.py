@@ -212,6 +212,56 @@ class RequestForQuotation(models.Model):
         default=False)
     is_alternative_offer = fields.Boolean(string="Is Alternative Offer", default=False)
 
+
+
+    company_id = fields.Many2one(comodel_name='res.company', readonly=True, default=lambda self: self.env.user.company_id)
+    terms_condition_id = fields.Many2one(string='Terms AND Condition',comodel_name='brac.terms.condition', compute='_compute_terms_condition_id', readonly=False, store=True)
+    description = fields.Html(string='Description', store=True)
+
+    performance_template_id = fields.Many2one(string='Select Ps INFO Template',comodel_name = 'performance.security.template', readonly=False, store=True)
+    security_description = fields.Html(string='Performance Security Template', store=True)
+    recommender= fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
+    approver= fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+
+
+    @api.onchange('performance_template_id')
+    def update_security_tem(self):
+        for record in self:
+            if record.performance_template_id:
+                record.security_description = record.performance_template_id.performace_security_template or ""
+            else:
+                record.security_description = ""
+
+
+
+    @api.depends('company_id')
+    def _compute_terms_condition_id(self):
+        for record in self:
+            if record.company_id:
+                # Find the terms and conditions record for the current company
+                terms_condition = self.env['brac.terms.condition'].search([('company_id', '=', record.company_id.id)], limit=1)
+                # Set the terms_condition_id if a matching record is found
+                record.terms_condition_id = terms_condition.id if terms_condition else False
+            else:
+                record.terms_condition_id = False
+
+    @api.onchange('terms_condition_id')
+    def update_description(self):
+        for record in self:
+            if record.terms_condition_id:
+                # Directly access the related terms and conditions text
+                record.description = record.terms_condition_id.brac_terms_condition or ""
+            else:
+                record.description = ""
+
+    #tnder documents fees and security money
+    tender_doc_fees_money = fields.Float(string="Tender Document Fee", required=False)
+    tender_security_amount= fields.Float(string="Tender Security Money")
+    advance_amount= fields.Float(string="Advance Amount", required=False)
+    tender_see_amount= fields.Float(string="Tender Security Amount")
+    noal_template = fields.Html(string='NOAL Template', store=True)
+
+
     def _compute_user_requisition_can_approve(self):
         for records in self:
             if records.sudo().stage_id.self_approval:

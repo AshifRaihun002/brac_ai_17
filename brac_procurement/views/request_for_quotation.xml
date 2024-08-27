@@ -15,6 +15,7 @@
                     <field name="budget_code"/>
                     <field name="state"/>
                     <field name="procurement_method"/>
+                    <field name="company_id" widget="many2one"/>
                 </tree>
             </field>
         </record>
@@ -142,6 +143,40 @@
                                 </group>
 
                             </page>
+                            <page string="Tender Documents Fees and Security Money">
+
+                                <group>
+                                    <field name="tender_doc_fees_money" options="{'no_create': False, 'no_open': False}"/>
+                                    <field name="tender_security_amount" options="{'no_create': False, 'no_open': False}"/>
+                                    <field name="advance_amount" options="{'no_create': False, 'no_open': False}"/>
+                                    <field name="tender_see_amount" options="{'no_create': False, 'no_open': False}" class="oe_inline" widget="percentage"/>
+<!--                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
+                                </group>
+
+                            </page>
+                            <page string="Terms And Condition">
+                                <group>
+                                    <field name="terms_condition_id" widget="many2one"/>
+                                    <field name="company_id" widget="many2one"/>
+                                    <field name="description" widget="html"/>
+                                </group>
+                            </page>
+
+                            <page string="Award Notification Template" invisible="is_noal == 0">
+                                <group>
+                                    <field name="noal_template" widget="html"/>
+                                </group>
+                            </page>
+
+                            <page string="Performance Security">
+                                <group>
+                                    <field name="recommender"/>
+                                    <field name="approver"/>
+                                    <field name="performance_template_id" widget="many2one"/>
+                                    <field name="security_description" widget="html"/>
+                                </group>
+                            </page>
+
 
                         </notebook>
                     </sheet>

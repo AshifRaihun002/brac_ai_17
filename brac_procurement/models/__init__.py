@@ -9,5 +9,6 @@ from . import rfq_history
 from . import brac_evaluation_criteria
 from . import brac_tender_submission_criteria
 from . import brac_tender_template
+from . import terms_condition_brac
 
 

@@ -23,7 +23,7 @@
         <field name="arch" type="xml">
             <tree string="Brac Evaluation Criteria">
                 <field name="name"/>
-                <field name="brac_evaluation_type" widget="radio"/>
+                <field name="brac_evaluation_type"/>
             </tree>
         </field>
     </record>

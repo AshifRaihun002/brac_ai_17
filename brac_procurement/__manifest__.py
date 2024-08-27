@@ -31,6 +31,8 @@
         'views/brac_evalualition_criteria.xml',
         'views/brac_tender_submission.xml',
         'views/brac_tender_template_view.xml',
+        'views/brac_terms_condition_view.xml',
+        'views/performance_security_template_view.xml',
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',  # Report action file
     ],
