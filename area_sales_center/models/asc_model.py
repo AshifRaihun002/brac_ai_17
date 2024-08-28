@@ -8,13 +8,13 @@ class SaleDay(models.Model):
     _description = 'Sales Day'
 
     name = fields.Selection([
-        ('monday', 'Monday'),
-        ('tuesday', 'Tuesday'),
-        ('wednesday', 'Wednesday'),
-        ('thursday', 'Thursday'),
-        ('friday', 'Friday'),
-        ('saturday', 'Saturday'),
-        ('sunday', 'Sunday')
+        ('mon', 'Monday'),
+        ('tue', 'Tuesday'),
+        ('wed', 'Wednesday'),
+        ('thu', 'Thursday'),
+        ('fri', 'Friday'),
+        ('sat', 'Saturday'),
+        ('sun', 'Sunday')
     ], string='Day of the Week', required=True)
     tag = fields.Char(string='Tag')
 
@@ -24,12 +24,12 @@ class ASCRoadmapConf(models.Model):
     _description = 'Roadmap configuration for brac Ai'
 
     asc_ids = fields.One2many('misl.area.sales.center', 'roadmap_id', string='Area Sales Centers')
-    asm_ids = fields.One2many('hr.employee', 'roadmap_id', string='ASMs', compute='_compute_asm_ids', store=True)
+    # asm_ids = fields.One2many('hr.employee', 'roadmap_id', string='ASMs', compute='_compute_asm_ids', store=True)
 
-    @api.depends('asc_ids')
-    def _compute_rsm_ids(self):
-        for record in self:
-            record.asm_ids = record.asc_ids.mapped('asm_id')
+    # @api.depends('asc_ids')
+    # def _compute_asm_ids(self):
+    #     for record in self:
+    #         record.asm_ids = record.asc_ids.mapped('asm_id')
 
 
 # class InheritRoadmapConf(models.Model):
@@ -57,13 +57,15 @@ class AreaSalesCenter(models.Model):
     division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
                                   store=True)
     warehouse_id = fields.Many2one('stock.warehouse', string='Warehouse')
-    sales_day = fields.Selection([('saturday', 'Saturday'),
-                                  ('sunday', 'Sunday'),
-                                  ('monday', 'Monday'),
-                                  ('tuesday', 'Tuesday'),
-                                  ('wednesday', 'Wednesday'),
-                                  ('thursday', 'Thursday'),
-                                  ('friday', 'Friday'), ], string="Sales Day", required=True)
+    sales_day = fields.Selection([
+        ('mon', 'Monday'),
+        ('tue', 'Tuesday'),
+        ('wed', 'Wednesday'),
+        ('thu', 'Thursday'),
+        ('fri', 'Friday'),
+        ('sat', 'Saturday'),
+        ('sun', 'Sunday')
+    ], string="Sales Day", required=True)
     # sales_days_ids = fields.Many2many('misl.sale.day', string='Sales Days')
     # Computed fields
     number_of_ln2 = fields.Integer(string='Number of LN2', compute='_compute_ln2', readonly=True)

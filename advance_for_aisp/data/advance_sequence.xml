@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_advance_id" model="ir.sequence">
+            <field name="name">Advance ID</field>
+            <field name="code">brac.advance</field>
+            <field name="prefix">ADV-</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

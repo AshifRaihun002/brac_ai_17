@@ -1,0 +1,23 @@
+from odoo import api, fields, models, _
+from datetime import datetime
+
+
+class BracTermsCondition(models.Model):
+    _name='brac.terms.condition'
+    _inherit = ['mail.thread']
+    _description = 'Brac Terms And Condition'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company',string='Select Company')
+    brac_terms_condition = fields.Html('Terms And Conditions', help="This field is used to set company terms and conditions",store=True)
+
+
+
+class PerformanceSecurityTemplate(models.Model):
+    _name='performance.security.template'
+    _inherit= ['mail.thread']
+    _description= 'Brac Performance Security Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    performace_security_template = fields.Html('Performance Security Template', help="This field is used to set Performance Security Template", store=True)

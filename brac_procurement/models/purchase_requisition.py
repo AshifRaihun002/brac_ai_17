@@ -190,7 +190,7 @@ class PurchaseRequisition(models.Model):
         default='local',
         required=True
     )
-    department_name = fields.Many2one('hr.department', string='Department')
+    department_name = fields.Many2one('hr.department', string='Department', default=lambda self: self.env.user.department_id.id)
     requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.', default= datetime.today(), readonly=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     state = fields.Selection([
