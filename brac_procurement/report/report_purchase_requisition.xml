@@ -1,76 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <template id="purchase_requisition_external_layout_standard">
-        <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
-            <div class="row">
-                <div class="col-3 mb4">
-                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
-                         alt="Logo"/>
-                </div>
-                <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
-                     t-field="company.report_header" name="moto">Company tagline
-                </div>
-            </div>
-            <div t-if="company.logo or company.report_header" class="row zero_min_height">
-                <div class="col-12">
-                    <div style="border-bottom: 1px solid black;"/>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-6" name="company_address">
-                    <ul class="list-unstyled" name="company_address_list">
-                        <li t-if="company.is_company_details_empty">
-                            <span t-field="company.partner_id"
-                                  t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
-                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
-                                    <strong>Company address block</strong>
-                                    <div>Contains the company address.</div>
-                                </div>
-                            </span>
-                        </li>
-                        <li t-else="">
-                            <span t-field="company.company_details">
-                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
-                                    <strong>Company details block</strong>
-                                    <div>Contains the company details.</div>
-                                </div>
-                            </span>
-                        </li>
-                        <li t-if="not forced_vat"/>
-                        <li t-else="">
-                            <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
-                            <span t-esc="forced_vat">US12345671</span>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
 
         <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
              t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
              t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
              t-att-data-oe-lang="o and o.env.context.get('lang')">
-            <div class="pt-5">
-                <!-- This div ensures that the address is not cropped by the header. -->
-                <t t-call="web.address_layout"/>
-            </div>
             <t t-out="0"/>
         </div>
 
         <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
-            <div class="text-center" style="border-top: 1px solid black;">
-                <ul class="list-inline mb4">
-                    <div t-field="company.report_footer"/>
-                </ul>
-
-                <div t-if="report_type == 'pdf'" class="text-muted">
-                    Page:
-                    <span class="page"/>
-                    /
-                    <span class="topage"/>
-                </div>
-                <div t-if="report_type == 'qweb-pdf' and display_name_in_footer" class="text-muted">
-                    <span t-out="o.name">(document name)</span>
+            <div class="row border">
+                <div class="col-12">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td>Developed By. MISL</td>
+                                <td>User:
+                                    <t t-esc="env.user.name"/>
+                                </td>
+                                <td>Printing Date &amp; Time:
+                                    <t t-esc="current_time.strftime('%m-%d-%Y %I:%M %p')"/>
+                                </td>
+                                <td>Page:
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -92,7 +51,9 @@
             </t>
         </t>
 
-        <!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}"><t t-out="0"/></t>-->
+        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+            <t t-out="0"/>
+        </t>
         <t t-else="else" t-call="brac_procurement.purchase_requisition_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -104,111 +65,56 @@
         <t t-call="brac_procurement.purchase_requisition_external_layout">
             <main> <!-- Add this main tag -->
                 <t t-foreach="docs" t-as="doc">
-                    <div class="page">
-                        <style>
-                            /* title/head section */
-                            div.title{
-                            width:100%;
-                            display: flex;
-                            justify-content: space-between;
-                            }
-                            .barcode>img{
-                            float: right;
-                            }
-                            .barcode{
-                            text-align: center;
-                            }
-                            /* End title/head section */
-
-                            /* sub title section */
-                            .sub-title>div>strong, .sour>strong, .req-date>strong{
-                            display:block;
-                            width: 180px;
-                            padding: 5px;
-                            background-color: gray;
-                            color: white;
-                            margin-right: 5px;
-                            }
-                            .sub-title>div{
-                            display:flex;
-                            margin-bottom: 10px;
-                            }
-                            .sub-title-sr{
-                            display:flex;
-                            justify-content: space-between;
-                            }
-                            .sour, .req-date{
-                            display:flex;
-                            }
-                            /* End sub title section */
-
-                            /* Table section */
-                            table, th, td {
-                            border: 1px solid black;
-                            border-collapse: collapse;
-                            text-align: center;
-                            }
-                            th{
-                            vertical-align: middle;
-                            }
-                            .b-rm-r{
-                            border-right-style: none;
-                            }
-                            .b-rm-l{
-                            border-left-style: none;
-                            }
-                            .b-rm-t{
-                            border-top-style: none;
-                            }
-                            .b-rm-b{
-                            border-bottom-style: none;
-                            }
-                        </style>
-                        <div class="title">
-                            <div class="logo">
-                                <img width="120px" height="60px"
-                                     t-attf-src="/brac_procurement/static/src/brac_logo.png" alt="Logo"/>
+                    <div t-attf-class="page">
+                        <!--import css file for report_purchase_requisition-->
+                        <link rel="stylesheet" href="/brac_procurement/static/src/css/report_purchase_requisition.css"/>
+                        <div class="row">
+                            <div class="col-3">
+                                <img width="120px" height="60px" t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                     alt="Logo"/>
                             </div>
-                            <div class="form-title" style="text-align:center;">
+                            <div class="col-5 text-center">
                                 <h5>FORM BPD-1</h5>
                                 <h4>REQUISITION FORM (RF)</h4>
                             </div>
-                            <div class="barcode">
-                                <img t-if="doc.name"
+                            <div class="col-4 text-center">
+                                <img t-if="doc.name" class="float-right"
                                      style="width:300px;height:40px;"
                                      t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
-                                        width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
+                                                                width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
                                 <br/>
                                 <span t-field="doc.name"/>
                             </div>
-
                         </div>
-                        <div class="sub-title">
-                            <div>
-                                <strong>Project/Program/Dept</strong>
+                        <div class="row pt-3">
+                            <div class="col-12">
+                                <strong class="text-light bg-secondary p-2">Project/Program/Dept</strong>
                                 <span t-field="doc.department_name.name"/>
                             </div>
-                            <div class="sub-title-sr">
-                                <div class="sour">
-                                    <strong>Source of Fund</strong>
-                                    <span>
-                                        <b>BRAC Fund</b>
-                                    </span>
-                                </div>
-                                <div class="req-date">
-                                    <strong>Requisition Date</strong>
-                                    <span t-field="doc.requisition_date"/>
-                                </div>
+                        </div>
+                        <div class="row pt-3">
+                            <div class="col-8">
+                                <strong class="text-light bg-secondary p-2">Source of Fund</strong>
+                                <span>
+                                    <b>BRAC Fund</b>
+                                </span>
                             </div>
-                            <div>
-                                <strong>Remarks:</strong>
+                            <div class="col-4">
+                                <strong class="text-light bg-secondary p-2">Requisition Date</strong>
+                                <t t-esc="doc.requisition_date.strftime('%m-%d-%Y')"/>
+
+                            </div>
+                        </div>
+                        <div class="row pt-3">
+                            <div class="col-12">
+                                <strong class="text-light bg-secondary p-2">Remarks</strong>
                                 <span t-field="doc.remarks"/>
                             </div>
                         </div>
                         <hr/>
 
                         <h5>Requisition Details</h5>
-                        <table class="table table-sm">
+                        <table t-attf-class="table table-sm">
                             <thead>
                                 <tr>
                                     <th rowspan="2">SI</th>
@@ -298,25 +204,25 @@
 
                         <!--Delivery Schedule table area-->
                         <h5>Delivery Schedule</h5>
-                        <table t-foreach="doc.delivery_schedule_ids" t-as="schedule_line" class="table table-sm">
+                        <table t-foreach="doc.delivery_schedule_ids" t-as="schedule_line" t-attf-class="table table-sm">
                             <thead>
                                 <tr>
-                                    <th rowspan="2" class="b-rm-r">Item/Service</th>
-                                    <th rowspan="2" colspan="5" class="b-rm-l">Air Conditioner (Split Type)</th>
-                                    <th colspan="5" class="b-rm-r b-rm-b">Assigned Person:
+                                    <th rowspan="2" t-attf-class="b-rm-r">Item/Service</th>
+                                    <th rowspan="2" colspan="5" t-attf-class="b-rm-l">Air Conditioner (Split Type)</th>
+                                    <th colspan="5" t-attf-class="b-rm-r b-rm-b">Assigned Person:
                                         <span t-field="schedule_line.assign_person.name"/>
                                     </th>
-                                    <td class="b-rm-l b-rm-b">Assigned Date:
-                                        <span t-field="schedule_line.assigned_date"/>
+                                    <td t-attf-class="b-rm-l b-rm-b">Assigned Date:
+                                        <span t-esc="schedule_line.assigned_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                 </tr>
 
                                 <tr>
-                                    <th colspan="5" class="b-rm-r b-rm-t">Mobile:
+                                    <th colspan="5" t-attf-class="b-rm-r b-rm-t">Mobile:
                                         <span t-field="schedule_line.assign_person.mobile_phone"/>
                                     </th>
-                                    <td class="b-rm-l b-rm-t">Accepted Date:
-                                        <span t-field="schedule_line.accepted_date"/>
+                                    <td t-attf-class="b-rm-l b-rm-t">Accepted Date:
+                                        <span t-esc="schedule_line.accepted_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                 </tr>
 
@@ -339,7 +245,7 @@
                                         <span t-field="schedule_line.delivery_qty"/>
                                     </td>
                                     <td colspan="2">
-                                        <span t-field="schedule_line.receive_date"/>
+                                        <span t-esc="schedule_line.receive_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                     <td colspan="7">
                                         <span t-field="schedule_line.source_location.name"/>,
@@ -354,7 +260,7 @@
 
                         <!--Approval History table area-->
                         <h5>Approval History</h5>
-                        <table class="table table-sm">
+                        <table t-attf-class="table table-sm">
                             <thead>
                                 <tr>
                                     <th>SI</th>
@@ -382,7 +288,7 @@
                                         <span t-field="approval.user_id.name"/>
                                     </td>
                                     <td>
-                                        <span t-field="approval.date"/>
+                                        <span t-esc="approval.date.strftime('%m-%d-%Y %I:%M %p')"/>
                                     </td>
                                     <td>
                                         <span t-field="approval.note"/>
@@ -391,15 +297,16 @@
                             </tbody>
                         </table>
                     </div>
-                    <!-- Footer -->
-                    <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
-                        <h3>test</h3>
-                    </div>
+
+<!--                    <xpath expr="//div[@class='footer o_standard_footer']" position="before">-->
+<!--                        <div class="last-page" style="position:absolute; bottom:100px;">-->
+<!--                            My content only displayed if on last page.-->
+<!--                        </div>-->
+<!--                    </xpath>-->
                 </t>
 
             </main>
             <!-- End of main tag -->
-
         </t>
     </template>
 </odoo>

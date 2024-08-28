@@ -1,5 +1,7 @@
 from odoo import api, models
 from num2words import num2words
+from datetime import datetime
+import pytz
 
 
 class PurchaseRequisitionReport(models.AbstractModel):
@@ -11,14 +13,28 @@ class PurchaseRequisitionReport(models.AbstractModel):
         docs = self.env['brac.purchase.requisition'].browse(docids)
         subtotal = sum(line.subtotal for line in docs.line_ids)
         account_word = self.amount_to_word(subtotal)
+
         return {
             'doc_ids': docids,
             'doc_model': 'brac.purchase.requisition',
             'data': data,
             'docs': docs,
             'order_line_total': account_word.upper(),
-            'company': self.env.user.company_id
+            'company': self.env.user.company_id,
+            'current_time': self.get_user_local_time(),
         }
+
+    def get_user_local_time(self):
+        # Get the user's timezone
+        user_tz = self.env.user.tz or 'UTC'
+
+        # Get the current UTC time
+        utc_time = datetime.now(pytz.utc)
+
+        # Convert the current time to the user's timezone
+        user_time = utc_time.astimezone(pytz.timezone(user_tz))
+
+        return user_time
 
     @staticmethod
     def amount_to_word(number, currency='BDT'):
