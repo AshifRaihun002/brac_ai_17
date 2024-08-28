@@ -34,9 +34,12 @@
         'views/brac_tender_template_view.xml',
         'views/brac_terms_condition_view.xml',
         'views/performance_security_template_view.xml',
+        'views/noal_template_view.xml',
+        'views/notification_award_letter.xml',
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',  # Report action file
+
     ],
 
     'assets': {

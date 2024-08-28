@@ -10,6 +10,13 @@ class BracTermsCondition(models.Model):
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
     company_id = fields.Many2one('res.company',string='Select Company')
     brac_terms_condition = fields.Html('Terms And Conditions', help="This field is used to set company terms and conditions",store=True)
+    terms_type= fields.Selection([
+            ('qm', "QM"),
+            ('ltm', "LTM"),
+            ('dd', "DD"),
+            ('dp', "DP"),
+            ('fp', "FP"),
+        ], default='ltm', string="Term And Condition Type", required=True)
 
 
 
@@ -21,3 +28,4 @@ class PerformanceSecurityTemplate(models.Model):
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
     company_id = fields.Many2one('res.company', string='Select Company')
     performace_security_template = fields.Html('Performance Security Template', help="This field is used to set Performance Security Template", store=True)
+

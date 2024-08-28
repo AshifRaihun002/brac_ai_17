@@ -10,6 +10,7 @@
                     <group>
                         <field name="name"/>
                         <field name="company_id"/>
+                        <field name="terms_type" widget="radio"/>
                         <field name="brac_terms_condition" widget="html"/>
                     </group>
                 </sheet>
