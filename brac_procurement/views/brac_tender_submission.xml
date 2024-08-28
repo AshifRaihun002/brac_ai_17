@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View for Brac Evaluation Criteria -->
+    <record id="view_brac_tender_submission_form" model="ir.ui.view">
+        <field name="name">brac.tender.submission.form</field>
+        <field name="model">brac.tender.submission.criteria</field>
+        <field name="arch" type="xml">
+            <form string="Brac Tender Submission Criteria" create="true" edit="true">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="tender_submission_type" widget="radio"/>
+                        <field name="rfq_id"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Brac Evaluation Criteria -->
+    <record id="view_brac_tender_submission_tree" model="ir.ui.view">
+        <field name="name">brac.tender_submission.tree</field>
+        <field name="model">brac.tender.submission.criteria</field>
+        <field name="arch" type="xml">
+            <tree string="Brac Tender Submission Criteria">
+                <field name="name"/>
+                <field name="tender_submission_type"/>
+                <field name="rfq_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action to open the views -->
+    <record id="action_brac_tender_submission_criteria" model="ir.actions.act_window">
+        <field name="name">Brac Tender Submission Criteria</field>
+        <field name="res_model">brac.tender.submission.criteria</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_brac_tender_submission_tree"/>
+    </record>
+
+    <!-- Menu Item to access Brac Evaluation Criteria -->
+    <menuitem id="menu_brac_tender_submission_criteria"
+              name="Tender Submission Criteria"
+              parent="purchase.menu_purchase_config"
+              action="action_brac_tender_submission_criteria"
+              sequence="17"/>
+</odoo>

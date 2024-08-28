@@ -32,7 +32,8 @@ class SentBackWizardRfq(models.TransientModel):
                 'rfq_id': rfq_id,
                 'stage_id': rfq.stage_id.id,
                 'user_id': self.env.user.id,
-                'date': fields.Datetime.now()
+                'date': fields.Datetime.now(),
+                'note': self.note,
             })
             rfq.write({'stage_id': previous_stage.id})
         else:

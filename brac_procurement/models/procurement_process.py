@@ -108,7 +108,7 @@ class ProcurementProcess(models.Model):
     lot_number = fields.Char(string='Lot Number')
     initiator = fields.Many2one('res.users', string='Initiator', auto_join=True, default=lambda self: self.env.user.id, readonly=True)
 
-    department_name = fields.Many2one('hr.department', string='Department',default=lambda self: self.env.user.department_id.id)
+    department_name = fields.Many2one('hr.department', string='Department', default=lambda self: self.env.user.department_id.id)
 
     state = fields.Selection([
         ('draft', "Draft"),

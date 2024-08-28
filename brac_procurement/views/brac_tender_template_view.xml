@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View for Brac Evaluation Criteria -->
+    <record id="view_brac_tender_template_form" model="ir.ui.view">
+        <field name="name">brac.tender.template.form</field>
+        <field name="model">brac.tender.template</field>
+        <field name="arch" type="xml">
+            <form string="Brac Tender Template" create="true" edit="true">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="tender_template_type" widget="radio"/>
+                        <field name="brac_template" widget="html"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Brac Evaluation Criteria -->
+    <record id="view_brac_tender_template_tree" model="ir.ui.view">
+        <field name="name">brac.tender_template.tree</field>
+        <field name="model">brac.tender.template</field>
+        <field name="arch" type="xml">
+            <tree string="Brac Tender Template">
+                <field name="name"/>
+                <field name="tender_template_type"/>
+                <field name="brac_template"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action to open the views -->
+    <record id="action_brac_tender_template" model="ir.actions.act_window">
+        <field name="name">Brac Tender Template</field>
+        <field name="res_model">brac.tender.template</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_brac_tender_template_tree"/>
+    </record>
+
+    <!-- Menu Item to access Brac Evaluation Criteria -->
+    <menuitem id="menu_brac_tender_template"
+              name="Tender Template"
+              parent="purchase.menu_purchase_config"
+              action="action_brac_tender_template"
+              sequence="18"/>
+</odoo>
