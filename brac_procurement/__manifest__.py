@@ -42,7 +42,6 @@
     'assets': {
         'web.assets_backend': [
             'brac_procurement/static/description/**/*',
-            'brac_procurement/static/src/**/*',
         ],
     },
 }
