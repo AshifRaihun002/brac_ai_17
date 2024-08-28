@@ -14,4 +14,9 @@
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Health"
               sequence="50"/>
+
+    <menuitem id="root_feeding_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Feeding"
+              sequence="25"/>
 </odoo>
