@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+
 {
     'name': 'Brac Purchase Requisition',
     'version': '17.0.1.3',
@@ -33,6 +34,7 @@
         'views/brac_tender_template_view.xml',
         'views/brac_terms_condition_view.xml',
         'views/performance_security_template_view.xml',
+        'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',  # Report action file
     ],
@@ -40,6 +42,7 @@
     'assets': {
         'web.assets_backend': [
             'brac_procurement/static/description/**/*',
+            'brac_procurement/static/src/**/*',
         ],
     },
 }
