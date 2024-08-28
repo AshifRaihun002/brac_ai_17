@@ -19,6 +19,7 @@
                     <sheet>
                         <group>
                             <group>
+                                <field name="name"/>
                                 <field name="reference_code"/>
                                 <field name="date_of_advance"/>
                             </group>

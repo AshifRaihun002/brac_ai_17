@@ -23,6 +23,7 @@ BRAC Area Sale Center management
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'security/asc_security.xml',
         'views/views.xml',
         'views/inherit_roadmap_view.xml',
         'views/inherit_sale_order.xml',

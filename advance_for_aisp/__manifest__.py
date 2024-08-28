@@ -18,12 +18,14 @@ Long description of module's purpose
     'version': '17.0.0.2',
 
     # any module necessary for this one to work correctly
-    'depends': ['area_sales_center', 'aisp_profile', 'base', 'account', 'sale', 'sale_management', 'brac_approval'],
+    'depends': ['area_sales_center', 'aisp_profile', 'base', 'account', 'sale', 'sale_management', 'brac_approval',
+                'sales_requisition'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
         'views/views.xml',
+        'views/inherit_sales_requisition.xml',
         'views/templates.xml',
         'data/advance_sequence.xml',
     ],

@@ -14,6 +14,7 @@ class AdvanceManagement(models.Model):
     _name = 'brac.advance.management'
 
     reference_code = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    name = fields.Char(string="Name", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='cascade')
     aisp_name = fields.Char(string="AISP name", related="aisp_id.name")
     # aisp_code = fields.Char(string="AISP code", related = "aisp_id.code")
@@ -48,9 +49,12 @@ class AdvanceManagement(models.Model):
                                  help="Indicates if the advance process is fully approved.")
     approval_history_line_ids = fields.One2many('advance.approval.history', 'advance_id', string="Approval History")
 
+    requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
     @api.model
     def create(self, vals):
+        # if vals.get('reference_code', 'New') == 'New':
         vals['reference_code'] = self.env['ir.sequence'].next_by_code('brac.advance') or 'New'
+        vals['name'] = self.env['ir.sequence'].next_by_code('brac.advance.name') or 'New'
         return super(AdvanceManagement, self).create(vals)
 
     def action_approve_stage(self):
@@ -60,17 +64,18 @@ class AdvanceManagement(models.Model):
             ('config_id.approval_type', '=', 'aisp_advance'),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
-        self._log_approval_history(current_stage, next_stage)
-        if next_stage.is_final():
-            self.approval_stage_id = next_stage.id
-            self.is_approved = True
-            self.state = 'approved'
-            self.action_post_journal()
-        elif next_stage and self.env.user in next_stage.user_ids:
+        if next_stage and self.env.user in next_stage.user_ids:
+            self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
         elif next_stage and not self.env.user in next_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
+        else:
+            self._log_approval_history(current_stage, next_stage)
+            self.write({
+                'is_approved': True,
+                'state': 'approved'
+            })
 
     def action_send_back(self):
         return {

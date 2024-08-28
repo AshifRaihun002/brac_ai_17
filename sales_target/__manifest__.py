@@ -24,7 +24,10 @@ Long description of module's purpose
 
     # always loaded
     'data': [
+        'security/target_groups.xml',
         'security/ir.model.access.csv',
+        'security/target_record_rules.xml',
+        'data/ir_sequence_data.xml',
         'views/views.xml',
         'views/templates.xml',
         'wizard/send_back_view.xml',

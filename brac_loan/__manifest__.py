@@ -1,0 +1,37 @@
+# -*- coding: utf-8 -*-
+{
+    'name': "AISP Loan",
+
+    'summary': "This module is for brac aisp loan management",
+
+    'description': """
+Long description of module's purpose
+    """,
+
+    'author': "Farhan",
+    'website': "https://www.mirinfosys.com",
+
+    # Categories can be used to filter modules in modules listing
+    # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
+    # for the full list
+    'category': 'Uncategorized',
+    'version': '17.1',
+
+    # any module necessary for this one to work correctly
+    'depends': ['base', 'sale', 'account', 'aisp_profile',
+                'brac_approval', 'sales_requisition'],
+
+    # always loaded
+    'data': [
+        'data/loan_sequence.xml',
+        'security/ir.model.access.csv',
+        'views/aisp_loan_view.xml',
+        'views/inherit_sales_requisition.xml',
+        'views/account_move.xml',
+    ],
+    # only loaded in demonstration mode
+    'demo': [
+        'demo/demo.xml',
+    ],
+    'license': 'LGPL-3'
+}

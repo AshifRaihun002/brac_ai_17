@@ -15,7 +15,22 @@ class SalesRequisitionLine(models.Model):
 
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
     product_id = fields.Many2one('product.product', string="Product", required=True)
-    product_uom_qty = fields.Float(string="Quantity", required=True)
+    # product_uom_qty = fields.Float(string="Quantity", required=True)
+    product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=0.0, store=True, readonly=False,
+                               required=True)
+    product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
+    price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=False, required=True)
+    price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+
+    @api.depends('product_qty', 'price_unit')
+    def _compute_subtotal(self):
+        for rec in self:
+            rec.price_subtotal = rec.product_qty * rec.price_unit
+
+    @api.onchange('product_id')
+    def onchange_product_id(self):
+        for rec in self:
+            rec.product_uom_id = rec.product_id.uom_id.id if rec.product_id else False
 
 
 class SalesRequisition(models.Model):
@@ -47,7 +62,7 @@ class SalesRequisition(models.Model):
                                       ('non_saleable', 'Non Saleable')],
                                      string="Material Type", required=True, default='saleable')
 
-    payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'),('none', 'None')], string="Payment Type",
+    payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
                                     default='cash')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
@@ -69,11 +84,12 @@ class SalesRequisition(models.Model):
     requisition_line_ids = fields.One2many('sales.requisition.line', 'requisition_id', string="Requisition Lines",
                                            copy=True, auto_join=True)
 
-    @api.depends('requisition_line_ids.product_uom_qty', 'requisition_line_ids.product_id')
+    @api.depends('requisition_line_ids.price_subtotal')
     def _compute_total_amount(self):
-        for record in self:
-            record.total_amount = sum(
-                line.product_id.lst_price * line.product_uom_qty for line in record.requisition_line_ids)
+        self.total_amount = sum(line.price_subtotal for line in self.requisition_line_ids)
+        # for record in self:
+        #     record.total_amount = sum(
+        #         line.product_id.lst_price * line.product_qty for line in record.requisition_line_ids)
 
     @api.model
     def create(self, vals):
@@ -94,7 +110,7 @@ class SalesRequisition(models.Model):
             # raise ValidationError("You can't select 'Saleable' material type with 'None' payment type")
 
     def _check_is_valid_payment_type(self):
-        if self.payment_type == 'none' and self.type == 'material'and self.material_type == 'saleable':
+        if self.payment_type == 'none' and self.type == 'material' and self.material_type == 'saleable':
             raise ValidationError("You can't select 'None' payment type with 'Material' type")
 
     @api.depends('total_amount', 'received_amount')
@@ -109,17 +125,30 @@ class SalesRequisition(models.Model):
             ('config_id.approval_type', '=', 'sales_requisition'),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
-        if next_stage.is_final():
-            self.approval_stage_id = next_stage.id
-            self._check_is_valid_payment_type()
-            self.is_approved = True
-            self.state = 'approved'
-        elif next_stage and self.env.user in next_stage.user_ids:
+        if next_stage and self.env.user in next_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
         elif next_stage and not self.env.user in next_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
+        else:
+            self._log_approval_history(current_stage, next_stage)
+            self.write({
+                'is_approved': True,
+                'state': 'approved'
+            })
+
+        # if next_stage.is_final():
+        #     self.approval_stage_id = next_stage.id
+        #     self._check_is_valid_payment_type()
+        #     self.is_approved = True
+        #     self.state = 'approved'
+        # elif next_stage and self.env.user in next_stage.user_ids:
+        #     self._log_approval_history(current_stage, next_stage)
+        #     self.approval_stage_id = next_stage.id
+        #     self.state = 'approval_pending'
+        # elif next_stage and not self.env.user in next_stage.user_ids:
+        #     raise UserError("You are not allowed to approve this stage.")
 
     def action_send_back(self):
         return {
@@ -150,12 +179,12 @@ class SalesRequisition(models.Model):
             raise UserError(_("You are not allowed to send this record back to the previous stage."))
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
-        self.env['approval.history'].sudo().create({
+        self.env['sales.requisition.approval.history'].sudo().create({
             'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
             'date': fields.Datetime.now(),
             'from_stage_id': from_stage.id,
             'to_stage_id': to_stage.id,
             'user_id': self.env.user.id,
-            'target_id': self.id,
+            'req_id': self.id,
             'notes': notes
         })
