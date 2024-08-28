@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_ncp_form" model="ir.ui.view">
+        <field name="name">ncp.form</field>
+        <field name="model">ncp.ncp</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="is_approved" invisible="1"/>
+
+                    <button name="button_adjustment" type="object" string="Adjust" class="btn-primary"
+                            confirm="Are you sure want to Adjust?" invisible="is_approved == False"/>
+
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="is_approved == True"/>
+
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="General Information">
+                            <field name="ncp_type"/>
+                            <field name="date"/>
+                            <field name="animal_id" invisible="ncp_type == 'others'"/>
+                            <field name="animal_name" invisible="ncp_type == 'others'"/>
+                            <field name="location_id" domain="[('usage', '=', 'internal')]"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="NCP Lines">
+                            <field name="ncp_line_ids">
+                                <tree string="NCP Lines" editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page name="approval_history" string="Approval History">
+                            <field name="approval_history_line_ids">
+                                <tree create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="from_stage_id"/>
+                                    <field name="to_stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ncp_tree" model="ir.ui.view">
+        <field name="name">ncp.tree</field>
+        <field name="model">ncp.ncp</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="ncp_type"/>
+                <field name="date"/>
+                <field name="animal_id"/>
+                <field name="animal_name"/>
+                <field name="location_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_ncp" model="ir.actions.act_window">
+        <field name="name">NCP</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">ncp.ncp</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="root_ncp_menu"
+              name="NCP"
+              web_icon="brac_ncp,static/description/icon.png"
+              sequence="40"/>
+
+    <menuitem id="ncp_menu"
+              name="NCP"
+              parent="brac_ncp.root_ncp_menu"
+              action="action_ncp"
+              sequence="100"/>
+
+</odoo>

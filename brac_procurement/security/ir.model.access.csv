@@ -28,6 +28,11 @@ access_procurement_approval_history_user,procurement.approval.history user,model
 access_rfq_manager,request.for.quotation manager,model_request_for_quotation,group_rfq_manager,1,1,1,1
 access_rfq_user,request.for.quotation user,model_request_for_quotation,group_rfq_user,1,0,0,0
 access_rfq_line_manager,request.for.quotation.line manager,model_request_for_quotation_line,group_rfq_manager,1,1,1,1
+access_brac_evaluation_criteria_manager,brac.evaluation.criteria manager,model_brac_evaluation_criteria,group_rfq_manager,1,1,1,1
+access_brac_tender_submission_criteria_manager,brac.tender.submission.criteria manager,model_brac_tender_submission_criteria,group_rfq_manager,1,1,1,1
+access_brac_tender_template_manager,brac.tender.template manager,model_brac_tender_template,group_rfq_manager,1,1,1,1
+access_brac_terms_condition_manager,brac.terms.condition manager,model_brac_terms_condition,group_rfq_manager,1,1,1,1
+access_brac_performance_security_manager,brac.performance.security manager,model_performance_security_template,group_rfq_manager,1,1,1,1
 access_rfq_line_user,request.for.quotation.line user,model_request_for_quotation_line,group_rfq_user,1,0,0,0
 access_rfq_delivery_schedule_user,request.for.quotation.delivery.schedule user,model_request_for_quotation_delivery_schedule,base.group_user,1,0,0,0
 access_rfq_delivery_schedule_manager,request.for.quotation.delivery.schedule manager,model_request_for_quotation_delivery_schedule,base.group_erp_manager,1,1,1,1

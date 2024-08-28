@@ -47,5 +47,12 @@
             <field name="company_id" eval="False"/>
         </record>
 
+        <record id="seq_feed_planning" model="ir.sequence">
+            <field name="name">Feed Planning Sequence</field>
+            <field name="code">feed.planning</field>
+            <field name="prefix">PLAN-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

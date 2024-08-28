@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_raw_material_adjustment_form" model="ir.ui.view">
+        <field name="name">raw.material.adjustment.form</field>
+        <field name="model">raw.material.adjustment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="is_adjusted" invisible="1"/>
+
+                    <button name="button_adjustment_raw_material" string="Adjust" type="object" class="btn-success"
+                            invisible="is_adjusted == True"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="raw_material_adjustment_line_tab" string="Raw Material Adjustment Lines">
+                            <field name="raw_material_adjustment_line_ids">
+                                <tree editable="bottom">
+                                    <field name="location_id"/>
+                                    <field name="product_id"/>
+                                    <field name="on_hand_qty"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="user_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_raw_material_adjustment_tree" model="ir.ui.view">
+        <field name="name">raw.material.adjustment.tree</field>
+        <field name="model">raw.material.adjustment</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_raw_material_adjustment" model="ir.actions.act_window">
+        <field name="name">Raw Material Adjustment</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">raw.material.adjustment</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="raw_material_adjustment_menu"
+              name="Raw Material Adjustment"
+              parent="brac_ncp.root_ncp_menu"
+              action="action_raw_material_adjustment"
+              sequence="110"/>
+</odoo>
