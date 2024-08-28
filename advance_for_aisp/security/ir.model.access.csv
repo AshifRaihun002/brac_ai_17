@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_advance_for_aisp_advance_for_aisp,advance_for_aisp.advance_for_aisp,model_advance_for_aisp_advance_for_aisp,base.group_user,1,1,1,1
+access_brac_advance_management,brac_advance_management,model_brac_advance_management,base.group_user,1,1,1,1
+access_advance_approval_history,advance_approval_history,model_advance_approval_history,base.group_user,1,1,1,1
