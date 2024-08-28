@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'brac_approval', 'area_sales_center'],
+    'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management'],
 
     # always loaded
     'data': [
