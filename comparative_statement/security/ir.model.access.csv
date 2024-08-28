@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 comparative_statement.access_comparative_statement,access_comparative_statement,comparative_statement.model_comparative_statement,base.group_user,1,1,1,1
 comparative_statement.access_cs_quotation_order,access_cs_quotation_order,comparative_statement.model_cs_quotation_order,base.group_user,1,1,1,1
+comparative_statement.access_cs_quotation_order_vendor,access_cs_quotation_order_vendor,comparative_statement.model_cs_quotation_order_vendor,base.group_user,1,1,1,1

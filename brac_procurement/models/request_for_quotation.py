@@ -7,6 +7,7 @@ from datetime import datetime
 class RequestForQuotationLine(models.Model):
     _name = 'request.for.quotation.line'
     _description = 'Request For Quotation Line'
+    _rec_name = 'lot_number'
 
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
@@ -23,7 +24,6 @@ class RequestForQuotationLine(models.Model):
         store=True
     )
 
-    lot_number = fields.Char(string='Lot Number')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True)
     price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
@@ -31,6 +31,11 @@ class RequestForQuotationLine(models.Model):
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     remarks = fields.Text(translate=True)
+    specification = fields.Text(string='Specification')
+
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.lot_number} - {rec.product_id.name}"
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
@@ -137,6 +142,10 @@ class RequestForQuotation(models.Model):
         string="RFQ Line",
         copy=True, auto_join=True)
 
+    quotation_line_count = fields.Integer(
+        string="Quotation Order", compute='compute_quotation_line_ids', default=0
+    )
+
     delivery_schedule_ids = fields.One2many(
         comodel_name='request.for.quotation.delivery.schedule',
         inverse_name='rfq_id',
@@ -158,7 +167,7 @@ class RequestForQuotation(models.Model):
     brac_evaluation_id = fields.One2many(
         comodel_name='brac.evaluation.criteria',
         inverse_name='rfq_id',
-        string= "Evaluation Criteria",
+        string="Evaluation Criteria",
         copy=True, auto_join=True
     )
     brac_tender_submission_id = fields.One2many(
@@ -168,7 +177,7 @@ class RequestForQuotation(models.Model):
         copy=True, auto_join=True
     )
 
-    brac_tender_template= fields.One2many(
+    brac_tender_template = fields.One2many(
         comodel_name='brac.tender.template',
         inverse_name='rfq_id',
         string="Tender Template",
@@ -204,25 +213,47 @@ class RequestForQuotation(models.Model):
 
     tender_submission_date = fields.Datetime(string='Tender Submission Date', required=False, default=datetime.today())
     tnder_pendaing_date = fields.Datetime(string='Pending Date')
-    offer_validity = fields.Selection([('yse', 'Yes'),
-                                           ('no', 'NO')],
-                                          string='Offer Validity', required=False)
+    offer_validity = fields.Selection(
+        [('yse', 'Yes'), ('no', 'NO')],
+        string='Offer Validity', required=False
+    )
     is_noal = fields.Boolean(
         "Is NOAL",
         default=False)
     is_alternative_offer = fields.Boolean(string="Is Alternative Offer", default=False)
 
-
-
-    company_id = fields.Many2one(comodel_name='res.company', readonly=True, default=lambda self: self.env.user.company_id)
-    terms_condition_id = fields.Many2one(string='Terms AND Condition',comodel_name='brac.terms.condition', compute='_compute_terms_condition_id', readonly=False, store=True)
+    company_id = fields.Many2one(comodel_name='res.company', readonly=True,
+                                 default=lambda self: self.env.user.company_id)
+    terms_condition_id = fields.Many2one(string='Terms AND Condition', comodel_name='brac.terms.condition',
+                                         compute='_compute_terms_condition_id', readonly=False, store=True)
     description = fields.Html(string='Description', store=True)
 
-    performance_template_id = fields.Many2one(string='Select Ps INFO Template',comodel_name = 'performance.security.template', readonly=False, store=True)
+    performance_template_id = fields.Many2one(string='Select Ps INFO Template',
+                                              comodel_name='performance.security.template', readonly=False, store=True)
     security_description = fields.Html(string='Performance Security Template', store=True)
-    recommender= fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
-    approver= fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
+    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
 
+    def generate_cs(self):
+        for record in self:
+            print('testing*******')
+
+    def compute_quotation_line_ids(self):
+        for record in self:
+            record.quotation_line_count = self.env['cs.quotation.order'].search_count(
+                [('rfq_id', '=', self.id)])
+
+    def action_get_quotation_lines(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Quotation Orde',
+            'view_mode': 'tree',
+            'res_model': 'cs.quotation.order',
+            'domain': [('rfq_id', '=', self.id)],
+            'context': "{'create': False}"
+        }
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):
@@ -232,14 +263,13 @@ class RequestForQuotation(models.Model):
             else:
                 record.security_description = ""
 
-
-
     @api.depends('company_id')
     def _compute_terms_condition_id(self):
         for record in self:
             if record.company_id:
                 # Find the terms and conditions record for the current company
-                terms_condition = self.env['brac.terms.condition'].search([('company_id', '=', record.company_id.id)], limit=1)
+                terms_condition = self.env['brac.terms.condition'].search([('company_id', '=', record.company_id.id)],
+                                                                          limit=1)
                 # Set the terms_condition_id if a matching record is found
                 record.terms_condition_id = terms_condition.id if terms_condition else False
             else:
@@ -254,13 +284,12 @@ class RequestForQuotation(models.Model):
             else:
                 record.description = ""
 
-    #tnder documents fees and security money
+    # tnder documents fees and security money
     tender_doc_fees_money = fields.Float(string="Tender Document Fee", required=False)
-    tender_security_amount= fields.Float(string="Tender Security Money")
-    advance_amount= fields.Float(string="Advance Amount", required=False)
-    tender_see_amount= fields.Float(string="Tender Security Amount")
+    tender_security_amount = fields.Float(string="Tender Security Money")
+    advance_amount = fields.Float(string="Advance Amount", required=False)
+    tender_see_amount = fields.Float(string="Tender Security Amount")
     noal_template = fields.Html(string='NOAL Template', store=True)
-
 
     def _compute_user_requisition_can_approve(self):
         for records in self:
@@ -298,7 +327,6 @@ class RequestForQuotation(models.Model):
     @api.model
     def create(self, vals):
 
-
         # Generate the sequence number
         if vals.get('name', '/') == '/':
             requested_date = datetime.today().date()
@@ -322,7 +350,6 @@ class RequestForQuotation(models.Model):
             }
         )
         return rfq
-
 
     def add_product_line(self):
         self.line_ids.create({
@@ -367,7 +394,6 @@ class RequestForQuotation(models.Model):
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
 
-
     def send_back_note(self):
         return {
             'type': 'ir.actions.act_window',
@@ -380,10 +406,6 @@ class RequestForQuotation(models.Model):
                 'rfq_id': self.id,
             },
         }
-
-
-
-
 
     def approve_rfq(self):
         for record in self:
@@ -398,8 +420,7 @@ class RequestForQuotation(models.Model):
 
             current_stage_sequence = record.stage_id.sequence
 
-
-                # Find the next stage based on the current stage's sequence
+            # Find the next stage based on the current stage's sequence
             next_stage = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
@@ -434,5 +455,15 @@ class RequestForQuotation(models.Model):
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
 
-
-
+    def submit_quotation(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Submit Quotation'),
+            'res_model': 'cs.quotation.order',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_rfq_id': self.id,
+            },
+        }

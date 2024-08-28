@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+<!--        <record id="cs_quotation_order_vendor_view" model="ir.ui.view">-->
+<!--            <field name="name">Quotation Order Vendor</field>-->
+<!--            <field name="model">cs.quotation.order.vendor</field>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <form>-->
+<!--                    <sheet>-->
+<!--                        <group>-->
+<!--                            <field name="lot_number"/>-->
+<!--                            <field name="rfq_line_ids" invisible="1"/>-->
+<!--                            <field name="product_id"/>-->
+<!--                            <field name="product_qty"/>-->
+<!--                            <field name="unit_of_measure"/>-->
+<!--                            <field name="price_unit"/>-->
+<!--                            <field name="vat_and_ait"/>-->
+<!--                            <field name="tax_ids" widget="many2many_tags"/>-->
+<!--                            <field name="price_subtotal"/>-->
+<!--                        </group>-->
+<!--                    </sheet>-->
+<!--                </form>-->
+<!--            </field>-->
+<!--        </record>-->
+
+<!--        <record id="cs_quotation_order_vendor_tree" model="ir.ui.view">-->
+<!--            <field name="name">Quotation Order Vendor</field>-->
+<!--            <field name="model">cs.quotation.order.vendor</field>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <tree>-->
+<!--                    <field name="product_id" readonly="1"/>-->
+<!--                    <field name="product_qty" readonly="1"/>-->
+<!--                    <field name="unit_of_measure" readonly="1"/>-->
+<!--                    <field name="price_unit"/>-->
+<!--                    <field name="tax_ids" widget="many2many_tags"/>-->
+<!--                    <field name="price_subtotal"/>-->
+<!--                </tree>-->
+<!--            </field>-->
+<!--        </record>-->
+
+        <record id="cs_quotation_order_vendor_action" model="ir.actions.act_window">
+            <field name="name">Quotation Order Vendor</field>
+            <field name="res_model">cs.quotation.order.vendor</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_cs_quotation_order_vendor" name="Quotation Order Vendor"
+                  parent="comparative_statement.menu_comparative_statement_root"
+                  action="cs_quotation_order_vendor_action" sequence="13"/>
+    </data>
+</odoo>

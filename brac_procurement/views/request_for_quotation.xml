@@ -31,23 +31,38 @@
                                domain="[('config_id.approval_type','=','rfq')]"
                                widget="statusbar"/>
                         <button string="Approve"
-                            name="approve_rfq"
-                            type="object"
-                            class="oe_highlight" invisible="state in ('done')"/>
+                                name="approve_rfq"
+                                type="object"
+                                class="oe_highlight" invisible="state in ('done')"/>
 
-                        <button string="Confirm"  name="confirm" type="object" class="oe_highlight" invisible="state in ('confirm','approval_pending','done')" />
-                        <button string="Send Back"  name="send_back_note" type="object" class="oe_highlight" invisible="state not in ('confirm','done')" />
+                        <button string="Confirm" name="confirm" type="object" class="oe_highlight"
+                                invisible="state in ('confirm','approval_pending','done')"/>
+                        <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                                invisible="state not in ('confirm','done')"/>
 
                         <button string="Cancel"
                                 invisible="state not in ('confirm','in_process','done')"
                                 name="action_approval_cancel"
                                 type="ob
                                 ject"
-                                class="oe_highlight" status="confirm"/>
+                                class="oe_highlight btn-warning" status="confirm"/>
+                        <button string="Submit Quotation" name="submit_quotation" type="object" class="oe_highlight btn-success"
+                                invisible="state not in ('done')"/>
 
-                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,receive,done" readonly="1"/>
+                        <button string="Generate CS" name="generate_cs" type="object" class="oe_highlight btn-info"
+                                invisible="quotation_line_count == 0"/>
+
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="draft,confirm,approval_pending,receive,done" readonly="1"/>
                     </header>
                     <sheet>
+                        <!--Added smart button-->
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" type="object" icon="fa-brands fa-quora"
+                                    name="action_get_quotation_lines" invisible="quotation_line_count == 0">
+                                <field string="Quotation Order" name="quotation_line_count" widget="statinfo"/>
+                            </button>
+                        </div>
                         <group>
                             <field name="name"/>
                             <field name="initiator"/>
@@ -71,6 +86,7 @@
                                         <field name="lot_number"/>
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
+                                        <field name="specification"/>
                                         <field name="product_uom_qty"/>
                                         <field name="price_unit"/>
                                         <field name="uom_id"/>
@@ -106,7 +122,7 @@
                                 <field name="rfq_approval_history_ids">
                                     <tree editable="bottom">
                                         <field name="date"/>
-<!--                                        <field name="from_stage"/>-->
+                                        <!--                                        <field name="from_stage"/>-->
                                         <field name="stage_id"/>
                                         <field name="user_id"/>
                                         <field name="action_type"/>
@@ -115,7 +131,7 @@
                                 </field>
                             </page>
                             <page string="RFQ Evaluation Criteria">
-                                 <field name="brac_evaluation_id">
+                                <field name="brac_evaluation_id">
                                     <tree string="Evaluation Criteria">
                                         <field name="name"/>
                                         <field name="brac_evaluation_type" widget="radio"/>
@@ -123,34 +139,43 @@
                                 </field>
                             </page>
                             <page string="Tender Submission Criteria">
-                                <field name="brac_tender_submission_id" options="{'no_create': False, 'no_open': False}" >
+                                <field name="brac_tender_submission_id"
+                                       options="{'no_create': False, 'no_open': False}">
                                 </field>
                             </page>
 
-                             <page string="Tender Template">
-                                <field name="brac_tender_template" options="{'no_create': False, 'no_open': False}" >
+                            <page string="Tender Template">
+                                <field name="brac_tender_template" options="{'no_create': False, 'no_open': False}">
                                 </field>
                             </page>
 
                             <page string="Tender Submission Details">
 
                                 <group>
-                                    <field name="tender_submission_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
-                                    <field name="tnder_pendaing_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
-                                    <field name="offer_validity" options="{'no_create': False, 'no_open': False}" widget="radio"/>
-                                    <field name="is_noal" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
-                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
+                                    <field name="tender_submission_date"
+                                           options="{'no_create': False, 'no_open': False}" widget="date"/>
+                                    <field name="tnder_pendaing_date" options="{'no_create': False, 'no_open': False}"
+                                           widget="date"/>
+                                    <field name="offer_validity" options="{'no_create': False, 'no_open': False}"
+                                           widget="radio"/>
+                                    <field name="is_noal" options="{'no_create': False, 'no_open': False}"
+                                           widget="boolean_toggle"/>
+                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"
+                                           widget="boolean_toggle"/>
                                 </group>
 
                             </page>
                             <page string="Tender Documents Fees and Security Money">
 
                                 <group>
-                                    <field name="tender_doc_fees_money" options="{'no_create': False, 'no_open': False}"/>
-                                    <field name="tender_security_amount" options="{'no_create': False, 'no_open': False}"/>
+                                    <field name="tender_doc_fees_money"
+                                           options="{'no_create': False, 'no_open': False}"/>
+                                    <field name="tender_security_amount"
+                                           options="{'no_create': False, 'no_open': False}"/>
                                     <field name="advance_amount" options="{'no_create': False, 'no_open': False}"/>
-                                    <field name="tender_see_amount" options="{'no_create': False, 'no_open': False}" class="oe_inline" widget="percentage"/>
-<!--                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
+                                    <field name="tender_see_amount" options="{'no_create': False, 'no_open': False}"
+                                           class="oe_inline" widget="percentage"/>
+                                    <!--                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
                                 </group>
 
                             </page>
@@ -222,12 +247,14 @@
         </record>
 
         <!-- Menu Item -->
-<!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
-        <menuitem id="menu_request_for_quotation" name="Requests for Quotation" parent="purchase.menu_purchase_root" action="action_request_for_quotation" sequence="14"/>
+        <!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
+        <menuitem id="menu_request_for_quotation" name="Requests for Quotation" parent="purchase.menu_purchase_root"
+                  action="action_request_for_quotation" sequence="14"/>
 
-<!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
+        <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
 
         <!-- Submenu for RFQ Approval Config under Configuration -->
-        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config" action="action_rfq_approval" sequence="13"/>
+        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config"
+                  action="action_rfq_approval" sequence="13"/>
     </data>
 </odoo>
