@@ -19,12 +19,13 @@ class SalesRequisitionLine(models.Model):
     product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=0.0, store=True, readonly=False,
                                required=True)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
-    price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=False, required=True)
+    price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
 
-    @api.depends('product_qty', 'price_unit')
+    @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
         for rec in self:
+            rec.price_unit = self.product_id.list_price
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
     @api.onchange('product_id')
@@ -41,26 +42,22 @@ class SalesRequisition(models.Model):
                                      copy=False)
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
                        copy=False)
-    aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='cascade')
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", related='aisp_id.asc_id',
-                             readonly=True)
-    zone_id = fields.Many2one('misl.zone', string="Zone", related='aisp_id.asc_id.zone_id', readonly=True)
-    region_id = fields.Many2one('misl.region', string="Region", related='aisp_id.asc_id.region_id', readonly=True)
+    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='cascade')
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center",
+                             required=True)
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True)
+    region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
     requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
     received_amount = fields.Float(string="Received Amount", required=True)
-    # requested_quantity = fields.Float(string="Requested Quantity", required=True)
     remaining_amount = fields.Float(string="Remaining Quantity", compute='_compute_remaining_quantity', store=True,
                                     readonly=True)
 
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),
-                             ('material', 'Material')],
-                            string="Type", required=True, default='material')
-
-    material_type = fields.Selection([('saleable', 'Saleable'),
-                                      ('non_saleable', 'Non Saleable')],
-                                     string="Material Type", required=True, default='saleable')
+                             ('material_saleable', 'Material Saleable'),
+                             ('material_non_saleable', 'Material Non Saleable')],
+                            string="Type", required=True, default='material', readonly=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
@@ -68,21 +65,41 @@ class SalesRequisition(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
                               ('canceled', 'Canceled')],
                              string='State', readonly=True, default='draft', tracking=True)
+
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'sales_requisition')]",
+                                        domain="[('config_id.approval_type', '=', type)]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'sales_requisition')
+            ('config_id.approval_type', '=', type)
         ], order='sequence', limit=1).id,
                                         help="Current approval stage.")
+
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
     approval_history_line_ids = fields.One2many('sales.requisition.approval.history', 'req_id',
                                                 string="Approval History")
-    # is_semen_requisition = fields.Boolean(string="Is Semen Requisition", compute="_compute_is_semen_requisition",
-    #                                       default=False, store=True)
 
     requisition_line_ids = fields.One2many('sales.requisition.line', 'requisition_id', string="Requisition Lines",
                                            copy=True, auto_join=True)
+    requisition_month = fields.Selection([
+        ('1', 'January'),
+        ('2', 'February'),
+        ('3', 'March'),
+        ('4', 'April'),
+        ('5', 'May'),
+        ('6', 'June'),
+        ('7', 'July'),
+        ('8', 'August'),
+        ('9', 'September'),
+        ('10', 'October'),
+        ('11', 'November'),
+        ('12', 'December')
+    ], string="Month", required=True, default=str(fields.Date.today().month))
+    distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
+
+    @api.onchange('aisp_id')
+    def _set_asc_id(self):
+        if self.aisp_id:
+            self.asc_id = self.aisp_id.asc_id.id
 
     @api.depends('requisition_line_ids.price_subtotal')
     def _compute_total_amount(self):
@@ -97,20 +114,24 @@ class SalesRequisition(models.Model):
         vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
         return super(SalesRequisition, self).create(vals)
 
-    @api.onchange('type', 'material_type')
+    @api.onchange('type')
     def _onchange_type(self):
         if self.type == 'semen_requisition':
             self.payment_type = 'cash'
-            self.material_type = 'saleable'
-        if self.type == 'material' and self.material_type == 'non_saleable':
-            # self.payment_type = fields.Selection(selection_add=[('none', 'None')])
+        elif self.type == 'material_non_saleable':
             self.payment_type = 'none'
-        if self.type == 'material' and self.material_type == 'saleable' and self.payment_type == 'none':
-            self.payment_type = 'cash'
-            # raise ValidationError("You can't select 'Saleable' material type with 'None' payment type")
+        else:
+            if self.payment_type == 'none':
+                raise ValidationError("You can't select 'Saleable' material type with 'None' payment type")
+        # if self.type == 'material' and self.material_type == 'non_saleable':
+        #     # self.payment_type = fields.Selection(selection_add=[('none', 'None')])
+        #     self.payment_type = 'none'
+        # if self.type == 'material' and self.material_type == 'saleable' and self.payment_type == 'none':
+        #     self.payment_type = 'cash'
+        #     # raise ValidationError("You can't select 'Saleable' material type with 'None' payment type")
 
     def _check_is_valid_payment_type(self):
-        if self.payment_type == 'none' and self.type == 'material' and self.material_type == 'saleable':
+        if self.payment_type == 'none' and self.type == 'material_saleable':
             raise ValidationError("You can't select 'None' payment type with 'Material' type")
 
     @api.depends('total_amount', 'received_amount')
@@ -122,7 +143,7 @@ class SalesRequisition(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'sales_requisition'),
+            ('config_id.approval_type', '=', self.type),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
         if next_stage and self.env.user in next_stage.user_ids:
@@ -156,8 +177,8 @@ class SalesRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'view_type': 'form',
             'view_mode': 'form',
-            'res_model': 'approval.send.back.wizard',
-            'view_id': self.env.ref('approval_send_back.send_back_wizard_form').id,
+            'res_model': 'requisition.send.back.wizard',
+            'view_id': self.env.ref('sales_requisition.send_back_wizard_form_requisition').id,
             'target': 'new',
         }
 
@@ -165,7 +186,7 @@ class SalesRequisition(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         previous_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'sales_requisition'),
+            ('config_id.approval_type', '=', self.type),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
         if not previous_stage:
@@ -188,3 +209,43 @@ class SalesRequisition(models.Model):
             'req_id': self.id,
             'notes': notes
         })
+
+    def action_generate_distribution(self):
+        self.ensure_one()
+        if self.state != 'approved':
+            raise UserError(_("You can only generate a transfer from an approved requisition."))
+        # if self.type != 'material_saleable':
+        #     raise UserError(_("Only material saleable requisition can generate Internal transfer."))
+        # Check if transfer is already generated
+        if self.distribution_id:
+            raise UserError(_("transfer has already been generated for this requisition."))
+        # Prepare transfer order line data based on requisition lines
+        transfer_lines = []
+        for line in self.requisition_line_ids:
+            transfer_lines.append((0, 0, {
+                'name': line.product_id.name,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.product_qty,
+                'demand_quantity': line.product_qty,
+            }))
+        # Create the transfer record
+        picking_vals = {
+            'partner_id': self.aisp_id.id,
+            'destination_location': self.asc_id.warehouse_id.lot_stock_id.id,
+            'asc_id': self.asc_id.id,
+            'distribution_line_ids': transfer_lines,
+            'requisition_id': self.id,
+            # 'origin': self.name,
+            'request_date': fields.Datetime.now(),
+        }
+        transfer = self.env['transfer.distribution'].sudo().create(picking_vals)
+        # Link the generated transfer to the requisition
+        self.distribution_id = transfer.id
+        return {
+            'name': _('Transfer Distribution'),
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'transfer.distribution',
+            'type': 'ir.actions.act_window',
+            'res_id': transfer.id,
+        }

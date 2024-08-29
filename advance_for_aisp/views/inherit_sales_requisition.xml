@@ -9,7 +9,7 @@
                 <xpath expr="//header" position="inside">
                     <button name="action_generate_advance" type="object" string="Generate Advance"
                             class="btn-primary"
-                            invisible="state == 'approved' or payment_type != 'credit' or advance_id != False"/>
+                            invisible="state == 'approved' or type != 'material_saleable' or advance_id != False"/>
                 </xpath>
 
                 <!-- Optionally add the advance_id field to the form -->

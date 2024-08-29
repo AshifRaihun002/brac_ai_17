@@ -31,5 +31,11 @@
             <field name="prefix">Inst-</field>
             <field name="padding">5</field>
         </record>
+        <record id="sales_distribution" model="ir.sequence">
+            <field name="name">Distribution Name</field>
+            <field name="code">sales.distribution.name</field>
+            <field name="prefix">Dist-</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

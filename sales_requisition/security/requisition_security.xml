@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.rule" id="requisition_own_document">
+        <field name="name">sales.requisition.own.document</field>
+        <field name="model_id" ref="sales_requisition.model_sales_requisition"/>
+        <field name="domain_force">['|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
+            user.id), ('asc_id.asm_id.user_id','=', user.id)]
+        </field>
+        <field name="groups"
+               eval="[(4, ref('sales_requisition.group_requisition_own_document')),(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record model="ir.rule" id="requisition_all_document">
+        <field name="name">sales.requisition.all.document</field>
+        <field name="model_id" ref="sales_requisition.model_sales_requisition"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('sales_requisition.group_sale_requisition_all_document'))]"/>
+    </record>
+
+    <record model="ir.rule" id="distribution_own_document">
+        <field name="name">transfer.distribution.own.document</field>
+        <field name="model_id" ref="sales_requisition.model_transfer_distribution"/>
+        <field name="domain_force">['|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
+            user.id), ('asc_id.asm_id.user_id','=', user.id)]
+        </field>
+        <field name="groups"
+               eval="[(4, ref('sales_requisition.group_distribution_own_document')),(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record model="ir.rule" id="distribution_all_document">
+        <field name="name">transfer.distribution.all.document</field>
+        <field name="model_id" ref="sales_requisition.model_transfer_distribution"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('sales_requisition.group_distribution_all_document'))]"/>
+    </record>
+
+</odoo>
