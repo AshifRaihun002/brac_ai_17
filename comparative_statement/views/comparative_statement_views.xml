@@ -12,6 +12,8 @@
                             <field name="request_by_id"/>
                             <field name="date"/>
                             <field name="product_id"/>
+                            <field name="rfq_id"/>
+                            <field name="rfq_line_id"/>
                         </group>
                         <group>
                             <field name="lowest_price"/>
@@ -27,7 +29,10 @@
                                     <field name="partner_ref"/>
                                     <field name="expected_delivery_date"/>
                                     <field name="payment_terms"/>
-                                    <field name="position" invisible="1"/>
+                                    <field name="position"/>
+                                    <field name="vat_and_ait"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_subtotal"/>
                                 </tree>
                             </field>
                         </page>
@@ -42,9 +47,9 @@
         <field name="arch" type="xml">
             <tree>
                 <field name="name"/>
+                <field name="product_id"/>
                 <field name="request_by_id"/>
                 <field name="date"/>
-                <field name="product_id"/>
                 <field name="quotation_ids"/>
             </tree>
         </field>

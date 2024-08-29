@@ -1,0 +1,67 @@
+from odoo import api, fields, models, _
+
+
+class RFQOrders(models.Model):
+    _inherit = 'request.for.quotation'
+
+    quotation_line_count = fields.Integer(
+        string="Quotation Order", compute='compute_quotation_line_ids', default=0
+    )
+    quotation_order_ids = fields.One2many(
+        comodel_name='cs.quotation.order', inverse_name='rfq_id',
+        string="Quotation Order", copy=False, auto_join=True, tracking=True
+    )
+
+    def compute_quotation_line_ids(self):
+        for record in self:
+            record.quotation_line_count = self.env['cs.quotation.order'].search_count(
+                [('rfq_id', '=', self.id)])
+
+    def generate_cs(self):
+        for rfq_line in self.line_ids:
+            quotation_order_lines = self.env['cs.quotation.order.vendor'].search([('lot_id', '=', rfq_line.id)])
+
+            quotation_lines = [(0, 0, {'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
+                                       'partner_ref': qol.cs_quotation_order_ids.partner_ref,
+                                       'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
+                                       'payment_terms': qol.cs_quotation_order_ids.payment_terms,
+                                       'vat_and_ait': qol.vat_and_ait,
+                                       'price_unit': qol.price_unit,
+                                       'price_subtotal': qol.price_subtotal,
+                                       'product_qty': rfq_line.product_uom_qty,
+                                       }) for qol in quotation_order_lines]
+            cs_vals = {
+                'request_by_id': self.env.user.id,
+                'product_id': rfq_line.product_id.id,
+                'rfq_id': self.id,
+                'rfq_line_id': rfq_line.id,
+                'specification': rfq_line.specification,
+                'product_qty': rfq_line.product_uom_qty,
+                'quotation_ids': quotation_lines,
+            }
+
+            self.env['comparative.statement'].create(cs_vals)
+
+    def action_get_quotation_lines(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Quotation Orde',
+            'view_mode': 'tree',
+            'res_model': 'cs.quotation.order',
+            'domain': [('rfq_id', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
+    def submit_quotation(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Submit Quotation'),
+            'res_model': 'cs.quotation.order',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_rfq_id': self.id,
+            },
+        }

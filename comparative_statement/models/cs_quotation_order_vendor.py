@@ -21,6 +21,10 @@ class QOVendor(models.Model):
     price_with_tax = fields.Float(string='Price with Tax', readonly=True)
     cs_quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
 
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
+
     @api.depends('cs_quotation_order_ids.rfq_id')
     def compute_rfq_lines(self):
         for rec in self:

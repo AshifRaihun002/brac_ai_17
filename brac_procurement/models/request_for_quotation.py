@@ -141,11 +141,6 @@ class RequestForQuotation(models.Model):
         inverse_name='rfq_id',
         string="RFQ Line",
         copy=True, auto_join=True)
-
-    quotation_line_count = fields.Integer(
-        string="Quotation Order", compute='compute_quotation_line_ids', default=0
-    )
-
     delivery_schedule_ids = fields.One2many(
         comodel_name='request.for.quotation.delivery.schedule',
         inverse_name='rfq_id',
@@ -157,12 +152,6 @@ class RequestForQuotation(models.Model):
         inverse_name='rfq_id',
         string="Approval History",
         copy=True, auto_join=True)
-    # lot_number = fields.Char(
-    #     string='Lot Number',
-    #     readonly=True,
-    #     compute='_compute_lot_number',
-    #     store=True
-    # )
 
     brac_evaluation_id = fields.One2many(
         comodel_name='brac.evaluation.criteria',
@@ -233,27 +222,7 @@ class RequestForQuotation(models.Model):
     security_description = fields.Html(string='Performance Security Template', store=True)
     recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
-    quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
 
-    def generate_cs(self):
-        for record in self:
-            print('testing*******')
-
-    def compute_quotation_line_ids(self):
-        for record in self:
-            record.quotation_line_count = self.env['cs.quotation.order'].search_count(
-                [('rfq_id', '=', self.id)])
-
-    def action_get_quotation_lines(self):
-        self.ensure_one()
-        return {
-            'type': 'ir.actions.act_window',
-            'name': 'Quotation Orde',
-            'view_mode': 'tree',
-            'res_model': 'cs.quotation.order',
-            'domain': [('rfq_id', '=', self.id)],
-            'context': "{'create': False}"
-        }
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):
@@ -454,16 +423,3 @@ class RequestForQuotation(models.Model):
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
-
-    def submit_quotation(self):
-        return {
-            'type': 'ir.actions.act_window',
-            'name': _('Submit Quotation'),
-            'res_model': 'cs.quotation.order',
-            'target': 'current',
-            'view_mode': 'form',
-            'view_type': 'form',
-            'context': {
-                'default_rfq_id': self.id,
-            },
-        }

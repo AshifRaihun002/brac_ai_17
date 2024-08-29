@@ -20,13 +20,16 @@
 
     # always loaded
     'data': [
+        'data/cs_sequence.xml',
+        'data/qo_sequence.xml',
         'security/ir.model.access.csv',
         'views/quotation_order_views.xml',
         'views/comparative_statement_views.xml',
         'views/menu_item_view.xml',
         'views/cs_quotation_order_vendor_view.xml',
-        'data/cs_sequence.xml',
-        'data/qo_sequence.xml',
+        'views/request_for_quotation.xml',
+        'report/comparative_statement_action.xml',
+        'report/comparative_statement_report_template.xml',
     ],
 
     'assets': {
