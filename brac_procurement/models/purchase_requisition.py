@@ -29,6 +29,13 @@ class PurchaseRequisitionLine(models.Model):
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     remarks = fields.Text(translate=True)
     process_id = fields.Many2one('procurement.process', string='Procurement Process')
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('approval_pending', "Approval Pending"),
+        ('done', "Approved"),
+        ('sent_back', 'Sent Back'),
+        ('cancel', "cancel"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
     @api.depends('product_uom_qty', 'selected_qty')
     def _compute_remaining_qty(self):
@@ -364,11 +371,13 @@ class PurchaseRequisition(models.Model):
 
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+                record.line_ids.state = 'approval_pending'
 
                 # Create the approval history record
                 self.env['req.approval.history'].create(history_data)
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
+                record.line_ids.state = 'done'
                 self.env['req.approval.history'].create(history_data)
             else:
                 # If no next stage, raise an error (this should technically not happen)
@@ -433,6 +442,6 @@ class PurchaseRequisition(models.Model):
 
         return True
 
-    def _generate_lot_number(self):
-        return 'LOT-' + str(random.randint(1000, 9999))
+    # def _generate_lot_number(self):
+    #     return 'LOT-' + str(random.randint(1000, 9999))
 

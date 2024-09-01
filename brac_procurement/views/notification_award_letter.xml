@@ -6,6 +6,9 @@
         <field name="model">notification.award.letter</field>
         <field name="arch" type="xml">
             <form string="Brac NOAL Form" create="true" edit="true">
+                <hedder>
+                    <button name="action_send_email" type="object" string="Send Email" class="oe_highlight"/>
+                </hedder>
                 <sheet>
                     <group>
                         <field name="name"/>
@@ -33,6 +36,13 @@
                                     <field name="remarks"/>
                                 </tree>
                             </field>
+                        </page>
+                        <page string="Performance Security">
+                            <group>
+                                <field name="ps_number"/>
+                                <field name="ps_date" widget="date"/>
+                                <field name="ps_amount"/>
+                            </group>
                         </page>
                     </notebook>
                 </sheet>

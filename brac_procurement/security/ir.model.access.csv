@@ -36,6 +36,8 @@ access_brac_performance_security_manager,brac.performance.security manager,model
 access_brac_noal_template_manager,brac.noal.template manager,model_noal_template,group_rfq_manager,1,1,1,1
 access_brac_notification_award_manager,brac.notification.award manager,model_notification_award_letter,group_rfq_manager,1,1,1,1
 access_brac_notification_award_line_manager,brac.notification.award.line manager,model_notification_award_letter_line,group_rfq_manager,1,1,1,1
+access_brac_rfq_time_extension_manager,brac.rfq.time.extension manager,model_rfq_time_extension,group_rfq_user,1,1,0,0
+access_brac_rfq_time_extension_user,brac.rfq.time.extension user,model_rfq_time_extension,group_rfq_manager,1,1,1,1
 access_brac_tender_committee_formation_manager,brac.tender.committee.formation manager,model_tender_committee_formation,group_rfq_manager,1,1,1,1
 access_rfq_line_user,request.for.quotation.line user,model_request_for_quotation_line,group_rfq_user,1,0,0,0
 access_rfq_delivery_schedule_user,request.for.quotation.delivery.schedule user,model_request_for_quotation_delivery_schedule,base.group_user,1,0,0,0
