@@ -80,6 +80,7 @@ class AnimalProfile(models.Model):
     milk_composition_test_line_ids = fields.One2many('milk.composition.test.line', 'animal_id',
                                                      string="Milk Composition Test Lines")
     animal_breeding_line_ids = fields.One2many('animal.breeding', 'animal_id', string="Breeding Ref")
+    feeding_line_ids = fields.One2many('feeding.line', 'animal_id', string="Feeding Lines")
     product_id = fields.Many2one('product.product', string="Product", help="Product of the Animal")
     lot_id = fields.Many2one('stock.lot', string="Lot", help="Lot of the Animal")
 

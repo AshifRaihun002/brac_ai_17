@@ -124,6 +124,17 @@
                             </field>
                         </page>
 
+                        <page string="Feeding" name="feeding_tab">
+                            <field name="feeding_line_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                </tree>
+                            </field>
+                        </page>
+
                         <page string="Milk Production" name="milk_production_tab"
                               invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
                             <field name="milk_production_line_ids">
