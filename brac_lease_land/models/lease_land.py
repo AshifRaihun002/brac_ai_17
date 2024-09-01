@@ -1,0 +1,163 @@
+from odoo import api, fields, models, _
+from dateutil.relativedelta import relativedelta
+from datetime import timedelta
+from odoo.exceptions import ValidationError, UserError
+
+
+class LeaseLand(models.Model):
+    _name = 'lease.land'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
+    _description = 'Lease Land Module'
+
+    name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
+    sequence = fields.Integer(string='Sequence', help="Used to order stages")
+    land_owner_name = fields.Char(string="Land Owner Name", required=True, help="Land Owner Name", tracking=True)
+    land_area = fields.Char(string="Land Area", tracking=True)
+    amount_of_land = fields.Float(string="Amount of Land", tracking=True)
+    uom_id = fields.Many2one('uom.uom', string="UoM", required=True, tracking=True)
+    plot = fields.Char(string="Plot", tracking=True, help="Plot of the Land")
+    leasing_from = fields.Date(string="Leasing From", tracking=True, help="Leasing From Date", required=True)
+    leasing_to = fields.Date(string="Leasing To", tracking=True, help="Leasing To Date", required=True)
+    leasing_period = fields.Float(string="Leasing Period (In Years)", compute="_compute_leasing_period")
+    total_price = fields.Float(string="Total Price", tracking=True, help="Total Price of the Land")
+    advance_amount = fields.Float(string="Advance Amount", tracking=True, help="Advance Amount of the Land")
+    advance_period = fields.Float(string="Advance Period (In Years)", tracking=True, help="Advance Period of the Land")
+    due_amount = fields.Float(string="Due Amount", compute="_compute_due_amount", tracking=True,
+                              help="Due Amount of the Land")
+    installment_start_date = fields.Date(string="Installment Start Date", tracking=True,
+                                         help="Installment Start Date of the Land")
+    number_of_installment = fields.Integer(string="Number of Installment")
+    payment_schedule_line_ids = fields.One2many("payment.schedule.line", "lease_land_id")
+
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', 'lease_land')]", readonly=True,
+                                        help="Current approval stage.",
+                                        default=lambda self: self.env["approval.line"].search(
+                                            [('config_id.approval_type', '=', 'lease_land')],
+                                            order="sequence asc", limit=1))
+    is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
+                                 help="Indicates if the ncp process is fully approved.")
+    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
+                             string='Status', readonly=True, default='draft', tracking=True)
+    approval_history_line_ids = fields.One2many('animal.approval.history', 'lease_land_id', string="Approval History")
+
+    def _log_approval_history(self, from_stage, to_stage, notes=''):
+        self.env['animal.approval.history'].create({
+            'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
+            'date': fields.Datetime.now(),
+            'from_stage_id': from_stage.id,
+            'to_stage_id': to_stage.id,
+            'user_id': self.env.user.id,
+            'lease_land_id': self.id,
+            'notes': notes
+        })
+
+    def action_approve_stage(self):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+        next_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'lease_land'),
+            ('sequence', '>', current_stage.sequence)
+        ], order='sequence', limit=1)
+
+        if next_stage and self.env.user in next_stage.user_ids:
+            self._log_approval_history(current_stage, next_stage)
+            self.approval_stage_id = next_stage.id
+            self.state = 'approval_pending'
+        elif next_stage and not self.env.user in next_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        else:
+            self.write({
+                'is_approved': True,
+                'state': 'approved'
+            })
+
+    def action_sent_back(self, notes=''):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+
+        # Find the previous stage
+        previous_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'lease_land'),
+            ('sequence', '<', current_stage.sequence)
+        ], order='sequence DESC', limit=1)
+
+        if not previous_stage:
+            raise UserError(_("This is the first stage, you cannot send it back further."))
+
+        # Check if the user is allowed to send back to the previous stage
+        if previous_stage and self.env.user in previous_stage.user_ids:
+            self._log_approval_history(current_stage, previous_stage, notes=notes)
+            self.approval_stage_id = previous_stage.id
+            self.is_approved = False
+            self.state = 'approval_pending'
+        else:
+            raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    def button_sent_back(self):
+        return {
+            'name': "Approval Send Back",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'approval.sent.back.wizard.lease.land',
+            'view_id': self.env.ref('brac_lease_land.sent_back_wizard_form').id,
+            'target': 'new',
+        }
+
+    @api.model
+    def create(self, values):
+        sequence = self.env["ir.sequence"].next_by_code("lease.land")
+        values['name'] = sequence
+
+        res = super(LeaseLand, self).create(values)
+        return res
+
+    @api.depends('advance_amount', 'total_price')
+    def _compute_due_amount(self):
+        for rec in self:
+            rec.due_amount = rec.total_price - rec.advance_amount
+
+    @api.depends('leasing_from', 'leasing_to')
+    def _compute_leasing_period(self):
+        for record in self:
+            if record.leasing_from and record.leasing_to:
+                delta = relativedelta(record.leasing_to, record.leasing_from)
+                record.leasing_period = delta.years + (delta.months / 12) + (delta.days / 365.25)
+            else:
+                record.leasing_period = 0
+
+    def button_generate_payment_schedule(self):
+        self.ensure_one()
+        self.payment_schedule_line_ids.unlink()
+        if not self.number_of_installment:
+            raise ValidationError(_("Please enter number of installment!"))
+
+        if self.number_of_installment and self.due_amount > 0:
+            installment_amount = self.due_amount / self.number_of_installment
+            for i in range(self.number_of_installment):
+                sequence = self.name + '/' + 'PS-%03d' % (i + 1)
+                self.payment_schedule_line_ids.create({
+                    'name': sequence,
+                    'amount': installment_amount,
+                    'status': 'due',
+                    'lease_land_id': self.id,
+                })
+
+    # def button_register_payment(self):
+    #     pass
+    #
+    # def button_adjust_journal(self):
+    #     pass
+
+
+class PaymentScheduleLine(models.Model):
+    _name = 'payment.schedule.line'
+    _description = 'Payment Schedule Line'
+
+    name = fields.Char(string="Payment Schedule No.", readonly=True)
+    date_of_payment = fields.Date(string="Date of Payment", help="Date when this payment has been made")
+    amount = fields.Float(string="Amount", help="Amount of this payment")
+    next_payment_date = fields.Date(string=" NextPayment Date", help="Date when the next payment will be made")
+    status = fields.Selection([('due', 'Due'), ('paid', 'Paid')])
+    lease_land_id = fields.Many2one("lease.land")

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="advance_to_third_party_form" model="ir.ui.view">
+        <field name="name">advance.third.party.form</field>
+        <field name="model">advance.third.party</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="button_generate_adjustment_schedule" string="Generate Adjustment Schedule"
+                            type="object" class="btn-outline-info"/>
+
+                    <button name="button_register_payment" string="Register Payment" type="object" class="btn-success"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="total_month"/>
+                            <field name="total_amount"/>
+                            <field name="monthly_adjustment"/>
+                            <field name="total_adjusted"/>
+                            <field name="total_remaining"/>
+                            <field name="total_month_adjusted"/>
+                            <field name="total_month_remaining"/>
+                            <field name="adjustment_start_date"/>
+                            <field name="lease_land_id"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page name="adjustment_tab" string="Adjustment Lines">
+                            <field name="adjustment_line_ids">
+                                <tree editable="bottom" decoration-success="status == 'paid'"
+                                      decoration-info="status == 'due'">
+                                    <field name="date"/>
+                                    <field name="amount"/>
+                                    <field name="status"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_advance_to_third_party_tree" model="ir.ui.view">
+        <field name="name">advance.third.party.tree</field>
+        <field name="model">advance.third.party</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="total_month"/>
+                <field name="total_amount"/>
+                <field name="monthly_adjustment"/>
+                <field name="total_adjusted"/>
+                <field name="total_remaining"/>
+                <field name="total_month_adjusted"/>
+                <field name="total_month_remaining"/>
+                <field name="adjustment_start_date"/>
+                <field name="lease_land_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_advance_to_third_party" model="ir.actions.act_window">
+        <field name="name">Advance To Third Party</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">advance.third.party</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="advance_to_third_party"
+              name="Advance To Third Party"
+              parent="account_accountant.menu_accounting"
+              action="action_advance_to_third_party"
+              sequence="21"/>
+</odoo>
