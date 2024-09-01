@@ -2,7 +2,7 @@ from odoo import api, fields, models
 
 
 class SentBackWizard(models.TransientModel):
-    _name = 'approval.sent.back.wizard'
+    _name = 'approval.sent.back.wizard.ncp'
     _description = 'Approval Send Back'
 
     notes = fields.Text(string="Send Back Notes")

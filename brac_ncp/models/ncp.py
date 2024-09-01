@@ -92,7 +92,7 @@ class NCP(models.Model):
             'type': 'ir.actions.act_window',
             'view_type': 'form',
             'view_mode': 'form',
-            'res_model': 'approval.sent.back.wizard',
+            'res_model': 'approval.sent.back.wizard.ncp',
             'view_id': self.env.ref('brac_ncp.sent_back_wizard_form').id,
             'target': 'new',
         }
