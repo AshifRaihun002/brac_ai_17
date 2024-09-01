@@ -35,15 +35,8 @@
                                 type="object"
                                 class="oe_highlight" invisible="state in ('done')"/>
 
-<<<<<<< HEAD
-                        <button string="Confirm" name="confirm" type="object" class="oe_highlight"
-                                invisible="state in ('confirm','approval_pending','done')"/>
-                        <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                                invisible="state not in ('confirm','done')"/>
-=======
                         <button string="Confirm"  name="confirm" type="object" class="oe_highlight" invisible="state in ('confirm','approval_pending','done')" />
                         <button string="Send Back"  name="send_back_note" type="object" class="oe_highlight" invisible="state in ('confirm','done')" />
->>>>>>> b8490e562ae46e78f5785fa862b6798f1a087e57
 
                         <button string="Cancel"
                                 invisible="state not in ('confirm','in_process','done')"
@@ -56,12 +49,7 @@
                                statusbar_visible="draft,confirm,approval_pending,receive,done" readonly="1"/>
                     </header>
                     <sheet>
-<<<<<<< HEAD
-                        <!--Added smart button-->
-                        <group>
-=======
                         <group readonly="state in ('done', 'cancel')">
->>>>>>> b8490e562ae46e78f5785fa862b6798f1a087e57
                             <field name="name"/>
                             <field name="initiator"/>
                             <field name="purchase_type" widget="radio"/>
@@ -161,24 +149,11 @@
                             <page string="Tender Submission Details">
 
                                 <group>
-<<<<<<< HEAD
-                                    <field name="tender_submission_date"
-                                           options="{'no_create': False, 'no_open': False}" widget="date"/>
-                                    <field name="tnder_pendaing_date" options="{'no_create': False, 'no_open': False}"
-                                           widget="date"/>
-                                    <field name="offer_validity" options="{'no_create': False, 'no_open': False}"
-                                           widget="radio"/>
-                                    <field name="is_noal" options="{'no_create': False, 'no_open': False}"
-                                           widget="boolean_toggle"/>
-                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"
-                                           widget="boolean_toggle"/>
-=======
                                     <field name="tender_submission_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
                                     <field name="tnder_pendaing_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
                                     <field name="offer_validity" options="{'no_create': False, 'no_open': False}" widget="radio"/>
 
                                     <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
->>>>>>> b8490e562ae46e78f5785fa862b6798f1a087e57
                                 </group>
 
                             </page>
@@ -192,7 +167,7 @@
                                     <field name="advance_amount" options="{'no_create': False, 'no_open': False}"/>
                                     <field name="tender_see_amount" options="{'no_create': False, 'no_open': False}"
                                            class="oe_inline" widget="percentage"/>
-                                    <!--                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
+                                    <!--<field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
                                 </group>
 
                             </page>
@@ -253,8 +228,6 @@
                                     </tree>
                                 </field>
                             </page>
-
-
                         </notebook>
                     </sheet>
                     <div class="oe_chatter">

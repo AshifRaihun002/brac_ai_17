@@ -179,7 +179,7 @@
                                         <t t-set="serial_no" t-value="serial_no + 1"/>
 
                                     </t>
-                                    <tr>
+                                    <tr style="border: 1px solid #000;">
                                         <td style="text-align:right;" colspan="9">
                                             <strong>Grand Total:</strong>
                                         </td>

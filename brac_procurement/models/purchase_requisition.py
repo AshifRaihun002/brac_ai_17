@@ -440,11 +440,5 @@ class PurchaseRequisition(models.Model):
 
         return True
 
-<<<<<<< HEAD
-    def _generate_lot_number(self):
-        return 'LOT-' + str(random.randint(1000, 9999))
-=======
     # def _generate_lot_number(self):
     #     return 'LOT-' + str(random.randint(1000, 9999))
-
->>>>>>> b8490e562ae46e78f5785fa862b6798f1a087e57
