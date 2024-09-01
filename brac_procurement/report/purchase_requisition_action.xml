@@ -11,4 +11,29 @@
         <field name="paperformat_id" ref="brac_procurement.brac_purchase_requisition_report_template"/>
         <field name="binding_type">report</field>
     </record>
+
+    <record id="action_report_notification_award" model="ir.actions.report">
+        <field name="name">Notification Award Letter</field>
+        <field name="model">notification.award.letter</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_procurement.report_notification_award_letter</field>
+        <field name="report_file">brac_procurement.report_notification_award_letter</field>
+        <field name="print_report_name">'Notification Award Letter - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_notification_award_letter"/>
+        <field name="paperformat_id" ref="brac_procurement.brac_purchase_requisition_report_template"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_request_for_quotation" model="ir.actions.report">
+        <field name="name">Request For Quotation</field>
+        <field name="model">request.for.quotation</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_procurement.report_request_for_quotation</field>
+        <field name="report_file">brac_procurement.report_request_for_quotation</field>
+        <field name="print_report_name">'Request For Quotation- %s' % (object.name)</field>
+        <field name="binding_model_id" ref ="model_request_for_quotation"/>
+        <field name="paperformat_id" ref="brac_procurement.brac_purchase_requisition_report_template"/>
+        <field name="binding_type">report</field>
+    </record>
+
 </odoo>

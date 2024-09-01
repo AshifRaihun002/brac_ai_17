@@ -208,5 +208,5 @@
               parent="brac_animal_profile.root_brac_animal_menu"
               action="action_animal_profile"
               name="Animal Profile"
-              sequence="30"/>
+              sequence="20"/>
 </odoo>

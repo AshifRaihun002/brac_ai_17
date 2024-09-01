@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.4',
+    'version': '17.0.0.5',
 
 
     # any module necessary for this one to work correctly
@@ -48,7 +48,8 @@ Long description of module's purpose
         'views/breeding_view.xml',
         'views/name_approval_view.xml',
         'wizard/sent_back_wizard_view.xml',
-        'views/res_config.xml'
+        'views/res_config.xml',
+        'views/feed_planning_view.xml'
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode

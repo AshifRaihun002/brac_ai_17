@@ -10,5 +10,6 @@ from . import brac_evaluation_criteria
 from . import brac_tender_submission_criteria
 from . import brac_tender_template
 from . import terms_condition_brac
+from . import noal_process_brac
 
 
