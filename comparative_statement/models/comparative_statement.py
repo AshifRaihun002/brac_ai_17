@@ -3,6 +3,7 @@ from odoo import api, fields, models, _
 
 class ComparativeStatement(models.Model):
     _name = 'comparative.statement'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Comparative Statement'
 
     def _default_example_date(self):

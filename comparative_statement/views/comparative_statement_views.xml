@@ -4,7 +4,7 @@
         <field name="name">comparative.statement.form</field>
         <field name="model">comparative.statement</field>
         <field name="arch" type="xml">
-            <form>
+            <form create="false" edit="false" delete="false">
                 <sheet>
                     <group>
                         <group>
@@ -25,20 +25,25 @@
                     <notebook>
                         <page string="Quotation">
                             <field name="quotation_ids">
-                                <tree editable="bottom">
+                                <tree editable="false" edit="false" create="false" delete="false">
                                     <field name="vendor_id"/>
                                     <field name="partner_ref"/>
                                     <field name="expected_delivery_date"/>
                                     <field name="payment_terms"/>
-                                    <field name="position"/>
                                     <field name="vat_and_ait"/>
                                     <field name="price_unit"/>
                                     <field name="price_subtotal"/>
+                                    <field name="position"/>
                                 </tree>
                             </field>
                         </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
             </form>
         </field>
     </record>

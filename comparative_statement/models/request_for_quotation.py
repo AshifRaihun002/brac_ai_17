@@ -47,7 +47,7 @@ class RFQOrders(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'name': 'Quotation Orde',
-            'view_mode': 'tree',
+            'view_mode': 'tree,form',
             'res_model': 'cs.quotation.order',
             'domain': [('rfq_id', '=', self.id)],
             'context': "{'create': False}"
