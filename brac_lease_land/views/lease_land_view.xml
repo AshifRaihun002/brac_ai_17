@@ -70,6 +70,8 @@
                                     <field name="amount"/>
                                     <field name="next_payment_date"/>
                                     <field name="status"/>
+                                    <button name="button_register_payment" string="Register Payment" type="object"
+                                            class="btn-success" invisible="status == 'paid'"/>
                                 </tree>
                             </field>
                         </page>

@@ -132,23 +132,22 @@ class LeaseLand(models.Model):
         self.payment_schedule_line_ids.unlink()
         if not self.number_of_installment:
             raise ValidationError(_("Please enter number of installment!"))
+        if not self.installment_start_date:
+            raise ValidationError(_("Please enter the installment start date!"))
 
-        if self.number_of_installment and self.due_amount > 0:
-            installment_amount = self.due_amount / self.number_of_installment
+        if self.number_of_installment and self.total_price > 0:
+            installment_date = self.installment_start_date
+            installment_amount = self.total_price / self.number_of_installment
             for i in range(self.number_of_installment):
                 sequence = self.name + '/' + 'PS-%03d' % (i + 1)
                 self.payment_schedule_line_ids.create({
                     'name': sequence,
                     'amount': installment_amount,
+                    'next_payment_date': installment_date,
                     'status': 'due',
                     'lease_land_id': self.id,
                 })
-
-    # def button_register_payment(self):
-    #     pass
-    #
-    # def button_adjust_journal(self):
-    #     pass
+                installment_date = installment_date + relativedelta(years=1)
 
 
 class PaymentScheduleLine(models.Model):
@@ -158,6 +157,19 @@ class PaymentScheduleLine(models.Model):
     name = fields.Char(string="Payment Schedule No.", readonly=True)
     date_of_payment = fields.Date(string="Date of Payment", help="Date when this payment has been made")
     amount = fields.Float(string="Amount", help="Amount of this payment")
-    next_payment_date = fields.Date(string=" NextPayment Date", help="Date when the next payment will be made")
+    next_payment_date = fields.Date(string=" Next Payment Date", help="Date when the next payment will be made")
     status = fields.Selection([('due', 'Due'), ('paid', 'Paid')])
     lease_land_id = fields.Many2one("lease.land")
+
+    def button_register_payment(self):
+        self.ensure_one()
+        if not self.date_of_payment:
+            raise UserError(_("Please provide the date of payment!"))
+        self.env['advance.third.party'].sudo().create(
+            {
+                'total_amount': self.amount,
+                'lease_land_id': self.lease_land_id.id,
+                'payment_schedule_id': self.id,
+                'date': self.date_of_payment,
+            }
+        )

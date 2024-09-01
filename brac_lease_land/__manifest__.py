@@ -23,6 +23,7 @@ Long description of module's purpose
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'data/cron_data.xml',
         'data/lease_land_sequence.xml',
         'views/lease_land_view.xml',
         'views/advance_to_third_party.xml',

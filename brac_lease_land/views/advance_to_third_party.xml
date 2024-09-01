@@ -44,12 +44,14 @@
                             <field name="total_month_adjusted"/>
                             <field name="total_month_remaining"/>
                             <field name="adjustment_start_date"/>
-                            <field name="lease_land_id"/>
+                            <field name="lease_land_id" readonly="1"/>
+                            <field name="payment_schedule_id" readonly="1"/>
                         </group>
 
                         <group string="Accounting Information">
                             <field name="journal_id"/>
                             <field name="debit_account_id"/>
+                            <field name="expense_account_id"/>
                         </group>
                     </group>
 
@@ -58,6 +60,7 @@
                             <field name="adjustment_line_ids">
                                 <tree editable="bottom" decoration-success="status == 'paid'"
                                       decoration-info="status == 'due'">
+                                    <field name="name"/>
                                     <field name="date"/>
                                     <field name="amount"/>
                                     <field name="status"/>
