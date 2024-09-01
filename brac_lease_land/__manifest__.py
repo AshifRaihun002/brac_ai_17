@@ -26,6 +26,7 @@ Long description of module's purpose
         'data/lease_land_sequence.xml',
         'views/lease_land_view.xml',
         'views/advance_to_third_party.xml',
+        'views/account_move_view.xml',
         'wizard/sent_back_wizard_view.xml',
     ],
     # only loaded in demonstration mode

@@ -29,6 +29,16 @@ class AdvanceToThirdParty(models.Model):
                                         tracking=True)
     lease_land_id = fields.Many2one('lease.land', string="Lease Land", tracking=True)
     adjustment_line_ids = fields.One2many('adjustment.line', 'adjustment_id', string="Adjustment Lines")
+    journal_id = fields.Many2one('account.journal', string="Journal", help="Journal for Payment",
+                                 domain=[('type', 'in', ('bank', 'cash'))])
+    debit_account_id = fields.Many2one('account.account', string="Debit Account")
+    account_move_ids = fields.One2many('account.move', 'advance_id', string="Payments")
+    payment_count = fields.Integer(string="Payment Count", compute='_compute_payment_count')
+
+    @api.depends('account_move_ids')
+    def _compute_payment_count(self):
+        for record in self:
+            record.payment_count = len(record.account_move_ids)
 
     @api.model
     def create(self, values):
@@ -52,6 +62,7 @@ class AdvanceToThirdParty(models.Model):
         adjustment_date = self.adjustment_start_date
 
         for i in range(self.total_month):
+            sequence = self.name + '/' + 'AS-%04d' % (i + 1)
             self.adjustment_line_ids.sudo().create({
                 'adjustment_id': self.id,
                 'date': adjustment_date,
@@ -86,4 +97,62 @@ class AdvanceToThirdParty(models.Model):
             record.total_month_remaining = record.total_month - record.total_month_adjusted
 
     def button_register_payment(self):
-        pass
+        for rec in self:
+            # Find the first adjustment line in the 'due' state
+            due_line = rec.adjustment_line_ids.filtered(lambda line: line.status == 'due')[:1]
+
+            if not due_line:
+                raise UserError(_("There are no adjustment lines in 'due' state to register payment."))
+            if not rec.journal_id:
+                raise UserError(_("Please select a Journal"))
+            if not rec.debit_account_id:
+                raise UserError(_("Please select a debit account"))
+
+            # Create the payment move (this assumes you have the necessary logic to create the move)
+            move_vals = {
+                'name': '/',
+                'state': 'draft',
+                'ref': f"Payment for Adjustment {rec.name} - {due_line.date}",
+                'date': fields.Date.today(),
+                'journal_id': rec.journal_id.id,
+                'advance_id': rec.id,
+                'line_ids': [
+                    (0, 0, {
+                        'account_id': rec.debit_account_id.id,
+                        'name': f"Payment for Adjustment {rec.name} - {due_line.date}",
+                        'debit': due_line.amount,
+                        'credit': 0.0,
+                    }),
+                    (0, 0, {
+                        'account_id': rec.journal_id.default_account_id.id,
+                        'name': f"Payment for Adjustment {rec.name} - {due_line.date}",
+                        'debit': 0.0,
+                        'credit': due_line.amount,
+                    }),
+                ],
+            }
+
+            move = self.env['account.move'].sudo().create(move_vals)
+            move.action_post()
+
+            # Mark the adjustment line as 'paid'
+            due_line.status = 'paid'
+
+            # Post a message to the chatter
+            rec.message_post(body=_(
+                f"Payment of {due_line.amount} registered for adjustment line dated {due_line.date}."
+            ))
+
+    def action_view_payment_moves(self):
+        self.ensure_one()
+        action = {
+            'name': _('Account Moves'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'view_mode': 'tree,form',
+            'domain': [('advance_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
+
+
