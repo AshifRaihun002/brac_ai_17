@@ -18,7 +18,8 @@
                         <group>
                             <field name="lowest_price"/>
                             <field name="lowest_bidder"/>
-                            <field name="lowest_price_ref"/>
+                            <field name="product_qty"/>
+                            <field name="specification"/>
                         </group>
                     </group>
                     <notebook>
