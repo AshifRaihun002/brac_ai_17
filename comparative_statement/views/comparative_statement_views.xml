@@ -14,11 +14,11 @@
                             type="object"
                             class="oe_highlight"
                             invisible="state in ('done')"/>
-<!--                    <button string="Send Back"-->
-<!--                            name="send_back_note"-->
-<!--                            type="object"-->
-<!--                            class="oe_highlight"-->
-<!--                            invisible="state in ('confirm','done')" />-->
+                    <button string="Send Back"
+                            name="send_back_note"
+                            type="object"
+                            class="oe_highlight btn btn-info"
+                            invisible="state in ('confirm','done')" />
                     <button string="Confirm"
                             name="confirm"
                             type="object"

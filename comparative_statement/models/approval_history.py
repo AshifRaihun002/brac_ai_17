@@ -3,7 +3,7 @@ from odoo import models, fields, api, _
 
 class RfqApprovalHistory(models.Model):
     _name = 'cs.approval.history'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = _('CS Approval History')
 
     stage_id = fields.Many2one('approval.line', string=_('Approval Stage'))

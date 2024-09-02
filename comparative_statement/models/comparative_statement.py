@@ -163,6 +163,19 @@ class ComparativeStatement(models.Model):
 
             rec.is_user_approver = has_approval_access or is_administration
 
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('SendBack Note'),
+            'res_model': 'cs.sent.back',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_id': self.id,
+            },
+        }
+
 
 class CSQuotationLine(models.Model):
     _name = 'cs.quotation.line'

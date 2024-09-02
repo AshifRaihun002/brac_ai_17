@@ -55,7 +55,7 @@ class RFQOrders(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Quotation Orde',
+            'name': 'Quotation Order',
             'view_mode': 'tree,form',
             'res_model': 'cs.quotation.order',
             'domain': [('rfq_id', '=', self.id)],
@@ -66,7 +66,7 @@ class RFQOrders(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Quotation Orde',
+            'name': 'Quotation Order',
             'view_mode': 'tree,form',
             'res_model': 'comparative.statement',
             'domain': [('rfq_id', '=', self.id)],

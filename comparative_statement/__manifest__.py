@@ -28,6 +28,7 @@
         'views/menu_item_view.xml',
         'views/cs_quotation_order_vendor_view.xml',
         'views/request_for_quotation.xml',
+        'views/cs_send_back.xml',
         'report/comparative_statement_action.xml',
         'report/comparative_statement_report_template.xml',
     ],
