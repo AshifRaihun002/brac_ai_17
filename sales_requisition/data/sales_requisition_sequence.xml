@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_requisition_id" model="ir.sequence">
+            <field name="name">Requisition ID</field>
+            <field name="code">sales.requisition.number</field>
+            <field name="prefix">REQ-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_requisition_name_id" model="ir.sequence">
+            <field name="name">Requisition Name</field>
+            <field name="code">sales.requisition.name</field>
+            <field name="prefix">REQ-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="aisp_loan_name_id" model="ir.sequence">
+            <field name="name">Loan Name</field>
+            <field name="code">aisp.loan.name</field>
+            <field name="prefix">LN-</field>
+            <field name="padding">5</field>
+        </record>
+        <record id="lone_installment_name_id" model="ir.sequence">
+            <field name="name">Installment Name</field>
+            <field name="code">aisp.loan.installment.name</field>
+            <field name="prefix">IN-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="lone_installment_id" model="ir.sequence">
+            <field name="name">Installment ID</field>
+            <field name="code">aisp.loan.installment.id</field>
+            <field name="prefix">Inst-</field>
+            <field name="padding">5</field>
+        </record>
+        <record id="sales_distribution" model="ir.sequence">
+            <field name="name">Distribution Name</field>
+            <field name="code">sales.distribution.name</field>
+            <field name="prefix">Dist-</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

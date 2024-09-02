@@ -1,0 +1,13 @@
+from odoo import api, fields, models
+
+
+class ApprovalConfig(models.Model):
+    _inherit = 'approval.config'
+
+    approval_type = fields.Selection(selection_add=[('semen_requisition', 'Semen Requisition'),
+                                                    ('material_non_saleable',
+                                                     'Material Requisition Non-Saleable'),
+                                                    ('material_saleable', 'Material Requisition Saleable')],
+                                     ondelete={'semen_requisition': 'set default',
+                                               'material_non_saleable': 'set default',
+                                               'material_saleable': 'set default'})

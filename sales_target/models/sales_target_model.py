@@ -49,7 +49,9 @@ class SalesTarget(models.Model):
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', store=True)
     asm_id = fields.Many2one('hr.employee', related='asc_id.asm_id', string='ASM',
                              store=True)
+    zsm_id = fields.Many2one('hr.employee', related='asc_id.zsm_id', string='ZSM',)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True)
+    rsm_id = fields.Many2one('hr.employee', related='asc_id.rsm_id', string='RSM', store=True)
     # fiscal_year = fields.Char(string="Fiscal Year")
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
     date_from = fields.Date(string="From Date", related='fiscal_year.date_from', required=True)
@@ -65,8 +67,8 @@ class SalesTarget(models.Model):
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', 'sales_target')]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search([
-                                            ('config_id.approval_type', '=', 'sales_target')
-                                        ], order='sequence', limit=1).id,
+            ('config_id.approval_type', '=', 'sales_target')
+        ], order='sequence', limit=1).id,
                                         help="Current approval stage.")
     # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
     #                                     domain="[('config_id.approval_type', '=', 'sales_target')]",
@@ -81,25 +83,41 @@ class SalesTarget(models.Model):
     target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
     approval_history_line_ids = fields.One2many('target.approval.history', 'target_id', string="Approval History")
 
+    @api.model
+    def create(self, vals):
+        if vals.get('name', 'New') == 'New':
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.target.sequence') or 'New'
+        return super(SalesTarget, self).create(vals)
+
     def action_approve_stage(self):
         self.ensure_one()
-
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'sales_target'),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
-
-        if next_stage.is_final():
-            self.approval_stage_id = next_stage.id
-            self.is_approved = True
-            self.state = 'approved'
-        elif next_stage and self.env.user in next_stage.user_ids:
+        if next_stage and self.env.user in next_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
         elif next_stage and not self.env.user in next_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
+        else:
+            self._log_approval_history(current_stage, next_stage)
+            self.write({
+                'is_approved': True,
+                'state': 'approved'
+            })
+        # if next_stage.is_final():
+        #     self.approval_stage_id = next_stage.id
+        #     self.is_approved = True
+        #     self.state = 'approved'
+        # elif next_stage and self.env.user in next_stage.user_ids:
+        #     self._log_approval_history(current_stage, next_stage)
+        #     self.approval_stage_id = next_stage.id
+        #     self.state = 'approval_pending'
+        # elif next_stage and not self.env.user in next_stage.user_ids:
+        #     raise UserError("You are not allowed to approve this stage.")
 
     def action_send_back(self):
         return {
@@ -167,7 +185,8 @@ class SalesTarget(models.Model):
                 ('state', '=', 'sale')
             ]).mapped('order_line.product_qty')
             total_sales_amount = sum(total_sales)
-            record.target_achieved_percentage = (total_sales_amount / record.yearly_sales_target_quantity) * 100 if record.yearly_sales_target_quantity else 0
+            record.target_achieved_percentage = (
+                                                            total_sales_amount / record.yearly_sales_target_quantity) * 100 if record.yearly_sales_target_quantity else 0
 
     @api.model
     def create(self, vals):

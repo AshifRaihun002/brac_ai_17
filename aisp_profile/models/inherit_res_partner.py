@@ -8,7 +8,7 @@ class AISP(models.Model):
     aisp_id = fields.Char(string='AISP ID', required=True, copy=False, readonly=True, default=lambda self: _('New'))
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
-    zone_id = fields.Many2one('misl.zone',related='asc_id.zone_id', string='Zone', required=True)
+    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone', required=True)
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region', required=True)
     thana_id = fields.Many2one('misl.thana', string='Thana', required=True)
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', required=True)
@@ -22,6 +22,14 @@ class AISP(models.Model):
     internship_completed = fields.Boolean(string='Internship Completed')
     training_certificate = fields.Binary(string='Training Certificate')
     internship_certificate = fields.Binary(string='Internship Certificate')
+    is_customer = fields.Boolean(string='Is Customer', default=False)
+    is_vendor = fields.Boolean(string='Is Vendor', default=False)
+    is_aisp = fields.Boolean(string='Is Aisp', default=False)
+
+    @api.onchange('is_aisp')
+    def _onchange_is_aisp(self):
+        if self.is_aisp:
+            self.is_customer = True
 
     state = fields.Selection([
         ('draft', 'Draft'),
