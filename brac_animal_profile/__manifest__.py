@@ -49,7 +49,8 @@ Long description of module's purpose
         'views/name_approval_view.xml',
         'wizard/sent_back_wizard_view.xml',
         'views/res_config.xml',
-        'views/feed_planning_view.xml'
+        'views/feed_planning_view.xml',
+        'views/feed_delivery_view.xml',
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode

@@ -31,6 +31,7 @@ class FeedPlanning(models.Model):
 
 class FeedPlanningLine(models.Model):
     _name = "feed.planning.line"
+    _description = "Feed Planning Line"
 
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True,
                                 help="The Animal you want to make the plan for")
