@@ -27,7 +27,7 @@ class AdvanceToThirdParty(models.Model):
                                         tracking=True)
     lease_land_id = fields.Many2one('lease.land', string="Lease Land", tracking=True)
     payment_schedule_id = fields.Many2one('payment.schedule.line', string='Payment Schedule Reference', tracking=True)
-    adjustment_line_ids = fields.One2many('adjustment.line', 'adjustment_id', string="Adjustment Lines")
+    adjustment_line_ids = fields.One2many('adjustment.line', 'advance_id', string="Adjustment Lines")
 
     journal_id = fields.Many2one('account.journal', string="Journal", help="Journal for Payment",
                                  domain=[('type', 'in', ('bank', 'cash'))])
@@ -66,7 +66,7 @@ class AdvanceToThirdParty(models.Model):
             sequence = self.name + '/' + 'AS-%04d' % (i + 1)
             self.adjustment_line_ids.sudo().create({
                 'name': sequence,
-                'adjustment_id': self.id,
+                'advance_id': self.id,
                 'date': adjustment_date,
                 'amount': self.monthly_adjustment,
                 'status': 'due'
@@ -98,7 +98,7 @@ class AdvanceToThirdParty(models.Model):
     @api.depends('adjustment_line_ids.status')
     def _compute_total_month_adjusted(self):
         for record in self:
-            total_month_adjusted = len(self.adjustment_line_ids.filtered(lambda line: line.status == 'paid'))
+            total_month_adjusted = len(record.adjustment_line_ids.filtered(lambda line: line.advance_id == record.id and line.status == 'adjusted'))
             record.total_month_adjusted = total_month_adjusted
 
     @api.depends('total_month', 'total_month_adjusted')

@@ -22,7 +22,7 @@
                                 <span class="o_stat_value">
                                     <field name="payment_count"/>
                                 </span>
-                                <span class="o_stat_text">Payment</span>
+                                <span class="o_stat_text">Payment / Adjustment</span>
                             </div>
                         </button>
                     </div>
@@ -64,6 +64,7 @@
                                     <field name="date"/>
                                     <field name="amount"/>
                                     <field name="status"/>
+                                    <button name="auto_adjust_due_lines" string="Adjust" type="object" class="btn-success"/>
                                 </tree>
                             </field>
                         </page>
