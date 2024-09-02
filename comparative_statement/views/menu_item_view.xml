@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu ROOT -->
+    <menuitem id="menu_comparative_statement_root"
+              web_icon="comparative_statement,static/description/compare.png"
+              name="CS" sequence="10"/>
+
+    <!-- Menu Item -->
+    <menuitem id="menu_quotation_order" name="Quotation Order" parent="menu_comparative_statement_root"
+              action="quotation_order_action" sequence="12"/>
+
+    <!-- Menu Item -->
+    <menuitem id="menu_comparative_statement" name="Comparative Statement" parent="menu_comparative_statement_root"
+              action="comparative_statement_action" sequence="11"/>
+
+
+</odoo>

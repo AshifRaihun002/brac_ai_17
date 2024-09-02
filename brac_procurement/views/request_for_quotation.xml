@@ -31,32 +31,34 @@
                                domain="[('config_id.approval_type','=','rfq')]"
                                widget="statusbar"/>
                         <button string="Approve"
-                            name="approve_rfq"
-                            type="object"
-                            class="oe_highlight" invisible="state in ('done')"/>
+                                name="approve_rfq"
+                                type="object"
+                                class="oe_highlight" invisible="state in ('done')"/>
 
                         <button string="Confirm"  name="confirm" type="object" class="oe_highlight" invisible="state in ('confirm','approval_pending','done')" />
-                        <button string="Send Back"  name="send_back_note" type="object" class="oe_highlight" invisible="state not in ('confirm','done')" />
+                        <button string="Send Back"  name="send_back_note" type="object" class="oe_highlight" invisible="state in ('confirm','done')" />
 
                         <button string="Cancel"
                                 invisible="state not in ('confirm','in_process','done')"
                                 name="action_approval_cancel"
-                                type="ob
-                                ject"
-                                class="oe_highlight" status="confirm"/>
+                                type="object"
+                                class="oe_highlight btn-warning" status="confirm"/>
 
-                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,receive,done" readonly="1"/>
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="draft,confirm,approval_pending,receive,done" readonly="1"/>
                     </header>
                     <sheet>
-                        <group>
+                        <group readonly="state in ('done', 'cancel')">
                             <field name="name"/>
                             <field name="initiator"/>
                             <field name="purchase_type" widget="radio"/>
                             <field name="department_name"/>
-
+                        </group>
+                        <group>
+                            <field name="req_ids" widget="many2many_tags"/>
                         </group>
 
-                        <group>
+                        <group readonly="state in ('done', 'cancel')">
                             <field name="requisition_date"/>
                             <field name="budget_code"/>
                             <field name="procurement_method"/>
@@ -66,29 +68,39 @@
                         </group>
                         <notebook>
                             <page string="RFQ Lines">
-                                <field name="line_ids">
+                                <field name="line_ids" widget="section_and_note_one2many" readonly="state in ('done', 'cancel')">
                                     <tree editable="bottom">
                                         <field name="lot_number"/>
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
+                                        <field name="specification"/>
                                         <field name="product_uom_qty"/>
                                         <field name="price_unit"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
+                                        <field name="state" column_invisible="True"/>
                                     </tree>
                                     <form>
                                         <group>
                                             <field name="budget_code"/>
                                             <field name="product_id"/>
+                                            <field name="specification"/>
                                             <field name="product_uom_qty"/>
                                             <field name="price_unit"/>
                                             <field name="uom_id"/>
                                             <field name="remarks"/>
                                             <field name="subtotal" readonly="1"/>
                                         </group>
+                                         <notebook>
+                                            <page string="Chatter">
+                                                <field name="message_follower_ids" widget="many2many_tags"/>
+                                                <field name="message_ids" widget="mail_thread" options="{'disable_message_subtypes': ['mail.mt_note']}"/>
+                                            </page>
+                                        </notebook>
                                     </form>
                                 </field>
+
                             </page>
                             <page string="Delivery Schedule">
                                 <field name="delivery_schedule_ids">
@@ -106,7 +118,7 @@
                                 <field name="rfq_approval_history_ids">
                                     <tree editable="bottom">
                                         <field name="date"/>
-<!--                                        <field name="from_stage"/>-->
+                                        <!--                                        <field name="from_stage"/>-->
                                         <field name="stage_id"/>
                                         <field name="user_id"/>
                                         <field name="action_type"/>
@@ -115,7 +127,7 @@
                                 </field>
                             </page>
                             <page string="RFQ Evaluation Criteria">
-                                 <field name="brac_evaluation_id">
+                                <field name="brac_evaluation_id">
                                     <tree string="Evaluation Criteria">
                                         <field name="name"/>
                                         <field name="brac_evaluation_type" widget="radio"/>
@@ -123,12 +135,13 @@
                                 </field>
                             </page>
                             <page string="Tender Submission Criteria">
-                                <field name="brac_tender_submission_id" options="{'no_create': False, 'no_open': False}" >
+                                <field name="brac_tender_submission_id"
+                                       options="{'no_create': False, 'no_open': False}">
                                 </field>
                             </page>
 
-                             <page string="Tender Template">
-                                <field name="brac_tender_template" options="{'no_create': False, 'no_open': False}" >
+                            <page string="Tender Template">
+                                <field name="brac_tender_template" options="{'no_create': False, 'no_open': False}">
                                 </field>
                             </page>
 
@@ -138,7 +151,7 @@
                                     <field name="tender_submission_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
                                     <field name="tnder_pendaing_date" options="{'no_create': False, 'no_open': False}" widget="date"/>
                                     <field name="offer_validity" options="{'no_create': False, 'no_open': False}" widget="radio"/>
-                                    <field name="is_noal" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
+
                                     <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
                                 </group>
 
@@ -146,11 +159,14 @@
                             <page string="Tender Documents Fees and Security Money">
 
                                 <group>
-                                    <field name="tender_doc_fees_money" options="{'no_create': False, 'no_open': False}"/>
-                                    <field name="tender_security_amount" options="{'no_create': False, 'no_open': False}"/>
+                                    <field name="tender_doc_fees_money"
+                                           options="{'no_create': False, 'no_open': False}"/>
+                                    <field name="tender_security_amount"
+                                           options="{'no_create': False, 'no_open': False}"/>
                                     <field name="advance_amount" options="{'no_create': False, 'no_open': False}"/>
-                                    <field name="tender_see_amount" options="{'no_create': False, 'no_open': False}" class="oe_inline" widget="percentage"/>
-<!--                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
+                                    <field name="tender_see_amount" options="{'no_create': False, 'no_open': False}"
+                                           class="oe_inline" widget="percentage"/>
+                                    <!--<field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
                                 </group>
 
                             </page>
@@ -162,26 +178,60 @@
                                 </group>
                             </page>
 
-                            <page string="Award Notification Template" invisible="is_noal == 0">
+                            <page string="Award Notification Template">
                                 <group>
+                                    <field name="is_noal" options="{'no_create': False, 'no_open': False}" widget="boolean_toggle"/>
+                                    <field name="noal_template_id" widget="many2one" invisible="is_noal == 0"/>
                                     <field name="noal_template" widget="html"/>
                                 </group>
                             </page>
 
                             <page string="Performance Security">
                                 <group>
-                                    <field name="recommender"/>
-                                    <field name="approver"/>
+<!--                                    <field name="recommender"/>-->
+<!--                                    <field name="approver"/>-->
                                     <field name="performance_template_id" widget="many2one"/>
                                     <field name="security_description" widget="html"/>
                                 </group>
                             </page>
-
-
+                            <page string="Tender Committee Formation Information">
+                                <field name="tender_committee_id">
+                                    <tree editable="bottom">
+                                        <field name="member_type" widget="radio"/>
+                                        <field name="request_type"/>
+                                        <field name="committee_type"/>
+                                        <field name="recommender" widget="many2one"/>
+                                        <field name="approver" widget="many2one"/>
+                                        <field name="com_email" widget="email"/> refq_time_ext_id
+                                        <field name="com_contract" widget="phone"/>
+                                    </tree>
+                                </field>
+<!--                                <group>-->
+<!--                                    <field name="member_type" widget="radio"/>-->
+<!--                                    <field name="request_type"/>-->
+<!--                                    <field name="committee_type"/>-->
+<!--                                    <field name="recommender" widget="many2one"/>-->
+<!--                                    <field name="approver" widget="many2one"/>-->
+<!--                                    <field name="com_email" widget="email"/>-->
+<!--                                    <field name="com_contract" widget="phone"/>-->
+<!--                                </group>-->
+                            </page>
+                            <page string="FRQ Timme Extention">
+                                <field name="refq_time_ext_id">
+                                    <tree editable="bottom">
+                                        <field name="rfq_id" widget="many2one"/>
+                                        <field name="correct_submissition_date" widget="date"/>
+                                        <field name="correct_opening_date" widget="date"/>
+                                        <field name="proposal_submission_date" widget="date"/>
+                                        <field name="proposal_opening_date" widget="date"/>
+                                    </tree>
+                                </field>
+                            </page>
                         </notebook>
                     </sheet>
                     <div class="oe_chatter">
                         <field name="message_follower_ids" widget="mail_followers"/>
+                        <field name="activity_ids"/>
                         <field name="message_ids" widget="mail_thread"/>
                     </div>
                 </form>
@@ -222,12 +272,14 @@
         </record>
 
         <!-- Menu Item -->
-<!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
-        <menuitem id="menu_request_for_quotation" name="Requests for Quotation" parent="purchase.menu_purchase_root" action="action_request_for_quotation" sequence="14"/>
+        <!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
+        <menuitem id="menu_request_for_quotation" name="Requests for Quotation" parent="purchase.menu_purchase_root"
+                  action="action_request_for_quotation" sequence="14"/>
 
-<!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
+        <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
 
         <!-- Submenu for RFQ Approval Config under Configuration -->
-        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config" action="action_rfq_approval" sequence="13"/>
+        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config"
+                  action="action_rfq_approval" sequence="13"/>
     </data>
 </odoo>

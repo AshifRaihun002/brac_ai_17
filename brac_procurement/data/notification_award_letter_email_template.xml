@@ -1,0 +1,30 @@
+<odoo>
+    <data noupdate="0">
+
+
+        <record id="notification_award_letter_email_template" model="mail.template">
+            <field name="name">Notification Award Letter</field>
+            <field name="model_id" ref="brac_procurement.model_notification_award_letter"/>
+            <field name="subject">Notification of Award Letter - {{ object.name }}</field>
+            <field name="body_html" type="html">
+                <div>
+                    Dear Sir / Concern,
+                    <![CDATA[
+                    <p>Hello,</p>
+                    <p>Please find the attached Notification of Award Letter.</p>
+                    <br> The Notification Award is Defined For the Vendor:
+                    <p>Date: <strong>${object.date}</strong></p>
+                    ]]>
+                    <span style="font-weight:bold;" t-out="object.rfq_id.name or ''">RFQ-2024-001</span><br></br>
+                    <span style="font-weight:bold;" t-out="object.date or ''">1</span><br> </br>
+                    <span style="font-weight:bold" t-out="object.initiator.name or ''"> </span>
+                </div>
+            </field>
+<!--            <field name="report_template_ids" ref="action_report_notification_award"/>-->
+            <field name="report_template_ids" eval="[(4, ref('brac_procurement.action_report_notification_award'))]"/>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    </data>
+
+</odoo>
