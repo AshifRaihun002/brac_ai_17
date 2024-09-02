@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+
+
 {
     'name': "area_sales_center",
 
@@ -22,6 +24,8 @@ BRAC Area Sale Center management
 
     # always loaded
     'data': [
+        'security/asc_groups.xml',
+        'security/asc_security.xml',
         'security/ir.model.access.csv',
         'views/views.xml',
         'views/inherit_roadmap_view.xml',

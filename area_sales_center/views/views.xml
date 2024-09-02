@@ -68,12 +68,12 @@
             </tree>
         </field>
     </record>
-    <menuitem id="menu_asc_management" name="ASC Management" sequence="10"/>
+<!--    <menuitem id="menu_asc_management" name="ASC Management" sequence="10"/>-->
     <record id="action_area_sales_center" model="ir.actions.act_window">
         <field name="name">Area Sales Centers</field>
         <field name="res_model">misl.area.sales.center</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_area_sales_center_tree"/>
     </record>
-    <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="menu_asc_management" sequence="10" action="action_area_sales_center"/>
+    <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="roadmap_conf.menu_roadmap_conf" sequence="14" action="action_area_sales_center"/>
 </odoo>

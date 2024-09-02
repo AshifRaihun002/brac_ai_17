@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.rule" id="sales_target_own_document">
+            <field name="name">sales.target.own.document</field>
+            <field name="model_id" ref="sales_target.model_brac_sales_target"/>
+            <field name="domain_force">['|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
+                user.id), ('asc_id.asm_id.user_id','=', user.id)]
+            </field>
+            <field name="groups" eval="[(4, ref('sales_target.group_sale_target_own_document')),
+                                        (4, ref('base.group_user'))]"/>
+        </record>
+
+        <record model="ir.rule" id="sales_target_all_document">
+            <field name="name">sales.target.all.document</field>
+            <field name="model_id" ref="sales_target.model_brac_sales_target"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_target.group_sale_target_all_document'))]"/>
+        </record>
+    </data>
+</odoo>

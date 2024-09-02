@@ -54,5 +54,13 @@
             <field name="padding">5</field>
             <field name="company_id" eval="False"/>
         </record>
+
+        <record id="seq_feed_delivery" model="ir.sequence">
+            <field name="name">Feed Delivery Sequence</field>
+            <field name="code">feed.delivery</field>
+            <field name="prefix">FD-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

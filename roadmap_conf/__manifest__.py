@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': "roadmap_conf",
 
@@ -23,6 +22,9 @@ Long description of module's purpose
     # always loaded
     'data': [
         'data/ir_sequence_data.xml',
+        'security/roadmap_groups.xml',
+        # 'security/roadmap_record_rules.xml',
+        'security/ir.model.access.csv',
         'security/ir.model.access.csv',
         'views/views.xml',
         'views/templates.xml',
@@ -32,3 +34,4 @@ Long description of module's purpose
         'demo/demo.xml',
     ],
 }
+# -*- coding: utf-8 -*-
