@@ -1,4 +1,5 @@
 from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class ComparativeStatement(models.Model):
@@ -24,8 +25,42 @@ class ComparativeStatement(models.Model):
     lowest_bidder = fields.Many2one('res.partner', string='Lowest Bidder')
     lowest_price_ref = fields.Char(string='Lowest Price Ref')
     rfq_id = fields.Many2one('request.for.quotation', string='Request For Quotation')
-
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('confirm', "Confirm"),
+        ('approval_pending', "Approval Pending"),
+        ('receive', "Received"),
+        ('done', "Approved"),
+        ('cancel', "Cancel"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+    cs_approval_history_ids = fields.One2many(
+        comodel_name='cs.approval.history',
+        inverse_name='cs_id',
+        string=_("Approval History"),
+        copy=True, auto_join=True
+    )
+    stage_id = fields.Many2one(
+        "approval.line",
+        "Approval Stage",
+        copy=False,
+        tracking=True,
+        default=lambda self: self.env["approval.line"].search(
+            [('config_id.approval_type', '=', 'cs')],
+            order="sequence asc",
+            limit=1,
+        ),
+    )
+    user_can_approve = fields.Boolean(
+        "Can Approve",
+        default=False,
+        compute="_compute_user_requisition_can_approve",
+    )
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
+    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -34,6 +69,99 @@ class ComparativeStatement(models.Model):
             if vals.get('name', _('New')) == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
         return super(ComparativeStatement, self).create(vals_list)
+
+    def confirm(self):
+        for record in self:
+            if record:
+                record.sudo().write({"state": "confirm"})
+            else:
+                raise ValidationError(
+                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")
+                )
+
+    def action_approval_cancel(self):
+        for records in self:
+            if records.state == 'done':
+                raise ValidationError(
+                    _("You cannot cancel Approval Data in 'Done' stage")
+                )
+            records.state = 'cancel'
+
+    def approve_cs(self):
+        for record in self:
+            # Validation: Check if the approval config exists
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+            if not approval_config:
+                raise ValidationError(
+                    _("No Approval Data Added to Approval Config. Please Add Data to Proceed.")
+                )
+
+            current_stage_sequence = record.stage_id.sequence
+
+            # Find the next stage based on the current stage's sequence
+            next_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id', '=', approval_config.id),
+                    ('sequence', '>', current_stage_sequence),
+                ],
+                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+
+            # Prepare history data
+            history_data = {
+                'action_type': 'authorized',
+                'cs_id': record.id,
+                'stage_id': record.stage_id.id,
+                'user_id': self.env.user.id
+            }
+
+            if next_stage:
+                # If the next stage is the final stage, mark the requisition as done
+                record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+
+                # Create the approval history record
+                self.env['cs.approval.history'].create(history_data)
+            elif record.state == 'approval_pending':
+                record.write({'state': 'done'})
+                record.line_ids.state = 'done'
+                self.env['cs.approval.history'].create(history_data)
+            else:
+                # If no next stage, raise an error (this should technically not happen)
+                raise ValidationError(_("No Approval Remaining"))
+
+    def _compute_user_requisition_can_approve(self):
+        for records in self:
+            if records.sudo().stage_id.self_approval:
+                if self.env.user in records.stage_id.initiator_id:
+                    records.sudo().user_can_approve = True
+                    return
+            else:
+                current_sequence = records.stage_id.sequence
+                next_stage = self.env['approval.line'].sudo().search(
+                    [
+                        ("sequence", ">", current_sequence),
+                        ("config_id.approval_type", "=", 'purchase_requisition')
+                    ],
+                    limit=1,
+                )
+                records.sudo().user_can_approve = (
+                        self.env.user
+                        in next_stage.approval_template_ids.mapped("user_ids")
+                        + next_stage.approval_template_ids.mapped("group_ids.users")
+                )
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_administration = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
+                if self.env.user in group.users:
+                    is_administration = True
+
+            rec.is_user_approver = has_approval_access or is_administration
 
 
 class CSQuotationLine(models.Model):

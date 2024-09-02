@@ -41,8 +41,7 @@
                         <button string="Cancel"
                                 invisible="state not in ('confirm','in_process','done')"
                                 name="action_approval_cancel"
-                                type="ob
-                                ject"
+                                type="object"
                                 class="oe_highlight btn-warning" status="confirm"/>
 
                         <field name="state" widget="statusbar"

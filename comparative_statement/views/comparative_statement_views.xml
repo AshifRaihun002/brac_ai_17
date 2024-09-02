@@ -5,6 +5,36 @@
         <field name="model">comparative.statement</field>
         <field name="arch" type="xml">
             <form create="false" edit="false" delete="false">
+                <header>
+                    <field name="stage_id"
+                           domain="[('config_id.approval_type','=','cs')]"
+                           widget="statusbar"/>
+                    <button string="Approve"
+                            name="approve_cs"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state in ('done')"/>
+                    <button string="Send Back"
+                            name="send_back_note"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state in ('confirm','done')" />
+                    <button string="Confirm"
+                            name="confirm"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state in ('confirm','approval_pending','done')"/>
+                    <button string="Cancel"
+                            invisible="state not in ('confirm','in_process','done')"
+                            name="action_approval_cancel"
+                            type="object"
+                            class="oe_highlight btn-warning"
+                            status="confirm"/>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,confirm,approval_pending,receive,done"
+                           readonly="1"/>
+                </header>
                 <sheet>
                     <group>
                         <group>
@@ -37,6 +67,17 @@
                                 </tree>
                             </field>
                         </page>
+                        <page string="Approval History">
+                                <field name="cs_approval_history_ids">
+                                    <tree editable="bottom">
+                                        <field name="create_date"/>
+                                        <field name="stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="action_type"/>
+                                        <field name="note"/>
+                                    </tree>
+                                </field>
+                            </page>
                     </notebook>
                 </sheet>
                 <div class="oe_chatter">
