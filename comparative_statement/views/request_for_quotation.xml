@@ -18,6 +18,10 @@
                             name="action_get_quotation_lines" invisible="quotation_line_count == 0">
                         <field string="Quotation Order" name="quotation_line_count" widget="statinfo"/>
                     </button>
+                    <button class="oe_stat_button" type="object" icon="fa-file-text"
+                            name="action_get_cs_lines" >
+                        <field string="Comparative Statement" name="cs_line_count" widget="statinfo"/>
+                    </button>
                 </div>
             </xpath>
         </field>

@@ -7,6 +7,9 @@ class RFQOrders(models.Model):
     quotation_line_count = fields.Integer(
         string="Quotation Order", compute='compute_quotation_line_ids', default=0
     )
+    cs_line_count = fields.Integer(
+        string="Comparative Statement", compute='compute_cs_line_ids', default=0
+    )
     quotation_order_ids = fields.One2many(
         comodel_name='cs.quotation.order', inverse_name='rfq_id',
         string="Quotation Order", copy=False, auto_join=True, tracking=True
@@ -16,6 +19,12 @@ class RFQOrders(models.Model):
         for record in self:
             record.quotation_line_count = self.env['cs.quotation.order'].search_count(
                 [('rfq_id', '=', self.id)])
+
+    def compute_cs_line_ids(self):
+        for record in self:
+            record.cs_line_count = self.env['comparative.statement'].search_count(
+                [('rfq_id', '=', self.id)]
+            )
 
     def generate_cs(self):
         for rfq_line in self.line_ids:
@@ -49,6 +58,17 @@ class RFQOrders(models.Model):
             'name': 'Quotation Orde',
             'view_mode': 'tree,form',
             'res_model': 'cs.quotation.order',
+            'domain': [('rfq_id', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
+    def action_get_cs_lines(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Quotation Orde',
+            'view_mode': 'tree,form',
+            'res_model': 'comparative.statement',
             'domain': [('rfq_id', '=', self.id)],
             'context': "{'create': False}"
         }
