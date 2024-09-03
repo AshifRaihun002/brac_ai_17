@@ -39,5 +39,12 @@
             <field name="category_id" ref="aisp_incentive.module_category_incentive_conf"/>
             <field name="implied_ids" eval="[(4, ref('aisp_incentive.group_incentive_only_view'))]"/>
         </record>
+
+        <record id="group_incentive_accountant" model="res.groups">
+            <field name="name"> Accountant </field>
+            <field name="category_id" ref="aisp_incentive.module_category_incentive_conf"/>
+            <field name="implied_ids" eval="[(4, ref('aisp_incentive.group_incentive_all_document'))]"/>
+        </record>
+
     </data>
 </odoo>

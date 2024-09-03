@@ -303,5 +303,6 @@ class AISPIncentive(models.Model):
             raise UserError('Please set From Date and To Date')
         aisps = self.env['res.partner'].sudo().search([('asc_id', '=', self.asc_id.id), ('is_aisp', '=', True)])
         for aisp in aisps:
+            #TODO PUSH in LINE NOT COMPUTE
             self.incentive_lines.create(
                 {'name': aisp.name + ' - ' + aisp.aisp_id, 'incentive_id': self.id, 'aisp_id': aisp.id})
