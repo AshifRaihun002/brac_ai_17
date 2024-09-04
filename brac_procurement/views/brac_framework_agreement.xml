@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View for Framework Agreement -->
+    <record id="view_framework_agreement_form" model="ir.ui.view">
+        <field name="name">framework.agreement.form</field>
+        <field name="model">framework.agreement</field>
+        <field name="arch" type="xml">
+            <form string="Framework Agreement" version="7.0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="purchaser_name"/>
+                            <field name="company_name" options="{'no_create': True}" readonly="1" force_save="1" widget="company"/>
+                            <field name="company_address" readonly="1" force_save="1"/>
+                            <field name="contract_person_name" options="{'no_create': True}" widget="many2one_avatar_user"/>
+                            <field name="designation" readonly="1" force_save="1"/>
+                            <field name="department_name" readonly="1" force_save="1"/>
+                            <field name="extension"/>
+                            <field name="rfq_id" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="phone" widget="phone"/>
+                            <field name="email" widget="email"/>
+                            <field name="procurement_method"/>
+                            <field name="contract_date"/>
+                            <field name="vendor_name" options="{'no_create': True}" widget="vendor"/>
+                            <field name="vendor_address" readonly="1" force_save="1"/>
+                            <field name="vendor_contract_person" options="{'no_create': True}" readonly="1" force_save="1" widget="many2one_avatar_user"/>
+                            <field name="vendor_contract_person_email" readonly="1" force_save="1"/>
+                            <field name="vendor_contract_person_phone" readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Framework Agreement Lines">
+                            <field name="line_ids" context="{'default_fp_id': active_id}" readonly="">
+                                <tree editable="bottom">
+                                    <field name="rfq_line_ids" column_invisible="1"/>
+                                    <field name="lot_id"/>
+                                    <field name="product_id"/>
+                                    <field name="specification"/>
+                                    <field name="product_uom_qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="price_unit"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Framework Template">
+                            <group>
+                                <field name="fp_template_id" widget="many2one"/>
+                                <field name="company_id" widget="many2one"/>
+                                <field name="agreement_validity_days" style="width:2rem;"/>
+                                <field name="Performance_security"/>
+                                <field name="currency_id" invisible="0"/>
+                                <field name="fp_template" widget="html"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Framework Agreement -->
+    <record id="view_framework_agreement_tree" model="ir.ui.view">
+        <field name="name">framework.agreement.tree</field>
+        <field name="model">framework.agreement</field>
+        <field name="arch" type="xml">
+            <tree string="Framework Agreement">
+                <field name="name"/>
+                <field name="purchaser_name"/>
+                <field name="company_name"/>
+                <field name="contract_person_name"/>
+                <field name="vendor_name"/>
+                <field name="procurement_method"/>
+                <field name="contract_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View for Framework Agreement -->
+    <record id="view_framework_agreement_search" model="ir.ui.view">
+        <field name="name">framework.agreement.search</field>
+        <field name="model">framework.agreement</field>
+        <field name="arch" type="xml">
+            <search string="Framework Agreement">
+                <field name="name"/>
+                <field name="purchaser_name"/>
+                <field name="company_name"/>
+                <field name="contract_person_name"/>
+                <field name="vendor_name"/>
+                <field name="procurement_method"/>
+                <field name="contract_date"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tree View for Framework Agreement Line -->
+    <record id="view_framework_agreement_line_tree" model="ir.ui.view">
+        <field name="name">framework.agreement.line.tree</field>
+        <field name="model">framework.agreement.line</field>
+        <field name="arch" type="xml">
+            <tree string="Framework Agreement Line">
+                <field name="lot_number"/>
+                <field name="product_id"/>
+                <field name="specification"/>
+                <field name="product_uom_qty"/>
+                <field name="price_unit"/>
+                <field name="uom_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action for Framework Agreement -->
+    <record id="action_framework_agreement" model="ir.actions.act_window">
+        <field name="name">Framework Agreements</field>
+        <field name="res_model">framework.agreement</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Framework Agreement
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item for Framework Agreement -->
+<!--    <menuitem id="menu_framework_agreement_root" name="Framework Agreements" sequence="10"/>-->
+    <menuitem id="menu_framework_agreement" name="Framework Agreements" parent="purchase.menu_purchase_root" action="action_framework_agreement" sequence="21"/>
+</odoo>

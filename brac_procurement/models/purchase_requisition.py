@@ -125,7 +125,8 @@ class PurchaseRequisitionLine(models.Model):
                 'default_requisition_line': self.id,
                 'default_requisition_id': self.requisition_id.id,
                 'default_product_id': self.product_id.id,  # Adjust if needed
-                'default_uom_id': self.uom_id.id,          # Adjust if needed
+                'default_uom_id': self.uom_id.id,
+                'default_delivery_qty':self.product_uom_qty,         # Adjust if needed
             },
         }
 

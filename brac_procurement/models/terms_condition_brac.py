@@ -29,3 +29,13 @@ class PerformanceSecurityTemplate(models.Model):
     company_id = fields.Many2one('res.company', string='Select Company')
     performace_security_template = fields.Html('Performance Security Template', help="This field is used to set Performance Security Template", store=True)
 
+
+class Frameworktemplate(models.Model):
+    _name='framework.template'
+    _inherit= ['mail.thread']
+    _description= 'Brac Framework Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    framework_template = fields.Html('Framework Template', help="This field is used to set Framework Template", store=True)
+
