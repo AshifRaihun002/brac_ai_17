@@ -86,6 +86,11 @@ class ComparativeStatement(models.Model):
 
         return super(ComparativeStatement, self).create(vals_list)
 
+    def write(self, vals):
+        if self.state == 'done':
+            raise ValidationError("You can't delete Comparative Statement")
+        return super(ComparativeStatement, self).write(vals)
+
     def confirm(self):
         for record in self:
             if record:

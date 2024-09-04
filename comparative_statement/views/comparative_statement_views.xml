@@ -39,7 +39,7 @@
                     <group>
                         <group>
                             <field name="name" readonly="1"/>
-                            <field name="request_by_id" readonly="1"/>
+                            <field name="request_by_id" widget="many2one_avatar_user" readonly="1"/>
                             <field name="date" readonly="1"/>
                             <field name="product_id" readonly="1"/>
                             <field name="rfq_id" readonly="1"/>
@@ -58,7 +58,7 @@
                                 <tree editable="bottom" create="false" delete="false"
                                       decoration-danger="vendor_status == 'non_responsive'"
                                       decoration-success="parent.lowest_price == price_subtotal">
-                                    <field name="vendor_id" readonly="1"/>
+                                    <field name="vendor_id" widget="many2one_avatar_user" readonly="1"/>
                                     <field name="partner_ref" readonly="1"/>
                                     <field name="expected_delivery_date" readonly="1"/>
                                     <field name="payment_terms" readonly="1"/>
