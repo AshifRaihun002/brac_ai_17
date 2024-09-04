@@ -217,4 +217,8 @@ class CSQuotationLine(models.Model):
     qo_line = fields.Many2one(
         comodel_name='cs.quotation.order.vendor', string="RFQ Line", copy=True, auto_join=True
     )
-
+    vendor_status = fields.Selection(
+        selection=[('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")],
+        default='responsive',
+        string='Vendor Status'
+    )
