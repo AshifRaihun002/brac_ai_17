@@ -79,7 +79,7 @@
     <!-- Menu Item to access Brac Evaluation Criteria -->
     <menuitem id="menu_brac_notification_award"
               name="Notification Award Brac"
-              parent="purchase.menu_purchase_config"
+              parent="purchase.menu_purchase_root"
               action="action_brac_notification_award"
               sequence="20"/>
 </odoo>

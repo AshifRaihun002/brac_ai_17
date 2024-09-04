@@ -13,6 +13,7 @@ class DeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
+
     requisition_line = fields.Many2one(comodel_name='brac.purchase.requisition.line', string=" Requisition Line Ref",
                                        required=True,
                                        ondelete='cascade',

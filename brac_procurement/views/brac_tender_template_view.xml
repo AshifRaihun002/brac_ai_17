@@ -34,6 +34,37 @@
         </field>
     </record>
 
+    <record id="view_brac_framework_template_form" model="ir.ui.view">
+        <field name="name">brac.framework.template.form</field>
+        <field name="model">framework.template</field>
+        <field name="arch" type="xml">
+            <form string="Brac Framework Template" create="true" edit="true">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="company_id" widget="company"/>
+                        <field name="framework_template" widget="html"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_brac_framework_template_tree" model="ir.ui.view">
+        <field name="name">brac.framework.template.tree</field>
+        <field name="model">framework.template</field>
+        <field name="arch" type="xml">
+            <tree string="Brac Tender Template">
+                <field name="name"/>
+                <field name="company_id" widget="company"/>
+            </tree>
+        </field>
+    </record>
+
     <!-- Action to open the views -->
     <record id="action_brac_tender_template" model="ir.actions.act_window">
         <field name="name">Brac Tender Template</field>
@@ -42,10 +73,23 @@
         <field name="view_id" ref="view_brac_tender_template_tree"/>
     </record>
 
+     <record id="action_brac_framework_template" model="ir.actions.act_window">
+        <field name="name">Brac Framework Template</field>
+        <field name="res_model">framework.template</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_brac_framework_template_tree"/>
+     </record>
+
     <!-- Menu Item to access Brac Evaluation Criteria -->
     <menuitem id="menu_brac_tender_template"
               name="Tender Template"
               parent="purchase.menu_purchase_config"
               action="action_brac_tender_template"
               sequence="18"/>
+
+    <menuitem id="menu_brac_framework_template"
+              name="Framework Template"
+              parent="purchase.menu_purchase_config"
+              action="action_brac_framework_template"
+              sequence="19"/>
 </odoo>

@@ -23,6 +23,8 @@
         'wizard/req_wizard_view.xml',
         'wizard/rfq_send_back.xml',
         'wizard/delivery_schedule_wizard.xml',
+        'wizard/ref_delivery_schedule_wizard.xml',
+        'wizard/ref_time_extension.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
@@ -37,6 +39,7 @@
         'views/performance_security_template_view.xml',
         'views/noal_template_view.xml',
         'views/notification_award_letter.xml',
+        'views/brac_framework_agreement.xml',
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',

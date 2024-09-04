@@ -12,4 +12,6 @@ from . import brac_tender_template
 from . import terms_condition_brac
 from . import noal_process_brac
 
+from . import brac_framework_agreement
+
 
