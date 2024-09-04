@@ -29,6 +29,7 @@ Long description of module's purpose
         'views/templates.xml',
         'views/distribution_view.xml',
         'views/warehouse_view.xml',
+        'views/damage_replacement_view.xml',
         'data/sales_requisition_sequence.xml',
         'wizard/send_back_view.xml',
     ],

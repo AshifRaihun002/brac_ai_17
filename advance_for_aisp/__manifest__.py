@@ -28,6 +28,7 @@ Long description of module's purpose
         'views/inherit_sales_requisition.xml',
         'views/templates.xml',
         'data/advance_sequence.xml',
+        'wizard/send_back_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

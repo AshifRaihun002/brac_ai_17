@@ -265,7 +265,7 @@ class AISPIncentive(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         previous_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', self.type),
+            ('config_id.approval_type', '=', 'aisp_incentive'),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
         if not previous_stage:

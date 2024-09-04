@@ -7,7 +7,11 @@ class ApprovalConfig(models.Model):
     approval_type = fields.Selection(selection_add=[('semen_requisition', 'Semen Requisition'),
                                                     ('material_non_saleable',
                                                      'Material Requisition Non-Saleable'),
-                                                    ('material_saleable', 'Material Requisition Saleable')],
+                                                    ('material_saleable', 'Material Requisition Saleable'),
+                                                    ('damage_replacement', 'Damage Replacement'),
+                                                    ],
                                      ondelete={'semen_requisition': 'set default',
                                                'material_non_saleable': 'set default',
-                                               'material_saleable': 'set default'})
+                                               'material_saleable': 'set default',
+                                               'damage_replacement': 'set default',
+                                               })
