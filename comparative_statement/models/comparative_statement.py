@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+from num2words import num2words
 
 
 class ComparativeStatement(models.Model):
@@ -68,6 +69,21 @@ class ComparativeStatement(models.Model):
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
                 vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
+
+            # Sort the quotation lines by subtotal in ascending order
+            if 'quotation_ids' in vals:
+                quotation_lines = vals['quotation_ids']
+                quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
+
+                # Assign position based on sorted order
+                for index, line in enumerate(quotation_lines_sorted):
+                    line[2]['position'] = num2words(index + 1, to='ordinal_num')
+
+                # Set the lowest price and bidder from the first line
+                lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
+                vals['lowest_price'] = lowest_line['price_subtotal']
+                vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
+
         return super(ComparativeStatement, self).create(vals_list)
 
     def confirm(self):
@@ -163,6 +179,19 @@ class ComparativeStatement(models.Model):
 
             rec.is_user_approver = has_approval_access or is_administration
 
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('SendBack Note'),
+            'res_model': 'cs.sent.back',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_id': self.id,
+            },
+        }
+
 
 class CSQuotationLine(models.Model):
     _name = 'cs.quotation.line'
@@ -188,4 +217,8 @@ class CSQuotationLine(models.Model):
     qo_line = fields.Many2one(
         comodel_name='cs.quotation.order.vendor', string="RFQ Line", copy=True, auto_join=True
     )
-
+    vendor_status = fields.Selection(
+        selection=[('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")],
+        default='responsive',
+        string='Vendor Status'
+    )

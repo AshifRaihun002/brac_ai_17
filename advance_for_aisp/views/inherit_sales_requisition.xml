@@ -1,0 +1,22 @@
+<odoo>
+    <data>
+        <!-- Inherit the sales requisition form view -->
+        <record id="view_sales_requisition_form_inherit_advanced" model="ir.ui.view">
+            <field name="name">sales.requisition.form.inherit.advance</field>
+            <field name="model">sales.requisition</field>
+            <field name="inherit_id" ref="sales_requisition.view_sale_requisition_form"/> <!-- Use the correct original view ID -->
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_generate_advance" type="object" string="Generate Advance"
+                            class="btn-primary"
+                            invisible="state == 'approved' or type != 'material_saleable' or advance_id != False"/>
+                </xpath>
+
+                <!-- Optionally add the advance_id field to the form -->
+                <xpath expr="//field[@name='remaining_amount']" position="after">
+                    <field name="advance_id" readonly="1" invisible="advance_id == False"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

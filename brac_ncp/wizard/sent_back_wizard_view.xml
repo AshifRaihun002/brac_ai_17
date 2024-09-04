@@ -2,7 +2,7 @@
 <odoo>
     <record id="sent_back_wizard_form" model="ir.ui.view">
         <field name="name">Send Back</field>
-        <field name="model">approval.sent.back.wizard</field>
+        <field name="model">approval.sent.back.wizard.ncp</field>
         <field name="arch" type="xml">
             <form>
                 <group>

@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+brac_lease_land.access_lease_land,access_lease_land,brac_lease_land.model_lease_land,base.group_user,1,1,1,1
+brac_lease_land.access_payment_schedule_line,access_payment_schedule_line,brac_lease_land.model_payment_schedule_line,base.group_user,1,1,1,1
+brac_lease_land.access_approval_sent_back_wizard_lease_land,access_approval_sent_back_wizard_lease_land,brac_lease_land.model_approval_sent_back_wizard_lease_land,base.group_user,1,1,1,1
+brac_lease_land.access_advance_third_party,access_advance_third_party,brac_lease_land.model_advance_third_party,base.group_user,1,1,1,1
+brac_lease_land.access_adjustment_line,access_adjustment_line,brac_lease_land.model_adjustment_line,base.group_user,1,1,1,1

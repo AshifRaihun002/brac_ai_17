@@ -3,22 +3,6 @@
 from odoo import models, fields, api
 
 
-class SaleDay(models.Model):
-    _name = 'misl.sale.day'
-    _description = 'Sales Day'
-
-    name = fields.Selection([
-        ('mon', 'Monday'),
-        ('tue', 'Tuesday'),
-        ('wed', 'Wednesday'),
-        ('thu', 'Thursday'),
-        ('fri', 'Friday'),
-        ('sat', 'Saturday'),
-        ('sun', 'Sunday')
-    ], string='Day of the Week', required=True)
-    tag = fields.Char(string='Tag')
-
-
 class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'

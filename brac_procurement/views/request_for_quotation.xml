@@ -41,7 +41,7 @@
                                 invisible="state in ('confirm','done')"/>
 
                         <button string="Cancel"
-                                invisible="state not in ('confirm','in_process','done')"
+                                invisible="state not in ('confirm','in_process')"
                                 name="action_approval_cancel"
                                 type="object"
                                 class="oe_highlight btn-warning" status="confirm"/>
