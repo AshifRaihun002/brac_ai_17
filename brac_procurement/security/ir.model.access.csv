@@ -35,6 +35,7 @@ access_brac_tender_submission_criteria_manager,brac.tender.submission.criteria m
 access_brac_tender_template_manager,brac.tender.template manager,model_brac_tender_template,group_rfq_manager,1,1,1,1
 access_brac_terms_condition_manager,brac.terms.condition manager,model_brac_terms_condition,group_rfq_manager,1,1,1,1
 access_brac_performance_security_manager,brac.performance.security manager,model_performance_security_template,group_framework_agreement_manager,1,1,1,1
+access_brac_framework_purchase_history_manager,brac.framework.purchase.history manager,model_fp_approval_history,group_framework_agreement_manager,1,1,1,1
 access_brac_framework_template_manager,brac.framework.template manager,model_framework_template,group_rfq_manager,1,1,1,1
 access_brac_noal_template_manager,brac.noal.template manager,model_noal_template,group_rfq_manager,1,1,1,1
 access_brac_notification_award_manager,brac.notification.award manager,model_notification_award_letter,group_rfq_manager,1,1,1,1
@@ -51,5 +52,9 @@ framework_agreement_manager_access,framework.agreement.manager.access,model_fram
 framework_agreement_user_access,framework.agreement.user.access,model_framework_agreement,group_framework_agreement_user,1,0,0,0
 framework_agreement_line_manager_access,framework.agreement.line.manager.access,model_framework_agreement_line,group_framework_agreement_manager,1,1,1,1
 framework_agreement_line_user_access,framework.agreement.line.user.access,model_framework_agreement_line,group_framework_agreement_user,1,0,0,0
+brac_procurement.access_sent_back_wizard_fp,access_sent_back_wizard_fp,brac_procurement.model_sent_back_wizard_fp,base.group_user,1,1,1,1
+brac_procurement.access_witness_person,access_witness_person,brac_procurement.model_witness_person,base.group_user,1,1,1,0
+brac_procurement.access_witness_person,access_witness_person,brac_procurement.model_witness_person,group_framework_agreement_manager,1,1,1,1
+
 
 

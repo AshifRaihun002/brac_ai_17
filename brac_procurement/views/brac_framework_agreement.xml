@@ -6,6 +6,32 @@
         <field name="model">framework.agreement</field>
         <field name="arch" type="xml">
             <form string="Framework Agreement" version="7.0">
+                <header>
+                    <field name="stage_id"
+                           domain="[('config_id.approval_type','=','fp')]"
+                           widget="statusbar"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
+                    <button string="Confirm" name="confirm" type="object" class="oe_highlight btn btn-success"
+                            invisible="state in ('confirm','approval_pending','done')"/>
+                    <button string="Approve"
+                            name="approve_fp"
+                            type="object"
+                            class="oe_highlight" invisible="state in ('done')"/>
+
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                            invisible="state in ('confirm','done')"/>
+                    <button string="Cancel"
+                            invisible="state not in ('confirm','approval_pending')"
+                            name="action_approval_cancel"
+                            type="object"
+                            class="oe_highlight btn-warning" status="confirm"/>
+                    <button string="Review"
+                            invisible="state in ('confirm','approval_pending','draft')"
+                            name="review"
+                            type="object"
+                            class="oe_highlight btn-warning" status="done"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1>
@@ -13,31 +39,42 @@
                         </h1>
                     </div>
                     <group>
-                        <group>
+                        <group readonly="state=='done'">
                             <field name="purchaser_name"/>
-                            <field name="company_name" options="{'no_create': True}" readonly="1" force_save="1" widget="company"/>
+                            <field name="company_name" options="{'no_create': True}" readonly="1" force_save="1"
+                                   widget="company"/>
                             <field name="company_address" readonly="1" force_save="1"/>
-                            <field name="contract_person_name" options="{'no_create': True}" widget="many2one_avatar_user"/>
+                            <field name="contract_person_name" options="{'no_create': True}"
+                                   widget="many2one_avatar_user"/>
                             <field name="designation" readonly="1" force_save="1"/>
                             <field name="department_name" readonly="1" force_save="1"/>
-                            <field name="extension"/>
-                            <field name="rfq_id" options="{'no_create': True}"/>
+                            <field name="extension" readonly="state =='done'"/>
+                            <field name="rfq_id" options="{'no_create': True}" readonly="state=='done'"/>
+                            <label for="delivery_validity_period" string="Delivery Validity Period"/>
+                            <div>
+                                <field name="delivery_validity_period" style="width: 3rem;"/>
+                                <field name="period_type" class="oe_inline"/>
+                            </div>
                         </group>
-                        <group>
-                            <field name="phone" widget="phone"/>
-                            <field name="email" widget="email"/>
-                            <field name="procurement_method"/>
-                            <field name="contract_date"/>
-                            <field name="vendor_name" options="{'no_create': True}" widget="vendor"/>
+                        <group readonly="state =='done'">
+                            <field name="phone" widget="phone" readonly="state=='done'"/>
+                            <field name="email" widget="email" readonly="state=='done'"/>
+                            <field name="procurement_method" readonly="state=='done'"/>
+                            <field name="contract_date" readonly="state=='done'" widget="date"/>
+                            <field name="end_date" readonly="state=='done'" widget="date"/>
+                            <field name="vendor_name" options="{'no_create': True}" widget="vendor"
+                                   readonly="state=='done'"/>
                             <field name="vendor_address" readonly="1" force_save="1"/>
-                            <field name="vendor_contract_person" options="{'no_create': True}" readonly="1" force_save="1" widget="many2one_avatar_user"/>
+                            <field name="vendor_contract_person" options="{'no_create': True}"
+                                   domain="[('parent_id', '=', vendor_name)]" widget="many2one_avatar_user"
+                                   readonly="state=='done'"/>
                             <field name="vendor_contract_person_email" readonly="1" force_save="1"/>
                             <field name="vendor_contract_person_phone" readonly="1" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Framework Agreement Lines">
-                            <field name="line_ids" context="{'default_fp_id': active_id}" readonly="">
+                            <field name="line_ids" context="{'default_fp_id': active_id}" readonly="state=='done'">
                                 <tree editable="bottom">
                                     <field name="rfq_line_ids" column_invisible="1"/>
                                     <field name="lot_id"/>
@@ -49,18 +86,66 @@
                                 </tree>
                             </field>
                         </page>
+                        <page string="Approval History">
+                            <field name="fp_approval_history_ids" readonly="state == 'done'">
+                                <tree create="false" edit="true" delete="false">
+                                    <field name="date"/>
+                                    <!--                                        <field name="from_stage"/>-->
+                                    <field name="stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="action_type"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
                         <page string="Framework Template">
                             <group>
-                                <field name="fp_template_id" widget="many2one"/>
-                                <field name="company_id" widget="many2one"/>
-                                <field name="agreement_validity_days" style="width:2rem;"/>
-                                <field name="Performance_security"/>
+                                <field name="fp_template_id" widget="many2one" readonly="state=='done'"/>
+                                <field name="company_id" widget="many2one" readonly="state=='done'"/>
+                                <label for="agreement_validity_days" string="Validity Period"/>
+                                <div>
+                                    <field name="agreement_validity_days" style="width: 3rem;"/>
+                                    <field name="period_type" class="oe_inline"/>
+                                </div>
+                                <!--                                <field name="agreement_validity_days" style="width:2rem;"/>-->
+                                <field name="Performance_security" readonly="state=='done'"/>
                                 <field name="currency_id" invisible="0"/>
                                 <field name="fp_template" widget="html"/>
                             </group>
                         </page>
+
+                        <page string="Witness">
+                            <field name="witness_ids" readonly="state == 'done'">
+                                <tree create="true" edit="true" delete="false">
+                                    <field name="partner_id"/>
+                                    <!--                                        <field name="from_stage"/>-->
+                                    <field name="designation"/>
+                                    <field name="witness_type"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Payment Information">
+                            <group>
+                                <field name="service_mode" readonly="state=='done'"/>
+                                <field name="payment_submit_place" widget="text_markdown" readonly="state=='done'"/>
+                                <label for="payment_validity" string="Validity Period"/>
+                                <div>
+                                    <field name="payment_validity" style="width: 3rem;"/>
+                                    <field name="period_type" class="oe_inline"/>
+                                </div>
+                                <!--                                <field name="agreement_validity_days" style="width:2rem;"/>-->
+                                <field name="warranty" widget="textarea" readonly="state=='done'"/>
+                                <field name="payment_term" widget="html" readonly="state=='done'"/>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
             </form>
         </field>
     </record>
@@ -127,7 +212,18 @@
         </field>
     </record>
 
+    <record id="action_fp_approval" model="ir.actions.act_window">
+        <field name="name">FP Approval</field>
+        <field name="res_model">approval.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_approval_type': 'fp','default_has_employee_id': 1}</field>
+        <field name="domain">[('approval_type', '=', 'fp')]</field>
+    </record>
+
     <!-- Menu Item for Framework Agreement -->
-<!--    <menuitem id="menu_framework_agreement_root" name="Framework Agreements" sequence="10"/>-->
-    <menuitem id="menu_framework_agreement" name="Framework Agreements" parent="purchase.menu_purchase_root" action="action_framework_agreement" sequence="21"/>
+    <!--    <menuitem id="menu_framework_agreement_root" name="Framework Agreements" sequence="10"/>-->
+    <menuitem id="menu_framework_agreement" name="Framework Agreements" parent="purchase.menu_purchase_root"
+              action="action_framework_agreement" sequence="21"/>
+    <menuitem id="menu_fp_approval_config" name="FP Approval Config" parent="purchase.menu_purchase_config"
+              action="action_fp_approval" sequence="15"/>
 </odoo>
