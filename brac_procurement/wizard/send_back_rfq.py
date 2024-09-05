@@ -5,6 +5,7 @@ from odoo.exceptions import ValidationError
 class SentBackWizardRfq(models.TransientModel):
     _name = 'sent.back.wizard.rfq'
 
+
     note = fields.Text(string='Note')
 
     def send_back_rfq(self):
@@ -38,3 +39,108 @@ class SentBackWizardRfq(models.TransientModel):
             rfq.write({'stage_id': previous_stage.id})
         else:
             raise ValidationError(_("No previous stage found to send back."))
+
+        note = fields.Text(string='Note')
+        model_name = fields.Char(string='Model Name')  # New field to store the model name
+
+    # def send_back(self, model_name, history_model_name, approval_line_model_name='approval.line',
+    #               stage_field='stage_id', config_field='config_id', sequence_field='sequence'):
+    #     """
+    #     Generalized method to send back any record based on the stage in an approval process.
+    #
+    #     Args:
+    #         model_name (str): Name of the model to operate on (e.g., 'request.for.quotation').
+    #         history_model_name (str): Name of the history model to log actions (e.g., 'rfq.approval.history').
+    #         approval_line_model_name (str): Name of the model that handles stages (default is 'approval.line').
+    #         stage_field (str): The field name that represents the stage in the model (default is 'stage_id').
+    #         config_field (str): The field name that represents the config for the approval line (default is 'config_id').
+    #         sequence_field (str): The field name that represents the sequence of stages (default is 'sequence').
+    #     """
+    #     record_id = self.env.context.get('active_id')
+    #     record = self.env[model_name].browse(record_id)
+    #
+    #     if not record_id:
+    #         raise ValidationError(_("No record associated with this action."))
+    #
+    #     current_stage = getattr(record, stage_field)
+    #     current_stage_sequence = getattr(current_stage, sequence_field)
+    #
+    #     # Find the previous stage in the same approval config
+    #     previous_stage = self.env[approval_line_model_name].sudo().search(
+    #         [
+    #             (config_field, '=', getattr(current_stage, config_field).id),
+    #             (sequence_field, '<', current_stage_sequence),
+    #         ], order=f'{sequence_field} desc', limit=1
+    #     )
+    #
+    #     if previous_stage:
+    #         # Update the stage of the record to the previous stage
+    #
+    #         # Log the send-back action in the history model
+    #         self.env[history_model_name].create({
+    #             'action_type': 'sent_back',
+    #             f'{model_name}_id': record_id,  # Dynamically store the model's ID
+    #             stage_field: current_stage.id,
+    #             'user_id': self.env.user.id,
+    #             'date': fields.Datetime.now(),
+    #             'note': self.note,
+    #         })
+    #
+    #         # Update the record's stage
+    #         record.write({stage_field: previous_stage.id})
+    #     else:
+    #         raise ValidationError(_("No previous stage found to send back."))
+    #
+    # def send_back_rfq(self):
+    #     self.send_back(
+    #         model_name='request.for.quotation',
+    #         history_model_name='rfq.approval.history'
+    #     )
+    #
+    # def send_back_fp(self):
+    #     self.send_back(
+    #         model_name='framework.agreement',
+    #         history_model_name='fp.approval.history',
+    #         # history_field_name='fp_id',
+    #     )
+
+
+class SentBackWizardRfq(models.TransientModel):
+    _name = 'sent.back.wizard.fp'
+
+
+    note = fields.Text(string='Note')
+
+    def send_back_fp(self):
+        fp_id = self.env.context.get('active_id')
+        fp = self.env['framework.agreement'].browse(fp_id)
+        if not fp_id:
+            raise ValidationError(_("No requisition associated with this record."))
+
+        current_stage_sequence = fp.stage_id.sequence
+
+        # Find the previous stage in the same approval config
+        previous_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', fp.stage_id.config_id.id),
+                ('sequence', '<', current_stage_sequence),
+            ], order = 'sequence desc', limit=1
+        )
+
+        if previous_stage:
+            # Update the stage_id of the requisition to the previous stage
+
+            # Log the send back action in approval history
+            self.env['fp.approval.history'].create({
+                'action_type': 'sent_back',
+                'fp_id': fp_id,
+                'stage_id': fp.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now(),
+                'note': self.note,
+            })
+            fp.write({'stage_id': previous_stage.id})
+        else:
+            raise ValidationError(_("No previous stage found to send back."))
+
+

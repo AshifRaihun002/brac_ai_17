@@ -8,9 +8,8 @@ class FrameworkAgreement(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Framework Agreement Method'
 
-
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
-    purchaser_name = fields.Char (string='Purchaser Name', default='BRAC AI')
+    purchaser_name = fields.Char(string='Purchaser Name', default='BRAC AI')
     company_name = fields.Many2one('res.company', string='Company Name')
     company_address = fields.Char(string='Address')
     contract_person_name = fields.Many2one('hr.employee', string='Contract Person')
@@ -20,7 +19,7 @@ class FrameworkAgreement(models.Model):
         string='Department',
         default=lambda self: self._get_default_department(),
     )
-    extension = fields.Char (string='Extension')
+    extension = fields.Char(string='Extension')
     rfq_id = fields.Many2one('request.for.quotation', string='Request For Quotation')
     phone = fields.Char(string='Phone')
     email = fields.Char(string='Email')
@@ -31,11 +30,28 @@ class FrameworkAgreement(models.Model):
                                            ('dp-ss', 'DP-SS'),
                                            ('otm', 'OTM'),
                                            ],
-                                          string='Procurement Method', tracking=True, default='framework_purchase',required=True)
+                                          string='Procurement Method', tracking=True, default='framework_purchase',
+                                          required=True)
     contract_date = fields.Date(string='Contract Date', required=True, help='Contract Date.')
+    end_date = fields.Date (string='Agreement End Date', required=True, help='Agreement End Date.')
+    delivery_validity_period = fields.Integer (string='Delivery Validity Purchase Order', required=False, help='Delivery Validity Purchase Order.')
 
-    vendor_name = fields.Many2one ('res.partner', string='Vendor Name')
-    vendor_address = fields.Char (string='Vendor Address')
+    period_type = fields.Selection([
+        ('days', "Days"),
+        ('months', "Months"),
+        ('years', "Years"),
+    ], default='days', string="Period", tracking=True, required=False, readonly=False)
+
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('confirm', "Confirm"),
+        ('approval_pending', "Approval Pending"),
+        ('done', "Approved"),
+        ('cancel', "Cancel"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+
+    vendor_name = fields.Many2one('res.partner', string='Vendor Name')
+    vendor_address = fields.Char(string='Vendor Address')
     vendor_contract_person = fields.Many2one('res.partner', string='Contract Person')
     vendor_contract_person_email = fields.Char(string='Contract Person Email')
     vendor_contract_person_phone = fields.Char(string='Contract Person Phone')
@@ -45,10 +61,12 @@ class FrameworkAgreement(models.Model):
         string="FP Line", copy=True, auto_join=True, tracking=True
     )
 
-    fp_template_id = fields.Many2one(string='Select Framework Template', comodel_name='framework.template', readonly=False, store=True)
+    fp_template_id = fields.Many2one(string='Select Framework Template', comodel_name='framework.template',
+                                     readonly=False, store=True)
     fp_template = fields.Html(string='Framework Template', store=True)
-    agreement_validity_days = fields.Integer(string='Agreement Validity (Days)',store=True)
-    company_id = fields.Many2one(comodel_name='res.company', readonly=True, default=lambda self: self.env.user.company_id)
+    agreement_validity_days = fields.Integer(string='Agreement Validity (Days)', store=True)
+    company_id = fields.Many2one(comodel_name='res.company', readonly=True,
+                                 default=lambda self: self.env.user.company_id)
     Performance_security = fields.Monetary(
         string='Performance Security value',
         currency_field='currency_id',
@@ -62,6 +80,35 @@ class FrameworkAgreement(models.Model):
         default=lambda self: self.env.user.company_id.currency_id.id,  # Default to the company's currency (BDT)
         required=True
     )
+
+    fp_approval_history_ids = fields.One2many(
+        comodel_name='fp.approval.history',
+        inverse_name='fp_id',
+        string="Approval History",
+        copy=True, auto_join=True)
+
+    witness_ids = fields.One2many(
+        comodel_name='witness.person',
+        inverse_name='fp_id',
+        string="Witness Person",
+        copy=True, auto_join=True)
+
+    stage_id = fields.Many2one(
+        "approval.line",
+        "Approval Stage",
+        copy=False,
+        tracking=True,
+        default=lambda self: self.env["approval.line"].search(
+            [('config_id.approval_type', '=', 'fp')],
+            order="sequence asc",
+            limit=1,
+        ),
+    )
+    payment_term = fields.Html(string='Payment Term', store=True)
+    payment_submit_place = fields.Char(string='Payment Submit Place')
+    payment_validity = fields.Integer (string='Payment Validity(days)', store=True)
+    warranty = fields.Text (string='Warranty', translate=True )
+    service_mode = fields.Text(string='Service Mode', translate=True, store=True )
 
     @api.onchange('fp_template_id')
     def update_info(self):
@@ -90,6 +137,7 @@ class FrameworkAgreement(models.Model):
         fp = super(FrameworkAgreement, self).create(vals)
 
         return fp
+
     @api.onchange('contract_person_name')
     def _onchange_contract_person_name(self):
         if self.contract_person_name:
@@ -129,6 +177,105 @@ class FrameworkAgreement(models.Model):
             self.vendor_contract_person = False
             self.vendor_contract_person_email = False
             self.vendor_contract_person_phone = False
+
+    def action_approval_cancel(self):
+        for records in self:
+            if records.state == 'done':
+                raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
+            records.state = 'cancel'
+
+    def confirm(self):
+        for record in self:
+            if record:
+                record.sudo().write({"state": "confirm"})
+            else:
+                raise ValidationError(
+                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
+
+    def review(self):
+        for record in self:
+            if record.state == 'approval_pending':
+                raise ValidationError("You cannot take action Approval Data in 'approval_pending' stage")
+            elif record.state == 'done':
+                record.sudo().write({"state": "approval_pending"})
+                self.env['fp.approval.history'].create({
+                    'fp_id': record.id,
+                    'stage_id': record.stage_id.id,
+                    'user_id': self.env.user.id,
+                    'date': fields.Datetime.now(),
+                    'action_type': 'review',  # This could vary depending on your workflow
+                    'note': _("Record sent back for review.")
+                })
+
+            else:
+                raise ValidationError(
+                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
+
+    def approve_fp(self):
+        for record in self:
+            # Validation: Check if there are any product lines in the requisition
+            if not record.line_ids:
+                raise ValidationError(
+                    _("No products added to the Framework Agreement. Please add products to proceed."))
+
+            # Validation: Check if the approval config exists
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'fp')], limit=1)
+            if not approval_config:
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            current_stage_sequence = record.stage_id.sequence
+
+            # Find the next stage based on the current stage's sequence
+            next_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id', '=', approval_config.id),
+                    ('sequence', '>', current_stage_sequence),
+                ],
+                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+
+            # Prepare history data
+            history_data = {
+                'action_type': 'authorized',
+                'fp_id': record.id,
+                'stage_id': record.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now()
+            }
+
+            if next_stage:
+                # Check if the next stage is the final stage
+                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
+
+                # If the next stage is the final stage, mark the requisition as done
+                record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+                # record.line_ids.state = 'approval_pending'
+
+                # Create the approval history record
+                self.env['fp.approval.history'].create(history_data)
+            elif record.state == 'approval_pending':
+                record.write({'state': 'done'})
+                # record.line_ids.state = 'done'
+                self.env['fp.approval.history'].create(history_data)
+            else:
+                # If no next stage, raise an error (this should technically not happen)
+                raise ValidationError(_("No Approval Remaining"))
+
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Send Back Note'),
+            'res_model': 'sent.back.wizard.fp',  # The wizard model name remains the same
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                # 'default_model_name': self._name,  # Pass the model name dynamically
+                'fp_id': self.id,  # Pass the current record ID dynamically
+            },
+        }
+
 
 class FrameworkAgreementLine(models.Model):
     _name = 'framework.agreement.line'
@@ -179,7 +326,6 @@ class FrameworkAgreementLine(models.Model):
         for rec in self:
             rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
 
-
     @api.depends('fp_id.rfq_id')
     def compute_rfq_lines(self):
         for rec in self:
@@ -195,3 +341,64 @@ class FrameworkAgreementLine(models.Model):
             line.uom_id = line.lot_id.product_id.uom_id
             line.specification = line.lot_id.specification
             line.price_unit = line.lot_id.price_unit
+
+
+class FrameworkApproval(models.Model):
+    _name = 'fp.approval.history'
+    _rec_name = 'fp_id'
+    _description = 'Approval History'
+
+    date = fields.Datetime('Date', default=fields.Datetime.now)
+    stage_id = fields.Many2one('approval.line', string='Approval Stage')
+    user_id = fields.Many2one('res.users', 'Action Taken By', default=lambda self: self.env.user)
+    action_type = fields.Selection(
+        [
+            ('authorized', 'Authorized'),
+            ('sent_back', 'Sent Back'),
+            ('review', 'Review')
+        ],
+        required=True
+    )
+    fp_id = fields.Many2one(
+        comodel_name='framework.agreement',
+        string="Framework Purchase",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False)
+    note = fields.Text('Note', translate=True)
+
+
+class ApprovalLine(models.Model):
+    _inherit = 'approval.config'
+
+    approval_type = fields.Selection(selection_add=[('fp', 'FP')], ondelete={'fp': 'set default'})
+
+
+class WitnessPerson(models.Model):
+    _name = 'witness.person'
+    _description = 'Witness Person'
+
+    partner_id = fields.Many2one('hr.employee', string='Witness Person')
+    designation = fields.Many2one('hr.job', string='Job Position')
+    witness_type = fields.Selection([('self', 'Self'), ('vendor', 'Vendor'), ], string='Procurement Method',
+                                    tracking=True, default='self', required=True)
+    fp_id = fields.Many2one(
+        comodel_name='framework.agreement',
+        string="Framework Agreement",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
+
+    @api.onchange('partner_id')
+    def _onchange_person_name(self):
+        if self.partner_id:
+            # Fetch and set the employee's job position (designation)
+            self.designation = self.partner_id.job_id
+            # Fetch and set the employee's department
+        else:
+            # If no employee is selected, clear the related fields
+            self.designation = False
+
