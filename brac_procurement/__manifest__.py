@@ -46,6 +46,7 @@
         'data/notification_award_letter_email_template.xml',# Report action file
         'report/report_notification_award_letter.xml',
         'report/report_request_for_quotation.xml',
+        'report/brac_framework_agreement_report.xml',
 
     ],
 
