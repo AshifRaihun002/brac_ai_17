@@ -17,7 +17,6 @@
         'security/purchase_requisition_security.xml',
         'security/ir.model.access.csv',
         'security/ir.rule.xml',
-
         'wizard/send_back_note.xml',
         'wizard/req_to_rfq_view.xml',
         'wizard/req_wizard_view.xml',
@@ -28,7 +27,6 @@
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
-
         'views/purchase_requisition_view.xml',
         'views/procurement_process.xml',
         'views/request_for_quotation.xml',
@@ -40,12 +38,14 @@
         'views/noal_template_view.xml',
         'views/notification_award_letter.xml',
         'views/brac_framework_agreement.xml',
+        'views/single_source_req.xml',
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',
         'data/notification_award_letter_email_template.xml',# Report action file
         'report/report_notification_award_letter.xml',
         'report/report_request_for_quotation.xml',
+        'report/report_single_source_purchase.xml',
 
     ],
 

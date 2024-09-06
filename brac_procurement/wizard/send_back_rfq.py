@@ -144,3 +144,42 @@ class SentBackWizardRfq(models.TransientModel):
             raise ValidationError(_("No previous stage found to send back."))
 
 
+class SentBackWizardSingleSource(models.TransientModel):
+    _name = 'sent.back.wizard.ss'
+
+
+    note = fields.Text(string='Note')
+
+    def send_back_ss(self):
+        ss_id = self.env.context.get('active_id')
+        ss_dp = self.env['single.source.req'].browse(ss_id)
+        if not ss_id:
+            raise ValidationError(_("No requisition associated with this record."))
+
+        current_stage_sequence = ss_dp.stage_id.sequence
+
+        # Find the previous stage in the same approval config
+        previous_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', ss_dp.stage_id.config_id.id),
+                ('sequence', '<', current_stage_sequence),
+            ], order = 'sequence desc', limit=1
+        )
+
+        if previous_stage:
+            # Update the stage_id of the requisition to the previous stage
+
+            # Log the send back action in approval history
+            self.env['single.source.approval.history'].create({
+                'action_type': 'sent_back',
+                'ss_id': ss_id,
+                'stage_id': ss_dp.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now(),
+                'note': self.note,
+            })
+            ss_dp.write({'stage_id': previous_stage.id})
+        else:
+            raise ValidationError(_("No previous stage found to send back."))
+
+
