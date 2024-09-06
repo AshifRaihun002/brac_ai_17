@@ -10,8 +10,12 @@ _logger = logging.getLogger(__name__)
 class StockWarehouse(models.Model):
     _inherit = 'stock.warehouse'
 
-    wh_dist_loc_id = fields.Many2one('stock.location', string="Distribution Location",
-                                     help="Location where all the products will be sent to")
+    wh_disp_loc_id = fields.Many2one('stock.location', string="Dispatch Location",
+                                     help="Location where all the products are placed at")
+    wh_da_loc_id = fields.Many2one('stock.location', string="Distribution Agent Location",
+                                   help="Location where all the products that are to the distribution agent")
+    wh_dmg_loc_id = fields.Many2one('stock.location', string="Damage Location",
+                                    help="Location where all the damaged products will be placed")
 
 
 class TransferDistributionLine(models.Model):
@@ -42,14 +46,15 @@ class TransferDistribution(models.Model):
     type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
                             default='semen_distribution', string="Type", required=True)
 
-    source_location = fields.Many2one('stock.location', related='warehouse.wh_dist_loc_id', string="Source Location",
+    warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="Warehouse", required=True)
+    source_location = fields.Many2one('stock.location', related='warehouse.wh_disp_loc_id', string="Source Location",
                                       readonly=True)
     destination_location = fields.Many2one('stock.location', string="Destination Location", required=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center",
                              required=True)
-    warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="Warehouse", required=True)
 
-    partner_id = fields.Many2one('res.partner', related='asc_id.asm_id.user_id.partner_id', string="Partner", ondelete='cascade')
+    partner_id = fields.Many2one('res.partner', related='asc_id.asm_id.user_id.partner_id', string="Partner",
+                                 ondelete='cascade')
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
     transfer_date = fields.Date(string="Transfer Date", default=fields.Date.today(), required=True)

@@ -39,9 +39,15 @@
         </record>
         <record id="damage_replacement" model="ir.sequence">
             <field name="name">Damage Replacement</field>
-            <field name="code">damage.replacement</field>
-            <field name="prefix">DMG-</field>
+            <field name="code">damage.replacement.request</field>
+            <field name="prefix">DMG/</field>
             <field name="padding">4</field>
         </record>
+<!--        <record id="damage_replacement" model="ir.sequence">-->
+<!--            <field name="name">Damage management</field>-->
+<!--            <field name="code">damage.management</field>-->
+<!--            <field name="prefix">DMG/MGMT/</field>-->
+<!--            <field name="padding">4</field>-->
+<!--        </record>-->
     </data>
 </odoo>

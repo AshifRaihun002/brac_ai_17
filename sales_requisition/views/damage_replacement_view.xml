@@ -4,24 +4,46 @@
         <!-- Form View for Damage Replacement -->
         <record id="view_damage_replacement_form" model="ir.ui.view">
             <field name="name">Damage Replacement Form</field>
-            <field name="model">damage.replacement</field>
+            <field name="model">damage.replacement.request</field>
             <field name="arch" type="xml">
                 <form string="Damage Replacement">
                     <header>
                         <field name="is_approved" invisible="1"/>
+                        <field name="is_fully_returned" invisible="1"/>
+                        <field name="is_fully_replaced" invisible="1"/>
                         <button name="action_approve_stage" type="object" string="Approve Stage"
-                                class="btn-primary"
+                                class="btn-success"
                                 invisible="is_approved == True"/>
                         <button name="action_send_back" type="object" string="Send Back"
                                 class="btn-info"
                                 invisible="is_approved == True"/>
                         <button name="action_cancel" type="object" string="Cancel"
                                 class="btn-danger"
-                                nvisible="is_approved == True or state == 'cancel'"/>
+                                invisible="is_approved == True or state == 'cancel'"/>
+                        <button name="action_replace" type="object" string="Replace"
+                                class="btn-primary"
+                                invisible="is_approved != True or damage_type in ('supply_chain', 'delivery_agent') or is_fully_replaced == True"/>
+                        <button name="action_return" type="object" string="Return"
+                                class="btn-info"
+                                invisible="is_approved != True or damage_type in ('supply_chain', 'delivery_agent') or is_fully_returned == True"/>
+                        <button name="move_to_damage_stock" type="object" string="Move to Damage"
+                                class="btn-info"
+                                invisible="is_approved != True or damage_type in ('aisp', 'asc') or is_fully_returned == True"/>
                         <field name="state" widget="statusbar"/>
+
+                        <button name="action_view_replaced_pickings" type="object"
+                                icon="fa-refresh" class="oe_stat_button">
+                            <field name="replaced_count" widget="statinfo" string="Replaced"/>
+                        </button>
+                        <button name="action_view_returned_pickings" type="object"
+                                icon="fa-undo" class="oe_stat_button">
+                            <field name="returned_count" widget="statinfo" string="Returned"/>
+                        </button>
+
                         <field name="approval_stage_id" widget="statusbar"/>
                     </header>
                     <sheet>
+
                         <group>
                             <group>
                                 <field name="name"/>
@@ -30,27 +52,28 @@
                                 <field name="approval_stage_id" readonly="1"/>
                             </group>
                             <group>
-                                <field name="damage_type"/>
-                                <field name="distribution_id"/>
-                                <field name="responsible_person_id"/>
+                                <field name="damage_type" readonly="is_approved == True or state == 'cancel'"/>
+                                <field name="requested_by"/>
                                 <field name="quantity" readonly="1"/>
                                 <field name="note"/>
                             </group>
                         </group>
                         <group>
                             <group>
-                                <field name="from_location_id" readonly="1"/>
-                                <field name="to_location_id" readonly="1"/>
-                                <field name="asc_id"/>
+                                <field name="asc_id" invisible="damage_type in ('supply_chain', 'delivery_agent')"/>
+                                <field name="bull_station_id" invisible="damage_type in ('aisp', 'asc')"/>
                             </group>
                         </group>
                         <notebook>
                             <page string="Product Information">
                                 <field name="damage_replacement_lines">
                                     <tree editable="bottom">
-                                        <field name="product_id"/>
-                                        <field name="quantity"/>
+                                        <field name="is_approved" column_invisible="1"/>
+                                        <field name="product_id" readonly="is_approved == True"/>
+                                        <field name="quantity" readonly="is_approved == True"/>
                                         <field name="product_uom" readonly="1"/>
+                                        <field name="replaced_quantity" readonly="1"/>
+                                        <field name="returned_quantity" readonly="1"/>
                                     </tree>
                                 </field>
                             </page>
@@ -71,34 +94,156 @@
                 </form>
             </field>
         </record>
+        <!--        <record id="view_damage_management_form" model="ir.ui.view">-->
+        <!--            <field name="name">Damage Management Form</field>-->
+        <!--            <field name="model">damage.management</field>-->
+        <!--            <field name="arch" type="xml">-->
+        <!--                <form string="Damage Management">-->
+        <!--                    <header>-->
+        <!--                        <field name="is_approved" invisible="1"/>-->
+        <!--                        <button name="action_approve_stage" type="object" string="Approve Stage"-->
+        <!--                                class="btn-primary"-->
+        <!--                                invisible="is_approved == True"/>-->
+        <!--                        <button name="action_send_back" type="object" string="Send Back"-->
+        <!--                                class="btn-info"-->
+        <!--                                invisible="is_approved == True"/>-->
+        <!--                        <button name="action_cancel" type="object" string="Cancel"-->
+        <!--                                class="btn-danger"-->
+        <!--                                nvisible="is_approved == True or state == 'cancel'"/>-->
+        <!--&lt;!&ndash;                        <button name="action_replace" type="object" string="Cancel"&ndash;&gt;-->
+        <!--&lt;!&ndash;                                class="btn-danger"&ndash;&gt;-->
+        <!--&lt;!&ndash;                                nvisible="is_approved == True or state == 'cancel'"/>&ndash;&gt;-->
+        <!--&lt;!&ndash;                        <button name="action_return" type="object" string="Cancel"&ndash;&gt;-->
+        <!--&lt;!&ndash;                                class="btn-danger"&ndash;&gt;-->
+        <!--&lt;!&ndash;                                nvisible="is_approved == True or state == 'cancel'"/>&ndash;&gt;-->
+        <!--&lt;!&ndash;                        <button name="action_cancel" type="object" string="Cancel"&ndash;&gt;-->
+        <!--&lt;!&ndash;                                class="btn-danger"&ndash;&gt;-->
+        <!--&lt;!&ndash;                                nvisible="is_approved == True or state == 'cancel'"/>&ndash;&gt;-->
+
+        <!--                        <field name="state" widget="statusbar"/>-->
+        <!--                        <field name="approval_stage_id" widget="statusbar"/>-->
+        <!--                    </header>-->
+        <!--                    <sheet>-->
+        <!--                        <group>-->
+        <!--                            <group>-->
+        <!--                                <field name="name"/>-->
+        <!--                                <field name="damage_request_id"/>-->
+        <!--                                <field name="state" readonly="1"/>-->
+        <!--                                <field name="approval_stage_id" readonly="1"/>-->
+        <!--                            </group>-->
+        <!--                            <group>-->
+        <!--                                <field name="bull_station_id" readonly="1"/>-->
+        <!--                                <field name="from_location_id" readonly="1"/>-->
+        <!--                                <field name="to_location_id" readonly="1"/>-->
+        <!--                                <field name="stock_picking_id" readonly="1"/>-->
+        <!--                                <field name="quantity" readonly="1"/>-->
+        <!--                            </group>-->
+        <!--                        </group>-->
+        <!--                        <notebook>-->
+        <!--                            <page string="Damage Replacement Lines">-->
+        <!--                                <field name="damage_management_line_ids">-->
+        <!--                                    <tree editable="bottom">-->
+        <!--                                        <field name="product_id"/>-->
+        <!--                                        <field name="quantity"/>-->
+        <!--                                        <field name="product_uom" readonly="1"/>-->
+        <!--                                    </tree>-->
+        <!--                                </field>-->
+        <!--                            </page>-->
+        <!--                            <page string="Approval History">-->
+        <!--                                <field name="approval_history_line_ids">-->
+        <!--                                    <tree>-->
+        <!--                                        <field name="name"/>-->
+        <!--                                        <field name="date"/>-->
+        <!--                                        <field name="from_stage_id"/>-->
+        <!--                                        <field name="to_stage_id"/>-->
+        <!--                                        <field name="user_id"/>-->
+        <!--                                        <field name="notes"/>-->
+        <!--                                    </tree>-->
+        <!--                                </field>-->
+        <!--                            </page>-->
+        <!--                        </notebook>-->
+        <!--                    </sheet>-->
+        <!--                </form>-->
+        <!--            </field>-->
+        <!--        </record>-->
 
         <!-- Tree View for Damage Replacement -->
         <record id="view_damage_replacement_tree" model="ir.ui.view">
             <field name="name">Damage Replacement Tree</field>
-            <field name="model">damage.replacement</field>
+            <field name="model">damage.replacement.request</field>
             <field name="arch" type="xml">
                 <tree string="Damage Replacement">
                     <field name="name"/>
                     <field name="date"/>
                     <field name="damage_type"/>
-                    <field name="responsible_person_id"/>
+                    <field name="requested_by"/>
                     <field name="quantity"/>
                     <field name="state"/>
                 </tree>
             </field>
         </record>
 
+        <!--        <record id="view_damage_management_tree" model="ir.ui.view">-->
+        <!--            <field name="name">Damage Management Tree</field>-->
+        <!--            <field name="model">damage.management</field>-->
+        <!--            <field name="arch" type="xml">-->
+        <!--                <tree string="Damage Management">-->
+        <!--                    <field name="name"/>-->
+        <!--                    <field name="damage_request_id"/>-->
+        <!--                    <field name="bull_station_id"/>-->
+        <!--                    <field name="from_location_id"/>-->
+        <!--                    <field name="to_location_id"/>-->
+        <!--                    <field name="quantity"/>-->
+        <!--                    <field name="state"/>-->
+        <!--                </tree>-->
+        <!--            </field>-->
+        <!--        </record>-->
+
         <!-- Action for Damage Replacement -->
         <record id="action_damage_replacement" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
-            <field name="res_model">damage.replacement</field>
+            <field name="res_model">damage.replacement.request</field>
             <field name="view_mode">tree,form</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
         </record>
 
+        <!-- Bull Station Return Wizard -->
+        <record id="view_bull_station_return_wizard_form" model="ir.ui.view">
+            <field name="name">Bull Station Return Wizard Form</field>
+            <field name="model">bull.station.return.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Select Bull Station">
+                    <group>
+                        <field name="bull_station_id"/>
+                    </group>
+                    <footer>
+                        <button string="Confirm" type="object" name="action_confirm" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_bull_station_return_wizard" model="ir.actions.act_window">
+            <field name="name">Bull Station Return Wizard</field>
+            <field name="res_model">bull.station.return.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="view_id" ref="view_bull_station_return_wizard_form"/>
+        </record>
+
+        <!--        <record id="action_damage_management" model="ir.actions.act_window">-->
+        <!--            <field name="name">Damage Management</field>-->
+        <!--            <field name="res_model">damage.management</field>-->
+        <!--            <field name="view_mode">tree,form</field>-->
+        <!--            <field name="view_id" ref="view_damage_management_tree"/>-->
+        <!--        </record>-->
+
         <!-- Menu item for Damage Replacement -->
         <menuitem id="menu_damage_management" name="Damage Management" parent="sale.sale_menu_root" sequence="10"/>
-        <menuitem id="menu_damage_replacement" name="Damage Replacement" parent="menu_damage_management"
+        <menuitem id="menu_damage_replacement" name="Damage Request" parent="menu_damage_management"
                   action="action_damage_replacement" sequence="10"/>
+        <!--        <menuitem id="menu_damage_management_submenu" name="Damage Management" parent="menu_damage_management"-->
+        <!--                  action="action_damage_management" sequence="10"/>-->
     </data>
 </odoo>
