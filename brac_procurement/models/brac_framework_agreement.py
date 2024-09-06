@@ -2,6 +2,7 @@ import re
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from datetime import datetime
+from markupsafe import Markup
 
 
 class FrameworkAgreement(models.Model):
@@ -35,8 +36,11 @@ class FrameworkAgreement(models.Model):
         string='Procurement Method', tracking=True, default='framework_purchase', required=True
     )
     contract_date = fields.Date(string='Contract Date', required=True, help='Contract Date.')
-    end_date = fields.Date (string='Agreement End Date', required=True, help='Agreement End Date.')
-    delivery_validity_period = fields.Integer (string='Delivery Validity Purchase Order', required=False, help='Delivery Validity Purchase Order.')
+    end_date = fields.Date(string='Agreement End Date', required=True, help='Agreement End Date.')
+    delivery_validity_period = fields.Integer(
+        string='Delivery Validity Purchase Order', required=False,
+        help='Delivery Validity Purchase Order.'
+    )
 
     period_type = fields.Selection([
         ('days', "Days"),
@@ -109,11 +113,49 @@ class FrameworkAgreement(models.Model):
     )
     payment_term = fields.Html(string='Payment Term', store=True)
     payment_submit_place = fields.Char(string='Payment Submit Place')
-    payment_validity = fields.Integer (string='Payment Validity(days)', store=True)
-    warranty = fields.Text (string='Warranty', translate=True )
-    service_mode = fields.Text(string='Service Mode', translate=True, store=True )
+    payment_validity = fields.Integer(string='Payment Validity(days)', store=True)
+    warranty = fields.Text(string='Warranty', translate=True)
+    service_mode = fields.Text(string='Service Mode', translate=True, store=True)
 
-    """HTML template replace with dynamic value"""
+    """HTML template replace with dynamic value and make table"""
+    @staticmethod
+    def _render_line_items_table(record, table_line):
+        """Generate the HTML table from the line_ids records."""
+        if not hasattr(record, table_line):
+            return ''
+        table_header = """
+        <table border="1" cellpadding="5" cellspacing="0" width="100%">
+            <thead>
+                <tr>
+                    <th>Lot</th>
+                    <th>Item</th>
+                    <th>Specification</th>
+                    <th>Unit</th>
+                    <th>Unit price/Discount on MRP (including VAT & Tax)</th>
+                </tr>
+            </thead>
+            <tbody>
+        """
+
+        table_rows = ""
+        for index, line in enumerate(record.line_ids):
+            row = f"""
+            <tr>
+                <td>{index+1}</td>
+                <td>{line.product_id.name}</td>
+                <td>{line.specification}</td>
+                <td>{line.uom_id.name}</td>
+                <td>{line.price_unit}</td>
+            </tr>
+            """
+            table_rows += row
+
+        table_footer = """
+            </tbody>
+        </table>
+        """
+        return table_header + table_rows + table_footer
+
     def _get_field_value(self, obj, field_path):
         """
         Traverse and get field values even for nested relational fields like
@@ -124,19 +166,32 @@ class FrameworkAgreement(models.Model):
 
         for field_name in fields_chain:
             if isinstance(current_value, models.Model):
-                current_value = getattr(current_value, field_name, '')
-            elif isinstance(current_value, list):
-                # Handle One2many or Many2many fields by concatenating the relevant values
-                current_value = ', '.join([
-                    self._get_field_value(rec, '.'.join(fields_chain[fields_chain.index(field_name):]))
-                    for rec in current_value
-                ])
-                break
+                # Handle One2many and Many2many fields
+                if hasattr(current_value, field_name):
+                    next_value = getattr(current_value, field_name)
+                    if isinstance(next_value, (list, models.Model)):
+                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
+                            # If the field is a One2many or Many2many relation, recursively get the value
+                            current_value = ', '.join([
+                                self._get_field_value(record,
+                                                      '.'.join(fields_chain[fields_chain.index(field_name) + 1:]))
+                                for record in next_value
+                            ])
+                            break
+                        else:
+                            # Handle non-model list fields, if necessary
+                            current_value = ', '.join(map(str, next_value))
+                    else:
+                        current_value = next_value
+                else:
+                    current_value = ''
+                    break
             elif hasattr(current_value, field_name):
                 current_value = getattr(current_value, field_name)
             else:
                 current_value = ''
                 break
+
         return current_value
 
     @api.onchange('fp_template_id')
@@ -144,8 +199,12 @@ class FrameworkAgreement(models.Model):
         """Method to extract placeholders, find corresponding field values, and replace them."""
         for record in self:
             fp_template = record.fp_template_id.framework_template or ""
+
             # Find all placeholders of the form {{object.field_name}} in the template
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', fp_template)
+
+            # Find all table placeholders of the form {{table.line_field_name}} in the template
+            table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', fp_template)
 
             # Initialize the template to work on
             rendered_template = record.fp_template_id.framework_template or ""
@@ -157,6 +216,15 @@ class FrameworkAgreement(models.Model):
                 # Replace the placeholder with the actual field value
                 rendered_template = rendered_template.replace(
                     f'{{{{object.{placeholder}}}}}', str(field_value)
+                )
+
+            # Iterate over table placeholders and replace them with corresponding table values
+            if 'line_ids' in table_placeholders:
+                table_html = self._render_line_items_table(record, 'line_ids')
+
+                rendered_template = rendered_template.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.line_ids}}}}', Markup(table_html)
                 )
             # Save the rendered template to the 'rendered_template' field
             record.fp_template = rendered_template

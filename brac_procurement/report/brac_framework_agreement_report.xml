@@ -207,33 +207,7 @@
                         </div>
                         <div class="row">
                             <div class="col-12">
-                                <p class="text-center pt-2">
-                                    <b>BETWEEN</b>
-                                </p>
-                                <p style="text-align: justify;">
-                                    BRAC, a non-government organization registered under the Societies Registration Act,
-                                    1980 (Act 18) having its registered office at BRAC Centre, 75, Mohakhali C/A,
-                                    Dhaka-1212 represented by Head of Procurement, BRAC Procurement Department
-                                    (hereinafter called the "Purchaser” or “BRAC”) which expression shall, unless it be
-                                    repugnant to the meaning or context thereof, be deemed to mean and include its
-                                    successors-in-interests and assigns of the first of the First part.
-                                </p>
-                                <p class="text-center pt-2">
-                                    <b>AND</b>
-                                </p>
-                                <p style="text-align: justify;">
-                                    <t t-esc="o.company_name.name"/>,
-                                    <t t-esc="o.contract_person_name.company_id.country_id.name"/> represented by
-                                    <t t-esc="o.contract_person_name.name"/>, <t t-esc="o.designation"/>,
-                                    <t t-esc="o.company_name.name"/> (hereinafter called
-                                    the “Supplier or Vendor”) which expression shall, unless it be repugnant to the
-                                    meaning or context thereof, be deemed to mean and include its
-                                    successors-in-interests and assigns of the first of the Second part. <br/> <br/>
-                                    WHEREAS the Purchaser invited quotations for the purchase of ITEM (as stipulated in
-                                    clause 2 of the Agreement) and has accepted a quotation by the Supplier for the
-                                    supply of the ITEM (hereinafter referred as “Goods” or “Products”) for the period
-                                    from 15-Nov-2023 to 14-Nov-2023.
-                                </p>
+                                <t t-raw="o.fp_template"/>
                             </div>
                         </div>
                     </div>
