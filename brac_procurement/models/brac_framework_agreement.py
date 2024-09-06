@@ -124,7 +124,7 @@ class FrameworkAgreement(models.Model):
         if not hasattr(record, table_line):
             return ''
         table_header = """
-        <table border="1" cellpadding="5" cellspacing="0" width="100%">
+        <table class="table border table-bordered text-center" border="1">
             <thead>
                 <tr>
                     <th>Lot</th>
