@@ -210,6 +210,112 @@
                                 <t t-raw="o.fp_template"/>
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <table class="table border table-bordered" border="1">
+                                    <tr style="border-style:none;">
+                                        <th class="p-3" style="border-bottom-style:none; text-align:center;">
+                                            Duly Authorised Representative for the Purchaser
+                                        </th>
+                                        <th class="p-3" style="border-bottom-style:none; text-align:center;">
+                                            Duly Authorised Representative for the Vendor
+                                        </th>
+                                    </tr>
+                                    <tr style="border-style:none;">
+                                        <td class="p-3"
+                                            style="border-top-style:none; vertical-align:bottom; height:100px; padding:10px;">
+                                            Signature :
+                                        </td>
+                                        <td class="p-3"
+                                            style="border-top-style:none; vertical-align:bottom; height:100px; padding:10px;">
+                                            Signature :
+                                        </td>
+                                    </tr>
+                                    <tbody>
+                                        <tr>
+                                            <td class="p-3">
+                                                Name : Saidur Rahman
+                                                <br/>
+                                                Designation: Head of Procurement,
+                                                <br/>
+                                                BRAC
+                                            </td>
+                                            <td class="p-3">
+                                                Name:
+                                                <br/>
+                                                Designation:
+                                                <br/>
+                                                Company
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <table class="table border table-bordered" border="1">
+                                    <thead>
+                                        <tr>
+                                            <th>SL</th>
+                                            <th>Witness (BRAC)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="si" t-value="1"/>
+                                        <tr t-foreach="o.witness_ids" t-as="witness">
+                                            <t t-if="witness.witness_type=='self'">
+                                                <td>
+                                                    <t t-esc="si"/>
+                                                    <t t-set="si" t-value="si+1"/>
+                                                </td>
+                                                <td>
+                                                    Signature:
+                                                    <t t-esc="witness.partner_id.name"/>
+                                                    <br/>
+                                                    Name:
+                                                    <t t-esc="witness.partner_id.name"/>
+                                                    <br/>
+                                                    Designation:
+                                                    <t t-esc="witness.designation.name"/>
+                                                </td>
+                                            </t>
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+                            </div>
+                            <div class="col-6">
+                                <table class="table border table-bordered" border="1">
+                                    <thead>
+                                        <tr>
+                                            <th>Witness (Vendor)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="si" t-value="1"/>
+                                        <tr t-foreach="o.witness_ids" t-as="witness">
+                                            <t t-if="witness.witness_type=='vendor'">
+                                                <td>
+                                                    Signature:
+                                                    <t t-esc="witness.partner_id.name"/>
+                                                    <br/>
+                                                    Name:
+                                                    <t t-esc="witness.partner_id.name"/>
+                                                    <br/>
+                                                    Designation:
+                                                    <t t-esc="witness.designation.name"/>
+                                                </td>
+                                            </t>
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </t>
             </main>
