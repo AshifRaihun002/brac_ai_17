@@ -51,7 +51,7 @@
 <!--                'active_model': 'framework.agreement',-->
 <!--            }</field>-->
 <!--        </record>-->
-
+        <!--       Framework Agreement Purchase send back wizard -->
         <record id="fp_send_back_note_form" model="ir.ui.view">
             <field name="name">fp.send.back.note.form</field>
             <field name="model">sent.back.wizard.fp</field>
@@ -80,6 +80,40 @@
             <field name="res_model">sent.back.wizard.fp</field>
             <field name="view_mode">form</field>
             <field name="view_id" ref="fp_send_back_note_form"/>
+            <field name="target">new</field>
+        </record>
+
+        <!--       SIngle Source selection send back wizard -->
+
+
+        <record id="ss_send_back_note_form" model="ir.ui.view">
+            <field name="name">ss.send.back.note.form</field>
+            <field name="model">sent.back.wizard.ss</field>
+            <field name="arch" type="xml">
+                <form string="Send Back Note">
+                    <sheet>
+                        <group>
+
+                            <field name="note"/>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="send_back_ss"
+                                string="Send Back"
+                                type="object"
+                                class="btn-primary"
+                                />
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_ss_send_back_note" model="ir.actions.act_window">
+            <field name="name">Send Back Note</field>
+            <field name="res_model">sent.back.wizard.ss</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="ss_send_back_note_form"/>
             <field name="target">new</field>
         </record>
 

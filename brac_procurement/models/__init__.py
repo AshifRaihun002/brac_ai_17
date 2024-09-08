@@ -13,5 +13,6 @@ from . import terms_condition_brac
 from . import noal_process_brac
 
 from . import brac_framework_agreement
+from . import single_source_requisition
 
 

@@ -71,6 +71,24 @@
             <field name="name">Framework Agreement User</field>
             <field name="category_id" ref="module_category_framework_purchase"/>
         </record>
+         <!-- Define a new module category -->
+        <record id="module_category_single_source" model="ir.module.category">
+            <field name="name">Single Source REQ</field>
+            <field name="description">Module for managing the Single Source Selection Purchase</field>
+            <field name="sequence" eval="20"/>
+        </record>
+
+        <!-- Define the Manager Group -->
+        <record id="group_single_source_manager" model="res.groups">
+            <field name="name">Single Source Manager</field>
+            <field name="category_id" ref="module_category_single_source"/>
+        </record>
+
+        <!-- Define the User Group -->
+        <record id="group_single_source_user" model="res.groups">
+            <field name="name">Single Source User</field>
+            <field name="category_id" ref="module_category_single_source"/>
+        </record>
 
     </data>
 </odoo>

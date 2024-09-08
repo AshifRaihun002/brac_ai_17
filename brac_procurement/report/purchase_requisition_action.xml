@@ -36,4 +36,17 @@
         <field name="binding_type">report</field>
     </record>
 
+
+    <record id="action_report_single_source_purchase" model="ir.actions.report">
+        <field name="name">Single Source Purchase</field>
+        <field name="model">single.source.req</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_procurement.report_single_source_purchase</field>
+        <field name="report_file">brac_procurement.report_single_source_purchase</field>
+        <field name="print_report_name">'Single Source Purchase- %s' % (object.name)</field>
+        <field name="binding_model_id" ref ="model_single_source_req"/>
+        <field name="paperformat_id" ref="brac_procurement.brac_purchase_requisition_report_template"/>
+        <field name="binding_type">report</field>
+    </record>
+
 </odoo>
