@@ -83,7 +83,7 @@
                                          t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
                                                                 width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
                                     <br/>
-                                    <span t-field="doc.name"/>
+                                    <span t-field="doc.name"/><br/>
                                     <span t-field="doc.state"/>
                                 </div>
                             </div>
@@ -104,10 +104,10 @@
                                 <strong>Designation:</strong>
                                 <t t-esc="doc.designation.name"/>
                             </p>
-<!--                            <p>-->
-<!--                                <strong>Purcahse Type:</strong>-->
-<!--                                <t t-esc="doc.purchase_type"/>-->
-<!--                            </p>-->
+                            <!--                            <p>-->
+                            <!--                                <strong>Purcahse Type:</strong>-->
+                            <!--                                <t t-esc="doc.purchase_type"/>-->
+                            <!--                            </p>-->
                             <p>
                                 <strong>Subject:</strong>
                                 RFQ on ERP implementation for BRAC AI Enterprise
@@ -179,28 +179,37 @@
                             </table>
                         </div>
                     </div>
+                    <br/>
                     <div class="row">
                         <div class="call-12">
 
-                            Estimated Commencement Date:  <span t-field="doc.estimated_commencement_date"/><br/><br/>
-                            Estimated Delivery Date <span t-field="doc.estimated_delivery_date"/><br/><br/>
-                            Proposed Supplier Name: <span t-field="doc.supplier_id.name"/> <br/><br/>
-                            Brand: <span t-field="doc.brand_name"/><br/><br/>
-                            Requisition Number: <span t-field="doc.req_id.name"/>
+                            Estimated Commencement Date:
+                            <span t-field="doc.estimated_commencement_date"/>
+                            <br/>
+                            <br/>
+                            Estimated Delivery Date
+                            <span t-field="doc.estimated_delivery_date"/>
+                            <br/>
+                            <br/>
+                            Proposed Supplier Name:
+                            <span t-field="doc.supplier_id.name"/>
+                            <br/>
+                            <br/>
+                            Brand:
+                            <span t-field="doc.brand_name"/>
+                            <br/>
+                            <br/>
+                            Requisition Number:
+                            <span t-field="doc.req_id.name"/>
 
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="call-12">
-                            <strong>Single Source Justification</strong>
+                    <br/>
 
-
-                        </div>
-                    </div>
                     <div class="row">
                         <div class="call-12">
                             <h3>
-                                <U>Selection Basis Template</U>
+                                Single Source Selection Basis Template
                             </h3>
                             <div>
                                 <t t-esc="doc.basis_for_supplier_selection"/>
@@ -209,6 +218,78 @@
                             </div>
                         </div>
                     </div>
+                    <br/>
+                    <h5>Single Source Selection Justification Reason:</h5>
+                    <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">SI</th>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">Nmae</th>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="si" t-value="1"/>
+                            <tr t-foreach="doc.justification_ids" t-as="reason">
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <t t-esc="si"/>
+                                    <t t-set="si" t-value="si+1"/>
+                                </td>
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <span t-field="reason.name"/>
+                                </td>
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <span t-field="reason.reason"/>
+                                </td>
+<!--                                <td style="border: 1px solid #000; padding: 6px;">-->
+<!--                                    <span t-field="approval.user_id.name"/>-->
+<!--                                </td>-->
+<!--                                <td style="border: 1px solid #000; padding: 6px;">-->
+<!--                                    <span t-esc="approval.date.strftime('%m-%d-%Y %I:%M %p')"/>-->
+<!--                                </td>-->
+<!--                                <td style="border: 1px solid #000; padding: 6px;">-->
+<!--                                    <span t-field="approval.note"/>-->
+<!--                                </td>-->
+                            </tr>
+                        </tbody>
+                    </table>
+                    <h5>Approval History</h5>
+                    <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">SI</th>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">Type</th>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">Status</th>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">Action Taken By</th>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">Date</th>
+                                <th style="border: 1px solid #000; padding: 6px; text-align: left;">Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="si" t-value="1"/>
+                            <tr t-foreach="doc.ss_approval_history_ids" t-as="approval">
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <t t-esc="si"/>
+                                    <t t-set="si" t-value="si+1"/>
+                                </td>
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <span t-field="approval.stage_id.name"/>
+                                </td>
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <span t-if="approval.action_type" t-field="approval.action_type"/>
+                                </td>
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <span t-field="approval.user_id.name"/>
+                                </td>
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <span t-esc="approval.date.strftime('%m-%d-%Y %I:%M %p')"/>
+                                </td>
+                                <td style="border: 1px solid #000; padding: 6px;">
+                                    <span t-field="approval.note"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
 
                 </t>
             </main>
