@@ -139,6 +139,20 @@
                                 <field name="payment_term" widget="html" readonly="state=='done'"/>
                             </group>
                         </page>
+                        <page string="Representative">
+                            <group>
+                                <field name="representative_id" readonly="state=='done'"/>
+                                <field name="representative_designation_id" widget="many2one" readonly="state=='done'"/>
+                                <field name="representative_department_id" widget="many2one" readonly="state=='done'"/>
+                                <field name="company_id" widget="many2one" readonly="state=='done'"/>
+                            </group>
+                            <group>
+                                <field name="v_representative" widget="text" readonly="state=='done'"/>
+                                <field name="v_designation" widget="text" readonly="state=='done'"/>
+                                <field name="v_department" widget="text" readonly="state=='done'"/>
+                                <field name="vendor_company" widget="text" readonly="state=='done'"/>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
                 <div class="oe_chatter">

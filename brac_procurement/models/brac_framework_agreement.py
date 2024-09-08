@@ -33,8 +33,9 @@ class FrameworkAgreement(models.Model):
                                           string='Procurement Method', tracking=True, default='framework_purchase',
                                           required=True)
     contract_date = fields.Date(string='Contract Date', required=True, help='Contract Date.')
-    end_date = fields.Date (string='Agreement End Date', required=True, help='Agreement End Date.')
-    delivery_validity_period = fields.Integer (string='Delivery Validity Purchase Order', required=False, help='Delivery Validity Purchase Order.')
+    end_date = fields.Date(string='Agreement End Date', required=True, help='Agreement End Date.')
+    delivery_validity_period = fields.Integer(string='Delivery Validity Purchase Order', required=False,
+                                              help='Delivery Validity Purchase Order.')
 
     period_type = fields.Selection([
         ('days', "Days"),
@@ -106,9 +107,32 @@ class FrameworkAgreement(models.Model):
     )
     payment_term = fields.Html(string='Payment Term', store=True)
     payment_submit_place = fields.Char(string='Payment Submit Place')
-    payment_validity = fields.Integer (string='Payment Validity(days)', store=True)
-    warranty = fields.Text (string='Warranty', translate=True )
-    service_mode = fields.Text(string='Service Mode', translate=True, store=True )
+    payment_validity = fields.Integer(string='Payment Validity(days)', store=True)
+    warranty = fields.Text(string='Warranty', translate=True)
+    service_mode = fields.Text(string='Service Mode', translate=True, store=True)
+
+    representative_id = fields.Many2one('hr.employee', string='Company Representative')
+    representative_designation_id = fields.Many2one('hr.job', string='Job Position')
+    representative_department_id = fields.Many2one(
+        'hr.department',
+        string='Department')
+    v_representative = fields.Char(string='Vendor representative:')
+    v_designation = fields.Char(string='Job Position:')
+    v_department = fields.Char(string='Department:')
+    vendor_company = fields.Char(string='Company Name:')
+
+    @api.onchange('representative_id')
+    def _onchange_representative_id(self):
+        if self.representative_id:
+            # Set the Job Position from the employee's job_id field
+            self.representative_designation_id = self.representative_id.job_id
+
+            # Set the Department from the employee's department_id field
+            self.representative_department_id = self.representative_id.department_id
+        else:
+            # Clear the Job Position and Department if no representative is selected
+            self.representative_designation_id = False
+            self.representative_department_id = False
 
     @api.onchange('fp_template_id')
     def update_info(self):
@@ -401,4 +425,3 @@ class WitnessPerson(models.Model):
         else:
             # If no employee is selected, clear the related fields
             self.designation = False
-
