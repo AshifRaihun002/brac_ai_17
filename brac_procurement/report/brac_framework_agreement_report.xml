@@ -234,18 +234,17 @@
                                     <tbody>
                                         <tr>
                                             <td class="p-3">
-                                                Name : Saidur Rahman
+                                                Name : <t t-esc="o.representative_id.name"/>
                                                 <br/>
-                                                Designation: Head of Procurement,
-                                                <br/>
-                                                BRAC
+                                                Designation: <t t-esc="o.representative_designation_id.name"/>,<br/>
+                                                <t t-esc="o.representative_id.company_id.name"/>
                                             </td>
                                             <td class="p-3">
-                                                Name:
+                                                Name :<t t-esc="o.v_representative"/>
                                                 <br/>
-                                                Designation:
+                                                Designation:<t t-esc="o.v_designation"/>
                                                 <br/>
-                                                Company
+                                                <t t-esc="o.vendor_company"/>
                                             </td>
                                         </tr>
 
