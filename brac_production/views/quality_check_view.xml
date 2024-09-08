@@ -13,14 +13,18 @@
                 <field name="animal_name" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="bull_station_id" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="date_of_filling_sealing_qc" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="processing_unit_expected_qty" invisible="qc_type != 'filling_sealing_qc'" readonly="True"/>
                 <field name="filling_qty" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="sealing_qty" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="printing_qty" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="fsp_total_loss" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="fsp_final_qty" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="correction" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="remarks" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="filling_qc_user_id" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="qc_motility_qty" invisible="qc_type != 'motility_qc'"/>
                 <field name="qc_intensity_qty" invisible="qc_type != 'motility_qc'"/>
+                <field name="filling_sealing_qty_for_motility" invisible="qc_type != 'motility_qc'" readonly="True"/>
                 <field name="straw_loss_qty" invisible="qc_type != 'motility_qc'"/>
                 <field name="straw_stored_qty" invisible="qc_type != 'motility_qc'"/>
             </xpath>

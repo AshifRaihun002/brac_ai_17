@@ -9,14 +9,15 @@ class MrpProductionStraw(models.Model):
                                   tracking=True)
     group_id = fields.Many2one('production.grouping', string='Group', help='Select Group for the Production',
                                tracking=True)
-    breed_ids = fields.Many2many('animal.breed', string='Breeds', help='Select Breeds for the Production',
+    breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
                                  tracking=True)
-    animal_ids = fields.Many2many('animal.profile', string='Bulls', help='Select Bulls for the Production',
+    animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
                                   tracking=True)
     state = fields.Selection(
-        selection_add=[('semen_collection', 'Semen Collection'), ('processing_unit', 'Processing Unit'),
-                       ('filling_sealing_qc', 'Filling Sealing QC'), ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
-                       ('freezing_zone', 'Freezing Zone'), ('processing_unit_mi', 'Processing Unit M&i'), ('done',)],
+        selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
+                       ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
+                       ('freezing_zone', 'Freezing Zone'), ('processing_unit_mi', 'Processing Unit M&I'),
+                       ('processing_unit_mi_fail', 'Processing Unit M&i Failed'), ('done',)],
         ondelete={'semen_collection': 'cascade', 'processing_unit': 'cascade',
                   'filling_sealing_qc': 'cascade', 'filling_sealing_qc_fail': 'cascade', 'freezing_zone': 'cascade',
                   'processing_unit_mi': 'cascade'})
@@ -34,11 +35,12 @@ class MrpProductionStraw(models.Model):
     diluter_added = fields.Float(string='Diluter Added', tracking=True, help='Diluter Added')
     semen_diluter_qty = fields.Float(string='Semen + Diluter Qty', tracking=True,
                                      help='Total quantity of semen and diluter')
-    numner_of_straw_printed = fields.Float(string='Number of Straw Printed', tracking=True)
+    number_of_straw_printed = fields.Float(string='Number of Straw Printed', tracking=True)
     raw_semen_motility = fields.Float(string='Raw Semen Motility', tracking=True)
     raw_semen_intensity = fields.Float(string='Raw Semen Intensity', tracking=True)
     after_dilution_motility = fields.Float(string='After Dilution Motility', tracking=True)
     after_dilution_intensity = fields.Float(string='After Dilution Intensity', tracking=True)
+    filling_sealing_printing_final_qty = fields.Float(string='Filling Sealing Printing Final Qty')
 
     @api.depends('first_ejaculation_qty', 'second_ejaculation_qty')
     def _compute_total_ejaculation_qty(self):
@@ -59,6 +61,9 @@ class MrpProductionStraw(models.Model):
 
     def check_filling_sealing_quality(self):
         self.ensure_one()  # Ensure this method is called on a single record
+        existing_qc = self.check_ids.filtered(lambda check: check.qc_type == 'filling_sealing_qc')
+        if existing_qc:
+            raise UserError(_("There is already a Filling and Sealing QC existing. Please work on that!"))
         qc_type = 'filling_sealing_qc'
         quality_check_obj = self.env['quality.check']
         team_id = self.env['quality.alert.team'].sudo().search([], limit=1).id
@@ -67,10 +72,12 @@ class MrpProductionStraw(models.Model):
         # Create the Quality Check form with the required default values
         quality_check = quality_check_obj.sudo().create({
             'qc_type': qc_type,
+            'animal_id': self.animal_id.id,
             'production_id': self.id,  # Link to this manufacturing order
             'measure_on': 'operation',  # Assuming 'operation' is the correct measure_on value
             'team_id': team_id,
-            'test_type_id': test_type
+            'test_type_id': test_type,
+            'processing_unit_expected_qty': self.processing_unit_expected_straw_qty
         })
 
         # Open the Quality Check form view
@@ -83,4 +90,41 @@ class MrpProductionStraw(models.Model):
             'target': 'current',  # Opens the form in a popup window
         }
 
+    def check_motility_intensity(self):
+        self.ensure_one()
+        existing_qc = self.check_ids.filtered(lambda check: check.qc_type == 'motility_qc')
+        if existing_qc:
+            raise UserError(_("There is already a Motility and Intensity check existing. Please work on that!"))
+        qc_type = 'motility_qc'
+        quality_check_obj = self.env['quality.check']
+        team_id = self.env['quality.alert.team'].sudo().search([], limit=1).id
+        test_type = self.env['quality.point.test_type'].sudo().search([('technical_name', '=', 'passfail')], limit=1).id
 
+        # Create the Quality Check form with the required default values
+        quality_check = quality_check_obj.sudo().create({
+            'qc_type': qc_type,
+            'animal_id': self.animal_id.id,
+            'production_id': self.id,  # Link to this manufacturing order
+            'measure_on': 'operation',  # Assuming 'operation' is the correct measure_on value
+            'team_id': team_id,
+            'test_type_id': test_type,
+            'filling_sealing_qty_for_motility': self.filling_sealing_printing_final_qty
+        })
+
+        # Open the Quality Check form view
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Quality Check'),
+            'view_mode': 'form',
+            'res_model': 'quality.check',
+            'res_id': quality_check.id,
+            'target': 'current',  # Opens the form in a popup window
+        }
+
+    @api.depends('state', 'product_qty', 'qty_producing')
+    def _compute_show_produce(self):
+        for production in self:
+            state_ok = production.state == 'processing_unit_mi'
+            qty_none_or_all = production.qty_producing in (0, production.product_qty)
+            production.show_produce_all = state_ok and qty_none_or_all
+            production.show_produce = state_ok and not qty_none_or_all
