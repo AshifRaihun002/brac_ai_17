@@ -185,8 +185,7 @@ class SalesTarget(models.Model):
                 ('state', '=', 'sale')
             ]).mapped('order_line.product_qty')
             total_sales_amount = sum(total_sales)
-            record.target_achieved_percentage = (
-                                                            total_sales_amount / record.yearly_sales_target_quantity) * 100 if record.yearly_sales_target_quantity else 0
+            record.target_achieved_percentage = (total_sales_amount / record.yearly_sales_target_quantity) * 100 if record.yearly_sales_target_quantity else 0
 
     @api.model
     def create(self, vals):

@@ -5,7 +5,7 @@ class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
 
-    aisp_id = fields.Char(string='AISP ID', required=True, copy=False, readonly=True, default=lambda self: _('New'))
+    aisp_id = fields.Char(string='AISP ID', required=True, readonly=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone', required=True)
@@ -53,8 +53,8 @@ class AISP(models.Model):
 
     @api.model
     def create(self, vals):
-        if vals.get('aisp_id', _('New')) == _('New'):
-            vals['aisp_id'] = self.env['ir.sequence'].next_by_code('aisp.sequence') or _('New')
+        if vals.get('aisp_id', 'New') == 'New':
+            vals['aisp_id'] = self.env['ir.sequence'].next_by_code('aisp.sequence') or 'New'
         return super(AISP, self).create(vals)
 
     def action_submit(self):

@@ -23,9 +23,11 @@
                                 <field name="state"/>
                             </group>
                             <group>
-                                <field name="asc_id"/>
-                                <field name="warehouse"/>
+                                <field name="bull_station_id"/>
+                                <field name="bull_warehouse_id"/>
                                 <field name="source_location" readonly="1"/>
+                                <field name="asc_id"/>
+                                <field name="asc_warehouse"/>
                                 <field name="destination_location"/>
                                 <field name="transfer_date"/>
                             </group>
@@ -57,9 +59,10 @@
                 <tree string="Transfer Distribution">
                     <field name="name"/>
                     <field name="type"/>
+                    <field name="bull_station_id"/>
                     <field name="source_location"/>
-                    <field name="destination_location"/>
                     <field name="asc_id"/>
+                    <field name="destination_location"/>
                     <field name="transfer_date"/>
                 </tree>
             </field>

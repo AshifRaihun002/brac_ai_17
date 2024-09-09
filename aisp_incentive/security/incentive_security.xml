@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.rule" id="incentive_read_document">
+        <field name="name">aisp.incentive.own.document</field>
+        <field name="model_id" ref="aisp_incentive.model_aisp_incentive"/>
+        <field name="domain_force">['|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
+            user.id), ('asc_id.asm_id.user_id','=', user.id)]
+        </field>
+        <field name="groups"
+               eval="[(4, ref('aisp_incentive.group_incentive_own_document')),(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record model="ir.rule" id="incentive_edit_document">
+        <field name="name">aisp.incentive.edit.document</field>
+        <field name="model_id" ref="aisp_incentive.model_aisp_incentive"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('aisp_incentive.group_incentive_all_document'))]"/>
+    </record>
+
+</odoo>

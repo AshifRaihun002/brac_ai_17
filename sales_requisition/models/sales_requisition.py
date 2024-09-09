@@ -231,7 +231,6 @@ class SalesRequisition(models.Model):
         # Create the transfer record
         picking_vals = {
             'partner_id': self.aisp_id.id,
-            'destination_location': self.asc_id.warehouse_id.lot_stock_id.id,
             'asc_id': self.asc_id.id,
             'distribution_line_ids': transfer_lines,
             'requisition_id': self.id,

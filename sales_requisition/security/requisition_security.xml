@@ -35,4 +35,21 @@
         <field name="groups" eval="[(4, ref('sales_requisition.group_distribution_all_document'))]"/>
     </record>
 
+    <record model="ir.rule" id="damage_replacement_own_document_security">
+        <field name="name">damage.replacement.own.document</field>
+        <field name="model_id" ref="sales_requisition.model_damage_replacement_request"/>
+        <field name="domain_force">['|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
+            user.id), ('asc_id.asm_id.user_id','=', user.id)]
+        </field>
+        <field name="groups"
+               eval="[(4, ref('sales_requisition.damage_replacement_only_view')),(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record model="ir.rule" id="damage_replacement_all_document_security">
+        <field name="name">damage.replacement.all.document</field>
+        <field name="model_id" ref="sales_requisition.model_damage_replacement_request"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('sales_requisition.damage_replacement_all_document'))]"/>
+    </record>
+
 </odoo>
