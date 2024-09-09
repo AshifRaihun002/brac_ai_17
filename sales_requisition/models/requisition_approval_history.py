@@ -33,16 +33,18 @@ class DamageApprovalHistory(models.Model):
     notes = fields.Text(string="Notes", readonly=True)
 
 
-# class DamageManagementApprovalHistory(models.Model):
-#     _name = 'damage.management.approval.history'
-#     _description = 'Approval History'
-#
-#     name = fields.Char(string="Name")
-#     date = fields.Datetime(string="Date")
-#     from_stage_id = fields.Many2one('approval.line', string="From Stage",
-#                                     domain="[('config_id.approval_type', '=', 'damage_management')]", readonly=True)
-#     to_stage_id = fields.Many2one('approval.line', string="To Stage",
-#                                   domain="[('config_id.approval_type', '=', 'damage_management')]", readonly=True)
-#     user_id = fields.Many2one('res.users', string="User")
-#     damage_mgmt_id = fields.Many2one('damage.management', string="Damage Management")
-#     notes = fields.Text(string="Notes", readonly=True)
+class MarketReturnApprovalHistory(models.Model):
+    _name = 'market.return.request.approval.history'
+    _description = 'Approval History'
+
+    name = fields.Char(string="Name")
+    date = fields.Datetime(string="Date")
+    from_stage_id = fields.Many2one('approval.line', string="From Stage",
+                                    domain="[('config_id.approval_type', '=', 'damage_replacement_request')]",
+                                    readonly=True)
+    to_stage_id = fields.Many2one('approval.line', string="To Stage",
+                                  domain="[('config_id.approval_type', '=', 'damage_replacement_request')]",
+                                  readonly=True)
+    user_id = fields.Many2one('res.users', string="User")
+    return_id = fields.Many2one('market.return', string="Market Return")
+    notes = fields.Text(string="Notes", readonly=True)

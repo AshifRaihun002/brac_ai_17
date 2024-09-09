@@ -45,13 +45,20 @@ class TransferDistribution(models.Model):
 
     type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
                             default='semen_distribution', string="Type", required=True)
-
-    warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="Warehouse", required=True)
-    source_location = fields.Many2one('stock.location', related='warehouse.wh_disp_loc_id', string="Source Location",
-                                      readonly=True)
-    destination_location = fields.Many2one('stock.location', string="Destination Location", required=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center",
                              required=True)
+
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True)
+
+    asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse",
+                                    required=True)
+    bull_warehouse_id = fields.Many2one('stock.warehouse', related='bull_station_id.warehouse_id',
+                                        string="Bull Warehouse", readonly=True)
+    source_location = fields.Many2one('stock.location', related='bull_warehouse_id.wh_disp_loc_id',
+                                      string="Source Location",
+                                      readonly=True)
+    destination_location = fields.Many2one('stock.location', related='asc_warehouse.lot_stock_id',
+                                           string="Destination Location", readonly=True)
 
     partner_id = fields.Many2one('res.partner', related='asc_id.asm_id.user_id.partner_id', string="Partner",
                                  ondelete='cascade')
@@ -90,7 +97,7 @@ class TransferDistribution(models.Model):
         picking_lines = []
         for line in self.distribution_line_ids:
             picking_lines.append((0, 0, {
-                'name': line.name,
+                'name': line.product_id.name,
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.demand_quantity,
                 'quantity': line.delivered_quantity,

@@ -9,9 +9,11 @@ class ApprovalConfig(models.Model):
                                                      'Material Requisition Non-Saleable'),
                                                     ('material_saleable', 'Material Requisition Saleable'),
                                                     ('damage_replacement_request', 'Damage Replacement Request'),
+                                                    ('market_return', 'Market Return'),
                                                     ],
                                      ondelete={'semen_requisition': 'set default',
                                                'material_non_saleable': 'set default',
                                                'material_saleable': 'set default',
                                                'damage_replacement_request': 'set default',
+                                               'market_return': 'set default',
                                                })
