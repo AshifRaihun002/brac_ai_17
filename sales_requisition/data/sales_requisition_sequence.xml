@@ -37,5 +37,17 @@
             <field name="prefix">Dist-</field>
             <field name="padding">4</field>
         </record>
+        <record id="damage_replacement" model="ir.sequence">
+            <field name="name">Damage Replacement</field>
+            <field name="code">damage.replacement.request</field>
+            <field name="prefix">DMG/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="market_return" model="ir.sequence">
+            <field name="name">Market Return</field>
+            <field name="code">market.return</field>
+            <field name="prefix">RET-</field>
+            <field name="padding">4</field>
+        </record>
     </data>
 </odoo>

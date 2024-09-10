@@ -1,0 +1,99 @@
+<odoo>
+    <data>
+        <record id="view_aisp_incentive_tree" model="ir.ui.view">
+            <field name="name">aisp.incentive.tree</field>
+            <field name="model">aisp.incentive</field>
+            <field name="arch" type="xml">
+                <tree string="AISP Incentives">
+                    <field name="name"/>
+                    <field name="from_date"/>
+                    <field name="to_date"/>
+                    <field name="asc_id"/>
+                    <field name="total_incentive_amount"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Form View for aisp.incentive -->
+        <record id="view_aisp_incentive_form" model="ir.ui.view">
+            <field name="name">aisp.incentive.form</field>
+            <field name="model">aisp.incentive</field>
+            <field name="arch" type="xml">
+                <form string="AISP Incentive">
+                    <header>
+                        <field name="is_approved" invisible="1"/>
+                        <field name="is_paid" invisible="1"/>
+                        <field name="asc_id" invisible="1"/>
+
+                        <button name="action_approve_stage" type="object" string="Approve"
+                                class="btn-success" invisible="is_approved == True"/>
+                        <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                                invisible="is_approved == True"/>
+                        <button name="button_register_payment" string="Register Payment"
+                                groups="aisp_incentive.group_incentive_accountant" type="object"
+                                class="btn-success" invisible="is_approved != True or is_paid == True"/>
+                        <field name="state" widget="statusbar"/>
+                        <field name="approval_stage_id" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="from_date"/>
+                                <field name="to_date"/>
+                                <field name="asc_id"/>
+                            </group>
+                            <group>
+                                <field name="total_incentive_amount"/>
+                                <field name="journal_id" readonly="move_id != False"
+                                       groups="aisp_incentive.group_incentive_accountant"/>
+                                <field name="debit_account_id" readonly="move_id != False"
+                                       groups="aisp_incentive.group_incentive_accountant"/>
+                                <field name="move_id" groups="aisp_incentive.group_incentive_accountant"/>
+                            </group>
+                        </group>
+                        <group class="mt-3">
+                            <button name="button_incentive" type="object" string="Generate Incentives"
+                                    class="btn-outline-success" invisible="asc_id == False or is_approved == True"/>
+                        </group>
+                        <notebook>
+                            <page string="Incentive Lines">
+                                <field name="incentive_lines">
+                                    <tree editable="bottom" string="Incentive Lines">
+                                        <field name="aisp_id"/>
+                                        <field name="asc_id"/>
+                                        <field name="sales_quantity"/>
+                                        <field name="incentive_amount"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page name="approval_history" string="Approval History">
+                                <field name="approval_history_line_ids">
+                                    <tree create="false" delete="false">
+                                        <field name="date"/>
+                                        <field name="from_stage_id"/>
+                                        <field name="to_stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="notes"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="action_aisp_incentive" model="ir.actions.act_window">
+            <field name="name">AISP Incentives</field>
+            <field name="res_model">aisp.incentive</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <!-- Menu item for aisp.incentive -->
+        <menuitem id="menu_aisp_incentive" name="AISP Incentives" parent="sale.sale_menu_root"
+                  sequence="10"/>
+        <menuitem id="submenu_aisp_incentive" name="AISP Incentives" parent="menu_aisp_incentive"
+                  action="action_aisp_incentive" sequence="1"/>
+
+    </data>
+</odoo>

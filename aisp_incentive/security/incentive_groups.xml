@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.module.category" id="module_category_incentive_app">
+            <field name="name">Aisp Incentive</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_incentive_conf">
+            <field name="name">Aisp Incentive</field>
+            <field name="parent_id" ref="aisp_incentive.module_category_incentive_app"/>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="group_incentive_only_view" model="res.groups">
+            <field name="name"> Only View</field>
+            <field name="category_id" ref="aisp_incentive.module_category_incentive_conf"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">the user will have only read access to the sales distribution application.</field>
+        </record>
+
+        <record id="group_incentive_view_edit" model="res.groups">
+            <field name="name"> View and Edit </field>
+            <field name="category_id" ref="aisp_incentive.module_category_incentive_conf"/>
+            <field name="implied_ids" eval="[(4, ref('aisp_incentive.group_incentive_only_view'))]"/>
+            <field name="comment">the user will have view and Edit access to the Aisp Incentive.</field>
+        </record>
+
+
+
+        <record id="group_incentive_own_document" model="res.groups">
+            <field name="name"> See Only Own Document </field>
+            <field name="category_id" ref="aisp_incentive.module_category_incentive_conf"/>
+            <field name="implied_ids" eval="[(4, ref('aisp_incentive.group_incentive_only_view'))]"/>
+        </record>
+
+        <record id="group_incentive_all_document" model="res.groups">
+            <field name="name"> See All Document </field>
+            <field name="category_id" ref="aisp_incentive.module_category_incentive_conf"/>
+            <field name="implied_ids" eval="[(4, ref('aisp_incentive.group_incentive_only_view'))]"/>
+        </record>
+
+        <record id="group_incentive_accountant" model="res.groups">
+            <field name="name"> Accountant </field>
+            <field name="category_id" ref="aisp_incentive.module_category_incentive_conf"/>
+            <field name="implied_ids" eval="[(4, ref('aisp_incentive.group_incentive_all_document'))]"/>
+        </record>
+
+    </data>
+</odoo>
