@@ -1,0 +1,30 @@
+<odoo>
+    <record id="view_sales_target_wizard_form" model="ir.ui.view">
+        <field name="name">sales.target.wizard.form</field>
+        <field name="model">sales.target.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Sales Target Report Wizard">
+                <group>
+                    <field name="month_selection" widget="many2many_tags"/>
+                    <field name="remarks"/>
+                </group>
+                <footer>
+                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_sales_target_wizard" model="ir.actions.act_window">
+        <field name="name">Sales Target Report Wizard</field>
+        <field name="res_model">sales.target.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_sales_target_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_sales_target_wizard"
+              name="Generate Sales Target Report"
+              parent="menu_sales_target"
+              action="action_sales_target_wizard"
+              sequence="20"/>
+</odoo>
