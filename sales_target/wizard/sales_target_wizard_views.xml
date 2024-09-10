@@ -5,8 +5,11 @@
         <field name="arch" type="xml">
             <form string="Sales Target Report Wizard">
                 <group>
+
+                    <field name="report_type"/>
                     <field name="month_selection" widget="many2many_tags"/>
                     <field name="remarks"/>
+
                 </group>
                 <footer>
                     <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>
