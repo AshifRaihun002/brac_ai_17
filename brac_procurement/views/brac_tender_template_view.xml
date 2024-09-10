@@ -65,6 +65,37 @@
         </field>
     </record>
 
+    <record id="view_purchase_template_form" model="ir.ui.view">
+        <field name="name">brac.purchase.template.form</field>
+        <field name="model">po.terms.condition</field>
+        <field name="arch" type="xml">
+            <form string="Brac Purchase Terms And Condition" create="true" edit="true">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="company_id" widget="company"/>
+                        <field name="purchase_terms_condition" widget="html"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_brac_purchase_template_tree" model="ir.ui.view">
+        <field name="name">brac.purchase.template.tree</field>
+        <field name="model">po.terms.condition</field>
+        <field name="arch" type="xml">
+            <tree string="Purchase Terms And Condition">
+                <field name="name"/>
+                <field name="company_id" widget="company"/>
+            </tree>
+        </field>
+    </record>
+
     <!-- Action to open the views -->
     <record id="action_brac_tender_template" model="ir.actions.act_window">
         <field name="name">Brac Tender Template</field>
@@ -80,6 +111,13 @@
         <field name="view_id" ref="view_brac_framework_template_tree"/>
      </record>
 
+     <record id="action_brac_purchase_template" model="ir.actions.act_window">
+        <field name="name">Brac Purchase Template</field>
+        <field name="res_model">po.terms.condition</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_brac_purchase_template_tree"/>
+     </record>
+
     <!-- Menu Item to access Brac Evaluation Criteria -->
     <menuitem id="menu_brac_tender_template"
               name="Tender Template"
@@ -92,4 +130,10 @@
               parent="purchase.menu_purchase_config"
               action="action_brac_framework_template"
               sequence="19"/>
+
+    <menuitem id="menu_brac_purchase_template"
+              name="PO Terms And Condition"
+              parent="purchase.menu_purchase_config"
+              action="action_brac_purchase_template"
+              sequence="20"/>
 </odoo>

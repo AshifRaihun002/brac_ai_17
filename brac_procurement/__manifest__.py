@@ -39,6 +39,8 @@
         'views/notification_award_letter.xml',
         'views/brac_framework_agreement.xml',
         'views/single_source_req.xml',
+        'views/inherit_purchase_order_view.xml',
+        'views/supplier_custom_fields.xml',
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',
@@ -47,6 +49,7 @@
         'report/report_request_for_quotation.xml',
         'report/report_single_source_purchase.xml',
         'report/brac_framework_agreement_report.xml',
+        'report/report_purchase_order.xml',
 
     ],
 

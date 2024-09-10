@@ -39,3 +39,14 @@ class Frameworktemplate(models.Model):
     company_id = fields.Many2one('res.company', string='Select Company')
     framework_template = fields.Html('Framework Template', help="This field is used to set Framework Template", store=True)
 
+
+
+class PurchaseTermstemplate(models.Model):
+    _name='po.terms.condition'
+    _inherit= ['mail.thread']
+    _description= 'Purchase Terms And Condition Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    purchase_terms_condition = fields.Html('Purchase Terms & Condition', help="This field is used to set Purchase Order Template", store=True)
+

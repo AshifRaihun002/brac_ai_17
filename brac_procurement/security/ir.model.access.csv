@@ -69,3 +69,26 @@ brac_procurement.access_sent_back_wizard_ss,access_sent_back_wizard_ss,brac_proc
 
 
 
+access_supplier_type_manager,access_supplier_type_manager,model_supplier_type,base.group_user,1,1,1,0
+access_supplier_type_admin,access_supplier_type_admin,model_supplier_type,base.group_erp_manager,1,1,1,1
+
+
+access_supplier_type_brac_manager,access_supplier_type_brac_manager,model_supplier_type_brac,base.group_user,1,1,1,0
+access_supplier_type_brac_admin,access_supplier_type_brac_admin,model_supplier_type_brac,base.group_erp_manager,1,1,1,1
+
+
+access_tax_circle_manager,access_tax_circle_manager,model_tax_circle,base.group_user,1,1,1,0
+access_tax_circle_admin,access_tax_circle_admin,model_tax_circle,base.group_erp_manager,1,1,1,1
+
+
+access_vat_circle_manager,access_vat_circle_manager,model_vat_circle,base.group_user,1,1,1,0
+access_vat_circle_admin,access_vat_circle_admin,model_vat_circle,base.group_erp_manager,1,1,1,
+
+
+access_brac_purchase_template_user,brac.purchase.template user,model_po_terms_condition,base.group_user,1,1,1,1
+access_purchase_approval_history_manager,brac.purchase.approval.history.manager,model_po_approval_history,base.group_user,1,1,1,0
+
+
+
+
+

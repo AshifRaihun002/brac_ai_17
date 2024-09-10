@@ -93,6 +93,7 @@
                                     <!--                                        <field name="from_stage"/>-->
                                     <field name="stage_id"/>
                                     <field name="user_id"/>
+                                    <field name="user_id"/>
                                     <field name="action_type"/>
                                     <field name="note"/>
                                 </tree>
