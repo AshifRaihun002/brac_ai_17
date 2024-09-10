@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.4',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock'],
+    'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile'],
 
     # always loaded
     'data': [
@@ -29,6 +29,8 @@ Long description of module's purpose
         'views/templates.xml',
         'views/distribution_view.xml',
         'views/warehouse_view.xml',
+        'views/market_return.xml',
+        'views/damage_replacement_view.xml',
         'data/sales_requisition_sequence.xml',
         'wizard/send_back_view.xml',
     ],

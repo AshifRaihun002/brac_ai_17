@@ -3,7 +3,7 @@
 
 from odoo import models, fields, api, _
 
-from odoo.odoo.exceptions import UserError
+from odoo.exceptions import UserError
 
 import logging
 
@@ -147,3 +147,4 @@ class AdvanceManagement(models.Model):
                 acc.action_post()
                 # adv.state = 'posted'
                 _logger.info('Advance: %s is posted for AISP: %s' % (adv.reference_code, adv.aisp_name))
+
