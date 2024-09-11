@@ -72,19 +72,10 @@
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-6 text-center" style="display:flex; align-items:center;">
-                                    <p>FROM BPD-SSS</p>
+                                    <p>FROM</p>
                                     <p>BRAC Center</p>
                                     <br/>
                                     <h4>Purchase Order</h4>
-                                </div>
-                                <div class="col-4 text-right" style="font-size: 12px;">
-                                    <img t-if="doc.name" class="float-right"
-                                         style="width:300px;height:40px;"
-                                         t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
-                                                                width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
-                                    <br/>
-                                    <span t-field="doc.name"/><br/>
-                                    <span t-field="doc.state"/>
                                 </div>
                             </div>
                             <p>
@@ -101,23 +92,26 @@
                             </p>
                             <p>
                                 <strong>Address:</strong>
-                                <t t-esc="doc.partner_id.street"/>
+                                <t t-esc="doc.partner_id.street"/>,
+                                <t t-esc="doc.partner_id.state_id.name"/>,
+                                <t t-esc="doc.partner_id.zip"/>,
                             </p>
                             <p>
                                 <strong>Attn:</strong>
-                                <t t-esc="doc.partner_id.child_ids.name"/> ,
-                                <t t-esc="doc.partner_id.child_ids.function"/> ,
-                                <t t-esc="doc.partner_id.child_ids.phone "/> ,
-                                <t t-esc="doc.partner_id.child_ids.email "/>
+                                <t t-esc="doc.partner_id.child_ids[0].name"/> ,
+                                <t t-esc="doc.partner_id.child_ids[0].function"/> ,
+                                <t t-esc="doc.partner_id.child_ids[0].phone"/> ,
+                                <t t-esc="doc.partner_id.child_ids[0].email"/>
                             </p>
-                            <!--                            <p>-->
-                            <!--                                <strong>Purcahse Type:</strong>-->
-                            <!--                                <t t-esc="doc.purchase_type"/>-->
-                            <!--                            </p>-->
                             <p>
                                 <strong>Subject:</strong>
-                                 ERP implementation for BRAC AI Enterprise Single Source Selection From Requisition
+                                <t t-esc="doc.title"/>
                             </p>
+                            <div>
+                                <p>Dear,</p>
+                                <t t-esc="doc.body"/>
+                            </div>
+
 
                             <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
                                 <thead>
