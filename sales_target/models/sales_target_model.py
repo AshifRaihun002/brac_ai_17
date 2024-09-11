@@ -24,6 +24,8 @@ class SalesTargetLine(models.Model):
     target_nov = fields.Float(string="November")
     target_dec = fields.Float(string="December")
     target_id = fields.Many2one('brac.sales.target', string="Sales Target", ondelete='cascade')
+    company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
+
 
     @api.depends('target_jan', 'target_feb', 'target_mar', 'target_apr', 'target_may', 'target_jun', 'target_jul',
                  'target_aug', 'target_sep', 'target_oct', 'target_nov', 'target_dec')
@@ -75,6 +77,8 @@ class SalesTarget(models.Model):
                                                  string="AISP Sales Target Lines")
     target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
     approval_history_line_ids = fields.One2many('target.approval.history', 'target_id', string="Approval History")
+    company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
+
 
     @api.model
     def create(self, vals):

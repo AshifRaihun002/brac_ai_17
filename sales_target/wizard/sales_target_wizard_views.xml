@@ -13,6 +13,8 @@
                 </group>
                 <footer>
                     <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>
+                    <button name="preview_pdf_taget_achieve" string="Preview Sales vs Target" type="object" class="btn-secondary"/>
+                    <button name="print_pdf_taget_achieve" string="Print Sales vs Target" type="object" class="btn-info"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

@@ -26,6 +26,7 @@ class SalesTargetWizard(models.TransientModel):
         required=True,
         help="Select the type of report to generate"
     )
+    company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
 
     @api.model
     def _get_month_selection(self):
@@ -136,3 +137,15 @@ class SalesTargetWizard(models.TransientModel):
             },
             'docs': self.env['brac.sales.target'].browse(self.env.context.get('active_ids')),
         }
+
+    def preview_pdf_taget_achieve(self, report_type: str = "qweb-html"):
+        report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
+        report.sudo().write({"report_type": report_type})
+        return report.report_action(self)
+
+    def print_pdf_taget_achieve(self):
+        report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
+        report.sudo().write({"report_type": "qweb-pdf"})
+
+        data = self.action_fetch_data()
+        return report.report_action(self, data=data)
