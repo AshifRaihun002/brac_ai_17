@@ -63,24 +63,20 @@ class SalesTargetWizard(models.TransientModel):
                     }
 
                     for month in selected_months:
+                        target_key = f'{month.name}_target'
+                        achieve_key = f'{month.name}_achieve'
                         if int(line.month) == int(month.month):  # Match month selection to line month
                             # Fetch the dynamic data for the selected month
                             target_value = line.target_value
                             achieved_value = line.target_achieved
-                            target_key = f'{month.name}_target'
-                            achieve_key = f'{month.name}_achieve'
                             line_data[target_key] = target_value
                             line_data[achieve_key] = achieved_value
-                            # Append the data for the selected month to the line data
-                            # line_data['target_data'].append({
-                            #     'month': month.name,
-                            #     'target': target_value,
-                            #     'achieved': achieved_value
-                            # })
 
-                            # Update totals
                             line_data['total_target'] += target_value
                             line_data['total_achieve'] += achieved_value
+                        else:
+                            line_data[target_key] = 0
+                            line_data[achieve_key] = 0
 
                     region_data[region_name].append(line_data)
                     sl_no += 1  # Increment serial number for each line

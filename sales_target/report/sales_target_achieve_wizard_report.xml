@@ -31,6 +31,7 @@
                         <div class="page">
                             <div class="row" style="margin-left: auto; margin-right: auto;">
                                 <t t-set="line" t-value="l.action_fetch_data()"/>
+                                <t t-set="no_of_months" t-value="line['data']['selected_months']"/>
 
                                 <div class="row">
                                     <div valign="middle" class="text-muted col-8">
@@ -79,7 +80,7 @@
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">AISP ID</th>
 
-                                            <t t-set="seen_items" t-value="[]"/>
+                                            <!--                                            <t t-set="seen_items" t-value="[]"/>-->
 
                                             <!--                                            <t t-foreach="line['data_lines']['target_data']" t-as="month_line">-->
                                             <!--                                                <th colspan="2"-->
@@ -88,22 +89,24 @@
                                             <!--                                                </th>-->
                                             <!--                                            </t>-->
 
+                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">
+                                                <th colspan="2" class="text-center">
+                                                    <t t-esc="no_of_months[targets]"/>
+                                                </th>
+                                            </t>
                                             <th colspan="2" class="text-center">G.Total</th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Remarks</th>
                                         </tr>
                                         <tr class="text-center">
-<!--                                            <t t-set="no_of_months" t-value="line['line_data']['target_data']"/>-->
-<!--                                            <t t-foreach="range(0, len(no_of_months)"-->
-<!--                                               t-as="targets">-->
-                                                <!--                                        <t t-foreach="range(0, len(docs.aisp_sales_target_line_ids))" t-as="targets">-->
-                                                <th class="text-center">Target -24</th>
-                                                <th class="text-center">Achieve- 24</th>
-<!--                                            </t>-->
+                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">
+                                                <th class="text-center">Target-
+                                                    <t t-esc="no_of_months[targets]"/>
+                                                </th>
+                                                <th class="text-center">Achieve-
+                                                    <t t-esc="no_of_months[targets]"/>
+                                                </th>
+                                            </t>
 
-<!--                                            <t t-foreach="line['data']['selected_months']" t-as="month_line">-->
-<!--                                                <td t-esc="month_line['target_data'][int(month[1])-1]['target'] if len(month_line['target_data']) >= int(month[1]) else 0"/>-->
-<!--                                                <td t-esc="month_line['target_data'][int(month[1])-1]['achieved'] if len(month_line['target_data']) >= int(month[1]) else 0"/>-->
-<!--                                            </t>-->
                                             <th>G.Target -24</th>
                                             <th>G.Achieve- 24</th>
                                         </tr>
@@ -130,25 +133,28 @@
                                                     <t t-esc="sale_line['aisp_id']"/>
                                                 </td>
 
+                                                <t t-foreach="range(0, len(no_of_months))" t-as="targets">
+                                                    <td class="text-center">
+                                                        <t t-set="target_col"
+                                                           t-value="no_of_months[targets]+'_target'"/>
+                                                        <t t-esc="sale_line[target_col]"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-set="achieve_col"
+                                                           t-value="no_of_months[targets]+'_achieve'"/>
+                                                        <t t-esc="sale_line[achieve_col]"/>
+                                                    </td>
 
-                                                <!--                                            <t t-if="line.target_value">-->
-                                                <!--                                                <td class="text-center">-->
-                                                <!--                                                    <t- t-esc="line.target_value"/>-->
-                                                <!--                                                </td>-->
-                                                <!--                                            </t>-->
-                                                <!--                                            <t t-else="">-->
-                                                <!--                                                <td></td>-->
-                                                <!--                                            </t>-->
-                                                <!--                                            <t t-if="line.target_achieved">-->
-                                                <!--                                                <td class="text-center">-->
-                                                <!--                                                    <t- t-esc="line.target_achieved"/>-->
-                                                <!--                                                </td>-->
-                                                <!--                                            </t>-->
-                                                <!--                                            <t t-else="">-->
-                                                <!--                                                <td class="text-center">-->
-                                                <!--                                                    <t- t-esc="line.target_achieved"/>-->
-                                                <!--                                                </td>-->
-                                                <!--                                            </t>-->
+                                                </t>
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['total_target']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['total_achieve']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['remarks']"/>
+                                                </td>
                                             </tr>
                                         </t>
                                         <tr>
