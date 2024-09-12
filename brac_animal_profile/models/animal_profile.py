@@ -15,6 +15,7 @@ class AnimalProfile(models.Model):
                               ('rearing', 'Rearing'),
                               ('trial', 'Trial'),
                               ('production', 'Production'),
+                              ('breeding', 'Breeding'),
                               ('isolation', 'Isolation'),
                               ('culling', 'Culling'),
                               ('dry', 'Dry'),
@@ -236,3 +237,17 @@ class AnimalProfile(models.Model):
         for rec in self:
             animal_name = rec.animal_name if rec.animal_name else ''
             rec.display_name = f"{animal_name} {rec.name}"
+
+    def button_change_stage(self):
+        return {
+            'name': "Change Stage",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'animal.stage.change',
+            'view_id': self.env.ref('brac_animal_profile.animal_stage_wizard_form').id,
+            'target': 'new',
+            'context': {
+                'default_animal_id': self.id,
+            },
+        }

@@ -8,10 +8,10 @@ class AISP(models.Model):
     aisp_id = fields.Char(string='AISP ID', required=True, readonly=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
-    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone', required=True)
-    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region', required=True)
-    thana_id = fields.Many2one('misl.thana', string='Thana', required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', required=True)
+    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
+    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
+    thana_id = fields.Many2one('misl.thana', string='Thana')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
     target_value = fields.Integer(string='Target Value')
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
 

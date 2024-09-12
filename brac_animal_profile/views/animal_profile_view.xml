@@ -10,6 +10,8 @@
                             invisible="animal_type not in ('calf', 'cow')"
                             confirm="Are you sure want to mark the calf as bull?"/>
 
+                    <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"/>
+
                     <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
                 </header>
                 <sheet>

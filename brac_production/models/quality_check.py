@@ -1,0 +1,71 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
+
+
+class QualityCheck(models.Model):
+    _inherit = 'quality.check'
+
+    qc_type = fields.Selection([('planning_qc', 'Planning QC'), ('filling_sealing_qc', 'Filling Sealing Printing QC'),
+                                ('motility_qc', 'Motility & Intensity QC')], string='Type of QC', tracking=True)
+    planning_qc_attachment = fields.Binary(string="Attachment",
+                                           help="Upload a file, document, or picture")
+    planning_qc_result = fields.Text(string='Result of Planning QC', tracking=True, help='Result of the Planning QC')
+    animal_id = fields.Many2one('animal.profile', string='Bull ID', tracking=True, help='Select the Bull')
+    animal_name = fields.Char(related='animal_id.animal_name', string='Bull Name')
+    bull_station_id = fields.Many2one(related='animal_id.bull_station_id', string='Bull Station', tracking=True)
+    date_of_filling_sealing_qc = fields.Date(string='Date', tracking=True)
+    processing_unit_expected_qty = fields.Float(string='Processing Unit Expected Qty',)
+    filling_qty = fields.Float(string='Filling', tracking=True)
+    sealing_qty = fields.Float(string='Sealing', tracking=True)
+    printing_qty = fields.Float(string='Printing', tracking=True)
+    correction = fields.Float(string='Correction', tracking=True)
+    remarks = fields.Text(string='Remarks', tracking=True)
+    filling_qc_user_id = fields.Many2one('res.users', string='Checked By', tracking=True,
+                                         default=lambda self: self.env.user)
+    fsp_total_loss = fields.Float(string='Filling Sealing Printing Total Loss Qty', compute='_compute_fsp_total_loss')
+    fsp_final_qty = fields.Float(string='Filling Sealing Printing Final Qty', compute='_compute_fsp_final_qty')
+    qc_motility_qty = fields.Float(string='Motility (%)', tracking=True, help='After freezing Motility Percentage')
+    qc_intensity_qty = fields.Float(string='Intensity', tracking=True, help='After Freezing Intensity')
+    straw_loss_qty = fields.Float(string="Number of Straw Loss", tracking=True, help="Number of straw Loss")
+    straw_stored_qty = fields.Float(string="Number of Straw Stored", tracking=True, help="NUmber of Straw Stored")
+    filling_sealing_qty_for_motility = fields.Float(string="Filling Sealing Final Qty")
+
+    def do_pass(self):
+        res = super().do_pass()
+        if self.qc_type == 'filling_sealing_qc':
+            if not self.animal_id:
+                raise UserError(_("Please Select Bull ID"))
+            self.production_id.sudo().write({
+                'state': 'freezing_zone',
+                'filling_sealing_printing_final_qty': self.fsp_final_qty
+            })
+        if self.qc_type == 'motility_qc':
+            self.production_id.sudo().write({
+                'state': 'processing_unit_mi',
+                'final_qc_qty': self.straw_stored_qty
+            })
+        return res
+
+    def do_fail(self):
+        res = super().do_fail()
+        if self.qc_type == 'filling_sealing_qc':
+            if not self.animal_id:
+                raise UserError(_("Please Select Bull ID"))
+            self.production_id.write({
+                'state': 'filling_sealing_qc_fail',
+            })
+        if self.qc_type == 'motility_qc':
+            self.production_id.sudo().write({
+                'state': 'processing_unit_mi_fail',
+            })
+        return res
+
+    @api.depends('filling_qty', 'sealing_qty', 'printing_qty')
+    def _compute_fsp_total_loss(self):
+        for rec in self:
+            rec.fsp_total_loss = rec.filling_qty + rec.sealing_qty + rec.printing_qty
+
+    @api.depends('processing_unit_expected_qty', 'fsp_total_loss')
+    def _compute_fsp_final_qty(self):
+        for rec in self:
+            rec.fsp_final_qty = rec.processing_unit_expected_qty - rec.fsp_total_loss
