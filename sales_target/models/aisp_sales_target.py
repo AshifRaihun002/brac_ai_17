@@ -66,6 +66,10 @@ class AISP(models.Model):
                 record.overall_completion_percentage = 0.0
 
 
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+
 class AISPSalesTargetLine(models.Model):
     _name = 'brac.aisp.sales.target.line'
     _description = 'AISP Sales Target Line'
@@ -83,7 +87,7 @@ class AISPSalesTargetLine(models.Model):
     # product_id = fields.Many2one('product.product', related='sales_target_line_id.product_id', string="Product",
     #                              store=True, readonly=True)
     target_value = fields.Float(string="Assigned Target")
-    target_achieved = fields.Float(string="Target Achieved", default=0.0)
+    target_achieved = fields.Float(string="Target Achieved", default=0.0, compute='_compute_completion_percentage')
     # completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage',
     #                                      store=True)
     month = fields.Selection(
@@ -147,11 +151,12 @@ class AISPSalesTargetLine(models.Model):
                 ('date_order', '>=', start_date),
                 ('date_order', '<=', end_date),
                 ('state', '=', 'sale')  # or 'done' if that's the final state
-            ]).mapped('order_line.product_qty')
+            ]).mapped('order_line.qty_invoiced')
             total_sales_amount = sum(total_sales)
             # willbe removed afer saleorder properly integrated
             record.target_achieved = total_sales_amount
-            record.completion_percentage = (total_sales_amount / record.target_value) * 100 if record.target_value else 0
+            record.completion_percentage = (
+                                                       total_sales_amount / record.target_value) * 100 if record.target_value else 0
             # record.completion_percentage = (total_sales_amount / record.target_achieved) * 100 if record.target_achieved else 0
 
     def _get_month_date_range(self, from_date, to_date, selected_month):

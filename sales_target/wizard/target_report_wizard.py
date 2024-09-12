@@ -5,6 +5,10 @@ import calendar
 class CustomMonthSelection(models.Model):
     _name = 'custom.month.selection'
     _description = """Get selection of all months."""
+    _sql_constraints = [
+        ('unique_month', 'UNIQUE(name, month)',
+         'A product can only have one target per month in a specific sales target.')
+    ]
     name = fields.Char(string='Month')
     month = fields.Selection(lambda self: self._get_month_selection())
 
@@ -18,7 +22,11 @@ class SalesTargetWizard(models.TransientModel):
     _name = 'sales.target.wizard'
     _description = 'Sales Target Report Wizard'
 
-    month_selection = fields.Many2many('custom.month.selection', string='Month', required=True)
+    fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
+    month_selection = fields.Many2many('custom.month.selection', string='Month')
+    zone_ids = fields.Many2many('misl.zone', string='Zone')
+    region_ids = fields.Many2many('misl.region', string='Region')  # Updated to correct label
+    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center')
     remarks = fields.Char(string="Remarks")
     report_type = fields.Selection(
         [('aisp', 'AISP Report'), ('asc', 'ASC Report')],
@@ -27,6 +35,7 @@ class SalesTargetWizard(models.TransientModel):
         help="Select the type of report to generate"
     )
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
+    is_details = fields.Boolean(string="Show Details", default=True)
 
     @api.model
     def _get_month_selection(self):
@@ -36,24 +45,48 @@ class SalesTargetWizard(models.TransientModel):
     def action_fetch_data(self):
         """Fetch data dynamically for the selected months and report type."""
         sales_target_model = self.env['brac.sales.target']
+        if self.fiscal_year is not self.month_selection:
+            months_in_fiscal_year = []
+            month_record = self.env['custom.month.selection'].search([])
+            if month_record:
+                months_in_fiscal_year.append(month_record.id)
+            self.month_selection = [(6, 0, months_in_fiscal_year)]
+
         selected_months = self.month_selection
         results = []
 
-        if self.report_type == 'aisp':
-            # Fetch data for AISP-wise report and group by region
-            region_data = {}
-            sl_no = 1  # Initialize serial number
-            for sales_target in sales_target_model.search([]):
-                for line in sales_target.aisp_sales_target_line_ids:
-                    region_name = line.asc_id.region_id.name if line.asc_id.region_id else 'No Region'
+        # Define search domain based on the selected filters
+        domain = []
+        if self.fiscal_year:
+            domain.append(('fiscal_year', '=', self.fiscal_year.id))  # Add fiscal year to domain
+        if self.zone_ids:
+            domain.append(('zone_id', 'in', self.zone_ids.ids))
+        if self.region_ids:
+            domain.append(('region_id', 'in', self.region_ids.ids))
+        if self.asc_ids:
+            domain.append(('asc_id', 'in', self.asc_ids.ids))
 
-                    if region_name not in region_data:
-                        region_data[region_name] = []
+        if self.report_type == 'aisp':
+            # Fetch data for AISP-wise report and group by Zone, Region, and ASC
+            aisp_data = {}
+            sl_no = 1  # Initialize serial number
+            for sales_target in sales_target_model.search(domain):
+                for line in sales_target.aisp_sales_target_line_ids:
+                    zone_name = line.asc_id.zone_id.name if line.asc_id.zone_id else 'No Zone'
+                    region_name = line.asc_id.region_id.name if line.asc_id.region_id else 'No Region'
+                    asc_name = line.asc_id.name
+
+                    if zone_name not in aisp_data:
+                        aisp_data[zone_name] = {}
+
+                    if region_name not in aisp_data[zone_name]:
+                        aisp_data[zone_name][region_name] = []
 
                     line_data = {
-                        'sl_no': sl_no,
-                        'asc_name': line.asc_id.name,
-                        'region_name': region_name,
+                        'sl_no': sl_no,  # Serial number for each line
+                        'zone': zone_name,
+                        'region': region_name,
+                        'asc_name': asc_name,
                         'aisp_name': line.aisp_id.name,
                         'aisp_id': line.aisp_id.id,
                         'target_data': [],
@@ -63,70 +96,77 @@ class SalesTargetWizard(models.TransientModel):
                     }
 
                     for month in selected_months:
-                        target_key = f'{month.name}_target'
-                        achieve_key = f'{month.name}_achieve'
-                        if int(line.month) == int(month.month):  # Match month selection to line month
-                            # Fetch the dynamic data for the selected month
+                        target_key = f'{month.name.lower()}_target'
+                        achieve_key = f'{month.name.lower()}_achieve'
+                        if int(line.month) == int(month.month):
                             target_value = line.target_value
                             achieved_value = line.target_achieved
                             line_data[target_key] = target_value
                             line_data[achieve_key] = achieved_value
-
                             line_data['total_target'] += target_value
                             line_data['total_achieve'] += achieved_value
                         else:
                             line_data[target_key] = 0
                             line_data[achieve_key] = 0
 
-                    region_data[region_name].append(line_data)
+                    aisp_data[zone_name][region_name].append(line_data)
                     sl_no += 1  # Increment serial number for each line
 
-            # Convert region data to a sorted list format for rendering
-            for region_name in sorted(region_data.keys()):
-                for line in region_data[region_name]:
-                    results.append(line)
+            # Convert the grouped data into a sorted list format
+            for zone_name in sorted(aisp_data.keys()):
+                for region_name in sorted(aisp_data[zone_name].keys()):
+                    for line in aisp_data[zone_name][region_name]:
+                        results.append(line)
 
         elif self.report_type == 'asc':
-            sl_no = 1
-            # Fetch data for ASC-wise report
-            for sales_target in sales_target_model.search([]):
-                asc_data = {}
+            # Fetch data for ASC-wise report and group by Zone, Region, and ASC
+            asc_data = {}
+            sl_no = 1  # Initialize serial number
+            for sales_target in sales_target_model.search(domain):
                 for line in sales_target.aisp_sales_target_line_ids:
-                    asc_id = line.asc_id.id
-                    if asc_id not in asc_data:
-                        asc_data[asc_id] = {
-                            'asc_name': line.asc_id.name,
-                            'asm_name': line.sales_target_id.asm_id.name,
-                            'region_name': line.asc_id.region_id.name if line.asc_id.region_id else 'No Region',
-                            'target_data': [],
-                            'total_target': 0,
-                            'total_achieve': 0,
-                            'remarks': self.remarks or ''
-                        }
+                    zone_name = line.asc_id.zone_id.name if line.asc_id.zone_id else 'No Zone'
+                    region_name = line.asc_id.region_id.name if line.asc_id.region_id else 'No Region'
+                    asc_name = line.asc_id.name
+                    if zone_name not in asc_data:
+                        asc_data[zone_name] = {}
+
+                    if region_name not in asc_data[zone_name]:
+                        asc_data[zone_name][region_name] = []
+                    line_data = {
+                        'zone': zone_name,
+                        'region': region_name,
+                        'asc_name': asc_name,
+                        'asm_name': line.sales_target_id.asm_id.name,
+                        'cumulative_percentage': 0,  # Initialize cumulative percentage
+                        'remarks': self.remarks or '',
+                        'target_data': [],
+                        'total_target': 0,
+                        'total_achieve': 0
+                    }
 
                     for month in selected_months:
-                        if int(line.month) == int(month.month):  # Match month selection to line month
-                            # Fetch the dynamic data for the selected month
+                        target_key = f'{month.name.lower()}_target'
+                        achieve_key = f'{month.name.lower()}_achieve'
+                        if int(line.month) == int(month.month):
                             target_value = line.target_value
                             achieved_value = line.target_achieved
-
-                            # Update target data for ASC
-                            asc_data[asc_id]['target_data'].append({
-                                'month': month.name,
-                                'target': target_value,
-                                'achieved': achieved_value
-                            })
-
-                            # Update totals for ASC
-                            asc_data[asc_id]['total_target'] += target_value
-                            asc_data[asc_id]['total_achieve'] += achieved_value
-                    sl_no += 1
-
-                    # Convert the ASC data to a list format for rendering
-                for asc_id, data in asc_data.items():
-                    data['cumulative_percentage'] = (data['total_achieve'] / data['total_target']) * 100 if data[
-                        'total_target'] else 0
-                    results.append(data)
+                            line_data[target_key] = target_value
+                            line_data[achieve_key] = achieved_value
+                            line_data['total_target'] += target_value
+                            line_data['total_achieve'] += achieved_value
+                        else:
+                            line_data[target_key] = 0
+                            line_data[achieve_key] = 0
+                    # Calculate cumulative percentage
+                    line_data['cumulative_percentage'] = (line_data['total_achieve'] / line_data[
+                        'total_target']) * 100 if line_data['total_target'] else 0
+                    asc_data[zone_name][region_name].append(line_data)
+                    sl_no += 1  # Increment serial number for each line
+            # Convert the grouped data into a sorted list format
+            for zone_name in sorted(asc_data.keys()):
+                for region_name in sorted(asc_data[zone_name].keys()):
+                    for line in asc_data[zone_name][region_name]:
+                        results.append(line)
 
         # Pass selected months as part of the data for dynamic headers
         return {
@@ -134,7 +174,7 @@ class SalesTargetWizard(models.TransientModel):
             'doc_model': 'brac.sales.target',
             'data': {
                 'data_lines': results,
-                'selected_months': [month.name for month in selected_months],
+                'selected_months': [month.name for month in selected_months] if self.is_details else [],
             },
             'docs': self.env['brac.sales.target'].browse(self.env.context.get('active_ids')),
         }
