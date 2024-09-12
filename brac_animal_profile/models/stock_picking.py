@@ -1,4 +1,5 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class StockPicking(models.Model):
@@ -17,6 +18,13 @@ class StockPicking(models.Model):
                         for move_line in move.move_line_ids:
                             if move_line.lot_name:  # Ensure that lot_name has been generated
                                 purchase_line = move_line.move_id.purchase_line_id
+                                warehouse = self.env['stock.warehouse'].sudo().search([('company_id', '=', self.env.company.id), ('lot_stock_id', '=', picking.location_dest_id.id)], limit=1)
+                                if not warehouse:
+                                    raise ValidationError(
+                                        _("No warehouse found for the destination location: %s" % picking.location_dest_id.display_name))
+                                bull_station = self.env['bull.station'].sudo().search([('warehouse_id', '=', warehouse.id)], limit=1)
+                                if not bull_station:
+                                    raise ValidationError(_("No Bull Station found for the destination location: %s" % picking.location_dest_id.display_name))
 
                                 animal_vals = {
                                     'name': move_line.lot_name,  # Use the existing lot_name
@@ -27,8 +35,10 @@ class StockPicking(models.Model):
                                     'product_id': purchase_line.product_id.id,
                                     'blood_percentage_id': purchase_line.blood_percentage_id.id,
                                     'animal_type': 'none',
-                                    'lot_id': move_line.lot_id.id
+                                    'lot_id': move_line.lot_id.id,
+                                    'state': 'quarantine',
+                                    'bull_station_id': bull_station.id if bull_station else False
                                 }
-                                self.env['animal.profile'].create(animal_vals)
+                                self.env['animal.profile'].sudo().create(animal_vals)
 
         return res

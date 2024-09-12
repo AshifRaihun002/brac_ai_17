@@ -68,7 +68,7 @@ class AnimalBreeding(models.Model):
                     'quantity': 1,
                     'lot_id': lot.id,  # Link to the newly created lot
                 }
-                self.env['stock.quant'].create(quant_values)
+                self.env['stock.quant'].sudo().create(quant_values)
 
                 # Link the created lot with the new calf profile
                 calf.lot_id = lot.id
