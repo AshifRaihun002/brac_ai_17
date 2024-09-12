@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_brac_sales_target">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <!--                    <t t-call="sales_target.sales_target_external_layout">-->
+                    <t t-call="sales_target.sales_target_external_layout">
+                        <style>
+                            .page {
+                            font-family: Arial;
+                            }
+                            th,tr,td{
+                            padding: 2px 4px 2px 4px !important;
+                            white-space: nowrap;
+                            }
+                            tr td:last-child {
+                            width: 1%;
+                            white-space: nowrap;
+                            }
+                            table{
+                            margin-left: auto;
+                            margin-right: auto;
+                            font-size: 10px;
+                            width: 100%;
+                            white-space: nowrap;
+                            }
+                            thead, tbody {
+                            border: 1px solid black !important;
+                            }
+                        </style>
+                        <div class="page">
+                            <div class="row" style="margin-left: auto; margin-right: auto;">
+                                <div class="row">
+                                    <div valign="middle" class="text-muted col-8">
+                                        <span t-esc="o._fields['region_id'].string"/>:
+                                        <span t-field="o.region_id"/>
+                                    </div>
+                                    <div class="col-4 text-end pb-2" style="text-align: right;">
+                                        <img t-if="o.company_id.logo"
+                                             t-att-src="image_data_uri(o.company_id.logo)"
+                                             style="max-height: 60px;  margin-right: 20px"
+                                             alt="Logo"/>
+                                        <br/>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 text-center" style="font-weight: bold !important;">
+                                    <h4>
+                                        <strong>
+                                            <span t-field="docs[0].company_id.name"/>
+                                        </strong>
+                                    </h4>
+                                    <h6>
+                                        <strong>
+                                            <t t-esc="docs[0].company_id.street"/>
+                                        </strong>
+                                    </h6>
+                                </div>
+
+                                <div class="col-12 text-center">
+                                    <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                        Sales Target Report:
+                                        <span t-field="docs[0].name"/>
+                                    </h5>
+                                </div>
+
+
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Name of
+                                                Product
+                                            </th>
+                                            <t t-set="seen_items" t-value="[]"/>
+                                            <t t-foreach="docs.target_line_ids" t-as="line">
+                                                <t t-if="line.product_id.product_tmpl_id not in seen_items">
+                                                    <th t-att-colspan="line.variant_count"
+                                                        class="text-center">
+                                                        <t t-esc="line.product_id.product_tmpl_id.name"/>
+                                                        <t t-set="seen_items"
+                                                           t-value="seen_items + [line.product_id.product_tmpl_id]"/>
+                                                    </th>
+                                                </t>
+                                            </t>
+                                        </tr>
+
+                                        <tr>
+                                            <t t-foreach="docs.target_line_ids" t-as="line">
+                                                <td class="text-center">
+                                                    <t- t-esc="line.product_id.display_name"/>
+                                                </td>
+                                            </t>
+                                        </tr>
+
+                                        <tr class="text-center">
+                                            <th>Rate</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th>Opening Balance</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody style="text-align: left;">
+                                        <t t-foreach="o.target_line_ids" t-as="line">
+                                            <tr>
+                                                <td class="text-center">
+                                                    <t t-esc="line_index+1"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+
+                                    <thead>
+                                        <tr class="text-center">
+                                            <th>Subtotal</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th>Sale Grand Totals</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th>Received Totals</th>
+                                        </tr>
+                                        <tr class="text-center">
+                                            <th>Closing Balance</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody style="text-align: left;">
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="sales_target_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+
+            <t t-call="sales_target.sales_target_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+
+        </template>
+        <template id="sales_target_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-2">
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+        </template>
+
+        <template id="report_sales_target_lang">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-set="o"
+                       t-value="o.with_context(lang=o.employee_id.sudo().address_home_id.lang or o.env.lang)"/>
+                    <t t-call="sales_target.report_brac_sales_target" t-lang="o.env.lang"/>
+                </t>
+            </t>
+        </template>
+
+        <record id="paperformat_brac_sales_target" model="report.paperformat">
+            <field name="name">Sales Target-Periodically</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">5</field>
+            <field name="margin_bottom">8</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+
+        <record id="action_report_sales_target" model="ir.actions.report">
+            <field name="name">Weekly Sales-Target Report</field>
+            <field name="model">brac.sales.target</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">sales_target.report_brac_sales_target</field>
+            <field name="report_file">sales_target.report_brac_sales_target</field>
+
+            <field name="binding_model_id" ref="sales_target.model_brac_sales_target"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="sales_target.paperformat_brac_sales_target"/>
+        </record>
+    </data>
+</odoo>
