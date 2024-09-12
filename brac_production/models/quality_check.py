@@ -15,9 +15,9 @@ class QualityCheck(models.Model):
     bull_station_id = fields.Many2one(related='animal_id.bull_station_id', string='Bull Station', tracking=True)
     date_of_filling_sealing_qc = fields.Date(string='Date', tracking=True)
     processing_unit_expected_qty = fields.Float(string='Processing Unit Expected Qty',)
-    filling_qty = fields.Float(string='Filling', tracking=True)
-    sealing_qty = fields.Float(string='Sealing', tracking=True)
-    printing_qty = fields.Float(string='Printing', tracking=True)
+    filling_qty = fields.Float(string='Filling Loss', tracking=True)
+    sealing_qty = fields.Float(string='Sealing Loss', tracking=True)
+    printing_qty = fields.Float(string='Printing Loss', tracking=True)
     correction = fields.Float(string='Correction', tracking=True)
     remarks = fields.Text(string='Remarks', tracking=True)
     filling_qc_user_id = fields.Many2one('res.users', string='Checked By', tracking=True,
@@ -27,8 +27,9 @@ class QualityCheck(models.Model):
     qc_motility_qty = fields.Float(string='Motility (%)', tracking=True, help='After freezing Motility Percentage')
     qc_intensity_qty = fields.Float(string='Intensity', tracking=True, help='After Freezing Intensity')
     straw_loss_qty = fields.Float(string="Number of Straw Loss", tracking=True, help="Number of straw Loss")
-    straw_stored_qty = fields.Float(string="Number of Straw Stored", tracking=True, help="NUmber of Straw Stored")
-    filling_sealing_qty_for_motility = fields.Float(string="Filling Sealing Final Qty")
+    straw_stored_qty = fields.Float(string="Number of Straw Stored", compute='_compute_straw_stored_qty', tracking=True,
+                                    help="NUmber of Straw Stored")
+    filling_sealing_qty_for_motility = fields.Float(string="Filling Sealing Printing Final Qty")
 
     def do_pass(self):
         res = super().do_pass()
@@ -42,7 +43,8 @@ class QualityCheck(models.Model):
         if self.qc_type == 'motility_qc':
             self.production_id.sudo().write({
                 'state': 'processing_unit_mi',
-                'final_qc_qty': self.straw_stored_qty
+                'final_qc_qty': self.straw_stored_qty,
+                'product_qty': self.straw_stored_qty
             })
         return res
 
@@ -69,3 +71,8 @@ class QualityCheck(models.Model):
     def _compute_fsp_final_qty(self):
         for rec in self:
             rec.fsp_final_qty = rec.processing_unit_expected_qty - rec.fsp_total_loss
+
+    @api.depends('filling_sealing_qty_for_motility', 'straw_loss_qty')
+    def _compute_straw_stored_qty(self):
+        for rec in self:
+            rec.straw_stored_qty = rec.filling_sealing_qty_for_motility - rec.straw_loss_qty

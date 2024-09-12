@@ -12,7 +12,7 @@ class MrpProductionStraw(models.Model):
     breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
                                  tracking=True)
     animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
-                                  tracking=True)
+                                  tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production')]")
     state = fields.Selection(
         selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
                        ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
@@ -56,6 +56,8 @@ class MrpProductionStraw(models.Model):
 
     def button_processing_unit(self):
         for rec in self:
+            if not rec.processing_unit_expected_straw_qty:
+                raise UserError(_('Please input the Processing Unit Expected Straw Qty!'))
             if rec.state == 'semen_collection':
                 rec.state = 'processing_unit'
 
@@ -124,7 +126,15 @@ class MrpProductionStraw(models.Model):
     @api.depends('state', 'product_qty', 'qty_producing')
     def _compute_show_produce(self):
         for production in self:
-            state_ok = production.state == 'processing_unit_mi'
+            state_ok = production.state in ('processing_unit_mi', 'to_close')
             qty_none_or_all = production.qty_producing in (0, production.product_qty)
             production.show_produce_all = state_ok and qty_none_or_all
             production.show_produce = state_ok and not qty_none_or_all
+
+    @api.onchange('animal_id')
+    def _onchange_animal_id(self):
+        for rec in self:
+            if rec.animal_id:
+                rec.lot_producing_id = rec.animal_id.production_lot_id.id
+
+

@@ -5,6 +5,22 @@
         <field name="model">quality.check</field>
         <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='do_fail'][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@name='do_fail'][1]" position="attributes">
+                <attribute name="confirm">Are you sure want to Proceed?</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@name='do_pass'][1]" position="attributes">
+                <attribute name="confirm">Are you sure want to Proceed?</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@name='do_pass'][2]" position="attributes">
+                <attribute name="confirm">Are you sure want to Proceed?</attribute>
+            </xpath>
+
             <xpath expr="//sheet/group[1]/group[1]/field[@name='measure_on']" position="after">
                 <field name="qc_type"/>
                 <field name="planning_qc_attachment" invisible="qc_type != 'planning_qc'"/>
