@@ -98,9 +98,12 @@
                             </p>
                             <p>
                                 <strong>Attn:</strong>
-                                <t t-esc="doc.partner_id.child_ids[0].name"/> ,
-                                <t t-esc="doc.partner_id.child_ids[0].function"/> ,
-                                <t t-esc="doc.partner_id.child_ids[0].phone"/> ,
+                                <t t-esc="doc.partner_id.child_ids[0].name"/>
+                                ,
+                                <t t-esc="doc.partner_id.child_ids[0].function"/>
+                                ,
+                                <t t-esc="doc.partner_id.child_ids[0].phone"/>
+                                ,
                                 <t t-esc="doc.partner_id.child_ids[0].email"/>
                             </p>
                             <p>
@@ -175,7 +178,11 @@
                                         </td>
                                     </tr>
                                     <tr style="border: 1px solid #000;">
-                                    <td style="text-align:left;" colspan="7">In Word:<strong style="padding-left: 20px"><t t-esc="order_line_total"/> </strong> </td>
+                                        <td style="text-align:left;" colspan="7">In Word:
+                                            <strong style="padding-left: 20px">
+                                                <t t-esc="order_line_total"/>
+                                            </strong>
+                                        </td>
                                     </tr>
 
                                 </tbody>
@@ -185,22 +192,54 @@
                     <br/>
                     <br/>
 
-                    <div class="row">
+                    <div class="row pb-2">
                         <div class="call-12">
-                            <h3>
-                                PO Terms And Condition
-                            </h3>
                             <div>
-                                <t t-esc="doc.terms_and_condition_id.name"/>
-                                <br/>
+                                <h5>
+                                    PO Terms And Condition
+                                </h5>
                                 <t t-esc="doc.description"/>
-
                             </div>
                         </div>
                     </div>
-                    <br/>
-
-
+                    <div class="row pb-2">
+                        <div class="col-7">
+                            <h5>
+                                <t t-if="doc.company_person_id.digitized_signature">
+                                    <img t-att-src="image_data_uri(doc.company_person_id.digitized_signature)"
+                                         style="max-height: 2cm; max-width: 6cm"/>
+                                </t>
+                            </h5>
+                            <h5>
+                                <t t-esc="doc.company_person_id.name"/>
+                            </h5>
+                            <h5>
+                                <t t-esc="doc.company_person_id.job_title"/>
+                            </h5>
+                            <h5>
+                                <t t-esc="doc.company_person_id.mobile_phone"/>
+                            </h5>
+                        </div>
+                        <div class="col-5">
+                            <div>
+                                <h5>
+                                    <t t-if="doc.company_person_id.parent_id.digitized_signature">
+                                        <img t-att-src="image_data_uri(doc.company_person_id.parent_id.digitized_signature)"
+                                             style="max-height: 2cm; max-width: 6cm"/>
+                                    </t>
+                                </h5>
+                                <h5>
+                                    <t t-esc="doc.company_person_id.parent_id.name"/>
+                                </h5>
+                                <h5>
+                                    <t t-esc="doc.company_person_id.parent_id.job_title"/>
+                                </h5>
+                                <h5>
+                                    <t t-esc="doc.company_person_id.parent_id.mobile_phone"/>
+                                </h5>
+                            </div>
+                        </div>
+                    </div>
                 </t>
             </main>
         </t>

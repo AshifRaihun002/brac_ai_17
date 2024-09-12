@@ -8,7 +8,10 @@
                 <header>
                     <button string="Confirm" name="confirm" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state not in ('draft', 'confirm')"/>
+                            invisible="state not in ('draft')"/>
+                    <button string="Approve" name="approved" type="object"
+                            class="oe_hightlight btn btn-primary"
+                            invisible="state not in ('confirm')"/>
                     <button string="Cancel" name="cancel" type="object"
                             class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"/>
                     <field name="state" widget="statusbar"

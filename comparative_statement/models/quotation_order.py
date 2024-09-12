@@ -44,6 +44,10 @@ class QuotationOrder(models.Model):
 
     def confirm(self):
         for record in self:
+            record.state = 'confirm'
+
+    def approved(self):
+        for record in self:
             record.state = 'done'
 
     def cancel(self):
