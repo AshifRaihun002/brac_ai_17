@@ -8,9 +8,10 @@
             <form>
                 <header>
                     <field name="is_approved" invisible="1"/>
+                    <field name="is_adjusted" invisible="1"/>
 
                     <button name="button_adjustment" type="object" string="Adjust" class="btn-primary"
-                            confirm="Are you sure want to Adjust?" invisible="is_approved == False"/>
+                            confirm="Are you sure want to Adjust?" invisible="is_approved == False or is_adjusted == True"/>
 
                     <button name="action_approve_stage" type="object" string="Approve"
                             class="btn-success" invisible="is_approved == True"/>
@@ -37,9 +38,10 @@
                     </group>
                     <notebook>
                         <page string="NCP Lines">
-                            <field name="ncp_line_ids">
+                            <field name="ncp_line_ids" readonly="is_adjusted == True">
                                 <tree string="NCP Lines" editable="bottom">
                                     <field name="product_id"/>
+                                    <field name="lot_id" column_invisible="parent.ncp_type == 'others'"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
                                     <field name="remarks"/>
@@ -73,13 +75,14 @@
         <field name="name">ncp.tree</field>
         <field name="model">ncp.ncp</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'">
                 <field name="name"/>
                 <field name="ncp_type"/>
                 <field name="date"/>
                 <field name="animal_id"/>
                 <field name="animal_name"/>
                 <field name="location_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
             </tree>
         </field>
     </record>
