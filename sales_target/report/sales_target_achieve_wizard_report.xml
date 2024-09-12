@@ -4,7 +4,7 @@
         <template id="report_brac_target_achivement_wizard">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="l">
-                    <t t-call="sales_target.brac_target_achieve_external_wizard_layout">
+                    <t t-call="sales_target.brac_sales_external_layout">
                         <style>
                             .page {
                             font-family: Arial;
@@ -29,24 +29,9 @@
                             }
                         </style>
                         <div class="page">
-                            <div class="row" style="margin-left: auto; margin-right: auto;">
-                                <t t-set="line" t-value="l.action_fetch_data()"/>
-                                <t t-set="no_of_months" t-value="line['data']['selected_months']"/>
-
-                                <div class="row">
-                                    <div valign="middle" class="text-muted col-8">
-                                        <!--                                    <span t-esc="docs._fields['region_id'].string"/>:-->
-                                        <!--                                    <span t-field="docs[0].region_id"/>-->
-                                    </div>
-                                    <div class="col-4 text-end pb-2" style="text-align: right;">
-                                        <img t-if="docs[0].company_id.logo"
-                                             t-att-src="image_data_uri(docs[0].company_id.logo)"
-                                             style="max-height: 60px;  margin-right: 20px"
-                                             alt="Logo"/>
-                                        <br/>
-                                    </div>
-                                </div>
-
+                            <t t-set="line" t-value="l.action_fetch_data()"/>
+                            <t t-set="no_of_months" t-value="line['data']['selected_months']"/>
+                            <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
                                     <h4>
                                         <strong>
@@ -59,7 +44,9 @@
                                         </strong>
                                     </h6>
                                 </div>
+                            </div>
 
+                            <div class="row mt-3">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
                                         <!--                                        <span t-field="docs[0].name"/> -->
@@ -67,8 +54,10 @@
                                         <!--                                        <span t-field="docs[0].name"/>-->
                                     </h5>
                                 </div>
+                            </div>
 
 
+                            <div class="row mt-4">
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr>
@@ -117,7 +106,9 @@
                                         <t t-foreach="line['data']['data_lines']" t-as="sale_line">
                                             <tr>
                                                 <td class="text-center">
-                                                    <t t-esc="sale_line['sl_no']"/>
+                                                    <t t-if="sale_line['sl_no']">
+                                                        <t t-esc="sale_line['sl_no']"/>
+                                                    </t>
                                                 </td>
 
                                                 <td class="text-center">
@@ -144,8 +135,9 @@
                                                            t-value="no_of_months[targets]+'_achieve'"/>
                                                         <t t-esc="sale_line[achieve_col]"/>
                                                     </td>
-
                                                 </t>
+
+                                                <!-- G.Total -->
                                                 <td class="text-center">
                                                     <t t-esc="sale_line['total_target']"/>
                                                 </td>
@@ -155,10 +147,26 @@
                                                 <td class="text-center">
                                                     <t t-esc="sale_line['remarks']"/>
                                                 </td>
+                                                <!-- G.Total: ended -->
                                             </tr>
                                         </t>
                                         <tr>
                                             <td class="text-center fw-bold" colspan="5">Total</td>
+
+                                            <t t-set="t_total" t-value="0"/>
+                                            <t t-set="ta_total" t-value="0"/>
+                                             <t t-foreach="range(0, len(no_of_months))" t-as="targets">
+                                                    <td class="text-center fw-bold">
+                                                        <t t-set="target_val"
+                                                           t-value="no_of_months[targets]+'_target'"/>
+                                                        <t t-set="tgt_col_total" t-value="t_total + (sale_line[target_col] or 0)"/>
+                                                    </td>
+                                                    <td class="text-center fw-bold">
+                                                        <t t-set="achieve_val"
+                                                           t-value="no_of_months[targets]+'_achieve'"/>
+                                                        <t t-set="tach_col_total" t-value="ta_total + (sale_line[achieve_col] or 0)"/>
+                                                    </td>
+                                             </t>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -169,7 +177,88 @@
             </t>
         </template>
 
-        <template id="brac_target_achieve_external_wizard_layout">
+        <template id="brac_sales_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+
+                <div class="row">
+                    <div class="col-6" name="company_address">
+                        <ul class="list-unstyled" name="company_address_list">
+                            <li t-if="company.is_company_details_empty">
+                                <span t-field="company.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company address block</strong>
+                                        <div>Contains the company address.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-else="">
+                                <span t-field="company.company_details">
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company details block</strong>
+                                        <div>Contains the company details.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-if="not forced_vat"/>
+                            <li t-else="">
+                                <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                                <span t-esc="forced_vat">US12345671</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-3 mb4">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                             alt="Logo"/>
+                    </div>
+                    <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                         t-field="company.report_header" name="moto">Company tagline
+                    </div>
+                </div>
+                <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-5">
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div class="text-center" style="border-top: 1px solid black;">
+                    <ul class="list-inline mb4">
+                        <div t-field="company.report_footer"/>
+                    </ul>
+
+                    <div t-if="report_type == 'pdf'" class="text-muted">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+                    <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                        <span t-out="o.name">(document name)</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Public api: layout to t-call from reports -->
+
+        <template id="brac_sales_external_layout">
             <t t-if="not o" t-set="o" t-value="doc"/>
 
             <t t-if="not company">
@@ -185,36 +274,60 @@
                 </t>
             </t>
 
-
-            <t t-call="sales_target.brac_target_achieve_external_wizard_layout_wizard_standard">
+            <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
                 <t t-out="0"/>
             </t>
-
-        </template>
-        <template id="brac_target_achieve_external_wizard_layout_wizard_standard">
-            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
-            </div>
-
-            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
-                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
-                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
-                 t-att-data-oe-lang="o and o.env.context.get('lang')">
-                <div class="pt-2">
-                    <t t-call="web.address_layout"/>
-                </div>
+            <t t-else="else" t-call="sales_target.brac_sales_external_layout_standard">
                 <t t-out="0"/>
-            </div>
-        </template>
-
-        <template id="report_brac_target_achieve_wizard_lang">
-            <t t-call="web.html_container">
-                <t t-foreach="docs" t-as="o">
-                    <t t-set="o"
-                       t-value="o.with_context(lang=o.employee_id.sudo().address_home_id.lang or o.env.lang)"/>
-                    <t t-call="sales_target.report_brac_target_achivement_wizard" t-lang="o.env.lang"/>
-                </t>
             </t>
         </template>
+
+        <!--        <template id="brac_target_achieve_external_wizard_layout">-->
+        <!--            <t t-if="not o" t-set="o" t-value="doc"/>-->
+
+        <!--            <t t-if="not company">-->
+        <!--                &lt;!&ndash; Multicompany &ndash;&gt;-->
+        <!--                <t t-if="company_id">-->
+        <!--                    <t t-set="company" t-value="company_id"/>-->
+        <!--                </t>-->
+        <!--                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">-->
+        <!--                    <t t-set="company" t-value="o.company_id.sudo()"/>-->
+        <!--                </t>-->
+        <!--                <t t-else="else">-->
+        <!--                    <t t-set="company" t-value="res_company"/>-->
+        <!--                </t>-->
+        <!--            </t>-->
+
+
+        <!--            <t t-call="sales_target.brac_target_achieve_external_wizard_layout_wizard_standard">-->
+        <!--                <t t-out="0"/>-->
+        <!--            </t>-->
+
+        <!--        </template>-->
+        <!--        <template id="brac_target_achieve_external_wizard_layout_wizard_standard">-->
+        <!--            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">-->
+        <!--            </div>-->
+
+        <!--            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"-->
+        <!--                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"-->
+        <!--                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"-->
+        <!--                 t-att-data-oe-lang="o and o.env.context.get('lang')">-->
+        <!--                <div class="pt-2">-->
+        <!--                    <t t-call="web.address_layout"/>-->
+        <!--                </div>-->
+        <!--                <t t-out="0"/>-->
+        <!--            </div>-->
+        <!--        </template>-->
+
+        <!--        <template id="report_brac_target_achieve_wizard_lang">-->
+        <!--            <t t-call="web.html_container">-->
+        <!--                <t t-foreach="docs" t-as="o">-->
+        <!--                    <t t-set="o"-->
+        <!--                       t-value="o.with_context(lang=o.employee_id.sudo().address_home_id.lang or o.env.lang)"/>-->
+        <!--                    <t t-call="sales_target.report_brac_target_achivement_wizard" t-lang="o.env.lang"/>-->
+        <!--                </t>-->
+        <!--            </t>-->
+        <!--        </template>-->
 
         <record id="paperformat_brac_target_achievement_wizard" model="report.paperformat">
             <field name="name">AISP Wise Target vs Achievement</field>
@@ -223,8 +336,8 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">5</field>
-            <field name="margin_bottom">8</field>
+            <field name="margin_top">15</field>
+            <field name="margin_bottom">18</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>

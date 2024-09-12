@@ -87,6 +87,7 @@ class SalesTargetWizard(models.TransientModel):
                     results.append(line)
 
         elif self.report_type == 'asc':
+            sl_no = 1
             # Fetch data for ASC-wise report
             for sales_target in sales_target_model.search([]):
                 asc_data = {}
@@ -119,8 +120,9 @@ class SalesTargetWizard(models.TransientModel):
                             # Update totals for ASC
                             asc_data[asc_id]['total_target'] += target_value
                             asc_data[asc_id]['total_achieve'] += achieved_value
+                    sl_no += 1
 
-                # Convert the ASC data to a list format for rendering
+                    # Convert the ASC data to a list format for rendering
                 for asc_id, data in asc_data.items():
                     data['cumulative_percentage'] = (data['total_achieve'] / data['total_target']) * 100 if data[
                         'total_target'] else 0
