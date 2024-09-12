@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="production_grouping_form" model="ir.ui.view">
+        <field name="name">production.grouping.form</field>
+        <field name="model">production.grouping</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="animal_ids" widget="many2many_tags"
+                               domain="[('animal_type', 'in', ('bull', 'buck', 'buffalo'))]"/>
+                    </group>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="production_grouping_tree" model="ir.ui.view">
+        <field name="name">production.grouping.tree</field>
+        <field name="model">production.grouping</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="animal_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_production_grouping" model="ir.actions.act_window">
+        <field name="name">Production Grouping</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">production.grouping</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="production_grouping_menu"
+              parent="mrp.menu_mrp_root"
+              action="action_production_grouping"
+              name="Production Grouping"
+              sequence="10"/>
+</odoo>
