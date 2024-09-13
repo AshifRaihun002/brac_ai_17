@@ -58,13 +58,14 @@
                     <notebook>
                         <page name="adjustment_tab" string="Adjustment Lines">
                             <field name="adjustment_line_ids">
-                                <tree editable="bottom" decoration-success="status == 'paid'"
+                                <tree editable="bottom" decoration-success="status == 'adjusted'"
                                       decoration-info="status == 'due'">
                                     <field name="name"/>
                                     <field name="date"/>
                                     <field name="amount"/>
                                     <field name="status"/>
-                                    <button name="auto_adjust_due_lines" string="Adjust" type="object" class="btn-success"/>
+                                    <button name="auto_adjust_due_lines" string="Adjust" type="object" class="btn-success"
+                                            invisible="status == 'adjusted'"/>
                                 </tree>
                             </field>
                         </page>
