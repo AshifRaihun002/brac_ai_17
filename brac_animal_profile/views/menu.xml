@@ -3,6 +3,7 @@
     <menuitem id="root_brac_animal_menu"
               name="Animal Profile"
               web_icon="brac_animal_profile,static/description/icon.png"
+              groups="brac_animal_profile.group_animal_profile_user"
               sequence="30"/>
 
     <menuitem id="root_brac_animal_configuration"

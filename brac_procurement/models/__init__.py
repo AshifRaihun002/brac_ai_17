@@ -12,4 +12,11 @@ from . import brac_tender_template
 from . import terms_condition_brac
 from . import noal_process_brac
 
+from . import brac_framework_agreement
+from . import single_source_requisition
+from . import purchase_order_custom
+from . import supplier_custom_fields
+
+
+
 

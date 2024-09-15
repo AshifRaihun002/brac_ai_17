@@ -34,6 +34,7 @@ class QOVendor(models.Model):
 
     @api.onchange('lot_id')
     def onchange_lot_id(self):
+
         for line in self:
             line.product_id = line.lot_id.product_id
             line.product_qty = line.lot_id.product_uom_qty

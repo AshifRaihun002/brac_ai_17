@@ -26,6 +26,7 @@ class NCP(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'ncp_id', string="Approval History")
+    is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
 
     @api.model
     def create(self, vals):
@@ -100,20 +101,45 @@ class NCP(models.Model):
     def button_adjustment(self):
         for line in self.ncp_line_ids:
             if not self.location_id:
-                raise UserError(_("Please select location."))
-            product_qty = self.env['stock.quant'].sudo().search(
-                [('product_id', '=', line.product_id.id), ('location_id', '=', self.location_id.id)]).quantity
+                raise UserError(_("Please select location!"))
 
-            if product_qty < line.quantity:
-                raise UserError(_("Not enough quantity for the product %s in location %s') % "
-                                  "(line.product_id.display_name, self.location_id.display_name"))
+            if self.ncp_type == 'frozen_straw':
+                if not line.lot_id:
+                    raise UserError(_("Please select a lot for straw products!"))
 
-            self.env['stock.quant'].search([
-                ('product_id', '=', line.product_id.id),
-                ('location_id', '=', self.location_id.id)
-            ]).sudo().write({
-                'quantity': product_qty - line.quantity
-            })
+                # Find the stock.quant record for the specific product and lot
+                quant = self.env['stock.quant'].sudo().search([
+                    ('product_id', '=', line.product_id.id),
+                    ('location_id', '=', self.location_id.id),
+                    ('lot_id', '=', line.lot_id.id)
+                ], limit=1)
+
+                if quant.quantity < line.quantity:
+                    raise UserError(_("Not enough quantity in lot %s for product %s at location %s.") %
+                                    (line.lot_id.name, line.product_id.display_name, self.location_id.display_name))
+
+                # Reduce the quantity from the specific lot
+                quant.sudo().write({
+                    'quantity': quant.quantity - line.quantity
+                })
+
+            elif self.ncp_type == 'others':
+                # Find the stock.quant record for the specific product and location
+                quant = self.env['stock.quant'].sudo().search([
+                    ('product_id', '=', line.product_id.id),
+                    ('location_id', '=', self.location_id.id)
+                ], limit=1)
+
+                if quant.quantity < line.quantity:
+                    raise UserError(_("Not enough quantity for the product %s at location %s.") %
+                                    (line.product_id.display_name, self.location_id.display_name))
+
+                # Reduce the quantity from the location
+                quant.sudo().write({
+                    'quantity': quant.quantity - line.quantity
+                })
+
+        self.is_adjusted = True
 
 
 class NCPLine(models.Model):
@@ -123,6 +149,8 @@ class NCPLine(models.Model):
     name = fields.Char(string="Reference", readonly=True, copy=False)
     ncp_id = fields.Many2one('ncp.ncp', string="NCP")
     product_id = fields.Many2one('product.product', string="Product", help="Product of the NCP")
+    lot_id = fields.Many2one('stock.lot', string='Lot', domain="[('product_id', '=', product_id)]",
+                             help='Lot of the straw you want to select for NCP')
     quantity = fields.Integer(string="Quantity", help="Quantity of the NCP")
     uom_id = fields.Many2one('uom.uom', string="UoM", related="product_id.uom_id", help="UoM of the NCP")
     remarks = fields.Text(string="Cause of NCP", help="Cause of the NCP")

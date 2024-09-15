@@ -32,3 +32,4 @@ brac_animal_profile.access_feed_planning_line,access_feed_planning_line,brac_ani
 brac_animal_profile.access_feed_delivery,access_feed_delivery,brac_animal_profile.model_feed_delivery,base.group_user,1,1,1,1
 brac_animal_profile.access_feed_delivery_line,access_feed_delivery_line,brac_animal_profile.model_feed_delivery_line,base.group_user,1,1,1,1
 brac_animal_profile.access_feeding_line,access_feeding_line,brac_animal_profile.model_feeding_line,base.group_user,1,1,1,1
+brac_animal_profile.access_animal_stage_change,access_animal_stage_change,brac_animal_profile.model_animal_stage_change,base.group_user,1,1,1,1

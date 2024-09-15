@@ -4,12 +4,22 @@
         <field name="name">view.cs.quotation.order.form</field>
         <field name="model">cs.quotation.order</field>
         <field name="arch" type="xml">
-            <form>
+            <form delete="false">
+                <header>
+                    <button string="Confirm" name="confirm" type="object"
+                            class="oe_hightlight btn btn-primary"
+                            invisible="state not in ('draft', 'confirm')"/>
+                    <button string="Cancel" name="cancel" type="object"
+                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirm,done"
+                           readonly="1"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="name"/>
                         <field name="rfq_id"/>
-                        <field name="vendor_id"/>
+                        <field name="vendor_id" widget="many2one_avatar_user"/>
                         <field name="partner_ref"/>
                         <field name="expected_delivery_date"/>
                         <field name="payment_terms"/>

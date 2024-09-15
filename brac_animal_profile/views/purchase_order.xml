@@ -13,8 +13,8 @@
                 <field name="date_of_birth" column_invisible="parent.is_animal_purchase == False"
                        required="parent.is_animal_purchase == True"/>
                 <field name="specification" column_invisible="parent.is_animal_purchase == False"/>
-                <field name="blood_percentage_id" column_invisible="parent.is_animal_purchase == False"/>
-                <field name="breed_id" column_invisible="parent.is_animal_purchase == False"/>
+                <field name="blood_percentage_id" column_invisible="parent.is_animal_purchase == False" string="Blood % / Breed"/>
+<!--                <field name="breed_id" column_invisible="parent.is_animal_purchase == False"/>-->
             </xpath>
         </field>
     </record>

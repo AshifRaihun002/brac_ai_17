@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="inherited_mrp_production_form_view" model="ir.ui.view">
+        <field name="name">inherit.mrp.production.view</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="button_semen_collection" type="object" string="Semen Collection Done" class="btn-info"
+                        invisible="state != 'confirmed'" groups="brac_production.group_brac_production_user"/>
+
+                <button name="button_processing_unit" type="object" string="Processing Unit Done" class="btn-primary"
+                        invisible="state != 'semen_collection'" groups="brac_production.group_processing_unit_user"/>
+
+                <button name="check_filling_sealing_quality" type="object" string="QC (Filling, Sealing, Printing)"
+                        class="btn-outline-info"
+                        invisible="state != 'processing_unit'" groups="brac_production.group_brac_production_qc_user"/>
+
+                <button name="check_motility_intensity" type="object" string="Check Motility &amp; Intensity"
+                        class="btn-outline-success" invisible="state != 'freezing_zone'" groups="brac_production.group_brac_production_qc_user"/>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='product_id']" position="before">
+                <field name="planning_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"/>
+                <field name="group_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"/>
+                <field name="breed_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"/>
+                <field name="animal_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"/>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/label[@for='product_qty']" position="attributes">
+                <attribute name="string">Straw Quantity</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[2]/field[@name='user_id']" position="after">
+                <field name="first_ejaculation_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'"/>
+                <field name="second_ejaculation_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'"/>
+                <field name="total_ejaculation_qty" groups="brac_production.group_brac_production_user"/>
+                <field name="filling_sealing_printing_final_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'"/>
+                <field name="final_qc_qty" groups="brac_production.group_brac_production_qc_user" readonly="state == 'done'"/>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='components']" position="after">
+                <page name="processing_unit_tab" string="Processing Unit"
+                      invisible="state not in ('semen_collection', 'processing_unit', 'filling_sealing_qc_fail', 'freezing_zone', 'processing_unit_mi', 'processing_unit_mi_fail', 'done')"
+                      groups="brac_production.group_processing_unit_user">
+                    <group>
+                        <group>
+                            <field name="processing_unit_expected_straw_qty"
+                                   groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="diluter_added" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="number_of_straw_printed" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="raw_semen_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="inherited_mrp_production_quality_check_form_view" model="ir.ui.view">
+        <field name="name">inherit.mrp.production.quality.check.view</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="quality_mrp.mrp_production_view_form_inherit_quality"/>
+        <field name="arch" type="xml">
+            <button name="check_quality" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+
+            <button name="button_quality_alert" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+
+            <button name="button_quality_alert" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+        </field>
+    </record>
+</odoo>

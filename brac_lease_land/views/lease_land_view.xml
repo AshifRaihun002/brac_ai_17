@@ -130,12 +130,12 @@
     </record>
 
     <menuitem id="root_lease_land_menu"
-              name="Laese Land"
+              name="Lease Land"
               web_icon="brac_lease_land,static/description/icon.png"
               sequence="60"/>
 
     <menuitem id="lease_land_menu"
-              name="Laese Land"
+              name="Lease Land"
               parent="brac_lease_land.root_lease_land_menu"
               action="action_lease_land"
               sequence="100"/>
