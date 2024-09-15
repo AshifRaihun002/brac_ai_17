@@ -44,7 +44,10 @@ class SalesTargetLine(models.Model):
 class SalesTarget(models.Model):
     _name = 'brac.sales.target'
     _description = 'Sales Target'
-
+    _sql_constraints = [
+        ('unique_target', 'UNIQUE(fiscal_year, asc_id)',
+         'An asc can exists only in a specific fiscal year.')
+    ]
     name = fields.Char(string="Name", required=True, copy=False, readonly=True, index=True, default='New')
 
     asc_id = fields.Many2one('misl.area.sales.center', string="ASC", required=True)
@@ -215,9 +218,14 @@ class SalesTarget(models.Model):
     #     return report_data
 
 
+
 class ProductSalesTargetLine(models.Model):
     _name = 'brac.product.sales.target.line'
     _description = 'Product Sales Target Line'
+    _sql_constraints = [
+        ('unique_product_per_target', 'UNIQUE(sales_target_id, product_id, month)',
+         'A product can only have one target per month in a specific sales target.')
+    ]
 
     name = fields.Char(string="Description")
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
@@ -234,10 +242,6 @@ class ProductSalesTargetLine(models.Model):
     completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage',
                                          store=True)
 
-    _sql_constraints = [
-        ('unique_product_per_target', 'UNIQUE(sales_target_id, product_id, month)',
-         'A product can only have one target per month in a specific sales target.')
-    ]
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):
@@ -280,6 +284,7 @@ class ProductSalesTargetLine(models.Model):
                 start_date, end_date = self._get_month_date_range(record.sales_target_id.date_from,
                                                                   record.sales_target_id.date_to, record.month)
                 total_sales_lines = SaleOrder.search([
+                    ('asc_id', '=', record.sales_target_id.asc_id.id),
                     ('date_order', '>=', start_date),
                     ('date_order', '<=', end_date),
                     ('state', '=', 'sale')

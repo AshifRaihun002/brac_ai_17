@@ -1,5 +1,5 @@
 from odoo import models, fields, api, _
-from datetime import datetime, date
+from datetime import datetime, date, time
 import calendar
 
 
@@ -144,19 +144,19 @@ class AISPSalesTargetLine(models.Model):
     def _compute_completion_percentage(self):
         SaleOrder = self.env['sale.order']
         for record in self:
-            start_date, end_date = self._get_month_date_range(record.sales_target_id.date_from,
+            start_date_time, end_date_time = self._get_month_date_range(record.sales_target_id.date_from,
                                                               record.sales_target_id.date_to, record.month)
             total_sales = SaleOrder.search([
                 ('partner_id', '=', record.aisp_id.id),
-                ('date_order', '>=', start_date),
-                ('date_order', '<=', end_date),
+                ('date_order', '>=', start_date_time),
+                ('date_order', '<=', end_date_time),
                 ('state', '=', 'sale')  # or 'done' if that's the final state
             ]).mapped('order_line.qty_invoiced')
             total_sales_amount = sum(total_sales)
             # willbe removed afer saleorder properly integrated
             record.target_achieved = total_sales_amount
             record.completion_percentage = (
-                                                       total_sales_amount / record.target_value) * 100 if record.target_value else 0
+                                                   total_sales_amount / record.target_value) * 100 if record.target_value else 0
             # record.completion_percentage = (total_sales_amount / record.target_achieved) * 100 if record.target_achieved else 0
 
     def _get_month_date_range(self, from_date, to_date, selected_month):
@@ -185,7 +185,9 @@ class AISPSalesTargetLine(models.Model):
         if last_day > to_date:
             last_day = to_date
 
-        return first_day, last_day
+        first_datetime = datetime.combine(first_day, time.min)  # First moment of the first day
+        last_datetime = datetime.combine(last_day, time.max)
+        return first_datetime, last_datetime
 
     # @api.model
     # def create(self, vals):

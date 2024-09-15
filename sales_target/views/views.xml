@@ -98,6 +98,18 @@
             </form>
         </field>
     </record>
+    <record id="view_sales_target_pivot" model="ir.ui.view">
+        <field name="name">sales.target.pivot</field>
+        <field name="model">brac.sales.target</field>
+        <field name="arch" type="xml">
+            <pivot string="Sales Pivot">
+                <field name="name" type="row"/>
+                <field name="asc_id" type="col"/>
+                <field name="yearly_sales_target_quantity" type="measure"/>
+                <field name="target_achieved_percentage" type="measure"/>
+            </pivot>
+        </field>
+    </record>
 
     <record id="view_sales_target_tree" model="ir.ui.view">
         <field name="name">sales.target.tree</field>
@@ -117,7 +129,7 @@
     <record id="action_sales_target" model="ir.actions.act_window">
         <field name="name">Sales Targets</field>
         <field name="res_model">brac.sales.target</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">tree,form,pivot</field>
         <field name="view_id" ref="view_sales_target_tree"/>
     </record>
 

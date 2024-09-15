@@ -62,7 +62,7 @@ class AreaSalesCenter(models.Model):
     number_of_union = fields.Integer(string='Number of Unions')
     number_of_union_covered = fields.Integer(string='Number of Unions Covered')
 
-    number_of_AISP = fields.Integer(string='Total Number of AISP',compute = '_calculated_aisp_covered')
+    number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered')
     number_of_cattle = fields.Integer(string='Number of Cattle')
     number_of_goat = fields.Integer(string='Number of Goats')
     number_of_buffalo = fields.Integer(string='Number of Buffalo')
