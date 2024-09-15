@@ -150,39 +150,50 @@
                                                             <t t-esc="sale_line[target_col]"/>
                                                         </t>
                                                         <t t-else="">
-                                                            <t t-set="percent_col" t-value="(sale_line[achieve_col]/sale_line[target_col])*100"/>
+                                                            <t t-set="percent_col"
+                                                               t-value="(sale_line[achieve_col]/sale_line[target_col])*100"/>
                                                             <t t-esc="'%.2f' % percent_col"/>
                                                         </t>
                                                     </td>
 
 
                                                     <!--cumulative -->
-                                                    <td class="text-center">
-                                                        <t t-set="cum_target_row"
-                                                           t-value="no_of_months[targets]+'_target'"/>
-                                                        <t t-set="cum_total_target_row"
-                                                           t-value="cum_total_target_row + sale_line[cum_target_row]"/>
-                                                        <t t-esc="cum_total_target_row"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-set="cum_achieve_row"
-                                                           t-value="no_of_months[targets]+'_achieve'"/>
-                                                        <t t-set="cum_total_achieve_row"
-                                                           t-value="cum_total_achieve_row + sale_line[cum_achieve_row]"/>
-                                                        <t t-esc="cum_total_achieve_row"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-if="cum_total_target_row == 0">
-                                                            <t t-esc="cum_total_target_row"/>
-                                                        </t>
-                                                        <t t-else="">
-                                                            <t t-set="cum_percent_row"
-                                                               t-value="(cum_total_achieve_row/cum_total_target_row)*100"/>
-                                                            <t t-esc="'%.2f' % cum_percent_row"/>
-                                                        </t>
-                                                    </td>
+                                                    <!--                                                    <t>-->
+                                                    <!--                                                        <t t-set="cum_target_row"-->
+                                                    <!--                                                           t-value="no_of_months[targets]+'_target'"/>-->
+                                                    <!--                                                        <t t-set="cum_total_target_row"-->
+                                                    <!--                                                           t-value="cum_total_target_row + sale_line[cum_target_row]"/>-->
+
+
+                                                    <!--                                                        <t t-set="cum_achieve_row"-->
+                                                    <!--                                                           t-value="no_of_months[targets]+'_achieve'"/>-->
+                                                    <!--                                                        <t t-set="cum_total_achieve_row"-->
+                                                    <!--                                                           t-value="cum_total_achieve_row + sale_line[cum_achieve_row]"/>-->
+
+
+                                                    <!--                                                        <t t-if="cum_total_target_row == 0">-->
+                                                    <!--                                                            <t t-set="cum_total_target_row"-->
+                                                    <!--                                                               t-value="cum_total_target_row"/>-->
+                                                    <!--                                                        </t>-->
+                                                    <!--                                                        <t t-else="">-->
+                                                    <!--                                                            <t t-set="cum_percent_row"-->
+                                                    <!--                                                               t-value="(cum_total_achieve_row/cum_total_target_row)*100"/>-->
+                                                    <!--                                                        </t>-->
+                                                    <!--                                                    </t>-->
                                                 </t>
 
+
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['total_target']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['total_target']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-if="sale_line['cumulative_percentage']">
+                                                        <t t-esc="'%.2f' % sale_line['cumulative_percentage']"/>
+                                                    </t>
+                                                </td>
                                             </tr>
                                         </t>
 

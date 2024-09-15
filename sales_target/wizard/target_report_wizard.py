@@ -45,7 +45,7 @@ class SalesTargetWizard(models.TransientModel):
     def action_fetch_data(self):
         """Fetch data dynamically for the selected months and report type."""
         sales_target_model = self.env['brac.sales.target']
-        if self.fiscal_year is not self.month_selection:
+        if self.fiscal_year and not self.month_selection:
             months_in_fiscal_year = []
             month_record = self.env['custom.month.selection'].search([])
             if month_record:

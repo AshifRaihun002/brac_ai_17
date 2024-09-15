@@ -3,7 +3,7 @@
     <data>
         <template id="report_brac_target_achivement_wizard">
             <t t-call="web.html_container">
-                <t t-foreach="docs" t-as="l">
+                <t t-foreach="docs" t-as="o">
                     <t t-call="sales_target.brac_sales_external_layout">
                         <style>
                             .page {
@@ -29,7 +29,7 @@
                             }
                         </style>
                         <div class="page">
-                            <t t-set="line" t-value="l.action_fetch_data()"/>
+                            <t t-set="line" t-value="o.action_fetch_data()"/>
                             <t t-set="no_of_months" t-value="line['data']['selected_months']"/>
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
@@ -50,12 +50,12 @@
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
                                         Region AISP Wise Target &amp; Achievement Report Up
-<!--                                        <span class="text-capitalize">-->
-<!--                                            <t t-esc="no_of_months[-1]"/>-->
-<!--                                        </span>-->
-<!--                                        <span class="text-capitalize">-->
-<!--                                            - <t t-esc="o.fiscal_year.date_from.strftime('%G')"/>-->
-<!--                                        </span>-->
+                                        <span class="text-capitalize">
+                                            <t t-esc="no_of_months[-1]"/>
+                                        </span>
+                                        <span class="text-capitalize">
+                                            - <t t-esc="o.fiscal_year.date_from.strftime('%G')"/>
+                                        </span>
                                     </h5>
                                 </div>
                             </div>
