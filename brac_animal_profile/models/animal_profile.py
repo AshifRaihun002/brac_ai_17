@@ -84,6 +84,9 @@ class AnimalProfile(models.Model):
     feeding_line_ids = fields.One2many('feeding.line', 'animal_id', string="Feeding Lines")
     product_id = fields.Many2one('product.product', string="Product", help="Product of the Animal")
     lot_id = fields.Many2one('stock.lot', string="Lot", help="Lot of the Animal")
+    production_lot_id = fields.Many2one('stock.lot', string="Production Lot", help="Production Lot of the animal")
+    straw_product_id = fields.Many2one('product.product', string='Straw of the Bull', tracking=True,
+                                       help="Straw Product")
 
     @api.depends('date_of_birth')
     def _compute_animal_age(self):
@@ -229,7 +232,7 @@ class AnimalProfile(models.Model):
                 'marked_as_bull': True,
             }
             self.write({'marked_as_bull': True})
-            self.env['animal.profile'].create(bull_values)
+            self.env['animal.profile'].sudo().create(bull_values)
 
         return True
 
@@ -251,3 +254,26 @@ class AnimalProfile(models.Model):
                 'default_animal_id': self.id,
             },
         }
+
+    def write(self, vals):
+        res = super(AnimalProfile, self).write(vals)
+        if 'state' in vals:
+            for record in self:
+                # Check if the state is changing to production and if the production_lot_id is not already set
+                if vals.get('state') == 'production' and not record.production_lot_id:
+                    if not record.straw_product_id:
+                        raise UserError(_('Straw Product must be selected!!'))
+
+                    # Create a new production lot
+                    production_lot = self.env['stock.lot'].sudo().create({
+                        'name': f"{record.name} {record.animal_name if record.animal_name else ''}",
+                        'product_id': record.straw_product_id.id,
+                        'animal_id': record.id
+                    })
+                    # Set the new production_lot_id in vals
+                    record.sudo().write({'production_lot_id': production_lot.id})
+
+        return res
+
+
+
