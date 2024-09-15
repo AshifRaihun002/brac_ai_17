@@ -133,10 +133,13 @@ class SalesTargetWizard(models.TransientModel):
                     if region_name not in asc_data[zone_name]:
                         asc_data[zone_name][region_name] = []
                     line_data = {
+                        'sl_no': sl_no,
                         'zone': zone_name,
                         'region': region_name,
                         'asc_name': asc_name,
                         'asm_name': line.sales_target_id.asm_id.name,
+                        'aisp_id': line.aisp_id.id,
+
                         'cumulative_percentage': 0,  # Initialize cumulative percentage
                         'remarks': self.remarks or '',
                         'target_data': [],
@@ -180,13 +183,27 @@ class SalesTargetWizard(models.TransientModel):
         }
 
     def preview_pdf_taget_achieve(self, report_type: str = "qweb-html"):
-        report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
-        report.sudo().write({"report_type": report_type})
-        return report.report_action(self)
+        if self.report_type == 'aisp':
+            report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        elif self.report_type == 'asc':
+            report = self.env.ref("sales_target.action_report_asc_asm_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
 
     def print_pdf_taget_achieve(self):
-        report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
-        report.sudo().write({"report_type": "qweb-pdf"})
+        if self.report_type == 'aisp':
+            report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": "qweb-pdf"})
 
-        data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
+
+        elif self.report_type == 'asc':
+            report = self.env.ref("sales_target.action_report_asc_asm_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": "qweb-pdf"})
+
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
