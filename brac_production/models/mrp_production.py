@@ -42,6 +42,9 @@ class MrpProductionStraw(models.Model):
     after_dilution_intensity = fields.Float(string='After Dilution Intensity', tracking=True)
     filling_sealing_printing_final_qty = fields.Float(string='Filling Sealing Printing Final Qty')
 
+    production_type = fields.Selection([('semen_straw', 'Straw'), ('other', 'Others')], default='semen_straw',
+                                       tracking=True, help='Type of the Production')
+
     @api.depends('first_ejaculation_qty', 'second_ejaculation_qty')
     def _compute_total_ejaculation_qty(self):
         for rec in self:
@@ -126,7 +129,9 @@ class MrpProductionStraw(models.Model):
     @api.depends('state', 'product_qty', 'qty_producing')
     def _compute_show_produce(self):
         for production in self:
-            state_ok = production.state in ('processing_unit_mi', 'to_close')
+            state_ok = production.production_type == 'semen_straw' and production.state in \
+                       ('processing_unit_mi', 'to_close') or production.production_type == 'other' \
+                       and production.state in ('confirmed', 'progress', 'to_close')
             qty_none_or_all = production.qty_producing in (0, production.product_qty)
             production.show_produce_all = state_ok and qty_none_or_all
             production.show_produce = state_ok and not qty_none_or_all
