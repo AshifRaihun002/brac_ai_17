@@ -28,6 +28,7 @@ class QuotationOrder(models.Model):
         ('done', "Approved"),
         ('cancel', 'Cancel'),
     ], default='draft', string='State', tracking=True)
+    price_history_ids = fields.One2many('price.history', 'qo_id', string='Price History')
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -44,11 +45,25 @@ class QuotationOrder(models.Model):
 
     def confirm(self):
         for record in self:
+            record.state = 'confirm'
+
+    def approved(self):
+        for record in self:
             record.state = 'done'
 
     def cancel(self):
         for record in self:
             record.state = 'cancel'
 
-
-
+    def price_negotiation(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Price Negotiation'),
+            'res_model': 'price.negotiation',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_qo_id': self.id,
+            },
+        }
