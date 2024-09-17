@@ -183,3 +183,81 @@ class SentBackWizardSingleSource(models.TransientModel):
             raise ValidationError(_("No previous stage found to send back."))
 
 
+
+class SentBackWizardPurchase(models.TransientModel):
+    _name = 'sent.back.wizard.po'
+
+
+    note = fields.Text(string='Note')
+
+    def send_back_po(self):
+        po_id = self.env.context.get('active_id')
+        po = self.env['purchase.order'].browse(po_id)
+        if not po_id:
+            raise ValidationError(_("No requisition associated with this record."))
+
+        current_stage_sequence = po.stage_id.sequence
+
+        # Find the previous stage in the same approval config
+        previous_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', po.stage_id.config_id.id),
+                ('sequence', '<', current_stage_sequence),
+            ], order = 'sequence desc', limit=1
+        )
+
+        if previous_stage:
+            # Update the stage_id of the requisition to the previous stage
+
+            # Log the send back action in approval history
+            self.env['po.approval.history'].create({
+                'action_type': 'sent_back',
+                'po_id': po_id,
+                'stage_id': po.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now(),
+                'note': self.note,
+            })
+            po.write({'stage_id': previous_stage.id})
+        else:
+            raise ValidationError(_("No previous stage found to send back."))
+
+
+
+class SentBackWizardInvoice(models.TransientModel):
+    _name = 'sent.back.wizard.invoice'
+
+
+    note = fields.Text(string='Note')
+
+    def send_back_invoice(self):
+        invoice_id = self.env.context.get('active_id')
+        invoice = self.env['account.move'].browse(invoice_id)
+        if not invoice_id:
+            raise ValidationError(_("No requisition associated with this record."))
+
+        current_stage_sequence = invoice.stage_id.sequence
+
+        # Find the previous stage in the same approval config
+        previous_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', invoice.stage_id.config_id.id),
+                ('sequence', '<', current_stage_sequence),
+            ], order = 'sequence desc', limit=1
+        )
+
+        if previous_stage:
+            # Update the stage_id of the requisition to the previous stage
+
+            # Log the send back action in approval history
+            self.env['po.approval.history'].create({
+                'action_type': 'sent_back',
+                'po_id': invoice_id,
+                'stage_id': invoice.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now(),
+                'note': self.note,
+            })
+            invoice.write({'stage_id': previous_stage.id})
+        else:
+            raise ValidationError(_("No previous stage found to send back."))

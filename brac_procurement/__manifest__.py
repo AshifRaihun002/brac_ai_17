@@ -24,6 +24,7 @@
         'wizard/delivery_schedule_wizard.xml',
         'wizard/ref_delivery_schedule_wizard.xml',
         'wizard/ref_time_extension.xml',
+        'wizard/stock_picking_wizard_qc_view.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
@@ -41,6 +42,9 @@
         'views/single_source_req.xml',
         'views/inherit_purchase_order_view.xml',
         'views/supplier_custom_fields.xml',
+        'views/inherit_account_move_view.xml',
+        'views/stock_picking_inherite_view.xml',
+        'views/procurement_plan_view.xml',
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',

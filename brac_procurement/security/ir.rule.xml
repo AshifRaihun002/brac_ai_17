@@ -138,5 +138,20 @@
             <field name="perm_create" eval="0"/>
             <field name="perm_unlink" eval="0"/>
         </record>
+
+        <record id="rule_procurement_plan_manager" model="ir.rule">
+            <field name="name">Procurement Plan Manager</field>
+            <field name="model_id" ref="model_procurement_plan"/>
+            <field name="groups" eval="[(4, ref('group_procurement_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+
+        <!-- Rule for procurement users: can access their own procurement plans -->
+        <record id="rule_procurement_plan_user" model="ir.rule">
+            <field name="name">Procurement Plan User</field>
+            <field name="model_id" ref="model_procurement_plan"/>
+            <field name="groups" eval="[(4, ref('group_procurement_user'))]"/>
+            <field name="domain_force">[('initiator', '=', user.id)]</field>
+        </record>
     </data>
 </odoo>

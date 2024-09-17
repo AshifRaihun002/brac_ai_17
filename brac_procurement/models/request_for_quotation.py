@@ -199,11 +199,21 @@ class RequestForQuotation(models.Model):
         copy=True, auto_join=True
     )
 
-    brac_tender_template = fields.One2many(
+    brac_tender_template_id = fields.Many2one(
         comodel_name='brac.tender.template',
-        inverse_name='rfq_id',
+        # inverse_name='rfq_id',
         string="Tender Template",
-        copy=True, auto_join=True)
+        copy=True, ondelete='set null')
+
+    tender_type = fields.Selection([
+            ('qm', "QM"),
+            ('ltm', "LTM"),
+            ('dd', "DD"),
+            ('dp', "DP"),
+            ('fp', "FP"),
+        ], default='ltm', string="Template Type", required=True)
+
+    tender_doc = fields.Html(string='Tender Template', store=True)
 
     procurement_id = fields.Many2one(
         comodel_name='procurement.process',
@@ -259,6 +269,23 @@ class RequestForQuotation(models.Model):
 
     default_evaluation_criteria_ids = fields.Many2many('brac.evaluation.criteria', string='Default Evaluation Criteria')
     default_tender_criteria_ids = fields.Many2many('brac.tender.submission.criteria', string='Default submission Criteria')
+
+    @api.onchange('brac_tender_template_id')
+    def update_tender_tem(self):
+        for record in self:
+            if record.brac_tender_template_id:
+                record.tender_doc = record.brac_tender_template_id.brac_template or ""
+            else:
+                record.tender_doc = ""
+
+    @api.onchange('brac_tender_template_id')
+    def update_tender_type(self):
+        for record in self:
+            if record.brac_tender_template_id:
+                record.tender_type = record.brac_tender_template_id.tender_template_type or ""
+            else:
+                record.tender_type = ""
+
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):

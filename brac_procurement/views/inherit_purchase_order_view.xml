@@ -6,11 +6,20 @@
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
 
+            <xpath expr="//button[@name='button_confirm'][1]" position="attributes">
+                <attribute name="invisible">state in ('draft','purchase','done')</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='button_confirm'][2]" position="attributes">
+                <attribute name="invisible">state in ('draft','purchase','done')</attribute>
+            </xpath>
 
             <xpath expr="//header/button[@name='button_confirm']" position="after">
                 <!-- Approve button -->
                 <button name="approve_po" type="object" string="Approve" class="oe_highlight"
-                        invisible="state in ('purchase  ')"/>
+                        invisible="state in ('purchase')"/>
+                <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                            invisible="state in ('purchase','done')"/>
             </xpath>
             <header>
                 <field name="stage_id"
@@ -21,13 +30,16 @@
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">
                 <field name="product_domain_ids" column_invisible="True"/>
             </xpath>
-
-            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="attributes">
-                <attribute name="domain">[('id', 'in', product_domain_ids)]</attribute>
-            </xpath>
+            <!--              This line is adding the domain in odoo view inherit from parent view using the py function dynamic domain in odoo17-->
+            <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="attributes">-->
+            <!--                <attribute name="domain">[('id', 'in', product_domain_ids)]</attribute>-->
+            <!--            </xpath>-->
 
             <xpath expr="//field[@name='currency_id']" position="after">
                 <field name="procurement_method" widget="selection" required="True"/>
+            </xpath>
+            <xpath expr="//field[@name='procurement_method']" position="after">
+                <field name="rfq_id" widget="many2one"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="purchase_type" widget="selection" required="True"/>
@@ -66,7 +78,12 @@
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
                 <field name="req_ids" column_invisible="False"/>
             </xpath>
-            
+
+            <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
+                <field name="rfq_line_ids" column_invisible="1"/>
+            </xpath>
+
+
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">
                 <field name="specification" column_invisible="False"/>
             </xpath>
@@ -74,8 +91,13 @@
                 <field name="requisition_line_ids" column_invisible="True"
                        domain="[('requisition_id', 'in', req_ids)]"/>
             </xpath>
-            <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
-                <field name="lot_no" column_invisible="False"/>
+            <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">-->
+            <!--                <field name="rfq_zero" column_invisible="1"/>-->
+            <!--                <field name="lot_id" column_invisible="rfq_zero"/>-->
+            <!--            </xpath>-->
+
+            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">
+                <field name="lot_id" column_invisible="not parent.rfq_id"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Terms And Condition">
@@ -99,6 +121,19 @@
                     </field>
                 </page>
 
+                <page string="Price History">
+                    <field name="price_history_ids">
+                        <tree string="Price History">
+                            <field name="purchase_order_line_id"/>
+                            <field name="product_id"/>
+                            <field name="old_price"/>
+                            <field name="new_price"/>
+                            <field name="change_date"/>
+                            <field name="user_id"/>
+                        </tree>
+                    </field>
+                </page>
+
             </xpath>
 
         </field>
@@ -116,7 +151,6 @@
                 <field name="req_ids"/>
                 <field name="requisition_line_ids"/>
                 <field name="product_id"/> <!-- Ensure this field is included here -->
-                <field name="lot_no"/>
             </xpath>
 
         </field>
@@ -130,7 +164,19 @@
         <field name="domain">[('approval_type', '=', 'po')]</field>
     </record>
 
-    <menuitem id="menu_po_approval_config" name="PO Approval Config" parent="purchase.menu_purchase_config"
-              action="action_po_approval" sequence="15"/>
+<!--    <menuitem id="menu_po_approval_config" name="PO Approval Config" parent="purchase.menu_purchase_config"-->
+<!--              action="action_po_approval" sequence="20"/>-->
+
+    <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"
+              action="action_po_approval" sequence="16"/>
+
+<!--    <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">-->
+<!--        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>-->
+<!--    </record>-->
+
+    <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
+
 
 </odoo>

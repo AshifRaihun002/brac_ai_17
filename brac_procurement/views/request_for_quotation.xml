@@ -70,7 +70,7 @@
                         <group>
                             <field name="remarks"/>
                             <field name="copy_from_requisition" options="{'no_create': False, 'no_open': False}"
-                                           widget="boolean_toggle"/>
+                                   widget="boolean_toggle"/>
                         </group>
                         <notebook>
                             <page string="RFQ Lines">
@@ -169,14 +169,20 @@
                             </page>
 
                             <page string="Tender Template">
-                                <field name="brac_tender_template" options="{'no_create': False, 'no_open': False}">
-                                </field>
+                                <group>
+                                    <field name="brac_tender_template_id"
+                                           options="{'no_create': False, 'no_open': False}" widget=""/>
+                                    <field name="tender_type"/>
+                                    <field name="tender_doc"/>
+                                </group>
+
                             </page>
 
                             <page string="Tender Submission Detes">
 
                                 <group readonly="state in ('done', 'cancel')">
-                                    <field name="tender_submission_date" widget="date" readonly="state in ('done', 'cancel')"/>
+                                    <field name="tender_submission_date" widget="date"
+                                           readonly="state in ('done', 'cancel')"/>
                                     <field name="tender_opening_date" options="{'no_create': False, 'no_open': False}"
                                            widget="date" readonly="state in ('done', 'cancel')"/>
                                     <field name="submission_place" readonly="state in ('done', 'cancel')"/>
@@ -299,8 +305,9 @@
 
         <!-- Menu Item -->
         <!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
-        <menuitem id="menu_request_for_quotation" name="Requests for Quotation" parent="purchase.menu_purchase_root"
-                  action="action_request_for_quotation" sequence="14"/>
+        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"
+                  parent="brac_procurement.menu_procurement"
+                  action="action_request_for_quotation" sequence="15"/>
 
         <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
 
