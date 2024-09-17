@@ -71,50 +71,76 @@ class SalesTargetWizard(models.TransientModel):
             aisp_data = {}
             sl_no = 1  # Initialize serial number
             for sales_target in sales_target_model.search(domain):
+                zone_name = sales_target.asc_id.zone_id.name if sales_target.asc_id.zone_id else 'No Zone'
+                region_name = sales_target.asc_id.region_id.name if sales_target.asc_id.region_id else 'No Region'
+                asc_name = sales_target.asc_id.name
+
+                if zone_name not in aisp_data:
+                    aisp_data[zone_name] = {}
+
+                if region_name not in aisp_data[zone_name]:
+                    aisp_data[zone_name][region_name] = {}
+
+                month_records = {}
+                for i in range(len(selected_months_numbers)):
+                    month_name = calendar.month_name[selected_months_numbers[i]]
+                    target_key = f'{month_name.lower()}_target'
+                    achieve_key = f'{month_name.lower()}_achieve'
+                    percent_key = f'{month_name.lower()}_percentage'
+                    month_records[target_key] = 0
+                    month_records[achieve_key] = 0
+                    month_records[percent_key] = 0
+
                 for line in sales_target.aisp_sales_target_line_ids:
-                    zone_name = line.asc_id.zone_id.name if line.asc_id.zone_id else 'No Zone'
-                    region_name = line.asc_id.region_id.name if line.asc_id.region_id else 'No Region'
-                    asc_name = line.asc_id.name
-
-                    if zone_name not in aisp_data:
-                        aisp_data[zone_name] = {}
-
-                    if region_name not in aisp_data[zone_name]:
-                        aisp_data[zone_name][region_name] = []
-
                     line_data = {
                         'sl_no': sl_no,  # Serial number for each line
                         'zone': zone_name,
                         'region': region_name,
                         'asc_name': asc_name,
-                        'aisp_name': line.aisp_id.name,
-                        'aisp_id': line.aisp_id.id,
                         'target_data': [],
+                        'remarks': self.remarks or '',
+
                         'total_target': 0,
-                        'total_achieve': 0,
-                        'remarks': self.remarks or ''
+                        'total_achieve': 0
                     }
-                    for month in selected_months:
-                        target_key = f'{month.name.lower()}_target'
-                        achieve_key = f'{month.name.lower()}_achieve'
-                        if int(line.month) == int(month.month):
+                    for i in range(len(selected_months_numbers)):
+                        month_name = calendar.month_name[selected_months_numbers[i]]
+                        target_key = f'{month_name.lower()}_target'
+                        achieve_key = f'{month_name.lower()}_achieve'
+                        percent_key = f'{month_name.lower()}_percentage'
+                        if not line_data.get('target_key'):
+                            line_data[target_key] = 0
+                        if not line_data.get('achieve_key'):
+                            line_data[achieve_key] = 0
+                        if not line_data.get('percent_key'):
+                            line_data[percent_key] = 0
+
+                        if int(line.month) == selected_months_numbers[i]:
+                            if line.aisp_id.id not in aisp_data[zone_name][region_name]:
+                                line_data['aisp_name'] = line.aisp_id.name
+                                line_data['aisp_id'] = line.aisp_id.id
+                                aisp_data[zone_name][region_name][line.aisp_id.id] = line_data
+                                aisp_data[zone_name][region_name][line.aisp_id.id].update(**month_records, )
+
                             target_value = line.target_value
                             achieved_value = line.target_achieved
-                            line_data[target_key] = target_value
-                            line_data[achieve_key] = achieved_value
-                            line_data['total_target'] += target_value
-                            line_data['total_achieve'] += achieved_value
-                        else:
-                            line_data[target_key] = 0
-                            line_data[achieve_key] = 0
+                            aisp_data[zone_name][region_name][line.aisp_id.id][target_key] = target_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id][achieve_key] = achieved_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id][percent_key] = (
+                                                                                                      achieved_value / target_value) * 100 if target_value else 0
+                            # if not line_data.get('total_target'):
+                            #     line_data['total_target'] = target_value
+                            # if not line_data.get('total_achieve'):
+                            #     line_data['total_achieve'] = achieved_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id]['total_target'] += target_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id]['total_achieve'] += achieved_value
 
-                    aisp_data[zone_name][region_name].append(line_data)
-                    sl_no += 1  # Increment serial number for each line
+                            # aisp_data[zone_name][region_name][line.aisp_id.id].update(line_data)
+                            sl_no += 1  # Increment serial number for each line
 
-            # Convert the grouped data into a sorted list format
             for zone_name in sorted(aisp_data.keys()):
                 for region_name in sorted(aisp_data[zone_name].keys()):
-                    for line in aisp_data[zone_name][region_name]:
+                    for line in aisp_data[zone_name][region_name].values():
                         results.append(line)
 
         elif self.report_type == 'asc':
@@ -132,8 +158,15 @@ class SalesTargetWizard(models.TransientModel):
 
                 if region_name not in asc_data[zone_name]:
                     asc_data[zone_name][region_name] = []
-
-
+                month_records = {}
+                for i in range(len(selected_months_numbers)):
+                    month_name = calendar.month_name[selected_months_numbers[i]]
+                    target_key = f'{month_name.lower()}_target'
+                    achieve_key = f'{month_name.lower()}_achieve'
+                    percent_key = f'{month_name.lower()}_percentage'
+                    month_records[target_key] = 0
+                    month_records[achieve_key] = 0
+                    month_records[percent_key] = 0
                 line_data = {
                     'sl_no': sl_no,
                     'zone': zone_name,
@@ -141,23 +174,9 @@ class SalesTargetWizard(models.TransientModel):
                     'asc_name': asc_name,
                     'asm_name': sales_target.asm_id.name,
                     'aisp_no': sales_target.asc_id.number_of_AISP,
-
-                    'cumulative_percentage': 0,  # Initialize cumulative percentage
                     'remarks': self.remarks or '',
                     'target_data': [],
-                    'total_target': 0,
-                    'total_achieve': 0
                 }
-                for month_num in selected_months_numbers:
-                    month_name = calendar.month_name[month_num]
-                    target_key = f'{month_name.lower()}_target'
-                    achieve_key = f'{month_name.lower()}_achieve'
-                    percent_key = f'{month_name.lower()}_percentage'
-
-                    # Set default values for the month
-                    line_data[target_key] = 0
-                    line_data[achieve_key] = 0
-                    line_data[percent_key] = 0
                 for line in sales_target.product_sales_target_line_ids:
 
                     if int(line.month) in selected_months_numbers:
@@ -165,16 +184,29 @@ class SalesTargetWizard(models.TransientModel):
                         target_key = f'{month_name.lower()}_target'
                         achieve_key = f'{month_name.lower()}_achieve'
                         percent_key = f'{month_name.lower()}_percentage'
+                        if not line_data.get('target_key'):
+                            line_data[target_key] = 0
+                        if not line_data.get('achieve_key'):
+                            line_data[achieve_key] = 0
+                        if not line_data.get('percent_key'):
+                            line_data[percent_key] = 0
                         target_value = line.target_value
                         achieved_value = line.target_achieved
                         line_data[target_key] += target_value
                         line_data[achieve_key] += achieved_value
                         line_data[percent_key] = (achieved_value / target_value) * 100 if target_value else 0
+                        if not line_data.get('total_target'):
+                            line_data['total_target'] = 0
+                        if not line_data.get('total_achieve'):
+                            line_data['total_achieve'] = 0
                         line_data['total_target'] += target_value
                         line_data['total_achieve'] += achieved_value
 
-                    line_data['cumulative_percentage'] = (line_data['total_achieve'] / line_data[
-                        'total_target']) * 100 if line_data['total_target'] else 0
+                        line_data['cumulative_percentage'] = (line_data['total_achieve'] / line_data[
+                            'total_target']) * 100 if line_data['total_target'] else 0
+                for key, value in month_records.items():
+                    if key not in line_data:
+                        line_data[key] = value
                 asc_data[zone_name][region_name].append(line_data)
                 sl_no += 1  # Increment serial number for each line
             # Convert the grouped data into a sorted list format
@@ -189,7 +221,8 @@ class SalesTargetWizard(models.TransientModel):
             'doc_model': 'brac.sales.target',
             'data': {
                 'data_lines': results,
-                'selected_months': [month.name for month in selected_months] if self.is_details else [],
+                'selected_months': [calendar.month_name[int(i)].lower() for i in
+                                    selected_months_numbers] if self.is_details else [],
             },
             'docs': self.env['brac.sales.target'].browse(self.env.context.get('active_ids')),
         }
