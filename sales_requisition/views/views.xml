@@ -35,6 +35,7 @@
                                 <field name="total_amount" readonly="1"/>
                                 <field name="received_amount"/>
                                 <field name="remaining_amount" readonly="1"/>
+                                <field name="bull_station_id"/>
                             </group>
                             <group>
                                 <field name="state" readonly="1"/>

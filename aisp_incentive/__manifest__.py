@@ -32,6 +32,7 @@ Long description of module's purpose
         'views/templates.xml',
         'data/ir_sequence_data.xml',
         'wizard/send_back_view.xml',
+        'wizard/incentive_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

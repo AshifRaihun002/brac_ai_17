@@ -51,7 +51,7 @@ class SalesRequisition(models.Model):
     received_amount = fields.Float(string="Received Amount", required=True)
     remaining_amount = fields.Float(string="Remaining Quantity", compute='_compute_remaining_quantity', store=True,
                                     readonly=True)
-
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True)
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),
@@ -232,6 +232,7 @@ class SalesRequisition(models.Model):
         picking_vals = {
             'partner_id': self.aisp_id.id,
             'asc_id': self.asc_id.id,
+            'bull_station_id': self.bull_station_id.id,
             'distribution_line_ids': transfer_lines,
             'requisition_id': self.id,
             # 'origin': self.name,
