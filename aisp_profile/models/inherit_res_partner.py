@@ -8,12 +8,49 @@ class AISP(models.Model):
     aisp_id = fields.Char(string='AISP ID', required=True, readonly=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
     thana_id = fields.Many2one('misl.thana', string='Thana')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    division_id = fields.Many2one('misl.division', string='Division')
+    district_id = fields.Many2one('misl.district', string='District')
+    union_id = fields.Many2one('misl.union', string='Union')
     target_value = fields.Integer(string='Target Value')
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
+    father_name = fields.Char(string=r"Father's/Husband's Name")
+    mother_name = fields.Char(string="Mother Name")
+    blood_group = fields.Selection([
+        ('a+', 'A+'),
+        ('a-', 'A-'),
+        ('b+', 'B+'),
+        ('b-', 'B-'),
+        ('ab+', 'AB+'),
+        ('ab-', 'AB-'),
+        ('o+', 'O+'),
+        ('o-', 'O-'),
+    ], string='Blood Group')
+    nid = fields.Char(string='NID')
+    nid_attachment = fields.Binary(string='NID Attachment')
+    education = fields.Selection([
+        ('ssc', 'SSC'),
+        ('hsc', 'HSC'),
+        ('ba', 'BA'),
+        ('ma', 'MA'),
+        ('bsc', 'BSC'),
+        ('msc', 'MSC'),
+        ('bcom', 'Bcom'),
+        ('mcom', 'Mcom')
+    ])
+    education_certificate = fields.Binary(string='Education Certificate')
+    nominee_name = fields.Char(string='Nominee Name')
+    nominee_nid = fields.Char(string='Nominee NID')
+    nominee_pic = fields.Binary(string='Nominee Picture')
+    aisp_status = fields.Selection([
+        ('active', 'Active'),
+        ('discontinued', 'Discontinued'),
+        ('retired', 'Retired'),
+        ('suspended', 'Suspended')
+    ], string='Status', default='active')
 
     date_of_joining = fields.Datetime(string='Date of Joining')
     date_of_discontinuation = fields.Datetime(string='Date of Discontinuation')
@@ -26,10 +63,10 @@ class AISP(models.Model):
     is_vendor = fields.Boolean(string='Is Vendor', default=False)
     is_aisp = fields.Boolean(string='Is Aisp', default=False)
 
-    @api.onchange('is_aisp')
-    def _onchange_is_aisp(self):
-        if self.is_aisp:
-            self.is_customer = True
+    # @api.onchange('is_aisp')
+    # def _onchange_is_aisp(self):
+    #     if self.is_aisp:
+    #         self.is_customer = True
 
     state = fields.Selection([
         ('draft', 'Draft'),
