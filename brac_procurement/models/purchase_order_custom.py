@@ -1,9 +1,12 @@
+import re
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 from datetime import datetime
+from markupsafe import Markup
 
-class PurcaseOrder(models.Model):
+
+class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
     _description = 'Purchase Order Modification For Brac'
 
@@ -35,23 +38,23 @@ class PurcaseOrder(models.Model):
         string='Price History'
     )
 
-
-
     period_type = fields.Selection([
         ('days', "Days"),
         ('months', "Months"),
         ('years', "Years"),
     ], default='days', string="Period", tracking=True, required=False, readonly=False)
 
-    terms_and_condition_id = fields.Many2one('po.terms.condition', string="Purchase Terms & Condition", store=True,
-                                             tracking=True)
+    terms_and_condition_id = fields.Many2one(
+        'po.terms.condition', string="Purchase Terms & Condition", store=True, tracking=True
+    )
     description = fields.Html(string='Description', store=True)
 
     po_approval_history_ids = fields.One2many(
         comodel_name='po.approval.history',
         inverse_name='po_id',
         string="Approval History",
-        copy=True, auto_join=True)
+        copy=True, auto_join=True
+    )
 
     stage_id = fields.Many2one(
         "approval.line",
@@ -69,15 +72,67 @@ class PurcaseOrder(models.Model):
     # # rfq_zero = fields.Boolean(compute='_compute_rfq_zero', string='RFQ Zero', default=False)
     # #
 
+    title = fields.Text(string="Title")
+    body = fields.Text(string="Message body")
+
+    """HTML template replace with dynamic value and make table"""
+    def _get_field_value(self, obj, field_path):
+        """
+        Traverse and get field values even for nested relational fields like
+        `line_ids.product_id.name`.
+        """
+        fields_chain = field_path.split('.')
+        current_value = obj
+
+        for field_name in fields_chain:
+            if isinstance(current_value, models.Model):
+                # Handle One2many and Many2many fields
+                if hasattr(current_value, field_name):
+                    next_value = getattr(current_value, field_name)
+                    if isinstance(next_value, (list, models.Model)):
+                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
+                            # If the field is a One2many or Many2many relation, recursively get the value
+                            current_value = ', '.join([
+                                str(self._get_field_value(record, '.'.join(fields_chain[fields_chain.index(field_name) + 1:]))) for record in next_value
+                            ])
+                            break
+                        else:
+                            # Handle non-model list fields, if necessary
+                            current_value = ', '.join(map(str, next_value))
+                    else:
+                        current_value = next_value
+                else:
+                    current_value = ''
+                    break
+            elif hasattr(current_value, field_name):
+                current_value = getattr(current_value, field_name)
+            else:
+                current_value = ''
+                break
+
+        return current_value
+
     @api.onchange('terms_and_condition_id')
     def update_description(self):
+        """Method to extract placeholders, find corresponding field values, and replace them."""
         for record in self:
-            if record.terms_and_condition_id:
-                # Directly access the related terms and conditions text
-                record.description = record.terms_and_condition_id.purchase_terms_condition or ""
-            else:
-                record.description = ""
+            template_string = record.terms_and_condition_id.purchase_terms_condition or ""
 
+            # Find all placeholders of the form {{object.field_name}} in the template
+            placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
+
+            # Iterate over placeholders and replace them with corresponding field values
+            for placeholder in placeholders:
+                field_value = self._get_field_value(record, placeholder)
+
+                # Replace the placeholder with the actual field value
+                template_string = template_string.replace(
+                    f'{{{{object.{placeholder}}}}}', str(field_value)
+                )
+            # Save the rendered template to the 'rendered_template' field
+            record.description = template_string
+
+    """HTML template replace with dynamic value"""
 
     def approve_po(self):
         for record in self:
@@ -155,7 +210,10 @@ class PurcaseOrder(models.Model):
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
-    req_ids = fields.Many2one('brac.purchase.requisition', string='Requisition', default=lambda self:self.env.context.get('requisition_ids'))
+    req_ids = fields.Many2one(
+        'brac.purchase.requisition', string='Requisition',
+        default=lambda self: self.env.context.get('requisition_ids')
+    )
 
     requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
     specification = fields.Text(string='Specification')
@@ -181,6 +239,7 @@ class PurchaseOrderLine(models.Model):
                 set(rec.order_id.order_line.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
+
     @api.onchange('lot_id')
     def onchange_lot_id(self):
         for line in self:
@@ -191,6 +250,7 @@ class PurchaseOrderLine(models.Model):
             # line.price_unit = line.lot_id.price_unit
 
     #preparing dynamic domain in odoo17 based on req_id (this function is for preparing domain but not used right now)
+
     @api.onchange('req_ids')
     def _compute_product_domain(self):
         if self.req_ids:

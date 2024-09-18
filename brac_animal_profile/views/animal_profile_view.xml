@@ -10,7 +10,9 @@
                             invisible="animal_type not in ('calf', 'cow')"
                             confirm="Are you sure want to mark the calf as bull?"/>
 
-                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                    <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"/>
+
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -21,7 +23,7 @@
 
                     <group>
                         <group string="General Information">
-                            <field name="animal_name"/>
+                            <field name="animal_name" readonly="1"/>
                             <field name="blood_percentage_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
@@ -35,6 +37,8 @@
                             <field name="calf_id"/>
                             <field name="mark_as_repeat_breeder"
                                    invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')"/>
+                            <field name="straw_product_id"/>
+                            <field name="production_lot_id" readonly="1"/>
                         </group>
 
                         <group string="Purchase Information">

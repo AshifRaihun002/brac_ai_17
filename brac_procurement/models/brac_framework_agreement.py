@@ -143,6 +143,84 @@ class FrameworkAgreement(models.Model):
             self.representative_designation_id = False
             self.representative_department_id = False
 
+    """HTML template replace with dynamic value and make table"""
+
+    @staticmethod
+    def _render_line_items_table(record, table_line):
+        """Generate the HTML table from the line_ids records."""
+        if not hasattr(record, table_line):
+            return ''
+        table_header = """
+            <table class="table border table-bordered text-center" border="1">
+                <thead>
+                    <tr>
+                        <th>Lot</th>
+                        <th>Item</th>
+                        <th>Specification</th>
+                        <th>Unit</th>
+                        <th>Unit price/Discount on MRP (including VAT & Tax)</th>
+                    </tr>
+                </thead>
+                <tbody>
+            """
+
+        table_rows = ""
+        for index, line in enumerate(record.line_ids):
+            row = f"""
+                <tr>
+                    <td>{index + 1}</td>
+                    <td>{line.product_id.name}</td>
+                    <td>{line.specification}</td>
+                    <td>{line.uom_id.name}</td>
+                    <td>{line.price_unit}</td>
+                </tr>
+                """
+            table_rows += row
+
+        table_footer = """
+                </tbody>
+            </table>
+            """
+        return table_header + table_rows + table_footer
+
+    def _get_field_value(self, obj, field_path):
+        """
+        Traverse and get field values even for nested relational fields like
+        `line_ids.product_id.name`.
+        """
+        fields_chain = field_path.split('.')
+        current_value = obj
+
+        for field_name in fields_chain:
+            if isinstance(current_value, models.Model):
+                # Handle One2many and Many2many fields
+                if hasattr(current_value, field_name):
+                    next_value = getattr(current_value, field_name)
+                    if isinstance(next_value, (list, models.Model)):
+                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
+                            # If the field is a One2many or Many2many relation, recursively get the value
+                            current_value = ', '.join([
+                                self._get_field_value(record,
+                                                      '.'.join(fields_chain[fields_chain.index(field_name) + 1:]))
+                                for record in next_value
+                            ])
+                            break
+                        else:
+                            # Handle non-model list fields, if necessary
+                            current_value = ', '.join(map(str, next_value))
+                    else:
+                        current_value = next_value
+                else:
+                    current_value = ''
+                    break
+            elif hasattr(current_value, field_name):
+                current_value = getattr(current_value, field_name)
+            else:
+                current_value = ''
+                break
+
+        return current_value
+
     @api.onchange('fp_template_id')
     def render_template(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""

@@ -173,3 +173,7 @@ class PaymentScheduleLine(models.Model):
                 'date': self.date_of_payment,
             }
         )
+
+        self.sudo().write({
+         'status': 'paid'
+        })

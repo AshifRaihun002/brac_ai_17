@@ -16,11 +16,11 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.5',
-
+    'version': '17.0.0.6',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock'],
+    'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
+                'account_accountant'],
 
     # always loaded
     'data': [
@@ -51,6 +51,8 @@ Long description of module's purpose
         'views/res_config.xml',
         'views/feed_planning_view.xml',
         'views/feed_delivery_view.xml',
+        'views/production_lot_form.xml',
+        'wizard/stage_change_view.xml'
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode
