@@ -55,6 +55,7 @@
         'report/report_single_source_purchase.xml',
         'report/brac_framework_agreement_report.xml',
         'report/report_purchase_order.xml',
+        'report/purchase_register_report.xml',
 
     ],
 
