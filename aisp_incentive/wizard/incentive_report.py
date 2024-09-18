@@ -157,6 +157,19 @@ class IncentiveReportWizard(models.TransientModel):
             'remarks': self.remarks,
         }
 
+    def preview_pdf_aisp_incentive(self, report_type: str = "qweb-html"):
+        report = self.env.ref("aisp_incentive.action_brac_aisp_incentive_report_wizard")
+        report.sudo().write({"report_type": report_type})
+        return report.report_action(self)
+
+
+    def print_pdf_aisp_incentive(self):
+        report = self.env.ref("aisp_incentive.action_brac_aisp_incentive_report_wizard")
+        report.sudo().write({"report_type": "qweb-pdf"})
+        data = self.action_fetch_data()
+        return report.report_action(self, data=data)
+
+
     # @api.model
     # def _get_month_selection(self):
     #     """Get selection of all months."""

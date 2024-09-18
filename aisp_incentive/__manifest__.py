@@ -31,6 +31,8 @@ Long description of module's purpose
         'views/inherit_product.xml',
         'views/templates.xml',
         'data/ir_sequence_data.xml',
+        'report/aisp_incentive_report.xml',
+
         'wizard/send_back_view.xml',
         'wizard/incentive_wizard_view.xml',
     ],
