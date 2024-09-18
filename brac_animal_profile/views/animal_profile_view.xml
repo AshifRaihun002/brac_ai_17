@@ -37,8 +37,8 @@
                             <field name="calf_id"/>
                             <field name="mark_as_repeat_breeder"
                                    invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')"/>
-                            <field name="straw_product_id"/>
-                            <field name="production_lot_id" readonly="1"/>
+                            <field name="straw_product_id" invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="production_lot_id" readonly="1" invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')"/>
                         </group>
 
                         <group string="Purchase Information">
@@ -47,18 +47,29 @@
                         </group>
                     </group>
 
-                    <group>
-                        <group string="Pedigree Information">
-                            <field name="sire_id"/>
-                            <field name="dam_id"/>
-                            <field name="grand_sire_id"/>
-                            <field name="grand_dam_id"/>
-                            <field name="grand_grand_sire_id"/>
-                            <field name="grand_grand_dam_id"/>
-                        </group>
-                    </group>
-
                     <notebook>
+                        <page string="Pedigree Information" name="pedigree_tab">
+                            <group string="Pedigree Information">
+                                <group>
+                                    <field name="sire_id"/>
+                                    <field name="sire_name"/>
+                                    <field name="dam_id"/>
+                                    <field name="dam_name"/>
+                                    <field name="paternal_grand_sire_id"/>
+                                    <field name="paternal_grand_dam_id"/>
+                                </group>
+
+                                <group>
+                                    <field name="maternal_grand_sire_id"/>
+                                    <field name="maternal_grand_dam_id"/>
+                                    <field name="paternal_grand_grand_sire_id"/>
+                                    <field name="paternal_grand_grand_dam_id"/>
+                                    <field name="maternal_grand_grand_sire_id"/>
+                                    <field name="maternal_grand_grand_dam_id"/>
+                                </group>
+                            </group>
+                        </page>
+
                         <page string="Quarantine" name="quarantine_tab" invisible="type == 'in_situ'">
                             <group string="Quarantine Information">
                                 <field name="quarantine_start_date"/>
@@ -117,12 +128,14 @@
                                 <tree editable="bottom">
                                     <field name="start_date"/>
                                     <field name="end_date"/>
-                                    <field name="height"/>
-                                    <field name="weight"/>
-                                    <field name="uom_id"/>
+<!--                                    <field name="height"/>-->
+<!--                                    <field name="weight"/>-->
+<!--                                    <field name="uom_id"/>-->
                                     <field name="bcs_score"/>
                                     <field name="findings"/>
+                                    <field name="tentative_diagnosis"/>
                                     <field name="treatment"/>
+                                    <field name="recovery_date"/>
                                     <field name="remarks"/>
                                 </tree>
                             </field>

@@ -32,12 +32,30 @@ class AnimalProfile(models.Model):
                               help="Gender of the Animal")
     blood_percentage_id = fields.Many2one('blood.percentage', string="Blood Percentage",
                                           help="Blood Percentage of the Animal", tracking=True)
-    sire_id = fields.Char(string="Sire", help="Sire of the Animal", tracking=True)
-    dam_id = fields.Char(string="Dam", help="Dam of the Animal", tracking=True)
-    grand_sire_id = fields.Char(string="Grand Sire", help="Grand Sire of the Animal", tracking=True)
-    grand_dam_id = fields.Char(string="Grand Dam", help="Grand Dam of the Animal", tracking=True)
-    grand_grand_sire_id = fields.Char(string="Grand Grand Sire", help="Grand Grand Sire of the Animal", tracking=True)
-    grand_grand_dam_id = fields.Char(string="Grand Grand Dam", help="Grand Grand Dam of the Animal", tracking=True)
+
+    sire_id = fields.Char(string="Sire ID", help="Sire of the Animal", tracking=True)
+    sire_name = fields.Char(string="Sire Name", help="Sire Name of the animal", tracking=True)
+    dam_id = fields.Char(string="Dam ID", help="Dam of the Animal", tracking=True)
+    dam_name = fields.Char(string="Dam Name", help="Dam Name of the Animal", tracking=True)
+
+    paternal_grand_sire_id = fields.Char(string="Paternal Grand Sire", help="Paternal Grand Sire of the Animal",
+                                         tracking=True)
+    paternal_grand_dam_id = fields.Char(string="Paternal Grand Dam", help="Paternal Grand Dam of the Animal",
+                                        tracking=True)
+    maternal_grand_sire_id = fields.Char(string="Maternal Grand Sire", help="Maternal Grand Sire of the Animal",
+                                         tracking=True)
+    maternal_grand_dam_id = fields.Char(string="Maternal Grand Dam", help="Maternal Grand Dam of the Animal",
+                                        tracking=True)
+
+    paternal_grand_grand_sire_id = fields.Char(string="Paternal Grand Grand Sire",
+                                               help="Paternal Grand Grand Sire of the Animal", tracking=True)
+    paternal_grand_grand_dam_id = fields.Char(string="Paternal Grand Grand Dam",
+                                              help="Paternal Grand Grand Dam of the Animal", tracking=True)
+    maternal_grand_grand_sire_id = fields.Char(string="Maternal Grand Grand Sire",
+                                               help="Maternal Grand Grand Sire of the Animal", tracking=True)
+    maternal_grand_grand_dam_id = fields.Char(string="Maternal Grand Grand Dam",
+                                              help="Maternal Grand Grand Dam of the Animal", tracking=True)
+
     calf_id = fields.Char(string="Calf", help="Calf ID of the Animal", tracking=True)
     mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder", help="Mark the bull as Repeat Breeder",
                                             tracking=True)
