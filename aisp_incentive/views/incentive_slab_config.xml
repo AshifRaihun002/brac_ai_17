@@ -9,6 +9,8 @@
                     <sheet>
                         <group>
                             <field name="name"/>
+                            <field name="product_category_ids" widget="many2many_tags"/>
+                            <field name="product_ids" widget="many2many_tags"/>
                         </group>
                         <notebook>
                             <page string="Incentive Slabs">

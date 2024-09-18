@@ -7,7 +7,8 @@
                 <group>
                     <group string="Report Parameters">
                         <field name="fiscal_year" required="1"/>
-                        <field name="month_selection" widget="many2many_tags"/>
+                        <field name="from_date" required="1"/>
+                        <field name="to_date" required="1"/>
                     </group>
                     <group string="Filters">
                         <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
