@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+brac_fleet.access_cost_maintenance,access_cost_maintenance,brac_fleet.model_cost_maintenance,base.group_user,1,1,1,1
+brac_fleet.access_cost_maintenance_line,access_cost_maintenance_line,brac_fleet.model_cost_maintenance_line,base.group_user,1,1,1,1
+brac_fleet.access_fleet_approval_history,access_fleet_approval_history,brac_fleet.model_fleet_approval_history,base.group_user,1,1,1,1
+brac_fleet.access_approval_sent_back_wizard_cost_maintenance,access_approval_sent_back_wizard_cost_maintenance,brac_fleet.model_approval_sent_back_wizard_cost_maintenance,base.group_user,1,1,1,1

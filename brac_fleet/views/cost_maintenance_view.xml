@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_cost_maintenance_form" model="ir.ui.view">
+        <field name="name">cost.maintenance.form</field>
+        <field name="model">cost.maintenance</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="is_approved" invisible="1"/>
+                    <field name="is_posted" invisible="1"/>
+
+                    <button name="button_post" type="object" string="Post" class="btn-success"
+                            invisible="is_approved != True or is_posted == True"/>
+
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="button_sent_back" type="object" string="Sent Back" class="btn-outline-info"
+                            invisible="is_approved == True"/>
+
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="driver_id" readonly="is_approved == True"/>
+                            <field name="vehicle_id" readonly="is_approved == True"/>
+                            <field name="duty_route" readonly="is_approved == True"/>
+                            <field name="phone"/>
+                            <field name="journey_start_date" readonly="is_approved == True"/>
+                            <field name="posting_date" readonly="is_approved == True"/>
+                        </group>
+
+                        <group>
+                            <field name="distribution_contact_id" readonly="is_approved == True"/>
+                            <field name="mobile"/>
+                            <field name="total_km" readonly="is_approved == True"/>
+                            <field name="total_cost"/>
+                            <field name="cost_per_km"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Accounting Information" invisible="is_approved != True">
+                            <field name="journal_id" readonly="is_posted == True"/>
+                            <field name="debit_account_id" readonly="is_posted == True"/>
+                            <field name="expense_account_id" readonly="is_posted == True"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Cost" name="cost">
+                            <field name="cost_maintenance_line_ids" readonly="is_approved == True">
+                                <tree string="Cost" editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="cost"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Approval History" name="approval_history">
+                            <field name="approval_history_line_ids">
+                                <tree create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="from_stage_id"/>
+                                    <field name="to_stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                    </notebook>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cost_maintenance_tree" model="ir.ui.view">
+        <field name="name">cost.maintenance.tree</field>
+        <field name="model">cost.maintenance</field>
+        <field name="arch" type="xml">
+            <tree string="Cost Maintenance" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'">
+                <field name="name"/>
+                <field name="driver_id"/>
+                <field name="vehicle_id"/>
+                <field name="duty_route"/>
+                <field name="journey_start_date"/>
+                <field name="distribution_contact_id"/>
+                <field name="total_km"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_cost_maintenance" model="ir.actions.act_window">
+        <field name="name">Cost Maintenance</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">cost.maintenance</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="cost_maintenance_menu"
+              parent="fleet.menu_root"
+              action="action_cost_maintenance"
+              name="Cost Maintenance"
+              sequence="20"/>
+</odoo>
