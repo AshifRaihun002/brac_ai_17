@@ -28,7 +28,6 @@ Long description of module's purpose
         'views/views.xml',
         'views/inherit_res_config_view.xml',
         'views/incentive_slab_config.xml',
-        'views/inherit_product.xml',
         'views/templates.xml',
         'data/ir_sequence_data.xml',
         'report/aisp_incentive_report.xml',
