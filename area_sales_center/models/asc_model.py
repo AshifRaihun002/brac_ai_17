@@ -25,7 +25,7 @@ class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
     _description = 'brac area_sales_center'
 
-    code = fields.Char(string='Code', required=True, copy=False, readonly=True, index=True, default='New')
+    code = fields.Char(string='Code', required=True)
     name = fields.Char(string='Name', required=True)
     # Relationships
     asm_id = fields.Many2one('hr.employee', string='ASM', required=True)
@@ -40,7 +40,7 @@ class AreaSalesCenter(models.Model):
     district_id = fields.Many2one('misl.district', string='District')
     division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
                                   store=True)
-    warehouse_id = fields.Many2one('stock.warehouse', string='Warehouse')
+    warehouse_id = fields.Many2one('stock.warehouse', string='Warehouse', readonly=True)
     sales_day = fields.Selection([
         ('mon', 'Monday'),
         ('tue', 'Tuesday'),
@@ -62,17 +62,16 @@ class AreaSalesCenter(models.Model):
     number_of_union = fields.Integer(string='Number of Unions')
     number_of_union_covered = fields.Integer(string='Number of Unions Covered')
 
-    number_of_AISP = fields.Integer(string='Total Number of AISP')
+    number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered')
     number_of_cattle = fields.Integer(string='Number of Cattle')
     number_of_goat = fields.Integer(string='Number of Goats')
     number_of_buffalo = fields.Integer(string='Number of Buffalo')
     number_of_breedable_cow = fields.Integer(string='Number of Breedable Cows')
 
-
-    def _calculated_aisp_union_covered(self):
+    def _calculated_aisp_covered(self):
         if self.id:
             aisp_number = self.env['res.partner'].sudo().search([('asc_id', '=', int(self.id))])
-            self.number_of_AISP = sum(aisp_number)
+            self.number_of_AISP = len(aisp_number.ids)
 
     @api.model
     def create(self, vals):
