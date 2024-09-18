@@ -26,7 +26,9 @@ Long description of module's purpose
         'data/cost_maintenance_sequence.xml',
         'views/cost_maintenance_view.xml',
         'views/account_move_view.xml',
-        'wizard/sent_back_wizard_view.xml'
+        'views/product_template_view.xml',
+        'wizard/sent_back_wizard_view.xml',
+        'wizard/cost_maintenance_wizard_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
