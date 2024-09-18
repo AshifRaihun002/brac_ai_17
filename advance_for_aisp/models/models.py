@@ -1,21 +1,22 @@
 # -*- coding: utf-8 -*-
 
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, Command
 
 from odoo.exceptions import UserError
 
 import logging
+
 
 _logger = logging.getLogger(__name__)
 
 
 class AdvanceManagement(models.Model):
     _name = 'brac.advance.management'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
     name = fields.Char(string="Name", readonly=True, default='New', required=True, copy=False)
-    aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='cascade')
-    # aisp_code = fields.Char(string="AISP code", related = "aisp_id.code")
+    aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='restrict', tracking=True, domain=[('is_aisp', '=', True)])
 
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", related='aisp_id.asc_id')
     zone = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id')
@@ -24,16 +25,6 @@ class AdvanceManagement(models.Model):
     advance_received = fields.Float(string="Advance received", required=True)
     account_id = fields.Many2one('account.account', string="Account", required=True)
     journal_id = fields.Many2one('account.journal', string="Journal", required=True)
-
-    # total_amount = fields.Float(string="Total Amount", required=True)
-    # advance_due = fields.Float(string="Advance Due", required=True)
-    # journal = fields.Many2one(comodel_name='account.journal', string="Journal", required=True)
-    #
-    # @api.onchange('aisp_id')
-    # def _onchange_aisp_id(self):
-    #     if self.aisp_id:
-    #         self.aisp_code = self.aisp_id.code
-    #         self.aisp_name = self.aisp_id.name
 
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
@@ -48,6 +39,11 @@ class AdvanceManagement(models.Model):
     approval_history_line_ids = fields.One2many('advance.approval.history', 'advance_id', string="Approval History")
 
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
+    adjusted_amount = fields.Float(string="Adjusted Amount", readonly=True, compute='_compute_adjusted_amount', store=True)
+    remaining_amount = fields.Float(string="Remaining Amount", readonly=True, compute='_compute_remaining_amount', store=True)
+    adjustment_lines = fields.One2many('advance.adjustment', 'advance_id', readonly=True)
+    move_id = fields.Many2one('account.move', string='Journal Entry', readonly=True)
+
     @api.model
     def create(self, vals):
         # if vals.get('reference_code', 'New') == 'New':
@@ -61,6 +57,16 @@ class AdvanceManagement(models.Model):
                 rec.account_id = self.aisp_id.property_account_payable_id
             else:
                 rec.account_id = False
+
+    @api.depends('adjustment_lines.amount')
+    def _compute_adjusted_amount(self):
+        for rec in self:
+            rec.adjusted_amount = sum(line.amount for line in rec.adjustment_lines)
+
+    @api.depends('adjusted_amount', 'advance_received')
+    def _compute_remaining_amount(self):
+        for rec in self:
+            rec.remaining_amount = rec.advance_received - rec.adjusted_amount
 
     def action_approve_stage(self):
         self.ensure_one()
@@ -93,6 +99,8 @@ class AdvanceManagement(models.Model):
             'view_id': self.env.ref('advance_for_aisp.send_back_wizard_form_advance').id,
             'target': 'new',
         }
+
+
 
     def sent_back(self, notes=''):
         self.ensure_one()
@@ -153,6 +161,7 @@ class AdvanceManagement(models.Model):
             }
             acc = self.env['account.move'].sudo().create(vals)
             acc.action_post()
+            self.write({'move_id': acc.id})
             # adv.state = 'posted'
             _logger.info('Advance: %s is posted for AISP: %s' % (adv.name, adv.aisp_id.name))
 
@@ -164,7 +173,7 @@ class AdvanceManagement(models.Model):
 
     def view_journal_entry(self):
         return {
-            'name': 'JSS Journal Entries',
+            'name': 'Journal Entry',
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'view_mode': 'tree,form',
@@ -172,105 +181,22 @@ class AdvanceManagement(models.Model):
             'context': {'create': False, 'edit': False},
         }
 
+    def view_invoice(self):
+        return {
+            'name': 'Invoices',
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', self.adjustment_lines.invoice_id.ids)],
+            'context': {'create': False, 'edit': False},
+        }
 
-class AccountMove(models.Model):
-    _inherit = 'account.move'
+class AdvanceAdjustment(models.Model):
+    _name = 'advance.adjustment'
 
-    advance_id = fields.Many2one('brac.advance.management', string='Advance Reference', readonly=True)
-
-    def _compute_payments_widget_to_reconcile_info(self):
-        for move in self:
-            move.invoice_outstanding_credits_debits_widget = False
-            move.invoice_has_outstanding = False
-
-            if move.state != 'posted' \
-                    or move.payment_state not in ('not_paid', 'partial') \
-                    or not move.is_invoice(include_receipts=True):
-                continue
-
-            pay_term_lines = move.line_ids\
-                .filtered(lambda line: line.account_id.account_type in ('asset_receivable', 'liability_payable'))
-
-            domain = [
-                ('account_id', 'in', pay_term_lines.account_id.ids),
-                ('parent_state', '=', 'posted'),
-                ('partner_id', '=', move.commercial_partner_id.id),
-                ('reconciled', '=', False),
-                '|', ('amount_residual', '!=', 0.0), ('amount_residual_currency', '!=', 0.0),
-            ]
-
-            payments_widget_vals = {'outstanding': True, 'content': [], 'move_id': move.id}
-
-            if move.is_inbound():
-                advance_line = ['|', '&', ('account_id', 'in', move.commercial_partner_id.property_account_payable_id.ids), ('is_advance_line', '=', True)]
-                domain = advance_line + domain
-                domain.append(('balance', '<', 0.0))
-                payments_widget_vals['title'] = _('Outstanding credits')
-            else:
-                domain.append(('balance', '>', 0.0))
-                payments_widget_vals['title'] = _('Outstanding debits')
-
-            for line in self.env['account.move.line'].search(domain).filtered(lambda x: x.balance < 0.0 or x.is_advance_line):
-
-                if line.currency_id == move.currency_id:
-                    # Same foreign currency.
-                    amount = abs(line.amount_residual_currency)
-                else:
-                    # Different foreign currencies.
-                    amount = line.company_currency_id._convert(
-                        abs(line.amount_residual),
-                        move.currency_id,
-                        move.company_id,
-                        line.date,
-                    )
-
-                if move.currency_id.is_zero(amount):
-                    continue
-
-                payments_widget_vals['content'].append({
-                    'journal_name': line.ref or line.move_id.name,
-                    'amount': amount,
-                    'currency_id': move.currency_id.id,
-                    'id': line.id,
-                    'move_id': line.move_id.id,
-                    'date': fields.Date.to_string(line.date),
-                    'account_payment_id': line.payment_id.id,
-                })
-
-            if not payments_widget_vals['content']:
-                continue
-
-            move.invoice_outstanding_credits_debits_widget = payments_widget_vals
-            move.invoice_has_outstanding = True
-
-    def js_assign_outstanding_line(self, line_id):
-        ''' Called by the 'payment' widget to reconcile a suggested journal item to the present
-        invoice.
-
-        :param line_id: The id of the line to reconcile with the current invoice.
-        '''
-        self.ensure_one()
-        reconciled_line = self.env['account.move.line'].browse(line_id)
-        lines = self.env['account.move.line']
-        if reconciled_line and reconciled_line[0].is_advance_line:
-
-            lines += self.line_ids.filtered(lambda line: line.account_id == reconciled_line[0].partner_id.property_account_receivable_id and not line.reconciled)
-            lines += reconciled_line
-
-            if lines:
-
-                # lines.action_reconcile()
-                wizard = self.env['account.reconcile.wizard'].with_context(
-                    active_model='account.move.line',
-                    active_ids=lines.ids,
-                ).new({'allow_partials': True})
-                return wizard.reconcile()
-        else:
-            lines += self.line_ids.filtered(lambda line: line.account_id == lines[0].account_id and not line.reconciled)
-        return lines.reconcile()
+    invoice_id = fields.Many2one('account.move', string='Invoice')
+    sale_order_ids = fields.Many2many('sale.order', string='Sale Order')
+    amount = fields.Float(string='Amount')
+    advance_id = fields.Many2one('brac.advance.management', string='Advance')
 
 
-class AccountMoveLine(models.Model):
-    _inherit = 'account.move.line'
-
-    is_advance_line = fields.Boolean(string='Advance Line', default=False, readonly=True)
