@@ -5,5 +5,6 @@ from . import send_back_rfq
 from . import delivery_schedule_wizard
 from . import ref_delivery_schedule_wizard
 from . import rfq_time_extension
+from . import stock_picking_wizard_qc
 from . import purchase_register_wizard
 

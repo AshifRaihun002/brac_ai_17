@@ -30,8 +30,12 @@ class PurchaseOrder(models.Model):
     delivery_days = fields.Integer(string="Delivery Days", store=True)
     payment_days = fields.Integer(string="Payment Days", store=True)
     delivery_place = fields.Char(string="Delivery Place", store=True)
-    company_person_id = fields.Many2one(
-        'hr.employee', string='Company Contract Person', tracking=True, store=True
+    company_person_id = fields.Many2one('hr.employee', string='Company Contract Person', tracking=True, store=True)
+    rfq_id = fields.Many2one('request.for.quotation', string='RFQ ID', store=True, tracking=True)
+    price_history_ids = fields.One2many(
+        'purchase.order.line.price.history',
+        'po_id',
+        string='Price History'
     )
 
     period_type = fields.Selection([
@@ -63,6 +67,10 @@ class PurchaseOrder(models.Model):
             limit=1,
         ),
     )
+    # has_rfq_id = fields.Boolean(string='Has RFQ', default=False)
+    #
+    # # rfq_zero = fields.Boolean(compute='_compute_rfq_zero', string='RFQ Zero', default=False)
+    # #
 
     title = fields.Text(string="Title")
     body = fields.Text(string="Message body")
@@ -184,6 +192,20 @@ class PurchaseOrder(models.Model):
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
 
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Send Back Note'),
+            'res_model': 'sent.back.wizard.po',  # The wizard model name remains the same
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                # 'default_model_name': self._name,  # Pass the model name dynamically
+                'po_id': self.id,  # Pass the current record ID dynamically
+            },
+        }
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
@@ -194,10 +216,40 @@ class PurchaseOrderLine(models.Model):
     )
 
     requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
-    lot_no = fields.Char(string='Lot Number')
     specification = fields.Text(string='Specification')
+    rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
+    #storing the domain data in this filed
     product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain')
+    lot_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]""")
+
+    def _compute_display_name(self):
+        for rec in self:
+            if rec.lot_id and rec.lot_id.lot_number:
+                rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
+            else:
+                rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
+            # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
+
+    @api.depends('order_id.rfq_id')
+    def compute_rfq_lines(self):
+        for rec in self:
+            rec.rfq_line_ids = list(
+                set(rec.order_id.rfq_id.line_ids.mapped('id')) -
+                set(rec.order_id.order_line.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
+            )
+
+
+    @api.onchange('lot_id')
+    def onchange_lot_id(self):
+        for line in self:
+            line.product_id = line.lot_id.product_id.id
+            # line.product_uom_qty = line.lot_id.product_uom_qty
+            # line.uom_id = line.lot_id.product_id.uom_id
+            # line.specification = line.lot_id.specification
+            # line.price_unit = line.lot_id.price_unit
+
+    #preparing dynamic domain in odoo17 based on req_id (this function is for preparing domain but not used right now)
 
     @api.onchange('req_ids')
     def _compute_product_domain(self):
@@ -230,6 +282,24 @@ class PurchaseOrderLine(models.Model):
             self.specification = ''
             self.product_qty = 0.0
 
+    def write(self, vals):
+        for line in self:
+            # Check if the price unit is being changed
+            if 'price_unit' in vals and line.price_unit != vals['price_unit']:
+                # Create a record in the price history table
+                self.env['purchase.order.line.price.history'].create({
+                    'po_id': line.order_id.id,  # Linking to purchase order
+                    'purchase_order_line_id': line.id,
+                    'product_id': line.product_id.id,
+                    'old_price': line.price_unit,
+                    'new_price': vals['price_unit'],
+                    'change_date': fields.Datetime.now(),
+                    'user_id': self.env.user.id,
+                })
+
+        # Call the super method to continue the write process
+        return super(PurchaseOrderLine, self).write(vals)
+
 
 class PurchaseOrderApproval(models.Model):
     _name = 'po.approval.history'
@@ -260,4 +330,19 @@ class ApprovalLine(models.Model):
     _inherit = 'approval.config'
 
     approval_type = fields.Selection(selection_add=[('po', 'PO')], ondelete={'po': 'set default'})
+
+
+class PurchaseOrderLinePriceHistory(models.Model):
+    _name = 'purchase.order.line.price.history'
+    _rec_name = 'po_id'
+    _description = 'Purchase Order Line Price History'
+
+    po_id = fields.Many2one('purchase.order', string='Purchase Order', required=True)
+    purchase_order_line_id = fields.Many2one('purchase.order.line', string='Purchase Order Line', required=True)
+    product_id = fields.Many2one('product.product', string='Product', required=True)
+    old_price = fields.Float(string='Old Price', required=True)
+    new_price = fields.Float(string='New Price', required=True)
+    change_date = fields.Datetime(string='Change Date', default=fields.Datetime.now)
+    user_id = fields.Many2one('res.users', string='Changed By', default=lambda self: self.env.user)
+
 

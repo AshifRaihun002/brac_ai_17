@@ -25,9 +25,6 @@ This module helps users to manage signature for each models.
         'views/hr_employee_views.xml',
     ],
     # only loaded in demonstration mode
-    'demo': [
-        'demo/demo.xml',
-    ],
     'images': ['static/description/banner.gif'],
     'application': True,
 }

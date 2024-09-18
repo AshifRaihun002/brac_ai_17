@@ -54,6 +54,12 @@ class NotificationAwardLetter(models.Model):
     ps_date = fields.Datetime(string='Performance Security Date')
     ps_amount = fields.Float(string='Performance Security Amount')
 
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('accept', "Accept"),
+        ('reject', "Rejected"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+
     # def create(self, vals):
     #     # Generate the sequence number
     #     if vals.get('name', '/') == '/':
@@ -85,6 +91,7 @@ class NotificationAwardLetter(models.Model):
 
         # Send email
         template.send_mail(self.id, force_send=True)
+        self.state = 'accept'
         # Compose the context for the email compose wizard
         context = dict(self.env.context or {})
         context.update({
@@ -99,6 +106,39 @@ class NotificationAwardLetter(models.Model):
         # Define the action for opening the email compose wizard
         return {
             'name': 'Compose Email',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mail.compose.message',
+            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
+            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
+            'target': 'new',
+            'context': context,
+        }
+
+    def action_send_rejection_email(self):
+        """Send rejection email."""
+        self.ensure_one()
+        template = self.env.ref('brac_procurement.notification_rejection_letter_email_template')
+        if not template:
+            raise UserError("Rejection email template not found!")
+
+        # Send email
+        template.send_mail(self.id, force_send=True)
+        self.state = 'reject'
+
+        # Compose the context for the email compose wizard
+        context = dict(self.env.context or {})
+        context.update({
+            'default_model': 'notification.award.letter',
+            'default_res_ids': self.ids,
+            'default_template_id': template.id,
+            'default_composition_mode': 'comment',
+            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature",
+        })
+
+        # Return the action for opening the email compose wizard
+        return {
+            'name': 'Compose Rejection Email',
             'type': 'ir.actions.act_window',
             'view_mode': 'form',
             'res_model': 'mail.compose.message',
