@@ -8,9 +8,9 @@ class ProcurementPlanLine(models.Model):
 
     _description = 'Procurement Plan Line'
 
-    procurement_id = fields.Many2one( comodel_name='procurement.plan',
-        string="Order Reference",
-        required=True, ondelete='cascade', index=True, copy=False)
+    procurement_id = fields.Many2one(comodel_name='procurement.plan',
+                                     string="Order Reference",
+                                     required=True, ondelete='cascade', index=True, copy=False)
     product_id = fields.Many2one('product.product', string='Product', required=True)
     product_uom_qty = fields.Float(string='Quantity', required=True)
     price_unit = fields.Float(string='Unit Price', required=True)
@@ -27,7 +27,6 @@ class ProcurementPlan(models.Model):
     _inherit = ['mail.thread']
     _description = 'Procurement Plan'
 
-
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, tracking=True, default='/')
     initiator = fields.Many2one('res.users', string='Initiator', auto_join=True)
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year')
@@ -38,8 +37,8 @@ class ProcurementPlan(models.Model):
         ('confirm', "Confirm"),
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
+        ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
-
 
     line_ids = fields.One2many(
         comodel_name='procurement.plan.line',
@@ -69,7 +68,7 @@ class ProcurementPlan(models.Model):
     def create(self, vals):
         requested_date = datetime.today().date()
         # Generate the sequence number
-        new_seq = self.env['ir.sequence'].next_by_code('procurement.plan',requested_date) or '/'
+        new_seq = self.env['ir.sequence'].next_by_code('procurement.plan', requested_date) or '/'
         # Add your custom string to the sequence number
         custom_string = 'ProcurementPlan-'  # Example custom string
         vals['name'] = new_seq
@@ -77,13 +76,18 @@ class ProcurementPlan(models.Model):
 
     def confirm(self):
         for record in self:
-            record.message_post(body="Confirm the requisition.")
-        self.write({'state': 'confirm'})
+            if record.state == 'cancel':
+                raise ValidationError("You cannot confirm Approval Data in 'cancel' stage")
+            else:
+                record.message_post(body="Confirm the requisition.")
+                self.write({'state': 'confirm'})
 
-    def head_approval(self):
-        for record in self:
-            record.message_post(body="Head approved the requisition.")
-        self.write({'state': 'head_approve'})
+
+    def action_approval_cancel(self):
+        for records in self:
+            if records.state == 'done':
+                raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
+            records.state = 'cancel'
 
     def add_product_line(self):
         self.line_ids.create({
@@ -96,7 +100,6 @@ class ProcurementPlan(models.Model):
     @api.model
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
-
 
     def approve_plan(self):
         for record in self:
@@ -141,13 +144,11 @@ class ProcurementPlan(models.Model):
                 # if next_stage == final_stage:
                 #     record.action_open_qc_wizard()  # Call the parent class method for final approval
 
-
                 # Create the approval history record
                 self.env['proplan.approval.history'].create(history_data)
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
-
 
                 # Create the approval history record
                 self.env['proplan.approval.history'].create(history_data)
@@ -155,6 +156,19 @@ class ProcurementPlan(models.Model):
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
 
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Send Back Note'),
+            'res_model': 'sent.back.wizard.pplan',  # The wizard model name remains the same
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                # 'default_model_name': self._name,  # Pass the model name dynamically
+                'pp_id': self.id,  # Pass the current record ID dynamically
+            },
+        }
 
 
 class PurchaseGRNApproval(models.Model):
