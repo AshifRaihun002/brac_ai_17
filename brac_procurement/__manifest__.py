@@ -24,6 +24,7 @@
         'wizard/delivery_schedule_wizard.xml',
         'wizard/ref_delivery_schedule_wizard.xml',
         'wizard/ref_time_extension.xml',
+        'wizard/purchase_register_wizard_view.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',

@@ -87,7 +87,7 @@ access_vat_circle_admin,access_vat_circle_admin,model_vat_circle,base.group_erp_
 
 access_brac_purchase_template_user,brac.purchase.template user,model_po_terms_condition,base.group_user,1,1,1,1
 access_purchase_approval_history_manager,brac.purchase.approval.history.manager,model_po_approval_history,base.group_user,1,1,1,0
-
+brac_procurement.access_purchase_register,access_purchase_register,brac_procurement.model_purchase_register,base.group_user,1,1,1,1
 
 
 
