@@ -25,7 +25,7 @@ class SalesRequisitionLine(models.Model):
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
         for rec in self:
-            rec.price_unit = self.product_id.list_price
+            rec.price_unit = rec.product_id.list_price
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
     @api.onchange('product_id')
