@@ -1,0 +1,26 @@
+from odoo import models, fields, api, _, Command
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    advance_id = fields.Many2one('brac.advance.management', string='Advance Reference', readonly=True)
+    advance_ids = fields.Many2many('brac.advance.management', string='Advance Reference')
+
+    def action_adjustment_wizard(self):
+        return {
+            'name': "Advance Adjustment",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'adjustment.wizard',
+            'view_id': self.env.ref('advance_for_aisp.advance_adjustment_wizard').id,
+            'target': 'new',
+            'context': {'default_aisp_id': self.partner_id.id, 'default_amount': self.amount_residual}
+        }
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    is_advance_line = fields.Boolean(string='Advance Line', default=False, readonly=True)
