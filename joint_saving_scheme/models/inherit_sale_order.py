@@ -12,6 +12,9 @@ class SaleOrder(models.Model):
         compute='_compute_aisp_contribution_jss',
         store=True  # Consider if you need to store this for reporting purposes
     )
+    number_of_semen = fields.Integer(string='Number of Semen', compute='_compute_aisp_contribution_jss', store=True)
+    amount_of_semen_sales = fields.Integer(string='Amount of Semen Sales', compute='_compute_aisp_contribution_jss',
+                                           store=True)
 
     @api.depends('order_line.product_id.is_eligible_jss', 'order_line.product_uom_qty')
     def _compute_aisp_contribution_jss(self):
@@ -20,10 +23,15 @@ class SaleOrder(models.Model):
                 eligible_products_count = sum(
                     line.product_uom_qty for line in order.order_line if line.product_id.is_eligible_jss
                 )
+                amount_of_eligible_products = sum(
+                    line.price_subtotal for line in order.order_line if line.product_id.is_eligible_jss
+                )
                 aisp_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
                     'joint_saving_scheme.aisp_contributed_jss')
                 brac_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
                     'joint_saving_scheme.brac_contributed_jss')
+                order.number_of_semen = eligible_products_count
+                order.amount_of_semen_sales = amount_of_eligible_products
                 order.aisp_contribution_jss = eligible_products_count * float(aisp_contributed_jss)
                 order.brac_contribution_jss = eligible_products_count * float(brac_contributed_jss)
                 order.partner_id.total_jss_amount = order.aisp_contribution_jss + order.brac_contribution_jss
