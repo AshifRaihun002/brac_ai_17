@@ -3,14 +3,32 @@ import calendar
 from collections import defaultdict
 from datetime import datetime, timedelta
 
+import xlwt, base64
+from io import BytesIO
+
+
+class CustomMonthSelection(models.Model):
+    _name = 'incentive.month.selection'
+    _description = """Get selection of all months."""
+    _sql_constraints = [
+        ('unique_month', 'UNIQUE(name, month)',
+         'A product can only have one target per month in a specific sales target.')
+    ]
+    name = fields.Char(string='Name')
+    month = fields.Selection(lambda self: self._get_month_selection())
+
+    @api.model
+    def _get_month_selection(self):
+        """Get selection of all months."""
+        return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
+
 
 class IncentiveReportWizard(models.TransientModel):
     _name = 'aisp.incentive.wizard'
     _description = 'Incentive Report Wizard'
 
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
-    from_date = fields.Date(string='From Date', required=True)
-    to_date = fields.Date(string='To Date', required=True)
+    month_selection = fields.Many2many('incentive.month.selection', string='Months')
     zone_ids = fields.Many2many('misl.zone', string='Zones')
     region_ids = fields.Many2many('misl.region', string='Regions')
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
@@ -30,28 +48,46 @@ class IncentiveReportWizard(models.TransientModel):
         self.ensure_one()
         data = self._prepare_report_data()
         return data
+        # return self.env.ref('your_module_name.action_sales_order_report').report_action(self, data=data)
 
     def _prepare_report_data(self):
         self.ensure_one()
-        if not self.from_date or not self.to_date:
-            raise ValueError('Please select both From Date and To Date.')
+        if self.fiscal_year and not self.month_selection:
+            months_in_fiscal_year = []
+            month_record = self.env['incentive.month.selection'].search([])
+            if month_record:
+                months_in_fiscal_year.extend(month_record.ids)
+            self.month_selection = [(6, 0, months_in_fiscal_year)]
 
-        # Ensure that 'from_date' is before 'to_date'
-        if self.from_date > self.to_date:
-            raise ValueError('From Date must be earlier than To Date.')
+        selected_months = self.month_selection
+        selected_months_numbers = [int(month.month) for month in selected_months]
 
-        # Extract the range of months between 'from_date' and 'to_date'
-        month_list = []
-        current_date = self.from_date
-        while current_date <= self.to_date:
-            month_list.append(current_date.strftime('%B').lower())
-            current_date = current_date.replace(day=1) + timedelta(days=32)
-            current_date = current_date.replace(day=1)
+        # Create date range for filtering
+        # start_date = self.fiscal_year.date_from
+        # end_date = self.fiscal_year.date_to
+        # Define the months we're interested in
+        # Create date range for filtering
+        start_date = self.fiscal_year.date_from
+        end_date = self.fiscal_year.date_to
+
+        # Adjust start and end dates based on selected months
+        if selected_months_numbers:
+            min_month = min(selected_months_numbers)
+            max_month = max(selected_months_numbers)
+            start_date = max(start_date, datetime(start_date.year, min_month, 1).date())
+
+            # Calculate the last day of the max month
+            if max_month == 12:
+                last_day = datetime(end_date.year + 1, 1, 1) - timedelta(days=1)
+            else:
+                last_day = datetime(end_date.year, max_month + 1, 1) - timedelta(days=1)
+
+            end_date = min(end_date, last_day.date())
 
         # Define search domain based on the selected filters
         domain = [
-            ('date_order', '>=', self.from_date),
-            ('date_order', '<=', self.to_date),
+            ('date_order', '>=', start_date),
+            ('date_order', '<=', end_date),
             ('state', 'in', ['sale', 'done'])  # Consider only confirmed and done sales
         ]
         if self.zone_ids:
@@ -64,6 +100,8 @@ class IncentiveReportWizard(models.TransientModel):
         # Fetch sale orders
         sale_orders = self.env['sale.order'].search(domain)
 
+        months = self.month_selection.sorted(lambda m: int(m.month))
+        month_names = [calendar.month_name[int(m.month)].lower() for m in months]
         # Process sale orders
         report_data = defaultdict(
             lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(int)))))
@@ -73,9 +111,8 @@ class IncentiveReportWizard(models.TransientModel):
             asc = order.asc_id
             partner = order.partner_id
             month = order.date_order.strftime('%B').lower()
-            if month in month_list:
-                report_data[zone][region][asc][partner][month] += sum(
-                    line.product_uom_qty for line in order.order_line if line.product_id.is_incentive)
+            if month in month_names:
+                report_data[zone][region][asc][partner][month] += sum(line.product_uom_qty for line in order.order_line)
 
         # Prepare the final report data
         final_report_data = []
@@ -94,14 +131,13 @@ class IncentiveReportWizard(models.TransientModel):
                                 'name_of_aisp': partner.name,  # Assuming ASC has a related partner
                             }
                             total_sales = 0
-                            for month in month_list:
+                            for month in month_names:
                                 sales = partner_data.get(month, 0)
-                                row[month] = sales
+                                row[month.lower()] = sales
                                 total_sales += sales
                             row['total'] = total_sales
-                            row['avg'] = total_sales / len(month_list) if month_list else 0
+                            row['avg'] = total_sales / len(month_names) if month_names else 0
 
-                            # Get incentive rules
                             incentive_rule_id = self.env['ir.config_parameter'].sudo().get_param(
                                 'aisp_incentive.incentive_rule_id')
                             if not incentive_rule_id:
@@ -110,20 +146,17 @@ class IncentiveReportWizard(models.TransientModel):
                             incentive_rule = self.env['aisp.incentive.rule'].sudo().browse(int(incentive_rule_id))
                             if not incentive_rule.exists():
                                 row['amount'] = 0
-                            else:
-                                for slab in incentive_rule.incentive_slab_ids:
-                                    if slab.from_amount <= row['total'] <= slab.to_amount:
-                                        row['amount'] = slab.incentive_amount * row['total']
-                                    else:
-                                        row['amount'] = 0
-
+                            for slab in incentive_rule.incentive_slab_ids:
+                                if slab.from_amount <= row['total'] <= slab.to_amount:
+                                    row['amount'] = slab.incentive_amount * row['total']
+                            # row['amount'] = total_sales * asc.semen_price  # Assuming there's a semen_price field
                             if row.get('asc') != False:
                                 final_report_data.append(row)
                             sl_no += 1
 
         return {
             'data': final_report_data,
-            'months': month_list,
+            'months': month_names,
             'fiscal_year': self.fiscal_year.name,
             'remarks': self.remarks,
         }
@@ -138,6 +171,31 @@ class IncentiveReportWizard(models.TransientModel):
         report.sudo().write({"report_type": "qweb-pdf"})
         data = self.action_fetch_data()
         return report.report_action(self, data=data)
+
+    def print_excel_aisp_incentive(self):
+        report = self.env.ref("aisp_incentive.aisp_incentive_report_xl_action")
+        data = self.action_fetch_data()
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
+
+    # def print_excel_aisp_incentive(self):
+    #     file_name = self.name
+    #     workbook = xlwt.Workbook(encoding="utf8")
+    #     sheet1 = workbook.add_sheet('incentive_sheet',cell_overwrite_ok=True)
+    #     format1 = xlwt.easyxf('align:horiz center;font:color black,bold true;borders:top_color black,bottom_color black,right_color black,left_color black,left thin,right thin,top thin,bottom thin;pattern:pattern solid fore_color aqua')
+    #
+    #     # sheet1.col(0).width = 7000
+    #     sheet1.write(0,0,self.sl_no,format1)
+    #
+    #     data_stream = BytesIO()
+    #     workbook.save(data_stream)
+    #     data_out = base64.encodebytes(data_stream.getvalue())
+
+    #     report = self.env.ref("aisp_incentive.action_brac_aisp_incentive_report_wizard")
+    #     report.sudo().write({"report_type": "qweb-pdf"})
+    #     data = self.action_fetch_data()
+    #     return report.report_action(self, data=data)
 
     # @api.model
     # def _get_month_selection(self):

@@ -288,5 +288,16 @@
             <field name="binding_type">report</field>
             <field name="paperformat_id" ref="aisp_incentive.paperformat_brac_aisp_incentive_wizard"/>
         </record>
+
+        <record id="aisp_incentive_report_xl_action" model="ir.actions.report">
+            <field name="name">Aisp Incentive Excel-Report</field>
+            <field name="model">aisp.incentive.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">aisp_incentive.aisp_incentive_report_xl</field>
+            <field name="report_file">aisp_incentive.aisp_incentive_report_xl</field>
+            <field name="binding_model_id" ref="aisp_incentive.model_aisp_incentive_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+
     </data>
 </odoo>

@@ -9,8 +9,7 @@ class IncentivePremium(models.Model):
     _inherit = 'product.template'
 
     is_incentive = fields.Boolean(string='Is Incentive Eligible Product',
-                                  help="Indicates if the product is an Incentive Eligible product.")
-
+                                  help="Indicates if the product is an Insurance Eligible product.")
 
 
 class IncentiveRule(models.Model):
@@ -18,33 +17,8 @@ class IncentiveRule(models.Model):
     _description = 'Incentive Rule'
 
     name = fields.Char(string='Name', required=True)
-    product_category_ids = fields.Many2many(
-        'product.category', string='Product Categories',
-        help="Select product categories to apply this incentive rule. "
-
-    )
-    product_ids = fields.Many2many(
-        'product.product', string='Products',
-        help="Select specific products to apply this incentive rule. ",
-        domain="[('categ_id', 'in', product_category_ids)]"
-    )
     incentive_slab_ids = fields.One2many('aisp.incentive.slab', 'incentive_rule_id', string='Incentive Slabs')
 
-    @api.onchange('product_category_ids', 'product_ids')
-    def _onchange_product_categories_and_products(self):
-        if not self.product_category_ids:
-            self.product_ids = self.env['product.product'].search([])
-        if self.product_category_ids and not self.product_ids:
-            self.product_ids = self.env['product.product'].search([
-                ('categ_id', 'in', self.product_category_ids.ids)
-            ])
-        elif self.product_ids and not self.product_category_ids:
-            self.product_category_ids = self.product_ids.mapped('categ_id')
-        elif self.product_category_ids and self.product_ids:
-            self.product_ids = self.product_ids.filtered(
-                lambda p: p.categ_id in self.product_category_ids
-            )
-        self.product_ids.sudo().write({'is_incentive': True})
     @api.model
     def create(self, vals):
         if vals.get('name', 'New') == 'New':

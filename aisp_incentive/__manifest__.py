@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'sale_management', 'area_sales_center', 'aisp_profile', 'account'],
+    'depends': ['base', 'sale_management', 'area_sales_center', 'aisp_profile', 'account','report_xlsx'],
 
     # always loaded
     'data': [
@@ -28,6 +28,7 @@ Long description of module's purpose
         'views/views.xml',
         'views/inherit_res_config_view.xml',
         'views/incentive_slab_config.xml',
+        'views/inherit_product.xml',
         'views/templates.xml',
         'data/ir_sequence_data.xml',
         'report/aisp_incentive_report.xml',
