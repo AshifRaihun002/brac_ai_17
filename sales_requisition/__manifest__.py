@@ -18,7 +18,8 @@ Long description of module's purpose
     'version': '17.0.0.4',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile'],
+    'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
+                'joint_saving_scheme'],
 
     # always loaded
     'data': [
@@ -33,6 +34,7 @@ Long description of module's purpose
         'views/damage_replacement_view.xml',
         'data/sales_requisition_sequence.xml',
         'wizard/send_back_view.xml',
+        'wizard/sale_order_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
