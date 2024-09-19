@@ -178,7 +178,7 @@
 
                             </page>
 
-                            <page string="Tender Submission Detes">
+                            <page string="Tender Submission Dates">
 
                                 <group readonly="state in ('done', 'cancel')">
                                     <field name="tender_submission_date" widget="date"
@@ -189,12 +189,13 @@
                                     <field name="opening_place" readonly="state in ('done', 'cancel')"/>
                                     <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"
                                            widget="boolean_toggle"/>
+                                    <label for="offer_validity_date" string="Offer Validity Days" readonly="state in ('done', 'cancel')"/>
+                                    <div>
+                                        <field name="offer_validity_date" style="width: 3rem;" readonly="state in ('done', 'cancel')"/>
+                                        <field name="period_type" class="oe_inline" readonly="state in ('done', 'cancel')"/>
+                                    </div>
                                 </group>
-                                <group>
 
-                                    <field name="offer_validity_date" style="width:2rem;"/>Days
-
-                                </group>
 
                             </page>
                             <page string="Tender Documents Fees and Security Money">

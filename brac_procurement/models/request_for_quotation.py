@@ -243,8 +243,8 @@ class RequestForQuotation(models.Model):
         compute='_compute_is_user_approver'
     )
 
-    tender_submission_date = fields.Datetime(string='Tender Submission Date', required=False, default=datetime.today())
-    tender_opening_date = fields.Datetime(string='Tender Opening Date')
+    tender_submission_date = fields.Datetime(string='Tender Submission Date', required=False, default=datetime.today(), tracking=True)
+    tender_opening_date = fields.Datetime(string='Tender Opening Date', tracking=True)
     offer_validity_date = fields.Integer(string='Offer Validity Days', default=1 )
     submission_place= fields.Char(string='Tender Submission Place')
     opening_place = fields.Char(string='Tender Opening Place')
@@ -269,6 +269,11 @@ class RequestForQuotation(models.Model):
 
     default_evaluation_criteria_ids = fields.Many2many('brac.evaluation.criteria', string='Default Evaluation Criteria')
     default_tender_criteria_ids = fields.Many2many('brac.tender.submission.criteria', string='Default submission Criteria')
+    period_type = fields.Selection([
+        ('days', "Days"),
+        ('months', "Months"),
+        ('years', "Years"),
+    ], default='days', string="Period", tracking=True, required=False, readonly=False)
 
     @api.onchange('brac_tender_template_id')
     def update_tender_tem(self):
