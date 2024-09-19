@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="advance_adjustment_wizard" model="ir.ui.view">
+        <field name="name">Advance Adjustment</field>
+        <field name="model">adjustment.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="invoice_id" readonly="1"/>
+                        <field name="amount" readonly="1"/>
+                        <field name="aisp_id" readonly="1"/>
+                        <field name="advance_id"/>
+
+                    </group>
+
+                    <group>
+                        <field name="advance_amount" readonly="1"/>
+                        <field name="adjusted_amount" readonly="1"/>
+                        <field name="remaining_amount" readonly="1"/>
+
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="adjust"
+                            string="Adjust" type="object"
+                            class="btn-outline-success"
+                            confirm="Are you sure want to adjust the invoice"/>
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

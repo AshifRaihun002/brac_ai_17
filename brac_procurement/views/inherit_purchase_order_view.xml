@@ -37,6 +37,11 @@
                 <field name="company_person_id" widget="many2one_avatar_user"/>
             </xpath>
 
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="title"/>
+                <field name="body"/>
+            </xpath>
+
             <xpath expr="//field[@name='currency_id']" position="after">
                 <label for="delivery_days" string="Delivery Days"/>
                 <div>
@@ -55,7 +60,6 @@
             <xpath expr="//field[@name='fiscal_position_id']" position="after">
                 <field name="delivery_place" widget="char"/>
             </xpath>
-
 
             <!-- If needed, display the custom states in the statusbar -->
             <xpath expr="//field[@name='state']" position="attributes">
