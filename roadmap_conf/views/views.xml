@@ -120,14 +120,14 @@
         <field name="view_id" ref="view_zone_tree"/>
     </record>
     <menuitem id="menu_roadmap_configuration" name="Roadmap Configuration" parent="menu_roadmap_conf" sequence="10"
-              action="action_roadmap_conf"/>
+              action="action_roadmap_conf" groups="base.group_erp_manager"/>
     <menuitem id="menu_misl_zone" name="Zone Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_roadmap_zone"/>
+              action="action_roadmap_zone" groups="base.group_erp_manager"/>
     <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_roadmap_region"/>
+              action="action_roadmap_region" groups="base.group_erp_manager"/>
     <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_misl_division"/>
+              action="action_misl_division" groups="base.group_erp_manager"/>
     <menuitem id="menu_misl_district" name="District Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_misl_district"/>
+              action="action_misl_district" groups="base.group_erp_manager"/>
 
 </odoo>

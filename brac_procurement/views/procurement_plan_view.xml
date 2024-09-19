@@ -25,31 +25,38 @@
             <field name="arch" type="xml">
                 <form string="Procurement Plan">
                     <header>
-                        <button name="confirm" type="object" string="Confirm Procurement"
-                            class="oe_highlight" state="draft" invisible="state in ('done','confirm','approval_pending')"/>
+                        <button name="confirm" type="object" string="Confirm"
+                            class="oe_hightlight btn btn-success" state="draft" invisible="state in ('done','confirm','approval_pending', 'cancel')"/>
                         <field name="stage_id"
                                domain="[('config_id.approval_type','=','pplan')]"
                                widget="statusbar"/>
                         <button string="Approve"
                                 name="approve_plan"
                                 type="object"
-                                class="oe_highlight" invisible="state in ('done')"/>
+                                class="oe_hightlight btn btn-info" invisible="state in ('done','cancel')"/>
 
-                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,receive,done"/>
+                        <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                            invisible="state in ('cancel','done','draft')"/>
+
+                        <button string="Cancel" name="action_approval_cancel" type="object" class="oe_hightlight btn btn-warning"
+                            invisible="state in ('cancel','done')"/>
+
+
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,done"/>
                     </header>
                     <sheet>
-                        <group>
+                        <group readonly="state == 'done'">
                             <field name="name"/>
-                            <field name="initiator"/>
-                            <field name="fiscal_year"/>
+                            <field name="initiator" readonly ="state in  ('done','cancel')"/>
+                            <field name="fiscal_year" readonly ="state in ('done','cancel')"/>
                         </group>
-                        <group>
-                            <field name="date_from"/>
-                            <field name="date_to"/>
+                        <group readonly="state == 'done'">
+                            <field name="date_from" readonly="state == 'done'"/>
+                            <field name="date_to" readonly="state == 'done'"/>
                         </group>
                         <notebook>
                             <page string="Product Lines">
-                                <field name="line_ids">
+                                <field name="line_ids" readonly="state == 'done'">
                                     <tree editable="bottom">
                                         <field name="product_id"/>
                                         <field name="product_uom_qty"/>

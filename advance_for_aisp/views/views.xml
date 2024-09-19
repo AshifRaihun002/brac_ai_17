@@ -24,14 +24,22 @@
                                     icon="fa-file-text-o">
                                 Journal Entry
                             </button>
+
+                            <button class="oe_stat_button"
+                                    name="view_invoice"
+                                    type="object"
+                                    icon="fa-file-text-o">
+                                    Invoices
+                            </button>
                         </div>
                         <group>
                             <group>
                                 <field name="name"/>
                                 <field name="date_of_advance" readonly="state == 'approved'"/>
                                 <field name="advance_received" readonly="state == 'approved'"/>
-                                <field name="account_id" readonly="state == 'approved'" options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
-                                <field name="journal_id" readonly="state == 'approved'" options="{'no_create': True, 'no_edit':True}"/>
+                                <field name="adjusted_amount"/>
+                                <field name="remaining_amount"/>
+
                             </group>
                             <group>
                                 <field name="aisp_id" readonly="state == 'approved'" options="{'no_create': True, 'no_edit':True}"/>
@@ -39,10 +47,21 @@
                                 <field name="zone"/>
                                 <field name="region"/>
                                 <field name="asc_id"/>
+                                <field name="account_id" readonly="state == 'approved'" options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
+                                <field name="journal_id" readonly="state == 'approved'" options="{'no_create': True, 'no_edit':True}"/>
                             </group>
 
                         </group>
                         <notebook>
+                            <page name="adjustment" string="Adjustments">
+                                <field name="adjustment_lines">
+                                    <tree create="false" delete="false">
+                                        <field name="sale_order_ids" widget="many2many_tags"/>
+                                        <field name="invoice_id"/>
+                                        <field name="amount"/>
+                                    </tree>
+                                </field>
+                            </page>
                             <page name="approval_history" string="Approval History">
                                 <field name="approval_history_line_ids">
                                     <tree create="false" delete="false">
@@ -56,6 +75,11 @@
                             </page>
                         </notebook>
                     </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
                 </form>
             </field>
         </record>
