@@ -25,6 +25,7 @@
         'wizard/ref_delivery_schedule_wizard.xml',
         'wizard/ref_time_extension.xml',
         'wizard/stock_picking_wizard_qc_view.xml',
+        'wizard/purchase_register_report_wizard.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
@@ -54,6 +55,7 @@
         'report/report_single_source_purchase.xml',
         'report/brac_framework_agreement_report.xml',
         'report/report_purchase_order.xml',
+        'report/purchase_register_report.xml',
 
     ],
 

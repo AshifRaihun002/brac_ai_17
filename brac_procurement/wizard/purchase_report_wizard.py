@@ -1,0 +1,121 @@
+from odoo import models, fields, api, _
+from odoo import tools
+
+
+class PurchaseOrderReportWizard(models.TransientModel):
+    _name = 'purchase.order.report.wizard'
+    _description = 'Purchase Order Report Wizard'
+
+    start_date = fields.Date(string="Start Date", required=True)
+    end_date = fields.Date(string="End Date", required=True)
+    vendor_id = fields.Many2one('res.partner', string="Vendor", domain="[('supplier_rank', '>', 0)]")
+    product_id = fields.Many2one('product.product', string="Product")
+
+
+
+    def get_report_data(self):
+        self.ensure_one()
+
+        # Define the SQL query with placeholders for filters
+        sql_query = """
+            SELECT 
+                po.company_id AS project,
+                project.name AS project_name,
+                po.id AS po_id,
+                po.name AS po_name,
+                po.partner_id AS vendor_id,
+                vendor.name AS vendor_name,
+                pol.product_id AS product_id,
+                pol.name AS product_name,
+                po.rfq_id AS rfq_id,
+                rfq_req_rel.brac_purchase_requisition_id AS req_id,
+                req.name AS req_name,
+                po.amount_total AS total_amount,
+                po.date_order AS order_date,
+                rfq.name AS rfq_name
+            FROM 
+                purchase_order po
+            JOIN 
+                request_for_quotation rfq ON po.rfq_id = rfq.id
+            LEFT JOIN 
+                brac_purchase_requisition_request_for_quotation_rel rfq_req_rel 
+                ON rfq_req_rel.request_for_quotation_id = rfq.id
+            LEFT JOIN 
+                brac_purchase_requisition req 
+                ON rfq_req_rel.brac_purchase_requisition_id = req.id
+            LEFT JOIN 
+                res_partner vendor ON po.partner_id = vendor.id
+            LEFT JOIN 
+                res_company project ON po.company_id = project.id
+            LEFT JOIN 
+                purchase_order_line pol ON po.id = pol.order_id
+            WHERE 
+                po.state != 'cancel'
+                AND po.date_order BETWEEN %s AND %s
+        """
+
+        # Initialize filter parameters
+        params = [self.start_date, self.end_date]
+
+        # Apply additional filters if provided
+        if self.vendor_id:
+            sql_query += " AND po.partner_id = %s"
+            params.append(self.vendor_id.id)
+
+        if self.product_id:
+            sql_query += " AND pol.product_id = %s"
+            params.append(self.product_id.id)
+
+        sql_query += """
+            GROUP BY 
+                po.id, project.name, vendor.name, pol.product_id, pol.name, 
+                rfq_req_rel.brac_purchase_requisition_id, req.name, rfq.name
+        """
+
+        # Execute the SQL query
+        self.env.cr.execute(sql_query, tuple(params))
+        result = self.env.cr.dictfetchall()
+
+        return result
+
+    def process_report(self):
+        # Prepare filter data with default values
+        filter_info = {
+            'vendor_name': self.vendor_id.name if self.vendor_id else 'All',  # Default to 'All' if no vendor is selected
+            'product_name': self.product_id.name if self.product_id else 'All',  # Default to 'All' if no product is selected
+            'start_date': self.start_date if self.start_date else '',
+            'end_date': self.end_date if self.end_date else '',
+        }
+
+        # if self.vendor_id:
+        #     filter_info['vendor_name'] = self.vendor_id.name
+        # if self.product_id:
+        #     filter_info['product_name'] = self.product_id.name
+
+        # Get the report data from get_report_data method
+        report_data = self.get_report_data()
+
+        # Prepare the data for the report
+        report_list = []
+        for line in report_data:
+
+            report_list.append({
+                'project_name': line['project_name'],
+                'po_name': line['po_name'],
+                'vendor_name': line['vendor_name'],
+                'product_name': line['product_name'],
+                'req_name': line['req_name'],
+                'rfq_name': line['rfq_name'],
+                'total_amount': line['total_amount'],
+                'order_date': line['order_date'],
+            })
+
+        # Final data dictionary
+        data = {
+            'form_data': report_list,
+            'report_data': report_list,  # 'docs' is used in Odoo report templates
+            'filter_data': filter_info,  # filter information for the report
+        }
+
+        # Return the report action, passing the data dictionary to the template
+        return self.env.ref('brac_procurement.action_purchase_order_report').report_action(self, data=data)
