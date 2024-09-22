@@ -22,6 +22,15 @@
                 </header>
 
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_journal_entries"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o" invisible="journal_entry_count == 0">
+                            <field name="journal_entry_count" widget="statinfo" string="Journal Entries"/>
+                        </button>
+                    </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -29,29 +38,30 @@
                     </div>
 
                     <group>
-                        <group>
+                        <group string="Fleet Information">
                             <field name="driver_id" readonly="is_approved == True"/>
                             <field name="vehicle_id" readonly="is_approved == True"/>
                             <field name="duty_route" readonly="is_approved == True"/>
                             <field name="phone"/>
                             <field name="journey_start_date" readonly="is_approved == True"/>
                             <field name="posting_date" readonly="is_approved == True"/>
-                        </group>
-
-                        <group>
                             <field name="distribution_contact_id" readonly="is_approved == True"/>
                             <field name="mobile"/>
+                        </group>
+
+                        <group string="Cost Summary">
                             <field name="total_km" readonly="is_approved == True"/>
+                            <field name="total_driver_cost"/>
+                            <field name="total_vehicle_cost"/>
                             <field name="total_cost"/>
                             <field name="cost_per_km"/>
+                            <field name="mileage_per_km"/>
                         </group>
                     </group>
 
                     <group>
                         <group string="Accounting Information" invisible="is_approved != True">
                             <field name="journal_id" readonly="is_posted == True"/>
-                            <field name="debit_account_id" readonly="is_posted == True"/>
-                            <field name="expense_account_id" readonly="is_posted == True"/>
                         </group>
                     </group>
 
@@ -59,9 +69,12 @@
                         <page string="Cost" name="cost">
                             <field name="cost_maintenance_line_ids" readonly="is_approved == True">
                                 <tree string="Cost" editable="bottom">
-                                    <field name="product_id"/>
+                                    <field name="product_id"
+                                           domain="['|', ('is_driver_cost', '=', True), ('is_vehicle_cost', '=', True)]"
+                                           options="{'no_create_edit': True, 'no_create':True}}"/>
                                     <field name="quantity"/>
                                     <field name="cost"/>
+                                    <field name="debit_account_id"/>
                                 </tree>
                             </field>
                         </page>
@@ -93,7 +106,8 @@
         <field name="name">cost.maintenance.tree</field>
         <field name="model">cost.maintenance</field>
         <field name="arch" type="xml">
-            <tree string="Cost Maintenance" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'">
+            <tree string="Cost Maintenance" decoration-success="state == 'approved'"
+                  decoration-info="state == 'approval_pending'">
                 <field name="name"/>
                 <field name="driver_id"/>
                 <field name="vehicle_id"/>
@@ -101,7 +115,8 @@
                 <field name="journey_start_date"/>
                 <field name="distribution_contact_id"/>
                 <field name="total_km"/>
-                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"
+                       decoration-info="state == 'approval_pending'"/>
             </tree>
         </field>
     </record>

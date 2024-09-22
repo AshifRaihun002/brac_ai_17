@@ -8,18 +8,21 @@ class FleetCostMaintenance(models.Model):
     _description = 'Maintaining cost per KM For each Car'
 
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
-    driver_id = fields.Many2one('res.partner', string='Driver', tracking=True, help='Driver of the Vehicle')
+    driver_id = fields.Many2one('hr.employee', string='Driver', tracking=True, help='Driver of the Vehicle')
     vehicle_id = fields.Many2one('fleet.vehicle', string='Vehicle', tracking=True, required=True,
                                  help='Vehicle for the Cost Maintenance')
     duty_route = fields.Char(string='Duty Route', tracking=True, help='Route of the Vehicle')
-    phone = fields.Char(related='driver_id.phone', string='Phone', help='Phone number of the driver')
+    phone = fields.Char(related='driver_id.work_phone', string='Phone', help='Phone number of the driver')
     journey_start_date = fields.Date(string='Journey Start Date', help='Date of Journey Start', tracking=True)
     posting_date = fields.Date(string='Posting Date', tracking=True)
     distribution_contact_id = fields.Many2one('hr.employee', string='Distribution Contact Name & PIN')
     mobile = fields.Char(related='distribution_contact_id.work_phone', string='Phone')
     total_km = fields.Float(string='Total KM', tracking=True)
     total_cost = fields.Float(string='Total Cost', compute='_compute_total_cost')
+    total_driver_cost = fields.Float(string='Total Driver Cost', compute='_compute_total_driver_cost')
+    total_vehicle_cost = fields.Float(string='Total Vehicle Cost', compute='_compute_total_vehicle_cost')
     cost_per_km = fields.Float(string='Cost (Per KM)', compute='_compute_cost_per_km')
+    mileage_per_km = fields.Float(string='Mileage (Per KM)', compute='_compute_mileage_per_km')
     cost_maintenance_line_ids = fields.One2many('cost.maintenance.line', 'cost_maintenance_id')
 
     approval_history_line_ids = fields.One2many('fleet.approval.history', 'fleet_cost_maintenance_id',
@@ -37,9 +40,24 @@ class FleetCostMaintenance(models.Model):
                              string='Status', readonly=True, default='draft', tracking=True)
 
     journal_id = fields.Many2one('account.journal', string='Journal', domain="[('type', 'in', ('bank', 'cash'))]")
-    debit_account_id = fields.Many2one('account.account', string="Debit Account")
-    expense_account_id = fields.Many2one('account.account', string="Expense Account")
     is_posted = fields.Boolean(string='Is Posted', default=False)
+    journal_entry_count = fields.Integer(string="Journal Entry Count", compute='_compute_journal_entry_count')
+
+    def _compute_journal_entry_count(self):
+        for rec in self:
+            rec.journal_entry_count = self.env['account.move'].sudo().search_count(
+                [('fleet_cost_maintenance_id', '=', rec.id)])
+
+    def action_view_journal_entries(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Journal Entries',
+            'view_mode': 'tree,form',
+            'res_model': 'account.move',
+            'domain': [('fleet_cost_maintenance_id', '=', self.id)],
+            'context': dict(self._context),
+        }
 
     @api.model
     def create(self, values):
@@ -75,39 +93,48 @@ class FleetCostMaintenance(models.Model):
 
     def button_post(self):
         self.ensure_one()
-        if not self.journal_id or not self.debit_account_id or not self.expense_account_id:
-            raise UserError(_("Please ensure all the accounting information are given!"))
+        if not self.journal_id:
+            raise UserError(_("Please ensure a journal is selected!"))
 
-        move_vals = {
+        # Grouping the lines by debit_account_id
+        grouped_lines = {}
+        for line in self.cost_maintenance_line_ids:
+            if line.debit_account_id not in grouped_lines:
+                grouped_lines[line.debit_account_id] = []
+            grouped_lines[line.debit_account_id].append(line)
+
+        for debit_account_id, lines in grouped_lines.items():
+            total_cost = sum(line.cost for line in lines)
+
+            # Prepare journal entry values
+            move_vals = {
                 'name': '/',
                 'state': 'draft',
-                'ref': f"Cost Maintenance for {self.name}",
+                'ref': f"Cost Maintenance for {self.name} - {debit_account_id.name}",
                 'date': fields.Date.today(),
                 'journal_id': self.journal_id.id,
                 'fleet_cost_maintenance_id': self.id,
                 'line_ids': [
                     (0, 0, {
-                        'account_id': self.debit_account_id.id,
+                        'account_id': debit_account_id.id,
                         'name': f"Cost Maintenance {self.name}",
-                        'debit': self.total_cost,
+                        'debit': total_cost,
                         'credit': 0.0,
                     }),
                     (0, 0, {
                         'account_id': self.journal_id.default_account_id.id,
-                        'name': f"Cost Maintenance for {self.name}",
+                        'name': f"Cost Maintenance {self.name}",
                         'debit': 0.0,
-                        'credit': self.total_cost,
+                        'credit': total_cost,
                     }),
                 ],
             }
-        move = self.env['account.move'].sudo().create(move_vals)
-        move.action_post()
+            move = self.env['account.move'].sudo().create(move_vals)
+            move.sudo().action_post()
 
         self.sudo().write({'is_posted': True})
         self.sudo().message_post(body=_(
-            f"Journal Entry %s Posted by {self.env.user.name}.",
-                move._get_html_link(),
-        ))
+            f"Journal Entries posted for {self.name} by {self.env.user.name}."))
 
     def action_approve_stage(self):
         self.ensure_one()
@@ -162,12 +189,47 @@ class FleetCostMaintenance(models.Model):
             'target': 'new',
         }
 
+    @api.depends('cost_maintenance_line_ids.product_id', 'cost_maintenance_line_ids.cost')
+    def _compute_total_driver_cost(self):
+        for rec in self:
+            driver_products = rec.cost_maintenance_line_ids.filtered(lambda line: line.product_id.is_driver_cost == True)
+            rec.total_driver_cost = sum(line.cost for line in driver_products)
+
+    @api.depends('cost_maintenance_line_ids.product_id', 'cost_maintenance_line_ids.cost')
+    def _compute_total_vehicle_cost(self):
+        for rec in self:
+            vehicle_products = rec.cost_maintenance_line_ids.filtered(lambda line: line.product_id.is_vehicle_cost == True)
+            rec.total_vehicle_cost = sum(line.cost for line in vehicle_products)
+
+    @api.depends('cost_maintenance_line_ids.cost', 'total_km')
+    def _compute_mileage_per_km(self):
+        for rec in self:
+            fuel_cost = rec.cost_maintenance_line_ids.filtered(lambda  line: line.product_id.is_fuel_cost == True).cost
+            if rec.total_km and rec.total_km > 0:
+                rec.mileage_per_km = fuel_cost / rec.total_km
+            else:
+                rec.mileage_per_km = 0
+
+
 
 class CostMaintenanceLine(models.Model):
     _name = 'cost.maintenance.line'
     _description = 'Cost Maintenance Line'
 
-    product_id = fields.Many2one('product.product', string='Type', required=True)
+    product_id = fields.Many2one('product.template', string='Type', required=True)
     quantity = fields.Float(string='Quantity')
     cost = fields.Float(string='Cost')
+    debit_account_id = fields.Many2one('account.account', string="Debit Account",
+                                       default=lambda self: self._get_default_debit_account())
     cost_maintenance_id = fields.Many2one('cost.maintenance')
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.product_id and self.product_id.property_account_expense_id:
+            self.debit_account_id = self.product_id.property_account_expense_id
+
+    def _get_default_debit_account(self):
+        if self.product_id and self.product_id.property_account_expense_id:
+            return self.product_id.property_account_expense_id.id
+
+        return False

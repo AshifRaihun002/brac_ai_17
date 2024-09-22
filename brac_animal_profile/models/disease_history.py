@@ -8,9 +8,10 @@ class DiseaseHistory(models.Model):
 
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
-    date_start = fields.Date(string="Date Start", required=True)
-    date_end = fields.Date(string="Date End")
-    findings = fields.Text(string="Findings", help="Findings of the disease")
+    date_start = fields.Date(string="Disease Start Date", required=True)
+    date_end = fields.Date(string="Recovery Date")
+    findings = fields.Text(string="Clinical Findings", help="Findings of the disease")
+    tentative_diagnosis = fields.Text(string="Tentative Diagnosis", help="Tentative diagnosis of the disease")
     treatment = fields.Text(string="Treatment", help="Treatment of the disease")
     prognosis = fields.Text(string="Prognosis", help="Prognosis of the disease")
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True)
