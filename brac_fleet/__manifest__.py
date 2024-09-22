@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'fleet', 'account', 'account_accountant', 'hr', 'brac_approval'],
+    'depends': ['base', 'fleet', 'account', 'account_accountant', 'hr', 'brac_approval', 'stock'],
 
     # always loaded
     'data': [

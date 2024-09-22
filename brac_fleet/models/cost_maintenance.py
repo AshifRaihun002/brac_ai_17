@@ -19,7 +19,10 @@ class FleetCostMaintenance(models.Model):
     mobile = fields.Char(related='distribution_contact_id.work_phone', string='Phone')
     total_km = fields.Float(string='Total KM', tracking=True)
     total_cost = fields.Float(string='Total Cost', compute='_compute_total_cost')
+    total_driver_cost = fields.Float(string='Total Driver Cost', compute='_compute_total_driver_cost')
+    total_vehicle_cost = fields.Float(string='Total Vehicle Cost', compute='_compute_total_vehicle_cost')
     cost_per_km = fields.Float(string='Cost (Per KM)', compute='_compute_cost_per_km')
+    mileage_per_km = fields.Float(string='Mileage (Per KM)', compute='_compute_mileage_per_km')
     cost_maintenance_line_ids = fields.One2many('cost.maintenance.line', 'cost_maintenance_id')
 
     approval_history_line_ids = fields.One2many('fleet.approval.history', 'fleet_cost_maintenance_id',
@@ -186,12 +189,34 @@ class FleetCostMaintenance(models.Model):
             'target': 'new',
         }
 
+    @api.depends('cost_maintenance_line_ids.product_id', 'cost_maintenance_line_ids.cost')
+    def _compute_total_driver_cost(self):
+        for rec in self:
+            driver_products = rec.cost_maintenance_line_ids.filtered(lambda line: line.product_id.is_driver_cost == True)
+            rec.total_driver_cost = sum(line.cost for line in driver_products)
+
+    @api.depends('cost_maintenance_line_ids.product_id', 'cost_maintenance_line_ids.cost')
+    def _compute_total_vehicle_cost(self):
+        for rec in self:
+            vehicle_products = rec.cost_maintenance_line_ids.filtered(lambda line: line.product_id.is_vehicle_cost == True)
+            rec.total_vehicle_cost = sum(line.cost for line in vehicle_products)
+
+    @api.depends('cost_maintenance_line_ids.cost', 'total_km')
+    def _compute_mileage_per_km(self):
+        for rec in self:
+            fuel_cost = rec.cost_maintenance_line_ids.filtered(lambda  line: line.product_id.is_fuel_cost == True).cost
+            if rec.total_km and rec.total_km > 0:
+                rec.mileage_per_km = fuel_cost / rec.total_km
+            else:
+                rec.mileage_per_km = 0
+
+
 
 class CostMaintenanceLine(models.Model):
     _name = 'cost.maintenance.line'
     _description = 'Cost Maintenance Line'
 
-    product_id = fields.Many2one('product.product', string='Type', required=True)
+    product_id = fields.Many2one('product.template', string='Type', required=True)
     quantity = fields.Float(string='Quantity')
     cost = fields.Float(string='Cost')
     debit_account_id = fields.Many2one('account.account', string="Debit Account",
