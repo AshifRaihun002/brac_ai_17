@@ -114,7 +114,8 @@ access_procurement_plan_line_user,access_procurement_plan_line_user,model_procur
 access_pplan_approval_history_manager,brac.purchase.pplan.approval.history.manager,model_proplan_approval_history,base.group_user,1,1,1,0
 
 
-brac_procurement.access_purchase_register,access_purchase_register,brac_procurement.model_purchase_register,base.group_user,1,1,1,1
+access_purchase_registry_report_wizard,access_purchase_registry_report_wizard,model_purchase_order_report_wizard,base.group_user,1,1,1,1
+
 
 
 

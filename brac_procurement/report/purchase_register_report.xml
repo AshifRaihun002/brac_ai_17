@@ -1,0 +1,100 @@
+<odoo>
+
+    <record id="action_purchase_order_report" model="ir.actions.report">
+        <field name="name">Purchase Register Report</field>
+        <field name="model">purchase.order.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">brac_procurement.report_purchase_order_template</field>
+        <field name="report_file">brac_procurement.report_purchase_order_template</field>
+    </record>
+    <template id="report_purchase_order_template">
+        <t t-call="web.external_layout">
+            <div class="page">
+            <main>
+                <h2>Purchase Register Report</h2>
+
+                 Display filter information with safe access
+
+                <p>
+                    <strong>Vendor:</strong>
+                    <t t-esc="filter_data.get('vendor_name', 'All')"/>
+                </p>
+                <p>
+                    <strong>Product:</strong>
+                    <t t-esc="filter_data.get('product_name', 'All')"/>
+                </p>
+                <p>
+                    <strong>Date Range:</strong>
+                    <t t-esc="filter_data.get('start_date')"/>
+                    to
+                    <t t-esc="filter_data.get('end_date')"/>
+                </p>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Project</th>
+                            <th>PO Name</th>
+                            <th>Vendor</th>
+                            <th>Product</th>
+                            <th>Requisition</th>
+                            <th>RFQ</th>
+                            <th>Total Amount</th>
+                            <th>Order Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-if="report_data">
+                            <t t-foreach="report_data" t-as="line">
+                                <tr>
+                                    <td>
+                                        <t t-esc="line['project_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['po_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['vendor_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['product_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['req_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['rfq_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['total_amount']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['order_date']"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <tr>
+                                <td colspan="8" style="text-align:center;">No data found for the selected filters.</td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </main>
+            </div>
+        </t>
+
+
+        <report
+                id="action_purchase_order_report"
+                model="purchase.order.report.wizard"
+                string="Purchase Order Report"
+                report_type="qweb-pdf"
+                name="brac_procurement.report_purchase_order_template"
+                file="brac_procurement.report_purchase_order_template"
+                print_report_name="'Purchase_Order_Report_' + object.start_date + '_' + object.end_date"
+        />
+    </template>
+
+</odoo>
