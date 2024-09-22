@@ -26,6 +26,7 @@ Long description of module's purpose
         'security/requisition_groups.xml',
         'security/requisition_security.xml',
         'security/ir.model.access.csv',
+        'report/sales_requisition_report.xml',
         'views/views.xml',
         'views/templates.xml',
         'views/distribution_view.xml',
