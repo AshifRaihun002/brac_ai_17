@@ -319,3 +319,11 @@ class SalesTargetWizard(models.TransientModel):
 
             data = self.action_fetch_data()
             return report.report_action(self, data=data)
+
+    def print_excel_taget_achieve(self):
+        if self.report_type == 'aisp':
+            report = self.env.ref("sales_target.aisp_target_achieve_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
