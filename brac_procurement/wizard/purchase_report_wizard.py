@@ -8,10 +8,18 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
     start_date = fields.Date(string="Start Date", required=True)
     end_date = fields.Date(string="End Date", required=True)
-    vendor_id = fields.Many2one('res.partner', string="Vendor", domain="[('supplier_rank', '>', 0)]")
+    report_type = fields.Selection([
+        ('supply_wise', 'Supply wise'), ('po_wise', 'PO Wise'), ('item_wise', 'Item Wise'),
+        ('pm_wise', 'Procurement Method Wise'), ('requisition_wise', 'Requisition Wise'),
+        ('category_wise', 'Category Wise')
+    ], string='Report Type')
+    vendor_ids = fields.Many2many('res.partner', string="Vendor", domain="[('supplier_rank', '>', 0)]")
     product_id = fields.Many2one('product.product', string="Product")
 
-
+    def check_tuple_value_for_query(self):
+        if len(self.vendor_ids) == 1:
+            return f'({self.vendor_ids[0].id})'
+        return tuple([vendor.id for vendor in self.vendor_ids])
 
     def get_report_data(self):
         self.ensure_one()
@@ -58,9 +66,8 @@ class PurchaseOrderReportWizard(models.TransientModel):
         params = [self.start_date, self.end_date]
 
         # Apply additional filters if provided
-        if self.vendor_id:
-            sql_query += " AND po.partner_id = %s"
-            params.append(self.vendor_id.id)
+        if self.vendor_ids:
+            sql_query += f" AND po.partner_id IN {self.check_tuple_value_for_query()}"
 
         if self.product_id:
             sql_query += " AND pol.product_id = %s"
@@ -81,20 +88,14 @@ class PurchaseOrderReportWizard(models.TransientModel):
     def process_report(self):
         # Prepare filter data with default values
         filter_info = {
-            'vendor_name': self.vendor_id.name if self.vendor_id else 'All',  # Default to 'All' if no vendor is selected
+            'vendor_name': [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All',  # Default to 'All' if no vendor is selected
             'product_name': self.product_id.name if self.product_id else 'All',  # Default to 'All' if no product is selected
             'start_date': self.start_date if self.start_date else '',
             'end_date': self.end_date if self.end_date else '',
         }
 
-        # if self.vendor_id:
-        #     filter_info['vendor_name'] = self.vendor_id.name
-        # if self.product_id:
-        #     filter_info['product_name'] = self.product_id.name
-
         # Get the report data from get_report_data method
         report_data = self.get_report_data()
-
         # Prepare the data for the report
         report_list = []
         for line in report_data:

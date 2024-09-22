@@ -85,7 +85,6 @@
             </div>
         </t>
 
-
         <report
                 id="action_purchase_order_report"
                 model="purchase.order.report.wizard"
