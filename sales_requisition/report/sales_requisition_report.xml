@@ -89,10 +89,10 @@
                                                 <t t-esc="sr.asc_id.name"/>
                                             </td>
                                             <td style="text-align: center;">
-                                                <t t-esc="sr.aisp_id.name"/>
+                                                <t t-esc="sr[0].aisp_id.name"/>
                                             </td>
                                             <td style="text-align: center;">
-                                                <t t-esc="sr.aisp_id.id"/>
+                                                <t t-esc="sr[0].aisp_id.id"/>
                                             </td>
 
                                             <td style="text-align: center;">

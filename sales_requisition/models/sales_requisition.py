@@ -21,7 +21,6 @@ class SalesRequisitionLine(models.Model):
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
-
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
         for rec in self:
@@ -95,6 +94,8 @@ class SalesRequisition(models.Model):
         ('12', 'December')
     ], string="Month", required=True, default=str(fields.Date.today().month))
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+
 
     @api.onchange('aisp_id')
     def _set_asc_id(self):
