@@ -28,7 +28,8 @@ Long description of module's purpose
         'views/account_move_view.xml',
         'views/product_template_view.xml',
         'wizard/sent_back_wizard_view.xml',
-        'wizard/cost_maintenance_wizard_view.xml'
+        'wizard/cost_maintenance_wizard_view.xml',
+        'report/cost_maintenance_report.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
