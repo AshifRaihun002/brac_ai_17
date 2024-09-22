@@ -87,4 +87,4 @@ class AISPWiseTargetAchieveXlsx(models.AbstractModel):
 
         # For Brac-sales target: columns size fixing for the all above
         for each_col in range(0, col):
-            worksheet.set_column(0, each_col, 22)
+            worksheet.set_column(0, each_col, 20)
