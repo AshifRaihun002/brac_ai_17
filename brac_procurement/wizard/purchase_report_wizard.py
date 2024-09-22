@@ -31,9 +31,12 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 project.name AS project_name,
                 po.id AS po_id,
                 po.name AS po_name,
+                po.procurement_method AS name_of_method,
                 po.partner_id AS vendor_id,
                 vendor.name AS vendor_name,
                 pol.product_id AS product_id,
+                pol.lot_id AS lot,
+                rfq_line.lot_number AS lot_number,
                 pol.name AS product_name,
                 po.rfq_id AS rfq_id,
                 rfq_req_rel.brac_purchase_requisition_id AS req_id,
@@ -45,6 +48,8 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 purchase_order po
             JOIN 
                 request_for_quotation rfq ON po.rfq_id = rfq.id
+            LEFT JOIN 
+                request_for_quotation_line rfq_line ON rfq.id = rfq_line.rfq_id  -- Join to get the lot_number    
             LEFT JOIN 
                 brac_purchase_requisition_request_for_quotation_rel rfq_req_rel 
                 ON rfq_req_rel.request_for_quotation_id = rfq.id
@@ -75,8 +80,8 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         sql_query += """
             GROUP BY 
-                po.id, project.name, vendor.name, pol.product_id, pol.name, 
-                rfq_req_rel.brac_purchase_requisition_id, req.name, rfq.name
+                po.id, project.name, vendor.name, pol.product_id, pol.name, name_of_method, lot,
+                rfq_req_rel.brac_purchase_requisition_id, rfq_line.lot_number, req.name, rfq.name
         """
 
         # Execute the SQL query
@@ -107,6 +112,9 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 'product_name': line['product_name'],
                 'req_name': line['req_name'],
                 'rfq_name': line['rfq_name'],
+                'name_of_method': line['name_of_method'],
+                'lot': line['lot'],
+                'lot_number': line['lot_number'],
                 'total_amount': line['total_amount'],
                 'order_date': line['order_date'],
             })

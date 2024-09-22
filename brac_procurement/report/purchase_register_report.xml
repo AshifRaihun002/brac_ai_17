@@ -39,6 +39,9 @@
                             <th>Product</th>
                             <th>Requisition</th>
                             <th>RFQ</th>
+                            <th>Procurement Method</th>
+                            <th>LOT ID</th>
+                            <th>LOT Number</th>
                             <th>Total Amount</th>
                             <th>Order Date</th>
                         </tr>
@@ -64,6 +67,15 @@
                                     </td>
                                     <td>
                                         <t t-esc="line['rfq_name']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['name_of_method']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['lot']"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line['lot_number']"/>
                                     </td>
                                     <td>
                                         <t t-esc="line['total_amount']"/>
