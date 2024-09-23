@@ -108,7 +108,7 @@ class SalesTargetWizard(models.TransientModel):
             domain.append(('region_id', 'in', self.region_ids.ids))
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
-
+        len_of_weeks = {}
         if self.report_type == 'aisp':
             # Fetch data for AISP-wise report and group by Zone, Region, and ASC
             aisp_data = {}
@@ -223,13 +223,14 @@ class SalesTargetWizard(models.TransientModel):
                 for line in sales_target.product_sales_target_line_ids:
 
                     if int(line.month) in selected_months_numbers:
-                        month_name = calendar.month_name[int(line.month)]
+                        month_name = calendar.month_name[int(line.month)].lower()
                         if month_name not in line_data:
                             line_data[month_name] = {}
                             line_data[month_name]['week_names'] = []
                             line_data[month_name]['week_data_list'] = []
                         if self.asc_type == 'weekly':
                             if line.weekly_target_lines:
+                                len_of_weeks[month_name] = len(line.weekly_target_lines)
                                 for weekly in line.weekly_target_lines:
                                     if weekly.name not in line_data[month_name]['week_names']:
                                         line_data[month_name]['week_names'].append(weekly.name)
@@ -290,6 +291,7 @@ class SalesTargetWizard(models.TransientModel):
                 'data_lines': results,
                 'selected_months': [calendar.month_name[int(i)].lower() for i in
                                     selected_months_numbers] if self.is_details else [],
+                'len_of_weeks': len_of_weeks
             },
             'docs': self.env['brac.sales.target'].browse(self.env.context.get('active_ids')),
         }

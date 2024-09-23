@@ -20,7 +20,7 @@ Long description of module's purpose
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'hr', 'area_sales_center', 'sale', 'aisp_profile', 'digest', 'account_accountant',
-                'brac_approval', 'stock'],
+                'brac_approval', 'stock', 'report_xlsx'],
 
     # always loaded
     'data': [

@@ -374,8 +374,8 @@ class ProductSalesTargetLine(models.Model):
             'sat': 5,
             'sun': 6,
         }
-        day_of_week = month_dict.get(day)
-        if not day_of_week:
+        day_of_week = month_dict.get(day, None)
+        if day_of_week == None:
             raise ValidationError(
                 "Invalid day of week must be in the format 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'")
         # start_date = datetime.strptime(start_date_str, "%m/%d/%Y")
