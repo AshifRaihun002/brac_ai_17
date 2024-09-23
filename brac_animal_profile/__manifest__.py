@@ -53,6 +53,7 @@ Long description of module's purpose
         'views/feed_planning_view.xml',
         'views/feed_delivery_view.xml',
         'views/production_lot_form.xml',
+        'views/stock_warehouse_view.xml',
         'wizard/stage_change_view.xml',
         'wizard/quarantine_report_wizard_view.xml',
         # 'views/stock_picking_view.xml',
