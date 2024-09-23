@@ -10,7 +10,7 @@ class AnimalProfile(models.Model):
     _description = 'Animal Profile'
     _rec_names_search = ['animal_name', 'name']
 
-    name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    name = fields.Char(string="ID", readonly=True, default='New', required=True, copy=False)
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
                               ('trial', 'Trial'),
@@ -30,7 +30,7 @@ class AnimalProfile(models.Model):
     age = fields.Float(string="Age (In Years)", compute="_compute_animal_age", help="Age of the Animal")
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", tracking=True,
                               help="Gender of the Animal")
-    blood_percentage_id = fields.Many2one('blood.percentage', string="Blood Percentage",
+    blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
                                           help="Blood Percentage of the Animal", tracking=True)
 
     sire_id = fields.Char(string="Sire ID", help="Sire of the Animal", tracking=True)
