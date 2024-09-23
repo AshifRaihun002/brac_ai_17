@@ -13,15 +13,26 @@ class PurchaseOrderReportWizard(models.TransientModel):
         ('pm_wise', 'Procurement Method Wise'), ('requisition_wise', 'Requisition Wise'),
         ('category_wise', 'Category Wise')
     ], string='Report Type')
-    vendor_ids = fields.Many2many('res.partner', string="Vendor", domain="[('supplier_rank', '>', 0)]")
+    vendor_ids = fields.Many2many('res.partner', string="Vendor", domain="[('is_vendor', '=', True)]")
     product_id = fields.Many2one('product.product', string="Product")
 
     def check_tuple_value_for_query(self):
+        """This method return tuple value when select more than one vendor and
+        It will return string value when select one vendor.
+        :Example:
+        >> (13,14)
+        >> '(13)'
+        """
         if len(self.vendor_ids) == 1:
             return f'({self.vendor_ids[0].id})'
         return tuple([vendor.id for vendor in self.vendor_ids])
 
-    def get_report_data(self):
+    def get_report_data(self) -> dict:
+        """This method return purchase register dict values based on raw query
+
+        :param list vendor_ids: vendor_id values taken from wizard.
+        :param int product_id: vendor_id values taken from wizard.
+        """
         self.ensure_one()
 
         # Define the SQL query with placeholders for filters
@@ -29,27 +40,40 @@ class PurchaseOrderReportWizard(models.TransientModel):
             SELECT 
                 po.company_id AS project,
                 project.name AS project_name,
-                po.id AS po_id,
+                req.name AS req_name,
+                po.create_date AS order_create_date,
                 po.name AS po_name,
                 po.procurement_method AS name_of_method,
-                po.partner_id AS vendor_id,
+                rfq_line.lot_number AS lot_number,
+                po.date_order AS order_date,
                 vendor.name AS vendor_name,
+                pol.name AS product_name,
+                pol.product_uom AS product_uom,
+                uom.name AS product_uom_name,
+                
+                pol.product_uom_qty AS product_qty,
+                pol.price_unit AS unit_price,
+                pol.price_subtotal AS subtotal,
+                po.date_planned AS delivery_date,
+                po.company_person_id AS company_person,
+                hr.name AS company_person_name,
+                
+                rfq.name AS rfq_name,
+                po.id AS po_id,
+                po.partner_id AS vendor_id,
                 pol.product_id AS product_id,
                 pol.lot_id AS lot,
-                rfq_line.lot_number AS lot_number,
-                pol.name AS product_name,
                 po.rfq_id AS rfq_id,
                 rfq_req_rel.brac_purchase_requisition_id AS req_id,
-                req.name AS req_name,
-                po.amount_total AS total_amount,
-                po.date_order AS order_date,
-                rfq.name AS rfq_name
+                po.amount_total AS total_amount
             FROM 
                 purchase_order po
             JOIN 
                 request_for_quotation rfq ON po.rfq_id = rfq.id
+            LEFT JOIN
+                hr_employee hr ON po.company_person_id = hr.id
             LEFT JOIN 
-                request_for_quotation_line rfq_line ON rfq.id = rfq_line.rfq_id  -- Join to get the lot_number    
+                request_for_quotation_line rfq_line ON rfq.id = rfq_line.rfq_id    
             LEFT JOIN 
                 brac_purchase_requisition_request_for_quotation_rel rfq_req_rel 
                 ON rfq_req_rel.request_for_quotation_id = rfq.id
@@ -62,6 +86,8 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 res_company project ON po.company_id = project.id
             LEFT JOIN 
                 purchase_order_line pol ON po.id = pol.order_id
+            LEFT JOIN
+                uom_uom uom ON pol.product_uom = uom.id
             WHERE 
                 po.state != 'cancel'
                 AND po.date_order BETWEEN %s AND %s
@@ -75,13 +101,15 @@ class PurchaseOrderReportWizard(models.TransientModel):
             sql_query += f" AND po.partner_id IN {self.check_tuple_value_for_query()}"
 
         if self.product_id:
-            sql_query += " AND pol.product_id = %s"
-            params.append(self.product_id.id)
+            sql_query += f" AND pol.product_id = {self.product_id.id}"
 
         sql_query += """
             GROUP BY 
-                po.id, project.name, vendor.name, pol.product_id, pol.name, name_of_method, lot,
-                rfq_req_rel.brac_purchase_requisition_id, rfq_line.lot_number, req.name, rfq.name
+                po.company_id, project.name, req.name, po.create_date, po.name, po.procurement_method, 
+                rfq_line.lot_number, po.date_order, vendor.name, pol.name, pol.product_uom, uom.name, 
+                pol.product_uom_qty, pol.price_unit, pol.price_subtotal, po.date_planned, po.company_person_id,
+                hr.name, rfq.name, po.id, po.partner_id, pol.product_id, pol.lot_id, po.rfq_id,
+                rfq_req_rel.brac_purchase_requisition_id, po.amount_total
         """
 
         # Execute the SQL query
@@ -91,10 +119,13 @@ class PurchaseOrderReportWizard(models.TransientModel):
         return result
 
     def process_report(self):
+        vendor_name = [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All'
         # Prepare filter data with default values
         filter_info = {
-            'vendor_name': [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All',  # Default to 'All' if no vendor is selected
-            'product_name': self.product_id.name if self.product_id else 'All',  # Default to 'All' if no product is selected
+            # Default to 'All' if no vendor is selected
+            'vendor_name': vendor_name,
+            # Default to 'All' if no product is selected
+            'product_name': self.product_id.name if self.product_id else 'All',
             'start_date': self.start_date if self.start_date else '',
             'end_date': self.end_date if self.end_date else '',
         }
@@ -102,27 +133,47 @@ class PurchaseOrderReportWizard(models.TransientModel):
         # Get the report data from get_report_data method
         report_data = self.get_report_data()
         # Prepare the data for the report
-        report_list = []
-        for line in report_data:
+        report_dict = {}
 
-            report_list.append({
-                'project_name': line['project_name'],
-                'po_name': line['po_name'],
-                'vendor_name': line['vendor_name'],
-                'product_name': line['product_name'],
-                'req_name': line['req_name'],
-                'rfq_name': line['rfq_name'],
-                'name_of_method': line['name_of_method'],
-                'lot': line['lot'],
-                'lot_number': line['lot_number'],
-                'total_amount': line['total_amount'],
-                'order_date': line['order_date'],
-            })
+        for vendor in filter_info.get('vendor_name', []):
+            report_dict.update({f'{vendor}': []})
+
+        for line in report_data:
+            vendor_data = report_dict.get(line['vendor_name'], [])
+            vendor_data.append(
+                {
+                    'project': line['project'],
+                    'project_name': line['project_name'],
+                    'req_name': line['req_name'],
+                    'order_create_date': line['order_create_date'],
+                    'order_date': line['order_date'],
+                    'po_name': line['po_name'],
+                    'name_of_method': line['name_of_method'],
+                    'lot_number': line['lot_number'],
+                    'vendor_name': line['vendor_name'],
+                    'product_name': line['product_name'],
+                    'product_uom': line['product_uom'],
+                    'product_uom_name': line['product_uom_name'],
+                    'product_qty': line['product_qty'],
+                    'unit_price': line['unit_price'],
+                    'subtotal': line['subtotal'],
+                    'delivery_date': line['delivery_date'],
+                    'company_person': line['company_person'],
+                    'company_person_name': line['company_person_name'],
+                    'rfq_name': line['rfq_name'],
+                    'po_id': line['po_id'],
+                    'vendor_id': line['vendor_id'],
+                    'product_id': line['product_id'],
+                    'lot': line['lot'],
+                    'rfq_id': line['rfq_id'],
+                    'req_id': line['req_id'],
+                    'total_amount': line['total_amount'],
+                }
+            )
 
         # Final data dictionary
         data = {
-            'form_data': report_list,
-            'report_data': report_list,  # 'docs' is used in Odoo report templates
+            'vendor_data': report_dict,  # 'docs' is used in Odoo report templates
             'filter_data': filter_info,  # filter information for the report
         }
 
