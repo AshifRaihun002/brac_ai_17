@@ -193,6 +193,7 @@ class SalesTargetWizard(models.TransientModel):
             for sales_target in sales_target_model.search(domain):
 
                 asc_name = sales_target.asc_id.name
+                roadmap = sales_target.asc_id.roadmap_id.name
                 zone_name = sales_target.asc_id.zone_id.name if sales_target.asc_id.zone_id else 'No Zone'
                 region_name = sales_target.asc_id.region_id.name if sales_target.asc_id.region_id else 'No Region'
 
@@ -214,6 +215,7 @@ class SalesTargetWizard(models.TransientModel):
                     'sl_no': sl_no,
                     'zone': zone_name,
                     'region': region_name,
+                    'roadmap': roadmap,
                     'asc_name': asc_name,
                     'asm_name': sales_target.asm_id.name,
                     'aisp_no': sales_target.asc_id.number_of_AISP,
@@ -302,8 +304,13 @@ class SalesTargetWizard(models.TransientModel):
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
-        elif self.report_type == 'asc':
+        elif self.report_type == 'asc' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_asc_asm_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        elif self.report_type == 'asc' and self.asc_type == 'weekly':
+            report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
@@ -315,8 +322,15 @@ class SalesTargetWizard(models.TransientModel):
             data = self.action_fetch_data()
             return report.report_action(self, data=data)
 
-        elif self.report_type == 'asc':
+        elif self.report_type == 'asc' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_asc_asm_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": "qweb-pdf"})
+
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
+
+        elif self.report_type == 'asc' and self.asc_type == 'weekly':
+            report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
 
             data = self.action_fetch_data()
