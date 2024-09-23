@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="quarantine_report_wizard_view" model="ir.ui.view">
+        <field name="name">quarantine.report.wizard.view</field>
+        <field name="model">quarantine.report.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                        <field name="animal_ids" widget="many2many_tags"
+                               options="{'no_create_edit': True, 'no_create':True}}"
+                               domain="[('bull_station_id', '=', bull_station_id)]"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="preview_pdf" string="Preview" type="object" class="btn-outline-success"/>
+                    <button name="print_pdf" string="Print PDF" icon="fa-print" type="object"
+                            class="btn-outline-info"/>
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_quarantine_report_wizard" model="ir.actions.act_window">
+        <field name="name">Quarantine Report</field>
+        <field name="res_model">quarantine.report.wizard</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="quarantine_report_wizard_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="quarantine_report_wizard"
+              name="Quarantine Report"
+              action="action_quarantine_report_wizard"
+              parent="brac_animal_profile.root_brac_animal_reporting"/>
+</odoo>
