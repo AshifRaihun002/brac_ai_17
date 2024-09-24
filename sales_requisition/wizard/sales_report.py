@@ -1,11 +1,11 @@
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
-import calendar
-from datetime import datetime, date, time
 from collections import defaultdict
+from datetime import datetime, timedelta
+
 
 class SalesReportWizard(models.TransientModel):
-    _name = 'sales.requisition.report.wizard'
+    _name = 'sales.report.wizard'
     _description = 'Sales Report Wizard'
 
     from_date = fields.Date(string='From Date', required=True)
@@ -21,12 +21,22 @@ class SalesReportWizard(models.TransientModel):
     )
     product_ids = fields.Many2many(
         'product.product', string='Products',
-        help="Select specific products to apply this incentive rule. ",
+        help="Select specific products to apply this incentive rule.",
         domain="[('categ_id', 'in', product_category_ids),('is_eligible_jss','=', True)]"
     )
 
+    is_details = fields.Boolean(string="Is Details", help="Is Detailed report")
+
+    report_type = fields.Selection(
+        [('weekly', 'Weekly'), ('monthly', 'Monthly')],
+        string="Report Type",
+        required=True,
+        default='monthly',
+        help="Select the type of report to generate"
+    )
+
     def action_fetch_data(self):
-        """Fetch sales data, aggregate product quantities, and group by zone, region, asc, and aisp."""
+        """Fetch sales data, aggregate product quantities, and group by zone, region, asc, aisp, and month or week."""
         self.ensure_one()
         if self.from_date > self.to_date:
             raise ValidationError('The From Date must be earlier than the To Date.')
@@ -51,11 +61,17 @@ class SalesReportWizard(models.TransientModel):
             domain.append(('order_line.product_id', 'in', self.product_ids.ids))
 
         # Fetch sale orders based on the filtered domain
-        domain.append(('asc_id', '!=', None))
         sale_orders = self.env['sale.order'].search(domain)
 
+        # Get all months between from_date and to_date
+        months_in_range = self._get_months_in_range(self.from_date, self.to_date)
+
         # Prepare data for the report using nested dictionaries for grouping and aggregation
-        aggregated_data = defaultdict(lambda: defaultdict(float))  # {asc_name: {product_name: total_quantity}}
+        aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(
+            lambda: defaultdict(lambda: defaultdict(lambda: 0)))))  # Weekly structure initialized to 0
+        monthly_totals = defaultdict(
+            lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: 0))))  # Monthly totals initialized to 0
+
         asc_details = {}  # Store details for each ASC to use later
 
         for order in sale_orders:
@@ -63,6 +79,7 @@ class SalesReportWizard(models.TransientModel):
             region = order.asc_id.region_id.name if order.asc_id.region_id else 'N/A'
             asc_name = order.asc_id.name if order.asc_id else 'N/A'
             customer_name = order.partner_id.name if order.partner_id else 'N/A'
+            sales_day = order.asc_id.sales_day or 'mon'  # Default to Monday if not set
 
             # Store ASC details for later use
             if asc_name not in asc_details:
@@ -71,6 +88,7 @@ class SalesReportWizard(models.TransientModel):
                     'region': region,
                     'aisp_name': customer_name,
                     'aisp_id': order.partner_id.id,
+                    'sales_day': sales_day
                 }
 
             for line in order.order_line:
@@ -79,28 +97,53 @@ class SalesReportWizard(models.TransientModel):
                         (not self.product_ids or line.product_id in self.product_ids):
                     product_name = line.product_id.name
                     product_qty = line.product_uom_qty
+                    order_date = line.order_id.date_order.date()
 
-                    # Aggregate product quantity for each AISP
-                    aggregated_data[asc_name][product_name] += product_qty
+                    # Aggregate data for the corresponding report type
+                    for month_name, (start, end) in months_in_range.items():
+                        if start <= order_date <= end:
+                            # Initialize monthly and weekly sales with 0 for all weeks and months
+                            if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name]:
+                                monthly_totals[zone][region][asc_name][f'{month_name}_sales'] = 0
+
+                            # For both weekly and monthly reports, accumulate monthly totals
+                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'] += product_qty
+
+                            # For weekly report, segment the month into weeks based on sales_day
+                            if self.report_type == 'weekly':
+                                weeks = self._segment_weeks_by_sales_day(start, end, sales_day)
+                                for week_num, (week_start, week_end) in weeks.items():
+                                    if week_start <= order_date <= week_end:
+                                        week_key = f'week{week_num}_sales'
+                                        aggregated_data[zone][region][asc_name][month_name][week_key] += product_qty
+                                        break
+                            break  # Exit the loop once the order date is processed
 
         # Flatten the aggregated data into a list for the final report
         final_report_data = []
         serial_no = 1
 
-        for asc_name, products in aggregated_data.items():
-            for product_name, total_qty in products.items():
-                # Create a row for each aggregated product quantity
-                row = {
-                    'serial_no': serial_no,
-                    'zone': asc_details[asc_name]['zone'],
-                    'region': asc_details[asc_name]['region'],
-                    'aisp_name': asc_details[asc_name]['aisp_name'],
-                    'aisp_id': asc_details[asc_name]['aisp_id'],
-                    'product_name': product_name,
-                    'product_quantity': total_qty,
-                }
-                final_report_data.append(row)
-                serial_no += 1
+        for zone, region_data in aggregated_data.items():
+            for region, asc_data in region_data.items():
+                for asc_name, months in asc_data.items():
+                    row = {
+                        'serial_no': serial_no,
+                        'zone': zone,
+                        'region': region,
+                        'asc_name': asc_name,
+                        'aisp_name': asc_details[asc_name]['aisp_name'],
+                        'aisp_id': asc_details[asc_name]['aisp_id'],
+                    }
+
+                    # Add both weekly and monthly data to the row
+                    for month_name, weeks in months.items():
+                        row.update({month_name: weeks})  # Each month contains week1_sales, week2_sales, etc.
+
+                    # Add the monthly totals (e.g., september_sales, october_sales)
+                    row.update(monthly_totals[zone][region][asc_name])
+
+                    final_report_data.append(row)
+                    serial_no += 1
 
         return {
             'data': final_report_data,
@@ -109,13 +152,52 @@ class SalesReportWizard(models.TransientModel):
             'remarks': self.remarks,
         }
 
+    def _get_months_in_range(self, start_date, end_date):
+        """Get the months between the start_date and end_date."""
+        months = {}
+        current_date = start_date.replace(day=1)
+        while current_date <= end_date:
+            month_name = current_date.strftime('%B').lower()  # Get full month name in lowercase
+            next_month = (current_date.month % 12) + 1
+            year = current_date.year if current_date.month != 12 else current_date.year + 1
+            start_of_next_month = datetime(year, next_month, 1).date()
+            months[month_name] = (current_date, min(end_date, start_of_next_month - timedelta(days=1)))
+            current_date = start_of_next_month
+        return months
+
+    def _segment_weeks_by_sales_day(self, start_date, end_date, sales_day):
+        """Segment the given month into weeks based on the ASC's sales day."""
+        # Convert sales_day to an integer (0=Monday, 6=Sunday)
+        sales_day_map = {
+            'mon': 0, 'tue': 1, 'wed': 2, 'thu': 3, 'fri': 4, 'sat': 5, 'sun': 6
+        }
+        sales_day_num = sales_day_map.get(sales_day.lower(), 0)  # Default to Monday if sales_day is not recognized
+
+        # Calculate the first day of the week based on sales_day
+        weeks = {}
+        current_date = start_date
+        week_num = 1
+
+        while current_date <= end_date:
+            # Adjust the start of the week to the sales_day
+            while current_date.weekday() != sales_day_num:
+                current_date += timedelta(days=1)
+
+            week_start = current_date
+            week_end = min(current_date + timedelta(days=6), end_date)
+            weeks[week_num] = (week_start, week_end)
+            current_date = week_end + timedelta(days=1)
+            week_num += 1
+
+        return weeks
+
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        report = self.env.ref("your_module_name.action_sales_order_report")
+        report = self.env.ref("sales_requisition.action_sales_order_report")
         report.sudo().write({"report_type": report_type})
         return report.report_action(self)
 
     def print_pdf_report(self):
-        report = self.env.ref("your_module_name.action_sales_order_report")
+        report = self.env.ref("sales_requisition.action_sales_order_report")
         report.sudo().write({"report_type": "qweb-pdf"})
         data = self.action_fetch_data()
         return report.report_action(self, data=data)

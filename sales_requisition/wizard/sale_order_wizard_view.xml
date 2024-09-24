@@ -1,9 +1,9 @@
 <odoo>
-    <record id="view_sales_requisition_report_wizard_form" model="ir.ui.view">
-        <field name="name">sales.requisition.report.wizard.form</field>
-        <field name="model">sales.requisition.report.wizard</field>
+    <record id="view_sales_report_wizard_form" model="ir.ui.view">
+        <field name="name">sales.report.wizard.form</field>
+        <field name="model">sales.report.wizard</field>
         <field name="arch" type="xml">
-            <form string="Sales Requisition Report Wizard">
+            <form string="Sales Report Wizard">
                 <group>
                     <group string="Report Details">
                         <field name="from_date" required="1"/>
@@ -21,6 +21,8 @@
                     <group string="Product Filters">
                         <field name="product_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="product_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('categ_id', 'in', product_category_ids)]"/>
+                        <field name="is_details"/>
+                        <field name="report_type"/>
                     </group>
                 </group>
 
@@ -34,17 +36,17 @@
         </field>
     </record>
 
-    <record id="action_sales_requisition_report_wizard" model="ir.actions.act_window">
+    <record id="action_sales_report_wizard" model="ir.actions.act_window">
         <field name="name">Sales Requisition Report Wizard</field>
-        <field name="res_model">sales.requisition.report.wizard</field>
+        <field name="res_model">sales.report.wizard</field>
         <field name="view_mode">form</field>
-        <field name="view_id" ref="view_sales_requisition_report_wizard_form"/>
+        <field name="view_id" ref="view_sales_report_wizard_form"/>
         <field name="target">new</field>
     </record>
 
-    <menuitem id="menu_sales_requisition_report_wizard"
-              name="Generate Sales Requisition Report"
+    <menuitem id="menu_sales_report_wizard"
+              name="Generate Sales Report"
               parent="sales_requisition.menu_sales_requisition"
-              action="action_sales_requisition_report_wizard"
+              action="action_sales_report_wizard"
               sequence="6"/>
 </odoo>

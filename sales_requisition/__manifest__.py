@@ -36,6 +36,7 @@ Long description of module's purpose
         'data/sales_requisition_sequence.xml',
         'wizard/send_back_view.xml',
         'wizard/sale_order_wizard_view.xml',
+        'wizard/sale_req_wizard_view.xml',
         'wizard/damage_replacement_wizard_view.xml',
     ],
     # only loaded in demonstration mode
