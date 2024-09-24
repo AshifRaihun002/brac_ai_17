@@ -31,6 +31,7 @@ Long description of module's purpose
         'data/deworming_vaccination_mail_template.xml',
         'data/breeding_mail_template.xml',
         'data/animal_cron_data.xml',
+        'report/animal_quarantine_report.xml',
         'views/menu.xml',
         'views/breed_configurations_view.xml',
         'views/species_configurations_view.xml',
@@ -52,7 +53,9 @@ Long description of module's purpose
         'views/feed_planning_view.xml',
         'views/feed_delivery_view.xml',
         'views/production_lot_form.xml',
-        'wizard/stage_change_view.xml'
+        'views/stock_warehouse_view.xml',
+        'wizard/stage_change_view.xml',
+        'wizard/quarantine_report_wizard_view.xml',
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode
