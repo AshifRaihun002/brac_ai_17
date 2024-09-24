@@ -1,5 +1,7 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 import calendar
+from datetime import datetime, date, time
 
 
 class CustomMonthSelection(models.Model):
@@ -34,6 +36,13 @@ class SalesTargetWizard(models.TransientModel):
         required=True,
         help="Select the type of report to generate"
     )
+    asc_type = fields.Selection(
+        [('weekly', 'Weekly'), ('monthly', 'Monthly')],
+        string="ASC Report Type",
+        required=True,
+        default='monthly',
+        help="Select the type of report to generate"
+    )
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
     is_details = fields.Boolean(string="Show Details", default=True)
 
@@ -41,6 +50,40 @@ class SalesTargetWizard(models.TransientModel):
     def _get_month_selection(self):
         """Get selection of all months."""
         return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
+
+    # def find_days_in_month(self, start_date_str, end_date_str, day_of_week, month):
+    #     month_dict = {
+    #         'mon': 0,
+    #         'tue': 1,
+    #         'wed': 2,
+    #         'thu': 3,
+    #         'fri': 4,
+    #         'sat': 5,
+    #         'sun': 6,
+    #     }
+    #     day_of_week = month_dict.get('day_of_week')
+    #     if not day_of_week:
+    #         raise ValidationError("Invalid day of week must be in the format 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'")
+    #     start_date = datetime.strptime(start_date_str, "%m/%d/%Y")
+    #     end_date = datetime.strptime(end_date_str, "%m/%d/%Y")
+    #     days_in_month = []
+    #
+    #     current_date = start_date
+    #     while current_date <= end_date:
+    #         if current_date.month == month:
+    #             for day in range(1, 32):
+    #                 try:
+    #                     date = datetime(current_date.year, month, day)
+    #                     if date.weekday() == day_of_week:
+    #                         days_in_month.append(date)
+    #                 except ValueError:
+    #                     continue
+    #         if current_date.month == 12:
+    #             current_date = datetime(current_date.year + 1, 1, 1)
+    #         else:
+    #             current_date = datetime(current_date.year, current_date.month + 1, 1)
+    #
+    #     return days_in_month
 
     def action_fetch_data(self):
         """Fetch data dynamically for the selected months and report type."""
@@ -65,56 +108,82 @@ class SalesTargetWizard(models.TransientModel):
             domain.append(('region_id', 'in', self.region_ids.ids))
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
-
+        len_of_weeks = {}
         if self.report_type == 'aisp':
             # Fetch data for AISP-wise report and group by Zone, Region, and ASC
             aisp_data = {}
             sl_no = 1  # Initialize serial number
             for sales_target in sales_target_model.search(domain):
+                zone_name = sales_target.asc_id.zone_id.name if sales_target.asc_id.zone_id else 'No Zone'
+                region_name = sales_target.asc_id.region_id.name if sales_target.asc_id.region_id else 'No Region'
+                asc_name = sales_target.asc_id.name
+
+                if zone_name not in aisp_data:
+                    aisp_data[zone_name] = {}
+
+                if region_name not in aisp_data[zone_name]:
+                    aisp_data[zone_name][region_name] = {}
+
+                month_records = {}
+                for i in range(len(selected_months_numbers)):
+                    month_name = calendar.month_name[selected_months_numbers[i]]
+                    target_key = f'{month_name.lower()}_target'
+                    achieve_key = f'{month_name.lower()}_achieve'
+                    percent_key = f'{month_name.lower()}_percentage'
+                    month_records[target_key] = 0
+                    month_records[achieve_key] = 0
+                    month_records[percent_key] = 0
+
                 for line in sales_target.aisp_sales_target_line_ids:
-                    zone_name = line.asc_id.zone_id.name if line.asc_id.zone_id else 'No Zone'
-                    region_name = line.asc_id.region_id.name if line.asc_id.region_id else 'No Region'
-                    asc_name = line.asc_id.name
-
-                    if zone_name not in aisp_data:
-                        aisp_data[zone_name] = {}
-
-                    if region_name not in aisp_data[zone_name]:
-                        aisp_data[zone_name][region_name] = []
-
                     line_data = {
                         'sl_no': sl_no,  # Serial number for each line
                         'zone': zone_name,
                         'region': region_name,
                         'asc_name': asc_name,
-                        'aisp_name': line.aisp_id.name,
-                        'aisp_id': line.aisp_id.id,
                         'target_data': [],
+                        'remarks': self.remarks or '',
+
                         'total_target': 0,
-                        'total_achieve': 0,
-                        'remarks': self.remarks or ''
+                        'total_achieve': 0
                     }
-                    for month in selected_months:
-                        target_key = f'{month.name.lower()}_target'
-                        achieve_key = f'{month.name.lower()}_achieve'
-                        if int(line.month) == int(month.month):
+                    for i in range(len(selected_months_numbers)):
+                        month_name = calendar.month_name[selected_months_numbers[i]]
+                        target_key = f'{month_name.lower()}_target'
+                        achieve_key = f'{month_name.lower()}_achieve'
+                        percent_key = f'{month_name.lower()}_percentage'
+                        if not line_data.get('target_key'):
+                            line_data[target_key] = 0
+                        if not line_data.get('achieve_key'):
+                            line_data[achieve_key] = 0
+                        if not line_data.get('percent_key'):
+                            line_data[percent_key] = 0
+
+                        if int(line.month) == selected_months_numbers[i]:
+                            if line.aisp_id.id not in aisp_data[zone_name][region_name]:
+                                line_data['aisp_name'] = line.aisp_id.name
+                                line_data['aisp_id'] = line.aisp_id.id
+                                aisp_data[zone_name][region_name][line.aisp_id.id] = line_data
+                                aisp_data[zone_name][region_name][line.aisp_id.id].update(**month_records, )
+
                             target_value = line.target_value
                             achieved_value = line.target_achieved
-                            line_data[target_key] = target_value
-                            line_data[achieve_key] = achieved_value
-                            line_data['total_target'] += target_value
-                            line_data['total_achieve'] += achieved_value
-                        else:
-                            line_data[target_key] = 0
-                            line_data[achieve_key] = 0
+                            aisp_data[zone_name][region_name][line.aisp_id.id][target_key] = target_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id][achieve_key] = achieved_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id][percent_key] = (
+                                                                                                      achieved_value / target_value) * 100 if target_value else 0
+                            # if not line_data.get('total_target'):
+                            #     line_data['total_target'] = target_value
+                            # if not line_data.get('total_achieve'):
+                            #     line_data['total_achieve'] = achieved_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id]['total_target'] += target_value
+                            aisp_data[zone_name][region_name][line.aisp_id.id]['total_achieve'] += achieved_value
 
-                    aisp_data[zone_name][region_name].append(line_data)
-                    sl_no += 1  # Increment serial number for each line
+                            # aisp_data[zone_name][region_name][line.aisp_id.id].update(line_data)
+                            sl_no += 1  # Increment serial number for each line
 
-            # Convert the grouped data into a sorted list format
             for zone_name in sorted(aisp_data.keys()):
                 for region_name in sorted(aisp_data[zone_name].keys()):
-                    for line in aisp_data[zone_name][region_name]:
+                    for line in aisp_data[zone_name][region_name].values():
                         results.append(line)
 
         elif self.report_type == 'asc':
@@ -124,6 +193,7 @@ class SalesTargetWizard(models.TransientModel):
             for sales_target in sales_target_model.search(domain):
 
                 asc_name = sales_target.asc_id.name
+                roadmap = sales_target.asc_id.roadmap_id.name
                 zone_name = sales_target.asc_id.zone_id.name if sales_target.asc_id.zone_id else 'No Zone'
                 region_name = sales_target.asc_id.region_id.name if sales_target.asc_id.region_id else 'No Region'
 
@@ -132,52 +202,84 @@ class SalesTargetWizard(models.TransientModel):
 
                 if region_name not in asc_data[zone_name]:
                     asc_data[zone_name][region_name] = []
-
-
+                month_records = {}
+                for i in range(len(selected_months_numbers)):
+                    month_name = calendar.month_name[selected_months_numbers[i]]
+                    target_key = f'{month_name.lower()}_target'
+                    achieve_key = f'{month_name.lower()}_achieve'
+                    percent_key = f'{month_name.lower()}_percentage'
+                    month_records[target_key] = 0
+                    month_records[achieve_key] = 0
+                    month_records[percent_key] = 0
                 line_data = {
                     'sl_no': sl_no,
                     'zone': zone_name,
                     'region': region_name,
+                    'roadmap': roadmap,
                     'asc_name': asc_name,
                     'asm_name': sales_target.asm_id.name,
                     'aisp_no': sales_target.asc_id.number_of_AISP,
-
-                    'cumulative_percentage': 0,  # Initialize cumulative percentage
                     'remarks': self.remarks or '',
                     'target_data': [],
-                    'total_target': 0,
-                    'total_achieve': 0
                 }
-                for month_num in selected_months_numbers:
-                    month_name = calendar.month_name[month_num]
-                    target_key = f'{month_name.lower()}_target'
-                    achieve_key = f'{month_name.lower()}_achieve'
-                    percent_key = f'{month_name.lower()}_percentage'
-
-                    # Set default values for the month
-                    line_data[target_key] = 0
-                    line_data[achieve_key] = 0
-                    line_data[percent_key] = 0
                 for line in sales_target.product_sales_target_line_ids:
 
                     if int(line.month) in selected_months_numbers:
-                        month_name = calendar.month_name[int(line.month)]
-                        target_key = f'{month_name.lower()}_target'
-                        achieve_key = f'{month_name.lower()}_achieve'
-                        percent_key = f'{month_name.lower()}_percentage'
-                        target_value = line.target_value
-                        achieved_value = line.target_achieved
-                        line_data[target_key] += target_value
-                        line_data[achieve_key] += achieved_value
-                        line_data[percent_key] = (achieved_value / target_value) * 100 if target_value else 0
-                        line_data['total_target'] += target_value
-                        line_data['total_achieve'] += achieved_value
+                        month_name = calendar.month_name[int(line.month)].lower()
+                        if month_name not in line_data:
+                            line_data[month_name] = {}
+                            line_data[month_name]['week_names'] = []
+                            line_data[month_name]['week_data_list'] = []
+                        if self.asc_type == 'weekly':
+                            if line.weekly_target_lines:
+                                len_of_weeks[month_name] = len(line.weekly_target_lines)
+                                for weekly in line.weekly_target_lines:
+                                    if weekly.name not in line_data[month_name]['week_names']:
+                                        line_data[month_name]['week_names'].append(weekly.name)
+                                    week_data = {f"{weekly.name}_target": weekly.target,
+                                                 f"{weekly.name}_achieve": weekly.achieve,
+                                                 f"{weekly.name}_percentage": weekly.completion_percentage,
+                                                 }
+                                    line_data[month_name]['week_data_list'].append(week_data)
+                                new_data = {}
+                                for data in line_data[month_name]['week_data_list']:
+                                    for key, value in data.items():
+                                        if key in new_data:
+                                            new_data[key] += value
+                                        else:
+                                            new_data[key] = value
+                                line_data[month_name]['week_data'] = new_data
+                        else:
+                            target_key = f'{month_name.lower()}_target'
+                            achieve_key = f'{month_name.lower()}_achieve'
+                            percent_key = f'{month_name.lower()}_percentage'
+                            if not line_data.get('target_key'):
+                                line_data[target_key] = 0
+                            if not line_data.get('achieve_key'):
+                                line_data[achieve_key] = 0
+                            if not line_data.get('percent_key'):
+                                line_data[percent_key] = 0
+                            target_value = line.target_value
+                            achieved_value = line.target_achieved
+                            line_data[target_key] += target_value
+                            line_data[achieve_key] += achieved_value
+                            line_data[percent_key] = (achieved_value / target_value) * 100 if target_value else 0
+                            if not line_data.get('total_target'):
+                                line_data['total_target'] = 0
+                            if not line_data.get('total_achieve'):
+                                line_data['total_achieve'] = 0
+                            line_data['total_target'] += target_value
+                            line_data['total_achieve'] += achieved_value
 
-                    line_data['cumulative_percentage'] = (line_data['total_achieve'] / line_data[
-                        'total_target']) * 100 if line_data['total_target'] else 0
+                            line_data['cumulative_percentage'] = (line_data['total_achieve'] / line_data[
+                                'total_target']) * 100 if line_data['total_target'] else 0
+                for key, value in month_records.items():
+                    if key not in line_data:
+                        line_data[key] = value
                 asc_data[zone_name][region_name].append(line_data)
                 sl_no += 1  # Increment serial number for each line
             # Convert the grouped data into a sorted list format
+
             for zone_name in sorted(asc_data.keys()):
                 for region_name in sorted(asc_data[zone_name].keys()):
                     for line in asc_data[zone_name][region_name]:
@@ -189,7 +291,9 @@ class SalesTargetWizard(models.TransientModel):
             'doc_model': 'brac.sales.target',
             'data': {
                 'data_lines': results,
-                'selected_months': [month.name for month in selected_months] if self.is_details else [],
+                'selected_months': [calendar.month_name[int(i)].lower() for i in
+                                    selected_months_numbers] if self.is_details else [],
+                'len_of_weeks': len_of_weeks
             },
             'docs': self.env['brac.sales.target'].browse(self.env.context.get('active_ids')),
         }
@@ -200,8 +304,13 @@ class SalesTargetWizard(models.TransientModel):
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
-        elif self.report_type == 'asc':
+        elif self.report_type == 'asc' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_asc_asm_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        elif self.report_type == 'asc' and self.asc_type == 'weekly':
+            report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
@@ -213,9 +322,24 @@ class SalesTargetWizard(models.TransientModel):
             data = self.action_fetch_data()
             return report.report_action(self, data=data)
 
-        elif self.report_type == 'asc':
+        elif self.report_type == 'asc' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_asc_asm_brac_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
 
             data = self.action_fetch_data()
             return report.report_action(self, data=data)
+
+        elif self.report_type == 'asc' and self.asc_type == 'weekly':
+            report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
+            report.sudo().write({"report_type": "qweb-pdf"})
+
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
+
+    def print_excel_taget_achieve(self):
+        if self.report_type == 'aisp':
+            report = self.env.ref("sales_target.aisp_target_achieve_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_order_form_with_insurance" model="ir.ui.view">
-        <field name="name">delivery.sale.order.form.view.with_insurance</field>
+        <field name="name">jss.sale.order.form.view.with_insurance</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
@@ -10,11 +10,15 @@
                     <field name="brac_contribution_jss"/>
                     <field name="aisp_contribution_jss"/>
                 </group>
+                <group name="sale_semen">
+                    <field name="number_of_semen"/>
+                    <field name="amount_of_semen_sales"/>
+                </group>
             </xpath>
         </field>
     </record>
     <record id="view_order_tree_with_insurance" model="ir.ui.view">
-        <field name="name">delivery.sale.order.tree.view.with_insurance</field>
+        <field name="name">jss.sale.order.tree.view.with_insurance</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
@@ -22,6 +26,19 @@
                 <field name="brac_contribution_jss" optional="show" invisible="brac_contribution_jss == 0"/>
                 <field name="aisp_contribution_jss" optional="show" invisible="aisp_contribution_jss == 0"/>
             </xpath>
+        </field>
+    </record>
+
+    <record id="sale_order_jss_filter_inherit" model="ir.ui.view">
+        <field name="name">sale.order.jss.filter.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="after">
+                <separator/>
+                <filter string="Jss Received" name="has_jss"
+                        domain="[('aisp_contribution_jss', '&gt;', 0)]"/>
+            </filter>
         </field>
     </record>
 

@@ -21,11 +21,10 @@ class SalesRequisitionLine(models.Model):
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
-
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
         for rec in self:
-            rec.price_unit = self.product_id.list_price
+            rec.price_unit = rec.product_id.list_price
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
     @api.onchange('product_id')
@@ -51,7 +50,7 @@ class SalesRequisition(models.Model):
     received_amount = fields.Float(string="Received Amount", required=True)
     remaining_amount = fields.Float(string="Remaining Quantity", compute='_compute_remaining_quantity', store=True,
                                     readonly=True)
-
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True)
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),
@@ -95,6 +94,8 @@ class SalesRequisition(models.Model):
         ('12', 'December')
     ], string="Month", required=True, default=str(fields.Date.today().month))
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+
 
     @api.onchange('aisp_id')
     def _set_asc_id(self):
@@ -232,6 +233,7 @@ class SalesRequisition(models.Model):
         picking_vals = {
             'partner_id': self.aisp_id.id,
             'asc_id': self.asc_id.id,
+            'bull_station_id': self.bull_station_id.id,
             'distribution_line_ids': transfer_lines,
             'requisition_id': self.id,
             # 'origin': self.name,
