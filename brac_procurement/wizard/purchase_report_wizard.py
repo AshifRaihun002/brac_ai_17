@@ -14,18 +14,29 @@ class PurchaseOrderReportWizard(models.TransientModel):
         ('category_wise', 'Category Wise')
     ], string='Report Type')
     vendor_ids = fields.Many2many('res.partner', string="Vendor", domain="[('is_vendor', '=', True)]")
-    product_id = fields.Many2one('product.product', string="Product")
+    product_ids = fields.Many2many('product.product', string="Product")
+    procurement_method = fields.Selection([
+        ('quotation_method', 'Quotation Method'),
+        ('framework_purchase', 'Framework Purchase'),
+        ('direct_purchase', 'Direct Purchase'),
+        ('ltm', 'LTM'),
+        ('dp-ss', 'DP-SS'),
+        ('otm', 'OTM'),
+        ],
+        string='Procurement Method'
+    )
 
-    def check_tuple_value_for_query(self):
-        """This method return tuple value when select more than one vendor and
-        It will return string value when select one vendor.
+    @staticmethod
+    def check_tuple_value_for_query(value_list: list):
+        """This method take single list value and return tuple value after process
+        when select more than one vendor, It will return string value when select one vendor.
         :Example:
         >> (13,14)
         >> '(13)'
         """
-        if len(self.vendor_ids) == 1:
-            return f'({self.vendor_ids[0].id})'
-        return tuple([vendor.id for vendor in self.vendor_ids])
+        if len(value_list) == 1:
+            return f'({value_list[0].id})'
+        return tuple([value.id for value in value_list])
 
     def get_report_data(self) -> dict:
         """This method return purchase register dict values based on raw query
@@ -98,10 +109,13 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         # Apply additional filters if provided
         if self.vendor_ids:
-            sql_query += f" AND po.partner_id IN {self.check_tuple_value_for_query()}"
+            sql_query += f" AND po.partner_id IN {self.check_tuple_value_for_query(self.vendor_ids)}"
 
-        if self.product_id:
-            sql_query += f" AND pol.product_id = {self.product_id.id}"
+        if self.product_ids:
+            sql_query += f" AND pol.product_id IN {self.check_tuple_value_for_query(self.product_ids)}"
+
+        if self.procurement_method:
+            sql_query += f" AND po.procurement_method = '{self.procurement_method}'"
 
         sql_query += """
             GROUP BY 
@@ -119,16 +133,21 @@ class PurchaseOrderReportWizard(models.TransientModel):
         return result
 
     def process_report(self):
-        vendor_name = [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All'
         # Prepare filter data with default values
         filter_info = {
-            # Default to 'All' if no vendor is selected
-            'vendor_name': vendor_name,
-            # Default to 'All' if no product is selected
-            'product_name': self.product_id.name if self.product_id else 'All',
             'start_date': self.start_date if self.start_date else '',
             'end_date': self.end_date if self.end_date else '',
         }
+        if self.vendor_ids:
+            vendor_name = [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All'
+            filter_info.update({'vendor_name': vendor_name})
+
+        if self.product_ids:
+            product_name = [product_id.name for product_id in self.product_ids] if self.product_ids else 'All'
+            filter_info.update({'product_name': product_name})
+
+        if self.procurement_method:
+            filter_info.update({'procurement_method': self.procurement_method})
 
         # Get the report data from get_report_data method
         report_data = self.get_report_data()
@@ -138,8 +157,21 @@ class PurchaseOrderReportWizard(models.TransientModel):
         for vendor in filter_info.get('vendor_name', []):
             report_dict.update({f'{vendor}': []})
 
+        for product in filter_info.get('product_name', []):
+            report_dict.update({f'{product}': []})
+
+        if filter_info.get('procurement_method'):
+            report_dict.update({'procurement_method': []})
+
         for line in report_data:
-            vendor_data = report_dict.get(line['vendor_name'], [])
+            if self.vendor_ids:
+                vendor_data = report_dict.get(line['vendor_name'], [])
+            elif filter_info.get('procurement_method'):
+                vendor_data = report_dict.get('procurement_method', [])
+            else:
+                product_name = line['product_name'].split(']')[1].strip()
+                vendor_data = report_dict.get(product_name, [])
+
             vendor_data.append(
                 {
                     'project': line['project'],

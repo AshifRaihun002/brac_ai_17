@@ -28,9 +28,12 @@
         <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
             <div class="row">
                 <div class="col-3 mb4">
-                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;" alt="Logo"/>
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                         alt="Logo"/>
                 </div>
-                <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header" t-field="company.report_header" name="moto">Company tagline</div>
+                <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                     t-field="company.report_header" name="moto">Company tagline
+                </div>
             </div>
             <div t-if="company.logo or company.report_header" class="row zero_min_height">
                 <div class="col-12">
@@ -40,12 +43,15 @@
             <div class="row">
                 <div class="col-6" name="company_address">
                     <ul class="list-unstyled" name="company_address_list">
-                        <li t-if="company.is_company_details_empty"><span t-field="company.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
-                            <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
-                                <strong>Company address block</strong>
-                                <div>Contains the company address.</div>
-                            </div>
-                        </span></li>
+                        <li t-if="company.is_company_details_empty">
+                            <span t-field="company.partner_id"
+                                  t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                    <strong>Company address block</strong>
+                                    <div>Contains the company address.</div>
+                                </div>
+                            </span>
+                        </li>
                         <li t-else="">
                             <span t-field="company.company_details">
                                 <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
@@ -64,7 +70,10 @@
             </div>
         </div>
 
-        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}" t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});" t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id" t-att-data-oe-lang="o and o.env.context.get('lang')">
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+             t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
             <div class="pt-5">
                 <!-- This div ensures that the address is not cropped by the header. -->
                 <t t-call="web.address_layout"/>
@@ -79,7 +88,10 @@
                 </ul>
 
                 <div t-if="report_type == 'pdf'" class="text-muted">
-                    Page: <span class="page"/> / <span class="topage"/>
+                    Page:
+                    <span class="page"/>
+                    /
+                    <span class="topage"/>
                 </div>
                 <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
                     <span t-out="o.name">(document name)</span>
@@ -104,31 +116,33 @@
             </t>
         </t>
 
-        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}"><t t-out="0"/></t>
-        <t t-else="else" t-call="brac_procurement.purchase_orde_external_layout_standard"><t t-out="0"/></t>
+        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+            <t t-out="0"/>
+        </t>
+        <t t-else="else" t-call="brac_procurement.purchase_orde_external_layout_standard">
+            <t t-out="0"/>
+        </t>
 
     </template>
 
     <template id="report_purchase_order_template">
         <t t-call="brac_procurement.purchase_order_external_layout">
-            <div class="page">
-                <main>
+            <main>
+                <div class="page">
                     <h2>Purchase Register Report</h2>
                     Display filter information with safe access
-                    <p>
+
+                    <p t-if="filter_data.get('vendor_name', 'All') != 'All'">
                         <strong>Vendor:</strong>
-                        <t t-if="filter_data.get('vendor_name', 'All') == 'All'">
-                            <t t-esc="'All'"/>
-                        </t>
-                        <t t-else="">
-                            <t t-foreach="filter_data.get('vendor_name')" t-as="vendor_name">
-                                <t t-esc="vendor_name"/>,
-                            </t>
-                        </t>
+                        <t t-esc="filter_data.get('vendor_name')"/>
                     </p>
-                    <p>
+                    <p t-if="filter_data.get('product_name', 'All') != 'All'">
                         <strong>Product:</strong>
-                        <t t-esc="filter_data.get('product_name', 'All')"/>
+                        <t t-esc="filter_data.get('product_name')"/>
+                    </p>
+                    <p t-if="filter_data.get('procurement_method')">
+                        <strong>Procurement Method:</strong>
+                        <t t-esc="filter_data.get('procurement_method')"/>
                     </p>
                     <p>
                         <strong>Date Range:</strong>
@@ -136,7 +150,6 @@
                         to
                         <t t-esc="filter_data.get('end_date')"/>
                     </p>
-
 
                     <t t-if="vendor_data">
                         <t t-foreach="vendor_data.items()" t-as="datas">
@@ -165,22 +178,54 @@
                                     <!-- Iterate over each entry in the vendor's data -->
                                     <t t-foreach="datas[1]" t-as="line">
                                         <tr>
-                                            <td><t t-esc="line.get('project_name', '')"/></td>
-                                            <td><t t-esc="line.get('req_name', '')"/></td>
-                                            <td><t t-esc="line.get('order_create_date', '')"/></td>
-                                            <td><t t-esc="line.get('po_name', '')"/></td>
-                                            <td><t t-esc="line.get('name_of_method', '')"/></td>
-                                            <td><t t-esc="line.get('lot_number', '')"/></td>
-                                            <td><t t-esc="line.get('order_date', '')"/></td>
-                                            <td><t t-esc="line.get('vendor_name', '')"/></td>
-                                            <td><t t-esc="line.get('product_name', '')"/></td>
-                                            <td><t t-esc="line.get('product_uom_name', '')"/></td>
-                                            <td><t t-esc="line.get('product_qty', '')"/></td>
-                                            <td><t t-esc="line.get('unit_price', '')"/></td>
-                                            <td><t t-esc="line.get('subtotal', '')"/></td>
-                                            <td><t t-esc="line.get('delivery_date', '')"/></td>
-                                            <td><t t-esc="line.get('company_person_name', '')"/></td>
-                                            <td><t t-esc="line.get('company_person_name', '')"/></td>
+                                            <td>
+                                                <t t-esc="line.get('project_name', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('req_name', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('order_create_date', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('po_name', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('name_of_method', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('lot_number', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('order_date', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('vendor_name', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('product_name', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('product_uom_name', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('product_qty', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('unit_price', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('subtotal', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('delivery_date', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('company_person_name', '')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.get('company_person_name', '')"/>
+                                            </td>
                                         </tr>
                                     </t>
                                 </tbody>
@@ -194,8 +239,8 @@
                             </td>
                         </tr>
                     </t>
-                </main>
-            </div>
+                </div>
+            </main>
         </t>
 
         <report

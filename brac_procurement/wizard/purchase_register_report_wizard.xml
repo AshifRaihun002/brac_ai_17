@@ -13,7 +13,8 @@
                     </group>
                     <group>
                         <field name="vendor_ids" widget="many2many_tags" readonly="report_type != 'supply_wise'"/>
-                        <field name="product_id" readonly="report_type != 'item_wise'"/>
+                        <field name="product_ids" widget="many2many_tags" readonly="report_type != 'item_wise'"/>
+                        <field name="procurement_method" readonly="report_type != 'pm_wise'"/>
                     </group>
                 </sheet>
                 <footer>
