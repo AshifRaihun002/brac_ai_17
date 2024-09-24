@@ -10,7 +10,7 @@ class AnimalProfile(models.Model):
     _description = 'Animal Profile'
     _rec_names_search = ['animal_name', 'name']
 
-    name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    name = fields.Char(string="ID", readonly=True, default='New', required=True, copy=False)
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
                               ('trial', 'Trial'),
@@ -30,7 +30,7 @@ class AnimalProfile(models.Model):
     age = fields.Float(string="Age (In Years)", compute="_compute_animal_age", help="Age of the Animal")
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", tracking=True,
                               help="Gender of the Animal")
-    blood_percentage_id = fields.Many2one('blood.percentage', string="Blood Percentage",
+    blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
                                           help="Blood Percentage of the Animal", tracking=True)
 
     sire_id = fields.Char(string="Sire ID", help="Sire of the Animal", tracking=True)
@@ -71,11 +71,15 @@ class AnimalProfile(models.Model):
                                      tracking=True)
     transfer_to_regular_shed_date = fields.Date(string="Transfer to Regular Shed Date",
                                                 help="Transfer to Regular Shed Date of the Animal", tracking=True)
-    transfer_regular_shed_id = fields.Many2one('animal.shed', string="Shed No.", help="Regular Shed No. of the Animal",
+    transfer_regular_shed_id = fields.Many2one('animal.shed', string="Transfer to Regular Shed No.",
+                                               help="Regular Shed No. of the Animal",
                                                tracking=True)
     quarantine_height = fields.Float(string="Quarantine Height", help="Quarantine Height of the Animal")
     quarantine_bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
                                             string="BCS Score at quarantine", help="BCS Score at quarantine")
+    quarantine_shed_id = fields.Many2one('animal.shed', string="Quarantine Shed",
+                                         help="Quarantine Shed of the Animal", tracking=True)
+    quarantine_remarks = fields.Text(string='Remarks', help="Remarks you want to add in Quarantine Stage")
     marked_as_bull = fields.Boolean(string="Mark as Bull", help="Mark the Animal as Bull", tracking=True)
     animal_type = fields.Selection([('none', 'None'), ('bull', 'Bull'),
                                     ('bull_mother', 'Bull Mother'),
