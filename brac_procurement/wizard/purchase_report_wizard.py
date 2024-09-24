@@ -28,6 +28,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
         string='Procurement Method'
     )
     req_ids = fields.Many2many('brac.purchase.requisition', string="Purchase Requisitions")
+    category_ids = fields.Many2many('product.category', string='Category')
 
     @staticmethod
     def check_tuple_value_for_query(value_list: list):
@@ -79,7 +80,10 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 pol.lot_id AS lot,
                 po.rfq_id AS rfq_id,
                 rfq_req_rel.brac_purchase_requisition_id AS req_id,
-                po.amount_total AS total_amount
+                po.amount_total AS total_amount,
+                pc.id AS product_category_id,
+                pc.name AS category_name,
+                po.state AS state
             FROM 
                 purchase_order po
             JOIN 
@@ -104,6 +108,12 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 uom_uom uom ON pol.product_uom = uom.id                        
             LEFT JOIN
                 brac_purchase_requisition_line req_line ON rfq_req_rel.brac_purchase_requisition_id = req_line.id
+            LEFT JOIN
+                product_product pp ON pol.product_id = pp.id
+            LEFT JOIN 
+                product_template pt ON pp.product_tmpl_id = pt.id
+            LEFT JOIN
+                product_category pc ON pt.categ_id = pc.id
             WHERE 
                 po.state != 'cancel'
                 AND po.date_order BETWEEN %s AND %s
@@ -125,13 +135,16 @@ class PurchaseOrderReportWizard(models.TransientModel):
         if self.req_ids:
             sql_query += f" AND req.id IN {self.check_tuple_value_for_query(self.req_ids)}"
 
+        if self.category_ids:
+            sql_query += f" AND pc.id IN {self.check_tuple_value_for_query(self.category_ids)}"
+
         sql_query += """
             GROUP BY 
                 po.company_id, project.name, req.name, po.create_date, po.name, po.procurement_method, 
                 rfq_line.lot_number, po.date_order, vendor.name, pol.name, pol.product_uom, uom.name, 
                 pol.product_uom_qty, pol.price_unit, pol.price_subtotal, po.date_planned, po.company_person_id,
                 hr.name, rfq.name, po.id, po.partner_id, pol.product_id, pol.lot_id, po.rfq_id,
-                rfq_req_rel.brac_purchase_requisition_id, po.amount_total
+                rfq_req_rel.brac_purchase_requisition_id, po.amount_total,pc.id, pc.name, po.state
         """
 
         # Execute the SQL query
@@ -161,8 +174,13 @@ class PurchaseOrderReportWizard(models.TransientModel):
             req_name = [req_id.name for req_id in self.req_ids] if self.req_ids else 'All'
             filter_info.update({'req_name': req_name})
 
+        if self.category_ids:
+            category_name = [category_id.name for category_id in self.category_ids] if self.category_ids else 'All'
+            filter_info.update({'category_name': category_name})
+
         # Get the report data from get_report_data method
         query_row_data = self.get_report_data()
+
         # Prepare the data for the report
         report_dict = {}
 
@@ -178,6 +196,10 @@ class PurchaseOrderReportWizard(models.TransientModel):
         for req_value in filter_info.get('req_name', []):
             report_dict.update({f'{req_value}': []})
 
+        for category_value in filter_info.get('category_name', []):
+            report_dict.update({f'{category_value}': []})
+
+        # process query filtered data
         for line in query_row_data:
             if self.vendor_ids:
                 report_data = report_dict.get(line['vendor_name'], [])
@@ -185,10 +207,13 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 report_data = report_dict.get('procurement_method', [])
             elif self.req_ids:
                 report_data = report_dict.get(line['req_name'], [])
+            elif self.category_ids:
+                report_data = report_dict.get(line['category_name'], [])
             else:
                 product_name = line['product_name'].split(']')[1].strip()
                 report_data = report_dict.get(product_name, [])
 
+            # Call to process query data and prepare report data
             self.prepare_report_dict_data(line, report_data)
 
         # Final data dictionary
@@ -236,5 +261,8 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 'rfq_id': query_row_data['rfq_id'],
                 'req_id': query_row_data['req_id'],
                 'total_amount': query_row_data['total_amount'],
+                'product_category_id': query_row_data['product_category_id'],
+                'category_name': query_row_data['category_name'],
+                'state': query_row_data['state'],
             }
         )

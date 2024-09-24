@@ -16,6 +16,7 @@
                         <field name="product_ids" widget="many2many_tags" readonly="report_type != 'item_wise'"/>
                         <field name="procurement_method" readonly="report_type != 'pm_wise'"/>
                         <field name="req_ids" widget="many2many_tags" readonly="report_type != 'requisition_wise'"/>
+                        <field name="category_ids" widget="many2many_tags" readonly="report_type != 'category_wise'"/>
                     </group>
                 </sheet>
                 <footer>

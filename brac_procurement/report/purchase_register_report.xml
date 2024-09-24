@@ -144,6 +144,15 @@
                         <strong>Procurement Method:</strong>
                         <t t-esc="filter_data.get('procurement_method')"/>
                     </p>
+                    <p t-if="filter_data.get('req_name', 'All') != 'All'">
+                        <strong>Requisition Wise:</strong>
+                        <t t-esc="filter_data.get('req_name')"/>
+                    </p>
+
+                    <p t-if="filter_data.get('category_name', 'All') != 'All'">
+                        <strong>Requisition Wise:</strong>
+                        <t t-esc="filter_data.get('category_name')"/>
+                    </p>
                     <p>
                         <strong>Date Range:</strong>
                         <t t-esc="filter_data.get('start_date')"/>
@@ -224,7 +233,7 @@
                                                 <t t-esc="line.get('company_person_name', '')"/>
                                             </td>
                                             <td>
-                                                <t t-esc="line.get('company_person_name', '')"/>
+                                                <t t-esc="line.get('state', '')"/>
                                             </td>
                                         </tr>
                                     </t>
