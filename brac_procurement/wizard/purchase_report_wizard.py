@@ -9,8 +9,10 @@ class PurchaseOrderReportWizard(models.TransientModel):
     start_date = fields.Date(string="Start Date", required=True)
     end_date = fields.Date(string="End Date", required=True)
     report_type = fields.Selection([
-        ('supply_wise', 'Supply wise'), ('po_wise', 'PO Wise'), ('item_wise', 'Item Wise'),
-        ('pm_wise', 'Procurement Method Wise'), ('requisition_wise', 'Requisition Wise'),
+        ('supply_wise', 'Supply wise'),
+        ('item_wise', 'Item Wise'),
+        ('pm_wise', 'Procurement Method Wise'),
+        ('requisition_wise', 'Requisition Wise'),
         ('category_wise', 'Category Wise')
     ], string='Report Type')
     vendor_ids = fields.Many2many('res.partner', string="Vendor", domain="[('is_vendor', '=', True)]")
@@ -25,6 +27,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
         ],
         string='Procurement Method'
     )
+    req_ids = fields.Many2many('brac.purchase.requisition', string="Purchase Requisitions")
 
     @staticmethod
     def check_tuple_value_for_query(value_list: list):
@@ -98,7 +101,9 @@ class PurchaseOrderReportWizard(models.TransientModel):
             LEFT JOIN 
                 purchase_order_line pol ON po.id = pol.order_id
             LEFT JOIN
-                uom_uom uom ON pol.product_uom = uom.id
+                uom_uom uom ON pol.product_uom = uom.id                        
+            LEFT JOIN
+                brac_purchase_requisition_line req_line ON rfq_req_rel.brac_purchase_requisition_id = req_line.id
             WHERE 
                 po.state != 'cancel'
                 AND po.date_order BETWEEN %s AND %s
@@ -116,6 +121,9 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         if self.procurement_method:
             sql_query += f" AND po.procurement_method = '{self.procurement_method}'"
+
+        if self.req_ids:
+            sql_query += f" AND req.id IN {self.check_tuple_value_for_query(self.req_ids)}"
 
         sql_query += """
             GROUP BY 
@@ -149,8 +157,12 @@ class PurchaseOrderReportWizard(models.TransientModel):
         if self.procurement_method:
             filter_info.update({'procurement_method': self.procurement_method})
 
+        if self.req_ids:
+            req_name = [req_id.name for req_id in self.req_ids] if self.req_ids else 'All'
+            filter_info.update({'req_name': req_name})
+
         # Get the report data from get_report_data method
-        report_data = self.get_report_data()
+        query_row_data = self.get_report_data()
         # Prepare the data for the report
         report_dict = {}
 
@@ -163,51 +175,66 @@ class PurchaseOrderReportWizard(models.TransientModel):
         if filter_info.get('procurement_method'):
             report_dict.update({'procurement_method': []})
 
-        for line in report_data:
+        for req_value in filter_info.get('req_name', []):
+            report_dict.update({f'{req_value}': []})
+
+        for line in query_row_data:
             if self.vendor_ids:
-                vendor_data = report_dict.get(line['vendor_name'], [])
+                report_data = report_dict.get(line['vendor_name'], [])
             elif filter_info.get('procurement_method'):
-                vendor_data = report_dict.get('procurement_method', [])
+                report_data = report_dict.get('procurement_method', [])
+            elif self.req_ids:
+                report_data = report_dict.get(line['req_name'], [])
             else:
                 product_name = line['product_name'].split(']')[1].strip()
-                vendor_data = report_dict.get(product_name, [])
+                report_data = report_dict.get(product_name, [])
 
-            vendor_data.append(
-                {
-                    'project': line['project'],
-                    'project_name': line['project_name'],
-                    'req_name': line['req_name'],
-                    'order_create_date': line['order_create_date'],
-                    'order_date': line['order_date'],
-                    'po_name': line['po_name'],
-                    'name_of_method': line['name_of_method'],
-                    'lot_number': line['lot_number'],
-                    'vendor_name': line['vendor_name'],
-                    'product_name': line['product_name'],
-                    'product_uom': line['product_uom'],
-                    'product_uom_name': line['product_uom_name'],
-                    'product_qty': line['product_qty'],
-                    'unit_price': line['unit_price'],
-                    'subtotal': line['subtotal'],
-                    'delivery_date': line['delivery_date'],
-                    'company_person': line['company_person'],
-                    'company_person_name': line['company_person_name'],
-                    'rfq_name': line['rfq_name'],
-                    'po_id': line['po_id'],
-                    'vendor_id': line['vendor_id'],
-                    'product_id': line['product_id'],
-                    'lot': line['lot'],
-                    'rfq_id': line['rfq_id'],
-                    'req_id': line['req_id'],
-                    'total_amount': line['total_amount'],
-                }
-            )
+            self.prepare_report_dict_data(line, report_data)
 
         # Final data dictionary
-        data = {
+        context_data = {
             'vendor_data': report_dict,  # 'docs' is used in Odoo report templates
             'filter_data': filter_info,  # filter information for the report
         }
 
         # Return the report action, passing the data dictionary to the template
-        return self.env.ref('brac_procurement.action_purchase_order_report').report_action(self, data=data)
+        return self.env.ref('brac_procurement.action_purchase_order_report').report_action(self, data=context_data)
+
+    @staticmethod
+    def prepare_report_dict_data(query_row_data: dict, report_data: list):
+        """A function used for prepare data for report table columns,
+        It's take two args  `query_row_data` and `report_data`.
+
+        :param dict query_row_data: dictionary holding query row dict data
+        :param list report_data: List keep/append in columns value for report
+        """
+        report_data.append(
+            {
+                'project': query_row_data['project'],
+                'project_name': query_row_data['project_name'],
+                'req_name': query_row_data['req_name'],
+                'order_create_date': query_row_data['order_create_date'],
+                'order_date': query_row_data['order_date'],
+                'po_name': query_row_data['po_name'],
+                'name_of_method': query_row_data['name_of_method'],
+                'lot_number': query_row_data['lot_number'],
+                'vendor_name': query_row_data['vendor_name'],
+                'product_name': query_row_data['product_name'],
+                'product_uom': query_row_data['product_uom'],
+                'product_uom_name': query_row_data['product_uom_name'],
+                'product_qty': query_row_data['product_qty'],
+                'unit_price': query_row_data['unit_price'],
+                'subtotal': query_row_data['subtotal'],
+                'delivery_date': query_row_data['delivery_date'],
+                'company_person': query_row_data['company_person'],
+                'company_person_name': query_row_data['company_person_name'],
+                'rfq_name': query_row_data['rfq_name'],
+                'po_id': query_row_data['po_id'],
+                'vendor_id': query_row_data['vendor_id'],
+                'product_id': query_row_data['product_id'],
+                'lot': query_row_data['lot'],
+                'rfq_id': query_row_data['rfq_id'],
+                'req_id': query_row_data['req_id'],
+                'total_amount': query_row_data['total_amount'],
+            }
+        )
