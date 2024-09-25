@@ -5,7 +5,8 @@ class AccountMove(models.Model):
     _inherit = 'account.move'
 
     advance_id = fields.Many2one('brac.advance.management', string='Advance Reference', readonly=True)
-    advance_ids = fields.Many2many('brac.advance.management', string='Advance Reference')
+    advance_ids = fields.Many2many('brac.advance.management', string='Advance References')
+    advance_return_id = fields.Many2one('advance.return', string='Advance Return', readonly=True)
 
     def action_adjustment_wizard(self):
         return {
@@ -24,3 +25,4 @@ class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
 
     is_advance_line = fields.Boolean(string='Advance Line', default=False, readonly=True)
+    is_advance_return_line = fields.Boolean(string='Advance Return Line', default=False, readonly=True)
