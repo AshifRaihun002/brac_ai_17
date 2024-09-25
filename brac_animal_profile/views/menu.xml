@@ -3,6 +3,7 @@
     <menuitem id="root_brac_animal_menu"
               name="Animal Profile"
               web_icon="brac_animal_profile,static/description/icon.png"
+              groups="brac_animal_profile.group_animal_profile_user"
               sequence="30"/>
 
     <menuitem id="root_brac_animal_configuration"
@@ -14,4 +15,14 @@
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Health"
               sequence="50"/>
+
+    <menuitem id="root_feeding_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Feeding"
+              sequence="25"/>
+
+    <menuitem id="root_brac_animal_reporting"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Reporting"
+              sequence="195"/>
 </odoo>

@@ -32,7 +32,8 @@ class SentBackWizard(models.TransientModel):
                 'requisition_id': requisition_id,
                 'stage_id': requisition.stage_id.id,
                 'user_id': self.env.user.id,
-                'date': fields.Datetime.now()
+                'date': fields.Datetime.now(),
+                'note' : self.note
             })
             requisition.write({'stage_id': previous_stage.id})
         else:

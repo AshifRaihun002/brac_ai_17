@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+brac_ncp.access_ncp_ncp,access_ncp_ncp,brac_ncp.model_ncp_ncp,base.group_user,1,1,1,1
+brac_ncp.access_ncp_line,access_ncp_line,brac_ncp.model_ncp_line,base.group_user,1,1,1,1
+brac_ncp.access_raw_material_adjustment,access_raw_material_adjustment,brac_ncp.model_raw_material_adjustment,base.group_user,1,1,1,1
+brac_ncp.access_raw_material_adjustment_line,access_raw_material_adjustment_line,brac_ncp.model_raw_material_adjustment_line,base.group_user,1,1,1,1
+brac_ncp.access_approval_sent_back_wizard_ncp,access_approval_sent_back_wizard_ncp,brac_ncp.model_approval_sent_back_wizard_ncp,base.group_user,1,1,1,1
+

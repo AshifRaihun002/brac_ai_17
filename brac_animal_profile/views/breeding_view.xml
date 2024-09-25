@@ -20,7 +20,7 @@
                     <group>
                         <group string="General Information">
                             <field name="animal_id" domain="[('animal_type', '=', 'bull_mother')]"
-                                   string="Bull Mother"/>
+                                   string="Bull Mother" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="animal_name"/>
                             <field name="calf_animal_id" readonly="1"/>
                         </group>
@@ -31,13 +31,17 @@
                             <field name="breeding_line_ids">
                                 <tree string="Breeding Lines" editable="bottom">
                                     <field name="date"/>
+                                    <field name="eligible_for_ai" widget="boolean_toggle"/>
                                     <field name="type" required="1"/>
+                                    <field name="bull_id" domain="[('animal_type', '=', 'bull')]"
+                                           options="{'no_create_edit': True, 'no_create':True}}"/>
+                                    <field name="sier_blood_percentage_id"/>
                                     <field name="product_id"/>
-                                    <field name="bull_id" domain="[('animal_type', '=', 'bull')]"/>
                                     <field name="heat_result"/>
                                     <field name="pregnancy_result"/>
                                     <field name="expected_delivery_date"/>
                                     <field name="actual_delivery_date"/>
+                                    <field name="calving_ease"/>
                                     <field name="remarks"/>
                                 </tree>
                             </field>

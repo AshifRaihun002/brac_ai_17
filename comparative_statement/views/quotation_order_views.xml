@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_quotation_order_form" model="ir.ui.view">
+        <field name="name">view.cs.quotation.order.form</field>
+        <field name="model">cs.quotation.order</field>
+        <field name="arch" type="xml">
+            <form delete="false">
+                <header>
+                    <button string="Confirm" name="confirm" type="object"
+                            class="oe_hightlight btn btn-primary"
+                            invisible="state not in ('draft')"/>
+                    <button string="Approve" name="approved" type="object"
+                            class="oe_hightlight btn btn-primary"
+                            invisible="state not in ('confirm')"/>
+                    <button string="Cancel" name="cancel" type="object"
+                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"/>
+                    <button string="Price Negotiation" name="price_negotiation" type="object"
+                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirm,done"
+                           readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="rfq_id" readonly="1"/>
+                        <field name="vendor_id" widget="many2one_avatar_user"/>
+                        <field name="partner_ref"/>
+                        <field name="expected_delivery_date"/>
+                        <field name="payment_terms"/>
+                        <field name="position" invisible="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Quotation">
+                            <field name="qo_vender_ids">
+                                <tree editable="bottom">
+                                    <field name="rfq_line_ids" column_invisible="1"/>
+                                    <field name="lot_id"/>
+                                    <field name="product_id" readonly="1" force_save="1"/>
+                                    <field name="specification" readonly="1" force_save="1"/>
+                                    <field name="product_qty" readonly="1" force_save="1"/>
+                                    <field name="unit_of_measure" readonly="1"/>
+                                    <field name="price_unit"/>
+                                    <field name="vat_and_ait"/>
+                                    <field name="tax_ids" widget="many2many_tags"/>
+                                    <field name="price_subtotal" readonly="1" force_save="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Price History">
+                            <field name="price_history_ids">
+                                <tree editable="bottom">
+                                    <field name="qo_id"/>
+                                    <field name="qo_line_id"/>
+                                    <field name="user"/>
+                                    <field name="old_price"/>
+                                    <field name="new_price"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_quotation_order_tree" model="ir.ui.view">
+        <field name="name">view.cs.quotation.order.tree</field>
+        <field name="model">cs.quotation.order</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="vendor_id"/>
+                <field name="partner_ref"/>
+                <field name="expected_delivery_date"/>
+                <field name="payment_terms"/>
+            </tree>
+        </field>
+    </record>
+    <!-- Action -->
+    <record id="quotation_order_action" model="ir.actions.act_window">
+        <field name="name">Quotation Order</field>
+        <field name="res_model">cs.quotation.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_quotation_order_tree"/>
+    </record>
+
+</odoo>

@@ -16,18 +16,29 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.3',
-
+    'version': '17.0.0.5',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'hr', 'area_sales_center', 'sale', 'aisp_profile', 'digest', 'account_accountant'],
+    'depends': ['base', 'hr', 'area_sales_center', 'sale', 'aisp_profile', 'digest', 'account_accountant',
+                'brac_approval', 'stock', 'report_xlsx'],
 
     # always loaded
     'data': [
+        'security/target_groups.xml',
         'security/ir.model.access.csv',
+        'security/target_record_rules.xml',
+        'data/ir_sequence_data.xml',
+        'report/aisp_target_report.xml',
+
+        # 'report/asc_sales_report.xml',
+        # 'report/aisp_target_achivement_report.xml',
+        'report/sales_target_achieve_wizard_report.xml',
+        'report/asc_asm_wise_target_achieve_wizard_report.xml',
+        'report/weekly_asc_target_achieve_wizard_report.xml',
         'views/views.xml',
         'views/templates.xml',
         'wizard/send_back_view.xml',
+        'wizard/sales_target_wizard_views.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

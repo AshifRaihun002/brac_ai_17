@@ -1,0 +1,128 @@
+# -*- coding: utf-8 -*-
+from odoo import models, fields, api, _
+from odoo.exceptions import UserError, ValidationError
+
+import logging
+
+_logger = logging.getLogger(__name__)
+
+
+class StockWarehouse(models.Model):
+    _inherit = 'stock.warehouse'
+
+    wh_disp_loc_id = fields.Many2one('stock.location', string="Dispatch Location",
+                                     help="Location where all the products are placed at")
+    wh_da_loc_id = fields.Many2one('stock.location', string="Distribution Agent Location",
+                                   help="Location where all the products that are to the distribution agent")
+    wh_dmg_loc_id = fields.Many2one('stock.location', string="Damage Location",
+                                    help="Location where all the damaged products will be placed")
+
+
+class TransferDistributionLine(models.Model):
+    _name = 'transfer.distribution.line'
+    _description = 'Transfer Distribution Line'
+
+    transfer_id = fields.Many2one('transfer.distribution', string="Requisition", required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.product', string="Product", required=True)
+    name = fields.Char(string="Name", _related="product_id.name", readonly=True)
+    product_uom_qty = fields.Float('UOM Quantity', digits='Product Unit of Measure', default=0.0, store=True,
+                                   readonly=False,
+                                   required=True)
+    demand_quantity = fields.Float(string="Quantity", required=True)
+    delivered_quantity = fields.Float(string="Delivered Quantity")
+    product_uom_id = fields.Many2one('uom.uom', 'UoM', related='product_id.uom_id', store=True, readonly=False)
+    source_location = fields.Many2one('stock.location', related='transfer_id.source_location', string="Source Location")
+    destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
+                                           string="Destination Location")
+
+
+class TransferDistribution(models.Model):
+    _name = 'transfer.distribution'
+    _description = 'Transfer Distribution'
+
+    name = fields.Char(string="Transfer Distribution Name", readonly=True, default='New', required=True,
+                       copy=False)
+
+    type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
+                            default='semen_distribution', string="Type", required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center",
+                             required=True)
+
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True)
+
+    asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse",
+                                    required=True)
+    bull_warehouse_id = fields.Many2one('stock.warehouse', related='bull_station_id.warehouse_id',
+                                        string="Bull Warehouse", readonly=True)
+    source_location = fields.Many2one('stock.location', related='bull_warehouse_id.wh_disp_loc_id',
+                                      string="Source Location",
+                                      readonly=True)
+    destination_location = fields.Many2one('stock.location', related='asc_warehouse.lot_stock_id',
+                                           string="Destination Location", readonly=True)
+
+    partner_id = fields.Many2one('res.partner', related='asc_id.asm_id.user_id.partner_id', string="Partner",
+                                 ondelete='cascade')
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True)
+    region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
+    transfer_date = fields.Date(string="Transfer Date", default=fields.Date.today(), required=True)
+    request_date = fields.Date(string="Request Date", default=fields.Date.today())
+    distribution_line_ids = fields.One2many('transfer.distribution.line', 'transfer_id', string="Distribution Lines",
+                                            copy=True, auto_join=True)
+    requisition_id = fields.Many2one('sales.requisition', string="Requisition")
+    state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('cancel', 'Cancelled')],
+                             string="State", default='draft', readonly=True)
+    picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+
+    @api.model
+    def create(self, vals):
+        vals['name'] = self.env['ir.sequence'].next_by_code('sales.distribution.name') or 'New'
+        return super(TransferDistribution, self).create(vals)
+
+    def action_approve(self):
+        self.ensure_one()
+        if self.state != 'draft':
+            raise UserError(_("You can only approve an unapproved distribution."))
+        self.write({'state': 'approved'})
+
+    def action_generate_picking(self):
+        self.ensure_one()
+        if self.state != 'approved':
+            raise UserError(_("You can only generate a picking from an approved distribution."))
+        # if self.type != 'material_saleable':
+        #     raise UserError(_("Only material saleable requisition can generate Internal transfer."))
+        # Check if picking is already generated
+        if self.picking_id:
+            raise UserError(_("Picking has already been generated for this distribution."))
+        # Prepare picking order line data based on requisition lines
+        picking_lines = []
+        for line in self.distribution_line_ids:
+            picking_lines.append((0, 0, {
+                'name': line.product_id.name,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.demand_quantity,
+                'quantity': line.delivered_quantity,
+                'location_id': line.source_location.id,
+                'location_dest_id': line.destination_location.id,
+            }))
+        # Create the picking record
+        picking_vals = {
+            'partner_id': self.partner_id.id,
+            'location_id': self.source_location.id,
+            'location_dest_id': self.destination_location.id,
+            'picking_type_id': self.env.ref('stock.picking_type_out').id,
+            'move_ids_without_package': picking_lines,
+            'transfer_id': self.id,
+            'origin': self.name,
+            'scheduled_date': fields.Datetime.now(),
+        }
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+        # Link the generated picking to the requisition
+        self.picking_id = picking.id
+        return {
+            'name': _('Stock Picking'),
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'stock.picking',
+            'type': 'ir.actions.act_window',
+            'res_id': picking.id,
+        }

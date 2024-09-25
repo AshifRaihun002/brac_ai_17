@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_brac_lease_land">
+            <t t-call="web.html_container">
+<!--                <t t-foreach="docs" t-as="o">-->
+                    <t t-call="brac_lease_land.brac_lease_land_external_layout">
+                        <style>
+                            .page{
+                            font-size: 12pt;
+                            }
+                            table{
+                            border: 1px solid black !important;
+                            }
+                            thead{
+                            background-color: aliceblue !important;
+                            }
+                        </style>
+                        <div class="page">
+                            <div class="col-12 text-center" style="font-weight: bold !important;">
+                                <h4>
+                                    <strong>
+                                        <span t-field="docs[0].company_id.name"/>
+                                    </strong>
+                                </h4>
+                                <h6>
+                                    <strong>
+                                        <t t-esc="docs[0].company_id.street"/>
+                                    </strong>
+                                </h6>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 text-center">
+                                    <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                        Lease Land Report:
+                                        <span t-field="docs[0].name"/>
+                                    </h5>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 text-start text-muted">
+                                    <span t-esc="docs[0]._fields['name'].string"/>:
+                                    <span t-esc="docs[0].name"/>
+                                </div>
+                            </div>
+
+                            <table class="table table-bordered" style="font-size: 11px;">
+                                <thead>
+                                    <tr valign="middle">
+                                        <th class="text-center" rowspan="2">SL</th>
+                                        <th class="text-center" rowspan="2">Name of Owner</th>
+                                        <th class="text-center" rowspan="2">Name of Area</th>
+                                        <th class="text-center" colspan="3">Lease Period</th>
+
+                                        <th class="text-center" rowspan="2">Amount Lease Land (Acre)</th>
+                                        <th class="text-center" rowspan="2">Plot No.</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-center">From</th>
+                                        <th class="text-center">To</th>
+                                        <th class="text-center">Period (Year)</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <t t-foreach="docs" t-as="lease">
+                                        <tr>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease_index+1"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease.land_owner_name"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease.land_area"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease.leasing_from"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease.leasing_to"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease.leasing_period"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease.amount_of_land"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="lease.plot"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </t>
+<!--                </t>-->
+            </t>
+        </template>
+
+
+        <template id="brac_lease_land_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <t t-call="brac_lease_land.brac_lease_land_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+
+        </template>
+
+        <template id="brac_lease_land_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+                <div class="row  pt-2">
+                    <div class="col-5 mb2">
+                        <img t-att-src="'/report/barcode/EAN13/'+docs[0].name" alt="Lease Land Barcode"
+                             style="width: 220px; max-height: 80px;"/>
+                    </div>
+                    <div class="col-7 mb2" style="text-align: end;">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 50px;"
+                             alt="Logo"/>
+                    </div>
+                </div>
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-2">
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div class="row" style="font-size: 9pt;">
+                    <div class="col-6">
+                        <strong>Printing Date &amp; Time:</strong>
+                        <t t-esc="(datetime.datetime.now()+relativedelta(hours=6)).strftime('%d-%m-%Y %H:%M:%S')"/>
+                    </div>
+                    <!--                    <div class="col-6 text-end" style="color: red !important;">-->
+                    <!--                        This is System Generated Report No Signature Required-->
+                    <!--                    </div>-->
+                </div>
+                <div class="row text-end" style="font-size: 9pt;">
+                    <div class="col-9">
+
+                    </div>
+                    <div class="col-3 text-end">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+
+                </div>
+            </div>
+        </template>
+
+
+        <record id="paperformat_brac_lease_land_report" model="report.paperformat">
+            <field name="name">Lease Land Paper Format</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">30</field>
+            <field name="margin_bottom">30</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">26</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_custom_lease_land" model="ir.actions.report">
+            <field name="name">Lease Land Report</field>
+            <field name="model">lease.land</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">brac_lease_land.report_brac_lease_land</field>
+            <field name="report_file">brac_lease_land.report_brac_lease_land</field>
+            <field name="binding_model_id" ref="brac_lease_land.model_lease_land"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="brac_lease_land.paperformat_brac_lease_land_report"/>
+        </record>
+
+    </data>
+</odoo>

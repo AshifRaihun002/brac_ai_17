@@ -5,15 +5,54 @@ class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
 
-    aisp_id = fields.Char(string='AISP ID', required=True, copy=False, readonly=True, default=lambda self: _('New'))
+    aisp_id = fields.Char(string='AISP ID', required=True, readonly=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
-    zone_id = fields.Many2one('misl.zone',related='asc_id.zone_id', string='Zone', required=True)
-    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region', required=True)
-    thana_id = fields.Many2one('misl.thana', string='Thana', required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
+    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
+    thana_id = fields.Many2one('misl.thana', string='Thana')
+    division_id = fields.Many2one('misl.division', string='Division')
+    district_id = fields.Many2one('misl.district', string='District')
+    union_id = fields.Many2one('misl.union', string='Union')
     target_value = fields.Integer(string='Target Value')
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
+    father_name = fields.Char(string=r"Father's/Husband's Name")
+    mother_name = fields.Char(string="Mother Name")
+    date_of_birth = fields.Datetime(string='Date of Birth')
+    upazila = fields.Char(string="Upazila Name")
+    blood_group = fields.Selection([
+        ('a+', 'A+'),
+        ('a-', 'A-'),
+        ('b+', 'B+'),
+        ('b-', 'B-'),
+        ('ab+', 'AB+'),
+        ('ab-', 'AB-'),
+        ('o+', 'O+'),
+        ('o-', 'O-'),
+    ], string='Blood Group')
+    nid = fields.Char(string='NID')
+    nid_attachment = fields.Binary(string='NID Attachment')
+    education = fields.Selection([
+        ('ssc', 'SSC'),
+        ('hsc', 'HSC'),
+        ('ba', 'BA'),
+        ('ma', 'MA'),
+        ('bsc', 'BSC'),
+        ('msc', 'MSC'),
+        ('bcom', 'Bcom'),
+        ('mcom', 'Mcom')
+    ])
+    education_certificate = fields.Binary(string='Education Certificate')
+    nominee_name = fields.Char(string='Nominee Name')
+    nominee_nid = fields.Char(string='Nominee NID')
+    nominee_pic = fields.Binary(string='Nominee Picture')
+    aisp_status = fields.Selection([
+        ('active', 'Active'),
+        ('discontinued', 'Discontinued'),
+        ('retired', 'Retired'),
+        ('suspended', 'Suspended')
+    ], string='Status', default='active')
 
     date_of_joining = fields.Datetime(string='Date of Joining')
     date_of_discontinuation = fields.Datetime(string='Date of Discontinuation')
@@ -22,6 +61,14 @@ class AISP(models.Model):
     internship_completed = fields.Boolean(string='Internship Completed')
     training_certificate = fields.Binary(string='Training Certificate')
     internship_certificate = fields.Binary(string='Internship Certificate')
+    is_customer = fields.Boolean(string='Is Customer', default=False)
+    is_vendor = fields.Boolean(string='Is Vendor', default=False)
+    is_aisp = fields.Boolean(string='Is Aisp', default=False)
+
+    # @api.onchange('is_aisp')
+    # def _onchange_is_aisp(self):
+    #     if self.is_aisp:
+    #         self.is_customer = True
 
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -45,8 +92,8 @@ class AISP(models.Model):
 
     @api.model
     def create(self, vals):
-        if vals.get('aisp_id', _('New')) == _('New'):
-            vals['aisp_id'] = self.env['ir.sequence'].next_by_code('aisp.sequence') or _('New')
+        if vals.get('aisp_id', 'New') == 'New':
+            vals['aisp_id'] = self.env['ir.sequence'].next_by_code('aisp.sequence') or 'New'
         return super(AISP, self).create(vals)
 
     def action_submit(self):

@@ -16,11 +16,11 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.4',
-
+    'version': '17.0.0.6',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock'],
+    'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
+                'account_accountant'],
 
     # always loaded
     'data': [
@@ -31,6 +31,7 @@ Long description of module's purpose
         'data/deworming_vaccination_mail_template.xml',
         'data/breeding_mail_template.xml',
         'data/animal_cron_data.xml',
+        'report/animal_quarantine_report.xml',
         'views/menu.xml',
         'views/breed_configurations_view.xml',
         'views/species_configurations_view.xml',
@@ -48,7 +49,13 @@ Long description of module's purpose
         'views/breeding_view.xml',
         'views/name_approval_view.xml',
         'wizard/sent_back_wizard_view.xml',
-        'views/res_config.xml'
+        'views/res_config.xml',
+        'views/feed_planning_view.xml',
+        'views/feed_delivery_view.xml',
+        'views/production_lot_form.xml',
+        'views/stock_warehouse_view.xml',
+        'wizard/stage_change_view.xml',
+        'wizard/quarantine_report_wizard_view.xml',
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode

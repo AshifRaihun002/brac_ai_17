@@ -10,11 +10,12 @@ class AnimalProfile(models.Model):
     _description = 'Animal Profile'
     _rec_names_search = ['animal_name', 'name']
 
-    name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    name = fields.Char(string="ID", readonly=True, default='New', required=True, copy=False)
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
                               ('trial', 'Trial'),
                               ('production', 'Production'),
+                              ('breeding', 'Breeding'),
                               ('isolation', 'Isolation'),
                               ('culling', 'Culling'),
                               ('dry', 'Dry'),
@@ -29,14 +30,32 @@ class AnimalProfile(models.Model):
     age = fields.Float(string="Age (In Years)", compute="_compute_animal_age", help="Age of the Animal")
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", tracking=True,
                               help="Gender of the Animal")
-    blood_percentage_id = fields.Many2one('blood.percentage', string="Blood Percentage",
+    blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
                                           help="Blood Percentage of the Animal", tracking=True)
-    sire_id = fields.Char(string="Sire", help="Sire of the Animal", tracking=True)
-    dam_id = fields.Char(string="Dam", help="Dam of the Animal", tracking=True)
-    grand_sire_id = fields.Char(string="Grand Sire", help="Grand Sire of the Animal", tracking=True)
-    grand_dam_id = fields.Char(string="Grand Dam", help="Grand Dam of the Animal", tracking=True)
-    grand_grand_sire_id = fields.Char(string="Grand Grand Sire", help="Grand Grand Sire of the Animal", tracking=True)
-    grand_grand_dam_id = fields.Char(string="Grand Grand Dam", help="Grand Grand Dam of the Animal", tracking=True)
+
+    sire_id = fields.Char(string="Sire ID", help="Sire of the Animal", tracking=True)
+    sire_name = fields.Char(string="Sire Name", help="Sire Name of the animal", tracking=True)
+    dam_id = fields.Char(string="Dam ID", help="Dam of the Animal", tracking=True)
+    dam_name = fields.Char(string="Dam Name", help="Dam Name of the Animal", tracking=True)
+
+    paternal_grand_sire_id = fields.Char(string="Paternal Grand Sire", help="Paternal Grand Sire of the Animal",
+                                         tracking=True)
+    paternal_grand_dam_id = fields.Char(string="Paternal Grand Dam", help="Paternal Grand Dam of the Animal",
+                                        tracking=True)
+    maternal_grand_sire_id = fields.Char(string="Maternal Grand Sire", help="Maternal Grand Sire of the Animal",
+                                         tracking=True)
+    maternal_grand_dam_id = fields.Char(string="Maternal Grand Dam", help="Maternal Grand Dam of the Animal",
+                                        tracking=True)
+
+    paternal_grand_grand_sire_id = fields.Char(string="Paternal Grand Grand Sire",
+                                               help="Paternal Grand Grand Sire of the Animal", tracking=True)
+    paternal_grand_grand_dam_id = fields.Char(string="Paternal Grand Grand Dam",
+                                              help="Paternal Grand Grand Dam of the Animal", tracking=True)
+    maternal_grand_grand_sire_id = fields.Char(string="Maternal Grand Grand Sire",
+                                               help="Maternal Grand Grand Sire of the Animal", tracking=True)
+    maternal_grand_grand_dam_id = fields.Char(string="Maternal Grand Grand Dam",
+                                              help="Maternal Grand Grand Dam of the Animal", tracking=True)
+
     calf_id = fields.Char(string="Calf", help="Calf ID of the Animal", tracking=True)
     mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder", help="Mark the bull as Repeat Breeder",
                                             tracking=True)
@@ -52,11 +71,15 @@ class AnimalProfile(models.Model):
                                      tracking=True)
     transfer_to_regular_shed_date = fields.Date(string="Transfer to Regular Shed Date",
                                                 help="Transfer to Regular Shed Date of the Animal", tracking=True)
-    transfer_regular_shed_id = fields.Many2one('animal.shed', string="Shed No.", help="Regular Shed No. of the Animal",
+    transfer_regular_shed_id = fields.Many2one('animal.shed', string="Transfer to Regular Shed No.",
+                                               help="Regular Shed No. of the Animal",
                                                tracking=True)
     quarantine_height = fields.Float(string="Quarantine Height", help="Quarantine Height of the Animal")
     quarantine_bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
                                             string="BCS Score at quarantine", help="BCS Score at quarantine")
+    quarantine_shed_id = fields.Many2one('animal.shed', string="Quarantine Shed",
+                                         help="Quarantine Shed of the Animal", tracking=True)
+    quarantine_remarks = fields.Text(string='Remarks', help="Remarks you want to add in Quarantine Stage")
     marked_as_bull = fields.Boolean(string="Mark as Bull", help="Mark the Animal as Bull", tracking=True)
     animal_type = fields.Selection([('none', 'None'), ('bull', 'Bull'),
                                     ('bull_mother', 'Bull Mother'),
@@ -80,8 +103,12 @@ class AnimalProfile(models.Model):
     milk_composition_test_line_ids = fields.One2many('milk.composition.test.line', 'animal_id',
                                                      string="Milk Composition Test Lines")
     animal_breeding_line_ids = fields.One2many('animal.breeding', 'animal_id', string="Breeding Ref")
+    feeding_line_ids = fields.One2many('feeding.line', 'animal_id', string="Feeding Lines")
     product_id = fields.Many2one('product.product', string="Product", help="Product of the Animal")
     lot_id = fields.Many2one('stock.lot', string="Lot", help="Lot of the Animal")
+    production_lot_id = fields.Many2one('stock.lot', string="Production Lot", help="Production Lot of the animal")
+    straw_product_id = fields.Many2one('product.product', string='Straw of the Bull', tracking=True,
+                                       help="Straw Product")
 
     @api.depends('date_of_birth')
     def _compute_animal_age(self):
@@ -227,7 +254,7 @@ class AnimalProfile(models.Model):
                 'marked_as_bull': True,
             }
             self.write({'marked_as_bull': True})
-            self.env['animal.profile'].create(bull_values)
+            self.env['animal.profile'].sudo().create(bull_values)
 
         return True
 
@@ -235,3 +262,40 @@ class AnimalProfile(models.Model):
         for rec in self:
             animal_name = rec.animal_name if rec.animal_name else ''
             rec.display_name = f"{animal_name} {rec.name}"
+
+    def button_change_stage(self):
+        return {
+            'name': "Change Stage",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'animal.stage.change',
+            'view_id': self.env.ref('brac_animal_profile.animal_stage_wizard_form').id,
+            'target': 'new',
+            'context': {
+                'default_animal_id': self.id,
+            },
+        }
+
+    def write(self, vals):
+        res = super(AnimalProfile, self).write(vals)
+        if 'state' in vals:
+            for record in self:
+                # Check if the state is changing to production and if the production_lot_id is not already set
+                if vals.get('state') == 'production' and not record.production_lot_id:
+                    if not record.straw_product_id:
+                        raise UserError(_('Straw Product must be selected!!'))
+
+                    # Create a new production lot
+                    production_lot = self.env['stock.lot'].sudo().create({
+                        'name': f"{record.name} {record.animal_name if record.animal_name else ''}",
+                        'product_id': record.straw_product_id.id,
+                        'animal_id': record.id
+                    })
+                    # Set the new production_lot_id in vals
+                    record.sudo().write({'production_lot_id': production_lot.id})
+
+        return res
+
+
+

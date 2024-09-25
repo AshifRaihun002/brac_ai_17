@@ -6,7 +6,7 @@ class BreedingLine(models.Model):
     _name = 'breeding.line'
     _description = 'Breeding Line'
 
-    date = fields.Date(string="Date", required=True, help="Date of the Task")
+    date = fields.Datetime(string="Date & Time", required=True, help="Date and Time of the Task")
     type = fields.Selection([('ai', 'AI'), ('check_heat', 'Check Heat'), ('test_pregnancy', 'Test Pregnancy'),
                              ('medical_check', 'Medical Check-up')], string="Type",
                             help="Type of the task user is doing")
@@ -19,10 +19,16 @@ class BreedingLine(models.Model):
     actual_delivery_date = fields.Date(string="Actual Delivery Date", help="Actual Delivery Date of the Animal")
     remarks = fields.Text(string="Remarks")
     product_id = fields.Many2one('product.product', string="Straw/Semen", help="Straw/Semen used for AI")
-    bull_id = fields.Many2one('animal.profile', string="Bull", help="Which Bull's Straw/Semen is used")
+    bull_id = fields.Many2one('animal.profile', string="Sire", help="Which Bull's Straw/Semen is used")
+    sier_blood_percentage_id = fields.Many2one(related='bull_id.blood_percentage_id', string="Genotype")
     company_id = fields.Many2one('res.company', string="Company", default=lambda self: self.env.company)
     breeding_id = fields.Many2one('animal.breeding', string="Breeding")
     is_mail_sent = fields.Boolean(string="Is Mail Sent", default=False)
+
+    eligible_for_ai = fields.Boolean(string="Eligible for AI", default=False)
+    calving_ease = fields.Selection([('normal', 'Normal'), ('dystocia', 'Dystocia'),
+                                     ('c_section', 'C Section')], string="Calving Ease")
+
 
     @api.depends('pregnancy_result', 'date')
     def _compute_expected_delivery_date(self):

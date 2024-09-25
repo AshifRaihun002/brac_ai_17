@@ -1,0 +1,78 @@
+<odoo>
+    <data>
+
+        <record model="ir.ui.view" id="view_advance_return_form">
+            <field name="name">advance.return.form</field>
+            <field name="model">advance.return</field>
+            <field name="arch" type="xml">
+                <form string="Advance Return">
+                    <header>
+                        <button name="confirm" type="object" string="confirm" class="oe_highlight" invisible="state in ('confirmed')" confirm="Are you sure to confirm the advance return?"/>
+                        <field name="move_id" invisible="1"/>
+
+                        <field name="state" widget="statusbar"/>
+
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button"
+                                    name="view_journal_entry"
+                                    type="object"
+                                    icon="fa-file-text-o">
+                                Journal Entry
+                            </button>
+
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name" string="Reference"/>
+                                <field name="aisp_id" readonly="state == 'confirmed'"/>
+                                <field name="asc_id"/>
+                                <field name="region_id"/>
+                                <field name="zone_id"/>
+                                <field name="advance_id" readonly="state == 'confirmed'"/>
+
+                            </group>
+                            <group>
+                                <field name="advance_amount"/>
+                                <field name="adjusted_amount"/>
+                                <field name="remaining_amount"/>
+                                <field name="return_amount" readonly="state == 'confirmed'"/>
+                                <field name="return_date" readonly="state == 'confirmed'"/>
+                                <field name="move_id"/>
+                            </group>
+
+                        </group>
+
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+        <record id="view_advance_return_tree" model="ir.ui.view">
+            <field name="name">advance.return.tree</field>
+            <field name="model">advance.return</field>
+            <field name="arch" type="xml">
+                <tree string="Advance Return">
+                    <field name="name"/>
+                    <field name="aisp_id"/>
+                    <field name="return_amount"/>
+                    <field name="return_date"/>
+                </tree>
+            </field>
+        </record>
+        <record id="action_advance_return" model="ir.actions.act_window">
+            <field name="name">Advance Return</field>
+            <field name="res_model">advance.return</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_advance_return" name="Advance Return" parent="menu_advance_root"
+                  action="action_advance_return"/>
+
+    </data>
+</odoo>

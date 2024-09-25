@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+
+    <record id="view_feed_planning_form" model="ir.ui.view">
+        <field name="name">feed.planning.form</field>
+        <field name="model">feed.planning</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                            <field name="bull_station_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Feeding Planning" name="feeding_planning_tab">
+                            <field name="feeding_planning_line_ids">
+                                <tree string="Feeding Planning Lines" editable="bottom">
+                                    <field name="animal_id"/>
+                                    <field name="animal_name"/>
+                                    <field name="blood_percentage_id"/>
+                                    <field name="age"/>
+                                    <field name="shed_id"/>
+                                    <field name="stage"/>
+                                    <field name="last_month_body_weight"/>
+                                    <field name="standard_body_weight"/>
+                                    <field name="std_actual_weight"/>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_feed_planning_tree" model="ir.ui.view">
+        <field name="name">feed.planning.tree</field>
+        <field name="model">feed.planning</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="bull_station_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_feed_planning" model="ir.actions.act_window">
+        <field name="name">Feed Planning</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">feed.planning</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="feed_planning_menu"
+              parent="brac_animal_profile.root_feeding_menu"
+              action="action_feed_planning"
+              name="Feed Planning"
+              sequence="10"/>
+</odoo>

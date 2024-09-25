@@ -29,6 +29,13 @@ class PurchaseRequisitionLine(models.Model):
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     remarks = fields.Text(translate=True)
     process_id = fields.Many2one('procurement.process', string='Procurement Process')
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('approval_pending', "Approval Pending"),
+        ('done', "Approved"),
+        ('sent_back', 'Sent Back'),
+        ('cancel', "cancel"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
     @api.depends('product_uom_qty', 'selected_qty')
     def _compute_remaining_qty(self):
@@ -118,7 +125,8 @@ class PurchaseRequisitionLine(models.Model):
                 'default_requisition_line': self.id,
                 'default_requisition_id': self.requisition_id.id,
                 'default_product_id': self.product_id.id,  # Adjust if needed
-                'default_uom_id': self.uom_id.id,          # Adjust if needed
+                'default_uom_id': self.uom_id.id,
+                'default_delivery_qty':self.product_uom_qty,         # Adjust if needed
             },
         }
 
@@ -160,7 +168,8 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
                 ('product_id', '=', schedule.product_id.id)
             ], limit=1)
             if not requisition_line:
-                raise ValidationError(_('The product %s is not listed in the requisition lines.') % schedule.product_id.name)
+                raise ValidationError(
+                    _('The product %s is not listed in the requisition lines.') % schedule.product_id.name)
             if schedule.delivery_qty > requisition_line.product_uom_qty:
                 raise ValidationError(_(
                     'The delivery quantity (%s) for product %s exceeds the available quantity (%s) in the requisition line.'
@@ -189,7 +198,7 @@ class PurchaseRequisition(models.Model):
         default='local',
         required=True
     )
-    department_name = fields.Many2one('hr.department', string='Department')
+    department_name = fields.Many2one('hr.department', string='Department', default=lambda self: self.env.user.department_id.id, readonly=True)
     requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.', default= datetime.today(), readonly=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     state = fields.Selection([
@@ -265,7 +274,7 @@ class PurchaseRequisition(models.Model):
     def generate_procurement_process(self):
 
         res = self.env.ref('brac_procurement.view_procurement_process_form')
-        print('res', res)
+
         result = {'name': _('Procurement Process'),
                   'view_type': 'form',
                   'view_mode': 'form',
@@ -274,9 +283,9 @@ class PurchaseRequisition(models.Model):
 
                   'type': 'ir.actions.act_window',
                   'target': 'current',
-                    'context': {
-                               'requisition_ids': self.ids,
-                                       },
+                  'context': {
+                      'requisition_ids': self.ids,
+                  },
                   }
 
         return result
@@ -323,8 +332,6 @@ class PurchaseRequisition(models.Model):
                         + next_stage.approval_template_ids.mapped("group_ids.users")
                 )
 
-
-
     def approve_requisition(self):
         for record in self:
             # Validation: Check if there are any product lines in the requisition
@@ -338,8 +345,7 @@ class PurchaseRequisition(models.Model):
 
             current_stage_sequence = record.stage_id.sequence
 
-
-                # Find the next stage based on the current stage's sequence
+            # Find the next stage based on the current stage's sequence
             next_stage = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
@@ -364,11 +370,13 @@ class PurchaseRequisition(models.Model):
 
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+                record.line_ids.state = 'approval_pending'
 
                 # Create the approval history record
                 self.env['req.approval.history'].create(history_data)
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
+                record.line_ids.state = 'done'
                 self.env['req.approval.history'].create(history_data)
             else:
                 # If no next stage, raise an error (this should technically not happen)
@@ -433,6 +441,5 @@ class PurchaseRequisition(models.Model):
 
         return True
 
-    def _generate_lot_number(self):
-        return 'LOT-' + str(random.randint(1000, 9999))
-
+    # def _generate_lot_number(self):
+    #     return 'LOT-' + str(random.randint(1000, 9999))

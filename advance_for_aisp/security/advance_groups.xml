@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.module.category" id="module_category_advance_parent">
+            <field name="name">Advance Management</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_advance">
+            <field name="name">Advance</field>
+            <field name="parent_id" ref="advance_for_aisp.module_category_advance_parent"/>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="group_advance_only_view" model="res.groups">
+            <field name="name"> Only View</field>
+            <field name="category_id" ref="module_category_advance"/>
+            <field name="comment">the user will have only read access to the advance records.</field>
+        </record>
+
+        <record id="group_advance_receive" model="res.groups">
+            <field name="name"> Advance Receive</field>
+            <field name="category_id" ref="module_category_advance"/>
+            <field name="implied_ids" eval="[(4, ref('advance_for_aisp.group_advance_only_view'))]"/>
+            <field name="comment">the user will have access for receiving the advance from AISP.</field>
+        </record>
+
+        <record id="group_advance_adjustment" model="res.groups">
+            <field name="name">Advance Adjustment</field>
+            <field name="category_id" ref="module_category_advance"/>
+            <field name="implied_ids" eval="[(4, ref('advance_for_aisp.group_advance_only_view'))]"/>
+            <field name="comment">the user will have the access to adjust the invoice from the remaining advance</field>
+        </record>
+
+        <record id="group_advance_own_document" model="res.groups">
+            <field name="name">See Own Documents</field>
+            <field name="category_id" ref="module_category_advance"/>
+            <field name="implied_ids" eval="[(4, ref('advance_for_aisp.group_advance_only_view'))]"/>
+            <field name="comment">the user will have the access to see only advance records related to his/her Place</field>
+        </record>
+
+        <record id="group_advance_all_document" model="res.groups">
+            <field name="name">See All Documents</field>
+            <field name="category_id" ref="module_category_advance"/>
+            <field name="implied_ids" eval="[(4, ref('advance_for_aisp.group_advance_only_view'))]"/>
+            <field name="comment">the user will have the access to see all the advance records</field>
+        </record>
+
+    </data>
+</odoo>

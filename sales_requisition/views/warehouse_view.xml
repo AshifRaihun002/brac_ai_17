@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_warehouse" model="ir.ui.view">
+            <field name="name">Warehouse</field>
+            <field name="model">stock.warehouse</field>
+            <field name="inherit_id" ref="stock.view_warehouse"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='wh_input_stock_loc_id']" position="after">
+                    <field name="wh_disp_loc_id"/>
+                    <field name="wh_da_loc_id"/>
+                    <field name="wh_dmg_loc_id"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

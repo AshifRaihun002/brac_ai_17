@@ -3,3 +3,6 @@ from . import multiple_req_wizard
 from . import sent_back_wizard
 from . import send_back_rfq
 from . import delivery_schedule_wizard
+from . import ref_delivery_schedule_wizard
+from . import rfq_time_extension
+

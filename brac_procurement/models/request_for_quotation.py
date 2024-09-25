@@ -6,7 +6,9 @@ from datetime import datetime
 
 class RequestForQuotationLine(models.Model):
     _name = 'request.for.quotation.line'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Request For Quotation Line'
+    _rec_name = 'lot_number'
 
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
@@ -18,19 +20,32 @@ class RequestForQuotationLine(models.Model):
     )
     lot_number = fields.Char(
         string='Lot Number',
-        readonly=True,
-        compute='_compute_lot_number',
+        readonly=False,
+        # compute='_compute_lot_number',
         store=True
     )
 
-    lot_number = fields.Char(string='Lot Number')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
-    product_uom_qty = fields.Float(string='Quantity', required=True)
+    product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     remarks = fields.Text(translate=True)
+    specification = fields.Text(string='Specification')
+
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.lot_number} - {rec.product_id.name}"
+
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('confirm', "Confirm"),
+        ('approval_pending', "Approval Pending"),
+        ('receive', "Received"),
+        ('done', "Approved"),
+        ('cancel', "Cancel"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
@@ -54,9 +69,27 @@ class RequestForQuotationLine(models.Model):
                 line.uom_id = False
 
 
+    def delivery_schedule_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Delivery Schedule'),
+            'res_model': 'rfq.delivery.schedule.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_rfq_line': self.id,
+                'default_rfq_id': self.rfq_id.id,
+                'default_product_id': self.product_id.id,  # Adjust if needed
+                'default_uom_id': self.uom_id.id,
+                'default_delivery_qty':self.product_uom_qty,         # Adjust if needed
+            },
+        }
+
+
 class RequestForQuotationDeliverySchedule(models.Model):
     _name = 'request.for.quotation.delivery.schedule'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Request For Quotation Delivery Schedule'
 
     rfq_id = fields.Many2one(
@@ -68,10 +101,13 @@ class RequestForQuotationDeliverySchedule(models.Model):
         copy=False
     )
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
+    assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
+    assigned_date = fields.Datetime(string='Assigned Date', required=True)
+    accepted_date = fields.Datetime(string='Accepted Date', required=True)
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
-    delivery_place = fields.Many2one('stock.location', string='Delivery Location', auto_join=True)
-    source_location = fields.Many2one('stock.location', string='Source Location', auto_join=True)
+    delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
+    source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     @api.constrains('product_id', 'delivery_qty')
@@ -99,18 +135,18 @@ class RequestForQuotationDeliverySchedule(models.Model):
 
 class RequestForQuotation(models.Model):
     _name = 'request.for.quotation'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Request For Quotation'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     lot_number = fields.Char(string='Lot Number')
-    initiator = fields.Many2one('res.users', string='Initiator', auto_join=True)
+    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True, readonly=True)
     purchase_type = fields.Selection([('local', 'Local'),
                                       ('central', 'Central')],
                                      string='Purchase Type', default='local', required=True)
-    department_name = fields.Many2one('hr.department', string='Department')
+    department_name = fields.Many2one('hr.department', string='Department', default=lambda self: self.env.user.department_id.id)
     requisition_date = fields.Date(string='Requisition Date', required=True, help='Requisition Date.')
-    req_id = fields.Many2one('brac.purchase.requisition', string='Requisition Reference')
+    req_ids = fields.Many2many('brac.purchase.requisition', string='Purchase Requisition', readonly=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     state = fields.Selection([
         ('draft', "Draft"),
@@ -128,14 +164,15 @@ class RequestForQuotation(models.Model):
                                            ('dp-ss', 'DP-SS'),
                                            ('otm', 'OTM'),
                                            ],
-                                          string='Procurement Method', required=True)
+                                          string='Procurement Method', tracking=True, required=True)
     remarks = fields.Text(translate=True)
 
     line_ids = fields.One2many(
-        comodel_name='request.for.quotation.line',
-        inverse_name='rfq_id',
-        string="RFQ Line",
-        copy=True, auto_join=True)
+        comodel_name='request.for.quotation.line', inverse_name='rfq_id',
+        string="RFQ Line", copy=True, auto_join=True, tracking=True
+    )
+
+    tender_committee_id = fields.One2many(comodel_name='tender.committee.formation', inverse_name='rfq_id', string="Tender Committee Formation", copy=False, auto_join=True, tracking=True)
 
     delivery_schedule_ids = fields.One2many(
         comodel_name='request.for.quotation.delivery.schedule',
@@ -148,12 +185,26 @@ class RequestForQuotation(models.Model):
         inverse_name='rfq_id',
         string="Approval History",
         copy=True, auto_join=True)
-    # lot_number = fields.Char(
-    #     string='Lot Number',
-    #     readonly=True,
-    #     compute='_compute_lot_number',
-    #     store=True
-    # )
+
+    brac_evaluation_id = fields.One2many(
+        comodel_name='brac.evaluation.criteria',
+        inverse_name='rfq_id',
+        string="Evaluation Criteria",
+        copy=True, auto_join=True
+    )
+    brac_tender_submission_id = fields.One2many(
+        comodel_name='brac.tender.submission.criteria',
+        inverse_name='rfq_id',
+        string="Tender Submission Criteria",
+        copy=True, auto_join=True
+    )
+
+    brac_tender_template = fields.One2many(
+        comodel_name='brac.tender.template',
+        inverse_name='rfq_id',
+        string="Tender Template",
+        copy=True, auto_join=True)
+
     procurement_id = fields.Many2one(
         comodel_name='procurement.process',
         string='Procurement Process',
@@ -181,6 +232,87 @@ class RequestForQuotation(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
+
+    tender_submission_date = fields.Datetime(string='Tender Submission Date', required=False, default=datetime.today())
+    tender_opening_date = fields.Datetime(string='Tender Opening Date')
+    offer_validity_date = fields.Integer(string='Offer Validity Days', default=1 )
+    submission_place= fields.Char(string='Tender Submission Place')
+    opening_place = fields.Char(string='Tender Opening Place')
+
+    is_noal = fields.Boolean(
+        "Is NOAL",
+        default=False)
+    is_alternative_offer = fields.Boolean(string="Is Alternative Offer", default=False)
+
+    company_id = fields.Many2one(comodel_name='res.company', readonly=True,
+                                 default=lambda self: self.env.user.company_id)
+    terms_condition_id = fields.Many2one(string='Terms AND Condition', comodel_name='brac.terms.condition',
+                                         compute='_compute_terms_condition_id', readonly=False, store=True)
+    description = fields.Html(string='Description', store=True)
+
+    performance_template_id = fields.Many2one(string='Select Ps INFO Template',
+                                              comodel_name='performance.security.template', readonly=False, store=True)
+    security_description = fields.Html(string='Performance Security Template', store=True)
+
+    recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
+    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+
+    default_evaluation_criteria_ids = fields.Many2many('brac.evaluation.criteria', string='Default Evaluation Criteria')
+    default_tender_criteria_ids = fields.Many2many('brac.tender.submission.criteria', string='Default submission Criteria')
+
+    @api.onchange('performance_template_id')
+    def update_security_tem(self):
+        for record in self:
+            if record.performance_template_id:
+                record.security_description = record.performance_template_id.performace_security_template or ""
+            else:
+                record.security_description = ""
+
+    @api.depends('company_id')
+    def _compute_terms_condition_id(self):
+        for record in self:
+            if record.company_id:
+                # Find the terms and conditions record for the current company
+                terms_condition = self.env['brac.terms.condition'].search([('company_id', '=', record.company_id.id)],
+                                                                          limit=1)
+                # Set the terms_condition_id if a matching record is found
+                record.terms_condition_id = terms_condition.id if terms_condition else False
+            else:
+                record.terms_condition_id = False
+
+    @api.onchange('terms_condition_id')
+    def update_description(self):
+        for record in self:
+            if record.terms_condition_id:
+                # Directly access the related terms and conditions text
+                record.description = record.terms_condition_id.brac_terms_condition or ""
+            else:
+                record.description = ""
+
+    # tnder documents fees and security money
+    tender_doc_fees_money = fields.Float(string="Tender Document Fee", required=False)
+    tender_security_amount = fields.Float(string="Tender Security Money")
+    advance_amount = fields.Float(string="Advance Amount", required=False)
+    tender_see_amount = fields.Float(string="Tender Security Amount")
+    noal_template_id = fields.Many2one(string='Select NOAL Template',comodel_name = 'noal.template', readonly=False, store=True)
+    noal_template = fields.Html(string='NOAL Template', store=True)
+
+    copy_from_requisition = fields.Boolean(string="Same As Requisition", default=False, tracking=True)
+
+    #tender commitee Fromation Iformation
+
+    # com_contract = fields.Char(string='Phone')
+    # com_email = fields.Char(string='Email')
+
+
+    @api.onchange('noal_template_id')
+    def update_info(self):
+        for record in self:
+            if record.noal_template_id:
+                # Directly access the related terms and conditions text
+                record.noal_template = record.noal_template_id.noal_template or ""
+            else:
+                record.noal_template = ""
 
     def _compute_user_requisition_can_approve(self):
         for records in self:
@@ -218,13 +350,12 @@ class RequestForQuotation(models.Model):
     @api.model
     def create(self, vals):
 
-
         # Generate the sequence number
         if vals.get('name', '/') == '/':
             requested_date = datetime.today().date()
             new_seq = self.env['ir.sequence'].next_by_code('request.for.quotation', requested_date) or '/'
             # Add your custom string to the sequence number
-            custom_string = 'RFQ-'  # Example custom string
+            custom_string = 'NOAL-'  # Example custom string
             vals['name'] = new_seq
 
         # Create the RFQ
@@ -241,8 +372,26 @@ class RequestForQuotation(models.Model):
                 'date': fields.Datetime.now()
             }
         )
+        if rfq.copy_from_requisition:
+            rfq.action_copy_from_requisition()
+        elif not rfq.copy_from_requisition:
+            rfq.delivery_schedule_ids.unlink()
+
+
         return rfq
 
+    def write(self, vals):
+        result = super(RequestForQuotation, self).write(vals)
+
+        # Check if the Boolean field was changed to True
+        if 'copy_from_requisition' in vals:
+            is_copy = vals['copy_from_requisition']
+            if is_copy:
+                self.action_copy_from_requisition()
+            else:
+                self.delivery_schedule_ids.unlink()
+
+        return result
 
     def add_product_line(self):
         self.line_ids.create({
@@ -257,11 +406,11 @@ class RequestForQuotation(models.Model):
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
 
-    user_can_approve = fields.Boolean(
-        "Can Approve",
-        default=False,
-        compute="_compute_user_rfq_can_approve",
-    )
+    # user_can_approve = fields.Boolean(
+    #     "Can Approve",
+    #     default=False,
+    #     compute="_compute_user_rfq_can_approve",
+    # )
 
     # @api.onchange("procurement_method")
     # def _onchange_stage_id(self):
@@ -287,7 +436,6 @@ class RequestForQuotation(models.Model):
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
 
-
     def send_back_note(self):
         return {
             'type': 'ir.actions.act_window',
@@ -300,10 +448,6 @@ class RequestForQuotation(models.Model):
                 'rfq_id': self.id,
             },
         }
-
-
-
-
 
     def approve_rfq(self):
         for record in self:
@@ -318,8 +462,7 @@ class RequestForQuotation(models.Model):
 
             current_stage_sequence = record.stage_id.sequence
 
-
-                # Find the next stage based on the current stage's sequence
+            # Find the next stage based on the current stage's sequence
             next_stage = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
@@ -344,15 +487,105 @@ class RequestForQuotation(models.Model):
 
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+                record.line_ids.state = 'approval_pending'
 
                 # Create the approval history record
                 self.env['rfq.approval.history'].create(history_data)
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
+                record.line_ids.state = 'done'
                 self.env['rfq.approval.history'].create(history_data)
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
+
+    def action_copy_from_requisition(self):
+        """
+        This method will copy delivery schedules from the associated Purchase Requisition(s)
+        to the Request For Quotation's delivery schedule.
+        """
+        if not self.req_ids:
+            raise ValidationError(_('Please link at least one Purchase Requisition to this RFQ.'))
+
+        # Clear existing delivery schedules if needed
+        self.delivery_schedule_ids.unlink()
+
+        # Loop through all linked requisitions
+        for requisition in self.req_ids:
+            # Find corresponding Purchase Requisition Delivery Schedule records
+            requisition_schedules = self.env['purchase.requisition.delivery.schedule'].search([
+                ('requisition_id', '=', requisition.id)
+            ])
+
+            # Create corresponding RFQ Delivery Schedule records
+            for requisition_schedule in requisition_schedules:
+                self.env['request.for.quotation.delivery.schedule'].create({
+                    'rfq_id': self.id,
+                    'product_id': requisition_schedule.product_id.id,
+                    'assign_person': requisition_schedule.assign_person.id,
+                    'assigned_date': requisition_schedule.assigned_date,
+                    'accepted_date': requisition_schedule.accepted_date,
+                    'delivery_qty': requisition_schedule.delivery_qty,
+                    'receive_date': requisition_schedule.receive_date,
+                    'delivery_place': requisition_schedule.delivery_place.id,
+                    'source_location': requisition_schedule.source_location.id,
+                    'uom_id': requisition_schedule.uom_id.id,
+                })
+
+        return True
+
+
+    def time_extension_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Time Extension'),
+            'res_model': 'rfq.time.extension.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_rfq_id': self.id,
+                'default_submission_date': self.tender_submission_date,  # Adjust if needed tender_submission_date
+                'default_opening_date': self.tender_opening_date,
+                # 'default_delivery_qty':self.product_uom_qty,         # Adjust if needed
+            },
+        }
+
+
+class TenderCommitteeFormation(models.Model):
+    _name = 'tender.committee.formation'
+    # _inherit = ['mail.thread', 'mail.activity.mixin']
+    _description = 'Tender Committee Formation'
+
+    rfq_id = fields.Many2one(
+        comodel_name='request.for.quotation',
+        string="RFQ Reference",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
+    member_type = fields.Selection([
+        ('recommender', "Recommender"),
+        ('approver', "Approver"),
+    ], default='recommender', string="Member Type", required=False)
+
+    request_type = fields.Selection([
+        ('internal', "Internal"),
+        ('external', "External"),
+    ], default='internal', string=" Type", required=False)
+
+    committee_type = fields.Selection([
+        ('evaluation_committee', "Evaluation Committee"),
+        ('opening_committee', "Opening Committee"),
+    ], default='opening_committee', string="Committee Type", required=False)
+
+    recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
+    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    com_email = fields.Char(string='Email')
+    com_contract = fields.Char(string='Phone')
+
+
 
 
 

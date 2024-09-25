@@ -61,7 +61,7 @@
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
                     </header>
-                    <sheet>
+                    <sheet readonly="state == 'done'">
                         <group>
                             <field name="name"/>
                             <field name="initiator"/>
@@ -76,22 +76,23 @@
 <!--                            <field name="procurement_mathod"/>-->
                         </group>
                         <group>
-                            <field name="remarks"/>
+                            <field name="remarks" readonly="state == 'done'"/>
                         </group>
                         <notebook>
-                            <page string="Purchase Requisition Lines">
-                                <field name="line_ids">
-                                    <tree editable="bottom">
+                            <page string="Purchase Requisition Lines" >
+                                <field name="line_ids" widget="section_and_note_one2many" readonly="state in ('done', 'cancel')">
+                                    <tree editable="bottom" create="true" edit="true" delete="false" readonly = "state == 'done'">
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
-                                        <field name="specification"/>
+                                        <field name="specification" readonly = "state == 'done'"/>
                                         <field name="product_uom_qty"/>
                                         <field name="selected_qty"/>
                                         <field name="remaining_qty"/>
-                                        <field name="price_unit"/>
+                                        <field name="price_unit" readonly = "state == 'done'"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
+                                        <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object" icon="fa-check"/>
                                     </tree>
                                     <form>

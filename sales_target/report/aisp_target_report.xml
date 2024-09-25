@@ -1,0 +1,64 @@
+<!-- report_sales_target.xml -->
+<odoo>
+    <template id="report_sales_target_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <div class="page">
+                    <table class="table table-bordered" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr>
+                                <th>SLNO</th>
+                                <th>Name of ASC</th>
+                                <th>Name of Region</th>
+                                <th>Name of AISP</th>
+                                <th>AISP ID</th>
+                                <!-- Dynamically add columns for each month -->
+                                <t t-foreach="doc.get_report_data()[0]['months']" t-as="month">
+                                    <th colspan="2"><t t-esc="month['month_name']"/></th>
+                                </t>
+                                <th colspan="2">G.Total</th>
+                                <th>Remarks</th>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <!-- Add columns for each month's target and achieve -->
+                                <t t-foreach="doc.get_report_data()[0]['months']" t-as="month">
+                                    <td>Target</td>
+                                    <td>Achieve</td>
+                                </t>
+                                <td>Target</td>
+                                <td>Achieve</td>
+                                <td></td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="sl_no" t-value="1"/>
+                            <t t-foreach="doc.get_report_data()" t-as="line">
+                                <tr>
+                                    <td><t t-esc="sl_no"/></td>
+                                    <td><t t-esc="line['asc_name']"/></td>
+                                    <td><t t-esc="line['region_name']"/></td>
+                                    <td><t t-esc="line['aisp_name']"/></td>
+                                    <td><t t-esc="line['aisp_id']"/></td>
+                                    <!-- Display dynamic month target and achieve values -->
+                                    <t t-foreach="line['months']" t-as="month_data">
+                                        <td><t t-esc="month_data['target']"/></td>
+                                        <td><t t-esc="month_data['achieve']"/></td>
+                                    </t>
+                                    <td><t t-esc="line['total_target']"/></td>
+                                    <td><t t-esc="line['total_achieve']"/></td>
+                                    <td><t t-esc="line['remarks']"/></td>
+                                </tr>
+                                <t t-set="sl_no" t-value="sl_no + 1"/>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

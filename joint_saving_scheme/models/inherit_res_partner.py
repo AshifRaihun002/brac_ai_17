@@ -13,7 +13,7 @@ class JSSInheritAISP(models.Model):
 
     def _is_eligible_for_jss(self):
         for record in self:
-            if not record.eligible_for_jss:
+            if not record.eligible_for_jss or not record.is_aisp:
                 sale_order = self.env['sale.order'].sudo()
                 res_setting = self.env['res.config.settings'].sudo()
                 if record.date_of_joining and (

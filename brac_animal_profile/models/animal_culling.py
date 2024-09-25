@@ -171,7 +171,7 @@ class AnimalCulling(models.Model):
             'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
             'location_dest_id': self.env['stock.location'].search([('scrap_location', '=', True)], limit=1).id,
             'picking_type_id': self.env.ref('stock.picking_type_out').id,  # Picking type: Outgoing
-            'state': 'assigned',  # Set the state to 'draft'
+            'state': 'assigned',  # Set the state to 'assigned'
             'move_line_ids': [(0, 0, {
                 'product_id': self.animal_id.product_id.id,
                 'quantity': 1,

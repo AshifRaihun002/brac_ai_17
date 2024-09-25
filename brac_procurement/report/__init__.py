@@ -1,1 +1,5 @@
 from . import purchase_requisition_report
+from . import notification_award_report
+from . import report_request_for_quotation
+from . import report_single_source_purchase
+from . import report_purchase_order

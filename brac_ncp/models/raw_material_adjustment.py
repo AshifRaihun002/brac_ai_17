@@ -1,0 +1,143 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
+
+
+class RawMaterialAdjustment(models.Model):
+    _name = 'raw.material.adjustment'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _description = 'Raw Material Adjustment'
+
+    name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    from_date = fields.Date(string="From Date", required=True, tracking=True)
+    to_date = fields.Date(string="To Date", required=True, tracking=True)
+    is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
+    raw_material_adjustment_line_ids = fields.One2many('raw.material.adjustment.line', 'raw_material_adjustment_id',
+                                                       string="Raw Material Adjustment Lines")
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', 'rm_adjustment')]", readonly=True,
+                                        help="Current approval stage.",
+                                        default=lambda self: self.env["approval.line"].search(
+                                            [('config_id.approval_type', '=', 'rm_adjustment')],
+                                            order="sequence asc", limit=1))
+    is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
+                                 help="Indicates if the process is fully approved.")
+    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
+                             string='State', readonly=True, default='draft', tracking=True)
+    approval_history_line_ids = fields.One2many('animal.approval.history', 'rm_adjustment_id',
+                                                string="Approval History")
+
+    @api.model
+    def create(self, vals):
+        if vals.get('name', 'New') == 'New':
+            vals['name'] = self.env['ir.sequence'].next_by_code('raw.material.adjustment') or 'New'
+        return super(RawMaterialAdjustment, self).create(vals)
+
+    def button_adjustment_raw_material(self):
+        for line in self.raw_material_adjustment_line_ids:
+            product_qty = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id)]).quantity
+
+            if product_qty < line.quantity:
+                raise UserError(_("Not enough quantity for the product %s in location %s') % "
+                                  "(line.product_id.display_name, self.location_id.display_name"))
+
+            previous_qty = product_qty
+            new_qty = line.quantity
+
+            self.env['stock.quant'].search([
+                ('product_id', '=', line.product_id.id),
+                ('location_id', '=', line.location_id.id)
+            ]).sudo().write({
+                'quantity': new_qty
+            })
+
+            self.message_post(
+                body=_("Product '%s' quantity updated from %s to %s in location '%s'.") % (
+                    line.product_id.display_name, previous_qty, new_qty, line.location_id.display_name)
+            )
+
+        self.is_adjusted = True
+
+    def _log_approval_history(self, from_stage, to_stage, notes=''):
+        self.env['animal.approval.history'].create({
+            'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
+            'date': fields.Datetime.now(),
+            'from_stage_id': from_stage.id,
+            'to_stage_id': to_stage.id,
+            'user_id': self.env.user.id,
+            'rm_adjustment_id': self.id,
+            'notes': notes
+        })
+
+    def action_approve_stage(self):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+        next_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'rm_adjustment'),
+            ('sequence', '>', current_stage.sequence)
+        ], order='sequence', limit=1)
+
+        if next_stage and self.env.user in next_stage.user_ids:
+            self._log_approval_history(current_stage, next_stage)
+            self.approval_stage_id = next_stage.id
+            self.state = 'approval_pending'
+        elif next_stage and not self.env.user in next_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        else:
+            self.write({
+                'is_approved': True,
+                'state': 'approved'
+            })
+
+    def action_sent_back(self, notes=''):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+
+        # Find the previous stage
+        previous_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'rm_adjustment'),
+            ('sequence', '<', current_stage.sequence)
+        ], order='sequence DESC', limit=1)
+
+        if not previous_stage:
+            raise UserError(_("This is the first stage, you cannot send it back further."))
+
+        # Check if the user is allowed to send back to the previous stage
+        if previous_stage and self.env.user in previous_stage.user_ids:
+            self._log_approval_history(current_stage, previous_stage, notes=notes)
+            self.approval_stage_id = previous_stage.id
+            self.is_approved = False
+            self.state = 'approval_pending'
+        else:
+            raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    def button_sent_back(self):
+        return {
+            'name': "Approval Send Back",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'approval.sent.back.wizard.ncp',
+            'view_id': self.env.ref('brac_ncp.sent_back_wizard_form').id,
+            'target': 'new',
+        }
+
+
+class RawMaterialAdjustmentLine(models.Model):
+    _name = 'raw.material.adjustment.line'
+    _description = 'Raw Material Adjustment Line'
+
+    raw_material_adjustment_id = fields.Many2one('raw.material.adjustment', string="Raw Material Adjustment")
+    product_id = fields.Many2one('product.product', string="Product")
+    quantity = fields.Integer(string="Adjusted Quantity")
+    uom_id = fields.Many2one('uom.uom', related="product_id.uom_id", string="UoM")
+    location_id = fields.Many2one('stock.location', string="Location", domain="[('usage', '=', 'internal')]")
+    user_id = fields.Many2one('res.users', string="User", default=lambda self: self.env.user)
+    on_hand_qty = fields.Float(string="On Hand Quantity", compute="_compute_on_hand_qty")
+
+    @api.depends('location_id', 'product_id')
+    def _compute_on_hand_qty(self):
+        for line in self:
+            product_qty = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id)]).quantity
+            line.on_hand_qty = product_qty

@@ -57,5 +57,86 @@
             <field name="perm_create" eval="0"/>
             <field name="perm_unlink" eval="0"/>
         </record>
+
+        <record id="framework_agreement_manager_access" model="ir.model.access">
+            <field name="name">framework.agreement.manager.access</field>
+            <field name="model_id" ref="model_framework_agreement"/>
+            <field name="group_id" ref="group_framework_agreement_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="framework_agreement_user_access" model="ir.model.access">
+            <field name="name">framework.agreement.user.access</field>
+            <field name="model_id" ref="model_framework_agreement"/>
+            <field name="group_id" ref="group_framework_agreement_user"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <!-- Access Control Rules for Framework Agreement Line Model -->
+        <record id="framework_agreement_line_manager_access" model="ir.model.access">
+            <field name="name">framework.agreement.line.manager.access</field>
+            <field name="model_id" ref="model_framework_agreement_line"/>
+            <field name="group_id" ref="group_framework_agreement_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="framework_agreement_line_user_access" model="ir.model.access">
+            <field name="name">framework.agreement.line.user.access</field>
+            <field name="model_id" ref="model_framework_agreement_line"/>
+            <field name="group_id" ref="group_framework_agreement_user"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="single_source_manager_access" model="ir.model.access">
+            <field name="name">single.source.manager.access</field>
+            <field name="model_id" ref="model_single_source_req"/>
+            <field name="group_id" ref="group_single_source_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="single_source_user_access" model="ir.model.access">
+            <field name="name">single.source.user.access</field>
+            <field name="model_id" ref="model_single_source_req"/>
+            <field name="group_id" ref="group_single_source_user"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="single_source_line_manager_access" model="ir.model.access">
+            <field name="name">single.source.line.manager.access</field>
+            <field name="model_id" ref="model_single_source_req_line"/>
+            <field name="group_id" ref="group_single_source_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_unlink" eval="1"/>
+        </record>
+
+        <record id="single_source_line_user_access" model="ir.model.access">
+            <field name="name">single.source.line.user.access</field>
+            <field name="model_id" ref="model_single_source_req_line"/>
+            <field name="group_id" ref="group_single_source_user"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
     </data>
 </odoo>

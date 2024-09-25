@@ -19,23 +19,29 @@
                                 <field name="district_id"/>
                                 <field name="division_id"/>
                                 <field name="roadmap_id"/>
-                                <field name="number_of_ln2"/>
-                                <field name="number_of_semen_container"/>
+                                <field name="warehouse_id" readonly="1"/>
                                 <field name="sales_day"/>
                             </group>
                             <group>
+                                <field name="number_of_AISP"/>
+                                <field name="number_of_ln2"/>
+                                <field name="number_of_semen_container"/>
                                 <field name="number_of_union"/>
                                 <field name="number_of_union_covered"/>
                             </group>
                         </group>
-
                     </group>
-                    <group string="Animal Information">
-                            <field name="number_of_cattle"/>
-                            <field name="number_of_goat"/>
-                            <field name="number_of_buffalo"/>
-                            <field name="number_of_breedable_cow"/>
-                        </group>
+                    <!-- Adding notebook for Animal Information -->
+                    <notebook>
+                        <page string="Animal Information">
+                            <group>
+                                <field name="number_of_cattle"/>
+                                <field name="number_of_goat"/>
+                                <field name="number_of_buffalo"/>
+                                <field name="number_of_breedable_cow"/>
+                            </group>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>
@@ -49,31 +55,19 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="region_id"/>
-                <field name="rsm_id"/>
                 <field name="zone_id"/>
-                <field name="zsm_id"/>
-                <field name="asm_id"/>
-                <field name="district_id"/>
-                <field name="division_id"/>
-<!--                <field name="warehouse_id"/>-->
-                <field name="number_of_ln2"/>
                 <field name="sales_day"/>
-                <field name="number_of_semen_container"/>
-                <field name="number_of_union"/>
-                <field name="number_of_union_covered"/>
-                <field name="number_of_cattle"/>
-                <field name="number_of_goat"/>
-                <field name="number_of_buffalo"/>
-                <field name="number_of_breedable_cow"/>
+
             </tree>
         </field>
     </record>
-    <menuitem id="menu_asc_management" name="ASC Management" sequence="10"/>
+    <!--    <menuitem id="menu_asc_management" name="ASC Management" sequence="10"/>-->
     <record id="action_area_sales_center" model="ir.actions.act_window">
         <field name="name">Area Sales Centers</field>
         <field name="res_model">misl.area.sales.center</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_area_sales_center_tree"/>
     </record>
-    <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="menu_asc_management" sequence="10" action="action_area_sales_center"/>
+    <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="roadmap_conf.menu_roadmap_conf"
+              sequence="14" action="action_area_sales_center" groups="base.group_erp_manager"/>
 </odoo>

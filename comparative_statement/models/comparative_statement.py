@@ -1,0 +1,229 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
+from num2words import num2words
+
+
+class ComparativeStatement(models.Model):
+    _name = 'comparative.statement'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
+    _description = 'Comparative Statement'
+
+    def _default_example_date(self):
+        return self._context.get('date') or fields.Date.today()
+
+    name = fields.Char(
+        string='Comparative Statement ID',
+        default=lambda self: _('New'),
+        copy=False, readonly=True
+    )
+    request_by_id = fields.Many2one('res.users', string="Request By", default=lambda self: self.env.user)
+    date = fields.Date(string='Create Date', default=_default_example_date, store=True)
+    product_id = fields.Many2one('product.product', string='Product')
+    specification = fields.Text(string='Specification')
+    product_qty = fields.Float(string='Quantity', digits='Product Unit of Measure', required=True)
+    quotation_ids = fields.One2many('cs.quotation.line', 'cs_id', string='Quotation Order')
+    lowest_price = fields.Float(string='Lowest Price')
+    lowest_bidder = fields.Many2one('res.partner', string='Lowest Bidder')
+    lowest_price_ref = fields.Char(string='Lowest Price Ref')
+    rfq_id = fields.Many2one('request.for.quotation', string='Request For Quotation')
+    rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
+    state = fields.Selection([
+        ('draft', "Draft"),
+        ('confirm', "Confirm"),
+        ('approval_pending', "Approval Pending"),
+        ('receive', "Received"),
+        ('done', "Approved"),
+        ('cancel', "Cancel"),
+    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+    cs_approval_history_ids = fields.One2many(
+        comodel_name='cs.approval.history',
+        inverse_name='cs_id',
+        string=_("Approval History"),
+        copy=True, auto_join=True
+    )
+    stage_id = fields.Many2one(
+        "approval.line",
+        "Approval Stage",
+        copy=False,
+        tracking=True,
+        default=lambda self: self.env["approval.line"].search(
+            [('config_id.approval_type', '=', 'cs')],
+            order="sequence asc",
+            limit=1,
+        ),
+    )
+    user_can_approve = fields.Boolean(
+        "Can Approve",
+        default=False,
+        compute="_compute_user_requisition_can_approve",
+    )
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
+    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        """ Create a sequence for the student model """
+        for vals in vals_list:
+            if vals.get('name', _('New')) == _('New'):
+                vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
+
+            # Sort the quotation lines by subtotal in ascending order
+            if 'quotation_ids' in vals:
+                quotation_lines = vals['quotation_ids']
+                quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
+
+                # Assign position based on sorted order
+                for index, line in enumerate(quotation_lines_sorted):
+                    line[2]['position'] = num2words(index + 1, to='ordinal_num')
+
+                # Set the lowest price and bidder from the first line
+                lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
+                vals['lowest_price'] = lowest_line['price_subtotal']
+                vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
+
+        return super(ComparativeStatement, self).create(vals_list)
+
+    def write(self, vals):
+        if self.state == 'done':
+            raise ValidationError("You can't delete Comparative Statement")
+        return super(ComparativeStatement, self).write(vals)
+
+    def confirm(self):
+        for record in self:
+            if record:
+                record.sudo().write({"state": "confirm"})
+            else:
+                raise ValidationError(
+                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")
+                )
+
+    def action_approval_cancel(self):
+        for records in self:
+            if records.state == 'done':
+                raise ValidationError(
+                    _("You cannot cancel Approval Data in 'Done' stage")
+                )
+            records.state = 'cancel'
+
+    def approve_cs(self):
+        for record in self:
+            # Validation: Check if the approval config exists
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+            if not approval_config:
+                raise ValidationError(
+                    _("No Approval Data Added to Approval Config. Please Add Data to Proceed.")
+                )
+
+            current_stage_sequence = record.stage_id.sequence
+
+            # Find the next stage based on the current stage's sequence
+            next_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id', '=', approval_config.id),
+                    ('sequence', '>', current_stage_sequence),
+                ],
+                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+
+            # Prepare history data
+            history_data = {
+                'action_type': 'authorized',
+                'cs_id': record.id,
+                'stage_id': record.stage_id.id,
+                'user_id': self.env.user.id
+            }
+
+            if next_stage:
+                # If the next stage is the final stage, mark the requisition as done
+                record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+
+                # Create the approval history record
+                self.env['cs.approval.history'].create(history_data)
+            elif record.state == 'approval_pending':
+                record.write({'state': 'done'})
+                record.line_ids.state = 'done'
+                self.env['cs.approval.history'].create(history_data)
+            else:
+                # If no next stage, raise an error (this should technically not happen)
+                raise ValidationError(_("No Approval Remaining"))
+
+    def _compute_user_requisition_can_approve(self):
+        for records in self:
+            if records.sudo().stage_id.self_approval:
+                if self.env.user in records.stage_id.initiator_id:
+                    records.sudo().user_can_approve = True
+                    return
+            else:
+                current_sequence = records.stage_id.sequence
+                next_stage = self.env['approval.line'].sudo().search(
+                    [
+                        ("sequence", ">", current_sequence),
+                        ("config_id.approval_type", "=", 'purchase_requisition')
+                    ],
+                    limit=1,
+                )
+                records.sudo().user_can_approve = (
+                        self.env.user
+                        in next_stage.approval_template_ids.mapped("user_ids")
+                        + next_stage.approval_template_ids.mapped("group_ids.users")
+                )
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_administration = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
+                if self.env.user in group.users:
+                    is_administration = True
+
+            rec.is_user_approver = has_approval_access or is_administration
+
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('SendBack Note'),
+            'res_model': 'cs.sent.back',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_id': self.id,
+            },
+        }
+
+
+class CSQuotationLine(models.Model):
+    _name = 'cs.quotation.line'
+    _description = 'CS Quotation Line'
+
+    name = fields.Char(
+        string='Quotation ID',
+        default=lambda self: _('New'),
+        copy=False, readonly=True, tracking=True
+    )
+    vendor_id = fields.Many2one('res.partner', string='Vendor', required=True, tracking=True)
+    partner_ref = fields.Char(string='Vendor Reference')
+    expected_delivery_date = fields.Date(string='Expected Delivery Date', tracking=True)
+    payment_terms = fields.Char(string='Payment Terms')
+    vat_and_ait = fields.Selection(
+        [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
+    )
+    position = fields.Char(string='Position', tracking=True)
+    price_unit = fields.Float(string='Unit Price', required=True)
+    price_subtotal = fields.Float(string='Subtotal')
+    cs_id = fields.Many2one('comparative.statement', string='CS')
+    product_qty = fields.Float(string='quantity')
+    qo_line = fields.Many2one(
+        comodel_name='cs.quotation.order.vendor', string="RFQ Line", copy=True, auto_join=True
+    )
+    vendor_status = fields.Selection(
+        selection=[('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")],
+        default='responsive',
+        string='Vendor Status'
+    )

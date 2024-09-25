@@ -25,14 +25,15 @@
 
                     <group>
                         <group string="General Information">
-                            <field name="animal_id"/>
-                            <field name="date"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   readonly="is_approved == True"/>
+                            <field name="date" readonly="is_approved == True"/>
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Name Approval" name="name_approval_tab">
-                            <field name="line_ids">
+                            <field name="line_ids" readonly="is_approved == True">
                                 <tree string="Name Approval Lines" editable="bottom">
                                     <field name="name"/>
                                     <field name="select"/>
@@ -84,7 +85,7 @@
     <menuitem id="root_name_approval_menu"
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Name Approval"
-              sequence="32"/>
+              sequence="23"/>
 
     <menuitem id="name_approval_menu"
               parent="brac_animal_profile.root_name_approval_menu"

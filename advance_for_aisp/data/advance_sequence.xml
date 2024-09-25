@@ -4,7 +4,14 @@
         <record id="seq_advance_id" model="ir.sequence">
             <field name="name">Advance ID</field>
             <field name="code">brac.advance</field>
-            <field name="prefix">ADV-</field>
+            <field name="prefix">ADV/%(year)s/</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_advance_return_id" model="ir.sequence">
+            <field name="name">Advance Return Sequence</field>
+            <field name="code">advance.return</field>
+            <field name="prefix">ADV-R-</field>
             <field name="padding">4</field>
         </record>
     </data>

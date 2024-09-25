@@ -56,12 +56,26 @@
                                 </tree>
                             </field>
                         </page>
+                        <page string="Product Target">
+                            <field name="product_sales_target_line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="asc_id" readonly="1"/>
+                                    <field name="month"/>
+                                    <field name="target_value"/>
+                                    <field name="target_achieved"/>
+                                    <field name="completion_percentage"/>
+                                </tree>
+                            </field>
+                        </page>
                         <page string="AISP Target">
                             <!-- Content for AISP Target -->
                             <field name="aisp_sales_target_line_ids">
                                 <tree editable="bottom">
                                     <field name="aisp_id"/>
+                                    <field name="asc_id" readonly="1"/>
                                     <!--                                    <field name="product_id"/>-->
+                                    <field name="month" options="{'no_create': True}"/>
                                     <field name="target_value"/>
                                     <field name="target_achieved"/>
                                     <field name="completion_percentage"/>
@@ -84,6 +98,18 @@
             </form>
         </field>
     </record>
+    <record id="view_sales_target_pivot" model="ir.ui.view">
+        <field name="name">sales.target.pivot</field>
+        <field name="model">brac.sales.target</field>
+        <field name="arch" type="xml">
+            <pivot string="Sales Pivot">
+                <field name="name" type="row"/>
+                <field name="asc_id" type="col"/>
+                <field name="yearly_sales_target_quantity" type="measure"/>
+                <field name="target_achieved_percentage" type="measure"/>
+            </pivot>
+        </field>
+    </record>
 
     <record id="view_sales_target_tree" model="ir.ui.view">
         <field name="name">sales.target.tree</field>
@@ -103,9 +129,22 @@
     <record id="action_sales_target" model="ir.actions.act_window">
         <field name="name">Sales Targets</field>
         <field name="res_model">brac.sales.target</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">tree,form,pivot</field>
         <field name="view_id" ref="view_sales_target_tree"/>
     </record>
 
-    <menuitem id="menu_sales_target" name="Sales Target" parent="sale.sale_menu_root" action="action_sales_target"/>
+
+    <!--    <report-->
+    <!--            id="action_report_sales_target"-->
+    <!--            model="ir."-->
+    <!--            string="Sales Target Report"-->
+    <!--            report_type="qweb-pdf"-->
+    <!--            name="sales_target.report_sales_target_template"-->
+    <!--            file="sales_target.report_sales_target_template"-->
+    <!--            print_report_name="(object.name or '').replace('/', '_')"-->
+    <!--    />-->
+
+
+    <menuitem id="menu_sales_target" name="Sales Target Management" parent="sale.sale_menu_root"/>
+    <menuitem id="menu_sales_target_view" name="Sales Target" parent="menu_sales_target" action="action_sales_target"/>
 </odoo>

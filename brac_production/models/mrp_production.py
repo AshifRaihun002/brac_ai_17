@@ -1,0 +1,145 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
+
+
+class MrpProductionStraw(models.Model):
+    _inherit = 'mrp.production'
+
+    planning_id = fields.Many2one('production.planning', string='Planning', help='Select Planning for the Production',
+                                  tracking=True)
+    group_id = fields.Many2one('production.grouping', string='Group', help='Select Group for the Production',
+                               tracking=True)
+    breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
+                                 tracking=True)
+    animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
+                                  tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production')]")
+    state = fields.Selection(
+        selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
+                       ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
+                       ('freezing_zone', 'Freezing Zone'), ('processing_unit_mi', 'Processing Unit M&I'),
+                       ('processing_unit_mi_fail', 'Processing Unit M&i Failed'), ('done',)],
+        ondelete={'semen_collection': 'cascade', 'processing_unit': 'cascade',
+                  'filling_sealing_qc': 'cascade', 'filling_sealing_qc_fail': 'cascade', 'freezing_zone': 'cascade',
+                  'processing_unit_mi': 'cascade'})
+
+    first_ejaculation_qty = fields.Float(string='First Ejaculation Qty', tracking=True,
+                                         help='First Ejaculation quantity')
+    second_ejaculation_qty = fields.Float(string='Second Ejaculation Qty', tracking=True,
+                                          help='Second Ejaculation quantity')
+    total_ejaculation_qty = fields.Float(string='Total Ejaculation Qty', tracking=True,
+                                         compute='_compute_total_ejaculation_qty',
+                                         help='Total Ejaculation quantity')
+    final_qc_qty = fields.Float(string='Final QC Qty', tracking=True, help='Final quantity of QC')
+    processing_unit_expected_straw_qty = fields.Float(string='Processing Unit Expected Straw Qty', tracking=True,
+                                                      help='Expected Straw quantity of Processing Unit')
+    diluter_added = fields.Float(string='Diluter Added', tracking=True, help='Diluter Added')
+    semen_diluter_qty = fields.Float(string='Semen + Diluter Qty', tracking=True,
+                                     help='Total quantity of semen and diluter')
+    number_of_straw_printed = fields.Float(string='Number of Straw Printed', tracking=True)
+    raw_semen_motility = fields.Float(string='Raw Semen Motility', tracking=True)
+    raw_semen_intensity = fields.Float(string='Raw Semen Intensity', tracking=True)
+    after_dilution_motility = fields.Float(string='After Dilution Motility', tracking=True)
+    after_dilution_intensity = fields.Float(string='After Dilution Intensity', tracking=True)
+    filling_sealing_printing_final_qty = fields.Float(string='Filling Sealing Printing Final Qty')
+
+    production_type = fields.Selection([('semen_straw', 'Straw'), ('other', 'Others')], default='semen_straw',
+                                       tracking=True, help='Type of the Production')
+
+    @api.depends('first_ejaculation_qty', 'second_ejaculation_qty')
+    def _compute_total_ejaculation_qty(self):
+        for rec in self:
+            rec.total_ejaculation_qty = rec.first_ejaculation_qty + rec.second_ejaculation_qty
+
+    def button_semen_collection(self):
+        for rec in self:
+            if not rec.total_ejaculation_qty:
+                raise UserError(_('Please enter the Ejaculation Quantity!'))
+            else:
+                rec.state = 'semen_collection'
+
+    def button_processing_unit(self):
+        for rec in self:
+            if not rec.processing_unit_expected_straw_qty:
+                raise UserError(_('Please input the Processing Unit Expected Straw Qty!'))
+            if rec.state == 'semen_collection':
+                rec.state = 'processing_unit'
+
+    def check_filling_sealing_quality(self):
+        self.ensure_one()  # Ensure this method is called on a single record
+        existing_qc = self.check_ids.filtered(lambda check: check.qc_type == 'filling_sealing_qc')
+        if existing_qc:
+            raise UserError(_("There is already a Filling and Sealing QC existing. Please work on that!"))
+        qc_type = 'filling_sealing_qc'
+        quality_check_obj = self.env['quality.check']
+        team_id = self.env['quality.alert.team'].sudo().search([], limit=1).id
+        test_type = self.env['quality.point.test_type'].sudo().search([('technical_name', '=', 'passfail')], limit=1).id
+
+        # Create the Quality Check form with the required default values
+        quality_check = quality_check_obj.sudo().create({
+            'qc_type': qc_type,
+            'animal_id': self.animal_id.id,
+            'production_id': self.id,  # Link to this manufacturing order
+            'measure_on': 'operation',  # Assuming 'operation' is the correct measure_on value
+            'team_id': team_id,
+            'test_type_id': test_type,
+            'processing_unit_expected_qty': self.processing_unit_expected_straw_qty
+        })
+
+        # Open the Quality Check form view
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Quality Check'),
+            'view_mode': 'form',
+            'res_model': 'quality.check',
+            'res_id': quality_check.id,
+            'target': 'current',  # Opens the form in a popup window
+        }
+
+    def check_motility_intensity(self):
+        self.ensure_one()
+        existing_qc = self.check_ids.filtered(lambda check: check.qc_type == 'motility_qc')
+        if existing_qc:
+            raise UserError(_("There is already a Motility and Intensity check existing. Please work on that!"))
+        qc_type = 'motility_qc'
+        quality_check_obj = self.env['quality.check']
+        team_id = self.env['quality.alert.team'].sudo().search([], limit=1).id
+        test_type = self.env['quality.point.test_type'].sudo().search([('technical_name', '=', 'passfail')], limit=1).id
+
+        # Create the Quality Check form with the required default values
+        quality_check = quality_check_obj.sudo().create({
+            'qc_type': qc_type,
+            'animal_id': self.animal_id.id,
+            'production_id': self.id,  # Link to this manufacturing order
+            'measure_on': 'operation',  # Assuming 'operation' is the correct measure_on value
+            'team_id': team_id,
+            'test_type_id': test_type,
+            'filling_sealing_qty_for_motility': self.filling_sealing_printing_final_qty
+        })
+
+        # Open the Quality Check form view
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Quality Check'),
+            'view_mode': 'form',
+            'res_model': 'quality.check',
+            'res_id': quality_check.id,
+            'target': 'current',  # Opens the form in a popup window
+        }
+
+    @api.depends('state', 'product_qty', 'qty_producing')
+    def _compute_show_produce(self):
+        for production in self:
+            state_ok = production.production_type == 'semen_straw' and production.state in \
+                       ('processing_unit_mi', 'to_close') or production.production_type == 'other' \
+                       and production.state in ('confirmed', 'progress', 'to_close')
+            qty_none_or_all = production.qty_producing in (0, production.product_qty)
+            production.show_produce_all = state_ok and qty_none_or_all
+            production.show_produce = state_ok and not qty_none_or_all
+
+    @api.onchange('animal_id')
+    def _onchange_animal_id(self):
+        for rec in self:
+            if rec.animal_id:
+                rec.lot_producing_id = rec.animal_id.production_lot_id.id
+
+
