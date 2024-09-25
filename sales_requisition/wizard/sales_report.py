@@ -129,6 +129,7 @@ class SalesReportWizard(models.TransientModel):
         serial_no = 1
         months_dict = {}
         row = {}
+        total_sales_per_month = defaultdict(lambda: 0)
         if self.report_type == 'weekly':
             for zone, region_data in aggregated_data.items():
                 for region, asc_data in region_data.items():
@@ -157,7 +158,8 @@ class SalesReportWizard(models.TransientModel):
                     for asc_name, months in asc_data.items():
                         for month_name, products in months.items():
                             x = 0
-                            months_dict.update({month_name: month_name})
+                            months_dict[month_name]  = month_name
+                            # months_dict.update({month_name: month_name})
                             for product_name, product_qty in products.items():
                                 row = {
                                     'serial_no': serial_no,
@@ -172,15 +174,18 @@ class SalesReportWizard(models.TransientModel):
                                 }
                                 x += product_qty
                                 final_report_data.append(row)
+                                total_sales_per_month[month_name] += product_qty
                                 serial_no += 1
-                            row.update({month_name: x})
+                            row[month_name] = x
+                            # row.update({month_name: x})
 
         return {
             'data': final_report_data,
             'from_date': self.from_date,
             'to_date': self.to_date,
             'remarks': self.remarks,
-            'month_data': months_dict
+            'month_data': months_dict,
+            'total_sales_per_month': total_sales_per_month
         }
 
     def _get_months_in_range(self, start_date, end_date):
@@ -223,12 +228,14 @@ class SalesReportWizard(models.TransientModel):
         return weeks
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        report = self.env.ref("sales_requisition.action_sales_order_report")
-        report.sudo().write({"report_type": report_type})
-        return report.report_action(self)
+        if self.report_type != 'weekly':
+            report = self.env.ref("sales_requisition.action_sales_order_report")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
 
     def print_pdf_report(self):
-        report = self.env.ref("sales_requisition.action_sales_order_report")
-        report.sudo().write({"report_type": "qweb-pdf"})
-        data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        if self.report_type != 'weekly':
+            report = self.env.ref("sales_requisition.action_sales_order_report")
+            report.sudo().write({"report_type": "qweb-pdf"})
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
