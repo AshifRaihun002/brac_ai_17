@@ -52,70 +52,52 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         # Define the SQL query with placeholders for filters
         sql_query = """
-            SELECT 
-                po.company_id AS project,
-                project.name AS project_name,
+            SELECT
+                company.name AS project_name,
+                req.id AS req_id,
                 req.name AS req_name,
-                po.create_date AS order_create_date,
+                req.create_date AS req_date,
                 po.name AS po_name,
                 po.procurement_method AS name_of_method,
                 rfq_line.lot_number AS lot_number,
-                po.date_order AS order_date,
+                po.create_date AS po_issue_date,
                 vendor.name AS vendor_name,
                 pol.name AS product_name,
-                pol.product_uom AS product_uom,
-                uom.name AS product_uom_name,
-                
-                pol.product_uom_qty AS product_qty,
+                uom.name -> 'en_US' product_uom,
+                pol.product_qty AS product_qty,
                 pol.price_unit AS unit_price,
                 pol.price_subtotal AS subtotal,
                 po.date_planned AS delivery_date,
-                po.company_person_id AS company_person,
                 hr.name AS company_person_name,
-                
-                rfq.name AS rfq_name,
-                po.id AS po_id,
-                po.partner_id AS vendor_id,
-                pol.product_id AS product_id,
-                pol.lot_id AS lot,
-                po.rfq_id AS rfq_id,
-                rfq_req_rel.brac_purchase_requisition_id AS req_id,
-                po.amount_total AS total_amount,
-                pc.id AS product_category_id,
                 pc.name AS category_name,
-                po.state AS state
-            FROM 
+                po.state AS state                
+            FROM
                 purchase_order po
-            JOIN 
-                request_for_quotation rfq ON po.rfq_id = rfq.id
-            LEFT JOIN
-                hr_employee hr ON po.company_person_id = hr.id
-            LEFT JOIN 
-                request_for_quotation_line rfq_line ON rfq.id = rfq_line.rfq_id    
-            LEFT JOIN 
-                brac_purchase_requisition_request_for_quotation_rel rfq_req_rel 
-                ON rfq_req_rel.request_for_quotation_id = rfq.id
-            LEFT JOIN 
-                brac_purchase_requisition req 
-                ON rfq_req_rel.brac_purchase_requisition_id = req.id
-            LEFT JOIN 
-                res_partner vendor ON po.partner_id = vendor.id
-            LEFT JOIN 
-                res_company project ON po.company_id = project.id
-            LEFT JOIN 
+                
+            INNER JOIN
                 purchase_order_line pol ON po.id = pol.order_id
-            LEFT JOIN
-                uom_uom uom ON pol.product_uom = uom.id                        
-            LEFT JOIN
-                brac_purchase_requisition_line req_line ON rfq_req_rel.brac_purchase_requisition_id = req_line.id
-            LEFT JOIN
+            INNER JOIN
+                brac_purchase_requisition req ON pol.requisition_id = req.id
+            INNER JOIN
+                request_for_quotation_line rfq_line ON pol.lot_id = rfq_line.id
+            INNER JOIN
+                res_partner vendor ON po.partner_id = vendor.id
+            INNER JOIN 
+                res_company company ON po.company_id = company.id
+            INNER JOIN
+                uom_uom uom ON pol.product_uom = uom.id
+            INNER JOIN
+                hr_employee hr ON po.company_person_id = hr.id
+            INNER JOIN
                 product_product pp ON pol.product_id = pp.id
-            LEFT JOIN 
+            INNER JOIN 
                 product_template pt ON pp.product_tmpl_id = pt.id
-            LEFT JOIN
+            INNER JOIN
                 product_category pc ON pt.categ_id = pc.id
-            WHERE 
-                po.state != 'cancel'
+            
+            WHERE
+                    po.state != 'cancel'
+                -- filter with date_form and date_to
                 AND po.date_order BETWEEN %s AND %s
         """
 
@@ -137,15 +119,6 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         if self.category_ids:
             sql_query += f" AND pc.id IN {self.check_tuple_value_for_query(self.category_ids)}"
-
-        sql_query += """
-            GROUP BY 
-                po.company_id, project.name, req.name, po.create_date, po.name, po.procurement_method, 
-                rfq_line.lot_number, po.date_order, vendor.name, pol.name, pol.product_uom, uom.name, 
-                pol.product_uom_qty, pol.price_unit, pol.price_subtotal, po.date_planned, po.company_person_id,
-                hr.name, rfq.name, po.id, po.partner_id, pol.product_id, pol.lot_id, po.rfq_id,
-                rfq_req_rel.brac_purchase_requisition_id, po.amount_total,pc.id, pc.name, po.state
-        """
 
         # Execute the SQL query
         self.env.cr.execute(sql_query, tuple(params))
@@ -235,33 +208,21 @@ class PurchaseOrderReportWizard(models.TransientModel):
         """
         report_data.append(
             {
-                'project': query_row_data['project'],
                 'project_name': query_row_data['project_name'],
                 'req_name': query_row_data['req_name'],
-                'order_create_date': query_row_data['order_create_date'],
-                'order_date': query_row_data['order_date'],
+                'req_date': query_row_data['req_date'],
+                'po_issue_date': query_row_data['po_issue_date'],
                 'po_name': query_row_data['po_name'],
                 'name_of_method': query_row_data['name_of_method'],
                 'lot_number': query_row_data['lot_number'],
                 'vendor_name': query_row_data['vendor_name'],
                 'product_name': query_row_data['product_name'],
                 'product_uom': query_row_data['product_uom'],
-                'product_uom_name': query_row_data['product_uom_name'],
                 'product_qty': query_row_data['product_qty'],
                 'unit_price': query_row_data['unit_price'],
                 'subtotal': query_row_data['subtotal'],
                 'delivery_date': query_row_data['delivery_date'],
-                'company_person': query_row_data['company_person'],
                 'company_person_name': query_row_data['company_person_name'],
-                'rfq_name': query_row_data['rfq_name'],
-                'po_id': query_row_data['po_id'],
-                'vendor_id': query_row_data['vendor_id'],
-                'product_id': query_row_data['product_id'],
-                'lot': query_row_data['lot'],
-                'rfq_id': query_row_data['rfq_id'],
-                'req_id': query_row_data['req_id'],
-                'total_amount': query_row_data['total_amount'],
-                'product_category_id': query_row_data['product_category_id'],
                 'category_name': query_row_data['category_name'],
                 'state': query_row_data['state'],
             }

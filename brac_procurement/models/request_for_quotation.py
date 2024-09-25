@@ -24,15 +24,24 @@ class RequestForQuotationLine(models.Model):
         # compute='_compute_lot_number',
         store=True
     )
-
+    pp_id = fields.Many2one('procurement.process', string='Procurement Pprocess')
+    pp_line_id = fields.Many2one('procurement.process.line', string='Procurement Pprocess Line')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
-    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
+    price_unit = fields.Float(string='Unit Price')
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     remarks = fields.Text(translate=True)
     specification = fields.Text(string='Specification')
+    requisition_id = fields.Many2one(
+        comodel_name='brac.purchase.requisition',
+        string='Purchase Requisition',
+    )
+    requisition_line_id = fields.Many2one(
+        comodel_name='brac.purchase.requisition.line',
+        string='Requisition Lines'
+    )
 
     def _compute_display_name(self):
         for rec in self:
@@ -47,19 +56,6 @@ class RequestForQuotationLine(models.Model):
         ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
-    @api.depends('product_uom_qty', 'price_unit')
-    def _compute_subtotal(self):
-        for line in self:
-            line.subtotal = line.product_uom_qty * line.price_unit
-
-    @api.depends('product_id')
-    def _compute_price_unit(self):
-        for line in self:
-            if line.product_id:
-                line.price_unit = line.product_id.standard_price
-            else:
-                line.price_unit = 0.0
-
     @api.depends('product_id')
     def _compute_uom_id(self):
         for line in self:
@@ -67,7 +63,6 @@ class RequestForQuotationLine(models.Model):
                 line.uom_id = line.product_id.uom_id.id
             else:
                 line.uom_id = False
-
 
     def delivery_schedule_wizard(self):
         return {
@@ -157,14 +152,16 @@ class RequestForQuotation(models.Model):
         ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
-    procurement_method = fields.Selection([('quotation_method', 'Quotation Method'),
-                                           ('framework_purchase', 'Framework Purchase'),
-                                           ('direct_purchase', 'Direct Purchase'),
-                                           ('ltm', 'LTM'),
-                                           ('dp-ss', 'DP-SS'),
-                                           ('otm', 'OTM'),
-                                           ],
-                                          string='Procurement Method', tracking=True, required=True)
+    procurement_method = fields.Selection([
+        ('quotation_method', 'Quotation Method'),
+        ('framework_purchase', 'Framework Purchase'),
+        ('direct_purchase', 'Direct Purchase'),
+        ('ltm', 'LTM'),
+        ('dp-ss', 'DP-SS'),
+        ('otm', 'OTM'),
+        ],
+        string='Procurement Method', tracking=True, required=True
+    )
     remarks = fields.Text(translate=True)
 
     line_ids = fields.One2many(
@@ -291,7 +288,6 @@ class RequestForQuotation(models.Model):
             else:
                 record.tender_type = ""
 
-
     @api.onchange('performance_template_id')
     def update_security_tem(self):
         for record in self:
@@ -330,12 +326,6 @@ class RequestForQuotation(models.Model):
     noal_template = fields.Html(string='NOAL Template', store=True)
 
     copy_from_requisition = fields.Boolean(string="Same As Requisition", default=False, tracking=True)
-
-    #tender commitee Fromation Iformation
-
-    # com_contract = fields.Char(string='Phone')
-    # com_email = fields.Char(string='Email')
-
 
     @api.onchange('noal_template_id')
     def update_info(self):
@@ -409,7 +399,6 @@ class RequestForQuotation(models.Model):
         elif not rfq.copy_from_requisition:
             rfq.delivery_schedule_ids.unlink()
 
-
         return rfq
 
     def write(self, vals):
@@ -437,22 +426,6 @@ class RequestForQuotation(models.Model):
     @api.model
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
-
-    # user_can_approve = fields.Boolean(
-    #     "Can Approve",
-    #     default=False,
-    #     compute="_compute_user_rfq_can_approve",
-    # )
-
-    # @api.onchange("procurement_method")
-    # def _onchange_stage_id(self):
-    #     for rec in self:
-    #         rec.stage_id = (
-    #             self.env["approval.config"].search(
-    #                 [('approval_type', '=', 'rfq')],
-    #                 limit=1
-    #             ).id
-    #         )
 
     def action_approval_cancel(self):
         for records in self:
@@ -565,7 +538,6 @@ class RequestForQuotation(models.Model):
                 })
 
         return True
-
 
     def time_extension_wizard(self):
         return {

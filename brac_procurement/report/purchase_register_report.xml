@@ -150,7 +150,7 @@
                     </p>
 
                     <p t-if="filter_data.get('category_name', 'All') != 'All'">
-                        <strong>Requisition Wise:</strong>
+                        <strong>Category Wise:</strong>
                         <t t-esc="filter_data.get('category_name')"/>
                     </p>
                     <p>
@@ -194,7 +194,7 @@
                                                 <t t-esc="line.get('req_name', '')"/>
                                             </td>
                                             <td>
-                                                <t t-esc="line.get('order_create_date', '')"/>
+                                                <t t-esc="line.get('req_date', '')"/>
                                             </td>
                                             <td>
                                                 <t t-esc="line.get('po_name', '')"/>
@@ -206,7 +206,7 @@
                                                 <t t-esc="line.get('lot_number', '')"/>
                                             </td>
                                             <td>
-                                                <t t-esc="line.get('order_date', '')"/>
+                                                <t t-esc="line.get('po_issue_date', '')"/>
                                             </td>
                                             <td>
                                                 <t t-esc="line.get('vendor_name', '')"/>
@@ -215,7 +215,7 @@
                                                 <t t-esc="line.get('product_name', '')"/>
                                             </td>
                                             <td>
-                                                <t t-esc="line.get('product_uom_name', '')"/>
+                                                <t t-esc="line.get('product_uom', '')"/>
                                             </td>
                                             <td>
                                                 <t t-esc="line.get('product_qty', '')"/>
