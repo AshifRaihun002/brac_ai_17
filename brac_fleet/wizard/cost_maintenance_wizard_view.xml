@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cost_maintenance_report_wizard_view" model="ir.ui.view">
+        <field name="name">cost.maintenance.wizard.view</field>
+        <field name="model">cost.maintenance.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="vehicle_ids" widget="many2many_tags" options="{'no_create_edit': True, 'no_create':True}}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="preview_pdf" string="Preview" type="object" class="btn-outline-success"/>
+                    <button name="print_pdf" string="Print PDF" icon="fa-print" type="object"
+                            class="btn-outline-info"/>
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cost_maintenance_report_wizard" model="ir.actions.act_window">
+        <field name="name">Vehicle Costing Report</field>
+        <field name="res_model">cost.maintenance.wizard</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="cost_maintenance_report_wizard_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="cost_maintenance_report_wizard"
+              name="Vehicle Costing Report"
+              action="action_cost_maintenance_report_wizard"
+              parent="fleet.menu_fleet_reporting"/>
+</odoo>

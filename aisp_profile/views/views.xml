@@ -23,10 +23,12 @@
                                 <field name="district_id" invisible="is_aisp != True"/>
                                 <field name="thana_id" invisible="is_aisp != True"/>
                                 <field name="union_id" invisible="is_aisp != True"/>
+                                <field name="upazila" invisible="is_aisp != True"/>
                             </group>
                             <group>
                                 <field name="father_name" invisible="is_aisp != True"/>
                                 <field name="mother_name" invisible="is_aisp != True"/>
+                                <field name="date_of_birth" invisible="is_aisp != True"/>
                                 <field name="education" invisible="is_aisp != True"/>
                                 <field name="education_certificate" invisible="is_aisp != True"/>
                                 <field name="nid" invisible="is_aisp != True"/>

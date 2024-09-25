@@ -10,7 +10,7 @@ class AnimalProfile(models.Model):
     _description = 'Animal Profile'
     _rec_names_search = ['animal_name', 'name']
 
-    name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    name = fields.Char(string="ID", readonly=True, default='New', required=True, copy=False)
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
                               ('trial', 'Trial'),
@@ -30,14 +30,32 @@ class AnimalProfile(models.Model):
     age = fields.Float(string="Age (In Years)", compute="_compute_animal_age", help="Age of the Animal")
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", tracking=True,
                               help="Gender of the Animal")
-    blood_percentage_id = fields.Many2one('blood.percentage', string="Blood Percentage",
+    blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
                                           help="Blood Percentage of the Animal", tracking=True)
-    sire_id = fields.Char(string="Sire", help="Sire of the Animal", tracking=True)
-    dam_id = fields.Char(string="Dam", help="Dam of the Animal", tracking=True)
-    grand_sire_id = fields.Char(string="Grand Sire", help="Grand Sire of the Animal", tracking=True)
-    grand_dam_id = fields.Char(string="Grand Dam", help="Grand Dam of the Animal", tracking=True)
-    grand_grand_sire_id = fields.Char(string="Grand Grand Sire", help="Grand Grand Sire of the Animal", tracking=True)
-    grand_grand_dam_id = fields.Char(string="Grand Grand Dam", help="Grand Grand Dam of the Animal", tracking=True)
+
+    sire_id = fields.Char(string="Sire ID", help="Sire of the Animal", tracking=True)
+    sire_name = fields.Char(string="Sire Name", help="Sire Name of the animal", tracking=True)
+    dam_id = fields.Char(string="Dam ID", help="Dam of the Animal", tracking=True)
+    dam_name = fields.Char(string="Dam Name", help="Dam Name of the Animal", tracking=True)
+
+    paternal_grand_sire_id = fields.Char(string="Paternal Grand Sire", help="Paternal Grand Sire of the Animal",
+                                         tracking=True)
+    paternal_grand_dam_id = fields.Char(string="Paternal Grand Dam", help="Paternal Grand Dam of the Animal",
+                                        tracking=True)
+    maternal_grand_sire_id = fields.Char(string="Maternal Grand Sire", help="Maternal Grand Sire of the Animal",
+                                         tracking=True)
+    maternal_grand_dam_id = fields.Char(string="Maternal Grand Dam", help="Maternal Grand Dam of the Animal",
+                                        tracking=True)
+
+    paternal_grand_grand_sire_id = fields.Char(string="Paternal Grand Grand Sire",
+                                               help="Paternal Grand Grand Sire of the Animal", tracking=True)
+    paternal_grand_grand_dam_id = fields.Char(string="Paternal Grand Grand Dam",
+                                              help="Paternal Grand Grand Dam of the Animal", tracking=True)
+    maternal_grand_grand_sire_id = fields.Char(string="Maternal Grand Grand Sire",
+                                               help="Maternal Grand Grand Sire of the Animal", tracking=True)
+    maternal_grand_grand_dam_id = fields.Char(string="Maternal Grand Grand Dam",
+                                              help="Maternal Grand Grand Dam of the Animal", tracking=True)
+
     calf_id = fields.Char(string="Calf", help="Calf ID of the Animal", tracking=True)
     mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder", help="Mark the bull as Repeat Breeder",
                                             tracking=True)
@@ -53,11 +71,15 @@ class AnimalProfile(models.Model):
                                      tracking=True)
     transfer_to_regular_shed_date = fields.Date(string="Transfer to Regular Shed Date",
                                                 help="Transfer to Regular Shed Date of the Animal", tracking=True)
-    transfer_regular_shed_id = fields.Many2one('animal.shed', string="Shed No.", help="Regular Shed No. of the Animal",
+    transfer_regular_shed_id = fields.Many2one('animal.shed', string="Transfer to Regular Shed No.",
+                                               help="Regular Shed No. of the Animal",
                                                tracking=True)
     quarantine_height = fields.Float(string="Quarantine Height", help="Quarantine Height of the Animal")
     quarantine_bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
                                             string="BCS Score at quarantine", help="BCS Score at quarantine")
+    quarantine_shed_id = fields.Many2one('animal.shed', string="Quarantine Shed",
+                                         help="Quarantine Shed of the Animal", tracking=True)
+    quarantine_remarks = fields.Text(string='Remarks', help="Remarks you want to add in Quarantine Stage")
     marked_as_bull = fields.Boolean(string="Mark as Bull", help="Mark the Animal as Bull", tracking=True)
     animal_type = fields.Selection([('none', 'None'), ('bull', 'Bull'),
                                     ('bull_mother', 'Bull Mother'),

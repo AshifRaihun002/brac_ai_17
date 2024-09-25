@@ -2,9 +2,9 @@
 
 
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 import calendar
-from datetime import datetime, date
+from datetime import datetime, date, time
 
 
 class SalesTargetLine(models.Model):
@@ -218,6 +218,16 @@ class SalesTarget(models.Model):
     #     return report_data
 
 
+class WeeklyTarget(models.Model):
+    _name = 'brac.weekly.target'
+    _description = 'Weekly Target'
+
+    name = fields.Char(string="Name")
+    target = fields.Float(string="Weekly Target")
+    achieve = fields.Float(string="Weekly Achieved")
+    completion_percentage = fields.Float(string="Completion Percentage")
+    target_line_id = fields.Many2one('brac.product.sales.target.line', string='Sales Target', ondelete='cascade')
+
 
 class ProductSalesTargetLine(models.Model):
     _name = 'brac.product.sales.target.line'
@@ -239,9 +249,10 @@ class ProductSalesTargetLine(models.Model):
         required=True,
         help="Select a month for which the target is set."
     )
+
+    weekly_target_lines = fields.One2many('brac.weekly.target', 'target_line_id', string="Weekly Target")
     completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage',
                                          store=True)
-
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):
@@ -301,11 +312,19 @@ class ProductSalesTargetLine(models.Model):
                 record.completion_percentage = (
                                                        total_sales_amount / record.target_value) * 100 if record.target_value else 0.0
 
+    @api.model
+    def unlink(self):
+        res = super().unlink()
+        if self.ids:
+            self.env['brac.weekly.target'].sudo().search([('target_line_id', '=', self.ids[0])]).unlink()
+        return res
+
     def _get_month_date_range(self, from_date, to_date, selected_month):
         month_index = int(selected_month)
         if month_index == 0:
             return datetime.today(), datetime.today()
-
+        if not from_date or not to_date:
+            return datetime.today(), datetime.today()
         year = from_date.year if from_date.month <= month_index else to_date.year
         first_day = date(year, month_index, 1)
         last_day = date(year, month_index, calendar.monthrange(year, month_index)[1])
@@ -314,3 +333,76 @@ class ProductSalesTargetLine(models.Model):
         if last_day > to_date:
             last_day = to_date
         return first_day, last_day
+
+    @api.onchange('target_value', 'target_achieved', 'month')
+    def _calculate_weekly_target(self):
+        date_list = self.find_days_in_month(self.sales_target_id.date_from, self.sales_target_id.date_to,
+                                            self.sales_target_id.asc_id.sales_day, int(self.month))
+        SaleOrder = self.env['sale.order']
+        assigned_target = self.target_value / (len(date_list) - 2)
+        if self.ids:
+            self.env['brac.weekly.target'].sudo().search([('target_line_id', '=', self.ids[0])]).unlink()
+            for i in range(1, len(date_list)):
+                date_from = date_list[i - 1]
+                date_to = date_list[i]
+                total_sales_lines = SaleOrder.search([
+                    ('asc_id', '=', self.sales_target_id.asc_id.id),
+                    ('date_order', '>=', date_from),
+                    ('date_order', '<=', date_to),
+                    ('state', '=', 'sale')
+                ])
+                total_sales_amount = 0.0
+                for order in total_sales_lines:
+                    for line in order.order_line:
+                        if line.product_id.id == self.product_id.id:
+                            total_sales_amount += line.qty_invoiced if line.qty_invoiced else 0
+                self.env['brac.weekly.target'].sudo().create({
+                    'target_line_id': self.ids[0],
+                    'target': assigned_target,
+                    'name': f"week{i}",
+                    'achieve': total_sales_amount,
+                    'completion_percentage': (total_sales_amount / assigned_target) * 100 if assigned_target else 0.0
+                })
+
+    def find_days_in_month(self, start_date, end_date, day, month):
+        month_dict = {
+            'mon': 0,
+            'tue': 1,
+            'wed': 2,
+            'thu': 3,
+            'fri': 4,
+            'sat': 5,
+            'sun': 6,
+        }
+        day_of_week = month_dict.get(day, None)
+        if day_of_week == None:
+            raise ValidationError(
+                "Invalid day of week must be in the format 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'")
+        # start_date = datetime.strptime(start_date_str, "%m/%d/%Y")
+        # end_date = datetime.strptime(end_date_str, "%m/%d/%Y")
+        days_in_month = []
+
+        current_date = start_date
+        while current_date <= end_date:
+            if current_date.month == month:
+                for day in range(1, 32):
+                    try:
+                        date = datetime(current_date.year, month, day, 0, 0, 0)
+                        # last_day_of_month = calendar.monthrange(current_date.year, current_date.month)[1]
+                        # if day == last_day_of_month:
+                        #     max_time_date = datetime(current_date.year, month, day, 23, 59, 59)
+                        #     days_in_month.append(max_time_date)
+                        if day == 1:
+                            days_in_month.append(date)
+                        if date.weekday() == day_of_week:
+                            max_time_date = datetime(date.year, month, day, 23, 59, 59)
+                            days_in_month.append(max_time_date)
+                    except ValueError:
+                        continue
+            if current_date.month == 12:
+                current_date_time = datetime(current_date.year + 1, 1, 1)
+                current_date = current_date_time.date()
+            else:
+                current_date_time = datetime(current_date.year, current_date.month + 1, 1)
+                current_date = current_date_time.date()
+        return days_in_month

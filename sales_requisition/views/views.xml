@@ -26,6 +26,7 @@
                                 <field name="requisition_number" string="Requisition Number" required="1"/>
                                 <field name="aisp_id" string="AISP" invisible="type != 'material_saleable'"/>
                                 <field name="asc_id"/>
+                                <field name="aisp_id"/>
                             </group>
                             <group>
                                 <field name="region_id" readonly="1"/>
@@ -35,6 +36,7 @@
                                 <field name="total_amount" readonly="1"/>
                                 <field name="received_amount"/>
                                 <field name="remaining_amount" readonly="1"/>
+                                <field name="bull_station_id"/>
                             </group>
                             <group>
                                 <field name="state" readonly="1"/>

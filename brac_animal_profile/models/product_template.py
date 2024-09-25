@@ -6,7 +6,7 @@ class ProductTemplate(models.Model):
 
     is_animal_product = fields.Boolean(string="Is Animal?", default=False, tracking=True,
                                        help="Is this product an animal?")
-    blood_percentage_id = fields.Many2one('blood.percentage', string="Blood Percentage", tracking=True,
+    blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level", tracking=True,
                                           help='Blood Percentage of the Animal')
     breed_id = fields.Many2one('animal.breed', related='blood_percentage_id.breed_id', string="Breed", tracking=True,
                                help="Breed of the Animal")

@@ -19,6 +19,8 @@ class AISP(models.Model):
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
     father_name = fields.Char(string=r"Father's/Husband's Name")
     mother_name = fields.Char(string="Mother Name")
+    date_of_birth = fields.Datetime(string='Date of Birth')
+    upazila = fields.Char(string="Upazila Name")
     blood_group = fields.Selection([
         ('a+', 'A+'),
         ('a-', 'A-'),
