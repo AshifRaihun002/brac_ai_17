@@ -99,12 +99,12 @@ class DamageReplacementReportWizard(models.TransientModel):
 
 
     def preview_pdf_report(self, report_type='qweb-html'):
-        report = self.env.ref('your_module_name.action_damage_replacement_report')
+        report = self.env.ref('sales_requisition.action_damage_replacement_report')
         report.sudo().write({"report_type": report_type})
         return report.report_action(self)
 
     def print_pdf_report(self):
-        report = self.env.ref('your_module_name.action_damage_replacement_report')
+        report = self.env.ref('sales_requisition.action_damage_replacement_report')
         report.sudo().write({"report_type": "qweb-pdf"})
         data = self.action_fetch_data()
         return report.report_action(self, data=data)

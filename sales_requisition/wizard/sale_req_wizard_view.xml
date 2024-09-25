@@ -14,15 +14,20 @@
 
                     <group string="Geographical Filters">
                         <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                        <field name="region_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('zone_id', 'in', zone_ids)]"/>
-                        <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
+                        <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('zone_id', 'in', zone_ids)]"/>
+                        <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
                     </group>
 
                     <group string="Product Filters">
                         <field name="product_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('categ_id', 'in', product_category_ids)]"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('categ_id', 'in', product_category_ids)]"/>
                         <field name="requisition_type"/>
                         <field name="is_details"/>
+                        <field name="report_type"/>
+
                     </group>
                 </group>
 

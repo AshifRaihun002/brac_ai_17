@@ -183,7 +183,7 @@
                                                                     <td class="text-center">
                                                                         <t t-set="percentage_col"
                                                                            t-value="week_name+'_percentage'"/>
-                                                                        <t t-esc="week_line[percentage_col]"/>
+                                                                        <t t-esc="'%.2f' % week_line[percentage_col]"/>
                                                                     </td>
                                                                 </t>
                                                             </t>
@@ -191,7 +191,7 @@
                                                     </t>
                                                 </t>
 
-                                                <td class="text-center">
+                                                <td class="text-center text-wrap">
                                                     <t t-esc="sale_line['remarks']"/>
                                                 </td>
                                             </tr>
