@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_location_form_brac_stock" model="ir.ui.view">
+        <field name="name">stock.location.form.brac.stock</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='return_location']" position='after'>
+                <field name="is_lab_location" invisible="usage != 'internal'"/>
+                <field name="is_dispatch_location" invisible="usage != 'internal'"/>
+                <field name="is_da_location" invisible="usage != 'internal'"/>
+                <field name="is_damage_location" invisible="usage != 'internal'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
