@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.3',
+    'version': '17.0.0.4',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'stock', 'brac_animal_profile'],
@@ -26,6 +26,7 @@ Long description of module's purpose
         'data/ncp_sequence.xml',
         'views/ncp_view.xml',
         'views/raw_material_adjustment_view.xml',
+        'views/stock_move_line_view.xml',
         'wizard/sent_back_wizard_view.xml',
     ],
     # only loaded in demonstration mode
