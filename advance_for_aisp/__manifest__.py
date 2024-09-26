@@ -34,7 +34,8 @@ Long description of module's purpose
         # 'wizard/send_back_view.xml',
         'wizard/adjustment_wizard_views.xml',
         'views/inherit_account_move.xml',
-        'views/res_partner_views.xml'
+        'views/res_partner_views.xml',
+        'wizard/advance_report_wizard_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [

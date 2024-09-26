@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_advance_smart_button_view" model="ir.ui.view">
+        <field name="name">view.advance.smart.button.partner</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field eval="3" name="priority"/>
+        <field name="arch" type="xml">
+            <data>
+                <div name="button_box" position="inside">
+                    <button name="action_view_advance" type="action"
+                            class="oe_stat_button" icon="fa-money">
+                        <span class="o_stat_text">Remaining Amount</span>
+                        <field string="Total Remaining Amount" name="remaining_amount" widget="monetary"/>
+                    </button>
+                </div>
+            </data>
+        </field>
+    </record>
+
+    </data>
+</odoo>
