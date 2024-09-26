@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'fleet', 'account', 'account_accountant', 'hr', 'brac_approval'],
+    'depends': ['base', 'fleet', 'account', 'account_accountant', 'hr', 'brac_approval', 'stock'],
 
     # always loaded
     'data': [
@@ -26,7 +26,10 @@ Long description of module's purpose
         'data/cost_maintenance_sequence.xml',
         'views/cost_maintenance_view.xml',
         'views/account_move_view.xml',
-        'wizard/sent_back_wizard_view.xml'
+        'views/product_template_view.xml',
+        'wizard/sent_back_wizard_view.xml',
+        'wizard/cost_maintenance_wizard_view.xml',
+        'report/cost_maintenance_report.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

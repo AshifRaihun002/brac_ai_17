@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_cost_maintenance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <h2 style="font-weight: bold !important;">Vehicle Costing Statement [Summary]</h2>
+                            </div>
+                        </div>
+
+                        <div class="row mb-5">
+                            <t t-foreach="doc.generate_report()" t-as="vehicle_data">
+                                <div style="font-size: 20px; font-weight: bold; margin-top: 20px; margin-bottom: 20px; background-color: #e6ccff;">
+                                    Vehicle:
+                                    <t t-esc="vehicle_data['vehicle_name']"/>
+                                </div>
+
+                                <table class="table table-sm" style="margin-bottom: 30px !important;">
+                                    <thead class="text-center" style="color: black;">
+                                        <tr>
+                                            <th rowspan="2" style="background-color: #cce6ff">SL No.</th>
+                                            <th rowspan="2" style="background-color: #cce6ff">Driver</th>
+                                            <th colspan="9" style="background-color: #ffddcc">Vehicle Cost</th>
+                                            <th colspan="4" style="background-color: #ccffcc">Driver Cost</th>
+                                            <th rowspan="2" style="background-color: #ffddcc">G. Total Bill [Tk.]</th>
+                                        </tr>
+                                        <tr>
+                                            <th style="background-color: #ffddcc">Fuel Consumption [Litre]</th>
+                                            <th style="background-color: #ffddcc">Fuel Cost [Tk.]</th>
+                                            <th style="background-color: #ffddcc">Mobil Change [Tk.]</th>
+                                            <th style="background-color: #ffddcc">Filter [Tk.]</th>
+                                            <th style="background-color: #ffddcc">Toll [Tk.]</th>
+                                            <th style="background-color: #ffddcc">Other Cost [Tk.]</th>
+                                            <th style="background-color: #ffff00">Total Vehicle Cost [Tk.]</th>
+                                            <th style="background-color: #ffddcc">Running KM</th>
+                                            <th style="background-color: #ffddcc">Mileage Per KM [Tk.]</th>
+                                            <th style="background-color: #ccffcc">TA/DA [Tk.]</th>
+                                            <th style="background-color: #ccffcc">Overtime [Tk.]</th>
+                                            <th style="background-color: #ccffcc">Salary [Tk.]</th>
+                                            <th style="background-color: #ffff00">Total Driver Cost[Tk.]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="total_fuel_consumption" t-value="0.0"/>
+                                        <t t-set="total_fuel_cost" t-value="0.0"/>
+                                        <t t-set="total_mobil_change" t-value="0.0"/>
+                                        <t t-set="total_filter" t-value="0.0"/>
+                                        <t t-set="total_toll" t-value="0.0"/>
+                                        <t t-set="total_other_cost" t-value="0.0"/>
+                                        <t t-set="total_vehicle_cost" t-value="0.0"/>
+                                        <t t-set="total_km" t-value="0.0"/>
+                                        <t t-set="total_mileage_per_km" t-value="0.0"/>
+                                        <t t-set="total_ta_da" t-value="0.0"/>
+                                        <t t-set="total_overtime" t-value="0.0"/>
+                                        <t t-set="total_salary" t-value="0.0"/>
+                                        <t t-set="total_driver_cost" t-value="0.0"/>
+                                        <t t-set="grand_total" t-value="0.0"/>
+
+                                        <t t-foreach="vehicle_data['transaction_list']" t-as="cost_maintenance">
+                                            <tr>
+                                                <td class="text-center">
+                                                    <t t-esc="cost_maintenance_index + 1"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="cost_maintenance['driver_name']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['fuel_consumption'])"/>
+                                                    <t t-set="total_fuel_consumption" t-value="total_fuel_consumption + cost_maintenance['fuel_consumption']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['fuel_cost'])"/>
+                                                    <t t-set="total_fuel_cost" t-value="total_fuel_cost + cost_maintenance['fuel_cost']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['mobil_change'])"/>
+                                                    <t t-set="total_mobil_change" t-value="total_mobil_change + cost_maintenance['mobil_change']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['filter'])"/>
+                                                    <t t-set="total_filter" t-value="total_filter + cost_maintenance['filter']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['toll'])"/>
+                                                    <t t-set="total_toll" t-value="total_toll + cost_maintenance['toll']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['other_cost'])"/>
+                                                    <t t-set="total_other_cost" t-value="total_other_cost + cost_maintenance['other_cost']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['total_vehicle_cost'])"/>
+                                                    <t t-set="total_vehicle_cost" t-value="total_vehicle_cost + cost_maintenance['total_vehicle_cost']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['total_km'])"/>
+                                                    <t t-set="total_km" t-value="total_km + cost_maintenance['total_km']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['mileage_per_km'])"/>
+                                                    <t t-set="total_mileage_per_km" t-value="total_mileage_per_km + cost_maintenance['mileage_per_km']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['ta_da'])"/>
+                                                    <t t-set="total_ta_da" t-value="total_ta_da + cost_maintenance['ta_da']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['overtime'])"/>
+                                                    <t t-set="total_overtime" t-value="total_overtime + cost_maintenance['overtime']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['salary'])"/>
+                                                    <t t-set="total_salary" t-value="total_salary + cost_maintenance['salary']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['total_driver_cost'])"/>
+                                                    <t t-set="total_driver_cost" t-value="total_driver_cost + cost_maintenance['total_driver_cost']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.3f}'.format(cost_maintenance['total_cost'])"/>
+                                                    <t t-set="grand_total" t-value="grand_total + cost_maintenance['total_cost']"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <tr style="background-color:#d0d0e1">
+                                            <td colspan="2" class="text-center font-weight-bold">
+                                                Total
+                                            </td>
+                                            <td class="text-center">
+                                                <t t-esc="'{:,.3f}'.format(total_fuel_consumption)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_fuel_cost)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_mobil_change)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_filter)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_toll)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_other_cost)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_vehicle_cost)"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <t t-esc="'{:,.3f}'.format(total_km)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_mileage_per_km)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_ta_da)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_overtime)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_salary)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(total_driver_cost)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.3f}'.format(grand_total)"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_cost_maintenance_report" model="ir.actions.report">
+        <field name="name">Cost Maintenance Report</field>
+        <field name="model">cost.maintenance.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_fleet.report_cost_maintenance</field>
+        <field name="report_file">brac_fleet.report_cost_maintenance</field>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

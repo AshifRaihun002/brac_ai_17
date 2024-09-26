@@ -1,0 +1,24 @@
+<odoo>
+    <data noupdate="1">
+        <!-- Define the sequence for procurement.plan -->
+
+        <record id="loan_management_process" model="ir.sequence">
+            <field name="name">Loan Management Process</field>
+            <field name="code">employee.loan.management</field>
+            <field name="prefix">Loan-%(year)s-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="loan_management_line_process" model="ir.sequence">
+            <field name="name">Loan Management Process Line</field>
+            <field name="code">employee.loan.management.line</field>
+            <field name="prefix">Loan-line-%(year)s-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+
+
+    </data>
+</odoo>

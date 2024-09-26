@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="product_template_view_form_fleet_driver_cost" model="ir.ui.view">
+        <field name="name">product.template.view.form.fleet.driver.cost</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[@name='options']/span[2]" position="after">
+                <span class="d-inline-block">
+                    <field name="is_driver_cost"/>
+                    <label for="is_driver_cost"/>
+                </span>
+
+                <span class="d-inline-block">
+                    <field name="is_vehicle_cost"/>
+                    <label for="is_vehicle_cost"/>
+                </span>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='inventory']" position="after">
+                <page name="vehicle_cost" string="Vehicle's Cost" invisible="is_vehicle_cost == False">
+                    <group>
+                        <field name="is_fuel_consumption"/>
+                        <field name="is_fuel_cost"/>
+                        <field name="is_mobil_cost"/>
+                        <field name="is_filter_cost"/>
+                        <field name="is_toll_cost"/>
+                        <field name="is_other_vehicle_cost"/>
+                    </group>
+                </page>
+
+                <page name="diver_cost" string="Driver's Cost" invisible="is_driver_cost == False">
+                    <group>
+                        <field name="is_driver_ta_da"/>
+                        <field name="is_driver_overtime_cost"/>
+                        <field name="is_driver_salary"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_fleet_related_product" model="ir.actions.act_window">
+        <field name="name">Fleet Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">['|', ('is_driver_cost', '=', True), ('is_vehicle_cost', '=', True)]</field>
+    </record>
+
+    <menuitem id="menu_fleet_product" name="Fleet Products" action="brac_fleet.product_fleet_related_product"
+              parent="stock.menu_stock_inventory_control" sequence="10"/>
+</odoo>

@@ -91,6 +91,8 @@ class AISPIncentiveLine(models.Model):
             for sales_line in sales.mapped('order_line'):
                 if sales_line.product_id.is_incentive:
                     rec.sales_quantity += sales_line.product_uom_qty
+            if rec.sales_quantity == 0:
+                rec.unlink()
 
     @api.depends('sales_quantity')
     def _compute_incentive_amount(self):
@@ -109,6 +111,8 @@ class AISPIncentiveLine(models.Model):
                 if slab.from_amount <= rec.sales_quantity <= slab.to_amount:
                     rec.incentive_amount = slab.incentive_amount * rec.sales_quantity
                     break
+            if rec.incentive_amount == 0:
+                rec.unlink()
 
 
 class AISPIncentive(models.Model):
@@ -116,9 +120,10 @@ class AISPIncentive(models.Model):
     _description = 'Artificial Insemination Service Provider (AISP) Incentive'
 
     name = fields.Char(string='Name', required=True, readonly=True, default='New')
-    from_date = fields.Date(string='From Date')
-    to_date = fields.Date(string='To Date')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    ref = fields.Char(string='Reference')
+    from_date = fields.Date(string='From Date', required=True)
+    to_date = fields.Date(string='To Date', required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', required=True)
     incentive_lines = fields.One2many('aisp.incentive.line', 'incentive_id',
                                       string='Incentive Lines', readonly=True)
     total_incentive_amount = fields.Integer(string='Total Incentive Amount', compute='_compute_total_incentive_amount',
@@ -141,12 +146,12 @@ class AISPIncentive(models.Model):
     journal_id = fields.Many2one('account.journal', string="Journal", help="Journal for Incentive",
                                  domain=[('type', 'in', ('bank', 'cash'))],
                                  default=lambda self: int(self.env['ir.config_parameter'].sudo().get_param(
-                                     'aisp_incentive.incentive_journal')))
+                                     'aisp_incentive.incentive_journal')), required=True)
 
     debit_account_id = fields.Many2one('account.account', string="Debit Account", help="Debit Journal for Incentive",
                                        domain=[('account_type', '=', 'expense')],
                                        default=lambda self: int(self.env['ir.config_parameter'].sudo().get_param(
-                                           'aisp_incentive.incentive_expense_account')))
+                                           'aisp_incentive.incentive_expense_account')), required=True)
     is_paid = fields.Boolean(string="Is Paid", default=False)
     move_id = fields.Many2one('account.move', string="Journal Entry", readonly=True)
 
@@ -303,6 +308,6 @@ class AISPIncentive(models.Model):
             raise UserError('Please set From Date and To Date')
         aisps = self.env['res.partner'].sudo().search([('asc_id', '=', self.asc_id.id), ('is_aisp', '=', True)])
         for aisp in aisps:
-            #TODO PUSH in LINE NOT COMPUTE
+            # TODO PUSH in LINE NOT COMPUTE
             self.incentive_lines.create(
                 {'name': aisp.name + ' - ' + aisp.aisp_id, 'incentive_id': self.id, 'aisp_id': aisp.id})

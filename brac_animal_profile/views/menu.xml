@@ -20,4 +20,9 @@
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Feeding"
               sequence="25"/>
+
+    <menuitem id="root_brac_animal_reporting"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Reporting"
+              sequence="195"/>
 </odoo>
