@@ -42,11 +42,14 @@ class PurchaseOrderReportWizard(models.TransientModel):
             return f'({value_list[0].id})'
         return tuple([value.id for value in value_list])
 
-    def get_report_data(self) -> dict:
-        """This method return purchase register dict values based on raw query
+    def get_report_query_data(self) -> dict:
+        """This method return purchase register dict values based on raw query.
 
-        :param list vendor_ids: vendor_id values taken from wizard.
-        :param int product_id: vendor_id values taken from wizard.
+        ``self.vendor_ids`` vendor_id values taken from wizard for filter based on this field.
+        ``self.product_id``: product_id values taken from wizard.
+        ``self.procurement_method``: procurement_method values taken from wizard.
+        ``self.req_ids``: req_ids values taken from wizard.
+        ``self.category_ids``: req_ids values taken from wizard.
         """
         self.ensure_one()
 
@@ -126,81 +129,9 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         return result
 
-    def process_report(self):
-        # Prepare filter data with default values
-        filter_info = {
-            'start_date': self.start_date if self.start_date else '',
-            'end_date': self.end_date if self.end_date else '',
-        }
-        if self.vendor_ids:
-            vendor_name = [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All'
-            filter_info.update({'vendor_name': vendor_name})
-
-        if self.product_ids:
-            product_name = [product_id.name for product_id in self.product_ids] if self.product_ids else 'All'
-            filter_info.update({'product_name': product_name})
-
-        if self.procurement_method:
-            filter_info.update({'procurement_method': self.procurement_method})
-
-        if self.req_ids:
-            req_name = [req_id.name for req_id in self.req_ids] if self.req_ids else 'All'
-            filter_info.update({'req_name': req_name})
-
-        if self.category_ids:
-            category_name = [category_id.name for category_id in self.category_ids] if self.category_ids else 'All'
-            filter_info.update({'category_name': category_name})
-
-        # Get the report data from get_report_data method
-        query_row_data = self.get_report_data()
-
-        # Prepare the data for the report
-        report_dict = {}
-
-        for vendor in filter_info.get('vendor_name', []):
-            report_dict.update({f'{vendor}': []})
-
-        for product in filter_info.get('product_name', []):
-            report_dict.update({f'{product}': []})
-
-        if filter_info.get('procurement_method'):
-            report_dict.update({'procurement_method': []})
-
-        for req_value in filter_info.get('req_name', []):
-            report_dict.update({f'{req_value}': []})
-
-        for category_value in filter_info.get('category_name', []):
-            report_dict.update({f'{category_value}': []})
-
-        # process query filtered data
-        for line in query_row_data:
-            if self.vendor_ids:
-                report_data = report_dict.get(line['vendor_name'], [])
-            elif filter_info.get('procurement_method'):
-                report_data = report_dict.get('procurement_method', [])
-            elif self.req_ids:
-                report_data = report_dict.get(line['req_name'], [])
-            elif self.category_ids:
-                report_data = report_dict.get(line['category_name'], [])
-            else:
-                product_name = line['product_name'].split(']')[1].strip()
-                report_data = report_dict.get(product_name, [])
-
-            # Call to process query data and prepare report data
-            self.prepare_report_dict_data(line, report_data)
-
-        # Final data dictionary
-        context_data = {
-            'vendor_data': report_dict,  # 'docs' is used in Odoo report templates
-            'filter_data': filter_info,  # filter information for the report
-        }
-
-        # Return the report action, passing the data dictionary to the template
-        return self.env.ref('brac_procurement.action_purchase_order_report').report_action(self, data=context_data)
-
     @staticmethod
     def prepare_report_dict_data(query_row_data: dict, report_data: list):
-        """A function used for prepare data for report table columns,
+        """A function used for prepare data for pdf report table columns,
         It's take two args  `query_row_data` and `report_data`.
 
         :param dict query_row_data: dictionary holding query row dict data
@@ -227,3 +158,84 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 'state': query_row_data['state'],
             }
         )
+
+    def process_pdf_report(self):
+        """This function used for process query data and send to pdf report."""
+
+        # Get the report data from get_report_query_data method
+        query_row_data = self.get_report_query_data()
+
+        # Prepare filter data with default values
+        filter_info = {
+            'start_date': self.start_date if self.start_date else '',
+            'end_date': self.end_date if self.end_date else '',
+        }
+        if self.vendor_ids:
+            vendor_name = [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All'
+            filter_info.update({'vendor_name': vendor_name})
+
+        if self.product_ids:
+            product_name = [product_id.name for product_id in self.product_ids] if self.product_ids else 'All'
+            filter_info.update({'product_name': product_name})
+
+        if self.procurement_method:
+            filter_info.update({'procurement_method': self.procurement_method})
+
+        if self.req_ids:
+            req_name = [req_id.name for req_id in self.req_ids] if self.req_ids else 'All'
+            filter_info.update({'req_name': req_name})
+
+        if self.category_ids:
+            category_name = [category_id.name for category_id in self.category_ids] if self.category_ids else 'All'
+            filter_info.update({'category_name': category_name})
+
+        # Prepare the data for the report
+        report_dict = {}
+
+        for vendor in filter_info.get('vendor_name', []):
+            report_dict.update({f'{vendor}': []})
+
+        for product in filter_info.get('product_name', []):
+            report_dict.update({f'{product}': []})
+
+        if filter_info.get('procurement_method'):
+            report_dict.update({'procurement_method': []})
+
+        for req_value in filter_info.get('req_name', []):
+            report_dict.update({f'{req_value}': []})
+
+        for category_value in filter_info.get('category_name', []):
+            report_dict.update({f'{category_value}': []})
+
+        # process and store query row data in report_dict variable
+        for line in query_row_data:
+            if self.vendor_ids:
+                report_data = report_dict.get(line['vendor_name'], [])
+            elif filter_info.get('procurement_method'):
+                report_data = report_dict.get('procurement_method', [])
+            elif self.req_ids:
+                report_data = report_dict.get(line['req_name'], [])
+            elif self.category_ids:
+                report_data = report_dict.get(line['category_name'], [])
+            else:
+                product_name = line['product_name'].split(']')[1].strip()
+                report_data = report_dict.get(product_name, [])
+
+            # Call to process query data and prepare report data
+            self.prepare_report_dict_data(line, report_data)
+
+        # context_data for pdf report
+        context_data = {
+            'vendor_data': report_dict,  # 'docs' is used in Odoo report templates
+            'filter_data': filter_info,  # filter information for the report
+        }
+
+        # Return the report action, passing the data dictionary to the template
+        return self.env.ref('brac_procurement.action_purchase_order_report').report_action(self, data=context_data)
+
+    def generate_xlsx_report(self):
+        """This function used for process query data and send to xlsx report."""
+
+        # Get the report data from get_report_query_data method
+        query_row_data = self.get_report_query_data()
+
