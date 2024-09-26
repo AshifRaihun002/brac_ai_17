@@ -1,6 +1,7 @@
 from odoo import api, fields, models, _
 from datetime import timedelta, datetime
 from odoo.exceptions import ValidationError, UserError
+from dateutil.relativedelta import relativedelta
 
 
 class AispLoan(models.Model):
@@ -10,17 +11,22 @@ class AispLoan(models.Model):
     _order = 'sequence, id desc'
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
+    aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
-    fathers_name = fields.Char(string="Father's/Husband's Name")
-    mothers_name = fields.Char(string="Mother's Name")
-    mobile = fields.Char(string="Mobile")
-    nid_no = fields.Char(string="NID NO.")
+    fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name', readonly=False)
+    mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name', readonly=False)
+    mobile = fields.Char(string="Mobile", related='aisp_id.mobile', readonly=False)
+    nid_no = fields.Char(string="NID NO.", related='aisp_id.nid', readonly=False)
+    union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id', readonly=False)
+    thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana', readonly=False)
+    district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District', readonly=False)
+    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division', readonly=False)
     aisp_emp_type = fields.Selection([('old', 'Old'), ('new', 'New')])
     package_price_total = fields.Float(string="Total Price of Package", compute="_compute_package_price_total")
     advance_deposit = fields.Float(string="Advance Deposit")
     loan_amount = fields.Float(string="Loan Amount")
     loan_purpose = fields.Char(string="Purpose of Loan")
-    aisp_id = fields.Many2one("res.partner", string="AISP Name")
     id_no = fields.Char(string="ID No.", related="aisp_id.aisp_id")
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
                               ('canceled', 'Canceled')],
@@ -37,6 +43,8 @@ class AispLoan(models.Model):
                                                 string="Approval History")
 
     order_line_ids = fields.One2many("loan.order.line", "aisp_loan_id")
+    installment_category = fields.Selection([('monthly', 'Monthly'), ('weekly', 'Weekly')],
+                                            string='Installment Category', default='monthly', required=True)
     installment_line_ids = fields.One2many("aisp.installment", "aisp_loan_id")
     installment_qty = fields.Integer(string="Number of Installments")
     extra_description = fields.Text(string="Description")
@@ -45,7 +53,7 @@ class AispLoan(models.Model):
                                     ('9', 'September'), ('10', 'October'), ('11', 'November'), ('12', 'December')],
                                    string="Start Month")
     date = fields.Date(string='Installment Start Date')
-    due_day = fields.Integer(string='Due Day', required=True)
+    due_day = fields.Integer(string='Due Day')
     sale_order_id = fields.Many2one('sale.order', string="Sale Order", readonly=True)
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
 
@@ -86,7 +94,7 @@ class AispLoan(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'sales_requisition'),
+            ('config_id.approval_type', '=', 'aisp_loan'),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
         if next_stage and self.env.user in next_stage.user_ids:
@@ -101,6 +109,7 @@ class AispLoan(models.Model):
                 'is_approved': True,
                 'state': 'approved'
             })
+            self.requisition_id.loan_id = self.id
         # if next_stage.is_final():
         #     self.approval_stage_id = next_stage.id
         #     self.is_approved = True
@@ -127,7 +136,7 @@ class AispLoan(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         previous_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'sales_requisition'),
+            ('config_id.approval_type', '=', 'aisp_loan'),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
         if not previous_stage:
@@ -156,12 +165,16 @@ class AispLoan(models.Model):
         self.installment_line_ids.unlink()
 
         start_date = self.date
-
         if self.installment_qty and self.loan_amount > 0:
             installment_amount = self.loan_amount / self.installment_qty
             for i in range(self.installment_qty):
                 sequence = self.name + '/' + 'INS-%03d' % (i + 1)
-                end_date = start_date + timedelta(days=self.due_day)
+                if self.installment_category == 'monthly':
+                    self.due_day = 30
+                    end_date = start_date + relativedelta(months=1)
+                else:
+                    self.due_day = 7
+                    end_date = start_date + timedelta(days=7)
                 self.installment_line_ids.create({
                     'name': sequence,
                     'from_date': start_date,

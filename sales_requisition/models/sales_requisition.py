@@ -21,6 +21,7 @@ class SalesRequisitionLine(models.Model):
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
         for rec in self:
@@ -47,8 +48,7 @@ class SalesRequisition(models.Model):
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
     requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
     received_amount = fields.Float(string="Received Amount", required=True)
-    remaining_amount = fields.Float(string="Remaining Quantity", compute='_compute_remaining_quantity', store=True,
-                                    readonly=True)
+    remaining_amount = fields.Float(string="Remaining Amount", readonly=True)
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 

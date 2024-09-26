@@ -8,15 +8,24 @@ class SalesRequisition(models.Model):
 
     # Existing fields...
 
-    advance_id = fields.Many2one('brac.advance.management', string="Generated Advance", readonly=True)
-    received_amount = fields.Float('Received Amount', related='advance_id.advance_received', readonly=True)
+    advance_ids = fields.One2many('brac.advance.management', 'requisition_id', string="Generated Advance",
+                                  readonly=True)
+    advanced_amount = fields.Float('Adavnce Amount', compute='_compute_advance_amount',
+                                   readonly=True)  # change field name to advance_amount, correct the compute function
+
+    def _compute_advance_amount(self):
+        for req in self:
+            req.advanced_amount = sum(
+                req.advance_ids.filtered(lambda r: r.state != 'cancel').mapped('advance_received'))
+            req.remaining_amount = req.total_amount - req.advanced_amount
 
     def action_generate_advance(self):
         self.ensure_one()
-
-        if self.state in ('approved', 'canceled'):
+        if self.advanced_amount >= self.total_amount:
+            raise UserError(_("Advance amount cannot be greater than or equal to total amount."))
+        if self.state in ('canceled'):
             raise UserError(_("You can cannot generate an advance from an approved or cancelled requisition."))
-        if self.advance_id:
+        if self.advance_ids:
             raise UserError(_("Advance has already been generated for this requisition."))
 
         # Create the advance record
@@ -51,4 +60,15 @@ class SalesRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'context': advance_context,
             # 'res_id': advance.id,
+        }
+
+    def view_advance(self):
+        return {
+            'name': 'Advances',
+            'type': 'ir.actions.act_window',
+            'res_model': 'brac.advance.management',
+            'view_mode': 'tree,form',
+            'domain': [
+                ('id', 'in', self.env['brac.advance.management'].search([('requisition_id', '=', self.id)]).ids)],
+            'context': {'create': False, 'edit': False},
         }

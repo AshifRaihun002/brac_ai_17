@@ -24,11 +24,11 @@ Long description of module's purpose
     'data': [
         'security/ir.model.access.csv',
         'security/security.xml',
+        'data/ir_sequence_data.xml',
         'views/views.xml',
         # 'views/inherit_sale_order.xml',
         # 'views/inherit_sale_setting.xml',
         'views/templates.xml',
-        'data/ir_sequence_data.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
