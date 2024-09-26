@@ -1,5 +1,12 @@
 from odoo import models, fields, api, _
-from odoo import tools
+import io
+import json
+import xlsxwriter
+from datetime import datetime
+from odoo.tools import date_utils
+from odoo.tools.misc import formatLang
+import base64
+from odoo.http import content_disposition, request
 
 
 class PurchaseOrderReportWizard(models.TransientModel):
@@ -239,3 +246,70 @@ class PurchaseOrderReportWizard(models.TransientModel):
         # Get the report data from get_report_query_data method
         query_row_data = self.get_report_query_data()
 
+        # Prepare data to send to the report
+        data = {
+            'products': query_row_data
+        }
+
+        # Generate and return the XLSX file
+        return self._generate_xlsx(data)
+
+    def _generate_xlsx(self, data):
+        """Generates an XLSX file and returns it as an ir.actions.report action."""
+        # Create an in-memory output stream for the XLSX file
+        output = io.BytesIO()
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        worksheet = workbook.add_worksheet()
+
+        # Define cell formats
+        header_format = workbook.add_format({'bold': True, 'bg_color': '#FFFF99', 'border': 1})
+        text_format = workbook.add_format({'border': 1})
+        number_format = workbook.add_format({'border': 1, 'num_format': '#,##0.00'})
+
+        # Write headers
+        headers = [
+            'Project Name', 'Requisition ID', 'Requisition Name', 'Requisition Date', 'PO Name', 'Procurement Method',
+            'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name', 'Product UOM', 'Product Quantity',
+            'Unit Price', 'Subtotal', 'Delivery Date', 'Company Person Name', 'Category Name', 'State'
+        ]
+
+        for col, header in enumerate(headers):
+            worksheet.write(0, col, header, header_format)
+
+        # Write data rows
+        for row, record in enumerate(data['products'], start=1):
+            worksheet.write(row, 0, record['project_name'], text_format)
+            worksheet.write(row, 1, record['req_id'], text_format)
+            worksheet.write(row, 2, record['req_name'], text_format)
+            worksheet.write(row, 3, str(record['req_date']), text_format)
+            worksheet.write(row, 4, record['po_name'], text_format)
+            worksheet.write(row, 5, record['name_of_method'], text_format)
+            worksheet.write(row, 6, record['lot_number'], text_format)
+            worksheet.write(row, 7, str(record['po_issue_date']), text_format)
+            worksheet.write(row, 8, record['vendor_name'], text_format)
+            worksheet.write(row, 9, record['product_name'], text_format)
+            worksheet.write(row, 10, record['product_uom'], text_format)
+            worksheet.write(row, 11, record['product_qty'], number_format)
+            worksheet.write(row, 12, record['unit_price'], number_format)
+            worksheet.write(row, 13, record['subtotal'], number_format)
+            worksheet.write(row, 14, str(record['delivery_date']), text_format)
+            worksheet.write(row, 15, record['company_person_name'], text_format)
+            worksheet.write(row, 16, record['category_name'], text_format)
+            worksheet.write(row, 17, record['state'], text_format)
+
+        # Close the workbook and prepare the binary data
+        workbook.close()
+        # output.seek(0)
+
+        # Prepare the file for download
+        xlsx_data = output.read()
+        output.close()
+
+        # Return the file download action as an HTTP response
+        return request.make_response(
+            xlsx_data,
+            headers=[
+                ('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+                ('Content-Disposition', content_disposition('purchase_order_report.xlsx'))
+            ]
+        )
