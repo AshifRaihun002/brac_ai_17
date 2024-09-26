@@ -117,11 +117,11 @@ class NCP(models.Model):
                 if quant.quantity < line.quantity:
                     raise UserError(_("Not enough quantity in lot %s for product %s at location %s.") %
                                     (line.lot_id.name, line.product_id.display_name, self.location_id.display_name))
+                adjusted_qty = quant.quantity - line.quantity
 
                 # Reduce the quantity from the specific lot
-                quant.sudo().write({
-                    'quantity': quant.quantity - line.quantity
-                })
+                quant.inventory_quantity = adjusted_qty
+                quant.sudo().action_apply_inventory()
 
             elif self.ncp_type == 'others':
                 # Find the stock.quant record for the specific product and location
@@ -133,11 +133,11 @@ class NCP(models.Model):
                 if quant.quantity < line.quantity:
                     raise UserError(_("Not enough quantity for the product %s at location %s.") %
                                     (line.product_id.display_name, self.location_id.display_name))
+                adjusted_qty = quant.quantity - line.quantity
 
                 # Reduce the quantity from the location
-                quant.sudo().write({
-                    'quantity': quant.quantity - line.quantity
-                })
+                quant.inventory_quantity = adjusted_qty
+                quant.sudo().action_apply_inventory()
 
         self.is_adjusted = True
 

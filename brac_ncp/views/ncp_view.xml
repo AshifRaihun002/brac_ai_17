@@ -29,11 +29,11 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="ncp_type"/>
-                            <field name="date"/>
-                            <field name="animal_id" invisible="ncp_type == 'others'"/>
-                            <field name="animal_name" invisible="ncp_type == 'others'"/>
-                            <field name="location_id" domain="[('usage', '=', 'internal')]"/>
+                            <field name="ncp_type" readonly="is_approved == True"/>
+                            <field name="date" readonly="is_approved == True"/>
+                            <field name="animal_id" invisible="ncp_type == 'others'" readonly="is_approved == True"/>
+                            <field name="animal_name" invisible="ncp_type == 'others'" readonly="is_approved == True"/>
+                            <field name="location_id" domain="[('usage', '=', 'internal')]" readonly="is_approved == True"/>
                         </group>
                     </group>
                     <notebook>
