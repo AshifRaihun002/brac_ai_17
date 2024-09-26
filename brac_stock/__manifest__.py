@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.1',
+    'version': '17.0.0.2',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'stock'],
@@ -25,6 +25,7 @@ Long description of module's purpose
         # 'security/ir.model.access.csv',
         'data/mail_template.xml',
         'data/ir_cron_data.xml',
+        'views/stock_location_view.xml'
     ],
     # only loaded in demonstration mode
     # 'demo': [
