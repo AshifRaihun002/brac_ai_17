@@ -99,13 +99,19 @@ class SalesReportWizard(models.TransientModel):
                     product_name = line.product_id.name
                     product_qty = line.product_uom_qty
                     order_date = line.order_id.date_order.date()
-
+                    product_id_jss = self.env['ir.config_parameter'].sudo().get_param(
+                        'joint_saving_scheme.jss_product_id')
+                    insurance_product = self.env['ir.config_parameter'].sudo().get_param(
+                        'insurance_premium.insurance_product_id')
+                    if line.product_id.id in (int(product_id_jss), int(insurance_product)):
+                        continue
                     # Aggregate data for the corresponding report type
                     for month_name, (start, end) in months_in_range.items():
                         if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name]:
                             monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name] = 0
                         if start <= order_date <= end:
                             # For both weekly and monthly reports, accumulate monthly totals
+
                             monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name] += product_qty
 
                             # For weekly report, segment the month into weeks based on sales_day
@@ -183,7 +189,6 @@ class SalesReportWizard(models.TransientModel):
             'total_sales_per_month': total_sales_per_month,
             'total_sales_per_week': total_sales_per_week
         }
-
 
     def _get_months_in_range(self, start_date, end_date):
         """Get the months between the start_date and end_date."""

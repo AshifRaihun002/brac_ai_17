@@ -12,7 +12,7 @@ class AispLoan(models.Model):
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    asc_id = fields.Many2one('misl.area.sales.center', related='aisp_id.asc_id', string='Area Sales Center')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name', readonly=False)
     mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name', readonly=False)

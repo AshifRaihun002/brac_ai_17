@@ -1,6 +1,10 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-brac_loan.access_aisp_loan,access_aisp_loan,brac_loan.model_aisp_loan,base.group_user,1,1,1,1
-brac_loan.access_aisp_installment,access_aisp_installment,brac_loan.model_aisp_installment,base.group_user,1,1,1,1
-brac_loan.access_loan_order_line,access_loan_order_line,brac_loan.model_loan_order_line,base.group_user,1,1,1,1
-brac_loan.access_loan_order_line,access_loan_order_line,brac_loan.model_loan_order_line,base.group_user,1,1,1,1
-brac_loan.access_aisp_loan_approval_history,access_aisp_loan_approval_history,brac_loan.model_aisp_loan_approval_history,base.group_user,1,1,1,0
+brac_loan.access_aisp_loan_view,access_aisp_loan,brac_loan.model_aisp_loan,brac_loan.group_loan_only_view,1,0,0,0
+brac_loan.access_aisp_installment_view,access_aisp_installment,brac_loan.model_aisp_installment,brac_loan.group_loan_only_view,1,0,0,0
+brac_loan.access_loan_order_line_view,access_loan_order_line,brac_loan.model_loan_order_line,brac_loan.group_loan_only_view,1,0,0,0
+brac_loan.access_aisp_loan_approval_history_view,access_aisp_loan_approval_history,brac_loan.model_aisp_loan_approval_history,brac_loan.group_loan_only_view,1,0,0,0
+
+brac_loan.access_aisp_loan_edit,access_aisp_loan,brac_loan.model_aisp_loan,brac_loan.group_loan_adjustment,1,1,1,1
+brac_loan.access_aisp_installment_edit,access_aisp_installment,brac_loan.model_aisp_installment,brac_loan.group_loan_adjustment,1,1,1,1
+brac_loan.access_loan_order_line_edit,access_loan_order_line,brac_loan.model_loan_order_line,brac_loan.group_loan_adjustment,1,1,1,1
+brac_loan.access_aisp_loan_approval_history_edit,access_aisp_loan_approval_history,brac_loan.model_aisp_loan_approval_history,brac_loan.group_loan_adjustment,1,1,1,0
