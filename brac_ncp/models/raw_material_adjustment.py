@@ -33,6 +33,9 @@ class RawMaterialAdjustment(models.Model):
         return super(RawMaterialAdjustment, self).create(vals)
 
     def button_adjustment_raw_material(self):
+        destination_location = self.env['stock.location'].sudo().search(
+            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+
         for line in self.raw_material_adjustment_line_ids:
             product_qty = self.env['stock.quant'].sudo().search(
                 [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id)]).quantity
@@ -41,15 +44,34 @@ class RawMaterialAdjustment(models.Model):
                 raise UserError(_("Not enough quantity for the product %s in location %s') % "
                                   "(line.product_id.display_name, self.location_id.display_name"))
 
+            warehouse = line.location_id.warehouse_id
+
             previous_qty = product_qty
             new_qty = line.quantity
+            quantity_diff = product_qty - new_qty
 
-            self.env['stock.quant'].search([
-                ('product_id', '=', line.product_id.id),
-                ('location_id', '=', line.location_id.id)
-            ]).sudo().write({
-                'quantity': new_qty
-            })
+            move_lines = [(0, 0, {
+                'name': line.product_id.name,
+                'product_id': line.product_id.id,
+                'product_uom_qty': quantity_diff,
+                'quantity': quantity_diff,
+                'location_id': line.location_id.id,
+                'location_dest_id': destination_location.id
+            })]
+
+            picking_vals = {
+                'move_ids_without_package': move_lines,
+                'location_id': line.location_id.id,
+                'location_dest_id': destination_location.id,
+                'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                    [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                    limit=1).id,
+                'origin': self.name,
+                'scheduled_date': fields.Date.context_today(self),
+            }
+
+            picking = self.env['stock.picking'].sudo().create(picking_vals)
+            picking.sudo().button_validate()
 
             self.message_post(
                 body=_("Product '%s' quantity updated from %s to %s in location '%s'.") % (

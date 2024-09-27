@@ -16,11 +16,11 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.6',
+    'version': '17.0.0.8',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
-                'account_accountant'],
+                'account_accountant', 'brac_stock'],
 
     # always loaded
     'data': [
