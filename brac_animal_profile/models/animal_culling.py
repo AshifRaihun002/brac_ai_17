@@ -37,10 +37,12 @@ class AnimalCulling(models.Model):
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the culling process is fully approved.")
     sale_order_id = fields.Many2one('sale.order', string="Sale Order", help="Sale Order of the Animal")
-    stock_move_id = fields.Many2one('stock.move', string="Stock Move", help="Stock Move of the Animal")
+    # stock_move_id = fields.Many2one('stock.move', string="Stock Move", help="Stock Move of the Animal")
     partner_id = fields.Many2one('res.partner', string="Customer", tracking=True, help="Customer of the Animal")
     order_count = fields.Integer(string="Order Count", compute='_compute_order_count')
-    move_count = fields.Integer(string="Move Count", compute='_compute_stock_move_count')
+    # move_count = fields.Integer(string="Move Count", compute='_compute_stock_move_count')
+    picking_count = fields.Integer(string='Picking Count', compute='_compute_stock_picking_count')
+    stock_picking_id = fields.Many2one('stock.picking', string='Stock Picking', help='Picking of the Culling Process')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'culling_id', string="Approval History")
@@ -163,43 +165,42 @@ class AnimalCulling(models.Model):
         if not self.animal_id.bull_station_id:
             raise UserError("Please select a Bull Station for the animal.")
 
-        move_vals = {
-            'name': _('Dispose of %s') % self.animal_id.animal_name,
+        move_line_ids = [(0, 0, {
             'product_id': self.animal_id.product_id.id,
-            'product_uom_qty': 1,
-            'product_uom': self.animal_id.product_id.uom_id.id,
             'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
-            'location_dest_id': self.env['stock.location'].search([('scrap_location', '=', True)], limit=1).id,
-            'picking_type_id': self.env.ref('stock.picking_type_out').id,  # Picking type: Outgoing
-            'state': 'assigned',  # Set the state to 'assigned'
-            'move_line_ids': [(0, 0, {
-                'product_id': self.animal_id.product_id.id,
-                'quantity': 1,
-                'lot_id': self.animal_id.lot_id.id,
-                'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
-                'location_dest_id': self.env['stock.location'].search([('scrap_location', '=', True)], limit=1).id
-            })]
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'quantity': 1,
+            'lot_id': self.animal_id.lot_id.id,
+        })]
+
+        picking_vals = {
+            'move_line_ids': move_line_ids,
+            'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                [('code', '=', 'internal'), ('warehouse_id', '=', self.animal_id.bull_station_id.warehouse_id.id)],
+                limit=1).id,
+            'origin': self.name,
+            'scheduled_date': fields.Date.context_today(self),
         }
 
-        stock_move = self.env['stock.move'].create(move_vals)
-
-        stock_move._action_confirm()
-        stock_move._action_assign()
-        stock_move._action_done()
-        stock_move.write({'state': 'done'})
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+        picking.sudo().button_validate()
 
         self.animal_id.write({'state': 'culling'})
-        self.write({'stock_move_id': stock_move.id})
+        self.stock_picking_id = picking.id
 
     @api.depends('sale_order_id')
     def _compute_order_count(self):
         for rec in self:
             rec.order_count = len(rec.sale_order_id)
 
-    @api.depends('stock_move_id')
-    def _compute_stock_move_count(self):
+    @api.depends('stock_picking_id')
+    def _compute_stock_picking_count(self):
         for rec in self:
-            rec.move_count = len(rec.stock_move_id)
+            rec.picking_count = len(rec.stock_picking_id)
 
     def action_open_sale_order(self):
         self.ensure_one()
@@ -212,13 +213,14 @@ class AnimalCulling(models.Model):
             'view_mode': 'form',
         }
 
-    def action_open_stock_move(self):
+    def action_open_stock_picking(self):
         self.ensure_one()
-        move = self.stock_move_id
+        picking = self.stock_picking_id
         return {
-            'name': _('Stock Move'),
+            'name': _('Stock Picking'),
             'type': 'ir.actions.act_window',
-            'res_model': 'stock.move',
-            'res_id': move.id,
+            'res_model': 'stock.picking',
+            'res_id': picking.id,
             'view_mode': 'form',
         }
+
