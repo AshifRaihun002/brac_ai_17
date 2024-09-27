@@ -10,9 +10,9 @@ class MrpProductionStraw(models.Model):
     group_id = fields.Many2one('production.grouping', string='Group', help='Select Group for the Production',
                                tracking=True)
     breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
-                                 tracking=True)
+                               tracking=True)
     animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
-                                  tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production')]")
+                                tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production')]")
     state = fields.Selection(
         selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
                        ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
@@ -141,5 +141,3 @@ class MrpProductionStraw(models.Model):
         for rec in self:
             if rec.animal_id:
                 rec.lot_producing_id = rec.animal_id.production_lot_id.id
-
-

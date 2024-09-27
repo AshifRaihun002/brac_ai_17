@@ -120,6 +120,7 @@ class TransferDistribution(models.Model):
             'scheduled_date': fields.Datetime.now(),
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
+        picking.is_semen_distribution = True
         # Link the generated picking to the requisition
         self.picking_id = picking.id
         return {

@@ -25,7 +25,7 @@
                 <field name="qc_type"/>
                 <field name="planning_qc_attachment" invisible="qc_type != 'planning_qc'"/>
                 <field name="planning_qc_result" invisible="qc_type != 'planning_qc'"/>
-                <field name="animal_id" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="animal_id" invisible="qc_type == 'planning_qc'"/>
                 <field name="animal_name" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="bull_station_id" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="date_of_filling_sealing_qc" invisible="qc_type != 'filling_sealing_qc'"/>
@@ -38,11 +38,20 @@
                 <field name="correction" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="remarks" invisible="qc_type != 'filling_sealing_qc'"/>
                 <field name="filling_qc_user_id" invisible="qc_type != 'filling_sealing_qc'"/>
+
                 <field name="qc_motility_qty" invisible="qc_type != 'motility_qc'"/>
                 <field name="qc_intensity_qty" invisible="qc_type != 'motility_qc'"/>
                 <field name="filling_sealing_qty_for_motility" invisible="qc_type != 'motility_qc'" readonly="True"/>
                 <field name="straw_loss_qty" invisible="qc_type != 'motility_qc'"/>
                 <field name="straw_stored_qty" invisible="qc_type != 'motility_qc'"/>
+
+                <field name="breed_id" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_date" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="production_date" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_percentage" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_intensity" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_user_id" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_remarks" invisible="qc_type != 'post_thaw_motility'"/>
             </xpath>
         </field>
     </record>
