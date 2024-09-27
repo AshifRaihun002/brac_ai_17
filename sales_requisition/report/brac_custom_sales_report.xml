@@ -35,9 +35,6 @@
                             <t t-set="line" t-value="doc.action_fetch_data()"/>
                             <t t-set="data" t-value="line['data']"/>
                             <t t-set="month_data" t-value="line['month_data']"/>
-                            mObj
-                            <t t-esc="data[0]['month']"/>
-
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
                                     <h4>
@@ -85,53 +82,6 @@
 
                             <div class="row mt-4">
                                 <table class="table table-bordered">
-                                    <!--                                    <thead>-->
-                                    <!--                                        <tr>-->
-                                    <!--                                            <th>Serial No</th>-->
-                                    <!--                                            <th>Zone</th>-->
-                                    <!--                                            <th>Region</th>-->
-                                    <!--                                            <th>ASC Name</th>-->
-                                    <!--                                            <th>AISP Name</th>-->
-                                    <!--                                            <th>Month</th>-->
-                                    <!--                                            <th t-if="doc.report_type == 'weekly'">Week</th>-->
-                                    <!--                                            <th>Product</th>-->
-                                    <!--                                            <th>Quantity</th>-->
-                                    <!--                                        </tr>-->
-                                    <!--                                    </thead>-->
-                                    <!--                                    <tbody>-->
-                                    <!--                                        <t t-foreach="line['data']" t-as="record">-->
-                                    <!--                                            <tr>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['serial_no']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['zone']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['region']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['asc_name']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['aisp_name']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['month']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td t-if="doc.report_type == 'weekly'">-->
-                                    <!--                                                    <t t-esc="record['week']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['product_name']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                                <td>-->
-                                    <!--                                                    <t t-esc="record['product_qty']"/>-->
-                                    <!--                                                </td>-->
-                                    <!--                                            </tr>-->
-                                    <!--                                        </t>-->
-                                    <!--                                    </tbody>-->
-
                                     <thead class="bg-warning">
                                         <tr>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Sl No.</th>
@@ -199,15 +149,18 @@
                                                         </t>
                                                     </td>
                                                 </t>
+                                                <td class="text-center">
+                                                    <t t-esc="line['remarks']"/>
+                                                </td>
                                             </tr>
                                         </t>
                                         <tr>
                                             <td class="text-end fw-bold" colspan="6">Total</td>
                                             <t t-foreach="line['month_data']" t-as="month_name">
-                                                <th class="text-right">
+                                                <td class="text-right">
                                                     <!-- Display the total sales for each month -->
                                                     <t t-esc="line['total_sales_per_month'].get(month_name, 0)"/>
-                                                </th>
+                                                </td>
                                             </t>
                                         </tr>
                                     </tbody>

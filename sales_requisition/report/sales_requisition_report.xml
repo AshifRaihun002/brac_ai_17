@@ -34,7 +34,7 @@
                             <div class="row">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
-                                        Brac Sales Requisition Report:
+                                        Brac Semen-Sales Requisition Report:
                                         <!--                                        <span t-field="docs[0].animal_name"/>-->
                                     </h5>
                                 </div>
