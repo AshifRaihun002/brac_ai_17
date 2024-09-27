@@ -184,7 +184,6 @@ class AdvanceManagement(models.Model):
                 'is_approved': True,
                 'state': 'approved'
             })
-            self.requisition_id.loan_id = self.id
         # if next_stage.is_final():
         #     self.approval_stage_id = next_stage.id
         #     self.is_approved = True

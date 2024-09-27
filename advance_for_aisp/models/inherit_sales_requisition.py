@@ -25,8 +25,6 @@ class SalesRequisition(models.Model):
             raise UserError(_("Advance amount cannot be greater than or equal to total amount."))
         if self.state in ('canceled'):
             raise UserError(_("You can cannot generate an advance from an approved or cancelled requisition."))
-        if self.advance_ids:
-            raise UserError(_("Advance has already been generated for this requisition."))
 
         # Create the advance record
         # advance_vals = {
