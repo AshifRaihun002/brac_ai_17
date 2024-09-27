@@ -28,8 +28,8 @@
                     </div>
                     <group>
                         <group>
-                            <field name="from_date"/>
-                            <field name="to_date"/>
+                            <field name="from_date" readonly="is_approved == True"/>
+                            <field name="to_date" readonly="is_approved == True"/>
                         </group>
                     </group>
                     <notebook>
