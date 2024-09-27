@@ -28,8 +28,11 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'report/sales_requisition_report.xml',
         'report/damage_replacement_report.xml',
+        'report/brac_weekly_sales_report.xml',
 
         'report/brac_custom_sales_report.xml',
+        'report/sales_requisition_wizard_month_report.xml',
+        'report/sales_requisition_wizard_week_report.xml',
 
         'views/views.xml',
         'views/templates.xml',

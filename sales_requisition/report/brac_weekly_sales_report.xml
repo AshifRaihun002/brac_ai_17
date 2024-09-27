@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_brac_weekly_sales_report_wizard">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="sales_requisition.brac_weekly_sales_report_external_layout">
+                        <style>
+                            .page {
+                            font-family: Arial;
+                            }
+                            th,tr,td{
+                            padding: 2px 4px 2px 4px !important;
+                            white-space: nowrap;
+                            }
+                            tr td:last-child {
+                            width: 1%;
+                            white-space: nowrap;
+                            }
+                            table{
+                            margin-left: auto;
+                            margin-right: auto;
+                            font-size: 10px;
+                            width: 100%;
+                            white-space: nowrap;
+                            }
+                            thead, tbody {
+                            border: 1px solid black !important;
+                            }
+                            thead{
+                            font-weight: bold;
+                            }
+                        </style>
+                        <div class="page">
+                            <t t-set="line" t-value="doc.action_fetch_data()"/>
+                            <t t-set="data" t-value="line['data']"/>
+                            <t t-set="month_data" t-value="line['month_data']"/>
+
+                            <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
+                                <div class="col-12 text-center" style="font-weight: bold !important;">
+                                    <h4>
+                                        <strong>
+                                            <span t-field="docs[0].company_id.name"/>
+                                        </strong>
+                                    </h4>
+                                    <h6>
+                                        <strong>
+                                            <t t-esc="docs[0].company_id.street"/>
+                                        </strong>
+                                    </h6>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-12 text-center">
+                                    <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                        <t t-if="doc.report_type == 'weekly'">Weekly Brac Sales Report</t>
+                                        <!--                                        <span class="text-capitalize">-->
+                                        <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
+                                        <!--                                            [ Months: <t t-esc="m_name"/> ]-->
+                                        <!--                                        </span>-->
+                                        <span class="text-capitalize">
+                                            -
+                                            <!--  <t t-esc="o.date_from.strftime('%G')"/>-->
+                                        </span>
+                                    </h5>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 text-start">
+                                    <span>From:
+                                        <t t-esc="docs[0].from_date"/>
+                                    </span>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <span>To:
+                                        <t t-esc="docs[0].to_date"/>
+                                    </span>
+                                </div>
+                            </div>
+
+
+                            <div class="row mt-4">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" class="text-break">Serial No</th>
+                                            <th rowspan="2" class="text-break">Zone</th>
+                                            <th rowspan="2" class="text-break">Region</th>
+                                            <th rowspan="2" class="text-break">ASC Name</th>
+                                            <th rowspan="2" class="text-break">AISP Name</th>
+                                            <th rowspan="2" class="text-break">AISP ID</th>
+                                            <th rowspan="2" class="text-break">Product Name</th>
+                                            <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
+                                                <th t-att-colspan="len(month_week_pack[1])" class="text-center">
+                                                    <t t-esc="month_week_pack[0]"/>
+                                                </th>
+                                            </t>
+                                            <th rowspan="2" class="text-break">Remarks</th>
+                                        </tr>
+                                        <tr>
+                                            <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
+                                                <t t-foreach="month_week_pack[1]" t-as="weeks_list">
+                                                    <th class="text-center">
+                                                        <t t-esc="weeks_list"/>
+                                                    </th>
+                                                </t>
+                                            </t>
+                                        </tr>
+
+                                    </thead>
+                                    <tbody>
+                                        <!-- Product-wise weekly sales data -->
+                                        <t t-foreach="line['data']" t-as="so_line">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="so_line['serial_no']"/>
+                                                </td>
+                                                <td class="text-break">
+                                                    <t t-esc="so_line['zone']"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="so_line['region']"/>
+                                                </td>
+                                                <td class="text-break">
+                                                    <t t-esc="so_line['asc_name']"/>
+                                                </td>
+                                                <td class="text-break">
+                                                    <t t-esc="so_line['aisp_name']"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="so_line['aisp_id']"/>
+                                                </td>
+                                                <td class="text-break">
+                                                    <t t-esc="so_line['product_name']"/>
+                                                </td>
+
+                                                <!-- Show quantity for each week -->
+                                                <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
+                                                    <t t-foreach="month_week_pack[1]" t-as="weeks_list">
+                                                        <td class="text-center">
+                                                            <t t-if="month_week_pack[0] == so_line['month']">
+                                                                <t t-esc="so_line['product_qty'] if so_line['week'] == weeks_list else 0"/>
+                                                            </t>
+                                                        </td>
+                                                    </t>
+                                                </t>
+                                                <td class="text-break">
+                                                    <t t-esc="line['remarks']"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <!--                                        <tr class="fw-bold">-->
+                                        <!--                                            <td colspan="7" class="text-end">Total Weekly Sales</td>-->
+                                        <!--                                            <t t-foreach="line['month_data'].items()" t-as="month_wk_pack">-->
+                                        <!--                                                <t t-foreach="month_wk_pack[1]" t-as="wk">-->
+                                        <!--                                                    <td class="fw-bold text-center">-->
+                                        <!--                                                        <t t-esc="line['total_sales_per_week'].get(wk, 0)"/>-->
+                                        <!--                                                    </td>-->
+                                        <!--                                                </t>-->
+
+                                        <!--                                            </t>-->
+                                        <!--                                            <td> </td>-->
+                                        <!--                                        </tr>-->
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="brac_weekly_sales_report_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+                <div class="row">
+                    <div class="col-6" name="company_address">
+                        <ul class="list-unstyled" name="company_address_list">
+                            <li t-if="company.is_company_details_empty">
+                                <span t-field="company.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company address block</strong>
+                                        <div>Contains the company address.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-else="">
+                                <span t-field="company.company_details">
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company details block</strong>
+                                        <div>Contains the company details.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-if="not forced_vat"/>
+                            <li t-else="">
+                                <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                                <span t-esc="forced_vat">US12345671</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-3 mb4">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                             alt="Logo"/>
+                    </div>
+                    <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                         t-field="company.report_header" name="moto">Company tagline
+                    </div>
+                </div>
+                <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-5">
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div class="text-center" style="border-top: 1px solid black;">
+                    <ul class="list-inline mb4">
+                        <div t-field="company.report_footer"/>
+                    </ul>
+
+                    <div t-if="report_type == 'pdf'" class="text-muted">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+                    <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                        <span t-out="o.name">(document name)</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Public api: layout to t-call from reports -->
+
+        <template id="brac_weekly_sales_report_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+                <t t-out="0"/>
+            </t>
+            <t t-else="else" t-call="sales_requisition.brac_weekly_sales_report_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+        </template>
+
+
+        <record id="paperformat_brac_sales_report_wizard" model="report.paperformat">
+            <field name="name">Brac Sales Report Paper format</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">15</field>
+            <field name="margin_bottom">18</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+
+        <record id="action_weekly_sales_order_report" model="ir.actions.report">
+            <field name="name">Brac Weekly Sales Report</field>
+            <field name="model">sales.report.wizard</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">sales_requisition.report_brac_weekly_sales_report_wizard</field>
+            <field name="report_file">sales_requisition.report_brac_weekly_sales_report_wizard</field>
+
+            <field name="binding_model_id" ref="sales_requisition.model_sales_report_wizard"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="sales_requisition.paperformat_brac_sales_report_wizard"/>
+        </record>
+
+        <!--    for excel:aisp-->
+        <!--        <record id="brac_sales_order_report_xl_action" model="ir.actions.report">-->
+        <!--            <field name="name">Sales Excel-Report</field>-->
+        <!--            <field name="model">sales.target.wizard</field>-->
+        <!--            <field name="report_type">xlsx</field>-->
+        <!--            <field name="report_name">sales_requisition.aisp_wise_target_achieve_xlsx</field>-->
+        <!--            <field name="report_file">sales_requisition.aisp_wise_target_achieve_xlsx</field>-->
+        <!--            <field name="binding_model_id" ref="sales_requisition.model_sales_report_wizard"/>-->
+        <!--            <field name="binding_type">report</field>-->
+        <!--        </record>-->
+    </data>
+</odoo>
