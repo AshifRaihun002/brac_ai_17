@@ -21,7 +21,7 @@
                 </sheet>
                 <footer>
                     <button name="process_pdf_report" string="PDF" type="object" class="btn-primary"/>
-                    <button name="generate_xlsx_report" string="XLSX" type="object" class="btn-info"/>
+                    <button name="print_xl" string="XLSX" type="object" class="btn-info"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -35,6 +35,16 @@
         <field name="view_mode">form</field>
         <field name="view_id" ref="view_purchase_order_report_wizard_form"/>
         <field name="target">new</field>
+    </record>
+    <!-- purchase order xlsx -->
+    <record id="purchase_order_print_excel_action" model="ir.actions.report">
+        <field name="name">Purchase Order Report Wizard</field>
+        <field name="model">purchase.order.report.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">brac_procurement.brac_procurement_excel</field>
+        <field name="report_file">brac_procurement.brac_procurement_excel</field>
+        <field name="binding_model_id" ref="brac_procurement.model_purchase_order_report_wizard"/>
+        <field name="binding_type">report</field>
     </record>
 
     <!-- Menu item to access the wizard -->

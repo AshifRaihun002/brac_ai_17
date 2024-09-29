@@ -1,7 +1,11 @@
 from odoo import models, fields, api, _
 import io
 import json
-import xlsxwriter
+
+try:
+    from odoo.tools.misc import xlsxwriter
+except ImportError:
+    import xlsxwriter
 from datetime import datetime
 from odoo.tools import date_utils
 from odoo.tools.misc import formatLang
@@ -31,7 +35,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
         ('ltm', 'LTM'),
         ('dp-ss', 'DP-SS'),
         ('otm', 'OTM'),
-        ],
+    ],
         string='Procurement Method'
     )
     req_ids = fields.Many2many('brac.purchase.requisition', string="Purchase Requisitions")
@@ -240,38 +244,47 @@ class PurchaseOrderReportWizard(models.TransientModel):
         # Return the report action, passing the data dictionary to the template
         return self.env.ref('brac_procurement.action_purchase_order_report').report_action(self, data=context_data)
 
-    def generate_xlsx_report(self):
+    def print_xl(self):
         """This function used for process query data and send to xlsx report."""
-
-        # Get the report data from get_report_query_data method
-        query_row_data = self.get_report_query_data()
-
-        # Prepare data to send to the report
         data = {
-            'products': query_row_data
+            'products': self.get_report_query_data()
         }
-
         # Generate and return the XLSX file
-        return self._generate_xlsx(data)
+        report = self.env.ref('brac_procurement.purchase_order_print_excel_action')
+        data = data
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
 
-    def _generate_xlsx(self, data):
-        """Generates an XLSX file and returns it as an ir.actions.report action."""
-        # Create an in-memory output stream for the XLSX file
-        output = io.BytesIO()
-        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+
+class PurchaseOrderXlsx(models.AbstractModel):
+    """Transient Model to generate Purchase Order Report"""
+    _name = "report.brac_procurement.brac_procurement_excel"
+    _inherit = 'report.report_xlsx.abstract'
+
+    def generate_xlsx_report(self, workbook, data, docs):
         worksheet = workbook.add_worksheet()
 
         # Define cell formats
-        header_format = workbook.add_format({'bold': True, 'bg_color': '#FFFF99', 'border': 1})
-        text_format = workbook.add_format({'border': 1})
-        number_format = workbook.add_format({'border': 1, 'num_format': '#,##0.00'})
+        header_format = workbook.add_format({
+            'valign': 'vcenter', 'align': 'center', 'bold': True, 'bg_color': '#FFFF99', 'border': 1
+        })
+        text_format = workbook.add_format({
+            'border': 1, 'valign': 'vcenter', 'indent': 1
+        })
+        number_format = workbook.add_format({'border': 1, 'valign': 'vcenter', 'text_wrap': True, 'indent': 1})
 
         # Write headers
         headers = [
-            'Project Name', 'Requisition ID', 'Requisition Name', 'Requisition Date', 'PO Name', 'Procurement Method',
-            'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name', 'Product UOM', 'Product Quantity',
-            'Unit Price', 'Subtotal', 'Delivery Date', 'Company Person Name', 'Category Name', 'State'
+            'Project Name', 'Requisition ID', 'Requisition Name', 'Requisition Date', 'PO Name',
+            'Procurement Method', 'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name', 'Product UOM',
+            'Product Quantity', 'Unit Price', 'Subtotal', 'Delivery Date', 'Company Person Name',
+            'Category Name', 'State'
         ]
+
+        # Set column widths for better spacing
+        for index, header in enumerate(headers):
+            worksheet.set_column(index, index, len(header)+5)
 
         for col, header in enumerate(headers):
             worksheet.write(0, col, header, header_format)
@@ -299,17 +312,3 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         # Close the workbook and prepare the binary data
         workbook.close()
-        # output.seek(0)
-
-        # Prepare the file for download
-        xlsx_data = output.read()
-        output.close()
-
-        # Return the file download action as an HTTP response
-        return request.make_response(
-            xlsx_data,
-            headers=[
-                ('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
-                ('Content-Disposition', content_disposition('purchase_order_report.xlsx'))
-            ]
-        )
