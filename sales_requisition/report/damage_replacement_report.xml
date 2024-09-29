@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_brac_damage_replacement_wizard">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="sales_requisition.brac_damage_replacement_external_layout">
+                        <style>
+                            .page {
+                            font-family: Arial;
+                            }
+                            th,tr,td{
+                            padding: 2px 4px 2px 4px !important;
+                            white-space: nowrap;
+                            }
+                            tr td:last-child {
+                            width: 1%;
+                            white-space: nowrap;
+                            }
+                            table{
+                            margin-left: auto;
+                            margin-right: auto;
+                            font-size: 10px;
+                            width: 100%;
+                            white-space: nowrap;
+                            }
+                            thead, tbody {
+                            border: 1px solid black !important;
+                            }
+                        </style>
+                        <div class="page">
+                            <t t-set="line" t-value="o.action_fetch_data()"/>
+                            <!-- <t t-set="no_of_months" t-value="line['months']"/>-->
+
+                            <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
+                                <div class="col-12 text-center" style="font-weight: bold !important;">
+                                    <h4>
+                                        <strong>
+                                            <span t-field="docs[0].company_id.name"/>
+                                        </strong>
+                                    </h4>
+                                    <h6>
+                                        <strong>
+                                            <t t-esc="docs[0].company_id.street"/>
+                                        </strong>
+                                    </h6>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-12 text-center">
+                                    <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                        Damage Replacement Report
+                                        <!--                                        <span class="text-capitalize">-->
+                                        <!--                                             <t t-if="len(no_of_months)>0">-->
+                                        <!--                                                <t t-esc="no_of_months[-1]"/>-->
+                                        <!--                                            </t>-->
+                                        <!--                                        </span>-->
+                                        <!--                                        <span class="text-capitalize">-->
+                                        <!--                                            - -->
+                                        <!--                                            <t t-esc="o.fiscal_year.date_from.strftime('%G')"/>-->
+                                        <!--                                        </span>-->
+                                    </h5>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-6 text-start">
+                                    <span>From:
+                                        <t t-esc="docs[0].from_date"/>
+                                    </span>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <span>To:
+                                        <t t-esc="docs[0].to_date"/>
+                                    </span>
+                                </div>
+                            </div>
+
+
+                            <div class="row mt-4">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Sl No.</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Bull Station
+                                            </th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Zone</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Region
+                                            </th>
+
+                                            <th t-att-colspan="asc_name" class="text-center">Asc Name</th>
+
+                                            <th rowspan="2" class="text-center" valign="middle">Product Name</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-break">Product
+                                                Replaced Quantity
+                                            </th>
+
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Remarks</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody style="text-align: left;">
+                                        <t t-foreach="line['data']" t-as="damage_line">
+                                            <tr>
+                                                <td class="text-center">
+                                                    <t t-if="damage_line['serial_no']">
+                                                        <t t-esc="damage_line['serial_no']"/>
+                                                    </t>
+                                                </td>
+
+                                                <td class="text-center">
+                                                    <t t-esc="damage_line['bull_station']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="damage_line['zone']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="damage_line['region']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="damage_line['asc_name']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="damage_line['product_name']"/>
+                                                </td>
+
+                                                <td class="text-center">
+                                                    <t t-esc="damage_line['product_quantity']"/>
+                                                </td>
+                                                <td class="text-center manual_signature">
+                                                    <t t-esc="line['remarks']"/>
+                                                </td>
+
+                                            </tr>
+                                        </t>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="brac_damage_replacement_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+
+                <div class="row">
+                    <div class="col-6" name="company_address">
+                        <ul class="list-unstyled" name="company_address_list">
+                            <li t-if="company.is_company_details_empty">
+                                <span t-field="company.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company address block</strong>
+                                        <div>Contains the company address.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-else="">
+                                <span t-field="company.company_details">
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company details block</strong>
+                                        <div>Contains the company details.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-if="not forced_vat"/>
+                            <li t-else="">
+                                <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                                <span t-esc="forced_vat">US12345671</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-3 mb4">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                             alt="Logo"/>
+                    </div>
+                    <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                         t-field="company.report_header" name="moto">Company tagline
+                    </div>
+                </div>
+                <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-5">
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div class="text-center" style="border-top: 1px solid black;">
+                    <ul class="list-inline mb4">
+                        <div t-field="company.report_footer"/>
+                    </ul>
+
+                    <div t-if="report_type == 'pdf'" class="text-muted">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+                    <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                        <span t-out="o.name">(document name)</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Public api: layout to t-call from reports -->
+
+        <template id="brac_damage_replacement_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+                <t t-out="0"/>
+            </t>
+            <t t-else="else" t-call="sales_requisition.brac_damage_replacement_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+        </template>
+
+        <record id="paperformat_brac_dmage_replace_wizard" model="report.paperformat">
+            <field name="name">Brac Damage Replacement Report Paper format</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">15</field>
+            <field name="margin_bottom">18</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+
+        <record id="action_damage_replacement_report" model="ir.actions.report">
+            <field name="name">Damage Replacement Report Action</field>
+            <field name="model">damage.replacement.report.wizard</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">sales_requisition.report_brac_damage_replacement_wizard</field>
+            <field name="report_file">sales_requisition.report_brac_damage_replacement_wizard</field>
+
+            <field name="binding_model_id" ref="sales_requisition.model_damage_replacement_report_wizard"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="sales_requisition.paperformat_brac_dmage_replace_wizard"/>
+        </record>
+
+        <!--        <record id="sales_requisition_report_xl_action" model="ir.actions.report">-->
+        <!--            <field name="name">Damage Replacement Report Excel-Report</field>-->
+        <!--            <field name="model">damage.replacement.report.wizard</field>-->
+        <!--            <field name="report_type">xlsx</field>-->
+        <!--            <field name="report_name">sales_requisition.sales_requisition_report_xl</field>-->
+        <!--            <field name="report_file">sales_requisition.sales_requisition_report_xl</field>-->
+        <!--            <field name="binding_model_id" ref="sales_requisition.model_sales_requisition_wizard"/>-->
+        <!--            <field name="binding_type">report</field>-->
+        <!--        </record>-->
+
+    </data>
+</odoo>

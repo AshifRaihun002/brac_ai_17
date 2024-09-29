@@ -68,9 +68,11 @@ class SalesReportWizard(models.TransientModel):
 
         # Prepare data for the report using nested dictionaries for grouping and aggregation
         aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(
-            lambda: defaultdict(lambda: defaultdict(lambda: 0)))))  # Weekly structure initialized to 0
+            lambda: defaultdict(
+                lambda: defaultdict(lambda: defaultdict(lambda: 0))))))  # Weekly structure initialized to 0
         monthly_totals = defaultdict(
-            lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: 0))))  # Monthly totals initialized to 0
+            lambda: defaultdict(lambda: defaultdict(
+                lambda: defaultdict(lambda: defaultdict(lambda: 0)))))  # Monthly totals initialized to 0
 
         asc_details = {}  # Store details for each ASC to use later
 
@@ -102,12 +104,12 @@ class SalesReportWizard(models.TransientModel):
                     # Aggregate data for the corresponding report type
                     for month_name, (start, end) in months_in_range.items():
                         if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name]:
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'] = 0
+                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name] = 0
                         if start <= order_date <= end:
                             # Initialize monthly and weekly sales with 0 for all weeks and months
 
                             # For both weekly and monthly reports, accumulate monthly totals
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'] += product_qty
+                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name] += product_qty
                             # aggregated_data[zone][region][asc_name][month_name] += product_qty
                             # For weekly report, segment the month into weeks based on sales_day
                         if self.report_type == 'weekly':
@@ -115,65 +117,75 @@ class SalesReportWizard(models.TransientModel):
                             for week_num, (week_start, week_end) in weeks.items():
                                 week_key = f'week{week_num}_sales'
                                 if week_key not in aggregated_data[zone][region][asc_name][month_name]:
-                                    aggregated_data[zone][region][asc_name][month_name][week_key] = 0
+                                    aggregated_data[zone][region][asc_name][month_name][week_key][product_name] = 0
                                 if week_start <= order_date <= week_end:
-                                    aggregated_data[zone][region][asc_name][month_name][week_key] += product_qty
+                                    aggregated_data[zone][region][asc_name][month_name][week_key][
+                                        product_name] += product_qty
 
-                              # Exit the loop once the order date is processed
+                            # Exit the loop once the order date is processed
 
         # Flatten the aggregated data into a list for the final report
         final_report_data = []
         serial_no = 1
+        months_dict = {}
+        row = {}
+        total_sales_per_month = defaultdict(lambda: 0)
         if self.report_type == 'weekly':
             for zone, region_data in aggregated_data.items():
                 for region, asc_data in region_data.items():
                     for asc_name, months in asc_data.items():
-                        row = {
-                            'serial_no': serial_no,
-                            'zone': zone,
-                            'region': region,
-                            'asc_name': asc_name,
-                            'aisp_name': asc_details[asc_name]['aisp_name'],
-                            'aisp_id': asc_details[asc_name]['aisp_id'],
-                        }
-
-                        # Add both weekly and monthly data to the row
                         for month_name, weeks in months.items():
-                            row.update({month_name: weeks})  # Each month contains week1_sales, week2_sales, etc.
-
-                        # Add the monthly totals (e.g., september_sales, october_sales)
-                        row.update(monthly_totals[zone][region][asc_name])
-
-                        final_report_data.append(row)
-                        serial_no += 1
+                            months_dict[month_name] = list(weeks.keys())
+                            for week_num, products in weeks.items():
+                                for product_name, product_qty in products.items():
+                                    row = {
+                                        'serial_no': serial_no,
+                                        'zone': zone,
+                                        'region': region,
+                                        'asc_name': asc_name,
+                                        'aisp_name': asc_details[asc_name]['aisp_name'],
+                                        'aisp_id': asc_details[asc_name]['aisp_id'],
+                                        'month': month_name,
+                                        'week': week_num,
+                                        'product_name': product_name,
+                                        'product_qty': product_qty
+                                    }
+                                    final_report_data.append(row)
+                                    serial_no += 1
         else:
             for zone, region_data in monthly_totals.items():
                 for region, asc_data in region_data.items():
                     for asc_name, months in asc_data.items():
-                        row = {
-                            'serial_no': serial_no,
-                            'zone': zone,
-                            'region': region,
-                            'asc_name': asc_name,
-                            'aisp_name': asc_details[asc_name]['aisp_name'],
-                            'aisp_id': asc_details[asc_name]['aisp_id'],
-                        }
-
-                        # Add both weekly and monthly data to the row
-                        # for month_name, weeks in months.items():
-                        #     row.update({month_name: weeks})  # Each month contains week1_sales, week2_sales, etc.
-
-                        # Add the monthly totals (e.g., september_sales, october_sales)
-                        row.update(monthly_totals[zone][region][asc_name])
-
-                        final_report_data.append(row)
-                        serial_no += 1
+                        for month_name, products in months.items():
+                            x = 0
+                            months_dict[month_name]  = month_name
+                            # months_dict.update({month_name: month_name})
+                            for product_name, product_qty in products.items():
+                                row = {
+                                    'serial_no': serial_no,
+                                    'zone': zone,
+                                    'region': region,
+                                    'asc_name': asc_name,
+                                    'aisp_name': asc_details[asc_name]['aisp_name'],
+                                    'aisp_id': asc_details[asc_name]['aisp_id'],
+                                    'month': month_name,
+                                    'product_name': product_name,
+                                    'product_qty': product_qty
+                                }
+                                x += product_qty
+                                final_report_data.append(row)
+                                total_sales_per_month[month_name] += product_qty
+                                serial_no += 1
+                            row[month_name] = x
+                            # row.update({month_name: x})
 
         return {
             'data': final_report_data,
             'from_date': self.from_date,
             'to_date': self.to_date,
             'remarks': self.remarks,
+            'month_data': months_dict,
+            'total_sales_per_month': total_sales_per_month
         }
 
     def _get_months_in_range(self, start_date, end_date):
@@ -216,12 +228,14 @@ class SalesReportWizard(models.TransientModel):
         return weeks
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        report = self.env.ref("sales_requisition.action_sales_order_report")
-        report.sudo().write({"report_type": report_type})
-        return report.report_action(self)
+        if self.report_type != 'weekly':
+            report = self.env.ref("sales_requisition.action_sales_order_report")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
 
     def print_pdf_report(self):
-        report = self.env.ref("sales_requisition.action_sales_order_report")
-        report.sudo().write({"report_type": "qweb-pdf"})
-        data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        if self.report_type != 'weekly':
+            report = self.env.ref("sales_requisition.action_sales_order_report")
+            report.sudo().write({"report_type": "qweb-pdf"})
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)

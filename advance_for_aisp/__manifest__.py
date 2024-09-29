@@ -23,15 +23,19 @@ Long description of module's purpose
 
     # always loaded
     'data': [
+        'security/advance_groups.xml',
         'security/ir.model.access.csv',
+        'security/rules.xml',
         'views/views.xml',
+        'views/advance_return_views.xml',
         'views/inherit_sales_requisition.xml',
         'views/templates.xml',
         'data/advance_sequence.xml',
-        'wizard/send_back_view.xml',
+        # 'wizard/send_back_view.xml',
         'wizard/adjustment_wizard_views.xml',
         'views/inherit_account_move.xml',
-        'views/res_partner_views.xml'
+        'views/res_partner_views.xml',
+        'wizard/advance_report_wizard_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
