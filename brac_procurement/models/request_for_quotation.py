@@ -30,7 +30,7 @@ class RequestForQuotationLine(models.Model):
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price')
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
-    subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+    subtotal = fields.Float(string='Subtotal')
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     remarks = fields.Text(translate=True)
     specification = fields.Text(string='Specification')
