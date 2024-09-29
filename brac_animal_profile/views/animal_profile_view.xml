@@ -51,6 +51,25 @@
                     </group>
 
                     <notebook>
+                        <page string="Types &amp; Components (Bull)" name="type_and_component"  invisible="animal_type != 'bull'">
+                            <group string="Type and Component">
+                                <group>
+                                    <field name="sature"/>
+                                    <field name="head"/>
+                                    <field name="foreend"/>
+                                    <field name="back"/>
+                                    <field name="rump"/>
+                                </group>
+
+                                <group>
+                                    <field name="heel"/>
+                                    <field name="feet"/>
+                                    <field name="hoof"/>
+                                    <field name="locomotion"/>
+                                    <field name="temp"/>
+                                </group>
+                            </group>
+                        </page>
                         <page string="Pedigree Information" name="pedigree_tab">
                             <group string="Pedigree Information">
                                 <group>

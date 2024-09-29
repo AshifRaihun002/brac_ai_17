@@ -109,6 +109,22 @@ class AnimalProfile(models.Model):
     production_lot_id = fields.Many2one('stock.lot', string="Production Lot", help="Production Lot of the animal")
     straw_product_id = fields.Many2one('product.product', string='Straw of the Bull', tracking=True,
                                        help="Straw Product")
+    stature = fields.Char(string='Stature', tracking=True)
+    head = fields.Char(string='Head', tracking=True)
+    foreend = fields.Char(string='Foreend', tracking=True)
+    back = fields.Char(string='Back', tracking=True)
+    rump = fields.Char(string='Rump', tracking=True)
+    heel = fields.Char(string='Heel', tracking=True)
+    feet = fields.Char(string='Feet', tracking=True)
+    hoof = fields.Char(string='Hoof', tracking=True)
+    locomotion = fields.Char(string='Locomotion', tracking=True)
+    temp = fields.Char(string='Temp', tracking=True)
+
+    bm_rump = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string='Rump(Bull Mother)')
+    front_ends = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string='Front Ends')
+    back_loin = fields.Selection([('1', '1'), ('2', '2')], string='Back/Loin')
+    stature_bm = fields.Selection([('1', '1')], string='Stature(Bull Mother)')
+    breed_characteristic = fields.Selection([('1', '1')], string='Breed Characteristic')
 
     @api.depends('date_of_birth')
     def _compute_animal_age(self):
