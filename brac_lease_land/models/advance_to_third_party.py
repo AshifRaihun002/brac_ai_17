@@ -87,7 +87,7 @@ class AdvanceToThirdParty(models.Model):
     @api.depends('adjustment_line_ids.amount', 'adjustment_line_ids.status')
     def _compute_total_adjusted(self):
         for record in self:
-            total_adjusted = sum(line.amount for line in record.adjustment_line_ids if line.status == 'paid')
+            total_adjusted = sum(line.amount for line in record.adjustment_line_ids if line.status == 'adjusted')
             record.total_adjusted = total_adjusted
 
     @api.depends('total_amount', 'total_adjusted')
@@ -98,8 +98,9 @@ class AdvanceToThirdParty(models.Model):
     @api.depends('adjustment_line_ids.status')
     def _compute_total_month_adjusted(self):
         for record in self:
-            total_month_adjusted = len(record.adjustment_line_ids.filtered(lambda line: line.advance_id == record.id and line.status == 'adjusted'))
-            record.total_month_adjusted = total_month_adjusted
+            record.total_month_adjusted = len(record.adjustment_line_ids.filtered(
+                lambda line: line.status == 'adjusted'
+            ))
 
     @api.depends('total_month', 'total_month_adjusted')
     def _compute_total_month_remaining(self):
