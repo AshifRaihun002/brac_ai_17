@@ -99,45 +99,71 @@ class NCP(models.Model):
         }
 
     def button_adjustment(self):
+        source_location = self.location_id
+        destination_location = self.env['stock.location'].sudo().search(
+            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+
         for line in self.ncp_line_ids:
-            if not self.location_id:
+            if not source_location:
                 raise UserError(_("Please select location!"))
+
+            warehouse = self.location_id.warehouse_id
 
             if self.ncp_type == 'frozen_straw':
                 if not line.lot_id:
                     raise UserError(_("Please select a lot for straw products!"))
 
-                # Find the stock.quant record for the specific product and lot
-                quant = self.env['stock.quant'].sudo().search([
-                    ('product_id', '=', line.product_id.id),
-                    ('location_id', '=', self.location_id.id),
-                    ('lot_id', '=', line.lot_id.id)
-                ], limit=1)
+                move_line_ids = [(0, 0, {
+                    'product_id': line.product_id.id,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id,
+                    'quantity': line.quantity,
+                    'lot_id': line.lot_id.id,
+                })]
 
-                if quant.quantity < line.quantity:
-                    raise UserError(_("Not enough quantity in lot %s for product %s at location %s.") %
-                                    (line.lot_id.name, line.product_id.display_name, self.location_id.display_name))
+                picking_vals = {
+                    'move_line_ids': move_line_ids,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id,
+                    'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                        [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                        limit=1).id,
+                    'origin': self.name,
+                    'scheduled_date': fields.Date.context_today(self),
+                }
 
-                # Reduce the quantity from the specific lot
-                quant.sudo().write({
-                    'quantity': quant.quantity - line.quantity
-                })
+                picking = self.env['stock.picking'].sudo().create(picking_vals)
+                picking.sudo().button_validate()
+                move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
+                for move_line in move_lines:
+                    move_line.is_ncp_move = True
 
             elif self.ncp_type == 'others':
-                # Find the stock.quant record for the specific product and location
-                quant = self.env['stock.quant'].sudo().search([
-                    ('product_id', '=', line.product_id.id),
-                    ('location_id', '=', self.location_id.id)
-                ], limit=1)
+                move_lines = [(0, 0, {
+                    'name': line.product_id.name,
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.quantity,
+                    'quantity': line.quantity,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id
+                })]
 
-                if quant.quantity < line.quantity:
-                    raise UserError(_("Not enough quantity for the product %s at location %s.") %
-                                    (line.product_id.display_name, self.location_id.display_name))
+                picking_vals = {
+                    'move_ids_without_package': move_lines,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id,
+                    'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                        [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                        limit=1).id,
+                    'origin': self.name,
+                    'scheduled_date': fields.Date.context_today(self),
+                }
 
-                # Reduce the quantity from the location
-                quant.sudo().write({
-                    'quantity': quant.quantity - line.quantity
-                })
+                picking = self.env['stock.picking'].sudo().create(picking_vals)
+                picking.sudo().button_validate()
+                move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
+                for move_line in move_lines:
+                    move_line.is_ncp_move = True
 
         self.is_adjusted = True
 

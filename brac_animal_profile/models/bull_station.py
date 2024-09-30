@@ -17,21 +17,25 @@ class BullStation(models.Model):
         lab_location = self.env['stock.location'].sudo().create({
             'name': bull_station.name + ' - Lab',
             'usage': 'internal',
+            'is_lab_location': True
         })
 
         dispatch_location = self.env['stock.location'].sudo().create({
             'name': bull_station.name + ' - Dispatch',
             'usage': 'internal',
+            'is_dispatch_location': True
         })
 
         delivery_agent_location = self.env['stock.location'].sudo().create({
             'name': bull_station.name + ' - Delivery Agent',
             'usage': 'internal',
+            'is_da_location': True
         })
 
         damage_location = self.env['stock.location'].sudo().create({
             'name': bull_station.name + ' - Damage Location',
             'usage': 'internal',
+            'is_damage_location': True
         })
 
         # Automatically create a warehouse linked to the Bull Station

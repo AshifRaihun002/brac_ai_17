@@ -38,13 +38,13 @@
                             </div>
                         </button>
 
-                        <button name="action_open_stock_move" type="object" class="oe_stat_button" icon="fa-id-card-o"
-                                invisible="move_count == 0">
+                        <button name="action_open_stock_picking" type="object" class="oe_stat_button" icon="fa-eye"
+                                invisible="picking_count == 0">
                             <div class="o_field_widget o_stat_info">
                                 <span class="o_stat_value">
-                                    <field name="move_count"/>
+                                    <field name="picking_count"/>
                                 </span>
-                                <span class="o_stat_text">Stock Move</span>
+                                <span class="o_stat_text">Stock Picking</span>
                             </div>
                         </button>
                     </div>
@@ -55,27 +55,27 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="animal_id"/>
+                            <field name="animal_id" readonly="is_approved == True" domain="[('state', '!=', 'culling')]"/>
                             <field name="animal_name"/>
-                            <field name="culling_type"/>
-                            <field name="approval_type"/>
+                            <field name="culling_type" readonly="is_approved == True"/>
+                            <field name="approval_type" readonly="is_approved == True"/>
                             <field name="partner_id" invisible="culling_type != 'sale'"
-                                   required="culling_type == 'sale'"/>
+                                   required="culling_type == 'sale'" readonly="is_approved == True"/>
                         </group>
 
                         <group string="Disposal Information" invisible="culling_type != 'disposal'">
-                            <field name="disposal_method_id"/>
-                            <field name="disposal_date"/>
-                            <field name="disinfectant"/>
-                            <field name="disposed_employee_id"/>
-                            <field name="checked_employee_id"/>
-                            <field name="disposal_reason"/>
+                            <field name="disposal_method_id" readonly="is_approved == True"/>
+                            <field name="disposal_date" readonly="is_approved == True"/>
+                            <field name="disinfectant" readonly="is_approved == True"/>
+                            <field name="disposed_employee_id" readonly="is_approved == True"/>
+                            <field name="checked_employee_id" readonly="is_approved == True"/>
+                            <field name="disposal_reason" readonly="is_approved == True"/>
                         </group>
                     </group>
 
                     <group string="Death Information" invisible="culling_type != 'death'">
-                        <field name="death_date"/>
-                        <field name="death_reason"/>
+                        <field name="death_date" readonly="is_approved == True"/>
+                        <field name="death_reason" readonly="is_approved == True"/>
                         <field name="attachment"/>
                     </group>
 
