@@ -371,7 +371,7 @@ class RequestForQuotation(models.Model):
     noal_template = fields.Html(string='NOAL Template', store=True)
 
     copy_from_requisition = fields.Boolean(string="Same As Requisition", default=False, tracking=True)
-
+    subject = fields.Char(string="Report Subject")
     @api.onchange('performance_template_id')
     def update_security_tem(self):
         for record in self:

@@ -120,7 +120,7 @@
                                 </p>
                                 <p>
                                     <strong>Subject:</strong>
-                                    RFQ on ERP implementation for BRAC AI Enterprise
+                                    <t t-esc="o.subject"/>
                                 </p>
 
                                 <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
@@ -203,6 +203,7 @@
 
                         <div class="row">
                             <div class="col-12">
+                                <p><b>In Word:</b> <br/>*Note: For detailed specification additional papers may be affixed</p>
                                 <h3>
                                     <U>Terms AND Condition</U>
                                 </h3>
