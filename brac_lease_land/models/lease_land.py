@@ -41,6 +41,14 @@ class LeaseLand(models.Model):
                              string='Status', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'lease_land_id', string="Approval History")
 
+    advance_to_third_party_count = fields.Integer(string='Advance to Third Party Count',
+                                                  compute='_compute_advance_to_third_party')
+
+    def _compute_advance_to_third_party(self):
+        for rec in self:
+            rec.advance_to_third_party_count = self.env['advance.third.party'].search_count(
+                [('lease_land_id', '=', rec.id)])
+
     def _log_approval_history(self, from_stage, to_stage, notes=''):
         self.env['animal.approval.history'].create({
             'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
@@ -149,6 +157,18 @@ class LeaseLand(models.Model):
                 })
                 installment_date = installment_date + relativedelta(years=1)
 
+    def action_view_advance_to_third_party(self):
+        self.ensure_one()
+        action = {
+            'name': _('Advance to Third Party'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'advance.third.party',
+            'view_mode': 'tree,form',
+            'domain': [('lease_land_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
+
 
 class PaymentScheduleLine(models.Model):
     _name = 'payment.schedule.line'
@@ -175,5 +195,5 @@ class PaymentScheduleLine(models.Model):
         )
 
         self.sudo().write({
-         'status': 'paid'
+            'status': 'paid'
         })

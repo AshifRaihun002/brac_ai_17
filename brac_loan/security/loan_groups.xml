@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.module.category" id="module_category_loan_parent">
+            <field name="name">loan Management</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_loan">
+            <field name="name">loan</field>
+            <field name="parent_id" ref="brac_loan.module_category_loan_parent"/>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="group_loan_only_view" model="res.groups">
+            <field name="name"> Only View</field>
+            <field name="category_id" ref="module_category_loan"/>
+            <field name="comment">the user will have only read access to the loan records.</field>
+        </record>
+
+        <record id="group_loan_receive" model="res.groups">
+            <field name="name"> loan Receive</field>
+            <field name="category_id" ref="module_category_loan"/>
+            <field name="implied_ids" eval="[(4, ref('brac_loan.group_loan_only_view'))]"/>
+            <field name="comment">the user will have access for receiving the loan from AISP.</field>
+        </record>
+
+        <record id="group_loan_adjustment" model="res.groups">
+            <field name="name">loan Adjustment</field>
+            <field name="category_id" ref="module_category_loan"/>
+            <field name="implied_ids" eval="[(4, ref('brac_loan.group_loan_only_view'))]"/>
+            <field name="comment">the user will have the access to adjust the invoice from the remaining loan</field>
+        </record>
+
+        <record id="group_loan_own_document" model="res.groups">
+            <field name="name">See Own Documents</field>
+            <field name="category_id" ref="module_category_loan"/>
+            <field name="implied_ids" eval="[(4, ref('brac_loan.group_loan_only_view'))]"/>
+            <field name="comment">the user will have the access to see only loan records related to his/her Place</field>
+        </record>
+
+        <record id="group_loan_all_document" model="res.groups">
+            <field name="name">See All Documents</field>
+            <field name="category_id" ref="module_category_loan"/>
+            <field name="implied_ids" eval="[(4, ref('brac_loan.group_loan_only_view'))]"/>
+            <field name="comment">the user will have the access to see all the loan records</field>
+        </record>
+
+    </data>
+</odoo>

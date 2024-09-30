@@ -22,7 +22,8 @@
                         <field name="product_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="product_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('categ_id', 'in', product_category_ids)]"/>
                         <field name="is_details"/>
-                        <field name="report_type"/>
+                        <field name="detail_type" invisible="is_details == False"/>
+                        <field name="report_type" invisible="is_details == True"/>
                     </group>
                 </group>
 
@@ -37,7 +38,7 @@
     </record>
 
     <record id="action_sales_report_wizard" model="ir.actions.act_window">
-        <field name="name">Sales Requisition Report Wizard</field>
+        <field name="name">Sales Report Wizard</field>
         <field name="res_model">sales.report.wizard</field>
         <field name="view_mode">form</field>
         <field name="view_id" ref="view_sales_report_wizard_form"/>

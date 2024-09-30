@@ -10,12 +10,14 @@ class LoanOrderLine(models.Model):
     product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=0.0, store=True, readonly=False,
                                required=True)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
-    price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=False, required=True)
+    price_unit = fields.Float(string="Unit Price", digits='Product Price', compute='_compute_subtotal', store=True,
+                              readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
 
     @api.depends('product_qty', 'price_unit')
     def _compute_subtotal(self):
         for rec in self:
+            rec.price_unit = rec.product_id.list_price
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
     @api.onchange('product_id')

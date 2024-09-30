@@ -12,8 +12,9 @@
                     />
                     <!--                    attrs="{'invisible': [('state', '!=', 'approved'), ('loan_id', '!=', False)]}"-->
                 </xpath>
-                <xpath expr="//field[@name='remaining_amount']" position="after">
-                    <field name="loan_id" readonly="1" invisible="loan_id == False"/>
+                <xpath expr="//field[@name='requisition_date']" position="after">
+                    <field name="loan_id" readonly="1"/>
+                    <field name="credit_amount"/>
                 </xpath>
             </field>
         </record>

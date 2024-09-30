@@ -6,13 +6,14 @@ class QualityCheck(models.Model):
     _inherit = 'quality.check'
 
     qc_type = fields.Selection([('planning_qc', 'Planning QC'), ('filling_sealing_qc', 'Filling Sealing Printing QC'),
-                                ('motility_qc', 'Motility & Intensity QC')], string='Type of QC', tracking=True)
+                                ('motility_qc', 'Motility & Intensity QC'), ('post_thaw_motility', 'Post Thaw Motility')
+                                ], string='Type of QC', tracking=True)
     planning_qc_attachment = fields.Binary(string="Attachment",
                                            help="Upload a file, document, or picture")
     planning_qc_result = fields.Text(string='Result of Planning QC', tracking=True, help='Result of the Planning QC')
     animal_id = fields.Many2one('animal.profile', string='Bull ID', tracking=True, help='Select the Bull')
     animal_name = fields.Char(related='animal_id.animal_name', string='Bull Name')
-    bull_station_id = fields.Many2one(related='animal_id.bull_station_id', string='Bull Station', tracking=True)
+    bull_station_id = fields.Many2one('bull.station', related='animal_id.bull_station_id', string='Bull Station', tracking=True)
     date_of_filling_sealing_qc = fields.Date(string='Date', tracking=True)
     processing_unit_expected_qty = fields.Float(string='Processing Unit Expected Qty',)
     filling_qty = fields.Float(string='Filling Loss', tracking=True)
@@ -30,6 +31,13 @@ class QualityCheck(models.Model):
     straw_stored_qty = fields.Float(string="Number of Straw Stored", compute='_compute_straw_stored_qty', tracking=True,
                                     help="NUmber of Straw Stored")
     filling_sealing_qty_for_motility = fields.Float(string="Filling Sealing Printing Final Qty")
+    breed_id = fields.Many2one('animal.breed', related='animal_id.breed_id', string='Breed')
+    post_thaw_date = fields.Date(string='Test Date', tracking=True)
+    production_date = fields.Date(string='Production Date', tracking=True)
+    post_thaw_percentage = fields.Float(string='Post Thaw Motility (%)', tracking=True)
+    post_thaw_intensity = fields.Float(string='Intensity', tracking=True)
+    post_thaw_user_id = fields.Many2one('res.users', string='Post Thaw Test By', tracking=True)
+    post_thaw_remarks = fields.Text(string='Remarks')
 
     def do_pass(self):
         res = super().do_pass()
@@ -46,6 +54,11 @@ class QualityCheck(models.Model):
                 'final_qc_qty': self.straw_stored_qty,
                 'product_qty': self.straw_stored_qty
             })
+        if self.qc_type == 'post_thaw_motility':
+            if self.picking_id:
+                self.picking_id.sudo().write({
+                    'state': 'qc_passed',
+                })
         return res
 
     def do_fail(self):
@@ -60,6 +73,11 @@ class QualityCheck(models.Model):
             self.production_id.sudo().write({
                 'state': 'processing_unit_mi_fail',
             })
+        if self.qc_type == 'post_thaw_motility':
+            if self.picking_id:
+                self.picking_id.sudo().write({
+                    'state': 'qc_failed',
+                })
         return res
 
     @api.depends('filling_qty', 'sealing_qty', 'printing_qty')

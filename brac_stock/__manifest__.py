@@ -22,10 +22,12 @@ Long description of module's purpose
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        'security/ir.model.access.csv',
         'data/mail_template.xml',
         'data/ir_cron_data.xml',
-        'views/stock_location_view.xml'
+        'report/stock_report.xml',
+        'views/stock_location_view.xml',
+        'wizard/stock_report_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     # 'demo': [

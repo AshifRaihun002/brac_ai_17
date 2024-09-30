@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_brac_stock">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Report Title -->
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <h2 style="font-weight: bold !important; color: #cf3ca5;">BRAC AI Enterprise</h2>
+                                <h3 style="font-weight: bold !important;">
+                                    Dispatch Semen Stock Report -
+                                    <t t-esc="doc.from_date.strftime('%B, %Y')"/>
+                                </h3>
+                            </div>
+                        </div>
+
+                        <!-- Fetching the data from the function -->
+                        <t t-set="product_list" t-value="doc.get_detailed_report_data()"/>
+
+                        <!-- Loop over each warehouse and create a separate table for each -->
+                        <t t-foreach="product_list" t-as="warehouse_data">
+                            <!-- Product Table -->
+                            <div class="row">
+                                <t t-if="doc.location_type == 'dispatch'">
+                                    <table class="table table-bordered" style="width: 100%; font-size: 11px;">
+                                    <thead>
+                                        <!-- Warehouse Name in the table heading -->
+                                        <tr>
+                                            <th colspan="8"
+                                                style="background-color: #9ee8b2; text-align: center; font-weight: bold;">
+                                                <t t-esc="warehouse_data['warehouse']"/>
+                                                Warehouse
+                                            </th>
+                                        </tr>
+                                        <tr style="background-color: #b1d4e3; text-align:center;">
+                                            <th>Breed &amp; Blood Level</th>
+                                            <th>Opening Dispatch Stock</th>
+                                            <th style="background-color: #f0f59a;">Receive From Lab</th>
+                                            <th style="background-color: #f0f59a;">Transfer to</th>
+                                            <th style="color: red;">Total</th>
+                                            <th>Transfer to DA</th>
+                                            <th>Non Conformative Semen (NC)</th>
+                                            <th style="color: red;">Available (Closing Stock)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Initialize subtotal variables -->
+                                        <t t-set="total_opening_stock" t-value="0"/>
+                                        <t t-set="total_from_lab" t-value="0"/>
+                                        <t t-set="total_transfer_to_stock" t-value="0"/>
+                                        <t t-set="total_transfer_to_da" t-value="0"/>
+                                        <t t-set="total_ncp" t-value="0"/>
+                                        <t t-set="total_closing" t-value="0"/>
+
+                                        <!-- Loop through each product in the warehouse -->
+                                        <t t-foreach="warehouse_data['products']" t-as="product">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="product['product_name']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['opening_stock'])"/>
+                                                    <t t-set="total_opening_stock"
+                                                       t-value="total_opening_stock + product['opening_stock']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['from_lab'])"/>
+                                                    <t t-set="total_from_lab"
+                                                       t-value="total_from_lab + product['from_lab']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['transfer_to_stock'])"/>
+                                                    <t t-set="total_transfer_to_stock"
+                                                       t-value="total_transfer_to_stock + product['transfer_to_stock']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['transfer_to_da'])"/>
+                                                    <t t-set="total_transfer_to_da"
+                                                       t-value="total_transfer_to_da + product['transfer_to_da']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['ncp'])"/>
+                                                    <t t-set="total_ncp" t-value="total_ncp + product['ncp']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Subtotal row -->
+                                        <tr style="background-color:  #f6ba52; font-weight: bold; color:red;">
+                                            <td class="text-center">Subtotal</td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.2f}'.format(total_opening_stock)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.2f}'.format(total_from_lab)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.2f}'.format(total_transfer_to_stock)"/>
+                                            </td>
+                                            <td class="text-end">
+
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.2f}'.format(total_transfer_to_da)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                 <t t-esc="'{:,.2f}'.format(total_ncp)"/>
+                                            </td>
+                                            <td class="text-end">
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                </t>
+                                <t t-if="doc.location_type == 'da'">
+                                    <table class="table table-bordered" style="width: 100%; font-size: 11px;">
+                                    <thead>
+                                        <!-- Warehouse Name in the table heading -->
+                                        <tr>
+                                            <th colspan="7"
+                                                style="background-color: #9ee8b2; text-align: center; font-weight: bold;">
+                                                <t t-esc="warehouse_data['warehouse']"/>
+                                                Warehouse
+                                            </th>
+                                        </tr>
+                                        <tr style="background-color: #b1d4e3; text-align:center;">
+                                            <th>Breed &amp; Blood Level</th>
+                                            <th>Opening DA Stock</th>
+                                            <th style="background-color: #f0f59a;">Receive From Dispatch</th>
+                                            <th style="color: red;">Total</th>
+                                            <th>Field Distribution to ASC</th>
+                                            <th>Damage (Replace Semen) ASC</th>
+                                            <th style="color: red;">Available (Closing Stock)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Initialize subtotal variables -->
+                                        <t t-set="total_opening_stock" t-value="0"/>
+                                        <t t-set="total_receive_from_dispatch" t-value="0"/>
+                                        <t t-set="total_total" t-value="0"/>
+                                        <t t-set="total_distribution_to_asc" t-value="0"/>
+                                        <t t-set="total_damage" t-value="0"/>
+                                        <t t-set="total_closing" t-value="0"/>
+
+                                        <!-- Loop through each product in the warehouse -->
+                                        <t t-foreach="warehouse_data['products']" t-as="product">
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="product['product_name']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['opening_stock'])"/>
+                                                    <t t-set="total_opening_stock"
+                                                       t-value="total_opening_stock + product['opening_stock']"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['from_dispatch'])"/>
+                                                    <t t-set="total_receive_from_dispatch"
+                                                       t-value="total_receive_from_dispatch + product['from_dispatch']"/>
+                                                </td>
+                                                <td class="text-end">
+
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'{:,.2f}'.format(product['distribution_to_asc'])"/>
+                                                    <t t-set="total_distribution_to_asc"
+                                                       t-value="total_distribution_to_asc + product['distribution_to_asc']"/>
+                                                </td>
+                                                <td class="text-end">
+
+                                                </td>
+                                                <td class="text-end">
+
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Subtotal row -->
+                                        <tr style="background-color:  #f6ba52; font-weight: bold; color:red;">
+                                            <td class="text-center">Subtotal</td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.2f}'.format(total_opening_stock)"/>
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.2f}'.format(total_receive_from_dispatch)"/>
+                                            </td>
+                                            <td class="text-end">
+
+                                            </td>
+                                            <td class="text-end">
+                                                <t t-esc="'{:,.2f}'.format(total_distribution_to_asc)"/>
+                                            </td>
+                                            <td class="text-end">
+
+                                            </td>
+                                            <td class="text-end">
+
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                </t>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_brac_stock_report" model="ir.actions.report">
+        <field name="name">Stock Report</field>
+        <field name="model">stock.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_stock.report_brac_stock</field>
+        <field name="report_file">brac_stock.report_brac_stock</field>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
