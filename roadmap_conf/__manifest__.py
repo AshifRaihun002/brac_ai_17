@@ -17,7 +17,7 @@ Long description of module's purpose
     'version': '17.0.0.2',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'hr'],
+    'depends': ['base', 'hr', 'brac_animal_profile'],
 
     # always loaded
     'data': [

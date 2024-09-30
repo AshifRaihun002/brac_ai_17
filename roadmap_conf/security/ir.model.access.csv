@@ -6,7 +6,6 @@ access_misl_division_view,misl.division,model_misl_division,roadmap_conf.group_r
 access_misl_roadmap_view,misl.roadmap,model_misl_roadmap,roadmap_conf.group_roadmap_conf_only_view,1,0,0,0
 access_misl_thana_view,misl.thana,model_misl_thana,roadmap_conf.group_roadmap_conf_only_view,1,0,0,0
 access_misl_union_view,misl.union,model_misl_union,roadmap_conf.group_roadmap_conf_only_view,1,0,0,0
-access_misl_bull_information_view,misl.bull_information,model_misl_bull_information,roadmap_conf.group_roadmap_conf_only_view,1,0,0,0
 
 access_misl_zone_edit,misl.zone,model_misl_zone,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0
 access_misl_region_edit,misl.region,model_misl_region,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0
@@ -15,4 +14,3 @@ access_misl_division_edit,misl.division,model_misl_division,roadmap_conf.group_r
 access_misl_roadmap_edit,misl.roadmap,model_misl_roadmap,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0
 access_misl_thana_edit,misl.thana,model_misl_thana,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0
 access_misl_union_edit,misl.union,model_misl_union,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0
-access_misl_bull_information_edit,misl.bull_information,model_misl_bull_information,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0
