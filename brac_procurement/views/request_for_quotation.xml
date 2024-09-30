@@ -233,8 +233,6 @@
 
                             <page string="Performance Security">
                                 <group>
-                                    <!--                                    <field name="recommender"/>-->
-                                    <!--                                    <field name="approver"/>-->
                                     <field name="performance_template_id" widget="many2one"/>
                                     <field name="security_description" widget="html"/>
                                 </group>
@@ -252,15 +250,6 @@
                                         <field name="com_contract" widget="phone"/>
                                     </tree>
                                 </field>
-                                <!--                                <group>-->
-                                <!--                                    <field name="member_type" widget="radio"/>-->
-                                <!--                                    <field name="request_type"/>-->
-                                <!--                                    <field name="committee_type"/>-->
-                                <!--                                    <field name="recommender" widget="many2one"/>-->
-                                <!--                                    <field name="approver" widget="many2one"/>-->
-                                <!--                                    <field name="com_email" widget="email"/>-->
-                                <!--                                    <field name="com_contract" widget="phone"/>-->
-                                <!--                                </group>-->
                             </page>
                         </notebook>
                     </sheet>
