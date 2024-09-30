@@ -109,6 +109,100 @@ class AnimalProfile(models.Model):
     production_lot_id = fields.Many2one('stock.lot', string="Production Lot", help="Production Lot of the animal")
     straw_product_id = fields.Many2one('product.product', string='Straw of the Bull', tracking=True,
                                        help="Straw Product")
+    stature = fields.Char(string='Stature', tracking=True)
+    head = fields.Char(string='Head', tracking=True)
+    foreend = fields.Char(string='Foreend', tracking=True)
+    back = fields.Char(string='Back', tracking=True)
+    rump = fields.Char(string='Rump', tracking=True)
+    heel = fields.Char(string='Heel', tracking=True)
+    feet = fields.Char(string='Feet', tracking=True)
+    hoof = fields.Char(string='Hoof', tracking=True)
+    locomotion = fields.Char(string='Locomotion', tracking=True)
+    temp = fields.Char(string='Temp', tracking=True)
+
+    bm_rump = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string='Rump(Bull Mother)')
+    front_ends = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string='Front Ends')
+    back_loin = fields.Selection([('1', '1'), ('2', '2')], string='Back/Loin')
+    stature_bm = fields.Selection([('1', '1')], string='Stature(Bull Mother)')
+    breed_characteristic = fields.Selection([('1', '1')], string='Breed Characteristic')
+    total_frame_point = fields.Integer(string='Frame (15 Points)', compute='_compute_total_frame_point')
+
+    ribs = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5'), ('6', '6'), ('7', '7'),
+                             ('8', '8')], string='Ribs')
+    chest = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5'), ('6', '6')], string='Chest')
+    barrel = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4')], string='Barrel')
+    thigh = fields.Selection([('1', '1'), ('2', '2')], string='Thigh')
+    neck = fields.Selection([('1', '1'), ('2', '2')], string='Neck')
+    skin = fields.Selection([('1', '1')], string='Skin')
+    withers = fields.Selection([('1', '1'), ('2', '2')], string='Withers')
+    total_dairy_strength = fields.Integer(string='Frame (25 Points)', compute='_compute_total_dairy_strength')
+
+    movements = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string='Movements')
+    rear_legs_side_view = fields.Selection([('1', '1'), ('2', '2'), ('3', '3')], string='Rear Legs Side View')
+    rear_legs_rear_view = fields.Selection([('1', '1'), ('2', '2'), ('3', '3')], string='Rear Legs Rear View')
+    feets = fields.Selection([('1', '1'), ('2', '2'), ('3', '3')], string='Feets')
+    thirl_position = fields.Selection([('1', '1'), ('2', '2')], string='Thirl Position')
+    hocks = fields.Selection([('1', '1'), ('2', '2')], string='Hocks')
+    bone = fields.Selection([('1', '1')], string='Bone')
+    pastern = fields.Selection([('1', '1')], string='Pastern')
+    total_rear_feets_legs = fields.Integer(string='Rear Feets & Legs (20 Points)',
+                                           compute='_compute_total_rear_feets_legs')
+
+    udder_depth = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5'), ('6', '6'), ('7', '7'),
+                                    ('8', '8'), ('9', '9'), ('10', '10')], string='Udder (Depth)')
+    udder_rear = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5'), ('6', '6'), ('7', '7'),
+                                  ('8', '8'), ('9', '9'), ('10', '10')], string='Rear Udder')
+    teat_placement = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
+                                      string='Teat Placement')
+    fore_udder = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string='Fore Udder')
+    teats_shape_size = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
+                                        string='Teats Shape and Size')
+    udder_balance_texture = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
+                                             string='Udder Balance & Texture')
+    total_udder_point = fields.Integer(string='Udder (40 Points)', compute='_compute_total_udder_point')
+
+    total_body_conformation_point = fields.Integer(string='Total Point (Out of 100)',
+                                                   compute='_compute_total_body_conformation_point')
+
+    @api.depends('udder_depth', 'udder_rear', 'teat_placement', 'fore_udder', 'teats_shape_size',
+                 'udder_balance_texture')
+    def _compute_total_udder_point(self):
+        for record in self:
+            record.total_udder_point = (int(record.udder_depth) + int(record.udder_rear) + int(record.teat_placement) +
+                                        int(record.fore_udder) + int(record.teats_shape_size) +
+                                        int(record.udder_balance_texture))
+
+    @api.depends('movements', 'rear_legs_side_view', 'rear_legs_rear_view', 'feets', 'thirl_position', 'hocks', 'bone',
+                 'pastern')
+    def _compute_total_rear_feets_legs(self):
+        for record in self:
+            # Convert selection field values to integers and sum them up
+            record.total_rear_feets_legs = (
+                        int(record.movements) + int(record.rear_legs_side_view) + int(record.rear_legs_rear_view) + int(
+                            record.feets) + int(record.thirl_position) + int(record.thirl_position) + int(record.hocks)
+                        + int(record.bone) + int(record.pastern))
+
+    @api.depends('bm_rump', 'front_ends', 'back_loin', 'stature_bm', 'breed_characteristic')
+    def _compute_total_frame_point(self):
+        for record in self:
+            # Convert selection field values to integers and sum them up
+            record.total_frame_point = (
+                int(record.bm_rump) + int(record.front_ends) + int(record.back_loin) + int(record.stature_bm) + int(
+                    record.breed_characteristic))
+
+    @api.depends('ribs', 'chest', 'barrel', 'thigh', 'neck', 'skin', 'withers')
+    def _compute_total_dairy_strength(self):
+        for record in self:
+            # Convert selection field values to integers and sum them up
+            record.total_dairy_strength = (
+                int(record.ribs) + int(record.chest) + int(record.barrel) + int(record.thigh) + int(record.neck) +
+                int(record.skin) + int(record.withers))
+
+    @api.depends('total_dairy_strength', 'total_frame_point', 'total_rear_feets_legs', 'total_udder_point')
+    def _compute_total_body_conformation_point(self):
+        for record in self:
+            record.total_body_conformation_point = record.total_dairy_strength + record.total_frame_point + \
+                                                   record.total_rear_feets_legs + record.total_udder_point
 
     @api.depends('date_of_birth')
     def _compute_animal_age(self):

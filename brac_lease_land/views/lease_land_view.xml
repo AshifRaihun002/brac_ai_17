@@ -25,14 +25,19 @@
                     <field name="approval_stage_id" widget="statusbar"/>
                 </header>
                 <sheet>
-                    <!--                    <div class="oe_button_box" name="button_box">-->
-                    <!--                        <button name="open_journal_entry"-->
-                    <!--                                type="object"-->
-                    <!--                                class="oe_stat_button"-->
-                    <!--                                string="Open Journal Entry"-->
-                    <!--                                icon="fa-pencil-square-o"-->
-                    <!--                                invisible="stage == 'draft'"/>-->
-                    <!--                    </div>-->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_advance_to_third_party" type="object" class="oe_stat_button"
+                                icon="fa-money"
+                                invisible="advance_to_third_party_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="advance_to_third_party_count"/>
+                                </span>
+                                <span class="o_stat_text">Advance to Third Party</span>
+                            </div>
+                        </button>
+                    </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>

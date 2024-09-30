@@ -49,9 +49,9 @@
                         </group>
 
                         <group string="Accounting Information">
-                            <field name="journal_id"/>
-                            <field name="debit_account_id"/>
-                            <field name="expense_account_id"/>
+                            <field name="journal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="debit_account_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="expense_account_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                         </group>
                     </group>
 
@@ -64,8 +64,8 @@
                                     <field name="date"/>
                                     <field name="amount"/>
                                     <field name="status"/>
-                                    <button name="auto_adjust_due_lines" string="Adjust" type="object" class="btn-success"
-                                            invisible="status == 'adjusted'"/>
+<!--                                    <button name="auto_adjust_due_lines" string="Adjust" type="object" class="btn-success"-->
+<!--                                            invisible="status == 'adjusted'"/>-->
                                 </tree>
                             </field>
                         </page>
