@@ -1,6 +1,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 
+
 class SalesRequisition(models.Model):
     _inherit = 'sales.requisition'
     _description = 'Sales Requisition'
@@ -8,6 +9,12 @@ class SalesRequisition(models.Model):
     # Existing fields and methods...
 
     loan_id = fields.Many2one('aisp.loan', string="Generated Loan", readonly=True)
+    credit_amount = fields.Float(string="Credit Amount", readonly=False)
+
+    @api.constrains('credit_amount')
+    def _check_validation_credit_amount(self):
+        if self.credit_amount > self.remaining_amount:
+            raise UserError(_("Credit amount cannot be greater than remaining amount."))
 
     def action_generate_loan(self):
         self.ensure_one()
@@ -32,24 +39,22 @@ class SalesRequisition(models.Model):
 
         # Create the loan record
         loan_vals = {
-            'aisp_id': self.aisp_id.id,
-            'mobile': self.aisp_id.phone,
-            'aisp_emp_type': 'old',  # Assuming you set this manually or based on some logic
-            'package_price_total': self.total_amount,
-            'loan_amount': self.remaining_amount,  # or some other logic to determine the loan amount
-            'advance_deposit': self.received_amount,
-            'loan_purpose': 'Purpose description from requisition or predefined',
-            'requisition_id': self.id,
-            'order_line_ids': loan_order_lines,
-            'installment_qty': 10,  # Example: Set default number of installments
-            'date': fields.Date.today(),  # Example: Start from today
-            'due_day': 15,  # Example: Set a default due day
+            'default_aisp_id': self.aisp_id.id,
+            'default_mobile': self.aisp_id.phone,
+            'default_aisp_emp_type': 'old',  # Assuming you set this manually or based on some logic
+            'default_package_price_total': self.total_amount,
+            'default_loan_amount': self.credit_amount,  # or some other logic to determine the loan amount
+            'default_advance_deposit': self.advanced_amount,
+            'default_loan_purpose': 'Purpose description from requisition',
+            'default_requisition_id': self.id,
+            'default_order_line_ids': loan_order_lines,
+            'default_installment_qty': 10,  # Example: Set default number of installments
+            'default_date': fields.Date.today(),  # Example: Start from today
+            'default_installment_category': 'monthly',
         }
 
-        loan = self.env['aisp.loan'].create(loan_vals)
-
         # Link the generated loan to the requisition
-        self.loan_id = loan.id
+        # self.loan_id = loan.id
 
         return {
             'name': _('AISP Loan'),
@@ -57,5 +62,5 @@ class SalesRequisition(models.Model):
             'view_mode': 'form',
             'res_model': 'aisp.loan',
             'type': 'ir.actions.act_window',
-            'res_id': loan.id,
+            'context': loan_vals,
         }

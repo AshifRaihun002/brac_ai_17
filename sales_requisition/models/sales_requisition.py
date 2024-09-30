@@ -21,6 +21,7 @@ class SalesRequisitionLine(models.Model):
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
         for rec in self:
@@ -46,9 +47,8 @@ class SalesRequisition(models.Model):
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
     requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
-    received_amount = fields.Float(string="Received Amount", required=True)
-    remaining_amount = fields.Float(string="Remaining Quantity", compute='_compute_remaining_quantity', store=True,
-                                    readonly=True)
+    received_amount = fields.Float(string="Received Amount")
+    remaining_amount = fields.Float(string="Remaining Amount", readonly=True)
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
@@ -175,10 +175,10 @@ class SalesRequisition(models.Model):
         if self.payment_type == 'none' and self.type == 'material_saleable':
             raise ValidationError("You can't select 'None' payment type with 'Material' type")
 
-    @api.depends('total_amount', 'received_amount')
-    def _compute_remaining_quantity(self):
-        for record in self:
-            record.remaining_amount = record.total_amount - record.received_amount
+    # @api.depends('total_amount', 'received_amount')
+    # def _compute_remaining_quantity(self):
+    #     for record in self:
+    #         record.remaining_amount = record.total_amount - record.received_amount
 
     def action_approve_stage(self):
         self.ensure_one()

@@ -23,11 +23,12 @@
                         <page string="Bull Information">
                             <field name="bull_information_ids">
                                 <tree string="Bull Information">
-                                    <field name="breed" string="Breed"/>
-                                    <field name="blood_percentage" string="Blood Percentage"/>
-                                    <field name="quantity" string="Quantity"/>
-                                    <field name="entry_date" string="Entry Date"/>
-                                    <field name="exit_date" string="Exit Date"/>
+                                    <field name="name" string="Name"/>
+                                    <field name="breed_id" string="Breed"/>
+                                    <field name="blood_percentage_id" string="Blood Percentage"/>
+                                    <field name="animal_type" string="Animal Type"/>
+                                    <field name="roadmap_start_date" string="Entry Date"/>
+                                    <field name="roadmap_end_date" string="Exit Date"/>
                                 </tree>
                             </field>
                         </page>

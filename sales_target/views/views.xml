@@ -36,28 +36,28 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Product Wise Target">
-                            <field name="target_line_ids">
-                                <tree editable="bottom">
-                                    <field name="product_id"/>
-                                    <field name="target_jan"/>
-                                    <field name="target_feb"/>
-                                    <field name="target_mar"/>
-                                    <field name="target_apr"/>
-                                    <field name="target_may"/>
-                                    <field name="target_jun"/>
-                                    <field name="target_jul"/>
-                                    <field name="target_aug"/>
-                                    <field name="target_sep"/>
-                                    <field name="target_oct"/>
-                                    <field name="target_nov"/>
-                                    <field name="target_dec"/>
-                                    <field name="yearly_target" readonly="1"/>
-                                </tree>
-                            </field>
-                        </page>
+<!--                        <page string="Product Wise Target">-->
+<!--                            <field name="target_line_ids">-->
+<!--                                <tree editable="bottom">-->
+<!--                                    <field name="product_id"/>-->
+<!--                                    <field name="target_jan"/>-->
+<!--                                    <field name="target_feb"/>-->
+<!--                                    <field name="target_mar"/>-->
+<!--                                    <field name="target_apr"/>-->
+<!--                                    <field name="target_may"/>-->
+<!--                                    <field name="target_jun"/>-->
+<!--                                    <field name="target_jul"/>-->
+<!--                                    <field name="target_aug"/>-->
+<!--                                    <field name="target_sep"/>-->
+<!--                                    <field name="target_oct"/>-->
+<!--                                    <field name="target_nov"/>-->
+<!--                                    <field name="target_dec"/>-->
+<!--                                    <field name="yearly_target" readonly="1"/>-->
+<!--                                </tree>-->
+<!--                            </field>-->
+<!--                        </page>-->
                         <page string="Product Target">
-                            <field name="product_sales_target_line_ids">
+                            <field name="product_sales_target_line_ids" readonly="state == 'approved'">
                                 <tree editable="bottom">
                                     <field name="product_id"/>
                                     <field name="asc_id" readonly="1"/>

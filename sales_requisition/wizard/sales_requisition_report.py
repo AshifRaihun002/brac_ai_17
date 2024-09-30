@@ -312,12 +312,25 @@ class SalesRequisitionReportWizard(models.TransientModel):
         return weeks
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        report = self.env.ref("sales_requisition.action_sales_requisition_report")
-        report.sudo().write({"report_type": report_type})
-        return report.report_action(self)
+        if self.report_type == 'monthly' and self.requisition_type:
+            report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        elif self.report_type == 'weekly' and self.requisition_type:
+            report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
 
     def print_pdf_report(self):
-        report = self.env.ref("sales_requisition.action_sales_requisition_report")
-        report.sudo().write({"report_type": "qweb-pdf"})
-        data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        if self.report_type == 'monthly' and self.requisition_type:
+            report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
+            report.sudo().write({"report_type": "qweb-pdf"})
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
+
+        elif self.report_type == 'weekly' and self.requisition_type:
+            report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
+            report.sudo().write({"report_type": "qweb-pdf"})
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
