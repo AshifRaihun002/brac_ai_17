@@ -176,7 +176,7 @@ class AnimalProfile(models.Model):
                  'pastern')
     def _compute_total_rear_feets_legs(self):
         for record in self:
-            # Directly sum the integer values of all fields using `or 0` to handle None values.
+            # Convert selection field values to integers and sum them up
             record.total_rear_feets_legs = (
                         int(record.movements) + int(record.rear_legs_side_view) + int(record.rear_legs_rear_view) + int(
                             record.feets) + int(record.thirl_position) + int(record.thirl_position) + int(record.hocks)
@@ -193,7 +193,7 @@ class AnimalProfile(models.Model):
     @api.depends('ribs', 'chest', 'barrel', 'thigh', 'neck', 'skin', 'withers')
     def _compute_total_dairy_strength(self):
         for record in self:
-            # Convert selection field values to integers and sum them up, default to 0 if any field is not set
+            # Convert selection field values to integers and sum them up
             record.total_dairy_strength = (
                 int(record.ribs) + int(record.chest) + int(record.barrel) + int(record.thigh) + int(record.neck) +
                 int(record.skin) + int(record.withers))
