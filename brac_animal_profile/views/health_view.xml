@@ -25,6 +25,7 @@
                             <field name="attachment"/>
                             <field name="remarks"/>
                             <field name="next_deworming_date"/>
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                         </group>
                     </group>
                 </sheet>
@@ -78,6 +79,7 @@
                             <field name="attachment"/>
                             <field name="remarks"/>
                             <field name="next_vaccination_date"/>
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                         </group>
                     </group>
                 </sheet>

@@ -22,6 +22,7 @@ class VaccinationSchedule(models.Model):
     company_id = fields.Many2one("res.company", string="Company", readonly=True, tracking=True,
                                  default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string='Stock Picking Reference')
+    user_id = fields.Many2one('res.users', string='Done By')
 
     @api.model
     def create(self, values):
@@ -71,6 +72,7 @@ class VaccinationSchedule(models.Model):
         picking.sudo().button_validate()
 
         self.picking_id = picking.id
+        self.user_id = self.env.user.id
         self.message_post(body=_(
             f"Vaccination done by {self.env.user.name} and vaccine {self.product_id.display_name} is moved out from "
             f"stock. Reference {self.picking_id.name}"

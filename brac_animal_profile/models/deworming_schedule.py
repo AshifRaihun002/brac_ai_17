@@ -21,6 +21,7 @@ class DewormingSchedule(models.Model):
     company_id = fields.Many2one("res.company", string="Company", readonly=True, tracking=True,
                                  default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string='Picking Reference')
+    user_id = fields.Many2one('res.users', string='Done By')
 
     @api.model
     def create(self, values):
