@@ -51,6 +51,12 @@
         <field name="model">vaccination.schedule</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <field name="picking_id" invisible="1"/>
+
+                    <button name="button_vaccination_done" type="object" string="Vaccination Done" class="btn-info"
+                            invisible="picking_id != False"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1>
