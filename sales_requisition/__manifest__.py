@@ -19,7 +19,7 @@ Long description of module's purpose
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
-                'joint_saving_scheme'],
+                'joint_saving_scheme', 'quality_control'],
 
     # always loaded
     'data': [
