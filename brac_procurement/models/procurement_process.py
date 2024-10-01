@@ -214,7 +214,11 @@ class ProcurementProcess(models.Model):
                 'product_uom_qty': line.product_uom_qty,
                 'price_unit': line.price_unit,
                 'uom_id': line.uom_id.id,
+
+                # 'price_unit':line.price_unit
+
                 'subtotal': line.subtotal,
+
                 'remarks': line.remarks,
                 'requisition_id': line.requisition_id.id,
                 'requisition_line_id': line.id,
