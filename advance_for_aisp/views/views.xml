@@ -12,7 +12,6 @@
                         <field name="move_id" invisible="1"/>
                         <button name="cancel" type="object" string="Cancel" class="oe_highlight" invisible="state in ('draft', 'cancel')" confirm="Are you sure to cancel the advance?"/>
 
-
                         <field name="state" widget="statusbar"/>
 
 
@@ -48,6 +47,7 @@
                                 <field name="adjusted_amount"/>
                                 <field name="returned_amount"/>
                                 <field name="remaining_amount"/>
+                                <field name="requisition_id" invisible="requisition_id == False"/>
 
                             </group>
                             <group>
@@ -76,17 +76,6 @@
                                     </tree>
                                 </field>
                             </page>
-                            <!--                            <page name="approval_history" string="Approval History">-->
-                            <!--                                <field name="approval_history_line_ids">-->
-                            <!--                                    <tree create="false" delete="false">-->
-                            <!--                                        <field name="date"/>-->
-                            <!--                                        <field name="from_stage_id"/>-->
-                            <!--                                        <field name="to_stage_id"/>-->
-                            <!--                                        <field name="user_id"/>-->
-                            <!--                                        <field name="notes"/>-->
-                            <!--                                    </tree>-->
-                            <!--                                </field>-->
-                            <!--                            </page>-->
                         </notebook>
                     </sheet>
                     <div class="oe_chatter">
@@ -118,7 +107,7 @@
         </record>
         <menuitem id="menu_advance_root" name="Advance" parent="sale.sale_menu_root"/>
 
-        <menuitem id="menu_advance_management" name="Advance Receive" parent="menu_advance_root"
+        <menuitem id="menu_advance_management" name="Advance Receive" parent="aisp_profile.root_aisp_profile_menu"
                   action="action_advance_management"/>
     </data>
 </odoo>

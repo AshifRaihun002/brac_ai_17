@@ -1,1 +1,1 @@
-from . import stock_warehouse_orderpoint
+from . import stock_warehouse_orderpoint, stock_location, res_config_settings_ln2, product_template

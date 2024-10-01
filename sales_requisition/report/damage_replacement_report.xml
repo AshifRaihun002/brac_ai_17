@@ -267,7 +267,7 @@
 
 
         <record id="action_damage_replacement_report" model="ir.actions.report">
-            <field name="name">Damage Replacement Report Action</field>
+            <field name="name">Damage Replacement Report</field>
             <field name="model">damage.replacement.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_brac_damage_replacement_wizard</field>

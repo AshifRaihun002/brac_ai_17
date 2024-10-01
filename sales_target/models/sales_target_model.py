@@ -79,7 +79,7 @@ class SalesTarget(models.Model):
                                               compute='_compute_target_achieved_percentage', store=True)
     aisp_sales_target_line_ids = fields.One2many('brac.aisp.sales.target.line', 'sales_target_id',
                                                  string="AISP Sales Target Lines")
-    target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
+    # target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
     product_sales_target_line_ids = fields.One2many('brac.product.sales.target.line', 'sales_target_id',
                                                     string="Sales product Target Lines")
     approval_history_line_ids = fields.One2many('target.approval.history', 'target_id', string="Approval History")

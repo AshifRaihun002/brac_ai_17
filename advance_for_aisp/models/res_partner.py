@@ -6,10 +6,10 @@ class Partner(models.Model):
 
     advance_remaining = fields.Float(compute='_compute_advance_remaining')
 
-
     def _compute_advance_remaining(self):
         for partner in self:
-            partner.advance_remaining = sum(advance.remaining_amount for advance in self.env['brac.advance.management'].search([('aisp_id', '=', partner.id)]))
+            partner.advance_remaining = sum(advance.remaining_amount for advance in
+                                            self.env['brac.advance.management'].search([('aisp_id', '=', partner.id)]))
 
     def view_advance(self):
         return {
@@ -20,4 +20,3 @@ class Partner(models.Model):
             'domain': [('id', 'in', self.env['brac.advance.management'].search([('aisp_id', '=', self.id)]).ids)],
             'context': {'create': False, 'edit': False},
         }
-

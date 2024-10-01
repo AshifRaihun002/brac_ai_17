@@ -9,11 +9,21 @@
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
                 <xpath expr="//button[@name='schedule_meeting']" position="replace">
-                    <button class="oe_stat_button" type="object" name="view_advance" invisible="not is_aisp"
-                            context="{'partner_id': id, 'partner_name': name}">
-                        <i class="fa fa-money mr-1" role="img" aria-label="Money" title="Money"/>
-                        <field string="Advance Remaining" name="advance_remaining" widget="statinfo"/>
+                    <button name="view_advance" type="object" class="oe_stat_button"
+                            icon="fa-money"
+                            invisible="advance_remaining == 0">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value">
+                                <field name="advance_remaining"/>
+                            </span>
+                            <span class="o_stat_text">Advance Remaining</span>
+                        </div>
                     </button>
+<!--                    <button class="oe_stat_button" type="object" name="view_advance" invisible="not is_aisp"-->
+<!--                            context="{'partner_id': id, 'partner_name': name}">-->
+<!--                        <i class="fa fa-money mr-1" role="img" aria-label="Money" title="Money"/>-->
+<!--                        <field string="Advance Remaining" name="advance_remaining" widget="statinfo"/>-->
+<!--                    </button>-->
                 </xpath>
             </field>
         </record>

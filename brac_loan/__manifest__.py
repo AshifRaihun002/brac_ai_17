@@ -23,8 +23,10 @@ Long description of module's purpose
 
     # always loaded
     'data': [
-        'data/loan_sequence.xml',
+        'security/loan_groups.xml',
         'security/ir.model.access.csv',
+        'security/rules.xml',
+        'data/loan_sequence.xml',
         'views/aisp_loan_view.xml',
         'views/inherit_sales_requisition.xml',
         'views/account_move.xml',

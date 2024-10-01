@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_herd_health_report_wizard" model="ir.ui.view">
+        <field name="name">herd.health.report.wizard.form</field>
+        <field name="model">herd.health.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Herd Health Report Wizard">
+                <group>
+                    <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </group>
+                <footer>
+                    <button name="preview_pdf" type="object" string="Preview" class="btn-outline-success"/>
+                    <button name="print_pdf" type="object" string="Print PDF" class="btn-outline-info"/>
+                    <button string="Cancel" class="btn-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_herd_health_report_wizard" model="ir.actions.act_window">
+        <field name="name">Herd Health Report</field>
+        <field name="res_model">herd.health.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_herd_health_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="herd_health_report_wizard_menu"
+              name="Herd Health Report"
+              action="action_herd_health_report_wizard"
+              parent="brac_animal_profile.root_brac_animal_reporting"/>
+</odoo>

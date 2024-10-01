@@ -8,12 +8,14 @@
             <field name="arch" type="xml">
                 <xpath expr="//header" position="inside">
                     <button name="action_generate_loan" type="object" string="Generate Loan"
-                            class="btn-primary" invisible="state != 'approved' or payment_type != 'credit' or loan_id != False"
+                            class="btn-primary"
+                            invisible="state != 'approved' or payment_type != 'credit' or loan_id != False"
                     />
                     <!--                    attrs="{'invisible': [('state', '!=', 'approved'), ('loan_id', '!=', False)]}"-->
                 </xpath>
-                <xpath expr="//field[@name='remaining_amount']" position="after">
-                    <field name="loan_id" readonly="1" invisible="loan_id == False"/>
+                <xpath expr="//field[@name='requisition_date']" position="after">
+                    <field name="loan_id" readonly="1" invisible="payment_type != 'credit'"/>
+                    <field name="credit_amount" invisible="payment_type != 'credit'"/>
                 </xpath>
             </field>
         </record>

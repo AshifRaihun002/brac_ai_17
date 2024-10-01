@@ -17,18 +17,18 @@
                         <field name="approval_stage_id" widget="statusbar"/>
 
 
-<!--                        <button name="button_asm" type="object" string="ASM Approve" class="btn-outline-info"-->
-<!--                                invisible="state in ('asm', 'rsm')"/>-->
-<!--                        <button name="button_rsm" type="object" string="RSM Approve" class="btn-outline-primary"-->
-<!--                                invisible="state in ('draft', 'rsm')"/>-->
+                        <!--                        <button name="button_asm" type="object" string="ASM Approve" class="btn-outline-info"-->
+                        <!--                                invisible="state in ('asm', 'rsm')"/>-->
+                        <!--                        <button name="button_rsm" type="object" string="RSM Approve" class="btn-outline-primary"-->
+                        <!--                                invisible="state in ('draft', 'rsm')"/>-->
                         <button name="create_invoice" type="object" string="Create Invoice" class="btn-outline-success"
                                 invisible="state != 'approved'"/>
                         <button name="create_sales_order" type="object" string="Create Sales Order"
                                 class="btn-outline-info" invisible="state != 'rsm'"/>
-<!--                        <field name="state" widget="statusbar" statusbar_visible="draft,asm,rsm"/>-->
+                        <!--                        <field name="state" widget="statusbar" statusbar_visible="draft,asm,rsm"/>-->
                     </header>
                     <sheet>
-<!--                        <button name="open_journal_entry" type="object" class="oe_stat_button" icon="fa-truck"/>-->
+                        <!--                        <button name="open_journal_entry" type="object" class="oe_stat_button" icon="fa-truck"/>-->
                         <group>
                             <h1>
                                 <field name="name" class="oe_inline"/>
@@ -44,6 +44,10 @@
                                 <field name="mobile"/>
                                 <field name="nid_no"/>
                                 <field name="date"/>
+                                <field name="union_id"/>
+                                <field name="thana_id"/>
+                                <field name="district_id"/>
+                                <field name="division_id"/>
                                 <field name="requisition_id" invisible="requisition_id == False"/>
                             </group>
                             <group>
@@ -53,13 +57,16 @@
                                 <field name="advance_deposit"/>
                                 <field name="loan_purpose"/>
                                 <field name="installment_qty"/>
+                                <field name="installment_category"/>
                                 <field name="due_day"/>
                                 <field name="sale_order_id" invisible="sale_order_id == False"/>
                             </group>
                         </group>
 
                         <group class="mt-3">
+                            <field name="is_approved" invisible="1"/>
                             <button name="button_installment" type="object" string="Generate Installment"
+
                                     class="btn-outline-success"/>
                         </group>
 
@@ -77,12 +84,13 @@
                             </page>
 
                             <page id="installment" string="Installment">
-                                <field name="installment_line_ids">
+                                <field name="installment_line_ids" readonly="1">
                                     <tree editable="bottom" decoration-success="status == 'paid'"
                                           decoration-danger="status == 'due'" decoration-info="status == 'draft'">
                                         <field name="name"/>
                                         <field name="from_date"/>
-                                        <field name="to_date"/>
+                                        <field name="due_date"/>
+<!--                                        <field name="to_date"/>-->
                                         <field name="amount"/>
                                         <field name="status"/>
                                     </tree>
@@ -93,6 +101,17 @@
                                 <group>
                                     <field name="extra_description"/>
                                 </group>
+                            </page>
+                            <page name="approval_history" string="Approval History">
+                                <field name="approval_history_line_ids">
+                                    <tree create="false" delete="false">
+                                        <field name="date"/>
+                                        <field name="from_stage_id"/>
+                                        <field name="to_stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="notes"/>
+                                    </tree>
+                                </field>
                             </page>
                         </notebook>
                     </sheet>
@@ -137,14 +156,14 @@
             <field name="view_mode">tree,form</field>
         </record>
 
-        <menuitem id="root_aisp_loan_menu"
-                  name="AISP Loan"
-                  web_icon="brac_loan,static/img/aisp_icon.png"
-                  sequence="30"/>
+<!--        <menuitem id="root_aisp_loan_menu"-->
+<!--                  name="AISP Loan"-->
+<!--                  web_icon="brac_loan,static/img/aisp_icon.png"-->
+<!--                  sequence="30"/>-->
 
         <menuitem id="aisp_loan"
                   name="AISP Loan"
-                  parent="root_aisp_loan_menu"
+                  parent="aisp_profile.root_aisp_profile_menu"
                   action="action_aisp_loan"
                   sequence="20"/>
     </data>

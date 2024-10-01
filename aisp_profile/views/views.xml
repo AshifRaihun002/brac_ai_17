@@ -5,10 +5,27 @@
             <field name="model">res.partner</field>
             <field name="inherit_id" ref="base.view_partner_form"/>
             <field name="arch" type="xml">
+                <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
+                    <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
+                    <!--                           options="{'no_quick_create': True}"/>-->
+                    <field name="division_id" class="o_address_state" placeholder="Division"
+                           options="{'no_quick_create': True}"/>
+                    <field name="district_id" class="o_address_state" placeholder="District"
+                           options="{'no_quick_create': True}" domain="[('division_id', '=', division_id)]"/>
+                    <field name="thana_id" class="o_address_state" placeholder="Thana"
+                           options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]"/>
+                    <field name="union_id" class="o_address_state" placeholder="Union"
+                           options="{'no_quick_create': True}" domain="[('thana_id', '=', thana_id)]"/>
+                </xpath>
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="after">
                     <field name="is_customer"/>
-                    <field name="is_vendor"/>
                     <field name="is_aisp"/>
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[1]/field[@name='vat']" position="after">
+                    <field name="asc_id" invisible="is_aisp != True and is_customer != True"
+                           required="is_aisp == True"/>
+                    <field name="zone_id" invisible="is_aisp != True and is_customer != True"/>
+                    <field name="region_id" invisible="is_aisp != True and is_customer != True"/>
                 </xpath>
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <field name="is_aisp" invisible="1"/>
@@ -16,25 +33,23 @@
                         <group>
                             <group>
                                 <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
-                                <field name="asc_id" invisible="is_aisp != True" required="is_aisp == True"/>
-                                <field name="zone_id" invisible="is_aisp != True"/>
-                                <field name="region_id" invisible="is_aisp != True"/>
-                                <field name="division_id" invisible="is_aisp != True"/>
-                                <field name="district_id" invisible="is_aisp != True"/>
-                                <field name="thana_id" invisible="is_aisp != True"/>
-                                <field name="union_id" invisible="is_aisp != True"/>
-                                <field name="upazila" invisible="is_aisp != True"/>
+
+                                <!--                                <field name="division_id" invisible="is_aisp != True"/>-->
+                                <!--                                <field name="district_id" invisible="is_aisp != True"/>-->
+                                <!--                                <field name="thana_id" invisible="is_aisp != True"/>-->
+                                <!--                                <field name="union_id" invisible="is_aisp != True"/>-->
+                                <!--                                <field name="upazila" invisible="is_aisp != True"/>-->
+                                <field name="father_name" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="mother_name" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="date_of_birth" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nid" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nid_attachment" invisible="is_aisp != True"/>
                             </group>
                             <group>
-                                <field name="father_name" invisible="is_aisp != True"/>
-                                <field name="mother_name" invisible="is_aisp != True"/>
-                                <field name="date_of_birth" invisible="is_aisp != True"/>
-                                <field name="education" invisible="is_aisp != True"/>
+                                <field name="education" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="education_certificate" invisible="is_aisp != True"/>
-                                <field name="nid" invisible="is_aisp != True"/>
-                                <field name="nid_attachment" invisible="is_aisp != True"/>
-                                <field name="nominee_name" invisible="is_aisp != True"/>
-                                <field name="nominee_nid" invisible="is_aisp != True"/>
+                                <field name="nominee_name" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nominee_nid" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="nominee_pic" invisible="is_aisp != True"/>
                                 <field name="aisp_status" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" invisible="is_aisp != True" required="is_aisp == True"/>
@@ -46,10 +61,27 @@
 
                 <xpath expr="//sheet/group[1]/group[1]/span[@name='address_name']" position="before">
                     <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
-                    <field name="zone_id" invisible="is_aisp != True"/>
-                    <field name="region_id" invisible="is_aisp != True"/>
+                    <!--                    <field name="zone_id" invisible="is_aisp != True"/>-->
+                    <!--                    <field name="region_id" invisible="is_aisp != True"/>-->
                 </xpath>
             </field>
         </record>
+
+        <record id="aisp_profile_menu" model="ir.actions.act_window">
+            <field name="name">Aisp Management</field>
+            <field name="res_model">res.partner</field>
+            <field name="view_mode">kanban,tree,form</field>
+            <field name="domain">['|',('is_aisp', '=', True),('is_customer', '=', True)]</field>
+        </record>
+
+        <menuitem id="root_aisp_profile_menu"
+                  name="AISP Management"
+                  web_icon="aisp_profile,static/img/aisp_icon.png"
+                  sequence="30"/>
+        <menuitem id="aisp_profile"
+                  name="AISP Profile"
+                  parent="root_aisp_profile_menu"
+                  action="aisp_profile_menu"
+                  sequence="5"/>
     </data>
 </odoo>
