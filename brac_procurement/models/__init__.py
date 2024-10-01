@@ -16,6 +16,9 @@ from . import brac_framework_agreement
 from . import single_source_requisition
 from . import purchase_order_custom
 from . import supplier_custom_fields
+from . import account_move_custom
+from . import stock_picking_inherite
+from . import procurement_plan
 
 
 

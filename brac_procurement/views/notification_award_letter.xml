@@ -7,7 +7,13 @@
         <field name="arch" type="xml">
             <form string="Brac NOAL Form" create="true" edit="true">
                 <hedder>
-                    <button name="action_send_email" type="object" string="Send Email" class="oe_highlight"/>
+                    <button name="action_send_email" type="object" string="Send Email" class="oe_highlight" invisible="state in ('reject','accept')"/>
+
+                    <button name="action_send_rejection_email" type="object" string="Reject" class="btn-danger"
+                            invisible="state in ('reject','accept')" />
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,accept,reject" readonly="1"/>
+
                 </hedder>
                 <sheet>
                     <group>
@@ -78,8 +84,9 @@
 
     <!-- Menu Item to access Brac Evaluation Criteria -->
     <menuitem id="menu_brac_notification_award"
-              name="Notification Award Brac"
-              parent="purchase.menu_purchase_root"
+              name="NOAL"
+              parent="purchase.menu_procurement_management"
               action="action_brac_notification_award"
-              sequence="20"/>
+              sequence="12"/>
+
 </odoo>

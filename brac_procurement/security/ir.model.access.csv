@@ -88,6 +88,38 @@ access_vat_circle_admin,access_vat_circle_admin,model_vat_circle,base.group_erp_
 access_brac_purchase_template_user,brac.purchase.template user,model_po_terms_condition,base.group_user,1,1,1,1
 access_purchase_approval_history_manager,brac.purchase.approval.history.manager,model_po_approval_history,base.group_user,1,1,1,0
 
+access_invoice_approval_history_manager,brac.invoice.approval.history.manager,model_invoice_approval_history,base.group_user,1,1,1,0
+
+access_po_price_history_manager,brac.po.price.history.manager,model_purchase_order_line_price_history,base.group_user,1,1,1,0
+
+access_po_delivery_schedule_wizard,access_po_delivery_schedule_wizard,brac_procurement.model_purchase_delivery_schedule_wizard,base.group_user,1,1,1,0
+
+access_po_delivery_schedule,access_po_delivery_schedule,brac_procurement.model_purchase_delivery_schedule,base.group_user,1,1,1,0
+
+
+
+access_stock_picking_qc_wizard,access_stock_picking_qc_wizard,model_stock_picking_qc_wizard,base.group_user,1,1,1,1
+access_stock_picking_qc_wizard,access_stock_picking_qc_wizard,model_stock_picking_qc_wizard_line,base.group_user,1,1,1,1
+
+
+brac_procurement.access_picking_qc_wizard,access_picking_qc_wizard,brac_procurement.model_stock_picking_qc_wizard,base.group_user,1,1,1,1
+brac_procurement.access_picking_qc_wizard_line,access_picking_qc_wizard_line,brac_procurement.model_stock_picking_qc_wizard_line,base.group_user,1,1,1,1
+access_grn_approval_history_manager,brac.purchase.grn.approval.history.manager,model_grn_approval_history,base.group_user,1,1,1,0
+access_qc_process_line_history_manager,brac.purchase.qc.process.history.line.manager,model_stock_picking_qc_product_line,base.group_user,1,1,1,0
+
+brac_procurement.access_sent_back_wizard_po,access_sent_back_wizard_po,brac_procurement.model_sent_back_wizard_po,base.group_user,1,1,1,1
+brac_procurement.access_sent_back_wizard_invoice,access_sent_back_wizard_invoice,brac_procurement.model_sent_back_wizard_invoice,base.group_user,1,1,1,1
+brac_procurement.access_sent_back_wizard_pplan,access_sent_back_wizard_pplan,brac_procurement.model_sent_back_wizard_pplan,base.group_user,1,1,1,1
+
+access_procurement_plan_manager,access_procurement_plan_manager,model_procurement_plan,group_procurement_manager,1,1,1,1
+access_procurement_plan_user,access_procurement_plan_user,model_procurement_plan,group_procurement_user,1,1,1,0
+access_procurement_plan_line_manager,access_procurement_plan_line_manager,model_procurement_plan_line,group_procurement_manager,1,1,1,1
+access_procurement_plan_line_user,access_procurement_plan_line_user,model_procurement_plan_line,group_procurement_user,1,1,1,0
+access_pplan_approval_history_manager,brac.purchase.pplan.approval.history.manager,model_proplan_approval_history,base.group_user,1,1,1,0
+
+
+access_purchase_registry_report_wizard,access_purchase_registry_report_wizard,model_purchase_order_report_wizard,base.group_user,1,1,1,1
+
 
 
 

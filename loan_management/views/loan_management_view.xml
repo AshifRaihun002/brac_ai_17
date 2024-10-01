@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Loan Management Tree View -->
+    <record id="view_employee_loan_management_tree" model="ir.ui.view">
+        <field name="name">employee.loan.management.tree</field>
+        <field name="model">employee.loan.management</field>
+        <field name="arch" type="xml">
+            <tree string="Employee Loans">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="loan_type"/>
+                <field name="loan_amount"/>
+                <field name="number_of_installment"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Loan Management Form View -->
+    <record id="view_employee_loan_management_form" model="ir.ui.view">
+        <field name="name">employee.loan.management.form</field>
+        <field name="model">employee.loan.management</field>
+        <field name="arch" type="xml">
+            <form string="Employee Loan Management" create="true" edit="true">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirm,approval_pending,disbursed,done,cancel" readonly="1"/>
+
+                    <field name="stage_id"
+                           domain="[('config_id.approval_type','=','loan')]"
+                           widget="statusbar"/>
+
+                    <button string="Confirm"
+                            name="action_confirm"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state in ('done','confirm','disbursed','approval_pending')"/>
+
+                    <button string="Loan Schedule"
+                            name="generate_schedules"
+                            type="object"
+                            class="oe_highlight" invisible="state in ('done','approval_pending','disbursed','draft')" groups="loan_management.group_loan_manager,loan_management.group_loan_accountant"/>
+                    <button string="Approve"
+                            name="approve_loan"
+                            type="object"
+                            class="oe_highlight" invisible="state in ('done','disbursed','draft')"/>
+
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                            invisible="state in ('cancel','done','draft','disbursed')"/>
+
+                    <button string="Disbursed" name="action_create_journal_entry" type="object" class="oe_highlight"
+                            invisible="state in ('confirm','approval_pending','cancel','draft','disbursed')"/>
+
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="loan_type"/>
+                            <field name="loan_amount"/>
+                            <field name="installment_amount"
+                                   readonly="state in ('done','disbursed','approval_pending')"/>
+                            <field name="rate_of_interest" options="{'no_create': False, 'no_open': False}"
+                                   class="oe_inline" widget="percentage" invisible="apply_interest == 0"
+                                   readonly="state in ('done','disbursed')"/>
+
+                            <field name="repayment_date"/>
+                        </group>
+                        <group>
+                            <field name="number_of_installment"/>
+                            <label for="due_days" string="Due Days"
+                                   readonly="state in ('done', 'cancel')"/>
+                            <div>
+                                <field name="due_days" style="width: 3rem;"
+                                       readonly="state in ('done', 'cancel')"/>
+                                <field name="period_type" class="oe_inline" readonly="state in ('done', 'cancel')"/>
+                            </div>
+
+                            <field name="apply_interest" widget="boolean_toggle"
+                                   readonly="state in ('done','disbursed','approval_pending')"/>
+                            <field name="loan_amount_with_interest" invisible="apply_interest == 0"/>
+                            <field name="disbursed_date" widget="datetime"/>
+
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Loan Installments">
+                            <field name="line_ids" readonly="state in ('done','disbursed','approval_pending')">
+                                <tree create="false" edit="true" delete="false">
+                                    <field name="name"/>
+                                    <field name="schedule_date"/>
+                                    <field name="installment"/>
+                                    <field name="num_installment"/>
+                                    <field name="state"/>
+                                    <field name="account_move_id" widget="many2one"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Approval History">
+                            <field name="loan_approval_history_ids"
+                                   readonly="state in ('done','disbursed','approval_pending')">
+                                <tree create="false" edit="true" delete="false">
+                                    <field name="date"/>
+                                    <!--                                        <field name="from_stage"/>-->
+                                    <field name="stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="action_type"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Account Info" groups="loan_management.group_loan_accountant">
+                            <group readonly="state=='disbursed'" groups="loan_management.group_loan_accountant">
+                                <field name="loan_journal_id" widget="many2one"
+                                       readonly="state in ('disbursed','done')"/>
+                                <field name="payment_journal_id" widget="many2one"
+                                       readonly="state in ('disbursed','done')"/>
+                                <field name="adjustment_account_id" widget="many2one"
+                                       readonly="state in ('disbursed','done')"/>
+                                <field name="account_move_id" widget="many2one"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_loan_management_search" model="ir.ui.view">
+        <field name="name">loan.management.search</field>
+        <field name="model">employee.loan.management</field>
+        <field name="arch" type="xml">
+            <search string="Search Loan Management">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="loan_type"/>
+                <field name="rate_of_interest"/>
+                <field name="number_of_installment"/>
+                <!--                    <field name="budget_code"/>-->
+                <field name="state"/>
+                <!--                    <field name="procurement_method"/>-->
+            </search>
+        </field>
+    </record>
+
+    <!-- Loan Management Action -->
+    <record id="action_employee_loan_management" model="ir.actions.act_window">
+        <field name="name">Employee Loan Management</field>
+        <field name="res_model">employee.loan.management</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_employee_loan_management_tree"/>
+        <field name="search_view_id" ref="view_loan_management_search"/>
+    </record>
+
+    <record id="action_loan_approval" model="ir.actions.act_window">
+        <field name="name">Employee Loan Approval</field>
+        <field name="res_model">approval.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_approval_type': 'loan','default_has_employee_id': 1}</field>
+        <field name="domain">[('approval_type', '=', 'loan')]</field>
+    </record>
+
+    <!-- Loan Management Menu -->
+    <menuitem id="menu_employee_loan_management_root" name="Employee Loan Management" parent="hr.menu_hr_root" sequence="10"/>
+    <menuitem id="menu_loan_config" name="Configuration" parent="menu_employee_loan_management_root" sequence="20"/>
+    <menuitem id="menu_loan_approval_config" name="Loan Approval Config" parent="menu_loan_config"
+              action="action_loan_approval" sequence="15"/>
+
+    <menuitem id="menu_employee_loan_management" name="Employee Loans" parent="menu_employee_loan_management_root"
+              action="action_employee_loan_management" sequence="10"/>
+</odoo>

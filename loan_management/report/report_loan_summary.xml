@@ -1,0 +1,188 @@
+<odoo>
+    <template id="employee_loan_external_layout_standard">
+
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+             t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+
+        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+            <div class="row border">
+                <div class="col-12">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td>Developed By. MISL</td>
+                                <td>User:
+                                    <t t-esc="env.user.name"/>
+                                </td>
+                                <td>Printing Date &amp; Time:
+                                    <t t-esc="current_time"/>
+                                </td>
+                                <td>Page:
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="employee_loan_external_layout">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+
+        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+            <t t-out="0"/>
+        </t>
+        <t t-else="else" t-call="loan_management.employee_loan_external_layout_standard">
+            <t t-out="0"/>
+        </t>
+
+    </template>
+
+
+    <template id="report_loan_summary">
+        <t t-call="loan_management.employee_loan_external_layout">
+            <main>
+                <t t-foreach="docs" t-as="doc">
+                    <div class="page o_content_pdf">
+                        <div class="oe_structure">
+                            <!-- Header Section -->
+                            <div class="row">
+                                <div class="col-3">
+                                    <img width="120px" height="60px"
+                                         t-attf-src="/loan_management/static/src/brac_logo.png"
+                                         alt="Logo"/>
+                                </div>
+                                <div class="col-6 text-center" style="display:flex; align-items:center;">
+                                    <h4>Employee Loan Summary</h4>
+                                </div>
+                            </div>
+
+                            <br/>
+                            <br/>
+                            <br/>
+
+                            <!-- Loan Details Section -->
+                            <div class="oe_structure">
+                                <div class="row">
+
+                                    <div class="col-6">
+                                        <p>
+                                            <strong>Loan Reference:</strong>
+                                            <t t-esc="doc.name"/>
+                                        </p>
+                                        <p>
+                                            <strong>Employee Name:</strong>
+                                            <t t-esc="doc.employee_id.name"/>
+                                        </p>
+                                        <p>
+                                            <strong>Department:</strong>
+                                            <t t-esc="doc.employee_id.department_id.name"/>
+                                        </p>
+                                        <p>
+                                            <strong>Loan Type:</strong>
+                                            <t t-esc="doc.loan_type"/>
+                                        </p>
+                                        <p>
+                                            <strong>Interest Rate:</strong>
+                                            <t t-set="interest" t-value="doc.rate_of_interest*100"/>
+                                            <t t-esc="interest"/>
+                                        </p>
+
+                                    </div>
+                                    <div class="col-6">
+                                        <p>
+                                            <strong>Principal Amount:</strong>
+                                            <t t-esc="doc.loan_amount"/>
+                                        </p>
+                                        <p t-if="doc.rate_of_interest > 0">
+                                            <strong>Loan Amount With Interest:</strong>
+                                            <t t-esc="doc.loan_amount_with_interest"/>
+                                        </p>
+                                        <p>
+                                            <strong>Loan Status:</strong>
+                                            <t t-esc="doc.state"/>
+                                        </p>
+                                        <p>
+                                            <strong>Repayment Date:</strong>
+                                            <t t-esc="doc.repayment_date"/>
+                                        </p>
+                                        <p>
+                                            <strong>Disbursed Date:</strong>
+                                            <t t-esc="doc.disbursed_date"/>
+                                        </p>
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+                            <!-- Installment Details Section -->
+                            <div class="col-12 text-center" style="display:flex; align-items:center;">
+                                <h3>Installments</h3>
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th style="border: 1px solid #000; padding: 8px;">Serial</th>
+                                            <th style="border: 1px solid #000; padding: 8px;">Schedule Date</th>
+                                            <th style="border: 1px solid #000; padding: 8px;">Installment Amount</th>
+                                            <th style="border: 1px solid #000; padding: 8px;">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-set="serial_no" t-value="0"/>
+                                        <t t-foreach="doc.line_ids" t-as="line">
+                                            <tr>
+                                                <td style="border: 1px solid #000; padding: 8px;">
+                                                    <t t-esc="serial_no + 1"/>
+                                                </td>
+                                                <td style="border: 1px solid #000; padding: 8px;">
+                                                    <t t-esc="line.schedule_date"/>
+                                                </td>
+                                                <td style="border: 1px solid #000; padding: 8px;">
+                                                    <t t-esc="line.installment"/>
+                                                </td>
+                                                <td style="border: 1px solid #000; padding: 8px;">
+                                                    <t t-esc="line.state"/>
+                                                </td>
+                                            </tr>
+                                            <t t-set="serial_no" t-value="serial_no + 1"/>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Footer Section -->
+                            <div>
+                                <p>
+                                    <strong>Generated on:</strong>
+                                    <t t-esc="doc.create_date"/>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </main>
+        </t>
+    </template>
+</odoo>

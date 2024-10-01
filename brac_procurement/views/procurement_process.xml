@@ -156,7 +156,8 @@
 <!--        </record>-->
 
         <!-- Menu Item -->
-        <menuitem id="menu_procurement_process" name="Procurement Processes" parent="purchase.menu_purchase_root" action="action_procurement_process" sequence="14"/>
+        <menuitem id="menu_procurement" name="Procurement" parent="purchase.menu_purchase_root" sequence="20"/>
+        <menuitem id="menu_procurement_process" name="Procurement Processes" parent="brac_procurement.menu_procurement" action="action_procurement_process" sequence="14"/>
 
 <!--        <menuitem id="menu_procurement_config" name="Configuration" parent="menu_procurement_root" sequence="20"/>-->
 

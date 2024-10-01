@@ -11,6 +11,8 @@
                         <field name="name"/>
                         <field name="company_id"/>
                         <field name="terms_type" widget="radio"/>
+                        <field name="subject"/>
+                        <field name="assign_user_id"/>
                         <field name="brac_terms_condition" widget="html"/>
                     </group>
                 </sheet>

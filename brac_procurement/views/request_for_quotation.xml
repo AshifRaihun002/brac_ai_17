@@ -69,8 +69,9 @@
                         </group>
                         <group>
                             <field name="remarks"/>
+                            <field name="subject"/>
                             <field name="copy_from_requisition" options="{'no_create': False, 'no_open': False}"
-                                           widget="boolean_toggle"/>
+                                   widget="boolean_toggle"/>
                         </group>
                         <notebook>
                             <page string="RFQ Lines">
@@ -88,9 +89,11 @@
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
+                                        <field name="requisition_id" readonly="1"/>
+                                        <field name="requisition_line_id" readonly="1"/>
                                         <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
-                                                icon="fa-check" invisible="parent.copy_from_requisition != False"/>
+                                                icon="fa-building" invisible="parent.copy_from_requisition != False"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -169,26 +172,33 @@
                             </page>
 
                             <page string="Tender Template">
-                                <field name="brac_tender_template" options="{'no_create': False, 'no_open': False}">
-                                </field>
+                                <group>
+                                    <field name="brac_tender_template_id"
+                                           options="{'no_create': False, 'no_open': False}" widget=""/>
+                                    <field name="tender_type"/>
+                                    <field name="tender_doc"/>
+                                </group>
+
                             </page>
 
-                            <page string="Tender Submission Detes">
+                            <page string="Tender Submission Dates">
 
                                 <group readonly="state in ('done', 'cancel')">
-                                    <field name="tender_submission_date" widget="date" readonly="state in ('done', 'cancel')"/>
+                                    <field name="tender_submission_date" widget="date"
+                                           readonly="state in ('done', 'cancel')"/>
                                     <field name="tender_opening_date" options="{'no_create': False, 'no_open': False}"
                                            widget="date" readonly="state in ('done', 'cancel')"/>
                                     <field name="submission_place" readonly="state in ('done', 'cancel')"/>
                                     <field name="opening_place" readonly="state in ('done', 'cancel')"/>
                                     <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"
                                            widget="boolean_toggle"/>
+                                    <label for="offer_validity_date" string="Offer Validity Days" readonly="state in ('done', 'cancel')"/>
+                                    <div>
+                                        <field name="offer_validity_date" style="width: 3rem;" readonly="state in ('done', 'cancel')"/>
+                                        <field name="period_type" class="oe_inline" readonly="state in ('done', 'cancel')"/>
+                                    </div>
                                 </group>
-                                <group>
 
-                                    <field name="offer_validity_date" style="width:2rem;"/>Days
-
-                                </group>
 
                             </page>
                             <page string="Tender Documents Fees and Security Money">
@@ -224,8 +234,6 @@
 
                             <page string="Performance Security">
                                 <group>
-                                    <!--                                    <field name="recommender"/>-->
-                                    <!--                                    <field name="approver"/>-->
                                     <field name="performance_template_id" widget="many2one"/>
                                     <field name="security_description" widget="html"/>
                                 </group>
@@ -243,15 +251,6 @@
                                         <field name="com_contract" widget="phone"/>
                                     </tree>
                                 </field>
-                                <!--                                <group>-->
-                                <!--                                    <field name="member_type" widget="radio"/>-->
-                                <!--                                    <field name="request_type"/>-->
-                                <!--                                    <field name="committee_type"/>-->
-                                <!--                                    <field name="recommender" widget="many2one"/>-->
-                                <!--                                    <field name="approver" widget="many2one"/>-->
-                                <!--                                    <field name="com_email" widget="email"/>-->
-                                <!--                                    <field name="com_contract" widget="phone"/>-->
-                                <!--                                </group>-->
                             </page>
                         </notebook>
                     </sheet>
@@ -299,8 +298,9 @@
 
         <!-- Menu Item -->
         <!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
-        <menuitem id="menu_request_for_quotation" name="Requests for Quotation" parent="purchase.menu_purchase_root"
-                  action="action_request_for_quotation" sequence="14"/>
+        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"
+                  parent="brac_procurement.menu_procurement"
+                  action="action_request_for_quotation" sequence="15"/>
 
         <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
 
