@@ -27,6 +27,8 @@ Long description of module's purpose
         'data/ir_cron_data.xml',
         'report/stock_report.xml',
         'views/stock_location_view.xml',
+        'views/res_config_settings_view.xml',
+        'views/product_template_view.xml',
         'wizard/stock_report_wizard_view.xml',
     ],
     # only loaded in demonstration mode
