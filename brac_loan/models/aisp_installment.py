@@ -11,6 +11,8 @@ class AispInstallment(models.Model):
     account_move_id = fields.Many2one("account.move")
     payment_id = fields.Many2one("account.payment")
     amount = fields.Float(string="Amount", readonly=True)
-    status = fields.Selection([('draft', 'Draft'), ('due', 'Due'), ('paid', 'Paid')])
+    status = fields.Selection([('draft', 'Draft'), ('due', 'Due'), ('paid', 'Paid')], default='draft')
     from_date = fields.Date(string='Installment Date')
-    to_date = fields.Date(string='Due Date')
+    due_date = fields.Date(string='Due Date')
+    to_date = fields.Date(string='End Date')
+    

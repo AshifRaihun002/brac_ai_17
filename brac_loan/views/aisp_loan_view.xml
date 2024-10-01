@@ -58,6 +58,7 @@
                                 <field name="loan_purpose"/>
                                 <field name="installment_qty"/>
                                 <field name="installment_category"/>
+                                <field name="due_day"/>
                                 <field name="sale_order_id" invisible="sale_order_id == False"/>
                             </group>
                         </group>
@@ -65,7 +66,7 @@
                         <group class="mt-3">
                             <field name="is_approved" invisible="1"/>
                             <button name="button_installment" type="object" string="Generate Installment"
-                                    invisible="is_approved == True"
+
                                     class="btn-outline-success"/>
                         </group>
 
@@ -83,12 +84,13 @@
                             </page>
 
                             <page id="installment" string="Installment">
-                                <field name="installment_line_ids">
+                                <field name="installment_line_ids" readonly="1">
                                     <tree editable="bottom" decoration-success="status == 'paid'"
                                           decoration-danger="status == 'due'" decoration-info="status == 'draft'">
                                         <field name="name"/>
                                         <field name="from_date"/>
-                                        <field name="to_date"/>
+                                        <field name="due_date"/>
+<!--                                        <field name="to_date"/>-->
                                         <field name="amount"/>
                                         <field name="status"/>
                                     </tree>
