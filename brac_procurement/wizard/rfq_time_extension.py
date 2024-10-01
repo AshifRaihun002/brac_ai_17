@@ -19,16 +19,40 @@ class RFQTimeExtensionWizard(models.TransientModel):
     proposal_submission_date = fields.Datetime(string='Proposal Submission Date')
     proposal_opening_date = fields.Datetime(string='Proposal Opening Date')
 
+    # def action_time_extension(self):
+    #     self.ensure_one()
+    #     # Get the context and other required data
+    #     context = self.env.context
+    #     # Find the relevant RFQ record(s) to update, e.g., by using some domain or context
+    #     rfq_record = self.env['request.for.quotation'].search([('id', '=', self.rfq_id.id)], limit=1)
+    #
+    #     if rfq_record:
+    #         # Update the delivery schedule fields
+    #         rfq_record.write({
+    #             'tender_submission_date': self.submission_date,
+    #             'tender_opening_date': self.opening_date,
+    #         })
+
     def action_time_extension(self):
         self.ensure_one()
         # Get the context and other required data
         context = self.env.context
-        # Find the relevant RFQ record(s) to update, e.g., by using some domain or context
+
+        # Find the relevant RFQ record(s) to update
         rfq_record = self.env['request.for.quotation'].search([('id', '=', self.rfq_id.id)], limit=1)
 
         if rfq_record:
-            # Update the delivery schedule fields
-            rfq_record.write({
-                'tender_submission_date': self.submission_date,
-                'tender_opening_date': self.opening_date,
-            })
+            # Prepare values to update only if new data is provided
+            values_to_update = {}
+
+            # Check if submission_date is provided (not blank)
+            if self.submission_date:
+                values_to_update['tender_submission_date'] = self.submission_date
+
+            # Check if opening_date is provided (not blank)
+            if self.opening_date:
+                values_to_update['tender_opening_date'] = self.opening_date
+
+            # Update only if there's something to update
+            if values_to_update:
+                rfq_record.write(values_to_update)

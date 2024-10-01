@@ -1,0 +1,33 @@
+<odoo>
+    <data noupdate="1">
+        <!-- Define the module category for Purchase Requisitions -->
+        <record id="module_category_iou_management" model="ir.module.category">
+            <field name="name">Iou Management</field>
+            <field name="description">Module for managing loan Management.</field>
+            <field name="sequence" eval="10"/>
+        </record>
+
+        <!-- Define a group for purchase requisition managers -->
+        <record id="group_iou_manager" model="res.groups">
+            <field name="name">Iou Approver</field>
+            <field name="category_id" ref="module_category_iou_management"/>
+        </record>
+
+        <!-- Define a group for purchase requisition users -->
+        <record id="group_iou_user" model="res.groups">
+            <field name="name">Iou User</field>
+            <field name="category_id" ref="module_category_iou_management"/>
+        </record>
+
+        <record id="group_iou_request" model="res.groups">
+            <field name="name">Iou Requester</field>
+            <field name="category_id" ref="module_category_iou_management"/>
+        </record>
+
+        <record id="group_iou_accountant" model="res.groups">
+            <field name="name">Iou Accountant</field>
+            <field name="category_id" ref="module_category_iou_management"/>
+        </record>
+
+    </data>
+</odoo>

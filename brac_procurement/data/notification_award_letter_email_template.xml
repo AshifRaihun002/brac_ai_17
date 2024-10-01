@@ -15,12 +15,39 @@
                     <br> The Notification Award is Defined For the Vendor:
                     <p>Date: <strong>${object.date}</strong></p>
                     ]]>
-                    <span style="font-weight:bold;" t-out="object.rfq_id.name or ''">RFQ-2024-001</span><br></br>
-                    <span style="font-weight:bold;" t-out="object.date or ''">1</span><br> </br>
-                    <span style="font-weight:bold" t-out="object.initiator.name or ''"> </span>
+                    <span style="font-weight:bold;" t-out="object.rfq_id.name or ''">RFQ-2024-001</span>
+                    <br></br>
+                    <span style="font-weight:bold;" t-out="object.date or ''">1</span>
+                    <br></br>
+                    <span style="font-weight:bold" t-out="object.initiator.name or ''"></span>
                 </div>
             </field>
-<!--            <field name="report_template_ids" ref="action_report_notification_award"/>-->
+            <!--            <field name="report_template_ids" ref="action_report_notification_award"/>-->
+            <field name="report_template_ids" eval="[(4, ref('brac_procurement.action_report_notification_award'))]"/>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="notification_rejection_letter_email_template" model="mail.template">
+            <field name="name">Notification Rejection Letter</field>
+            <field name="model_id" ref="brac_procurement.model_notification_award_letter"/>
+            <field name="subject">Rejection Notification - ${object.name}</field>
+            <field name="email_from">${(user.email or '').strip()}</field>
+            <field name="email_to">${object.partner_id.email|safe}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <![CDATA[
+            <p>Dear ${object.partner_id.name},</p>
+            <p>We regret to inform you that your application for the award has been rejected.</p>
+            <p>Best regards,</p>
+            <p>${user.name}</p>
+
+            ]]>     <span style="font-weight:bold;" t-out="object.rfq_id.name or ''">RFQ-2024-001</span>
+                    <br></br>
+                    <span style="font-weight:bold;" t-out="object.date or ''">1</span>
+                    <br></br>
+                    <span style="font-weight:bold" t-out="object.initiator.name or ''"></span>
+                </div>
+            </field>
             <field name="report_template_ids" eval="[(4, ref('brac_procurement.action_report_notification_award'))]"/>
             <field name="auto_delete" eval="True"/>
         </record>

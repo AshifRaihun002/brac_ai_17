@@ -1,0 +1,15 @@
+<odoo>
+    <data noupdate="1">
+        <!-- Define a group for procurement managers -->
+        <record id="group_procurement_manager" model="res.groups">
+            <field name="name">Procurement Manager</field>
+            <field name="category_id" ref="base.module_category_procurement"/>
+        </record>
+
+        <!-- Define a group for procurement users -->
+        <record id="group_procurement_user" model="res.groups">
+            <field name="name">Procurement User</field>
+            <field name="category_id" ref="base.module_category_procurement"/>
+        </record>
+    </data>
+</odoo>

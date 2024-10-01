@@ -98,13 +98,13 @@
                             </p>
                             <p>
                                 <strong>Attn:</strong>
-                                <t t-esc="doc.partner_id.child_ids[0].name"/>
+                                <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].name"/>
                                 ,
-                                <t t-esc="doc.partner_id.child_ids[0].function"/>
+                                <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].function"/>
                                 ,
-                                <t t-esc="doc.partner_id.child_ids[0].phone"/>
+                                <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].phone"/>
                                 ,
-                                <t t-esc="doc.partner_id.child_ids[0].email"/>
+                                <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].email"/>
                             </p>
                             <p>
                                 <strong>Subject:</strong>

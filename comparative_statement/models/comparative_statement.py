@@ -145,7 +145,7 @@ class ComparativeStatement(models.Model):
                 self.env['cs.approval.history'].create(history_data)
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
-                record.line_ids.state = 'done'
+                # record.line_ids.state = 'done'
                 self.env['cs.approval.history'].create(history_data)
             else:
                 # If no next stage, raise an error (this should technically not happen)

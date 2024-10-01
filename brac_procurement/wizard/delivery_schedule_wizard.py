@@ -13,7 +13,6 @@ class DeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
-
     requisition_line = fields.Many2one(comodel_name='brac.purchase.requisition.line', string=" Requisition Line Ref",
                                        required=True,
                                        ondelete='cascade',
@@ -22,7 +21,9 @@ class DeliveryScheduleWizard(models.TransientModel):
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
-    delivery_qty = fields.Float(string='Delivery Quantity', required=True)
+    original_qty = fields.Float(string='Quantity', required=True)
+    selected_qty = fields.Float(string='Selected Quantity', required=True)
+    delivery_qty = fields.Float(string='Delivery Quantity', required=False, compute='_compute_remaining_qty', store=True, readonly=False)
     assigned_date = fields.Datetime(string='Assigned Date', required=True)
     accepted_date = fields.Datetime(string='Accepted Date', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
@@ -30,12 +31,34 @@ class DeliveryScheduleWizard(models.TransientModel):
     source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
+    @api.depends('selected_qty', 'original_qty')
+    def _compute_remaining_qty(self):
+        for record in self:
+            # Calculate the remaining quantity
+            record.delivery_qty = record.original_qty - record.selected_qty
+
+    @api.constrains('delivery_qty')
+    def _check_delivery_qty(self):
+        for record in self:
+            remaining_qty = record.original_qty - record.selected_qty
+            if record.delivery_qty > remaining_qty:
+                raise ValidationError(
+                    _("Delivery quantity exceeds the available quantity! Remaining quantity is %s." % remaining_qty))
+
     def action_create_delivery_schedule(self):
         self.ensure_one()
-        # Get the context and other required data
-        context = self.env.context
-        # Create delivery schedule
-        self.env['purchase.requisition.delivery.schedule'].create({
+
+        # Check if delivery_qty is within allowed limits
+        if self.delivery_qty <= 0:
+            raise ValidationError(_("Delivery quantity must be greater than zero."))
+
+        # Ensure that delivery_qty does not exceed the remaining quantity
+        remaining_qty = self.original_qty - self.selected_qty
+        if self.delivery_qty > remaining_qty:
+            raise ValidationError(_("Delivery quantity exceeds the available quantity!"))
+
+        # Create the delivery schedule
+        delivery_schedule = self.env['purchase.requisition.delivery.schedule'].create({
             'requisition_id': self.requisition_id.id,
             'product_id': self.product_id.id,
             'uom_id': self.uom_id.id,
@@ -46,4 +69,52 @@ class DeliveryScheduleWizard(models.TransientModel):
             'receive_date': self.receive_date,
             'delivery_place': self.delivery_place.id,
             'source_location': self.source_location.id,
+        })
+
+        # Update the selected quantity in the requisition line by adding the current delivery quantity
+        requisition_line = self.requisition_line
+        if requisition_line:
+            requisition_line.selected_qty += self.delivery_qty  # Increment the selected quantity
+
+
+class PurchaseDeliveryScheduleWizard(models.TransientModel):
+    _name = 'purchase.delivery.schedule.wizard'
+
+    purchase_id = fields.Many2one(
+        comodel_name='purchase.order',
+        string="Purchase Order",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False)
+
+    order_line = fields.Many2one(comodel_name='purchase.order.line', string=" Purchase Order Line",
+                                 required=True,
+                                 ondelete='cascade',
+                                 index=True,
+                                 copy=False)
+
+    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
+    assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
+    date = fields.Date('Scheduled Delivery Date', required=True)
+    quantity = fields.Float('Scheduled Quantity', required=True)
+    delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
+
+    def action_delivery_schedule(self):
+        self.ensure_one()
+        # Get the context and other required data
+        context = self.env.context
+        # Create delivery schedule
+        self.env['purchase.delivery.schedule'].create({
+            'purchase_id': self.purchase_id.id,
+            'product_id': self.product_id.id,
+            'order_line_id': self.order_line.id,
+            'assign_person': self.assign_person.id,
+            'quantity': self.quantity,
+            'date': self.date,
+            'delivery_place': self.delivery_place.id,
+            # 'accepted_date': self.accepted_date,
+            # 'receive_date': self.receive_date,
+            # 'delivery_place': self.delivery_place.id,
+            # 'source_location': self.source_location.id,
         })

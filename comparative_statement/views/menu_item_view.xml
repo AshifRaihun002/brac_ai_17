@@ -9,16 +9,16 @@
     <menuitem id="menu_quotation_order" name="Quotation Order" parent="menu_comparative_statement_root"
               action="quotation_order_action" sequence="12"/>
 
-    <menuitem id="menu_rfq_quotation_order" name="Quotation Order" parent="purchase.menu_purchase_root"
+    <menuitem id="menu_rfq_quotation_order" name="Quotation Order" parent="brac_procurement.menu_procurement"
               action="quotation_order_action" sequence="16"/>
 
     <!-- Menu Item -->
-    <menuitem id="menu_comparative_statement" name="Comparative Statement" parent="menu_comparative_statement_root"
+    <menuitem id="menu_comparative_statement" name="Comparative Statement" parent="brac_procurement.menu_procurement"
               action="comparative_statement_action" sequence="11"/>
 
    <!-- Menu Item -->
-    <menuitem id="menu_on_rfq_comparative_statement" name="Comparative Statement" parent="purchase.menu_purchase_root"
-              action="comparative_statement_action" sequence="15"/>
+<!--    <menuitem id="menu_on_rfq_comparative_statement" name="Comparative Statement" parent="purchase.menu_purchase_root"-->
+<!--              action="comparative_statement_action" sequence="15"/>-->
 
 
 

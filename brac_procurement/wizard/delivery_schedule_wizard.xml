@@ -13,6 +13,8 @@
                             <field name="product_id" readonly="1"/>
                             <field name="uom_id"/>
                             <field name="assign_person"/>
+                            <field name="original_qty"/>
+                            <field name="selected_qty"/>
                             <field name="delivery_qty"/>
                             <field name="assigned_date"/>
                             <field name="accepted_date"/>
@@ -36,5 +38,47 @@
             <field name="view_id" ref="delivery_schedule_form"/>
             <field name="target">new</field>
         </record>
+
+
+
+
+        <record id="purchase_delivery_schedule_form" model="ir.ui.view">
+            <field name="name">purchase.delivery.schedule.form</field>
+            <field name="model">purchase.delivery.schedule.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Delivery Schedule">
+                    <sheet>
+                        <group>
+                            <field name="purchase_id" invisible="0"/>
+                            <field name="order_line" invisible="0"/>
+                            <field name="product_id" readonly="1"/>
+<!--                            <field name="uom_id"/>-->
+                            <field name="assign_person"/>
+                            <field name="quantity"/>
+                            <field name="date"/>
+                            <field name="delivery_place"/>
+<!--                            <field name="accepted_date"/>-->
+<!--                            <field name="receive_date"/>-->
+<!--                            <field name="delivery_place"/>-->
+<!--                            <field name="source_location"/>-->
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="action_delivery_schedule" string="Save Data" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+
+        <record id="action_delivery_schedule" model="ir.actions.act_window">
+            <field name="name">Delivery Schedule</field>
+            <field name="res_model">purchase.delivery.schedule.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="purchase_delivery_schedule_form"/>
+            <field name="target">new</field>
+        </record>
+
     </data>
 </odoo>
