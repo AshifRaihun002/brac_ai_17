@@ -8,11 +8,6 @@ class Union(models.Model):
     name = fields.Char(required=True, string='Union')
     # region_id = fields.Many2one('misl.region', string='Region', required=True)
     thana_id = fields.Many2one('misl.thana', string='Thana', required=True)
-    district_id = fields.Many2one('misl.district', string='District', required=True)
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', required=False)
-
-    @api.depends('thana_id')
-    def _calculate_district(self):
-        if self.thana_id:
-            self.district_id = self.thana_id.district_id
-            self.roadmap_id = self.thana_id.district_id.roadmap_id
+    district_id = fields.Many2one('misl.district', related='thana_id.district_id', store=True, string='District')
+    roadmap_id = fields.Many2one('misl.roadmap', related='thana_id.roadmap_id', string='Roadmap', store=True,
+                                 required=False)

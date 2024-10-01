@@ -73,7 +73,10 @@ class AccountMove(models.Model):
 class AISPSalesTargetLine(models.Model):
     _name = 'brac.aisp.sales.target.line'
     _description = 'AISP Sales Target Line'
-
+    _sql_constraints = [("month_unique_target_id",
+                         "UNIQUE(aisp_id, month)",
+                         "Duplicated Target for this Month.")
+                        ]
     name = fields.Char(string="Description")
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target Line', required=True)
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='sales_target_id.asc_id')
