@@ -36,6 +36,7 @@
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="species_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_category" widget="selection_badge"/>
                             <field name="animal_type"/>
                             <field name="type" widget="radio"/>
                             <field name="date_of_birth"/>
@@ -302,6 +303,7 @@
                 <field name="shed_id"/>
                 <field name="species_id"/>
                 <field name="blood_percentage_id"/>
+                <field name="animal_category"/>
                 <field name="animal_type"/>
                 <field name="date_of_birth"/>
                 <field name="gender"/>
