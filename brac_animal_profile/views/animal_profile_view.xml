@@ -6,9 +6,16 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <field name="marked_as_bull" invisible="1"/>
+                    <field name="marked_as_heifer" invisible="1"/>
+
                     <button name="button_mark_bull" type="object" string="Mark as Bull" class="btn-info"
-                            invisible="animal_type not in ('calf', 'cow')"
-                            confirm="Are you sure want to mark the calf as bull?"/>
+                            invisible="animal_type != 'calf' or marked_as_bull == True or marked_as_heifer == True"
+                            confirm="Are you sure want to mark the calf as Bull?"/>
+
+                    <button name="button_mark_heifer" type="object" string="Mark as Heifer" class="btn-primary"
+                            invisible="animal_type != 'calf' or marked_as_heifer == True or marked_as_bull == True"
+                            confirm="Are you sure want to mark the calf as Heifer?"/>
 
                     <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"/>
 
@@ -42,6 +49,7 @@
                                    options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="production_lot_id" readonly="1"
                                    invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')"/>
+                            <field name="product_id" readonly="1"/>
                         </group>
 
                         <group string="Purchase Information">
