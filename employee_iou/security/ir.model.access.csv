@@ -1,0 +1,32 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_iou_management_manager,brac.iou.management manager,model_employee_iou_management,group_iou_manager,1,1,1,1
+access_iou_management_account,brac.iou.management account,model_employee_iou_management,group_iou_accountant,1,1,1,1
+access_iou_management_user,brac.iou.management user,model_employee_iou_management,group_iou_user,1,0,0,0
+
+access_iou_management_request,access_iou_management_request,employee_iou.model_employee_iou_management,group_iou_request,1,0,1,0
+
+
+
+access_iou_line_management_account,brac.iou.line.management account,model_employee_iou_line,group_iou_accountant,1,1,1,1
+
+access_iou_line_management_manager,brac.iou.line.management manager,model_employee_iou_line,group_iou_manager,1,1,1,1
+
+access_iou_line_management_user,access_iou_line_management_user,model_employee_iou_line,group_iou_user,1,0,0,0
+
+access_iou_line_management_request,access_iou_line_management_request,employee_iou.model_employee_iou_line,group_iou_request,1,0,1,0
+
+
+
+access_iou_approval_history_manager,brac.iou.approval.history.manager,model_iou_approval_history,base.group_user,1,1,1,0
+
+access_employee_iou_wizard,access_employee_iou_wizard,model_sent_back_wizard_iou,base.group_user,1,1,1,1
+
+access_employee_iou_adjust_wizard,access_employee_iou_adjust_wizard,model_iou_adjustment_wizard,base.group_user,1,1,1,1
+
+
+
+
+
+
+

@@ -1,5 +1,5 @@
 import re
-from odoo import api, fields, models, _
+from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 from datetime import datetime
@@ -56,6 +56,14 @@ class PurchaseOrder(models.Model):
         copy=True, auto_join=True
     )
 
+    # delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
+
+    delivery_schedule_ids = fields.One2many(
+        comodel_name='purchase.delivery.schedule',
+        inverse_name='purchase_id',
+        string="Delivery Schedules",
+        copy=True, auto_join=True)
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
@@ -76,6 +84,7 @@ class PurchaseOrder(models.Model):
     body = fields.Text(string="Message body")
 
     """HTML template replace with dynamic value and make table"""
+
     def _get_field_value(self, obj, field_path):
         """
         Traverse and get field values even for nested relational fields like
@@ -93,7 +102,9 @@ class PurchaseOrder(models.Model):
                         if len(next_value) > 0 and isinstance(next_value[0], models.Model):
                             # If the field is a One2many or Many2many relation, recursively get the value
                             current_value = ', '.join([
-                                str(self._get_field_value(record, '.'.join(fields_chain[fields_chain.index(field_name) + 1:]))) for record in next_value
+                                str(self._get_field_value(record,
+                                                          '.'.join(fields_chain[fields_chain.index(field_name) + 1:])))
+                                for record in next_value
                             ])
                             break
                         else:
@@ -206,6 +217,147 @@ class PurchaseOrder(models.Model):
             },
         }
 
+    # def button_confirm(self):
+    #     # Call super to ensure base functionality runs, but prevent automatic picking creation for lines with schedules
+    #     res = super(PurchaseOrder, self.with_context(skip_picking=True)).button_confirm()
+    #
+    #     # Process order lines to create pickings manually based on delivery schedules
+    #     for order in self:
+    #         for line in order.order_line:
+    #             if line.delivery_schedule_ids:
+    #                 # If delivery schedules exist, create a picking for each delivery schedule
+    #                 for schedule in line.delivery_schedule_ids:
+    #                     picking_vals = {
+    #                         'partner_id': order.partner_id.id,
+    #                         'picking_type_id': order.picking_type_id.id,
+    #                         'location_dest_id': schedule.delivery_place.lot_stock_id.id,
+    #                         'location_id': order.partner_id.property_stock_supplier.id,
+    #                         'scheduled_date': schedule.date,
+    #                         'origin': order.name,
+    #                         'move_ids': [(0, 0, {
+    #                             'product_id': line.product_id.id,
+    #                             'name': line.name,
+    #                             'product_uom_qty': schedule.quantity,
+    #                             'product_uom': line.product_uom.id,
+    #                             'date': schedule.date,
+    #                             'location_id': order.partner_id.property_stock_supplier.id,
+    #                             'location_dest_id': schedule.delivery_place.lot_stock_id.id,
+    #                             'purchase_line_id': line.id,
+    #                         })]
+    #                     }
+    #                     # Create a picking for each delivery schedule
+    #                     self.env['stock.picking'].create(picking_vals)
+    #
+    #             else:
+    #                 # If no delivery schedules exist, fall back to normal picking creation
+    #                 picking_vals = {
+    #                     'partner_id': order.partner_id.id,
+    #                     'picking_type_id': order.picking_type_id.id,
+    #                     'location_dest_id': order._get_destination_location(),
+    #                     'location_id': order.partner_id.property_stock_supplier.id,
+    #                     'origin': order.name,
+    #                     'move_ids': [(0, 0, {
+    #                         'product_id': line.product_id.id,
+    #                         'name': line.name,
+    #                         'product_uom_qty': line.product_qty,
+    #                         'product_uom': line.product_uom.id,
+    #                         'date': line.date_planned,
+    #                         'location_id': order.partner_id.property_stock_supplier.id,
+    #                         'location_dest_id': self._get_destination_location(),
+    #                         'purchase_line_id': line.id,
+    #                     })]
+    #                 }
+    #                 # Create a normal picking for lines without delivery schedules
+    #                 self.env['stock.picking'].create(picking_vals)
+    #
+    #     return res
+
+    #custom the _create_picking based on delivery schedule for brac odoo purchase order if the order has delivery schedule then create picking based on the schedule
+    def _create_picking(self):
+        StockPicking = self.env['stock.picking']
+
+        # Iterate over each purchase order
+        for order in self:
+            # Check for order state 'purchase' or 'done'
+            if order.state not in ('purchase', 'done'):
+                continue
+
+            # If the order contains products that are either storable or consumable
+            if not any(product.type in ['product', 'consu'] for product in order.order_line.product_id):
+                continue
+
+            # Ensure that the correct company is set
+            order = order.with_company(order.company_id)
+
+            # Find existing pickings that are not done or cancelled
+            pickings = order.picking_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
+
+            # If there are no existing pickings, create a new one
+            if not pickings:
+                res = order._prepare_picking()
+                picking = StockPicking.with_user(SUPERUSER_ID).create(res)
+                pickings = picking
+            else:
+                picking = pickings[0]
+
+            # Initialize an empty list to collect stock moves
+            all_moves = self.env['stock.move']
+
+            # Iterate over each order line
+            for line in order.order_line:
+                if line.delivery_schedule_ids:
+                    # If the order line has delivery schedules, create pickings based on those schedules
+                    for schedule in line.delivery_schedule_ids:
+                        picking_vals = {
+                            'partner_id': order.partner_id.id,
+                            'picking_type_id': order.picking_type_id.id,
+                            'location_dest_id': schedule.delivery_place.lot_stock_id.id,
+                            'location_id': order.partner_id.property_stock_supplier.id,
+                            'scheduled_date': schedule.date,
+                            'origin': order.name,
+                            'move_ids': [(0, 0, {
+                                'product_id': line.product_id.id,
+                                'name': line.name,
+                                'product_uom_qty': schedule.quantity,
+                                'product_uom': line.product_uom.id,
+                                'date': schedule.date,
+                                'location_id': order.partner_id.property_stock_supplier.id,
+                                'location_dest_id': schedule.delivery_place.lot_stock_id.id,
+                                'purchase_line_id': line.id,
+                            })]
+                        }
+                        # Create a picking for each delivery schedule
+                        StockPicking.create(picking_vals)
+                else:
+                    # If no delivery schedules exist, create a regular stock move for the order line
+                    moves = order.order_line._create_stock_moves(picking)
+                    moves = moves.filtered(lambda x: x.state not in ('done', 'cancel'))._action_confirm()
+                    all_moves |= moves  # Add these moves to the all_moves list
+
+                    # Assign sequence numbers to stock moves
+                    seq = 0
+                    for move in sorted(moves, key=lambda move: move.date):
+                        seq += 5
+                        move.sequence = seq
+
+                    # Assign moves to pickings
+                    moves._action_assign()
+
+            # Only call _get_impacted_pickings and confirm forward pickings if moves were created
+            if all_moves:
+                # Get forward pickings (created by push rules) and confirm them
+                forward_pickings = self.env['stock.picking']._get_impacted_pickings(all_moves)
+                (pickings | forward_pickings).action_confirm()
+
+                # Log the creation of the picking
+                picking.message_post_with_source(
+                    'mail.message_origin_link',
+                    render_values={'self': picking, 'origin': order},
+                    subtype_xmlid='mail.mt_note',
+                )
+
+        return True
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
@@ -219,9 +371,11 @@ class PurchaseOrderLine(models.Model):
     specification = fields.Text(string='Specification')
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
-    #storing the domain data in this filed
+    # storing the domain data in this filed
     product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain')
     lot_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]""")
+
+    delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
 
     def _compute_display_name(self):
         for rec in self:
@@ -239,7 +393,6 @@ class PurchaseOrderLine(models.Model):
                 set(rec.order_id.order_line.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
-
     @api.onchange('lot_id')
     def onchange_lot_id(self):
         for line in self:
@@ -249,7 +402,7 @@ class PurchaseOrderLine(models.Model):
             # line.specification = line.lot_id.specification
             # line.price_unit = line.lot_id.price_unit
 
-    #preparing dynamic domain in odoo17 based on req_id (this function is for preparing domain but not used right now)
+    # preparing dynamic domain in odoo17 based on req_id (this function is for preparing domain but not used right now)
 
     @api.onchange('req_ids')
     def _compute_product_domain(self):
@@ -258,9 +411,9 @@ class PurchaseOrderLine(models.Model):
             product_ids = self.req_ids.mapped('line_ids.product_id').ids
             self.product_domain_ids = [(6, 0, product_ids)]
         else:
-           # No requisition IDs means no products should be available
+            # No requisition IDs means no products should be available
             # self.product_domain_ids = [(6, 0, [])]
-           #No requisition IDs means show all products
+            # No requisition IDs means show all products
             self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
 
     @api.onchange('product_id')
@@ -300,6 +453,24 @@ class PurchaseOrderLine(models.Model):
         # Call the super method to continue the write process
         return super(PurchaseOrderLine, self).write(vals)
 
+    def delivery_schedule_wizard(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Delivery Schedule'),
+            'res_model': 'purchase.delivery.schedule.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                # 'default_order_id':self.purchase_id,
+                'default_order_line': self.id,
+                'default_purchase_id': self.order_id.id,
+                'default_product_id': self.product_id.id,  # Adjust if needed
+                # 'default_uom_id': self.uom_id.id,
+                'default_quantity': self.product_qty,  # Adjust if needed
+            },
+        }
+
 
 class PurchaseOrderApproval(models.Model):
     _name = 'po.approval.history'
@@ -326,6 +497,7 @@ class PurchaseOrderApproval(models.Model):
         copy=False)
     note = fields.Text('Note', translate=True)
 
+
 class ApprovalLine(models.Model):
     _inherit = 'approval.config'
 
@@ -346,3 +518,43 @@ class PurchaseOrderLinePriceHistory(models.Model):
     user_id = fields.Many2one('res.users', string='Changed By', default=lambda self: self.env.user)
 
 
+class PurchaseDeliverySchedule(models.Model):
+    _name = 'purchase.delivery.schedule'
+    _description = 'Delivery Schedule for Purchase Order Line'
+
+    purchase_id = fields.Many2one(
+        comodel_name='purchase.order',
+        string="Purchase Order",
+        required=False,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
+    product_id = fields.Many2one('product.product', string='Product', ondelete='restrict')
+    assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
+    date = fields.Date('Scheduled Delivery Date', required=True)
+    quantity = fields.Float('Scheduled Quantity', required=True)
+    order_line_id = fields.Many2one('purchase.order.line', string="Purchase Order Line", required=True)
+    delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
+
+    @api.constrains('product_id', 'quantity')
+    def _check_product_and_qty(self):
+        for schedule in self:
+            order_line = self.env['purchase.order.line'].search([
+                ('order_id', '=', schedule.purchase_id.id),
+                ('product_id', '=', schedule.product_id.id)
+            ], limit=1)
+            if not order_line:
+                raise ValidationError(_('The product %s is not listed in the RFQ lines.') % schedule.product_id.name)
+            if schedule.quantity > order_line.product_qty:
+                raise ValidationError(_(
+                    'The delivery quantity (%s) for product %s exceeds the available quantity (%s) in the RFQ line.'
+                ) % (schedule.quantity, schedule.product_id.name, order_line.product_qty))
+
+    @api.depends('product_id')
+    def _compute_uom_id(self):
+        for line in self:
+            if line.product_id:
+                line.uom_id = line.product_id.uom_id.id
+            else:
+                line.uom_id = False

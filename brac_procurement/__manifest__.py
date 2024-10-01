@@ -12,7 +12,7 @@
     'author': 'Ashif Raihun',
     'maintainer': 'MISL',
     'license': 'LGPL-3',
-    'depends': ['base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase', 'account_budget', 'stock', 'uom', 'hr'],
+    'depends': ['base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase', 'account_budget', 'stock', 'uom', 'hr', 'purchase_stock'],
     'data': [
         'security/purchase_requisition_security.xml',
         'security/ir.model.access.csv',

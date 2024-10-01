@@ -19,7 +19,7 @@
                 <button name="approve_po" type="object" string="Approve" class="oe_highlight"
                         invisible="state in ('purchase')"/>
                 <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                            invisible="state in ('purchase','done')"/>
+                        invisible="state in ('purchase','done')"/>
             </xpath>
             <header>
                 <field name="stage_id"
@@ -87,6 +87,11 @@
                 <field name="rfq_line_ids" column_invisible="1"/>
             </xpath>
 
+            <xpath expr="//field[@name='order_line']/tree//field[@name='price_subtotal']" position="after">
+                <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
+                        icon="fa-building"/>
+            </xpath>
+
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">
                 <field name="specification" column_invisible="False"/>
@@ -138,6 +143,19 @@
                     </field>
                 </page>
 
+                <page string="Delivery Schedule">
+                    <field name="delivery_schedule_ids">
+                        <tree string="Delivery Schedule">
+                            <field name="product_id"/>
+                            <field name="assign_person"/>
+                            <field name="date"/>
+                            <field name="quantity"/>
+                            <field name="order_line_id"/>
+                            <field name="delivery_place"/>
+                        </tree>
+                    </field>
+                </page>
+
             </xpath>
 
         </field>
@@ -168,15 +186,15 @@
         <field name="domain">[('approval_type', '=', 'po')]</field>
     </record>
 
-<!--    <menuitem id="menu_po_approval_config" name="PO Approval Config" parent="purchase.menu_purchase_config"-->
-<!--              action="action_po_approval" sequence="20"/>-->
+    <!--    <menuitem id="menu_po_approval_config" name="PO Approval Config" parent="purchase.menu_purchase_config"-->
+    <!--              action="action_po_approval" sequence="20"/>-->
 
     <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"
               action="action_po_approval" sequence="16"/>
 
-<!--    <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">-->
-<!--        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>-->
-<!--    </record>-->
+    <!--    <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">-->
+    <!--        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>-->
+    <!--    </record>-->
 
     <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">
         <field name="action" eval="False"/>

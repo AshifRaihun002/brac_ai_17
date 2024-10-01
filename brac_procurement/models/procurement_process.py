@@ -26,7 +26,7 @@ class ProcurementProcessLine(models.Model):
     lot_number = fields.Char(string='Lot Number')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True)
-    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
+    price_unit = fields.Float(string='Unit Price', required=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
@@ -242,6 +242,7 @@ class ProcurementProcess(models.Model):
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.product_uom_qty,
                 'uom_id': line.uom_id.id,
+                # 'price_unit':line.price_unit
                 'remarks': line.remarks,
             })]
 
@@ -269,26 +270,6 @@ class ProcurementProcess(models.Model):
             rec.last_lot_sequence = 0
         self.update({'state': 'confirm'})
 
-    # def action_generate_rfq(self):
-    #     for requisition in self:
-    #         rfq = self.env['request.for.quotation'].create({
-    #             # 'name': requisition.name,
-    #             'initiator': requisition.initiator.id,
-    #             'requisition_date': fields.Date.today(),
-    #             'state': 'draft',
-    #             'procurement_method': requisition.procurement_mathod,
-    #         })
-    #
-    #         for line in requisition.line_ids:
-    #             self.env['request.for.quotation.line'].create({
-    #                 'product_id': line.product_id.id,
-    #                 'product_uom_qty': line.product_uom_qty,
-    #                 'price_unit': line.price_unit,
-    #                 'rfq_id': rfq.id,
-    #                 'lot_number': self._generate_lot_number(),
-    #             })
-    #
-    #     return True
 
     def action_generate_rfq(self):
         # Loop through each procurement process
