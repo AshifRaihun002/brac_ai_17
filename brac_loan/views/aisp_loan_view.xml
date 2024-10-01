@@ -58,6 +58,7 @@
                                 <field name="loan_purpose"/>
                                 <field name="installment_qty"/>
                                 <field name="installment_category"/>
+                                <field name="due_day"/>
                                 <field name="sale_order_id" invisible="sale_order_id == False"/>
                             </group>
                         </group>
@@ -89,7 +90,7 @@
                                         <field name="name"/>
                                         <field name="from_date"/>
                                         <field name="due_date"/>
-                                        <field name="to_date"/>
+<!--                                        <field name="to_date"/>-->
                                         <field name="amount"/>
                                         <field name="status"/>
                                     </tree>

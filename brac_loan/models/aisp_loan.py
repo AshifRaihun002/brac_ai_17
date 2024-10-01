@@ -62,6 +62,11 @@ class AispLoan(models.Model):
         if self.loan_amount <= 0:
             raise UserError('Please Enter a valid Loan amount')
 
+    @api.constrains('due_day')
+    def _check_loan_amount(self):
+        if self.due_day <= 0:
+            raise UserError('Please Enter a Due Date')
+
     @api.depends('order_line_ids.price_subtotal')
     def _compute_package_price_total(self):
         self.package_price_total = sum(line.price_subtotal for line in self.order_line_ids)
@@ -168,7 +173,8 @@ class AispLoan(models.Model):
     def button_installment(self):
         self.ensure_one()
         self.installment_line_ids.unlink()
-
+        if self.due_day <= 0:
+            raise UserError('Due Day must be greater than zero.')
         start_date = self.date
         if self.installment_qty and self.loan_amount > 0:
             installment_amount = self.loan_amount / self.installment_qty
@@ -187,7 +193,7 @@ class AispLoan(models.Model):
                     'amount': installment_amount,
                     'aisp_loan_id': self.id,
                 })
-                start_date = end_date + timedelta(days=1)
+                start_date = end_date
 
     def create_invoice(self):
         installment_vals = {

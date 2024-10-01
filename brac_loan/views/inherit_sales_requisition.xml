@@ -15,7 +15,7 @@
                 </xpath>
                 <xpath expr="//field[@name='requisition_date']" position="after">
                     <field name="loan_id" readonly="1" invisible="payment_type != 'credit'"/>
-                    <field name="credit_amount" invisible="payment_type != 'credit' or is_approved == True"/>
+                    <field name="credit_amount" invisible="payment_type != 'credit'"/>
                 </xpath>
             </field>
         </record>
