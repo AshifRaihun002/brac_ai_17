@@ -1,7 +1,7 @@
 from odoo import models, fields, api
 
 
-class District(models.Model):
+class Union(models.Model):
     _name = 'misl.union'
     _description = 'Union configuration in roadmap_conf'
 

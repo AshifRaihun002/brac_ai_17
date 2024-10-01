@@ -51,6 +51,77 @@
                     </group>
 
                     <notebook>
+                        <page string="Types &amp; Components (Bull)" name="type_and_component"  invisible="animal_type != 'bull'">
+                            <group string="Type and Component">
+                                <group>
+                                    <field name="stature"/>
+                                    <field name="head"/>
+                                    <field name="foreend"/>
+                                    <field name="back"/>
+                                    <field name="rump"/>
+                                </group>
+
+                                <group>
+                                    <field name="heel"/>
+                                    <field name="feet"/>
+                                    <field name="hoof"/>
+                                    <field name="locomotion"/>
+                                    <field name="temp"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Body Conformation &amp; Udder Quality (Cow)" name="body_conformation"  invisible="animal_type != 'bull_mother'">
+                            <group>
+                                <group string="Frame (15 Points)">
+                                    <field name="bm_rump"/>
+                                    <field name="front_ends"/>
+                                    <field name="back_loin"/>
+                                    <field name="stature_bm"/>
+                                    <field name="breed_characteristic"/>
+                                    <field name="total_frame_point"/>
+                                </group>
+
+                                <group string="Dairy Strength (25 Points)">
+                                    <field name="ribs"/>
+                                    <field name="chest"/>
+                                    <field name="barrel"/>
+                                    <field name="thigh"/>
+                                    <field name="neck"/>
+                                    <field name="skin"/>
+                                    <field name="withers"/>
+                                    <field name="total_dairy_strength"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Rear Feets and legs(20 points)">
+                                    <field name="movements"/>
+                                    <field name="rear_legs_side_view"/>
+                                    <field name="rear_legs_rear_view"/>
+                                    <field name="feets"/>
+                                    <field name="thirl_position"/>
+                                    <field name="hocks"/>
+                                    <field name="bone"/>
+                                    <field name="pastern"/>
+                                    <field name="total_rear_feets_legs"/>
+                                </group>
+                                <group string="Udder (40 Points)">
+                                    <field name="udder_depth"/>
+                                    <field name="udder_rear"/>
+                                    <field name="teat_placement"/>
+                                    <field name="fore_udder"/>
+                                    <field name="teats_shape_size"/>
+                                    <field name="udder_balance_texture"/>
+                                    <field name="total_udder_point"/>
+                                </group>
+                            </group>
+
+                            <group string="Total Points (Out of 100)">
+                                <field name="total_body_conformation_point" widget="progressbar"/>
+                            </group>
+                        </page>
+
                         <page string="Pedigree Information" name="pedigree_tab">
                             <group string="Pedigree Information">
                                 <group>

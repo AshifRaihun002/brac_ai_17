@@ -17,8 +17,7 @@ class AdjustmentLines(models.Model):
 
         for line in due_lines:
             if not line.advance_id.journal_id or not line.advance_id.debit_account_id or not line.advance_id.expense_account_id:
-                raise UserError(
-                    _("Please provide the journal and debit account and expense account for the related advance adjustment."))
+                continue
 
             # Create the account.move for adjustment
             move_vals = {

@@ -43,22 +43,17 @@ class TransferDistribution(models.Model):
     name = fields.Char(string="Transfer Distribution Name", readonly=True, default='New', required=True,
                        copy=False)
 
-    type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
-                            default='semen_distribution', string="Type", required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center",
-                             required=True)
+    type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution'),
+                             ('indent', 'Indent')], default='semen_distribution', string="Type", required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center")
 
-    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True)
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
-    asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse",
-                                    required=True)
+    asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse")
     bull_warehouse_id = fields.Many2one('stock.warehouse', related='bull_station_id.warehouse_id',
                                         string="Bull Warehouse", readonly=True)
-    source_location = fields.Many2one('stock.location', related='bull_warehouse_id.wh_disp_loc_id',
-                                      string="Source Location",
-                                      readonly=True)
-    destination_location = fields.Many2one('stock.location', related='asc_warehouse.lot_stock_id',
-                                           string="Destination Location", readonly=True)
+    source_location = fields.Many2one('stock.location', string="Source Location")
+    destination_location = fields.Many2one('stock.location', string="Destination Location")
 
     partner_id = fields.Many2one('res.partner', related='asc_id.asm_id.user_id.partner_id', string="Partner",
                                  ondelete='cascade')
@@ -88,11 +83,18 @@ class TransferDistribution(models.Model):
         self.ensure_one()
         if self.state != 'approved':
             raise UserError(_("You can only generate a picking from an approved distribution."))
-        # if self.type != 'material_saleable':
-        #     raise UserError(_("Only material saleable requisition can generate Internal transfer."))
-        # Check if picking is already generated
+
         if self.picking_id:
             raise UserError(_("Picking has already been generated for this distribution."))
+
+        if not self.bull_station_id:
+            raise UserError(_("Please select a Bull Station to create Transfer!"))
+
+        if not self.source_location:
+            raise UserError(_("Please select Source location!"))
+
+        if not self.destination_location:
+            raise UserError(_('Please select Destination location!'))
         # Prepare picking order line data based on requisition lines
         picking_lines = []
         for line in self.distribution_line_ids:
@@ -101,21 +103,24 @@ class TransferDistribution(models.Model):
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.demand_quantity,
                 'quantity': line.delivered_quantity,
-                'location_id': line.source_location.id,
-                'location_dest_id': line.destination_location.id,
+                'location_id': line.transfer_id.source_location.id,
+                'location_dest_id': line.transfer_id.destination_location.id,
             }))
         # Create the picking record
         picking_vals = {
             'partner_id': self.partner_id.id,
             'location_id': self.source_location.id,
             'location_dest_id': self.destination_location.id,
-            'picking_type_id': self.env.ref('stock.picking_type_out').id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                    [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
+                    limit=1).id,
             'move_ids_without_package': picking_lines,
             'transfer_id': self.id,
             'origin': self.name,
             'scheduled_date': fields.Datetime.now(),
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
+        picking.is_semen_distribution = True
         # Link the generated picking to the requisition
         self.picking_id = picking.id
         return {

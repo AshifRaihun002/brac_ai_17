@@ -10,14 +10,16 @@ class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
     _description = 'Purchase Order Modification For Brac'
 
-    procurement_method = fields.Selection([('quotation_method', 'Quotation Method'),
-                                           ('framework_purchase', 'Framework Purchase'),
-                                           ('direct_purchase', 'Direct Purchase'),
-                                           ('ltm', 'LTM'),
-                                           ('dp-ss', 'DP-SS'),
-                                           ('otm', 'OTM'),
-                                           ],
-                                          string='Procurement Method', tracking=True, required=True)
+    procurement_method = fields.Selection([
+        ('quotation_method', 'Quotation Method'),
+        ('framework_purchase', 'Framework Purchase'),
+        ('direct_purchase', 'Direct Purchase'),
+        ('ltm', 'LTM'),
+        ('dp-ss', 'DP-SS'),
+        ('otm', 'OTM'),
+        ],
+        string='Procurement Method', tracking=True, required=True
+    )
 
     purchase_type = fields.Selection(
         [('local', 'Local'),
@@ -373,7 +375,18 @@ class PurchaseOrderLine(models.Model):
 
     # storing the domain data in this filed
     product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain')
-    lot_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]""")
+    lot_id = fields.Many2one(
+        'request.for.quotation.line',
+        string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
+    )
+    requisition_id = fields.Many2one(
+        comodel_name='brac.purchase.requisition',
+        string='Purchase Requisition',
+    )
+    requisition_line_id = fields.Many2one(
+        comodel_name='brac.purchase.requisition.line',
+        string='Requisition Lines'
+    )
 
     delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
 
@@ -397,10 +410,13 @@ class PurchaseOrderLine(models.Model):
     def onchange_lot_id(self):
         for line in self:
             line.product_id = line.lot_id.product_id.id
-            # line.product_uom_qty = line.lot_id.product_uom_qty
-            # line.uom_id = line.lot_id.product_id.uom_id
-            # line.specification = line.lot_id.specification
-            # line.price_unit = line.lot_id.price_unit
+            line.product_qty = line.lot_id.product_uom_qty
+            line.product_uom = line.lot_id.uom_id.id
+            line.price_unit = line.lot_id.price_unit
+            line.price_subtotal = line.lot_id.subtotal
+            line.specification = line.lot_id.specification
+            line.requisition_id = line.lot_id.requisition_id.id
+            line.requisition_line_id = line.lot_id.requisition_line_id.id
 
     # preparing dynamic domain in odoo17 based on req_id (this function is for preparing domain but not used right now)
 
@@ -411,8 +427,10 @@ class PurchaseOrderLine(models.Model):
             product_ids = self.req_ids.mapped('line_ids.product_id').ids
             self.product_domain_ids = [(6, 0, product_ids)]
         else:
+
             # No requisition IDs means no products should be available
             # self.product_domain_ids = [(6, 0, [])]
+
             # No requisition IDs means show all products
             self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
 

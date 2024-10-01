@@ -5,14 +5,23 @@
         <field name="model">purchase.order.report.wizard</field>
         <field name="arch" type="xml">
             <form string="Purchase Order Report Wizard">
-                <group>
-                    <field name="start_date"/>
-                    <field name="end_date"/>
-                    <field name="vendor_id"/>
-                    <field name="product_id"/>
-                </group>
+                <sheet>
+                    <group>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="report_type"/>
+                    </group>
+                    <group>
+                        <field name="vendor_ids" widget="many2many_tags" readonly="report_type != 'supply_wise'"/>
+                        <field name="product_ids" widget="many2many_tags" readonly="report_type != 'item_wise'"/>
+                        <field name="procurement_method" readonly="report_type != 'pm_wise'"/>
+                        <field name="req_ids" widget="many2many_tags" readonly="report_type != 'requisition_wise'"/>
+                        <field name="category_ids" widget="many2many_tags" readonly="report_type != 'category_wise'"/>
+                    </group>
+                </sheet>
                 <footer>
-                    <button name="process_report"  string="Generate Report" type="object" class="btn-primary" icon="fa fa-check"/>
+                    <button name="process_pdf_report" string="PDF" type="object" class="btn-primary"/>
+                    <button name="print_xl" string="XLSX" type="object" class="btn-info"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -27,9 +36,20 @@
         <field name="view_id" ref="view_purchase_order_report_wizard_form"/>
         <field name="target">new</field>
     </record>
+    <!-- purchase order xlsx -->
+    <record id="purchase_order_print_excel_action" model="ir.actions.report">
+        <field name="name">Purchase Order Report Wizard</field>
+        <field name="model">purchase.order.report.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">brac_procurement.brac_procurement_excel</field>
+        <field name="report_file">brac_procurement.brac_procurement_excel</field>
+        <field name="binding_model_id" ref="brac_procurement.model_purchase_order_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
 
     <!-- Menu item to access the wizard -->
     <menuitem id="menu_purchase_report_root" name="Reports" sequence="10"/>
-    <menuitem id="menu_purchase_order_report" parent="menu_purchase_report_root" name="Purchase Order Report" action="action_purchase_order_wizard" sequence="20"/>
+    <menuitem id="menu_purchase_order_report" parent="menu_purchase_report_root" name="Purchase Order Report"
+              action="action_purchase_order_wizard" sequence="20"/>
 
 </odoo>

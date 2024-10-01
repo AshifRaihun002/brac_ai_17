@@ -21,6 +21,7 @@ class SalesRequisitionLine(models.Model):
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
         for rec in self:
@@ -42,15 +43,13 @@ class SalesRequisition(models.Model):
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
                        copy=False)
     aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='cascade')
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center",
-                             required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center")
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
     requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
-    received_amount = fields.Float(string="Received Amount", required=True)
-    remaining_amount = fields.Float(string="Remaining Quantity", compute='_compute_remaining_quantity', store=True,
-                                    readonly=True)
-    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True)
+    received_amount = fields.Float(string="Received Amount")
+    remaining_amount = fields.Float(string="Remaining Amount", readonly=True)
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),
@@ -96,6 +95,47 @@ class SalesRequisition(models.Model):
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
+    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
+                                              tracking=True)
+    picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+    picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
+    distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+
+    @api.depends('picking_id')
+    def _compute_picking_count(self):
+        for requisition in self:
+            requisition.picking_count = self.env['stock.picking'].search_count(
+                [('sales_requisition_id', '=', requisition.id)])
+
+    @api.depends('distribution_id')
+    def _compute_distribution_count(self):
+        for distribution in self:
+            distribution.distribution_count = self.env['transfer.distribution'].search_count(
+                [('requisition_id', '=', distribution.id)])
+
+    def action_view_picking(self):
+        self.ensure_one()
+        action = {
+            'name': _('Stock Picking'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'view_mode': 'tree,form',
+            'domain': [('sales_requisition_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
+
+    def action_view_distribution(self):
+        self.ensure_one()
+        action = {
+            'name': _('Transfer Distribution'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'transfer.distribution',
+            'view_mode': 'tree,form',
+            'domain': [('requisition_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
 
     @api.onchange('aisp_id')
     def _set_asc_id(self):
@@ -135,10 +175,10 @@ class SalesRequisition(models.Model):
         if self.payment_type == 'none' and self.type == 'material_saleable':
             raise ValidationError("You can't select 'None' payment type with 'Material' type")
 
-    @api.depends('total_amount', 'received_amount')
-    def _compute_remaining_quantity(self):
-        for record in self:
-            record.remaining_amount = record.total_amount - record.received_amount
+    # @api.depends('total_amount', 'received_amount')
+    # def _compute_remaining_quantity(self):
+    #     for record in self:
+    #         record.remaining_amount = record.total_amount - record.received_amount
 
     def action_approve_stage(self):
         self.ensure_one()
@@ -211,42 +251,102 @@ class SalesRequisition(models.Model):
             'notes': notes
         })
 
-    def action_generate_distribution(self):
+    def action_generate_transfer(self):
         self.ensure_one()
+        picking_vals = {}
+
         if self.state != 'approved':
-            raise UserError(_("You can only generate a transfer from an approved requisition."))
-        # if self.type != 'material_saleable':
-        #     raise UserError(_("Only material saleable requisition can generate Internal transfer."))
-        # Check if transfer is already generated
+            raise UserError(_("You can only generate a transfer from an approved requisition!"))
+
+        if self.picking_id:
+            raise UserError(_("Transfer has already been generated for this requisition!"))
+
         if self.distribution_id:
-            raise UserError(_("transfer has already been generated for this requisition."))
-        # Prepare transfer order line data based on requisition lines
-        transfer_lines = []
-        for line in self.requisition_line_ids:
-            transfer_lines.append((0, 0, {
+            raise UserError(_("Distribution has already been generated for this requisition!"))
+
+        if self.type == 'semen_requisition':
+            distribution_lines = []
+            for line in self.requisition_line_ids:
+                distribution_lines.append((0, 0, {
+                    'name': line.product_id.name,
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.product_qty,
+                    'demand_quantity': line.product_qty,
+                }))
+
+                distribution_vals = {
+                    'asc_id': self.asc_id.id,
+                    'bull_station_id': self.bull_station_id.id,
+                    'distribution_line_ids': distribution_lines,
+                    'requisition_id': self.id,
+                    'request_date': fields.Datetime.now(),
+                }
+
+                transfer_distribution = self.env['transfer.distribution'].sudo().create(distribution_vals)
+                # Link the generated transfer to the requisition
+                self.distribution_id = transfer_distribution.id
+                return {
+                    'name': _('Transfer Distribution'),
+                    'view_type': 'form',
+                    'view_mode': 'form',
+                    'res_model': 'transfer.distribution',
+                    'type': 'ir.actions.act_window',
+                    'res_id': transfer_distribution.id,
+                }
+
+        if self.type == 'material_non_saleable' and self.sales_requisition_type == 'lab':
+            picking_vals = {
+                'bull_station_id': self.bull_station_id.id,
+                'move_ids_without_package': [(0, 0, {
+                    'name': line.product_id.name,
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.product_qty,
+                    'quantity': line.product_qty,
+                    'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                    'location_dest_id': line.requisition_id.bull_station_id.warehouse_id.lab_location_id.id,
+                }) for line in self.requisition_line_ids],
+                'sales_requisition_id': self.id,
+                'location_id': self.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_dest_id': self.bull_station_id.warehouse_id.lab_location_id.id,
+                'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                    [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
+                    limit=1).id,
+                'origin': self.name,
+                'scheduled_date': fields.Datetime.now(),
+            }
+
+        elif self.type == 'material_non_saleable' and self.sales_requisition_type == 'asc' or self.type == 'material_saleable':
+            if not self.bull_station_id:
+                raise UserError(_("Please select a Bull station to create Transfer!"))
+            move_lines = [(0, 0, {
                 'name': line.product_id.name,
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.product_qty,
-                'demand_quantity': line.product_qty,
-            }))
-        # Create the transfer record
-        picking_vals = {
-            'partner_id': self.aisp_id.id,
-            'asc_id': self.asc_id.id,
-            'bull_station_id': self.bull_station_id.id,
-            'distribution_line_ids': transfer_lines,
-            'requisition_id': self.id,
-            # 'origin': self.name,
-            'request_date': fields.Datetime.now(),
-        }
-        transfer = self.env['transfer.distribution'].sudo().create(picking_vals)
-        # Link the generated transfer to the requisition
-        self.distribution_id = transfer.id
+                'quantity': line.product_qty,
+                'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_dest_id': line.requisition_id.asc_id.warehouse_id.lot_stock_id.id
+            }) for line in self.requisition_line_ids]
+
+            picking_vals = {
+                'move_ids_without_package': move_lines,
+                'location_id': self.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_dest_id': self.asc_id.warehouse_id.lot_stock_id.id,
+                'sales_requisition_id': self.id,
+                'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                    [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
+                    limit=1).id,
+                'origin': self.name,
+                'scheduled_date': fields.Datetime.now(),
+            }
+
+        transfer = self.env['stock.picking'].sudo().create(picking_vals)
+        self.picking_id = transfer.id
+
         return {
-            'name': _('Transfer Distribution'),
+            'name': _('Stock Picking'),
             'view_type': 'form',
             'view_mode': 'form',
-            'res_model': 'transfer.distribution',
+            'res_model': 'stock.picking',
             'type': 'ir.actions.act_window',
             'res_id': transfer.id,
         }

@@ -37,9 +37,10 @@ class QOVendor(models.Model):
 
         for line in self:
             line.product_id = line.lot_id.product_id
+            line.specification = line.lot_id.specification
             line.product_qty = line.lot_id.product_uom_qty
             line.unit_of_measure = line.lot_id.product_id.uom_id
-            line.specification = line.lot_id.specification
+            line.price_unit = line.lot_id.price_unit
             line.price_subtotal = line.product_qty * line.price_unit
 
     @api.onchange('price_unit')

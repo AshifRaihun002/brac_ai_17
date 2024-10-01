@@ -16,11 +16,11 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.6',
+    'version': '17.0.0.10',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
-                'account_accountant'],
+                'account_accountant', 'brac_stock'],
 
     # always loaded
     'data': [
@@ -32,6 +32,7 @@ Long description of module's purpose
         'data/breeding_mail_template.xml',
         'data/animal_cron_data.xml',
         'report/animal_quarantine_report.xml',
+        'report/bull_mother_animal_status_report.xml',
         'views/menu.xml',
         'views/breed_configurations_view.xml',
         'views/species_configurations_view.xml',
@@ -56,6 +57,7 @@ Long description of module's purpose
         'views/stock_warehouse_view.xml',
         'wizard/stage_change_view.xml',
         'wizard/quarantine_report_wizard_view.xml',
+        'wizard/bull_mother_animal_status_wizard_view.xml'
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode

@@ -15,13 +15,6 @@ class ProcurementProcessLine(models.Model):
         index=True,
         copy=False
     )
-    lot_number = fields.Char(
-        string='Lot Number',
-        readonly=True,
-        compute='_compute_lot_number',
-        store=True
-    )
-    # req_ids = fields.Many2many('purchase.requisition', string='Purchase Requisition')
 
     lot_number = fields.Char(string='Lot Number')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
@@ -31,19 +24,21 @@ class ProcurementProcessLine(models.Model):
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     remarks = fields.Text(translate=True)
+    requisition_id = fields.Many2one(
+        comodel_name='brac.purchase.requisition',
+        string='Purchase Requisition',
+        default=lambda self: self.env.context.get('requisition_ids')
+    )
+    requisition_line_id = fields.Many2one(
+        comodel_name='brac.purchase.requisition.line',
+        string='Requisition Lines',
+        domain="""[('requisition_id', '=', requisition_id)]"""
+    )
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
         for line in self:
             line.subtotal = line.product_uom_qty * line.price_unit
-
-    @api.depends('product_id')
-    def _compute_price_unit(self):
-        for line in self:
-            if line.product_id:
-                line.price_unit = line.product_id.standard_price
-            else:
-                line.price_unit = 0.0
 
     @api.depends('product_id')
     def _compute_uom_id(self):
@@ -119,14 +114,16 @@ class ProcurementProcess(models.Model):
         ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
-    procurement_method = fields.Selection([('quotation_method', 'Quotation Method'),
-                                           ('framework_purchase', 'Framework Purchase'),
-                                           ('direct_purchase', 'Direct Purchase'),
-                                           ('ltm', 'LTM'),
-                                           ('dp-ss', 'DP-SS'),
-                                           ('otm', 'OTM'),
-                                           ],
-                                          string='Procurement Method', required=True)
+    procurement_method = fields.Selection([
+        ('quotation_method', 'Quotation Method'),
+        ('framework_purchase', 'Framework Purchase'),
+        ('direct_purchase', 'Direct Purchase'),
+        ('ltm', 'LTM'),
+        ('dp-ss', 'DP-SS'),
+        ('otm', 'OTM'),
+        ],
+        string='Procurement Method', required=True
+    )
     remarks = fields.Text(translate=True)
 
     line_ids = fields.One2many(
@@ -172,21 +169,7 @@ class ProcurementProcess(models.Model):
         # Create the RFQ
         pp = super(ProcurementProcess, self).create(vals)
 
-        # Log the creation in approval history
-        # self.env['pp.approval.history'].create(
-        #     {
-        #         'action_type': 'create',
-        #         'pp_id': pp.id,
-        #         'from_stage': False,
-        #         'to_stage': pp.stage_id.id,
-        #         'user_id': self.env.user.id,
-        #         'date': fields.Datetime.now()
-        #     }
-        # )
         return pp
-
-    def head_approval(self):
-        pass
 
     def add_product_line(self):
         self.line_ids.create({
@@ -200,7 +183,6 @@ class ProcurementProcess(models.Model):
     @api.model
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
-
 
     def action_approval_cancel(self):
         for records in self:
@@ -216,18 +198,6 @@ class ProcurementProcess(models.Model):
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
 
-
-    def action_previous_stage_id(self):
-        for rec in self:
-            if not rec.stage_id.previous_stage_id:
-                raise ValidationError(
-                    _("You have no previous stage to move your approval process backward.")
-                )
-            rec.write({"stage_id": rec.stage_id.previous_stage_id.id})
-            rec._log_pp_approval_data()
-            rec._compute_user_pp_can_approve()
-
-
     def action_generate_lot(self):
         lot_no = 'Lot' + str(self.last_lot_sequence + 1)
         procurement_line_vals = []
@@ -238,12 +208,20 @@ class ProcurementProcess(models.Model):
                         line.product_id.display_name))
 
             procurement_line_vals += [(0, 0, {
+                'pp_id': self.id,
                 'lot_number': lot_no,
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.product_uom_qty,
+                'price_unit': line.price_unit,
                 'uom_id': line.uom_id.id,
+
                 # 'price_unit':line.price_unit
+
+                'subtotal': line.subtotal,
+
                 'remarks': line.remarks,
+                'requisition_id': line.requisition_id.id,
+                'requisition_line_id': line.id,
             })]
 
             # Mark the line as processed
@@ -257,6 +235,7 @@ class ProcurementProcess(models.Model):
             line.selected = False
         # update status
         self.update({'state': 'lot_generated'})
+
     def reset_lot(self):
         # Remove all lines in procurement.process.line associated with this procurement process
         for rec in self:
@@ -270,19 +249,19 @@ class ProcurementProcess(models.Model):
             rec.last_lot_sequence = 0
         self.update({'state': 'confirm'})
 
-
     def action_generate_rfq(self):
         # Loop through each procurement process
         for procurement in self:
             # Create the RFQ record
-            rfq_name=self.env['ir.sequence'].next_by_code('request.for.quotation', datetime.today()) or '/'
+            rfq_name = self.env['ir.sequence'].next_by_code('request.for.quotation', datetime.today()) or '/'
             rfq = self.env['request.for.quotation'].create({
                 'name': rfq_name,  # Set the name of the RFQ
+                'lot_number': procurement.lot_number,
                 'initiator': procurement.initiator.id,  # Set the initiator
                 'requisition_date': fields.Date.today(),  # Set the requisition date
+                'req_ids': procurement.requisition_ids,
                 'state': 'draft',  # Initial state of the RFQ
                 'procurement_method': procurement.procurement_method,  # Set the procurement method
-                'req_ids': procurement.requisition_ids,
                 'procurement_id': procurement.id,  # Link to procurement process if necessary
             })
 
@@ -290,12 +269,17 @@ class ProcurementProcess(models.Model):
             for line in procurement.line_ids:
                 self.env['request.for.quotation.line'].create({
                     'lot_number': line.lot_number,
+                    'pp_id': line.pp_id.id,  # Procurement Pprocess reference
+                    'pp_line_id': line.id,  # Procurement Pprocess Line reference
                     'product_id': line.product_id.id,  # Product
                     'product_uom_qty': line.product_uom_qty,  # Quantity
                     'price_unit': line.price_unit,  # Unit price
-                    'rfq_id': rfq.id,  # Link to the RFQ
-                    # 'lot_number': line.lot_number,  # Lot number if applicable
                     'uom_id': line.uom_id.id,  # Unit of measure
+                    'remarks': line.remarks,
+                    'subtotal': line.subtotal,
+                    'rfq_id': rfq.id,  # Link to the RFQ
+                    'requisition_id': line.requisition_id.id,
+                    'requisition_line_id': line.requisition_line_id.id,
                 })
 
             # Optionally, log or return the RFQ
