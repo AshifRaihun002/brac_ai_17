@@ -6,26 +6,44 @@ class JSSInheritAISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
 
-    eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', default=False,
-                                      compute='_is_eligible_for_jss', store=True)
-    total_jss_amount = fields.Integer(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
+    eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', compute='_compute_eligible_for_jss',
+                                      default=False)
+    total_jss_amount = fields.Integer(string='Total JSS Amount', store=True)
     jss_start_date = fields.Datetime(string='JSS Start Date', readonly=True)
 
-    def _is_eligible_for_jss(self):
-        for record in self:
-            if not record.eligible_for_jss or not record.is_aisp:
-                sale_order = self.env['sale.order'].sudo()
-                res_setting = self.env['res.config.settings'].sudo()
-                if record.date_of_joining and (
-                        record.date_of_joining - fields.datetime.utcnow() >= timedelta(days=365)):
-                    record.eligible_for_jss = True
-                else:
-                    total_sales_quantity = sale_order.search([
-                        ('partner_id', '=', record.id),
-                    ]).mapped('order_line.product_uom_qty')
-                    total_sales_amount = sum(total_sales_quantity)
-                    if total_sales_amount >= res_setting.eligible_sales_quantity:
-                        record.eligible_for_jss = True
+    @api.depends('is_aisp')
+    def _compute_eligible_for_jss(self):
+        self.eligible_for_jss = False
+        sale_order = self.env['sale.order'].sudo()
+        eligible_years = self.env['ir.config_parameter'].sudo().get_param(
+            'joint_saving_scheme.eligible_years')
+        eligible_sales_qty = self.env['ir.config_parameter'].sudo().get_param(
+            'joint_saving_scheme.eligible_sales_quantity')
+        total_years = self._calculate_total_years()
+        if total_years >= int(eligible_years):
+            if not self.jss_start_date:
+                self.jss_start_date = fields.Date.today()
+            self.eligible_for_jss = True
+        else:
+            total_sales_quantity = sale_order.search([
+                ('partner_id', '=', self.id),
+            ]).mapped('order_line.product_uom_qty')
+            total_sales_amount = sum(total_sales_quantity)
+            if total_sales_amount >= int(eligible_sales_qty):
+                if not self.jss_start_date:
+                    self.jss_start_date = fields.Date.today()
+                self.eligible_for_jss = True
+
+
+
+    def _calculate_total_years(self):
+        if self.date_of_joining:
+            join_date = fields.Date.from_string(self.date_of_joining)
+            current_date = fields.Date.today()
+            total_years = current_date.year - join_date.year - (
+                    (current_date.month, current_date.day) < (join_date.month, join_date.day))
+            return total_years
+        return 0
 
     @api.depends('eligible_for_jss')
     def _compute_total_jss_amount(self):
