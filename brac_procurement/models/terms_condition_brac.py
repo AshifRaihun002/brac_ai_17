@@ -9,6 +9,8 @@ class BracTermsCondition(models.Model):
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
     company_id = fields.Many2one('res.company', string='Select Company')
+    subject = fields.Char(string='Report Subject')
+    assign_user_id = fields.Many2one('hr.employee', string='Assign Employee')
     brac_terms_condition = fields.Html(
         'Terms And Conditions',
         help="This field is used to set company terms and conditions",

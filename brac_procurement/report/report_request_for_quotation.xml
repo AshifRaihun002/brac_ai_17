@@ -1,11 +1,11 @@
 <odoo>
     <record id="brac_rfq_report_template" model="report.paperformat">
-        <field name="name">Framework Agreement Report</field>
+        <field name="name">Request For Quotation paper Format</field>
         <!--(A0 to A9, B0 to B10, Legal, Letter, Tabloid or custom), in default A4 format. -->
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">10</field>
-        <field name="margin_bottom">10</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">15</field>
         <field name="margin_left">7</field>
         <field name="margin_right">7</field>
         <field name="header_line" eval="False"/>
@@ -14,20 +14,76 @@
         <field name="disable_shrinking" eval="False"/>
     </record>
     <template id="request_for_quotation_external_layout_standard">
+        <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+            <div class="row">
+                <div class="col-3 mb4">
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                         alt="Logo"/>
+                </div>
+                <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                     t-field="company.report_header" name="moto">Company tagline
+                </div>
+            </div>
+            <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                <div class="col-12">
+                    <div style="border-bottom: 1px solid black;"/>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-6" name="company_address">
+                    <ul class="list-unstyled" name="company_address_list">
+                        <li t-if="company.is_company_details_empty">
+                            <span t-field="company.partner_id"
+                                  t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                    <strong>Company address block</strong>
+                                    <div>Contains the company address.</div>
+                                </div>
+                            </span>
+                        </li>
+                        <li t-else="">
+                            <span t-field="company.company_details">
+                                <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                    <strong>Company details block</strong>
+                                    <div>Contains the company details.</div>
+                                </div>
+                            </span>
+                        </li>
+                        <li t-if="not forced_vat"/>
+                        <li t-else="">
+                            <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                            <span t-esc="forced_vat">US12345671</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
 
         <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
              t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
              t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
              t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <div class="pt-5">
+                <!-- This div ensures that the address is not cropped by the header. -->
+                <t t-call="web.address_layout"/>
+            </div>
             <t t-out="0"/>
         </div>
 
         <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
-            <div class="row">
-                <div class="col-12 text-center">
-                    <div t-if="report_type == 'pdf'">
-                        <span class="page"/>
-                    </div>
+            <div class="text-center" style="border-top: 1px solid black;">
+                <ul class="list-inline mb4">
+                    <div t-field="company.report_footer"/>
+                </ul>
+
+                <div t-if="report_type == 'pdf'" class="text-muted">
+                    Page:
+                    <span class="page"/>
+                    /
+                    <span class="topage"/>
+                </div>
+                <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                    <span t-out="o.name">(document name)</span>
                 </div>
             </div>
         </div>
@@ -80,7 +136,7 @@
                                     <span t-field="o.req_ids"/>
                                 </span>
                                 <br/>
-                                <span>REQ Date:
+                                <span>Date:
                                     <t t-foreach="o.req_ids" t-as="r">
                                         <span><t t-esc="r.requisition_date"/>,
                                         </span>
@@ -99,28 +155,12 @@
                                 <p style="border-bottom:1px dotted black; width:200px;"></p>
                                 <p style="border-bottom:1px dotted black; width:200px;"></p>
                                 <p>
-                                    <strong>Initiator:</strong>
-                                    <t t-esc="o.initiator.name"/>
-                                </p>
-                                <p>
-                                    <strong>Date:</strong>
-                                    <t t-esc="o.requisition_date"/>
-                                </p>
-                                <p>
-                                    <strong>Mathod:</strong>
-                                    <t t-esc="o.procurement_method"/>
-                                </p>
-                                <p>
-                                    <strong>Department:</strong>
-                                    <t t-esc="o.department_name.name"/>
-                                </p>
-                                <p>
-                                    <strong>Purcahse Type:</strong>
-                                    <t t-esc="o.purchase_type"/>
-                                </p>
-                                <p>
                                     <strong>Subject:</strong>
                                     <t t-esc="o.subject"/>
+                                </p>
+                                <p>
+                                    Sealed Quotations are hereby invited from bona fide Supplier of the following item
+                                    under the Terms and Conditions mentioned below on your Letter head Pad.
                                 </p>
 
                                 <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
@@ -201,9 +241,12 @@
                             </div>
                         </div>
 
-                        <div class="row">
+                        <div class="row mt-3">
                             <div class="col-12">
-                                <p><b>In Word:</b> <br/>*Note: For detailed specification additional papers may be affixed</p>
+                                <p>
+                                    <h5>In Word:</h5>
+                                    <br/><b style="color:red;">*</b>Note: For detailed specification additional papers may be affixed
+                                </p>
                                 <h3>
                                     <U>Terms AND Condition</U>
                                 </h3>
@@ -222,13 +265,19 @@
                                 For BRAC
                             </div>
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-1">
                             <div class="col-12 pt-5">
-                                <div style="border-bottom: 2px dotted black; width:150px;"></div>
+                                <t t-if="o.terms_condition_id.assign_user_id.digitized_signature">
+                                    <img t-att-src="image_data_uri(o.terms_condition_id.assign_user_id.digitized_signature)"
+                                         style="max-height: 2cm; max-width: 6cm"/>
+                                </t>
+                                <div style="border-bottom: 2px dotted black; width:200px;"></div>
                                 <u>
-                                    <h6 class="mt-2">BIDHAN CHANDRA ROY</h6>
+                                    <h6 class="mt-2">
+                                        <t t-esc="o.terms_condition_id.assign_user_id.name" class="text-uppercase"/>
+                                    </h6>
                                 </u>
-                                Sr. Manager, supply Chain, AI Enterprise.
+                                <t t-esc="o.terms_condition_id.assign_user_id.job_id.name"/>
                             </div>
                         </div>
                     </div>
@@ -236,6 +285,7 @@
             </main>
         </t>
     </template>
+
     <record id="action_report_request_for_quotation" model="ir.actions.report">
         <field name="name">Request For Quotation</field>
         <field name="model">request.for.quotation</field>
