@@ -156,14 +156,14 @@
             <field name="view_mode">tree,form</field>
         </record>
 
-        <menuitem id="root_aisp_loan_menu"
-                  name="AISP Loan"
-                  web_icon="brac_loan,static/img/aisp_icon.png"
-                  sequence="30"/>
+<!--        <menuitem id="root_aisp_loan_menu"-->
+<!--                  name="AISP Loan"-->
+<!--                  web_icon="brac_loan,static/img/aisp_icon.png"-->
+<!--                  sequence="30"/>-->
 
         <menuitem id="aisp_loan"
                   name="AISP Loan"
-                  parent="root_aisp_loan_menu"
+                  parent="aisp_profile.root_aisp_profile_menu"
                   action="action_aisp_loan"
                   sequence="20"/>
     </data>

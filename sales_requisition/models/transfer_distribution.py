@@ -35,6 +35,28 @@ class TransferDistributionLine(models.Model):
     destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
                                            string="Destination Location")
 
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        if self.transfer_id.type == 'ln2_distribution' and self.product_id:
+            if not self.transfer_id.asc_id:
+                raise UserError(_('Please select an ASC!'))
+
+            number_of_aisp = self.transfer_id.asc_id.number_of_AISP
+            number_of_semen_container = self.transfer_id.asc_id.number_of_semen_container
+            ln2_at_aisp = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_aisp')
+            ln2_at_asc = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_asc')
+            evaporation_loss_aisp_percentage = float(self.env['ir.config_parameter'].sudo().get_param('brac_stock.aisp_evaporation_loss'))
+            evaporation_loss_asc_percentage = float(self.env['ir.config_parameter'].sudo().get_param('brac_stock.asc_evaporation_loss'))
+
+            evaporation_loss_aisp = evaporation_loss_aisp_percentage / 100
+            evaporation_loss_asc = evaporation_loss_asc_percentage / 100
+
+            quantity = ((number_of_aisp * float(ln2_at_aisp)) + float(evaporation_loss_aisp)) + \
+                       ((number_of_semen_container * float(ln2_at_asc)) + float(evaporation_loss_asc))
+
+            self.product_uom_qty = quantity
+            self.demand_quantity = quantity
+
 
 class TransferDistribution(models.Model):
     _name = 'transfer.distribution'
@@ -67,6 +89,16 @@ class TransferDistribution(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('cancel', 'Cancelled')],
                              string="State", default='draft', readonly=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+
+    @api.onchange('type')
+    def _onchange_type(self):
+        if self.type == 'ln2_distribution':
+            return {
+                'warning': {
+                    'title': _("Warning"),
+                    'message': 'You are distributing Liquid Nitrogen! So please select an ASC! Thank You!',
+                }
+            }
 
     @api.model
     def create(self, vals):

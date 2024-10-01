@@ -81,6 +81,7 @@ class AnimalProfile(models.Model):
                                          help="Quarantine Shed of the Animal", tracking=True)
     quarantine_remarks = fields.Text(string='Remarks', help="Remarks you want to add in Quarantine Stage")
     marked_as_bull = fields.Boolean(string="Mark as Bull", help="Mark the Animal as Bull", tracking=True)
+    marked_as_heifer = fields.Boolean(string="Mark as Heifer", help="Mark the Animal as Heifer", tracking=True)
     animal_type = fields.Selection([('none', 'None'), ('bull', 'Bull'),
                                     ('bull_mother', 'Bull Mother'),
                                     ('calf', 'Calf'),
@@ -316,7 +317,7 @@ class AnimalProfile(models.Model):
             if not record.bull_station_id:
                 raise UserError(_('Please select Bull Station.'))
             if record.marked_as_bull:
-                raise UserError(_('This bull is already marked as bull.'))
+                raise UserError(_('This calf is already marked as bull.'))
 
             # Get the current year and breed name
             current_year = fields.Date.today().strftime('%y')
@@ -340,7 +341,7 @@ class AnimalProfile(models.Model):
                 'species_id': record.species_id.id,
                 'dam_id': record.dam_id,
                 'type': record.type,
-                'animal_type': 'none',
+                'animal_type': 'bull',
                 'product_id': record.product_id.id,  # Use the same product_id as the calf
                 'lot_id': record.lot_id.id,  # Use the same lot_id as the calf
                 'bull_station_id': record.bull_station_id.id,
@@ -348,6 +349,52 @@ class AnimalProfile(models.Model):
                 'marked_as_bull': True,
             }
             self.write({'marked_as_bull': True})
+            self.env['animal.profile'].sudo().create(bull_values)
+
+        return True
+
+    def button_mark_heifer(self):
+        for record in self:
+            # Ensure this action is only applicable to calves
+            if record.animal_type != 'calf':
+                raise UserError(_('This action is only applicable to calves!'))
+            if not record.breed_id:
+                raise UserError(_('Please select Breed!'))
+            if not record.bull_station_id:
+                raise UserError(_('Please select Bull Station!'))
+            if record.marked_as_heifer:
+                raise UserError(_('This calf is already marked as Heifer!'))
+
+            # Get the current year and breed name
+            current_year = fields.Date.today().strftime('%y')
+            breed_name = record.breed_id.name[
+                         :3].upper() if record.breed_id else 'UNK'  # Use first 3 letters of breed name
+
+            # Generate a sequence for the new bull
+            sequence_number = self.env['ir.sequence'].next_by_code('animal.profile') or '000'
+
+            # Construct the bull ID
+            bull_id = f"B{current_year}{breed_name}{sequence_number}"
+            if record.lot_id:
+                record.lot_id.name = bull_id
+
+            # Create a new animal profile for the bull
+            bull_values = {
+                'name': bull_id,
+                'date_of_birth': record.date_of_birth,
+                'breed_id': record.breed_id.id,
+                'shed_id': record.shed_id.id,
+                'species_id': record.species_id.id,
+                'dam_id': record.dam_id,
+                'type': record.type,
+                'animal_type': 'heifer',
+                'product_id': record.product_id.id,  # Use the same product_id as the calf
+                'lot_id': record.lot_id.id,  # Use the same lot_id as the calf
+                'bull_station_id': record.bull_station_id.id,
+                'calf_id': record.name,
+                'marked_as_heifer': True,
+            }
+            self.write({'marked_as_heifer': True})
             self.env['animal.profile'].sudo().create(bull_values)
 
         return True

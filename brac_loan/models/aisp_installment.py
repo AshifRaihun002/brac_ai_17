@@ -15,4 +15,3 @@ class AispInstallment(models.Model):
     from_date = fields.Date(string='Installment Date')
     due_date = fields.Date(string='Due Date')
     to_date = fields.Date(string='End Date')
-    

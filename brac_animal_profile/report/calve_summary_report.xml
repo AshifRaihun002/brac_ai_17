@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_calve_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Report Title -->
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <h2 style="font-weight: bold !important; color: #3c8dbc;">
+                                    Calve Summary Report (Monthly)
+                                </h2>
+                            </div>
+                        </div>
+
+                        <!-- Table Header -->
+                        <table class="table table-bordered" style="width: 100%; text-align: center;">
+                            <thead>
+                                <tr>
+                                    <th rowspan="3">Breed</th>
+                                    <th rowspan="3">Blood</th>
+                                    <th rowspan="3">Bull</th>
+                                    <th rowspan="3">Heifer</th>
+                                    <th colspan="6">Age</th>
+                                </tr>
+                                <tr>
+                                    <th colspan="2">0-3 Month</th>
+                                    <th colspan="2">Above 3 Months to 9 Month</th>
+                                    <th colspan="2">9 Month Above</th>
+                                </tr>
+                                <tr>
+                                    <th>Bull</th>
+                                    <th>Heifer</th>
+                                    <th>Bull</th>
+                                    <th>Heifer</th>
+                                    <th>Bull</th>
+                                    <th>Heifer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loop over each breed data -->
+                                <t t-foreach="doc.get_detailed_report_data()" t-as="data">
+                                    <tr>
+                                        <td>
+                                            <t t-esc="data['breed']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['blood_level']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['bull_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['heifer_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['bull_0_3_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['heifer_0_3_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['bull_3_9_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['heifer_3_9_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['bull_9_above_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['heifer_9_above_count']"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <!-- Totals Row -->
+                                <tr>
+                                    <td colspan="2">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['bull_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['heifer_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['bull_0_3_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['heifer_0_3_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['bull_3_9_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['heifer_3_9_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['bull_9_above_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="sum([data['heifer_9_above_count'] for data in doc.get_detailed_report_data()])"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_calve_report_summary" model="ir.actions.report">
+        <field name="name">Bull Mother Herd Animal Status</field>
+        <field name="model">calve.summary.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_animal_profile.report_calve_summary</field>
+        <field name="report_file">brac_animal_profile.report_calve_summary</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_calve_summary_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
