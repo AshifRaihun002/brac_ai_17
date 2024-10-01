@@ -37,6 +37,10 @@ class PurchaseRequisitionLine(models.Model):
         ('cancel', "cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"Record - {rec.id}"
+
     @api.depends('product_uom_qty', 'selected_qty')
     def _compute_remaining_qty(self):
         for line in self:
@@ -77,18 +81,6 @@ class PurchaseRequisitionLine(models.Model):
             lot_number = self.env['ir.sequence'].next_by_code('lot.number.sequence')
             if not lot_number:
                 raise ValidationError("Sequence for Lot Number not found.")
-            # Create RFQ
-            # rfq = self.env['procurement.process.line'].create({
-            #     # 'lot_number': self.env['ir.sequence'].create({
-            #     #     'code': 'seq.lot.number',
-            #     #     'name': 'Lot Number Sequence',
-            #     #      }).id,
-            #     'lot_number': lot_number,
-            #     'initiator': requisition_line.initiator.id,
-            #     'requisition_date': fields.Date.today(),
-            #     'state': 'draft',
-            #     'procurement_method': requisition.procurement_method,
-            # })
 
             # Filter selected lines
             selected_lines = requisition_line.filtered(lambda l: l.selected)
@@ -126,7 +118,8 @@ class PurchaseRequisitionLine(models.Model):
                 'default_requisition_id': self.requisition_id.id,
                 'default_product_id': self.product_id.id,  # Adjust if needed
                 'default_uom_id': self.uom_id.id,
-                'default_delivery_qty':self.product_uom_qty,         # Adjust if needed
+                'default_original_qty':self.product_uom_qty,         # Adjust if needed
+                'default_selected_qty':self.selected_qty,         # Adjust if needed
             },
         }
 

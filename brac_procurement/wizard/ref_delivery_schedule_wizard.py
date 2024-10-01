@@ -5,7 +5,6 @@ from odoo.exceptions import ValidationError
 class RFQDeliveryScheduleWizard(models.TransientModel):
     _name = 'rfq.delivery.schedule.wizard'
 
-
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
         string="RFQ Reference",
@@ -14,12 +13,14 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
-
-    rfq_line = fields.Many2one(comodel_name='request.for.quotation.line', string=" Request For Quotation Line",
-                                       required=True,
-                                       ondelete='cascade',
-                                       index=True,
-                                       copy=False)
+    rfq_line = fields.Many2one(
+        comodel_name='request.for.quotation.line',
+        string=" Request For Quotation Line",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
@@ -38,6 +39,7 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
         # Create delivery schedule
         self.env['request.for.quotation.delivery.schedule'].create({
             'rfq_id': self.rfq_id.id,
+            'rfq_line_id': self.rfq_line.id,
             'product_id': self.product_id.id,
             'uom_id': self.uom_id.id,
             'assign_person': self.assign_person.id,

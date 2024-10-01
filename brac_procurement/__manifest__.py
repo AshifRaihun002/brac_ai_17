@@ -12,7 +12,14 @@
     'author': 'Ashif Raihun',
     'maintainer': 'MISL',
     'license': 'LGPL-3',
-    'depends': ['base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase', 'account_budget', 'stock', 'uom', 'hr'],
+
+    # 'depends': ['base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase', 'account_budget', 'stock', 'uom', 'hr', 'purchase_stock'],
+
+    'depends': [
+        'base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase',
+        'account_budget', 'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock'
+    ],
+
     'data': [
         'security/purchase_requisition_security.xml',
         'security/ir.model.access.csv',
@@ -24,6 +31,8 @@
         'wizard/delivery_schedule_wizard.xml',
         'wizard/ref_delivery_schedule_wizard.xml',
         'wizard/ref_time_extension.xml',
+        'wizard/stock_picking_wizard_qc_view.xml',
+        'wizard/purchase_register_report_wizard.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
@@ -41,6 +50,9 @@
         'views/single_source_req.xml',
         'views/inherit_purchase_order_view.xml',
         'views/supplier_custom_fields.xml',
+        'views/inherit_account_move_view.xml',
+        'views/stock_picking_inherite_view.xml',
+        'views/procurement_plan_view.xml',
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',
@@ -50,6 +62,7 @@
         'report/report_single_source_purchase.xml',
         'report/brac_framework_agreement_report.xml',
         'report/report_purchase_order.xml',
+        'report/purchase_register_report.xml',
 
     ],
 

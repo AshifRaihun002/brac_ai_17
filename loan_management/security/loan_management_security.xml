@@ -1,0 +1,33 @@
+<odoo>
+    <data noupdate="1">
+        <!-- Define the module category for Purchase Requisitions -->
+        <record id="module_category_loan_management" model="ir.module.category">
+            <field name="name">Loan Management</field>
+            <field name="description">Module for managing loan Management.</field>
+            <field name="sequence" eval="10"/>
+        </record>
+
+        <!-- Define a group for purchase requisition managers -->
+        <record id="group_loan_manager" model="res.groups">
+            <field name="name">Loan Approver</field>
+            <field name="category_id" ref="module_category_loan_management"/>
+        </record>
+
+        <!-- Define a group for purchase requisition users -->
+        <record id="group_loan_user" model="res.groups">
+            <field name="name">Loan User</field>
+            <field name="category_id" ref="module_category_loan_management"/>
+        </record>
+
+        <record id="group_loan_request" model="res.groups">
+            <field name="name">Loan Requester</field>
+            <field name="category_id" ref="module_category_loan_management"/>
+        </record>
+
+        <record id="group_loan_accountant" model="res.groups">
+            <field name="name">Loan Accountant</field>
+            <field name="category_id" ref="module_category_loan_management"/>
+        </record>
+
+    </data>
+</odoo>
