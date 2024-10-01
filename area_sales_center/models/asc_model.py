@@ -91,12 +91,12 @@ class AreaSalesCenter(models.Model):
     @api.depends('warehouse_id')
     def _compute_semen_container(self):
         for record in self:
-            semen_container_product = self.env['product.product'].search([('name', '=', 'Semen Container')],
-                                                                         limit=1)  # Adjust the search criteria based on your setup
+            semen_container_product = self.env['product.product'].search([('is_semen_container', '=', True)], limit=1)
+            # Adjust the search criteria based on your setup
             if semen_container_product:
                 quants = self.env['stock.quant'].search([
                     ('product_id', '=', semen_container_product.id),
-                    ('location_id', 'child_of', record.warehouse_id.view_location_id.id)
+                    ('location_id', '=', record.warehouse_id.lot_stock_id.id)
                 ])
                 record.number_of_semen_container = sum(quants.mapped('quantity'))
             else:
@@ -106,12 +106,12 @@ class AreaSalesCenter(models.Model):
     @api.depends('warehouse_id')
     def _compute_ln2(self):
         for record in self:
-            ln2_product = self.env['product.product'].search([('name', '=', 'LN2')],
-                                                             limit=1)  # Adjust the search criteria based on your setup
+            ln2_product = self.env['product.product'].search([('is_ln2_product', '=', True)], limit=1)
+            # Adjust the search criteria based on your setup
             if ln2_product:
                 quants = self.env['stock.quant'].search([
                     ('product_id', '=', ln2_product.id),
-                    ('location_id', 'child_of', record.warehouse_id.view_location_id.id)
+                    ('location_id', '=', record.warehouse_id.lot_stock_id.id)
                 ])
                 record.number_of_ln2 = sum(quants.mapped('quantity'))
             else:

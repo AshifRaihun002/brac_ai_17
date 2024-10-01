@@ -1,1 +1,2 @@
-from . import sent_back_wizard, stage_change_wizard, quarantine_report_wizard, bull_mother_herd_animal_status_wizard
+from . import sent_back_wizard, stage_change_wizard, quarantine_report_wizard, bull_mother_herd_animal_status_wizard, \
+    calf_summary_report_wizard, herd_health_report

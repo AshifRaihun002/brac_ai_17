@@ -33,6 +33,8 @@ Long description of module's purpose
         'data/animal_cron_data.xml',
         'report/animal_quarantine_report.xml',
         'report/bull_mother_animal_status_report.xml',
+        'report/calve_summary_report.xml',
+        'report/herd_health_report.xml',
         'views/menu.xml',
         'views/breed_configurations_view.xml',
         'views/species_configurations_view.xml',
@@ -57,7 +59,9 @@ Long description of module's purpose
         'views/stock_warehouse_view.xml',
         'wizard/stage_change_view.xml',
         'wizard/quarantine_report_wizard_view.xml',
-        'wizard/bull_mother_animal_status_wizard_view.xml'
+        'wizard/bull_mother_animal_status_wizard_view.xml',
+        'wizard/calf_summary_report_wizard_view.xml',
+        'wizard/herd_health_report_view.xml'
         # 'views/stock_picking_view.xml',
     ],
     # only loaded in demonstration mode
