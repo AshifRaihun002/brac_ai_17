@@ -281,7 +281,7 @@ class SalesReportWizard(models.TransientModel):
                 if (not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
                         (not self.product_ids or line.product_id in self.product_ids):
                     product_id = line.product_id.id
-                    product_name = line.product_id.name
+                    # product_name = line.product_id.display_name
                     product_qty = line.product_uom_qty
                     order_date = line.order_id.date_order.date()
                     subtotal = line.price_subtotal
@@ -336,11 +336,6 @@ class SalesReportWizard(models.TransientModel):
                                     product_weekly_data[product_id][month_name][week_num][0] += product_qty[0]
                                     product_weekly_data[product_id][month_name][week_num][1] += product_qty[1]
 
-
-
-
-
-
             # Get the full list of weeks in a month based on the segments
             full_week_list = {month_name: list(self._segment_weeks_by_sales_day(start, end, 'mon').keys())
                               for month_name, (start, end) in months_in_range.items()}
@@ -385,6 +380,7 @@ class SalesReportWizard(models.TransientModel):
                     'aisp_name': asc_details[asc_name]['aisp_name'],
                     'aisp_id': asc_details[asc_name]['aisp_id'],
                     'product_id': product_id,
+                    'product_name': self.env['product.product'].browse(int(product_id)).display_name,
                     'month_data': formatted_month_data
                 }
                 final_report_data.append(row)
