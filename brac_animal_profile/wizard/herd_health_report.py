@@ -39,13 +39,13 @@ class HerdHealthReportWizard(models.TransientModel):
         return report_list
 
     def preview_pdf(self, report_type: str = "qweb-html"):
-        report = self.env.ref("your_module_name.action_report_herd_health_report")
+        report = self.env.ref("brac_animal_profile.action_report_herd_health_report")
         report.sudo().write({"report_type": report_type})
 
         return report.report_action(self)
 
     def print_pdf(self):
-        report = self.env.ref("your_module_name.action_report_herd_health_report")
+        report = self.env.ref("brac_animal_profile.action_report_herd_health_report")
         report.sudo().write({"report_type": "qweb-pdf"})
 
         return report.report_action(self)
