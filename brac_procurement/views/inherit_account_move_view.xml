@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+
+    <record id="action_invoice_approval" model="ir.actions.act_window">
+        <field name="name">Invoice Approval</field>
+        <field name="res_model">approval.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_approval_type': 'invoice','default_has_employee_id': 1}</field>
+        <field name="domain">[('approval_type', '=', 'invoice')]</field>
+    </record>
+
     <!-- Inherit the form view of account.move to add custom fields -->
     <record id="view_move_form_inherit_custom" model="ir.ui.view">
         <field name="name">account.move.form.inherit.custom</field>
@@ -79,14 +88,10 @@
     </record>
 
 
-    <record id="action_invoice_approval" model="ir.actions.act_window">
-        <field name="name">Invoice Approval</field>
-        <field name="res_model">approval.config</field>
-        <field name="view_mode">tree,form</field>
-        <field name="context">{'default_approval_type': 'invoice','default_has_employee_id': 1}</field>
-        <field name="domain">[('approval_type', '=', 'invoice')]</field>
-    </record>
 
-    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="purchase.menu_purchase_config"
-              action="action_invoice_approval" sequence="15"/>
+
+    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="brac_procurement.menu_procurement"
+              action="action_invoice_approval" sequence="70"/>
+
+
 </odoo>
