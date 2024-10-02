@@ -92,10 +92,15 @@
             <field name="arch" type="xml">
                 <tree string="Advance Management">
                     <field name="name"/>
+                    <field name="aisp_id"/>
                     <field name="date_of_advance"/>
+                    <field name="asc_id"/>
                     <field name="zone"/>
                     <field name="region"/>
                     <field name="advance_received"/>
+                    <field name="adjusted_amount"/>
+                    <field name="remaining_amount"/>
+                    <field name="state"/>
                 </tree>
             </field>
         </record>

@@ -36,26 +36,27 @@
                         </group>
 
                         <group>
-                            <group>
+                            <group name="aisp_info" string="AISP Information">
                                 <field name="aisp_id"/>
                                 <field name="id_no"/>
                                 <field name="fathers_name"/>
                                 <field name="mothers_name"/>
                                 <field name="mobile"/>
                                 <field name="nid_no"/>
-                                <field name="date"/>
                                 <field name="union_id"/>
                                 <field name="thana_id"/>
                                 <field name="district_id"/>
                                 <field name="division_id"/>
-                                <field name="requisition_id" invisible="requisition_id == False"/>
-                            </group>
-                            <group>
                                 <field name="aisp_emp_type"/>
+                            </group>
+                            <group name="loan_info" string="Loan Information">
+                                <field name="requisition_id" invisible="requisition_id == False"/>
                                 <field name="package_price_total"/>
-                                <field name="loan_amount"/>
                                 <field name="advance_deposit"/>
-                                <field name="loan_purpose"/>
+                                <field name="total_advance_remaining"/>
+                                <field name="loan_amount"/>
+                                <field name="loan_purpose" required="1"/>
+                                <field name="date"/>
                                 <field name="installment_qty"/>
                                 <field name="installment_category"/>
                                 <field name="due_day"/>
@@ -72,7 +73,7 @@
 
                         <notebook class="mt-4">
                             <page id="loan_tab_product" string="Product Details">
-                                <field name="order_line_ids">
+                                <field name="order_line_ids" readonly="requisition_id != False">
                                     <tree editable="bottom">
                                         <field name="product_id"/>
                                         <field name="product_uom_id"/>

@@ -14,17 +14,18 @@ class AispLoan(models.Model):
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
     asc_id = fields.Many2one('misl.area.sales.center', related='aisp_id.asc_id', string='Area Sales Center')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
-    fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name', readonly=True)
-    mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name', readonly=True)
-    mobile = fields.Char(string="Mobile", related='aisp_id.mobile', readonly=True)
-    nid_no = fields.Char(string="NID NO.", related='aisp_id.nid', readonly=True)
-    union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id', readonly=True)
-    thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana', readonly=True)
-    district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District', readonly=True)
-    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division', readonly=True)
+    fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name')
+    mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name')
+    mobile = fields.Char(string="Mobile", related='aisp_id.mobile')
+    nid_no = fields.Char(string="NID NO.", related='aisp_id.nid')
+    union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id')
+    thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana')
+    district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District')
+    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division')
     aisp_emp_type = fields.Selection([('old', 'Old'), ('new', 'New')])
     package_price_total = fields.Float(string="Total Price of Package", compute="_compute_package_price_total")
-    advance_deposit = fields.Float(string="Advance Deposit")
+    advance_deposit = fields.Float(string="Advance Deposit (For this requisition)", related='requisition_id.advanced_amount')
+    total_advance_remaining = fields.Float(string='Total Advance Remaining', compute="_compute_total_advance_remaining")
     loan_amount = fields.Float(string="Loan Amount")
     loan_purpose = fields.Char(string="Purpose of Loan")
     id_no = fields.Char(string="ID No.", related="aisp_id.aisp_id")
@@ -77,6 +78,13 @@ class AispLoan(models.Model):
             if rec.loan_amount > rec.package_price_total or rec.loan_amount < 0.00:
                 raise ValidationError(
                     _("Installment amount should not be greater than the total invoice amount or less than 0.00!"))
+
+    @api.depends('aisp_id')
+    def _compute_total_advance_remaining(self):
+        for rec in self:
+            advance_records = self.env['brac.advance.management'].search([('aisp_id', '=', rec.aisp_id.id), ('state', '=', 'approved')])
+            rec.total_advance_remaining = sum(advance_records.mapped('remaining_amount'))
+
 
     @api.model
     def create(self, values):
