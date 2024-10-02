@@ -21,9 +21,9 @@
                     </group>
                     <notebook>
                         <page string="Bull Information">
-                            <field name="bull_information_ids" >
+                            <field name="animal_profile_ids" nolabel="1">
                                 <tree string="Bull Information" editable="bottom">
-                                    <field name="name" readonly="False"/>
+                                    <field name="name"/>
                                     <field name="breed_id" string="Breed"/>
                                     <field name="blood_percentage_id" string="Blood Percentage"/>
                                     <field name="animal_type" string="Animal Type"/>
