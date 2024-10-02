@@ -3,6 +3,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 from datetime import datetime
+from markupsafe import Markup
 
 
 class RequestForQuotationLine(models.Model):
@@ -106,6 +107,7 @@ class RequestForQuotationDeliverySchedule(models.Model):
         index=True,
         copy=False
     )
+    rfq_line_id = fields.Many2one('request.for.quotation.line', string='Request For Quotation Line')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
     assigned_date = fields.Datetime(string='Assigned Date', required=True)
@@ -380,6 +382,7 @@ class RequestForQuotation(models.Model):
     noal_template = fields.Html(string='NOAL Template', store=True)
 
     copy_from_requisition = fields.Boolean(string="Same As Requisition", default=False, tracking=True)
+    subject = fields.Char(string="Report Subject")
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):
@@ -408,8 +411,10 @@ class RequestForQuotation(models.Model):
             if record.terms_condition_id:
                 # Directly access the related terms and conditions text
                 record.description = record.terms_condition_id.brac_terms_condition or ""
+                record.subject = record.terms_condition_id.subject or ""
             else:
                 record.description = ""
+                record.subject = ""
 
     @api.onchange('noal_template_id')
     def update_info(self):
@@ -640,6 +645,45 @@ class RequestForQuotation(models.Model):
         }
 
     """HTML template replace with dynamic value and make table"""
+    @staticmethod
+    def _render_delivery_date_and_location_table(record):
+        """Generate the HTML table from the line_ids records."""
+        table_header = """
+                <table class="table border table-bordered text-center" border="1">
+                    <thead>
+                        <tr>
+                            <th>Lot</th>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                """
+
+        table_rows = ""
+        for index, line in enumerate(record.delivery_schedule_ids, start=1):
+            row = f"""
+                    <tr>
+                        <td>{line.rfq_line_id.lot_number}</td>
+                        <td>{line.product_id.name}</td>
+                        <td>{line.delivery_qty}</td>
+                        <td>{line.receive_date}</td>
+                        <td>
+                        {line.delivery_place.company_id.name}, {line.delivery_place.company_id.street}.
+                        {line.assign_person.name}, Mobile No: {line.assign_person.mobile_phone}
+                        </td>
+                    </tr>
+                    """
+            table_rows += row
+
+        table_footer = """
+                    </tbody>
+                </table>
+                """
+        return table_header + table_rows + table_footer
+
     def _get_field_value(self, obj, field_path):
         """
         Traverse and get field values even for nested relational fields like
@@ -705,6 +749,9 @@ class RequestForQuotation(models.Model):
             # Find all placeholders of the form {{object.field_name}} in the template
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
 
+            # Find all table placeholders of the form {{table.line_field_name}} in the template
+            table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
+
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
                 field_value = self._get_field_value(record, placeholder)
@@ -713,6 +760,15 @@ class RequestForQuotation(models.Model):
                 template_string = template_string.replace(
                     f'{{{{object.{placeholder}}}}}', str(field_value)
                 )
+            # Iterate over table placeholders and replace them with corresponding table values
+            if 'delivery_date_and_location' in table_placeholders:
+                table_html = self._render_delivery_date_and_location_table(record)
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.delivery_date_and_location}}}}', Markup(table_html)
+                )
+
             # Save the rendered template to the 'rendered_template' field
             record.description = template_string
 

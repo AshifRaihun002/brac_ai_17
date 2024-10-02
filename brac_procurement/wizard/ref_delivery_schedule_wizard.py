@@ -13,11 +13,16 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
-    rfq_line = fields.Many2one(comodel_name='request.for.quotation.line', string=" Request For Quotation Line",
-                               required=True,
-                               ondelete='cascade',
-                               index=True,
-                               copy=False)
+
+    rfq_line = fields.Many2one(
+        comodel_name='request.for.quotation.line',
+        string=" Request For Quotation Line",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
+
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
@@ -60,6 +65,7 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
         # Create the delivery schedule
         delivery_schedule = self.env['request.for.quotation.delivery.schedule'].create({
             'rfq_id': self.rfq_id.id,
+            'rfq_line_id': self.rfq_line.id,
             'product_id': self.product_id.id,
             'uom_id': self.uom_id.id,
             'assign_person': self.assign_person.id,
@@ -71,25 +77,11 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
             'source_location': self.source_location.id,
         })
 
+
         # Update the selected quantity in the requisition line by adding the current delivery quantity
         rfq_line = self.rfq_line
         if rfq_line:
             rfq_line.selected_qty += self.delivery_qty  # Increment the selected quantity
 
-    # def action_create_delivery_schedule_rfq(self):
-    #     self.ensure_one()
-    #     # Get the context and other required data
-    #     context = self.env.context
-    #     # Create delivery schedule
-    #     self.env['request.for.quotation.delivery.schedule'].create({
-    #         'rfq_id': self.rfq_id.id,
-    #         'product_id': self.product_id.id,
-    #         'uom_id': self.uom_id.id,
-    #         'assign_person': self.assign_person.id,
-    #         'delivery_qty': self.delivery_qty,
-    #         'assigned_date': self.assigned_date,
-    #         'accepted_date': self.accepted_date,
-    #         'receive_date': self.receive_date,
-    #         'delivery_place': self.delivery_place.id,
-    #         'source_location': self.source_location.id,
-    #     })
+
+
