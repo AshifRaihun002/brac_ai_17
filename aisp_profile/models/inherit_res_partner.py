@@ -5,7 +5,7 @@ class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
 
-    aisp_id = fields.Char(string='AISP ID', required=True, readonly=True, default='New')
+    aisp_id = fields.Char(string='AISP ID', required=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
