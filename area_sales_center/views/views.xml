@@ -7,28 +7,27 @@
             <form string="Area Sales Center">
                 <sheet>
                     <group>
-                        <group>
-                            <group>
-                                <field name="name"/>
-                                <field name="code"/>
-                                <field name="asm_id"/>
-                                <field name="region_id"/>
-                                <field name="rsm_id"/>
-                                <field name="zone_id"/>
-                                <field name="zsm_id"/>
-                                <field name="district_id"/>
-                                <field name="division_id"/>
-                                <field name="roadmap_id"/>
-                                <field name="warehouse_id" readonly="1"/>
-                                <field name="sales_day"/>
-                            </group>
-                            <group>
-                                <field name="number_of_AISP"/>
-                                <field name="number_of_ln2"/>
-                                <field name="number_of_semen_container"/>
-                                <field name="number_of_union"/>
-                                <field name="number_of_union_covered"/>
-                            </group>
+                        <group string="ASC Information">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="asm_id"/>
+                            <field name="region_id"/>
+                            <field name="rsm_id"/>
+                            <field name="zone_id"/>
+                            <field name="zsm_id"/>
+                            <field name="district_id"/>
+                            <field name="division_id"/>
+                            <field name="roadmap_id"/>
+                            <field name="warehouse_id" readonly="1"/>
+                            <field name="sales_day"/>
+                        </group>
+                            <group string="Other Information">
+                            <field name="number_of_AISP"/>
+                            <field name="number_of_ln2"/>
+                            <field name="number_of_semen_container"/>
+                            <field name="number_of_union"/>
+                            <field name="number_of_union_covered"/>
+                            <field name="creation_date"/>
                         </group>
                     </group>
                     <!-- Adding notebook for Animal Information -->

@@ -165,6 +165,9 @@ class AnimalProfile(models.Model):
     total_body_conformation_point = fields.Integer(string='Total Point (Out of 100)',
                                                    compute='_compute_total_body_conformation_point')
 
+    animal_category = fields.Selection([('cattle', 'Cattle'), ('buffalo', 'Buffalo'), ('goat', 'Goat'),
+                                        ('sheep', 'Sheep')], string='Animal Category', tracking=True)
+
     @api.depends('udder_depth', 'udder_rear', 'teat_placement', 'fore_udder', 'teats_shape_size',
                  'udder_balance_texture')
     def _compute_total_udder_point(self):

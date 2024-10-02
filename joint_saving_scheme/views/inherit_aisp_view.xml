@@ -9,8 +9,7 @@
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <page string="Joint Saving Scheme" invisible="is_aisp != True">
                         <group>
-                            <field name="eligible_for_jss" widget="radio" options="{'horizontal': true}"
-                                   groups="base.group_system"/>
+                            <field name="eligible_for_jss" options="{'horizontal': true}"/>
                             <field name="jss_start_date"/>
                             <field name="total_jss_amount"/>
                         </group>
