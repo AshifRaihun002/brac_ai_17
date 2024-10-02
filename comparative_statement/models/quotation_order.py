@@ -67,3 +67,43 @@ class QuotationOrder(models.Model):
                 'default_qo_id': self.id,
             },
         }
+
+    def po_generate(self):
+        """Generate Purchase Order with send context
+        """
+        def get_req_id(line):
+            data = next((
+                rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
+                if line.product_id.id == rfq_line.product_id.id
+            ),
+                False
+            )
+            return data
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate Purchase Order'),
+            'res_model': 'purchase.order',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_partner_id': self.vendor_id.id,
+                'default_partner_ref': self.partner_ref,
+                'default_procurement_method': self.rfq_id.procurement_method,
+                'default_rfq_id': self.rfq_id.id,
+                'default_order_line': [(0, 0, {
+                    'lot_id': line.lot_id.id,
+                    'req_ids': get_req_id(line),
+                    'requisition_line_ids': next((
+                        rfq_line.requisition_line_id.id for rfq_line in self.rfq_id.line_ids
+                        if line.product_id.id == rfq_line.product_id.id), False),
+                    'product_id': line.product_id.id,
+                    'specification': line.specification,
+                    'product_qty': line.product_qty,
+                    'product_uom': line.unit_of_measure,
+                    'price_unit': line.price_unit,
+                    'name': line.product_id.product_tmpl_id.description,
+                }) for line in self.qo_vender_ids],
+            }
+        }

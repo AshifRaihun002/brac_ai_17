@@ -80,7 +80,7 @@
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
-                <field name="req_ids" column_invisible="False"/>
+                <field name="req_ids" column_invisible="1"/>
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
