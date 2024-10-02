@@ -25,7 +25,7 @@
 
             <xpath expr="//header" position="inside">
                 <button name="button_post_thaw_motility" string="Post Thaw Motility" type="object" class="btn-info"
-                        invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and state not in ('assigned', 'qc_failed')"/>
+                        invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and state not in ('assigned', 'qc_failed') or is_semen_distribution == False"/>
             </xpath>
 
             <xpath expr="//header/button[@name='button_validate'][1]" position="attributes">

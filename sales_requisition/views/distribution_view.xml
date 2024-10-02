@@ -20,16 +20,23 @@
                             <group>
                                 <field name="name"/>
                                 <field name="type"/>
+                                <field name="ln2_distribution_type"
+                                       invisible="type != 'ln2_distribution'" readonly="1"/>
                                 <field name="state"/>
                             </group>
                             <group>
-                                <field name="bull_station_id"/>
-                                <field name="bull_warehouse_id"/>
-                                <field name="source_location"/>
-                                <field name="asc_id"/>
-                                <field name="asc_warehouse"/>
-                                <field name="destination_location"/>
+                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="bull_warehouse_id" options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="asc_id" options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="asc_warehouse" options="{'no_create_edit': True, 'no_create':True} "/>
                                 <field name="transfer_date"/>
+                            </group>
+                        </group>
+
+                        <group>
+                            <group string="Locations">
+                                <field name="source_location" options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="destination_location" options="{'no_create_edit': True, 'no_create':True} "/>
                             </group>
                         </group>
                         <notebook>
@@ -38,9 +45,9 @@
                                     <tree editable="bottom">
                                         <field name="product_id"/>
                                         <field name="name" invisible="1"/>
-                                        <field name="product_uom_qty"/>
+<!--                                        <field name="product_uom_qty"/>-->
                                         <field name="demand_quantity"/>
-                                        <field name="delivered_quantity"/>
+<!--                                        <field name="delivered_quantity"/>-->
                                         <field name="product_uom_id"/>
                                         <field name="source_location" invisible="1"/>
                                         <field name="destination_location" invisible="1"/>
@@ -67,15 +74,57 @@
                 </tree>
             </field>
         </record>
+
         <record id="action_transfer_distribution" model="ir.actions.act_window">
-            <field name="name">Sales Distribution</field>
+            <field name="name">Distribution</field>
             <field name="res_model">transfer.distribution</field>
             <field name="view_mode">tree,form</field>
             <field name="view_id" ref="view_transfer_distribution_tree"/>
         </record>
-        <menuitem id="menu_distribution" name="Sales Distribution" sequence="16"/>
-        <menuitem id="menu_distribution_configuration" name="Sales Distribution" parent="menu_distribution"
+
+        <record id="action_asc_to_aisp_distribution" model="ir.actions.act_window">
+            <field name="name">ASC to AISP Distribution</field>
+            <field name="res_model">transfer.distribution</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{'default_type': 'ln2_distribution','default_ln2_distribution_type': 'asc_to_aisp'}</field>
+            <field name="domain">[('ln2_distribution_type', '=', 'asc_to_aisp')]</field>
+        </record>
+
+        <record id="action_asc_distribution" model="ir.actions.act_window">
+            <field name="name">ASC Distribution</field>
+            <field name="res_model">transfer.distribution</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{'default_type': 'ln2_distribution','default_ln2_distribution_type': 'to_asc'}</field>
+            <field name="domain">[('ln2_distribution_type', '=', 'to_asc')]</field>
+        </record>
+
+        <menuitem id="menu_distribution"
+                  name="Distribution"
+                  sequence="16"/>
+
+        <menuitem id="menu_ln2_distribution"
+                  name="LN2 Distribution"
+                  parent="sales_requisition.menu_distribution"
+                  sequence="20"/>
+
+        <menuitem id="menu_distribution_configuration"
+                  name="Distribution"
+                  parent="sales_requisition.menu_distribution"
                   sequence="10"
                   action="action_transfer_distribution"/>
+
+        <menuitem id="menu_asc_to_aisp_distribution"
+                  name="ASC to AISP Distribution"
+                  parent="sales_requisition.menu_ln2_distribution"
+                  sequence="20"
+                  groups="sales_requisition.group_distribution_asc_aisp"
+                  action="action_asc_to_aisp_distribution"/>
+
+        <menuitem id="menu_asc_distribution"
+                  name="ASC Distribution"
+                  parent="sales_requisition.menu_ln2_distribution"
+                  sequence="15"
+                  groups="sales_requisition.group_distribution_asc"
+                  action="action_asc_distribution"/>
     </data>
 </odoo>

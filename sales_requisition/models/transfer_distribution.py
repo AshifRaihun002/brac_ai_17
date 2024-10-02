@@ -45,16 +45,18 @@ class TransferDistributionLine(models.Model):
             number_of_semen_container = self.transfer_id.asc_id.number_of_semen_container
             ln2_at_aisp = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_aisp')
             ln2_at_asc = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_asc')
-            evaporation_loss_aisp_percentage = float(self.env['ir.config_parameter'].sudo().get_param('brac_stock.aisp_evaporation_loss'))
-            evaporation_loss_asc_percentage = float(self.env['ir.config_parameter'].sudo().get_param('brac_stock.asc_evaporation_loss'))
+            evaporation_loss_aisp_percentage = float(
+                self.env['ir.config_parameter'].sudo().get_param('brac_stock.aisp_evaporation_loss'))
+            evaporation_loss_asc_percentage = float(
+                self.env['ir.config_parameter'].sudo().get_param('brac_stock.asc_evaporation_loss'))
 
-            evaporation_loss_aisp = evaporation_loss_aisp_percentage / 100
-            evaporation_loss_asc = evaporation_loss_asc_percentage / 100
+            evaporation_loss_aisp = (number_of_aisp * float(ln2_at_aisp) * evaporation_loss_aisp_percentage)
+            evaporation_loss_asc = (number_of_semen_container * float(ln2_at_asc) * evaporation_loss_asc_percentage)
 
             quantity = ((number_of_aisp * float(ln2_at_aisp)) + float(evaporation_loss_aisp)) + \
                        ((number_of_semen_container * float(ln2_at_asc)) + float(evaporation_loss_asc))
 
-            self.product_uom_qty = quantity
+            # self.product_uom_qty = quantity
             self.demand_quantity = quantity
 
 
@@ -88,17 +90,44 @@ class TransferDistribution(models.Model):
     requisition_id = fields.Many2one('sales.requisition', string="Requisition")
     state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('cancel', 'Cancelled')],
                              string="State", default='draft', readonly=True)
+    ln2_distribution_type = fields.Selection([('to_asc', 'To ASC'), ('asc_to_aisp', 'ASC to AISP')],
+                                             string='LN2 Distribution Type', tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
 
-    @api.onchange('type')
-    def _onchange_type(self):
+    @api.onchange('type', 'ln2_distribution_type')
+    def _onchange_ln2_distribution_type(self):
         if self.type == 'ln2_distribution':
-            return {
-                'warning': {
-                    'title': _("Warning"),
-                    'message': 'You are distributing Liquid Nitrogen! So please select an ASC! Thank You!',
-                }
-            }
+            if self.ln2_distribution_type == 'to_asc':
+                self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
+                self.source_location = False
+            elif self.ln2_distribution_type == 'asc_to_aisp':
+                self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')], limit=1)
+                self.source_location = self.asc_id.warehouse_id.lot_stock_id.id
+        else:
+            self.destination_location = False
+            self.source_location = False
+
+    @api.onchange('asc_id')
+    def _onchange_asc_id(self):
+        if self.asc_id and self.type == 'ln2_distribution':
+            if self.ln2_distribution_type == 'to_asc':
+                self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
+                self.source_location = False
+            elif self.ln2_distribution_type == 'asc_to_aisp':
+                self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')],
+                                                                                     limit=1)
+                self.source_location = self.asc_id.warehouse_id.lot_stock_id.id
+
+    # @api.onchange('type')
+    # def _onchange_type(self):
+    #     if self.type == 'ln2_distribution':
+    #         return {
+    #             'warning': {
+    #                 'title': _("Warning"),
+    #                 'message': 'You are distributing Liquid Nitrogen! So please select an ASC and Distribution Type!'
+    #                            ' Thank You!',
+    #             }
+    #         }
 
     @api.model
     def create(self, vals):
@@ -119,8 +148,8 @@ class TransferDistribution(models.Model):
         if self.picking_id:
             raise UserError(_("Picking has already been generated for this distribution."))
 
-        if not self.bull_station_id:
-            raise UserError(_("Please select a Bull Station to create Transfer!"))
+        # if not self.bull_station_id:
+        #     raise UserError(_("Please select a Bull Station to create Transfer!"))
 
         if not self.source_location:
             raise UserError(_("Please select Source location!"))
@@ -128,13 +157,15 @@ class TransferDistribution(models.Model):
         if not self.destination_location:
             raise UserError(_('Please select Destination location!'))
         # Prepare picking order line data based on requisition lines
+
+        warehouse = self.source_location.warehouse_id
         picking_lines = []
         for line in self.distribution_line_ids:
             picking_lines.append((0, 0, {
                 'name': line.product_id.name,
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.demand_quantity,
-                'quantity': line.delivered_quantity,
+                'quantity': line.demand_quantity,
                 'location_id': line.transfer_id.source_location.id,
                 'location_dest_id': line.transfer_id.destination_location.id,
             }))
@@ -144,7 +175,7 @@ class TransferDistribution(models.Model):
             'location_id': self.source_location.id,
             'location_dest_id': self.destination_location.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
-                    [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
+                    [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
                     limit=1).id,
             'move_ids_without_package': picking_lines,
             'transfer_id': self.id,
@@ -152,7 +183,9 @@ class TransferDistribution(models.Model):
             'scheduled_date': fields.Datetime.now(),
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
-        picking.is_semen_distribution = True
+
+        if self.type == 'semen_distribution':
+            picking.is_semen_distribution = True
         # Link the generated picking to the requisition
         self.picking_id = picking.id
         return {
