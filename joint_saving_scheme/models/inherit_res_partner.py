@@ -13,26 +13,27 @@ class JSSInheritAISP(models.Model):
 
     @api.depends('is_aisp')
     def _compute_eligible_for_jss(self):
-        self.eligible_for_jss = False
-        sale_order = self.env['sale.order'].sudo()
-        eligible_years = self.env['ir.config_parameter'].sudo().get_param(
-            'joint_saving_scheme.eligible_years')
-        eligible_sales_qty = self.env['ir.config_parameter'].sudo().get_param(
-            'joint_saving_scheme.eligible_sales_quantity')
-        total_years = self._calculate_total_years()
-        if total_years >= int(eligible_years):
-            if not self.jss_start_date:
-                self.jss_start_date = fields.Date.today()
-            self.eligible_for_jss = True
-        else:
-            total_sales_quantity = sale_order.search([
-                ('partner_id', '=', self.id),
-            ]).mapped('order_line.product_uom_qty')
-            total_sales_amount = sum(total_sales_quantity)
-            if total_sales_amount >= int(eligible_sales_qty):
-                if not self.jss_start_date:
-                    self.jss_start_date = fields.Date.today()
-                self.eligible_for_jss = True
+        for rec in self:
+            rec.eligible_for_jss = False
+            sale_order = self.env['sale.order'].sudo()
+            eligible_years = self.env['ir.config_parameter'].sudo().get_param(
+                'joint_saving_scheme.eligible_years')
+            eligible_sales_qty = self.env['ir.config_parameter'].sudo().get_param(
+                'joint_saving_scheme.eligible_sales_quantity')
+            total_years = rec._calculate_total_years()
+            if total_years >= int(eligible_years):
+                if not rec.jss_start_date:
+                    rec.jss_start_date = fields.Date.today()
+                rec.eligible_for_jss = True
+            else:
+                total_sales_quantity = sale_order.search([
+                    ('partner_id', '=', self.id),
+                ]).mapped('order_line.product_uom_qty')
+                total_sales_amount = sum(total_sales_quantity)
+                if total_sales_amount >= int(eligible_sales_qty):
+                    if not rec.jss_start_date:
+                        rec.jss_start_date = fields.Date.today()
+                    rec.eligible_for_jss = True
 
 
 
