@@ -27,7 +27,7 @@ class AISP(models.Model):
         return 0
 
     @api.depends('aisp_sales_target_line_ids')
-    def _compute_eligible_for_jss(self):
+    def _compute_eligible_for_jss_lines(self):
         jss_config = self.env['res.config.settings'].search([], limit=1)
         for record in self:
             total_years = record._calculate_total_years()  # Implement this method to calculate years

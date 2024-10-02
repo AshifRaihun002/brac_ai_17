@@ -67,6 +67,7 @@ class AreaSalesCenter(models.Model):
     number_of_goat = fields.Integer(string='Number of Goats')
     number_of_buffalo = fields.Integer(string='Number of Buffalo')
     number_of_breedable_cow = fields.Integer(string='Number of Breedable Cows')
+    creation_date = fields.Date(string='Creation Date', default=fields.Date.today())
 
     def _calculated_aisp_covered(self):
         if self.id:
