@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="breed_wise_report_view" model="ir.ui.view">
+            <field name="name">Breed Wise Report</field>
+            <field name="model">breed.wise.production.report.wizard</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Breed Wise Report Wizard">
+                    <field name="from_date" required="1"/>
+                    <field name="to_date" required="1"/>
+                    <field name="breed_type" widget="many2many_tags"/>
+                </form>
+                <footer>
+                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>
+                </footer>
+            </field>
+        </record>
+        <record id="action_breed_wise_report" model="ir.actions.act_window">
+            <field name="name">Sales Report Wizard</field>
+            <field name="res_model">breed.wise.production.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="breed_wise_report_view"/>
+        </record>
+        <menuitem id="bm_animal_status_report_wizard"
+              name="Breed wise report"
+              action="action_breed_wise_report"
+              parent="brac_animal_profile.root_brac_animal_reporting"/>
+    </data>
+</odoo>

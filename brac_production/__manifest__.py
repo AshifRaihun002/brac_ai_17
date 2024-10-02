@@ -28,7 +28,8 @@ Long description of module's purpose
         'views/production_grouping.xml',
         'views/production_planning.xml',
         'views/mrp_production_view.xml',
-        'views/quality_check_view.xml'
+        'views/quality_check_view.xml',
+        'wizard/breed_wise_production_report.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

@@ -38,7 +38,7 @@
                     <page string="AISP Profile" invisible="is_aisp != True">
                         <group>
                             <group>
-                                <field name="aisp_id" readonly="1" invisible="is_aisp != True" required="is_aisp == True"/>
+                                <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
 
                                 <!--                                <field name="division_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="district_id" invisible="is_aisp != True"/>-->
