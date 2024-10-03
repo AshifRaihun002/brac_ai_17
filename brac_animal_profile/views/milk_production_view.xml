@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_milk_production_tree" model="ir.ui.view">
+        <field name="name">milk.production.tree</field>
+        <field name="model">milk.production.line</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}" domain="[('animal_type', '=', 'bull_mother')]"/>
+                <field name="date"/>
+                <field name="period"/>
+                <field name="quantity"/>
+                <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                <field name="lactating_history_id" options="{'no_create_edit': True, 'no_create':True}"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_milk_production" model="ir.actions.act_window">
+        <field name="name">Milk Production</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">milk.production.line</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem id="milk_production_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              action="action_milk_production"
+              name="Milk Production"
+              sequence="45"/>
+</odoo>

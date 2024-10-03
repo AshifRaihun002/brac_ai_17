@@ -16,6 +16,8 @@ class StageChangeWizard(models.TransientModel):
                               ('culling', 'Culling'),
                               ('dry', 'Dry'),
                               ('lactating', 'Lactating')], string="Stage")
+    lactation_start_date = fields.Date(string='Lactation Start Date')
+    lactation_end_date = fields.Date(string='Lactation End Date')
 
     @api.model
     def default_get(self, fields):
@@ -28,6 +30,18 @@ class StageChangeWizard(models.TransientModel):
     def button_confirm(self):
         if not self.stage:
             raise UserError(_('Please select a stage.'))
+
+        if self.stage == 'lactating' and not self.lactation_start_date:
+            raise UserError(_('Please provide the Lactation Start Date!'))
+        if self.stage == 'lactating':
+            # Update the context to pass the lactation start date to the write method
+            self = self.with_context(lactation_start_date=self.lactation_start_date)
+
+        if self.animal_id.state == 'lactating' and self.stage != 'lactating' and not self.lactation_end_date:
+            raise UserError(_('Please provide the Lactation End Date!'))
+        if self.animal_id.state == 'lactating' and self.stage != 'lactating':
+            # Update the context to pass the lactation end date to the write method
+            self = self.with_context(lactation_end_date=self.lactation_end_date)
 
         self.animal_id.state = self.stage
         return {'type': 'ir.actions.act_window_close'}

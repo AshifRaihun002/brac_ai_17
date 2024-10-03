@@ -8,6 +8,8 @@
                 <group>
                     <field name="animal_id" readonly="1"/>
                     <field name="stage"/>
+                    <field name="lactation_start_date"/>
+                    <field name="lactation_end_date"/>
                 </group>
                 <footer>
                     <button name="button_confirm"

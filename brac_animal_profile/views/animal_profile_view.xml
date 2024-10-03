@@ -239,14 +239,25 @@
                             </field>
                         </page>
 
-                        <page string="Milk Production" name="milk_production_tab"
+<!--                        <page string="Milk Production" name="milk_production_tab"-->
+<!--                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">-->
+<!--                            <field name="milk_production_line_ids">-->
+<!--                                <tree editable="bottom">-->
+<!--                                    <field name="date"/>-->
+<!--                                    <field name="period"/>-->
+<!--                                    <field name="quantity"/>-->
+<!--                                    <field name="uom_id"/>-->
+<!--                                </tree>-->
+<!--                            </field>-->
+<!--                        </page>-->
+
+                        <page string="Lactation History" name="lactation_tab"
                               invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
-                            <field name="milk_production_line_ids">
-                                <tree editable="bottom">
-                                    <field name="date"/>
-                                    <field name="period"/>
-                                    <field name="quantity"/>
-                                    <field name="uom_id"/>
+                            <field name="lactating_history_line_ids">
+                                <tree string="Lactation History" editable="bottom">
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
                                 </tree>
                             </field>
                         </page>
