@@ -36,6 +36,27 @@
                         <field name="tax_bin_cirtificate" widget="binary" filename="attachment_name"/>
                         <field name="tax_return_cirtificate" widget="binary"/>
                         <field name="other_doc" widget="binary"/>
+
+                    </group>
+                    <group>
+                        <!-- Upload Documents -->
+                        <field name="attachment_ids" widget="many2many_binary"/>
+                    </group>
+
+                    <group>
+                        <!-- Display Uploaded Documents -->
+                        <field name="attachment_ids">
+                            <tree editable="bottom">
+                                <field name="name"/>  <!-- Name of the file -->
+                                <field name="type"/>  <!-- Binary or URL -->
+                                <field name="mimetype"/>  <!-- File type (PDF, JPEG, etc.) -->
+                                <field name="create_date"/>  <!-- When the file was uploaded -->
+                            </tree>
+                        </field>
+                    </group>
+                    <group>
+                        <!-- Button to trigger download -->
+                        <button string="Download" type="object" name="download_attachment" class="btn-primary"/>
                     </group>
                 </page>
                 <page string="Vendor Bank Info" invisible="is_vendor == 0">
