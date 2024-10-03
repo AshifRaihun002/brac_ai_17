@@ -16,7 +16,7 @@
                                 invisible="is_approved == True"/>
                         <button name="action_send_back" type="object" string="Send Back"
                                 class="btn-info"
-                                invisible="is_approved == True"/>
+                                invisible="is_approved == True or state in ('draft','cancel')"/>
                         <button name="action_cancel" type="object" string="Cancel"
                                 class="btn-danger"
                                 invisible="is_approved == True or state == 'cancel'"/>

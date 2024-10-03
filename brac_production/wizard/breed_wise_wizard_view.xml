@@ -22,7 +22,7 @@
             </field>
         </record>
         <record id="action_breed_wise_report" model="ir.actions.act_window">
-            <field name="name">Sales Report Wizard</field>
+            <field name="name">Breed Wise Production Wizard</field>
             <field name="res_model">breed.wise.production.report.wizard</field>
             <field name="type">ir.actions.act_window</field>
             <field name="view_mode">form</field>
