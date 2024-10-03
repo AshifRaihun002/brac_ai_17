@@ -49,5 +49,12 @@
             <field name="prefix">RET-</field>
             <field name="padding">4</field>
         </record>
+
+        <record id="evaporation_loss_sequence" model="ir.sequence">
+            <field name="name">Evaporation Loss</field>
+            <field name="code">evaporation.loss</field>
+            <field name="prefix">EL-</field>
+            <field name="padding">5</field>
+        </record>
     </data>
 </odoo>
