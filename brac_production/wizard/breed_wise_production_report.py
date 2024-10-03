@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 import copy
 
+
 class BreedwiseProductionReportWizard(models.TransientModel):
     _name = 'breed.wise.production.report.wizard'
     _description = 'Breed wise Production Wizard'
@@ -11,11 +12,48 @@ class BreedwiseProductionReportWizard(models.TransientModel):
     from_date = fields.Date(string='From Date', required=True)
     to_date = fields.Date(string='To Date', required=True)
     breed_ids = fields.Many2many('animal.breed', string='Breeds')
+    report_type = fields.Selection(
+        [('monthly', 'Monthly'), ('daily', 'Daily')],
+        string='Report Type',
+        default='monthly',
+        required=True,
+        help='Select whether to generate the report based on months or days'
+    )
+
+    def _get_date_ranges(self, from_date, to_date):
+        """
+        Generate a dictionary of date ranges based on the selected report type.
+        If report_type is 'monthly', it returns a range for each month.
+        If report_type is 'daily', it returns a range for each day.
+        """
+        date_ranges = {}
+        current_date = from_date
+
+        if self.report_type == 'monthly':
+            # Generate ranges for each month
+            while current_date <= to_date:
+                month_start = current_date.replace(day=1)
+                month_end = (month_start + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+                month_name = month_start.strftime('%B')
+                date_ranges[month_name] = (month_start, min(month_end, to_date))
+                current_date = month_end + timedelta(days=1)
+
+        elif self.report_type == 'daily':
+            # Generate ranges for each day
+            while current_date <= to_date:
+                day_name = current_date.strftime('%Y-%m-%d')
+                date_ranges[day_name] = (current_date, current_date)
+                current_date += timedelta(days=1)
+
+        return date_ranges
 
     def action_fetch_data(self):
-        all_months = self._get_months_in_range(self.from_date, self.to_date)
+        # Get the date ranges based on the report type (monthly or daily)
+        date_ranges = self._get_date_ranges(self.from_date, self.to_date)
         from_datetime = datetime.combine(self.from_date, datetime.min.time())
         to_datetime = datetime.combine(self.to_date, datetime.max.time())
+
+        # Define the domain for searching records
         domain = [
             ('date_finished', '>=', from_datetime),
             ('date_finished', '<=', to_datetime),
@@ -25,13 +63,18 @@ class BreedwiseProductionReportWizard(models.TransientModel):
 
         if self.breed_ids:
             domain.append(('breed_id', 'in', self.breed_ids.ids))
+
+        # Fetch production records matching the domain
         mrp_production_obj = self.env['mrp.production'].sudo()
         production_ids = mrp_production_obj.search(domain)
 
+        # Initialize the data template for bulls
         bull_data_template = {}
-        for month, (start_date, end_date) in all_months.items():
-            month = month.lower()
-            bull_data_template[month] = 0
+        for period, (start_date, end_date) in date_ranges.items():
+            period = period.lower()
+            bull_data_template[period] = 0
+
+        # Collect data for each bull and update the dictionary based on the periods (daily/monthly)
         row_datas = {}
         for production in production_ids:
             if not production.animal_id.id:
@@ -46,24 +89,14 @@ class BreedwiseProductionReportWizard(models.TransientModel):
                         'roadmap': production.animal_id.roadmap_id.name if production.animal_id.roadmap_id.id else 'N/A',
                     }
                 )
-            for month, (start_date, end_date) in all_months.items():
+
+            # Update production quantities for each period
+            for period, (start_date, end_date) in date_ranges.items():
                 start_datetime = datetime.combine(start_date, datetime.min.time())
                 end_datetime = datetime.combine(end_date, datetime.max.time())
                 if start_datetime <= production.date_finished <= end_datetime:
-                    month = month.lower()
-                    row_datas[production.animal_id.id][month] += production.product_qty
+                    period = period.lower()
+                    row_datas[production.animal_id.id][period] += production.product_qty
 
         return row_datas
 
-    def _get_months_in_range(self, start_date, end_date):
-        """Get the months between the start_date and end_date."""
-        months = {}
-        current_date = start_date.replace(day=1)
-        while current_date <= end_date:
-            month_name = current_date.strftime('%B').lower()  # Get full month name in lowercase
-            next_month = (current_date.month % 12) + 1
-            year = current_date.year if current_date.month != 12 else current_date.year + 1
-            start_of_next_month = datetime(year, next_month, 1).date()
-            months[month_name] = (current_date, min(end_date, start_of_next_month - timedelta(days=1)))
-            current_date = start_of_next_month
-        return months
