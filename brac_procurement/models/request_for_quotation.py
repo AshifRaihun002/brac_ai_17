@@ -29,6 +29,8 @@ class RequestForQuotationLine(models.Model):
     pp_line_id = fields.Many2one('procurement.process.line', string='Procurement Pprocess Line')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
+    selected_qty = fields.Float(string='Selected Quantity', required=True)
+    remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
     price_unit = fields.Float(string='Unit Price')
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal')
@@ -67,6 +69,11 @@ class RequestForQuotationLine(models.Model):
             else:
                 line.uom_id = False
 
+    @api.depends('product_uom_qty', 'selected_qty')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_uom_qty - line.selected_qty
+
     def delivery_schedule_wizard(self):
         return {
             'type': 'ir.actions.act_window',
@@ -80,7 +87,9 @@ class RequestForQuotationLine(models.Model):
                 'default_rfq_id': self.rfq_id.id,
                 'default_product_id': self.product_id.id,  # Adjust if needed
                 'default_uom_id': self.uom_id.id,
-                'default_delivery_qty': self.product_uom_qty,  # Adjust if needed
+                'default_original_qty': self.product_uom_qty,  # Adjust if needed
+                'default_selected_qty': self.selected_qty,
+                # 'default_delivery_qty': self.product_uom_qty,  # Adjust if needed
             },
         }
 

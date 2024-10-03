@@ -20,6 +20,7 @@ class ProcurementProcessLine(models.Model):
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True)
     price_unit = fields.Float(string='Unit Price', required=True)
+    specification = fields.Text(string='Specification')
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
@@ -214,6 +215,7 @@ class ProcurementProcess(models.Model):
                 'product_uom_qty': line.product_uom_qty,
                 'price_unit': line.price_unit,
                 'uom_id': line.uom_id.id,
+                'specification': line.specification,
 
                 # 'price_unit':line.price_unit
 
@@ -272,7 +274,9 @@ class ProcurementProcess(models.Model):
                     'pp_id': line.pp_id.id,  # Procurement Pprocess reference
                     'pp_line_id': line.id,  # Procurement Pprocess Line reference
                     'product_id': line.product_id.id,  # Product
+                    'specification': line.specification,
                     'product_uom_qty': line.product_uom_qty,  # Quantity
+                    ''
                     'price_unit': line.price_unit,  # Unit price
                     'uom_id': line.uom_id.id,  # Unit of measure
                     'remarks': line.remarks,
@@ -281,9 +285,12 @@ class ProcurementProcess(models.Model):
                     'requisition_id': line.requisition_id.id,
                     'requisition_line_id': line.requisition_line_id.id,
                 })
+            procurement.write({
+                'state': 'done'
+            })
 
             # Optionally, log or return the RFQ
-            return rfq
+        return rfq
 
 
 class PurchaseRequisitionLine(models.Model):
