@@ -32,6 +32,7 @@ Long description of module's purpose
 
         'report/brac_custom_sales_report.xml',
         'report/sales_requisition_wizard_month_report.xml',
+        'report/detailed_brac_monthly_custom_sales_wizard_report.xml',
         'report/sales_requisition_wizard_week_report.xml',
 
         'views/views.xml',

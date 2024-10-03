@@ -34,7 +34,7 @@
                         <div class="page">
                             <t t-set="line" t-value="doc.action_fetch_data()"/>
                             <t t-set="data" t-value="line['data']"/>
-                            <t t-set="month_data" t-value="line['month_data']"/>
+                            <t t-set="month_index" t-value="line['month_index']"/>
 
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
@@ -84,26 +84,50 @@
                                 <table class="table">
                                     <thead>
                                         <tr>
-                                            <th rowspan="2" class="text-break">Serial No</th>
-                                            <th rowspan="2" class="text-break">Zone</th>
-                                            <th rowspan="2" class="text-break">Region</th>
-                                            <th rowspan="2" class="text-break">ASC Name</th>
-                                            <th rowspan="2" class="text-break">AISP Name</th>
-                                            <th rowspan="2" class="text-break">AISP ID</th>
-                                            <th rowspan="2" class="text-break">Product Name</th>
-                                            <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
-                                                <th t-att-colspan="len(month_week_pack[1])" class="text-center">
-                                                    <t t-esc="month_week_pack[0]"/>
+                                            <th rowspan="3" class="text-break" valign="middle">Serial No</th>
+                                            <th rowspan="3" class="text-break" valign="middle">Zone</th>
+                                            <th rowspan="3" class="text-break" valign="middle">Region</th>
+                                            <th rowspan="3" class="text-break" valign="middle">ASC Name</th>
+                                            <th rowspan="3" class="text-break" valign="middle">AISP Name</th>
+                                            <th rowspan="3" class="text-break" valign="middle">AISP ID</th>
+                                            <th rowspan="3" class="text-break" valign="middle">Product Name</th>
+                                            <t t-foreach="month_index.items()" t-as="m_w_pack">
+                                                <th t-att-colspan="len(m_w_pack[1]) * 2" class="text-center">
+                                                    <t t-esc="m_w_pack[0]"/>
                                                 </th>
                                             </t>
-                                            <th rowspan="2" class="text-break">Remarks</th>
+                                            <!--  <th rowspan="2" class="text-break">Remarks</th>-->
                                         </tr>
+
                                         <tr>
-                                            <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
-                                                <t t-foreach="month_week_pack[1]" t-as="weeks_list">
-                                                    <th class="text-center">
-                                                        <t t-esc="weeks_list"/>
+                                            <t t-foreach="month_index.items()" t-as="m_w_pack">
+                                                <t t-foreach="m_w_pack[1]" t-as="week_name">
+                                                    <th class="text-center" colspan="2">
+                                                        <t t-esc="week_name"/>
                                                     </th>
+                                                </t>
+                                            </t>
+                                        </tr>
+
+                                        <tr>
+                                            <t t-set="seen_items" t-value="[]"/>
+
+                                            <t t-foreach="data" t-as="dt">
+                                                <t t-foreach="data[dt_index]['month_data'].items()"
+                                                   t-as="month_week_pack">
+                                                    <t t-if="month_week_pack[0] not in seen_items">
+                                                        <t t-foreach="month_week_pack[1]" t-as="weeks_list">
+                                                            <th class="text-center">
+                                                                Quantity
+                                                            </th>
+                                                            <th class="text-center">
+                                                                Amount(tk)
+                                                                <t t-set="seen_items"
+                                                                   t-value="seen_items + [month_week_pack[0]]"/>
+                                                            </th>
+                                                        </t>
+                                                    </t>
+
                                                 </t>
                                             </t>
                                         </tr>
@@ -135,19 +159,18 @@
                                                     <t t-esc="so_line['product_name']"/>
                                                 </td>
 
-                                                <!-- Show quantity for each week -->
-                                                <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
-                                                    <t t-foreach="month_week_pack[1]" t-as="weeks_list">
-                                                        <td class="text-center">
-                                                            <t t-if="month_week_pack[0] == so_line['month']">
-                                                                <t t-esc="so_line['product_qty'] if so_line['week'] == weeks_list else 0"/>
-                                                            </t>
+                                                <t t-foreach="month_index.items()" t-as="m_w_pack">
+                                                    <t t-foreach="m_w_pack[1]" t-as="w_k">
+                                                        <t t-set="w_qty_amount_dict" t-value="m_w_pack[0] + '_' + w_k"/>
+                                                        <td>
+                                                            <t t-esc="so_line[w_qty_amount_dict]['product_qty']"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="so_line[w_qty_amount_dict]['sale_amount']"/>
                                                         </td>
                                                     </t>
                                                 </t>
-                                                <td class="text-break">
-                                                    <t t-esc="line['remarks']"/>
-                                                </td>
+
                                             </tr>
                                         </t>
                                         <!--                                        <tr class="fw-bold">-->
@@ -295,7 +318,7 @@
 
 
         <record id="action_weekly_sales_order_report" model="ir.actions.report">
-            <field name="name">Brac Weekly Sales Report</field>
+            <field name="name">Brac Monthly Sales Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_brac_weekly_sales_report_wizard</field>
@@ -305,6 +328,7 @@
             <field name="binding_type">report</field>
             <field name="paperformat_id" ref="sales_requisition.paperformat_brac_sales_report_wizard"/>
         </record>
+
 
         <!--    for excel:aisp-->
         <!--        <record id="brac_sales_order_report_xl_action" model="ir.actions.report">-->
