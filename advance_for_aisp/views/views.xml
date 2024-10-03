@@ -7,20 +7,10 @@
             <field name="arch" type="xml">
                 <form string="Advance Management">
                     <header>
-                        <field name="is_approved" invisible="1"/>
-                        <button name="action_approve_stage" type="object" string="Approve"
-                                class="btn-success" invisible="is_approved == True"/>
-                        <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
-                                invisible="is_approved == True"/>
-
-                        <field name="state" widget="statusbar"/>
-                        <field name="approval_stage_id" widget="statusbar"/>
-
                         <!--                    <field name="is_approved" invisible="1"/>-->
                         <button name="confirm" type="object" string="confirm" class="oe_highlight" invisible="state in ('approved', 'cancel')"/>
                         <field name="move_id" invisible="1"/>
                         <button name="cancel" type="object" string="Cancel" class="oe_highlight" invisible="state in ('draft', 'cancel')" confirm="Are you sure to cancel the advance?"/>
-
 
                         <field name="state" widget="statusbar"/>
 
@@ -86,17 +76,6 @@
                                     </tree>
                                 </field>
                             </page>
-                            <page name="approval_history" string="Approval History">
-                                <field name="approval_history_line_ids">
-                                    <tree create="false" delete="false">
-                                        <field name="date"/>
-                                        <field name="from_stage_id"/>
-                                        <field name="to_stage_id"/>
-                                        <field name="user_id"/>
-                                        <field name="notes"/>
-                                    </tree>
-                                </field>
-                            </page>
                         </notebook>
                     </sheet>
                     <div class="oe_chatter">
@@ -128,7 +107,7 @@
         </record>
         <menuitem id="menu_advance_root" name="Advance" parent="sale.sale_menu_root"/>
 
-        <menuitem id="menu_advance_management" name="Advance Receive" parent="menu_advance_root"
+        <menuitem id="menu_advance_management" name="Advance Receive" parent="aisp_profile.root_aisp_profile_menu"
                   action="action_advance_management"/>
     </data>
 </odoo>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_herd_health">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <!-- Report Title and Filters -->
+                        <div class="row mb-3">
+                            <div class="col-12 text-center">
+                                <h2 style="font-weight: bold !important; color: #ff169d;">
+                                   <u> Monthly Herd Health Report</u>
+                                </h2>
+                                <h4 style="font-weight: bold !important; color: #ff169d;">Name of Bull Station:
+                                    <t t-esc="doc.bull_station_id.name"/>
+                                </h4>
+                                <h5>Date From:
+                                    <t t-esc="doc.date_from"/>
+                                    To:
+                                    <t t-esc="doc.date_to"/>
+                                </h5>
+                            </div>
+                        </div>
+
+                        <!-- Table Header -->
+                        <table class="table table-bordered" style="width: 100%; text-align: center;">
+                            <thead>
+                                <tr>
+                                    <th>Sl.No</th>
+                                    <th>Sick Animal ID</th>
+                                    <th>Sick Animal Name</th>
+                                    <th>Type / Name of Diseases</th>
+                                    <th>Prognosis</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loop through the data and populate rows -->
+                                <t t-foreach="doc.get_detailed_report_data()" t-as="data">
+                                    <tr>
+                                        <td>
+                                            <t t-esc="data_index+1"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['animal_id']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['animal_name']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['disease_name']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['prognosis']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="data['remarks']"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Define the report action -->
+    <record id="action_report_herd_health_report" model="ir.actions.report">
+        <field name="name">Herd Health Report</field>
+        <field name="model">herd.health.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_animal_profile.report_herd_health</field>
+        <field name="report_file">brac_animal_profile.report_herd_health</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_herd_health_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

@@ -281,7 +281,6 @@ class EmployeeLoanManagement(models.Model):
             loan.disbursed_date = datetime.today()
 
     def _cron_adjust_loan_lines(self):
-        breakpoint()
         """ Cron job to adjust loan lines based on the schedule_date and state == 'pending' """
         today = datetime.today()
         # today.date()

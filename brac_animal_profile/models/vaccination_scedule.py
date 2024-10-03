@@ -1,5 +1,6 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
 from datetime import timedelta, date
+from odoo.exceptions import UserError
 
 
 class VaccinationSchedule(models.Model):
@@ -20,6 +21,8 @@ class VaccinationSchedule(models.Model):
                                         tracking=True)
     company_id = fields.Many2one("res.company", string="Company", readonly=True, tracking=True,
                                  default=lambda self: self.env.company)
+    picking_id = fields.Many2one('stock.picking', string='Stock Picking Reference')
+    user_id = fields.Many2one('res.users', string='Done By')
 
     @api.model
     def create(self, values):
@@ -36,3 +39,41 @@ class VaccinationSchedule(models.Model):
             [("next_vaccination_date", "=", future_date)])
         for record in vaccination_mail_to_send:
             mail_template.send_mail(record.id, force_send=True)
+
+    def button_vaccination_done(self):
+        self.ensure_one()
+        if self.picking_id:
+            raise UserError(_('Already Vaccination is done for this record!'))
+
+        move_lines = [(0, 0, {
+            'name': self.product_id.name,
+            'product_id': self.product_id.id,
+            'product_uom_qty': 1,
+            'quantity': 1,
+            'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+        })]
+
+        picking_vals = {
+            'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                [('code', '=', 'internal'), ('warehouse_id', '=', self.animal_id.bull_station_id.warehouse_id.id)],
+                limit=1).id,
+            'move_ids_without_package': move_lines,
+            'origin': f"Vaccination Ref - {self.name}",
+            'scheduled_date': fields.Datetime.now(),
+        }
+
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+
+        picking.sudo().button_validate()
+
+        self.picking_id = picking.id
+        self.user_id = self.env.user.id
+        self.message_post(body=_(
+            f"Vaccination done by {self.env.user.name} and vaccine {self.product_id.display_name} is moved out from "
+            f"stock. Reference {self.picking_id.name}"
+        ))

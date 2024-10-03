@@ -6,9 +6,16 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <field name="marked_as_bull" invisible="1"/>
+                    <field name="marked_as_heifer" invisible="1"/>
+
                     <button name="button_mark_bull" type="object" string="Mark as Bull" class="btn-info"
-                            invisible="animal_type not in ('calf', 'cow')"
-                            confirm="Are you sure want to mark the calf as bull?"/>
+                            invisible="animal_type != 'calf' or marked_as_bull == True or marked_as_heifer == True"
+                            confirm="Are you sure want to mark the calf as Bull?"/>
+
+                    <button name="button_mark_heifer" type="object" string="Mark as Heifer" class="btn-primary"
+                            invisible="animal_type != 'calf' or marked_as_heifer == True or marked_as_bull == True"
+                            confirm="Are you sure want to mark the calf as Heifer?"/>
 
                     <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"/>
 
@@ -29,6 +36,7 @@
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="species_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_category" widget="selection_badge"/>
                             <field name="animal_type"/>
                             <field name="type" widget="radio"/>
                             <field name="date_of_birth"/>
@@ -42,6 +50,7 @@
                                    options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="production_lot_id" readonly="1"
                                    invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')"/>
+                            <field name="product_id"/>
                         </group>
 
                         <group string="Purchase Information">
@@ -230,14 +239,25 @@
                             </field>
                         </page>
 
-                        <page string="Milk Production" name="milk_production_tab"
+<!--                        <page string="Milk Production" name="milk_production_tab"-->
+<!--                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">-->
+<!--                            <field name="milk_production_line_ids">-->
+<!--                                <tree editable="bottom">-->
+<!--                                    <field name="date"/>-->
+<!--                                    <field name="period"/>-->
+<!--                                    <field name="quantity"/>-->
+<!--                                    <field name="uom_id"/>-->
+<!--                                </tree>-->
+<!--                            </field>-->
+<!--                        </page>-->
+
+                        <page string="Lactation History" name="lactation_tab"
                               invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
-                            <field name="milk_production_line_ids">
-                                <tree editable="bottom">
-                                    <field name="date"/>
-                                    <field name="period"/>
-                                    <field name="quantity"/>
-                                    <field name="uom_id"/>
+                            <field name="lactating_history_line_ids">
+                                <tree string="Lactation History" editable="bottom">
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
                                 </tree>
                             </field>
                         </page>
@@ -294,6 +314,7 @@
                 <field name="shed_id"/>
                 <field name="species_id"/>
                 <field name="blood_percentage_id"/>
+                <field name="animal_category"/>
                 <field name="animal_type"/>
                 <field name="date_of_birth"/>
                 <field name="gender"/>

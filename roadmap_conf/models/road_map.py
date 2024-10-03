@@ -6,7 +6,7 @@ from odoo import models, fields, api
 class InheritAnimalProfile(models.Model):
     _inherit = 'animal.profile'
 
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', required=False)
+    roadmap_id = fields.Many2many('misl.roadmap', string='Roadmap')
     roadmap_start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
     roadmap_end_date = fields.Date(string='Roadmap End Date')
 
@@ -31,8 +31,9 @@ class RoadmapConf(models.Model):
 
     zsm_id = fields.Many2one('hr.employee', string='ZSM', related='zone_id.zsm_id', store=True)
 
-    bull_information_ids = fields.One2many('animal.profile', 'roadmap_id', string='Bull Information')
+    # bull_information_ids = fields.One2many('animal.profile', 'roadmap_id', string='Bull Information')
     total_semen_straw = fields.Integer(string='Total Semen Straw', compute='_compute_total_semen_straw', store=True)
+    animal_profile_ids = fields.Many2many('animal.profile', 'roadmap_id', string='Animal Profiles')
 
     @api.model
     def create(self, vals):
@@ -50,19 +51,7 @@ class RoadmapConf(models.Model):
         for record in self:
             record.rsm_ids = record.region_ids.mapped('rsm_id')
 
-    # @api.depends('asc_ids_ids')
-    # def _compute_asm_ids(self):
-    #     for record in self:
-    #         record.asm_ids = record.asc_ids_ids.mapped('asm_id')
-
-    @api.depends('bull_information_ids')
+    @api.depends('animal_profile_ids')
     def _compute_total_semen_straw(self):
         for record in self:
-            record.total_semen_straw = sum(line.production_lot_id.product_qty for line in record.bull_information_ids)
-#     zone relationship computed
-#     region_ids relationship computed
-#     asc_ids relationship  computed
-#     bull_ids relationship
-#     asm_ids relationship
-#     rsm_ids relationship
-#     zsm_id relationship
+            record.total_semen_straw = sum(line.production_lot_id.product_qty for line in record.animal_profile_ids)

@@ -48,10 +48,10 @@
                             <group>
                                 <field name="requisition_number" string="Requisition Number" required="1"/>
                                 <field name="aisp_id" string="AISP" domain="[('is_aisp', '=', True)]"
-                                       invisible="type == 'semen_requisition'"/>
+                                       invisible="type == 'semen_requisition'" readonly="is_approved==True"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
                                        widget="selection_badge" required="1"/>
-                                <field name="asc_id" required="sales_requisition_type == 'asc'"
+                                <field name="asc_id" required="sales_requisition_type == 'asc'" readonly="is_approved==True"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        options="{'no_create_edit': True, 'no_create':True}}"/>
                                 <!--                                <field name="aisp_id" domain="[('is_aisp', '=', True)]"-->
@@ -73,11 +73,10 @@
                             </group>
                             <group>
                                 <field name="is_approved" invisible="1"/>
-                                <field name="state" readonly="1"/>
                                 <field name="type" required="1" readonly="1"/>
                                 <!--                                <field name="material_type" required="1" readonly="1"/>-->
                                 <field name="payment_type" readonly="type != 'material_saleable' or is_approved == True"/>
-                                <field name="requisition_date" required="1"/>
+                                <field name="requisition_date" required="1" readonly="is_approved==True"/>
                                 <field name="requisition_month" invisible="type != 'semen_requisition'"/>
 
                             </group>

@@ -14,14 +14,14 @@ class AispLoan(models.Model):
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
     asc_id = fields.Many2one('misl.area.sales.center', related='aisp_id.asc_id', string='Area Sales Center')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
-    fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name', readonly=False)
-    mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name', readonly=False)
-    mobile = fields.Char(string="Mobile", related='aisp_id.mobile', readonly=False)
-    nid_no = fields.Char(string="NID NO.", related='aisp_id.nid', readonly=False)
-    union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id', readonly=False)
-    thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana', readonly=False)
-    district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District', readonly=False)
-    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division', readonly=False)
+    fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name', readonly=True)
+    mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name', readonly=True)
+    mobile = fields.Char(string="Mobile", related='aisp_id.mobile', readonly=True)
+    nid_no = fields.Char(string="NID NO.", related='aisp_id.nid', readonly=True)
+    union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id', readonly=True)
+    thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana', readonly=True)
+    district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District', readonly=True)
+    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division', readonly=True)
     aisp_emp_type = fields.Selection([('old', 'Old'), ('new', 'New')])
     package_price_total = fields.Float(string="Total Price of Package", compute="_compute_package_price_total")
     advance_deposit = fields.Float(string="Advance Deposit")
@@ -52,10 +52,20 @@ class AispLoan(models.Model):
                                     ('5', 'May'), ('6', 'June'), ('7', 'July'), ('8', 'August'),
                                     ('9', 'September'), ('10', 'October'), ('11', 'November'), ('12', 'December')],
                                    string="Start Month")
-    date = fields.Date(string='Installment Start Date')
-    due_day = fields.Integer(string='Due Day')
+    date = fields.Date(string='Installment Start Date', required=True)
+    due_day = fields.Integer(string='Due Day', required=True)
     sale_order_id = fields.Many2one('sale.order', string="Sale Order", readonly=True)
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
+
+    @api.constrains('loan_amount')
+    def _check_loan_amount(self):
+        if self.loan_amount <= 0:
+            raise UserError('Please Enter a valid Loan amount')
+
+    @api.constrains('due_day')
+    def _check_loan_amount(self):
+        if self.due_day <= 0:
+            raise UserError('Please Enter a Due Date')
 
     @api.depends('order_line_ids.price_subtotal')
     def _compute_package_price_total(self):
@@ -163,26 +173,27 @@ class AispLoan(models.Model):
     def button_installment(self):
         self.ensure_one()
         self.installment_line_ids.unlink()
-
+        if self.due_day <= 0:
+            raise UserError('Due Day must be greater than zero.')
         start_date = self.date
         if self.installment_qty and self.loan_amount > 0:
             installment_amount = self.loan_amount / self.installment_qty
             for i in range(self.installment_qty):
                 sequence = self.name + '/' + 'INS-%03d' % (i + 1)
                 if self.installment_category == 'monthly':
-                    self.due_day = 30
                     end_date = start_date + relativedelta(months=1)
                 else:
-                    self.due_day = 7
                     end_date = start_date + timedelta(days=7)
+                due_date = start_date + timedelta(days=self.due_day)
                 self.installment_line_ids.create({
                     'name': sequence,
                     'from_date': start_date,
                     'to_date': end_date,
+                    'due_date': due_date,
                     'amount': installment_amount,
                     'aisp_loan_id': self.id,
                 })
-                start_date = end_date + timedelta(days=1)
+                start_date = end_date
 
     def create_invoice(self):
         installment_vals = {

@@ -16,11 +16,16 @@ class SalesRequisitionLine(models.Model):
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
     product_id = fields.Many2one('product.product', string="Product", required=True)
     # product_uom_qty = fields.Float(string="Quantity", required=True)
-    product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=0.0, store=True, readonly=False,
+    product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=1.0, store=True, readonly=False,
                                required=True)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+
+    @api.constrains('product_qty')
+    def constraint_product(self):
+        if self.product_qty <= 0:
+            raise UserError('Product quantity must be greater than 0')
 
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
@@ -44,8 +49,8 @@ class SalesRequisition(models.Model):
                        copy=False)
     aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='cascade')
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center")
-    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True)
-    region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True, store=True)
+    region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True, readonly=True)
     requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
     received_amount = fields.Float(string="Received Amount")
     remaining_amount = fields.Float(string="Remaining Amount", readonly=True)
@@ -173,7 +178,7 @@ class SalesRequisition(models.Model):
 
     def _check_is_valid_payment_type(self):
         if self.payment_type == 'none' and self.type == 'material_saleable':
-            raise ValidationError("You can't select 'None' payment type with 'Material' type")
+            raise ValidationError("You can't select 'None' payment type with 'Material Saleable' type")
 
     # @api.depends('total_amount', 'received_amount')
     # def _compute_remaining_quantity(self):
@@ -182,11 +187,14 @@ class SalesRequisition(models.Model):
 
     def action_approve_stage(self):
         self.ensure_one()
+        self._check_is_valid_payment_type()
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', self.type),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
+        if not self.requisition_line_ids.ids:
+            raise ValidationError("You can't Approve an empty requisition line")
         if next_stage and self.env.user in next_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
@@ -270,15 +278,15 @@ class SalesRequisition(models.Model):
                 distribution_lines.append((0, 0, {
                     'name': line.product_id.name,
                     'product_id': line.product_id.id,
-                    'product_uom_qty': line.product_qty,
                     'demand_quantity': line.product_qty,
                 }))
 
                 distribution_vals = {
                     'asc_id': self.asc_id.id,
-                    'bull_station_id': self.bull_station_id.id,
+                    'destination_location': self.asc_id.warehouse_id.lot_stock_id.id,
                     'distribution_line_ids': distribution_lines,
                     'requisition_id': self.id,
+                    'type': 'semen_distribution',
                     'request_date': fields.Datetime.now(),
                 }
 
