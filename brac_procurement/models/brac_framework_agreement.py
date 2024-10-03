@@ -37,9 +37,6 @@ class FrameworkAgreement(models.Model):
     )
     contract_date = fields.Date(string='Contract Date', required=True, help='Contract Date.')
     end_date = fields.Date(string='Agreement End Date', required=True, help='Agreement End Date.')
-    delivery_validity_period = fields.Integer(string='Delivery Validity Purchase Order', required=False,
-                                              help='Delivery Validity Purchase Order.')
-    end_date = fields.Date(string='Agreement End Date', required=True, help='Agreement End Date.')
     delivery_validity_period = fields.Integer(
         string='Delivery Validity Purchase Order', required=False,
         help='Delivery Validity Purchase Order.'
@@ -129,6 +126,48 @@ class FrameworkAgreement(models.Model):
     v_designation = fields.Char(string='Job Position:')
     v_department = fields.Char(string='Department:')
     vendor_company = fields.Char(string='Company Name:')
+
+    def po_generate(self):
+        """Generate Purchase Order with send context
+        """
+        def get_req_id(line):
+            data = next((
+                rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
+                if line.product_id.id == rfq_line.product_id.id
+            ),
+                False
+            )
+            return data
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate Purchase Order'),
+            'res_model': 'purchase.order',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_partner_id': self.vendor_name.id,
+                'default_procurement_method': self.rfq_id.procurement_method,
+                'default_rfq_id': self.rfq_id.id,
+                'default_framework_agreement_id': self.id,
+                'default_order_line': [(0, 0, {
+                    'framework_agreement_id': self.id,
+                    'framework_agreement_line_id': line.id,
+                    'lot_id': line.lot_id.id,
+                    'req_ids': get_req_id(line),
+                    'requisition_line_ids': next((
+                        rfq_line.requisition_line_id.id for rfq_line in self.rfq_id.line_ids
+                        if line.product_id.id == rfq_line.product_id.id), False),
+                    'product_id': line.product_id.id,
+                    'specification': line.specification,
+                    'product_qty': line.product_uom_qty,
+                    'product_uom': line.uom_id.id,
+                    'price_unit': line.price_unit,
+                    'name': line.product_id.product_tmpl_id.description,
+                }) for line in self.line_ids],
+            }
+        }
 
     @api.onchange('representative_id')
     def _onchange_representative_id(self):
@@ -426,11 +465,13 @@ class FrameworkAgreementLine(models.Model):
         # compute='_compute_lot_number',
         store=True
     )
-
+    lot_id = fields.Many2one(
+        'request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
+    )
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
-    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
+    price_unit = fields.Float(string='Unit Price', required=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
@@ -444,14 +485,6 @@ class FrameworkAgreementLine(models.Model):
     )
 
     @api.depends('product_id')
-    def _compute_price_unit(self):
-        for line in self:
-            if line.product_id:
-                line.price_unit = line.product_id.standard_price
-            else:
-                line.price_unit = 0.0
-
-    @api.depends('product_id')
     def _compute_uom_id(self):
         for line in self:
             if line.product_id:
@@ -459,11 +492,9 @@ class FrameworkAgreementLine(models.Model):
             else:
                 line.uom_id = False
 
-    lot_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]""")
-
     def _compute_display_name(self):
         for rec in self:
-            rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
+            rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
 
     @api.depends('fp_id.rfq_id')
     def compute_rfq_lines(self):

@@ -101,7 +101,7 @@ class QuotationOrder(models.Model):
                     'product_id': line.product_id.id,
                     'specification': line.specification,
                     'product_qty': line.product_qty,
-                    'product_uom': line.unit_of_measure,
+                    'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit,
                     'name': line.product_id.product_tmpl_id.description,
                 }) for line in self.qo_vender_ids],

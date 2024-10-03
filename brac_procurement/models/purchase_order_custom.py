@@ -75,6 +75,7 @@ class PurchaseOrder(models.Model):
             limit=1,
         ),
     )
+    framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
     # has_rfq_id = fields.Boolean(string='Has RFQ', default=False)
     #
     # # rfq_zero = fields.Boolean(compute='_compute_rfq_zero', string='RFQ Zero', default=False)
@@ -86,45 +87,31 @@ class PurchaseOrder(models.Model):
     @api.model
     def create(self, vals):
         """Validate po line quantity and unit price same as Purchase Requisition"""
+        rfq_id = vals.get('rfq_id')
+        if not rfq_id:
+            raise ValidationError(_("RFQ id not found"))
+
+        rfq_obj = self.env['request.for.quotation'].browse(rfq_id)
+
         for order_line in vals.get('order_line'):
-            req_line_obj = self.env['brac.purchase.requisition.line'].browse(order_line[2].get('requisition_line_ids'))
-
-            if not req_line_obj:
-                raise ValidationError(f"Purchase requisition line not found.")
-
-            if order_line[2].get('price_unit') > req_line_obj.price_unit:
-                raise ValidationError(_(
-                    f"{req_line_obj.product_id.name} Unit price not more than Purchase requisition "
-                    f"and Purchase Order item unit price."
-                ))
-            if order_line[2].get('product_qty') > req_line_obj.product_uom_qty:
-                raise ValidationError(_(
-                    f"{req_line_obj.product_id.name} Quantity not more than Purchase requisition "
-                    f"and Purchase Order item quantity."
-                ))
+            for line in rfq_obj.req_ids:
+                for req_line in line.line_ids:
+                    if (req_line.product_id.id == order_line[2].get('product_id')
+                            and req_line.id == order_line[2].get('requisition_line_ids')):
+                        if order_line[2].get('price_unit') > req_line.price_unit:
+                            raise ValidationError(_(
+                                f"{req_line.product_id.name} - {order_line[2].get('price_unit')} - req {line.id}"
+                                f"Unit price not more than Purchase requisition "
+                                f"and Purchase Order item unit price."
+                            ))
+                        if order_line[2].get('product_qty') > req_line.product_uom_qty:
+                            raise ValidationError(_(
+                                f"{req_line.product_id.name} - {order_line[2].get('product_qty')} - req {line.id}"
+                                f"Quantity not more than Purchase requisition "
+                                f"and Purchase Order item quantity."
+                            ))
 
         return super(PurchaseOrder, self).create(vals)
-
-    """Need to work on this when update"""
-    # def write(self, vals):
-    #     """Validate po line quantity and unit price same as Purchase Requisition"""
-    #     for order_line in vals.get('order_line'):
-    #         req_line_obj = self.env['brac.purchase.requisition.line'].browse(order_line[2].get('requisition_line_ids'))
-    #
-    #         if not req_line_obj:
-    #             raise ValidationError(f"Purchase requisition line not found.")
-    #
-    #         if order_line[2].get('price_unit') > req_line_obj.price_unit:
-    #             raise ValidationError(_(
-    #                 f"{req_line_obj.product_id.name} Unit price not more than Purchase requisition "
-    #                 f"and Purchase Order item unit price."
-    #             ))
-    #         if order_line[2].get('product_qty') > req_line_obj.product_uom_qty:
-    #             raise ValidationError(_(
-    #                 f"{req_line_obj.product_id.name} Quantity not more than Purchase requisition "
-    #                 f"and Purchase Order item quantity."
-    #             ))
-    #     return super(PurchaseOrder, self).write(vals)
 
     """HTML template replace with dynamic value and make table"""
 
@@ -371,6 +358,8 @@ class PurchaseOrderLine(models.Model):
     )
 
     delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
+    framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
+    framework_agreement_line_id = fields.Many2one('framework.agreement.line', string='Framework Agreement Line')
 
     def _compute_display_name(self):
         for rec in self:

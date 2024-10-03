@@ -40,6 +40,7 @@
             </xpath>
             <xpath expr="//field[@name='procurement_method']" position="after">
                 <field name="rfq_id" widget="many2one"/>
+                <field name="framework_agreement_id" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="purchase_type" widget="selection" required="True"/>
@@ -109,6 +110,8 @@
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">
                 <field name="lot_id" column_invisible="not parent.rfq_id"/>
+                <field name="framework_agreement_id" column_invisible="1"/>
+                <field name="framework_agreement_line_id" column_invisible="1"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Terms And Condition">
