@@ -40,6 +40,8 @@
             </xpath>
             <xpath expr="//field[@name='procurement_method']" position="after">
                 <field name="rfq_id" widget="many2one"/>
+                <field name="copy_from_rfq" options="{'no_create': False, 'no_open': False}"
+                                   widget="boolean_toggle"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="purchase_type" widget="selection" required="True"/>
@@ -193,6 +195,9 @@
 
     <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"
               action="action_po_approval" sequence="16"/>
+
+<!--    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="purchase.menu_purchase_config"-->
+<!--              action="brac_procurement.action_invoice_approval" sequence="17"/>-->
 
     <!--    <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">-->
     <!--        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>-->

@@ -94,7 +94,7 @@ access_po_price_history_manager,brac.po.price.history.manager,model_purchase_ord
 
 access_po_delivery_schedule_wizard,access_po_delivery_schedule_wizard,brac_procurement.model_purchase_delivery_schedule_wizard,base.group_user,1,1,1,0
 
-access_po_delivery_schedule,access_po_delivery_schedule,brac_procurement.model_purchase_delivery_schedule,base.group_user,1,1,1,0
+access_po_delivery_schedule,access_po_delivery_schedule,brac_procurement.model_purchase_delivery_schedule,base.group_user,1,1,1,1
 
 
 
