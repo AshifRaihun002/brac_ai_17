@@ -16,6 +16,10 @@
                            options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]"/>
                     <field name="union_id" class="o_address_state" placeholder="Union"
                            options="{'no_quick_create': True}" domain="[('thana_id', '=', thana_id)]"/>
+                    <field name="upazila" class="o_address_state" placeholder="Upazila"
+                           options="{'no_quick_create': True}"/>
+                    <field name="village" class="o_address_state" placeholder="Village"
+                           options="{'no_quick_create': True}"/>
                 </xpath>
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="after">
                     <field name="is_customer"/>
@@ -23,6 +27,8 @@
                 </xpath>
                 <xpath expr="//sheet/group[1]/group[1]/field[@name='vat']" position="after">
                     <field name="asc_id" invisible="is_aisp != True and is_customer != True"
+                           required="is_aisp == True"/>
+                    <field name="asc_code" invisible="is_aisp != True and is_customer != True"
                            required="is_aisp == True"/>
                     <field name="zone_id" invisible="is_aisp != True and is_customer != True"/>
                     <field name="region_id" invisible="is_aisp != True and is_customer != True"/>
@@ -32,28 +38,38 @@
                     <page string="AISP Profile" invisible="is_aisp != True">
                         <group>
                             <group>
-                                <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
+                                <field name="aisp_id" readonly="1" invisible="is_aisp != True" required="is_aisp == True"/>
 
                                 <!--                                <field name="division_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="district_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="thana_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="union_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="upazila" invisible="is_aisp != True"/>-->
+                                <field name="date_of_birth" invisible="is_aisp != True" required="is_aisp == True"/>
                                 <field name="father_name" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="mother_name" invisible="is_aisp != True" required="is_aisp != True"/>
-                                <field name="date_of_birth" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="blood_group" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="age" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="nid" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="nid_attachment" invisible="is_aisp != True"/>
+                                <field name="nominee_name" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nominee_nid" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nominee_pic" invisible="is_aisp != True"/>
                             </group>
                             <group>
                                 <field name="education" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="education_certificate" invisible="is_aisp != True"/>
-                                <field name="nominee_name" invisible="is_aisp != True" required="is_aisp != True"/>
-                                <field name="nominee_nid" invisible="is_aisp != True" required="is_aisp != True"/>
-                                <field name="nominee_pic" invisible="is_aisp != True"/>
+                                <field name="aisp_dls_id" invisible="is_aisp != True"/>
                                 <field name="aisp_status" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" invisible="is_aisp != True" required="is_aisp == True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
+                                <field name="date_of_joining_aie" invisible="is_aisp != True"/>
+                                <field name="date_of_closing_aie" invisible="is_aisp != True"/>
+                                <field name="training_date_from" invisible="is_aisp != True"/>
+                                <field name="training_date_to" invisible="is_aisp != True"/>
+                                <field name="traing_institution" invisible="is_aisp != True"/>
+                                <field name="training_duration" invisible="is_aisp != True"/>
                             </group>
                         </group>
                     </page>

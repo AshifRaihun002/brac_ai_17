@@ -57,6 +57,7 @@ Long description of module's purpose
         'views/feed_delivery_view.xml',
         'views/production_lot_form.xml',
         'views/stock_warehouse_view.xml',
+        'views/milk_production_view.xml',
         'wizard/stage_change_view.xml',
         'wizard/quarantine_report_wizard_view.xml',
         'wizard/bull_mother_animal_status_wizard_view.xml',

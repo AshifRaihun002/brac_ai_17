@@ -278,15 +278,15 @@ class SalesRequisition(models.Model):
                 distribution_lines.append((0, 0, {
                     'name': line.product_id.name,
                     'product_id': line.product_id.id,
-                    'product_uom_qty': line.product_qty,
                     'demand_quantity': line.product_qty,
                 }))
 
                 distribution_vals = {
                     'asc_id': self.asc_id.id,
-                    'bull_station_id': self.bull_station_id.id,
+                    'destination_location': self.asc_id.warehouse_id.lot_stock_id.id,
                     'distribution_line_ids': distribution_lines,
                     'requisition_id': self.id,
+                    'type': 'semen_distribution',
                     'request_date': fields.Datetime.now(),
                 }
 

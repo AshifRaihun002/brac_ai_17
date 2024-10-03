@@ -55,7 +55,7 @@
 
     <menuitem id="root_approval_menu"
               name="Approval"
-              web_icon="brac_approval/static/description/icon.png"
+              web_icon="brac_approval,static/description/icon.png"
               sequence="40"/>
 
     <menuitem id="approval_menu"

@@ -5,10 +5,11 @@ class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
 
-    aisp_id = fields.Char(string='AISP ID', required=True, readonly=True, default='New')
+    aisp_id = fields.Char(string='AISP ID', required=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    asc_code = fields.Char(related='asc_id.code', string='Area Sales Center Code')
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
     union_id = fields.Many2one('misl.union', string='Union')
@@ -21,6 +22,7 @@ class AISP(models.Model):
     mother_name = fields.Char(string="Mother Name")
     date_of_birth = fields.Datetime(string='Date of Birth')
     upazila = fields.Char(string="Upazila Name")
+    village = fields.Char(string="Village Name")
     blood_group = fields.Selection([
         ('a+', 'A+'),
         ('a-', 'A-'),
@@ -46,29 +48,31 @@ class AISP(models.Model):
     education_certificate = fields.Binary(string='Education Certificate')
     nominee_name = fields.Char(string='Nominee Name')
     nominee_nid = fields.Char(string='Nominee NID')
+    nominee_relation = fields.Char(string='Nominee relation')
     nominee_pic = fields.Binary(string='Nominee Picture')
     aisp_status = fields.Selection([
         ('active', 'Active'),
-        ('discontinued', 'Discontinued'),
-        ('retired', 'Retired'),
-        ('suspended', 'Suspended')
+        ('inactive', 'Inactive'),
+        ('drop_out', 'Drop Out'),
+        ('terminated', 'Terminated'),
+        ('sickness', 'Sickness/Accident')
     ], string='Status', default='active')
-
+    aisp_dls_id = fields.Char(string='AISP DLS ID')
     date_of_joining = fields.Datetime(string='Date of Joining')
+    date_of_joining_aie = fields.Datetime(string='Date of Joining with AIE')
+    date_of_closing_aie = fields.Datetime(string='Date of Closing with AIE')
+    age = fields.Integer(string='Age', compute='_compute_aisp_age')
     date_of_discontinuation = fields.Datetime(string='Date of Discontinuation')
-
+    training_date_from = fields.Datetime(string='Training Date From')
+    training_date_to = fields.Datetime(string='Training Date To')
+    training_duration = fields.Char(string='Training Duration', compute='_compute_duration')
+    traing_institution = fields.Char(string='Training Institution')
     training_completed = fields.Boolean(string='Training Completed')
     internship_completed = fields.Boolean(string='Internship Completed')
     training_certificate = fields.Binary(string='Training Certificate')
     internship_certificate = fields.Binary(string='Internship Certificate')
     is_customer = fields.Boolean(string='Is Customer', default=False)
     is_aisp = fields.Boolean(string='Is Aisp', default=False)
-
-    # @api.onchange('is_aisp')
-    # def _onchange_is_aisp(self):
-    #     if self.is_aisp:
-    #         self.is_customer = True
-
     state = fields.Selection([
         ('draft', 'Draft'),
         ('submitted', 'Submitted'),
@@ -78,10 +82,39 @@ class AISP(models.Model):
         ('active', 'Active'),
         ('discontinued', 'Discontinued')
     ], string='Status', default='draft', tracking=True)
-
     total_sales = fields.Float(string='Total Sales')
+
+    # @api.onchange('is_aisp')
+    # def _onchange_is_aisp(self):
+    #     if self.is_aisp:
+    #         self.is_customer = True
+
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')
+
+    @api.depends('training_date_from', 'training_date_to')
+    def _compute_duration(self):
+        for rec in self:
+            if rec.training_date_from and rec.training_date_to:
+                training_duration = (rec.training_date_to - rec.training_date_from).days
+                training_duration_month = (rec.training_date_to - rec.training_date_from).days // 30
+                rec.training_duration = str(training_duration) + ' Days' + ', ' + str(
+                    training_duration_month) + ' Months'
+            else:
+                rec.training_duration = 'N/A'
+
+    @api.depends('date_of_birth')
+    def _compute_aisp_age(self):
+        for rec in self:
+            if rec.date_of_birth:
+                today = fields.Date.today()
+                age = today.year - rec.date_of_birth.year
+                if today.month < rec.date_of_birth.month or (
+                        today.month == rec.date_of_birth.month and today.day < rec.date_of_birth.day):
+                    age -= 1
+                rec.age = age
+            else:
+                rec.age = 0
 
     @api.depends('asc_id')
     def _calculate_from_asc(self):
