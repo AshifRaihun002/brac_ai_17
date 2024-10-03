@@ -23,6 +23,7 @@ class FeedDelivery(models.Model):
                               ('lactating', 'Lactating')], string="Stage", tracking=True)
     is_delivered = fields.Boolean(string='Is Delivered', default=False, readonly=True)
     feed_delivery_line_ids = fields.One2many('feed.delivery.line', 'feed_delivery_id', string="Feed Delivery Line")
+    picking_id = fields.Many2one('stock.picking', string='Picking Ref')
 
     @api.model
     def create(self, values):
@@ -68,29 +69,32 @@ class FeedDelivery(models.Model):
         if not self.feed_delivery_line_ids:
             raise UserError(_("No delivery line is added for delivery!"))
 
-        for line in self.feed_delivery_line_ids:
-            move_vals = {
-                'name': 'Feed Delivery',
+        source_warehouse = self.bull_station_id.warehouse_id
+        destination_location = self.env['stock.location'].sudo().search(
+            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+
+        picking_vals = {
+            'origin': self.name,
+            'scheduled_date': fields.Date.context_today(self),
+            'location_id': source_warehouse.lot_stock_id.id,
+            'location_dest_id': destination_location.id,
+            'feed_delivery_id': self.id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                [('code', '=', 'internal'), ('warehouse_id', '=', source_warehouse.id)], limit=1).id,
+            'move_ids_without_package': [(0, 0, {
+                'name': 'Feed Delivery Line',
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.quantity,
-                'product_uom': line.uom_id.id,
-                'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
-                'location_dest_id': self.env['stock.location'].sudo().search([('scrap_location', '=', True)], limit=1).id,
-                'picking_type_id': self.env.ref('stock.picking_type_out').id,  # Picking type: Outgoing
-                'state': 'draft',
-                'move_line_ids': [(0, 0, {
-                    'product_id': line.product_id.id,
-                    'quantity': line.quantity,
-                    'location_id':  self.bull_station_id.warehouse_id.lot_stock_id.id,
-                    'location_dest_id': self.env['stock.location'].sudo().search([('scrap_location', '=', True)], limit=1).id
-                })]
-            }
+                'quantity': line.quantity,
+                'location_id': source_warehouse.lot_stock_id.id,
+                'location_dest_id': destination_location.id,
+            }) for line in self.feed_delivery_line_ids]
+        }
 
-            stock_move = self.env['stock.move'].create(move_vals)
-            stock_move._action_confirm()
-            stock_move._action_assign()
-            stock_move._action_done()
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+        picking.sudo().button_validate()
 
+        self.picking_id = picking.id
         self.sudo().write({'is_delivered': True})
 
 
@@ -107,5 +111,5 @@ class FeedDeliveryLine(models.Model):
     shed_id = fields.Many2one('animal.shed', related="animal_id.shed_id", string="Shed", help="Shed of the Animal")
     stage = fields.Selection(related="animal_id.state", string="Stage", help="Stage of the Animal")
     product_id = fields.Many2one('product.product', string="Product", required=True, help="Feed you want to Delivery")
-    quantity = fields.Integer(string="Quantity", required=True, help="Quantity of the Feed")
+    quantity = fields.Float(string="Quantity", required=True, help="Quantity of the Feed")
     uom_id = fields.Many2one('uom.uom', string="UoM", required=True, help="UoM of the Feed")

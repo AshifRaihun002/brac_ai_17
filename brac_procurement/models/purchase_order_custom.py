@@ -85,6 +85,8 @@ class PurchaseOrder(models.Model):
     title = fields.Text(string="Title")
     body = fields.Text(string="Message body")
 
+    copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
+
     """HTML template replace with dynamic value and make table"""
 
     def _get_field_value(self, obj, field_path):
@@ -146,6 +148,31 @@ class PurchaseOrder(models.Model):
             record.description = template_string
 
     """HTML template replace with dynamic value"""
+
+    def create(self, vals):
+        # Call the parent's create method to handle default behavior (including sequence generation)
+        po = super(PurchaseOrder, self).create(vals)
+
+        # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
+        if po.copy_from_rfq:
+            po.action_copy_from_rfq()
+        elif not po.copy_from_rfq:
+            po.delivery_schedule_ids.unlink()
+
+        return po
+
+    def write(self, vals):
+        result = super(PurchaseOrder, self).write(vals)
+
+        # Check if the 'copy_from_requisition' field has been updated
+        if 'copy_from_rfq' in vals:
+            is_copy = vals['copy_from_rfq']
+            if is_copy:
+                self.action_copy_from_rfq()
+            else:
+                self.delivery_schedule_ids.unlink()
+
+        return result
 
     def approve_po(self):
         for record in self:
@@ -361,6 +388,47 @@ class PurchaseOrder(models.Model):
         return True
 
 
+    def action_copy_from_rfq(self):
+        """
+        This method will copy delivery schedules from the associated RFQ (Request for Quotation)
+        to the Purchase Order's delivery schedule.
+        """
+        if not self.rfq_id:
+            raise ValidationError(_('Please link at least one RFQ to this Purchase Order.'))
+
+        # Clear existing delivery schedules if needed
+        self.delivery_schedule_ids.unlink()
+
+        # Loop through the linked RFQ
+        for rfq in self.rfq_id:
+            # Find corresponding RFQ Delivery Schedule records
+            rfq_schedules = self.env['request.for.quotation.delivery.schedule'].search([
+                ('rfq_id', '=', rfq.id)
+            ])
+
+            # Loop through each RFQ schedule and map to the corresponding purchase order line
+            for rfq_schedule in rfq_schedules:
+                # Find the matching purchase order line based on the product
+                matching_order_line = self.order_line.filtered(lambda line: line.product_id == rfq_schedule.product_id)
+
+                if not matching_order_line:
+                    raise ValidationError(
+                        _('No matching purchase order line found for product: %s' % rfq_schedule.product_id.name))
+
+                # Create corresponding Purchase Delivery Schedule records
+                self.env['purchase.delivery.schedule'].create({
+                    'purchase_id': self.id,
+                    'product_id': rfq_schedule.product_id.id,
+                    'assign_person': rfq_schedule.assign_person.id,
+                    'date': rfq_schedule.accepted_date,
+                    'quantity': rfq_schedule.delivery_qty,
+                    'delivery_place': rfq_schedule.delivery_place.id,
+                    'order_line_id': matching_order_line.id,  # Assign the correct purchase order line
+                })
+
+        return True
+
+
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
@@ -406,19 +474,50 @@ class PurchaseOrderLine(models.Model):
                 set(rec.order_id.order_line.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
-    @api.onchange('lot_id')
-    def onchange_lot_id(self):
-        for line in self:
-            line.product_id = line.lot_id.product_id.id
-            line.product_qty = line.lot_id.product_uom_qty
-            line.product_uom = line.lot_id.uom_id.id
-            line.price_unit = line.lot_id.price_unit
-            line.price_subtotal = line.lot_id.subtotal
-            line.specification = line.lot_id.specification
-            line.requisition_id = line.lot_id.requisition_id.id
-            line.requisition_line_id = line.lot_id.requisition_line_id.id
+    # @api.onchange('lot_id')
+    # def onchange_lot_id(self):
+    #     for line in self:
+    #         line.product_id = line.lot_id.product_id.id
+    #         line.product_qty = line.lot_id.product_uom_qty
+    #         line.product_uom = line.lot_id.uom_id.id
+    #         line.price_unit = line.lot_id.price_unit
+    #         line.price_subtotal = line.lot_id.subtotal
+    #         line.specification = line.lot_id.specification
+    #         line.requisition_id = line.lot_id.requisition_id.id
+    #         line.requisition_line_id = line.lot_id.requisition_line_id.id
 
     # preparing dynamic domain in odoo17 based on req_id (this function is for preparing domain but not used right now)
+
+    @api.onchange('lot_id')
+    def onchange_lot_id(self):
+        """
+        Onchange method to update fields based on selected Lot/Serial.
+        """
+        for line in self:
+            if line.lot_id:
+                line.product_id = line.lot_id.product_id.id
+                line.product_qty = line.lot_id.product_uom_qty
+                line.product_uom = line.lot_id.uom_id.id
+                line.price_unit = line.lot_id.price_unit
+                line.price_subtotal = line.lot_id.subtotal
+                line.specification = line.lot_id.specification
+                line.requisition_id = line.lot_id.requisition_id.id
+                line.requisition_line_id = line.lot_id.requisition_line_id.id
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        """
+        Override default product_id onchange to respect lot_id if selected.
+        If lot_id exists, do not execute default product_id logic, else proceed with default.
+        """
+        # Check if lot_id is present; if so, bypass default behavior
+        if self.lot_id:
+            self.onchange_lot_id()  # Skip the default onchange for product_id if lot_id is set
+
+        # If lot_id is not set, proceed with default onchange behavior
+        return super(PurchaseOrderLine, self)._onchange_product_id()
+
+
 
     @api.onchange('req_ids')
     def _compute_product_domain(self):

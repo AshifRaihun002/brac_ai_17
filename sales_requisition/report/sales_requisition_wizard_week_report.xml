@@ -97,7 +97,7 @@
                                                     <t t-esc="month_week_pack[0]"/>
                                                 </th>
                                             </t>
-                                            <th rowspan="2" class="text-break">Remarks</th>
+<!--                                            <th rowspan="2" class="text-break">Remarks</th>-->
                                         </tr>
                                         <tr>
                                             <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
@@ -149,9 +149,9 @@
                                                         </td>
                                                     </t>
                                                 </t>
-                                                <td class="text-break">
-                                                    <t t-esc="line['remarks']"/>
-                                                </td>
+<!--                                                <td class="text-break">-->
+<!--                                                    <t t-esc="line['remarks']"/>-->
+<!--                                                </td>-->
                                             </tr>
                                         </t>
                                         <!--                                        <tr class="fw-bold">-->

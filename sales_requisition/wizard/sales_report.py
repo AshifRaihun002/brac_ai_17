@@ -140,7 +140,10 @@ class SalesReportWizard(models.TransientModel):
                     }
                     detail_report_data.append(product_total_row)
 
-                return detail_report_data
+                return {
+                    'data': detail_report_data
+                }
+                # return detail_report_data
 
 
             # If detail type is not `product_details`, use the existing grouping by zone, region, asc, and aisp
@@ -479,19 +482,30 @@ class SalesReportWizard(models.TransientModel):
         return weeks
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        if self.report_type != 'weekly':
+        if self.report_type != 'weekly' and self.is_details == False:
             report = self.env.ref("sales_requisition.action_sales_order_report")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
-        elif self.report_type == 'weekly':
+        elif self.report_type != 'weekly' and self.is_details == True:
+            report = self.env.ref("sales_requisition.action_detailed_monthly_sales_order_report")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        elif self.report_type == 'weekly' and self.is_details == False:
             report = self.env.ref('sales_requisition.action_weekly_sales_order_report')
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
     def print_pdf_report(self):
-        if self.report_type != 'weekly':
+        if self.report_type != 'weekly' and self.is_details == False:
             report = self.env.ref("sales_requisition.action_sales_order_report")
+            report.sudo().write({"report_type": "qweb-pdf"})
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)
+
+        elif self.report_type != 'weekly' and self.is_details == True:
+            report = self.env.ref("sales_requisition.action_detailed_monthly_sales_order_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
             return report.report_action(self, data=data)

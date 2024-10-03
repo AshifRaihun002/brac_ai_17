@@ -5,6 +5,8 @@ class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', help="Area Sales Center")
+    region_id = fields.Many2one('misl.region', string='Region', store=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone', store=True)
 
     @api.onchange('partner_id')
     def _compute_asc(self):
@@ -15,3 +17,27 @@ class SaleOrder(models.Model):
     def _onchange_asc_id(self):
         if self.asc_id:
             self.warehouse_id = self.asc_id.warehouse_id
+
+
+class SaleReportInherit(models.Model):
+    _inherit = 'sale.report'
+
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', help="Area Sales Center",
+                             readonly=True)
+    region_id = fields.Many2one('misl.region', string='Region', readonly=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone', readonly=True)
+
+    def _select_additional_fields(self):
+        res = super()._select_additional_fields()
+        res['asc_id'] = "s.asc_id"
+        res['region_id'] = "s.region_id"
+        res['zone_id'] = "s.zone_id"
+        return res
+
+    def _group_by_sale(self):
+        res = super()._group_by_sale()
+        res += """,
+            s.asc_id,
+            s.region_id,
+            s.zone_id"""
+        return res
