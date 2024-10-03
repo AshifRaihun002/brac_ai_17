@@ -110,9 +110,9 @@
             <field name="view_mode">tree,form</field>
             <!--            <field name="view_id" ref="view_brac_advance_management_tree"/>-->
         </record>
-        <menuitem id="menu_advance_root" name="Advance" parent="sale.sale_menu_root"/>
+        <menuitem id="menu_advance_root" name="Advance" parent="aisp_profile.root_aisp_profile_menu"/>
 
-        <menuitem id="menu_advance_management" name="Advance Receive" parent="aisp_profile.root_aisp_profile_menu"
+        <menuitem id="menu_advance_management" name="Advance Receive" parent="menu_advance_root"
                   action="action_advance_management"/>
     </data>
 </odoo>

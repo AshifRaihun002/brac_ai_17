@@ -10,6 +10,7 @@ class SalesRequisition(models.Model):
 
     loan_id = fields.Many2one('aisp.loan', string="Generated Loan", readonly=True)
     credit_amount = fields.Float(string="Credit Amount", readonly=False)
+    loan_purpose = fields.Char(string='Loan Purpose', tracking=True)
 
     @api.constrains('credit_amount')
     def _check_validation_credit_amount(self):
@@ -45,10 +46,10 @@ class SalesRequisition(models.Model):
             'default_package_price_total': self.total_amount,
             'default_loan_amount': self.credit_amount,  # or some other logic to determine the loan amount
             #'default_advance_deposit': self.advanced_amount,
-            'default_loan_purpose': '',
+            'default_loan_purpose': self.loan_purpose,
             'default_requisition_id': self.id,
             'default_order_line_ids': loan_order_lines,
-            'default_installment_qty': 10,  # Example: Set default number of installments
+            # 'default_installment_qty': 10,  # Example: Set default number of installments
             #'default_date': fields.Date.today(),  # Example: Start from today
             'default_installment_category': 'monthly',
         }

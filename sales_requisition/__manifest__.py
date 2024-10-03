@@ -19,7 +19,7 @@ Long description of module's purpose
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
-                'joint_saving_scheme', 'quality_control'],
+                'joint_saving_scheme', 'quality_control', 'area_sales_center'],
 
     # always loaded
     'data': [
@@ -47,6 +47,7 @@ Long description of module's purpose
         'wizard/sale_order_wizard_view.xml',
         'wizard/sale_req_wizard_view.xml',
         'wizard/damage_replacement_wizard_view.xml',
+        'views/inherit_sale_order.xml'
     ],
     # only loaded in demonstration mode
     'demo': [

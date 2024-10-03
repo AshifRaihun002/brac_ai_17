@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="sale_order_form_inherit" model="ir.ui.view">
+            <field name="name">inherit.sale_order.form</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="area_sales_center.view_order_form_with_carrier"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='asc_id']" position="after">
+                    <field name="requisition_id"/>
+                    <field name="payment_type"/>
+                </xpath>
+                <xpath expr="//field[@name='order_line']/tree/field[@name='product_uom_category_id']" position="after">
+                    <field name="requisition_line_id" column_invisible="1"/>
+                </xpath>
+
+            </field>
+
+
+        </record>
+    </data>
+</odoo>

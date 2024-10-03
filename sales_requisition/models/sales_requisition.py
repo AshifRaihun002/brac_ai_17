@@ -48,12 +48,12 @@ class SalesRequisition(models.Model):
                                      copy=False)
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
                        copy=False)
-    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='cascade')
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center")
+    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='restrict', tracking=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", ondelete='restrict', tracking=True)
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True, store=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True, readonly=True)
-    requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
-    received_amount = fields.Float(string="Received Amount")
+    requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True, tracking=True)
+    received_amount = fields.Float(string="Received Amount", tracking=True)
     remaining_amount = fields.Float(string="Remaining Amount", compute='compute_remaining_amount')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
@@ -160,6 +160,12 @@ class SalesRequisition(models.Model):
     def compute_remaining_amount(self):
         for rec in self:
             rec.remaining_amount = rec.total_amount
+
+    @api.constrains('requisition_line_ids')
+    def _check_requisition_line_ids(self):
+        for rec in self:
+            if len(rec.requisition_line_ids) < 1:
+                raise ValidationError(_('Requisition line is empty.'))
 
     @api.model
     def create(self, vals):

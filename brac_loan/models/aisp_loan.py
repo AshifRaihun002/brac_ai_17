@@ -36,8 +36,7 @@ class AispLoan(models.Model):
                                         domain="[('config_id.approval_type', '=', 'aisp_loan')]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'aisp_loan')
-        ], order='sequence', limit=1).id,
-                                        help="Current approval stage.")
+        ], order='sequence', limit=1).id, help="Current approval stage.")
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
     approval_history_line_ids = fields.One2many('aisp.loan.approval.history', 'loan_id',
@@ -47,7 +46,7 @@ class AispLoan(models.Model):
     installment_category = fields.Selection([('monthly', 'Monthly'), ('weekly', 'Weekly')],
                                             string='Installment Category', default='monthly', required=True)
     installment_line_ids = fields.One2many("aisp.installment", "aisp_loan_id")
-    installment_qty = fields.Integer(string="Number of Installments")
+    installment_qty = fields.Integer(string="Number of Installments", required=True)
     extra_description = fields.Text(string="Description")
     start_month = fields.Selection([('1', 'January'), ('2', 'February'), ('3', 'March'), ('4', 'April'),
                                     ('5', 'May'), ('6', 'June'), ('7', 'July'), ('8', 'August'),
@@ -63,8 +62,13 @@ class AispLoan(models.Model):
         if self.loan_amount <= 0:
             raise UserError('Please Enter a valid Loan amount')
 
+    @api.constrains('installment_qty')
+    def _check_installment(self):
+        if self.installment_qty <= 0:
+            raise UserError('Please Enter a valid Number of installment')
+
     @api.constrains('due_day')
-    def _check_loan_amount(self):
+    def _check_due_day(self):
         if self.due_day <= 0:
             raise UserError('Please Enter a Due Date')
 

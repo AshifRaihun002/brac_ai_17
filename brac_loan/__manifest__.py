@@ -30,6 +30,7 @@ Long description of module's purpose
         'views/aisp_loan_view.xml',
         'views/inherit_sales_requisition.xml',
         'views/account_move.xml',
+        'views/sale_order.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
