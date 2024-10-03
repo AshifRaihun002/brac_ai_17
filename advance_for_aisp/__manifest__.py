@@ -31,6 +31,8 @@ Long description of module's purpose
         'views/inherit_sales_requisition.xml',
         'views/templates.xml',
         'data/advance_sequence.xml',
+        'report/monthly_advance_wizard_report.xml',
+
         # 'wizard/send_back_view.xml',
         'wizard/adjustment_wizard_views.xml',
         'views/inherit_account_move.xml',
