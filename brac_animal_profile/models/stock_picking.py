@@ -5,6 +5,8 @@ from odoo.exceptions import ValidationError
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
+    feed_delivery_id = fields.Many2one('feed.delivery', string='Feed Delivery Ref')
+
     # is_animal_picking = fields.Boolean(string="Is Animal?", default=False, tracking=True,
     #                                    help="Is this picking for animal?")
 
