@@ -1,0 +1,88 @@
+<odoo>
+    <!-- Voucher Entry Form View -->
+    <record id="view_voucher_entry_form" model="ir.ui.view">
+        <field name="name">voucher.entry.form</field>
+        <field name="model">voucher.entry</field>
+        <field name="arch" type="xml">
+            <form string="Voucher Entry">
+                <header>
+
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirm,posted" readonly="1"/>
+                    <button string="Create Journal Entry" type="object" name="action_create_journal_entry"
+                            state="draft" class="btn-primary" invisible="state in ('draft','posted')"/>
+                    <button string="Post" type="object" name="action_post"
+                            state="draft" class="btn-primary" invisible="1"/>
+                    <button string="Reset to Draft" type="object" name="action_draft"
+                            state="posted" class="btn-secondary" invisible="state in ('draft','confirm')"/>
+                </header>
+                <sheet>
+                    <group readonly="state == 'posted'">
+                        <field name="voucher_type" required="1" readonly="state == 'posted'"/>
+                        <field name="name" readonly="1"/>
+                        <field name="location" readonly="state == 'posted'"/>
+                        <field name="date" readonly="state == 'posted'"/>
+                        <field name="amount" readonly="state == 'posted'"/>
+                        <field name="description" readonly="state == 'posted'"/>
+                        <field name="voucher_number"/>
+                    </group>
+
+                    <group string="Credit Account" invisible="voucher_type in('debit_voucher','transfer_voucher')" readonly="state == 'posted'">
+                        <field name="account_id" required="voucher_type=='credit_voucher'" readonly="state == 'posted'"/>
+                        <field name="payment_journal_id" required="voucher_type=='credit_voucher'" readonly="state == 'posted'"/>
+                        <field name="state" readonly="1"/>
+                    </group>
+                    <group string="Debit Account" invisible="voucher_type in ('credit_voucher','transfer_voucher')" readonly="state in ('posted','confirm')">
+                        <field name="deb_account_id" required="voucher_type=='debit_voucher'" readonly="state == 'posted'"/>
+                        <field name="deb_journal_id" required="voucher_type=='debit_voucher'" readonly="state == 'posted'"/>
+                        <field name="deb_payment_journal_id" required="voucher_type=='debit_voucher'" readonly="state == 'posted'"/>
+                    </group>
+
+                    <group string="Transfer Account" invisible="voucher_type in ('credit_voucher','debit_voucher')" readonly="state in ('posted','confirm')">
+                        <field name="from_journal_id" required="voucher_type=='transfer_voucher'" readonly="state == 'posted'"/>
+                        <field name="to_journal_id" required="voucher_type=='transfer_voucher'" readonly="state == 'posted'"/>
+                    </group>
+
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Voucher Entry List View -->
+    <record id="view_voucher_entry_tree" model="ir.ui.view">
+        <field name="name">voucher.entry.tree</field>
+        <field name="model">voucher.entry</field>
+        <field name="arch" type="xml">
+            <tree string="Voucher Entries">
+                <field name="name"/>
+                <field name="voucher_type"/>
+                <field name="location"/>
+                <field name="date"/>
+                <field name="amount"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Voucher Entry Action -->
+    <record id="action_voucher_entry" model="ir.actions.act_window">
+        <field name="name">Voucher Entries</field>
+        <field name="res_model">voucher.entry</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first voucher entry
+            </p>
+        </field>
+    </record>
+
+    <!-- Voucher Entry Menu -->
+    <menuitem id="menu_voucher_management" name="Voucher Management" sequence="1"/>
+    <menuitem id="menu_voucher_entry" name="Voucher Entries" parent="menu_voucher_management"
+              action="action_voucher_entry" sequence="1"/>
+</odoo>

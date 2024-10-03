@@ -31,6 +31,16 @@ class ResPartner(models.Model):
     tax_return_cirtificate = fields.Binary(string="Tax Return Certificate", help="Tax Return Certificate", store=True)
     other_doc = fields.Binary (string="Other Documents:", store=True, help="Necessary Documents")
 
+    supplier_business_type = fields.Char (string='Supplier Business Type')
+    item_category = fields.Char (string='Item Category')
+
+    bank_name = fields.Char (string='Bank Name')
+    brunch_name = fields.Char (string='Branch Name')
+    account_name = fields.Char (string='Account Name')
+    account_no = fields.Char (string='A/C No')
+    acount_type = fields.Char (string='A/C Type')
+    default = fields.Char(string='Default')
+
 
 
 class SupplierType(models.Model):
