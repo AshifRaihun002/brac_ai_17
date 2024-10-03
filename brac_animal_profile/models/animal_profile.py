@@ -10,7 +10,7 @@ class AnimalProfile(models.Model):
     _description = 'Animal Profile'
     _rec_names_search = ['animal_name', 'name']
 
-    name = fields.Char(string="ID", readonly=True, default='New', required=True, copy=False)
+    name = fields.Char(string="ID", default='New', required=True, copy=False)
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
                               ('trial', 'Trial'),
@@ -89,7 +89,8 @@ class AnimalProfile(models.Model):
                                     ('cow', 'Cow'),
                                     ('buck', 'Buck'),
                                     ('buck_mother', 'Buck Mother'),
-                                    ('buffalo', 'Buffalo')], string="Animal Type", required=True,
+                                    ('buffalo', 'Buffalo'), ('doe', 'Doe'),
+                                    ('ram', 'Ram'), ('ewe', 'Ewe')], string="Animal Type", required=True,
                                    help="Type of the Animal", tracking=True)
     type = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Type', required=True,
                             help="Type of Animal. If it is purchased from outside, then Ex-Situ else In-Situ",
@@ -100,7 +101,7 @@ class AnimalProfile(models.Model):
     trial_line_ids = fields.One2many('trial.line', 'animal_id', string="Trial Line")
     body_weight_line_ids = fields.One2many('body.weight', 'animal_id', string="Body Weight Lines")
     isolation_line_ids = fields.One2many('isolation.line', 'animal_id', string="Isolation Lines")
-    milk_production_line_ids = fields.One2many('milk.production.line', 'animal_id', string="Milk Production Lines")
+    # milk_production_line_ids = fields.One2many('milk.production.line', 'animal_id', string="Milk Production Lines")
     milk_composition_test_line_ids = fields.One2many('milk.composition.test.line', 'animal_id',
                                                      string="Milk Composition Test Lines")
     animal_breeding_line_ids = fields.One2many('animal.breeding', 'animal_id', string="Breeding Ref")
@@ -152,7 +153,7 @@ class AnimalProfile(models.Model):
     udder_depth = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5'), ('6', '6'), ('7', '7'),
                                     ('8', '8'), ('9', '9'), ('10', '10')], string='Udder (Depth)')
     udder_rear = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5'), ('6', '6'), ('7', '7'),
-                                  ('8', '8'), ('9', '9'), ('10', '10')], string='Rear Udder')
+                                   ('8', '8'), ('9', '9'), ('10', '10')], string='Rear Udder')
     teat_placement = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
                                       string='Teat Placement')
     fore_udder = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string='Fore Udder')
@@ -167,6 +168,7 @@ class AnimalProfile(models.Model):
 
     animal_category = fields.Selection([('cattle', 'Cattle'), ('buffalo', 'Buffalo'), ('goat', 'Goat'),
                                         ('sheep', 'Sheep')], string='Animal Category', tracking=True)
+    lactating_history_line_ids = fields.One2many('lactating.history.line', 'animal_id')
 
     @api.depends('udder_depth', 'udder_rear', 'teat_placement', 'fore_udder', 'teats_shape_size',
                  'udder_balance_texture')
@@ -182,25 +184,25 @@ class AnimalProfile(models.Model):
         for record in self:
             # Convert selection field values to integers and sum them up
             record.total_rear_feets_legs = (
-                        int(record.movements) + int(record.rear_legs_side_view) + int(record.rear_legs_rear_view) + int(
-                            record.feets) + int(record.thirl_position) + int(record.thirl_position) + int(record.hocks)
-                        + int(record.bone) + int(record.pastern))
+                    int(record.movements) + int(record.rear_legs_side_view) + int(record.rear_legs_rear_view) + int(
+                record.feets) + int(record.thirl_position) + int(record.thirl_position) + int(record.hocks)
+                    + int(record.bone) + int(record.pastern))
 
     @api.depends('bm_rump', 'front_ends', 'back_loin', 'stature_bm', 'breed_characteristic')
     def _compute_total_frame_point(self):
         for record in self:
             # Convert selection field values to integers and sum them up
             record.total_frame_point = (
-                int(record.bm_rump) + int(record.front_ends) + int(record.back_loin) + int(record.stature_bm) + int(
-                    record.breed_characteristic))
+                    int(record.bm_rump) + int(record.front_ends) + int(record.back_loin) + int(record.stature_bm) + int(
+                record.breed_characteristic))
 
     @api.depends('ribs', 'chest', 'barrel', 'thigh', 'neck', 'skin', 'withers')
     def _compute_total_dairy_strength(self):
         for record in self:
             # Convert selection field values to integers and sum them up
             record.total_dairy_strength = (
-                int(record.ribs) + int(record.chest) + int(record.barrel) + int(record.thigh) + int(record.neck) +
-                int(record.skin) + int(record.withers))
+                    int(record.ribs) + int(record.chest) + int(record.barrel) + int(record.thigh) + int(record.neck) +
+                    int(record.skin) + int(record.withers))
 
     @api.depends('total_dairy_strength', 'total_frame_point', 'total_rear_feets_legs', 'total_udder_point')
     def _compute_total_body_conformation_point(self):
@@ -225,37 +227,37 @@ class AnimalProfile(models.Model):
             else:
                 rec.purchase_date = False
 
-    @api.model
-    def create(self, vals):
-        if vals.get('name', 'New') == 'New':
-            type = vals.get('type')
-            if type == 'ex_situ':
-                purchase_order = self.env['purchase.order'].browse(vals['purchase_order_id'])
-                purchase_date = purchase_order.date_order if purchase_order else None
-                if purchase_date:
-                    purchase_year = purchase_date.strftime('%y')
-                else:
-                    purchase_year = '00'
-                sequence_number = self.env['ir.sequence'].next_by_code('animal.profile') or '000'
-                dob_month = vals.get('date_of_birth', False) and fields.Date.from_string(
-                    vals['date_of_birth']).strftime('%m') or False
-                dob_year = vals.get('date_of_birth', False) and fields.Date.from_string(
-                    vals['date_of_birth']).strftime('%y') or False
-                vals['name'] = f"{purchase_year}{int(sequence_number)}{dob_month}{dob_year}"
-            elif type == 'in_situ':
-                current_year = fields.Date.today().strftime('%y')
-                breed_name = self.breed_id.name[
-                             :3].upper() if self.breed_id else ''  # Use first 3 letters of breed name
-
-                # Generate a random sequence
-                random_sequence = self.env['ir.sequence'].next_by_code('animal.profile.calf') or '000'
-
-                # Construct the calf sequence name
-                sequence = f"B{current_year}{breed_name}{random_sequence}"
-                vals['name'] = sequence
-            else:
-                vals['name'] = self.env['ir.sequence'].next_by_code('animal.profile')
-        return super(AnimalProfile, self).create(vals)
+    # @api.model
+    # def create(self, vals):
+    #     if vals.get('name', 'New') == 'New':
+    #         type = vals.get('type')
+    #         if type == 'ex_situ':
+    #             purchase_order = self.env['purchase.order'].browse(vals.get('purchase_order_id'))
+    #             purchase_date = purchase_order.date_order if purchase_order else None
+    #             if purchase_date:
+    #                 purchase_year = purchase_date.strftime('%y')
+    #             else:
+    #                 purchase_year = '00'
+    #             sequence_number = self.env['ir.sequence'].next_by_code('animal.profile') or '000'
+    #             dob_month = vals.get('date_of_birth', False) and fields.Date.from_string(
+    #                 vals['date_of_birth']).strftime('%m') or False
+    #             dob_year = vals.get('date_of_birth', False) and fields.Date.from_string(
+    #                 vals['date_of_birth']).strftime('%y') or False
+    #             vals['name'] = f"{purchase_year}{int(sequence_number)}{dob_month}{dob_year}"
+    #         elif type == 'in_situ':
+    #             current_year = fields.Date.today().strftime('%y')
+    #             breed_name = self.breed_id.name[
+    #                          :3].upper() if self.breed_id else ''  # Use first 3 letters of breed name
+    #
+    #             # Generate a random sequence
+    #             random_sequence = self.env['ir.sequence'].next_by_code('animal.profile.calf') or '000'
+    #
+    #             # Construct the calf sequence name
+    #             sequence = f"B{current_year}{breed_name}{random_sequence}"
+    #             vals['name'] = sequence
+    #         else:
+    #             vals['name'] = self.env['ir.sequence'].next_by_code('animal.profile')
+    #     return super(AnimalProfile, self).create(vals)
 
     # def button_create_calf(self):
     #     for record in self:
@@ -422,9 +424,14 @@ class AnimalProfile(models.Model):
         }
 
     def write(self, vals):
+        # Store original states before the update
+        original_states = {record.id: record.state for record in self}
+
         res = super(AnimalProfile, self).write(vals)
         if 'state' in vals:
             for record in self:
+                original_state = original_states.get(record.id)
+
                 # Check if the state is changing to production and if the production_lot_id is not already set
                 if vals.get('state') == 'production' and not record.production_lot_id:
                     if not record.straw_product_id:
@@ -439,7 +446,46 @@ class AnimalProfile(models.Model):
                     # Set the new production_lot_id in vals
                     record.sudo().write({'production_lot_id': production_lot.id})
 
+                if vals.get('state') == 'lactating':
+                    lactation_start_date = self.env.context.get('lactation_start_date')
+                    if not lactation_start_date:
+                        raise UserError(_('Please set the Lactation Start Date!'))
+
+                    last_lactation = self.env['lactating.history.line'].sudo().search(
+                        [('animal_id', '=', record.id)], order='name desc', limit=1
+                    )
+
+                    # Calculate the next lactation number
+                    new_lactation_number = last_lactation.name + 1 if last_lactation else 1
+
+                    # Create a new lactating history line for the animal
+                    lactation_history_vals = {
+                        'name': new_lactation_number,
+                        'date_start': lactation_start_date,
+                        'animal_id': record.id,
+                    }
+                    self.env['lactating.history.line'].sudo().create(lactation_history_vals)
+
+                    # Log a message on the record indicating that lactation history and milk production were created
+                    record.message_post(body=_(
+                        "New Lactation created: lactation #%s." % new_lactation_number))
+
+                if original_state == 'lactating' and vals.get('state') != 'lactating':
+                    # Get the lactation end date from context set by the wizard
+                    lactation_end_date = self.env.context.get('lactation_end_date')
+                    if not lactation_end_date:
+                        raise UserError(_('Please set the Lactation End Date before changing the state!'))
+
+                    # Find the latest lactation history line for this animal
+                    last_lactation = self.env['lactating.history.line'].sudo().search(
+                        [('animal_id', '=', record.id)], order='name desc', limit=1
+                    )
+
+                    # Update the end date of the latest lactation history line
+                    if last_lactation:
+                        last_lactation.sudo().write({'date_end': lactation_end_date})
+                        # Log a message on the record indicating that lactation history end date was set
+                        record.message_post(
+                            body=_("Lactation #%s ended on date: %s." % (last_lactation.name, lactation_end_date)))
+
         return res
-
-
-
