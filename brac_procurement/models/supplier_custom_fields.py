@@ -2,6 +2,8 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 from datetime import datetime
+import base64
+import mimetypes
 
 
 class ResPartner(models.Model):
@@ -41,6 +43,37 @@ class ResPartner(models.Model):
     acount_type = fields.Char (string='A/C Type')
     default = fields.Char(string='Default')
 
+    attachment_ids = fields.Many2many(
+        'ir.attachment',
+        string="Documents",
+        help="Documents related to the partner"
+    )
+
+    def download_attachment(self):
+        """
+        This method generates a preview URL for each attachment in ir.attachment.
+        """
+        self.ensure_one()  # Ensure the method is called on a single record
+
+        if not self.attachment_ids:
+            raise UserError(_("No attachments found for preview."))
+
+        # For simplicity, preview the first attachment
+        attachment = self.attachment_ids[0]
+
+        # 'mimetype' belongs to the 'ir.attachment' model, which we are accessing here
+        previewable_types = ['application/pdf', 'image/jpeg', 'image/png']
+
+        if attachment.mimetype in previewable_types:
+            url = f'/web/content/{attachment.id}?download=false'
+            return {
+                'type': 'ir.actions.act_url',
+                'url': url,
+                'target': 'new',
+            }
+        else:
+            raise UserError(_("This file type cannot be previewed."))
+
 
 
 class SupplierType(models.Model):
@@ -62,11 +95,11 @@ class TaxCircle(models.Model):
     _description = 'Tax Circle'
 
     name = fields.Char(string='Tax Circle Name', required=True)
-    code = fields.Char(string='Tax Circle Code', required=True, unique=True)
+    code = fields.Char(string='Tax Circle Code', unique=True)
 
 class VatCircle(models.Model):
     _name = 'vat.circle'
     _description = 'VAT Circle'
 
     name = fields.Char(string='Vat Circle Name', required=True)
-    code = fields.Char(string='Vat Circle Code', required=True, unique=True)
+    code = fields.Char(string='Vat Circle Code', unique=True)
