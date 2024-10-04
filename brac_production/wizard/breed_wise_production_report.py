@@ -84,6 +84,7 @@ class BreedwiseProductionReportWizard(models.TransientModel):
                 row_datas[production.animal_id.id].update(
                     {
                         'bull_name': production.animal_id.name,
+                        'bull_id': production.animal_id.id,
                         'breed_type': production.breed_id.name,
                         'blood_precentage': production.animal_id.blood_percentage_id.name,
                         'roadmap': production.animal_id.roadmap_id.name if production.animal_id.roadmap_id.id else 'N/A',
@@ -98,5 +99,19 @@ class BreedwiseProductionReportWizard(models.TransientModel):
                     period = period.lower()
                     row_datas[production.animal_id.id][period] += production.product_qty
 
-        return row_datas
+        return {
+            'row_datas': row_datas, 'month_data': date_ranges.items()
+        }
 
+    def preview_pdf_report(self, report_type: str = "qweb-html"):
+        if self.report_type == 'monthly':
+            report = self.env.ref("brac_production.action_report_custom_quarantine")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+    def print_pdf_report(self):
+        if self.report_type == 'monthly':
+            report = self.env.ref("brac_production.action_report_custom_quarantine")
+            report.sudo().write({"report_type": "qweb-pdf"})
+            data = self.action_fetch_data()
+            return report.report_action(self, data=data)

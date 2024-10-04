@@ -25,6 +25,9 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'security/production_groups.xml',
         'data/ir_sequence.xml',
+
+        'report/breed_wise_monthly_production_report.xml',
+
         'views/production_grouping.xml',
         'views/production_planning.xml',
         'views/mrp_production_view.xml',
