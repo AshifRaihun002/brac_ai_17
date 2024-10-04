@@ -88,3 +88,14 @@ class MilkProductionReportWizard(models.TransientModel):
                         row_datas[milk_prod.animal_id.name][f"{period}_total"] += milk_prod.quantity
 
         return {'data': row_datas, 'date_range': date_ranges.keys()}
+
+    def preview_report_data(self, report_type: str = 'qweb-html'):
+        report = self.env.ref('brac_animal_profile.action_report_milk_production')
+        report.sudo().write({"report_type": report_type})
+        return report.report_action(self)
+
+    def print_report_data(self):
+        report = self.env.ref('brac_animal_profile.action_report_milk_production')
+        report.sudo().write({"report_type": "qwb-pdf"})
+        data = self.action_fetch_data()
+        return report.report_action(self, data=data)

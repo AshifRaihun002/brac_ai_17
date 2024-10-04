@@ -16,6 +16,8 @@
                     </group>
                     <footer>
                         <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-outline-success"/>
+                        <button name="preview_report_data" string="Preview Report Data" type="object" class="btn-outline-warning"/>
+                        <button name="print_report_data" string="Print Data" type="object" class="btn-outline-info"/>
                     </footer>
                 </form>
             </field>

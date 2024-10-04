@@ -35,6 +35,7 @@ Long description of module's purpose
         'report/bull_mother_animal_status_report.xml',
         'report/calve_summary_report.xml',
         'report/herd_health_report.xml',
+        'report/milk_production_daily_eport.xml',
         'views/menu.xml',
         'views/breed_configurations_view.xml',
         'views/species_configurations_view.xml',
