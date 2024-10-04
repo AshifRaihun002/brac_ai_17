@@ -132,23 +132,132 @@
                         </page>
 
                         <page string="Pedigree Information" name="pedigree_tab">
-                            <group string="Pedigree Information">
-                                <group>
+                            <group>
+                                <group string="Sire Information">
                                     <field name="sire_id"/>
                                     <field name="sire_name"/>
-                                    <field name="dam_id"/>
-                                    <field name="dam_name"/>
-                                    <field name="paternal_grand_sire_id"/>
-                                    <field name="paternal_grand_dam_id"/>
+                                    <field name="sire_breed_id"/>
+                                    <field name="sire_blood_percentage_id"/>
+                                    <field name="sire_source"/>
+                                    <field name="sire_coat_color"/>
+                                    <field name="sire_tpi"/>
+                                    <field name="sire_pta_milk"/>
+                                    <field name="sire_fertility_index"/>
+                                    <field name="sire_daughter_fertility_index"/>
+                                    <field name="sire_flc"/>
+                                    <field name="sire_pta_type"/>
+                                    <field name="sire_beta_casein"/>
                                 </group>
 
-                                <group>
-                                    <field name="maternal_grand_sire_id"/>
-                                    <field name="maternal_grand_dam_id"/>
-                                    <field name="paternal_grand_grand_sire_id"/>
-                                    <field name="paternal_grand_grand_dam_id"/>
-                                    <field name="maternal_grand_grand_sire_id"/>
-                                    <field name="maternal_grand_grand_dam_id"/>
+                                <group string="Dam Information">
+                                    <field name="dam_id"/>
+                                    <field name="dam_name"/>
+                                    <field name="dam_breed_id"/>
+                                    <field name="dam_blood_percentage_id"/>
+                                    <field name="dam_source"/>
+                                    <field name="dam_coat_color"/>
+                                    <field name="dam_tpi"/>
+                                    <field name="dam_milk_yield"/>
+                                    <field name="dam_pta_milk"/>
+                                    <field name="dam_fat"/>
+                                    <field name="dam_protein"/>
+                                    <field name="dam_scs"/>
+                                    <field name="dam_pl"/>
+                                    <field name="dam_fertility_index"/>
+                                    <field name="dam_flc"/>
+                                    <field name="dam_pta_type"/>
+                                    <field name="dam_beta_casein"/>
+                                    <field name="dam_l1_milk_yield"/>
+                                    <field name="dam_l2_milk_yield"/>
+                                    <field name="dam_l3_milk_yield"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Paternal Grand Sire Information">
+                                    <field name="p_grand_sire_id"/>
+                                    <field name="p_grand_sire_name"/>
+                                    <field name="p_grand_sire_breed_id"/>
+                                    <field name="p_grand_sire_blood_percentage_id"/>
+                                    <field name="p_grand_sire_source"/>
+                                    <field name="p_grand_sire_tpi"/>
+                                    <field name="p_grand_sire_pta_milk"/>
+                                    <field name="p_grand_sire_fat"/>
+                                    <field name="p_grand_sire_protein"/>
+                                    <field name="p_grand_sire_scs"/>
+                                    <field name="p_grand_sire_pl"/>
+                                    <field name="p_grand_sire_fertility_index"/>
+                                    <field name="p_grand_sire_daughter_fertility_index"/>
+                                    <field name="p_grand_sire_beta_casein"/>
+                                    <field name="p_grand_sire_flc"/>
+                                    <field name="p_grand_sire_pta_type"/>
+                                </group>
+
+                                <group string="Paternal Grand Dam Information">
+                                    <field name="p_grand_dam_id"/>
+                                    <field name="p_grand_dam_name"/>
+                                    <field name="p_grand_dam_breed_id"/>
+                                    <field name="p_grand_dam_blood_percentage_id"/>
+                                    <field name="p_grand_dam_source"/>
+                                    <field name="p_grand_dam_coat_color"/>
+                                    <field name="p_grand_dam_tpi"/>
+                                    <field name="p_grand_dam_milk_yield"/>
+                                    <field name="p_grand_dam_pta_milk"/>
+                                    <field name="p_grand_dam_fat"/>
+                                    <field name="p_grand_dam_protein"/>
+                                    <field name="p_grand_dam_scs"/>
+                                    <field name="p_grand_dam_pl"/>
+                                    <field name="p_grand_dam_fertility_index"/>
+                                    <field name="p_grand_dam_flc"/>
+                                    <field name="p_grand_dam_pta_type"/>
+                                    <field name="p_grand_dam_beta_casein"/>
+                                    <field name="p_grand_dam_l1_milk_yield"/>
+                                    <field name="p_grand_dam_l2_milk_yield"/>
+                                    <field name="p_grand_dam_l3_milk_yield"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Maternal Grand Sire Information">
+                                    <field name="m_grand_sire_id"/>
+                                    <field name="m_grand_sire_name"/>
+                                    <field name="m_grand_sire_breed_id"/>
+                                    <field name="m_grand_sire_blood_percentage_id"/>
+                                    <field name="m_grand_sire_source"/>
+                                    <field name="m_grand_sire_tpi"/>
+                                    <field name="m_grand_sire_pta_milk"/>
+                                    <field name="m_grand_sire_fat"/>
+                                    <field name="m_grand_sire_protein"/>
+                                    <field name="m_grand_sire_scs"/>
+                                    <field name="m_grand_sire_pl"/>
+                                    <field name="m_grand_sire_fertility_index"/>
+                                    <field name="m_grand_sire_daughter_fertility_index"/>
+                                    <field name="m_grand_sire_beta_casein"/>
+                                    <field name="m_grand_sire_flc"/>
+                                    <field name="m_grand_sire_pta_type"/>
+                                </group>
+
+                                <group string="Maternal Grand Dam Information">
+                                    <field name="m_grand_dam_id"/>
+                                    <field name="m_grand_dam_name"/>
+                                    <field name="m_grand_dam_breed_id"/>
+                                    <field name="m_grand_dam_blood_percentage_id"/>
+                                    <field name="m_grand_dam_source"/>
+                                    <field name="m_grand_dam_coat_color"/>
+                                    <field name="m_grand_dam_tpi"/>
+                                    <field name="m_grand_dam_milk_yield"/>
+                                    <field name="m_grand_dam_pta_milk"/>
+                                    <field name="m_grand_dam_fat"/>
+                                    <field name="m_grand_dam_protein"/>
+                                    <field name="m_grand_dam_scs"/>
+                                    <field name="m_grand_dam_pl"/>
+                                    <field name="m_grand_dam_fertility_index"/>
+                                    <field name="m_grand_dam_flc"/>
+                                    <field name="m_grand_dam_pta_type"/>
+                                    <field name="m_grand_dam_beta_casein"/>
+                                    <field name="m_grand_dam_l1_milk_yield"/>
+                                    <field name="m_grand_dam_l2_milk_yield"/>
+                                    <field name="m_grand_dam_l3_milk_yield"/>
                                 </group>
                             </group>
                         </page>
