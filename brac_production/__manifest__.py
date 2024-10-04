@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.2',
+    'version': '17.0.0.3',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'mrp', 'brac_animal_profile', 'quality_control', 'quality_mrp'],
@@ -24,11 +24,14 @@ Long description of module's purpose
     'data': [
         'security/ir.model.access.csv',
         'security/production_groups.xml',
+        'data/other_qc_mail_tmeplate.xml',
         'data/ir_sequence.xml',
+        'data/ir_cron_data.xml',
         'views/production_grouping.xml',
         'views/production_planning.xml',
         'views/mrp_production_view.xml',
-        'views/quality_check_view.xml'
+        'views/quality_check_view.xml',
+        'views/brac_qc_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
