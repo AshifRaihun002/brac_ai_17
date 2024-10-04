@@ -6,6 +6,7 @@ class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
     feed_delivery_id = fields.Many2one('feed.delivery', string='Feed Delivery Ref')
+    animal_id = fields.Many2one('animal.profile', string='Animal ID')
 
     # is_animal_picking = fields.Boolean(string="Is Animal?", default=False, tracking=True,
     #                                    help="Is this picking for animal?")
@@ -41,6 +42,8 @@ class StockPicking(models.Model):
                                     'state': 'quarantine',
                                     'bull_station_id': bull_station.id if bull_station else False
                                 }
-                                self.env['animal.profile'].sudo().create(animal_vals)
+                                animal = self.env['animal.profile'].sudo().create(animal_vals)
+
+                                picking.animal_id = animal.id
 
         return res
