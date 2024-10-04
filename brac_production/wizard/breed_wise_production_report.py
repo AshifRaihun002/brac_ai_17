@@ -4,7 +4,6 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 import copy
 
-
 class BreedwiseProductionReportWizard(models.TransientModel):
     _name = 'breed.wise.production.report.wizard'
     _description = 'Breed wise Production Wizard'
@@ -68,8 +67,9 @@ class BreedwiseProductionReportWizard(models.TransientModel):
         mrp_production_obj = self.env['mrp.production'].sudo()
         production_ids = mrp_production_obj.search(domain)
 
-        # Initialize the data template for bulls
+        # Initialize the data template for bulls and month totals
         bull_data_template = {}
+        monthly_totals = {period.lower(): 0 for period, _ in date_ranges.items()}   # To store the totals for each month
         for period, (start_date, end_date) in date_ranges.items():
             period = period.lower()
             bull_data_template[period] = 0
@@ -91,16 +91,23 @@ class BreedwiseProductionReportWizard(models.TransientModel):
                     }
                 )
 
-            # Update production quantities for each period
+            # Update production quantities for each period and accumulate month totals
             for period, (start_date, end_date) in date_ranges.items():
                 start_datetime = datetime.combine(start_date, datetime.min.time())
                 end_datetime = datetime.combine(end_date, datetime.max.time())
                 if start_datetime <= production.date_finished <= end_datetime:
                     period = period.lower()
-                    row_datas[production.animal_id.id][period] += production.product_qty
+                    qty = production.product_qty
+                    row_datas[production.animal_id.id][period] += qty
+                    monthly_totals[period] += qty  # Accumulate monthly totals
 
+        for period in monthly_totals:
+            if monthly_totals[period] == 0:
+                monthly_totals[period] = 0
         return {
-            'row_datas': row_datas, 'month_data': date_ranges.items()
+            'row_datas': row_datas,
+            'month_data': date_ranges.items(),
+            'monthly_totals': monthly_totals  # Add monthly totals to the result
         }
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):

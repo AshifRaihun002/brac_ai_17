@@ -12,7 +12,7 @@
                                 <h2 style=" font-weight:bold; color: #ff169d; text-decoration: underline;">
                                     <t t-if="o.report_type == 'monthly'">Breed wise Monthly production Report</t>
                                     <t t-if="o.report_type == 'daily'">Breed wise Daily production Report</t>
-                                    <span class="text-capitalize">
+                                    <span class="text-capitalize" style="color: #ff169d;">
                                         -
                                         <t t-esc="o[0].from_date.strftime('%G')"/>
                                     </span>
@@ -79,9 +79,10 @@
                                         </tr>
                                         <tr>
                                             <td colspan="5" class="fw-bold text-end">Total</td>
-                                            <t t-foreach="breed_lines['month_data']" t-as="md">
+                                            <t t-foreach="breed_lines['monthly_totals'].values()" t-as="m_total">
                                                 <td>
-                                                    <t t-esc="sum(bp_line[1][month[0].lower()] for month in breed_lines['month_data'])"/>
+                                                    <t t-esc="m_total"/>
+<!--                                                    <t t-esc="sum(bp_line[1][month[0].lower()] for month in breed_lines['month_data'])"/>-->
                                                 </td>
                                             </t>
                                         </tr>
