@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+        <record id="other_qc_email_template" model="mail.template">
+        <field name="name">Calibration Sheet Next Date Mail Notification</field>
+        <field name="model_id" ref="brac_production.model_quality_check_brac"/>
+        <field name="subject">Next Calibration Sheet Test Date Reminder for {{ object.name }}</field>
+        <field name="description">Next Calibration Sheet Test Date Mail Notification</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                This is to remind you of the next Calibration Sheet Test date of
+                <strong>
+                    <t t-out="object.name"/>.
+                </strong>
+                The next test date is:
+                <strong>
+                    <t t-out="object.next_test_date"/>
+                </strong>
+                <br/>
+                Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards,
+                <br/>
+                <strong>
+                    <t t-out="object.company_id.name"/>
+                </strong>
+            </div>
+        </field>
+    </record>
+</odoo>
