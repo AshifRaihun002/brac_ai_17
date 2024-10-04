@@ -11,6 +11,7 @@ class StockPicking(models.Model):
     is_semen_distribution = fields.Boolean(string='Is Semen Distribution', default=False)
     state = fields.Selection(selection_add=[('qc_passed', 'QC Passed'), ('qc_failed', 'QC Failed'), ("done",)],
                              ondelete={'qc_passed': 'cascade', 'qc_failed': 'cascade'})
+    evaporation_loss_id = fields.Many2one('evaporation.loss', string='Evaporation Loss Ref.')
 
     def button_post_thaw_motility(self):
         self.ensure_one()

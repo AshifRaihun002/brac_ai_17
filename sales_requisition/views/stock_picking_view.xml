@@ -21,6 +21,7 @@
                 <field name="sales_requisition_id" readonly="1" invisible="sales_requisition_id == False"/>
                 <field name="bull_station_id" readonly="1" invisible="bull_station_id == False"/>
                 <field name="is_semen_distribution" invisible="1"/>
+                <field name="evaporation_loss_id" invisible="evaporation_loss_id == False" readonly="1"/>
             </field>
 
             <xpath expr="//header" position="inside">
