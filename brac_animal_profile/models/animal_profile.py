@@ -35,26 +35,130 @@ class AnimalProfile(models.Model):
 
     sire_id = fields.Char(string="Sire ID", help="Sire of the Animal", tracking=True)
     sire_name = fields.Char(string="Sire Name", help="Sire Name of the animal", tracking=True)
+    sire_breed_id = fields.Many2one('animal.breed', string="Sire Breed", tracking=True, help="Breed of the Sire")
+    sire_blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
+                                               help="Blood Percentage of the Sire", tracking=True)
+    sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Sire Source',
+                                   tracking=True)
+    sire_coat_color = fields.Char(string='Sire Coat Color', tracking=True)
+    sire_tpi = fields.Char(string='Sire TPI', tracking=True)
+    sire_pta_milk = fields.Char(string='Sire PTA Milk', tracking=True)
+    sire_fertility_index = fields.Char(string='Sire Fertility Index', tracking=True)
+    sire_daughter_fertility_index = fields.Char(string='Sire Daughter Fertility Index', tracking=True)
+    sire_flc = fields.Char(string='Sire FLC', tracking=True)
+    sire_pta_type = fields.Char(string='Sire PTA Type', tracking=True)
+    sire_beta_casein = fields.Char(string='Sire Beta Casein', tracking=True)
+
     dam_id = fields.Char(string="Dam ID", help="Dam of the Animal", tracking=True)
     dam_name = fields.Char(string="Dam Name", help="Dam Name of the Animal", tracking=True)
+    dam_breed_id = fields.Many2one('animal.breed', string="Dam Breed", tracking=True, help="Breed of the Dam")
+    dam_blood_percentage_id = fields.Many2one('blood.percentage', string="Dam Genotype / Blood Level",
+                                              help="Blood Percentage of the Dam", tracking=True)
+    dam_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Dam Source',
+                                   tracking=True)
+    dam_coat_color = fields.Char(string='Dam Coat Color', tracking=True)
+    dam_tpi = fields.Char(string='Dam TPI', tracking=True)
+    dam_milk_yield = fields.Char(string='Dam Milk Yield', tracking=True)
+    dam_pta_milk = fields.Char(string='Dam PTA Milk', tracking=True)
+    dam_fat = fields.Char(string='Dam Fat(%)', tracking=True)
+    dam_protein = fields.Char(string='Dam Protein(%)', tracking=True)
+    dam_scs = fields.Char(string='Dam SCS', tracking=True)
+    dam_pl = fields.Char(string='Dam PL', tracking=True)
+    dam_fertility_index = fields.Char(string='Dam Fertility Index', tracking=True)
+    dam_flc = fields.Char(string='Dam FLC', tracking=True)
+    dam_pta_type = fields.Char(string='Dam PTA Type', tracking=True)
+    dam_beta_casein = fields.Char(string='Dam Beta Casein', tracking=True)
+    dam_l1_milk_yield = fields.Char(string='Dam L1 Milk Yield', tracking=True)
+    dam_l2_milk_yield = fields.Char(string='Dam L2 Milk Yield', tracking=True)
+    dam_l3_milk_yield = fields.Char(string='Dam L3 Milk Yield', tracking=True)
 
-    paternal_grand_sire_id = fields.Char(string="Paternal Grand Sire", help="Paternal Grand Sire of the Animal",
-                                         tracking=True)
-    paternal_grand_dam_id = fields.Char(string="Paternal Grand Dam", help="Paternal Grand Dam of the Animal",
-                                        tracking=True)
-    maternal_grand_sire_id = fields.Char(string="Maternal Grand Sire", help="Maternal Grand Sire of the Animal",
-                                         tracking=True)
-    maternal_grand_dam_id = fields.Char(string="Maternal Grand Dam", help="Maternal Grand Dam of the Animal",
-                                        tracking=True)
+    p_grand_sire_id = fields.Char(string="P Grand Sire", help="Paternal Grand Sire of the Animal",
+                                  tracking=True)
+    p_grand_sire_name = fields.Char(string="P Grand Sire Name", tracking=True)
+    p_grand_sire_breed_id = fields.Many2one('animal.breed', string="P Grand Sire Breed", tracking=True)
+    p_grand_sire_blood_percentage_id = fields.Many2one('blood.percentage', string="P Grand Sire Genotype / Blood Level",
+                                                       tracking=True)
+    p_grand_sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
+                                           string='P Grand Sire Source', tracking=True)
+    p_grand_sire_tpi = fields.Char(string="P Grand Sire TPI", tracking=True)
+    p_grand_sire_pta_milk = fields.Char(string='P Grand Sire PTA Milk', tracking=True)
+    p_grand_sire_fat = fields.Char(string='P Grand Sire Fat(%)', tracking=True)
+    p_grand_sire_protein = fields.Char(string='P Grand Sire Protein(%)', tracking=True)
+    p_grand_sire_scs = fields.Char(string='P Grand Sire SCS', tracking=True)
+    p_grand_sire_pl = fields.Char(string='P Grand Sire PL', tracking=True)
+    p_grand_sire_fertility_index = fields.Char(string='P Grand Sire Fertility Index', tracking=True)
+    p_grand_sire_daughter_fertility_index = fields.Char(string='P Grand Sire Daughter Fertility Index', tracking=True)
+    p_grand_sire_beta_casein = fields.Char(string='P Grand Sire Beta Casein', tracking=True)
+    p_grand_sire_flc = fields.Char(string='P Grand Sire FLC', tracking=True)
+    p_grand_sire_pta_type = fields.Char(string='P Grand Sire PTA Type', tracking=True)
 
-    paternal_grand_grand_sire_id = fields.Char(string="Paternal Grand Grand Sire",
-                                               help="Paternal Grand Grand Sire of the Animal", tracking=True)
-    paternal_grand_grand_dam_id = fields.Char(string="Paternal Grand Grand Dam",
-                                              help="Paternal Grand Grand Dam of the Animal", tracking=True)
-    maternal_grand_grand_sire_id = fields.Char(string="Maternal Grand Grand Sire",
-                                               help="Maternal Grand Grand Sire of the Animal", tracking=True)
-    maternal_grand_grand_dam_id = fields.Char(string="Maternal Grand Grand Dam",
-                                              help="Maternal Grand Grand Dam of the Animal", tracking=True)
+    p_grand_dam_id = fields.Char(string="P Grand Dam", help="Paternal Grand Dam of the Animal",
+                                 tracking=True)
+    p_grand_dam_name = fields.Char(string="P Grand Dam Name", tracking=True)
+    p_grand_dam_breed_id = fields.Many2one('animal.breed', string="P Grand Dam Breed", tracking=True)
+    p_grand_dam_blood_percentage_id = fields.Many2one('blood.percentage', string="P Grand Dam Genotype / Blood Level",
+                                                      tracking=True)
+    p_grand_dam_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
+                                          string='P Grand Dam Source', tracking=True)
+    p_grand_dam_coat_color = fields.Char(string='P Grand Dam Coat Color', tracking=True)
+    p_grand_dam_tpi = fields.Char(string='P Grand Dam TPI', tracking=True)
+    p_grand_dam_milk_yield = fields.Char(string='P Grand Dam Milk Yield', tracking=True)
+    p_grand_dam_pta_milk = fields.Char(string='P Grand Dam PTA Milk', tracking=True)
+    p_grand_dam_fat = fields.Char(string='P Grand Dam Fat(%)', tracking=True)
+    p_grand_dam_protein = fields.Char(string='P Grand Dam Protein(%)', tracking=True)
+    p_grand_dam_scs = fields.Char(string='P Grand Dam SCS', tracking=True)
+    p_grand_dam_pl = fields.Char(string='P Grand Dam PL', tracking=True)
+    p_grand_dam_fertility_index = fields.Char(string='P Grand Dam Fertility Index', tracking=True)
+    p_grand_dam_flc = fields.Char(string='P Grand Dam FLC', tracking=True)
+    p_grand_dam_pta_type = fields.Char(string='P Grand Dam PTA Type', tracking=True)
+    p_grand_dam_beta_casein = fields.Char(string='P Grand Dam Beta Casein', tracking=True)
+    p_grand_dam_l1_milk_yield = fields.Char(string='P Grand Dam L1 Milk Yield', tracking=True)
+    p_grand_dam_l2_milk_yield = fields.Char(string='P Grand Dam L2 Milk Yield', tracking=True)
+    p_grand_dam_l3_milk_yield = fields.Char(string='P Grand Dam L3 Milk Yield', tracking=True)
+
+    m_grand_sire_id = fields.Char(string="Maternal Grand Sire", help="Maternal Grand Sire of the Animal",
+                                         tracking=True)
+    m_grand_sire_name = fields.Char(string="M Grand Sire Name", tracking=True)
+    m_grand_sire_breed_id = fields.Many2one('animal.breed', string="M Grand Sire Breed", tracking=True)
+    m_grand_sire_blood_percentage_id = fields.Many2one('blood.percentage', string="M Grand Sire Genotype / Blood Level",
+                                                       tracking=True)
+    m_grand_sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
+                                           string='M Grand Sire Source', tracking=True)
+    m_grand_sire_tpi = fields.Char(string="M Grand Sire TPI", tracking=True)
+    m_grand_sire_pta_milk = fields.Char(string='M Grand Sire PTA Milk', tracking=True)
+    m_grand_sire_fat = fields.Char(string='M Grand Sire Fat(%)', tracking=True)
+    m_grand_sire_protein = fields.Char(string='M Grand Sire Protein(%)', tracking=True)
+    m_grand_sire_scs = fields.Char(string='M Grand Sire SCS', tracking=True)
+    m_grand_sire_pl = fields.Char(string='M Grand Sire PL', tracking=True)
+    m_grand_sire_fertility_index = fields.Char(string='M Grand Sire Fertility Index', tracking=True)
+    m_grand_sire_daughter_fertility_index = fields.Char(string='M Grand Sire Daughter Fertility Index', tracking=True)
+    m_grand_sire_beta_casein = fields.Char(string='M Grand Sire Beta Casein', tracking=True)
+    m_grand_sire_flc = fields.Char(string='M Grand Sire FLC', tracking=True)
+    m_grand_sire_pta_type = fields.Char(string='M Grand Sire PTA Type', tracking=True)
+
+    m_grand_dam_id = fields.Char(string="M Grand Dam", help="Paternal Grand Dam of the Animal",
+                                 tracking=True)
+    m_grand_dam_name = fields.Char(string="M Grand Dam Name", tracking=True)
+    m_grand_dam_breed_id = fields.Many2one('animal.breed', string="M Grand Dam Breed", tracking=True)
+    m_grand_dam_blood_percentage_id = fields.Many2one('blood.percentage', string="M Grand Dam Genotype / Blood Level",
+                                                      tracking=True)
+    m_grand_dam_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
+                                          string='M Grand Dam Source', tracking=True)
+    m_grand_dam_coat_color = fields.Char(string='M Grand Dam Coat Color', tracking=True)
+    m_grand_dam_tpi = fields.Char(string='M Grand Dam TPI', tracking=True)
+    m_grand_dam_milk_yield = fields.Char(string='M Grand Dam Milk Yield', tracking=True)
+    m_grand_dam_pta_milk = fields.Char(string='M Grand Dam PTA Milk', tracking=True)
+    m_grand_dam_fat = fields.Char(string='M Grand Dam Fat(%)', tracking=True)
+    m_grand_dam_protein = fields.Char(string='M Grand Dam Protein(%)', tracking=True)
+    m_grand_dam_scs = fields.Char(string='M Grand Dam SCS', tracking=True)
+    m_grand_dam_pl = fields.Char(string='M Grand Dam PL', tracking=True)
+    m_grand_dam_fertility_index = fields.Char(string='M Grand Dam Fertility Index', tracking=True)
+    m_grand_dam_flc = fields.Char(string='M Grand Dam FLC', tracking=True)
+    m_grand_dam_pta_type = fields.Char(string='M Grand Dam PTA Type', tracking=True)
+    m_grand_dam_beta_casein = fields.Char(string='M Grand Dam Beta Casein', tracking=True)
+    m_grand_dam_l1_milk_yield = fields.Char(string='M Grand Dam L1 Milk Yield', tracking=True)
+    m_grand_dam_l2_milk_yield = fields.Char(string='M Grand Dam L2 Milk Yield', tracking=True)
+    m_grand_dam_l3_milk_yield = fields.Char(string='M Grand Dam L3 Milk Yield', tracking=True)
 
     calf_id = fields.Char(string="Calf", help="Calf ID of the Animal", tracking=True)
     mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder", help="Mark the bull as Repeat Breeder",
@@ -92,7 +196,7 @@ class AnimalProfile(models.Model):
                                     ('buffalo', 'Buffalo'), ('doe', 'Doe'),
                                     ('ram', 'Ram'), ('ewe', 'Ewe')], string="Animal Type", required=True,
                                    help="Type of the Animal", tracking=True)
-    type = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Type', required=True,
+    type = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Source', required=True,
                             help="Type of Animal. If it is purchased from outside, then Ex-Situ else In-Situ",
                             tracking=True)
     is_ntrc_approved = fields.Boolean(string="Is NTRC Approved?",
