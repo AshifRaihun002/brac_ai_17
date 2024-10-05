@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="qc_brac_form_view" model="ir.ui.view">
+        <field name="name">quality.check.form.brac</field>
+        <field name="model">quality.check.brac</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="report_type"/>
+                            <field name="date"/>
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="quantity"/>
+                        </group>
+
+                        <group>
+                            <field name="test_name"/>
+                            <field name="next_test_date"/>
+                            <field name="attachment"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="remarks"/>
+                        </group>
+                    </group>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="qc_brac_tree_view" model="ir.ui.view">
+        <field name="name">quality.check.tree.brac</field>
+        <field name="model">quality.check.brac</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="report_type"/>
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="test_name"/>
+                <field name="next_test_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_other_qc_reports" model="ir.actions.act_window">
+        <field name="name">Other QC Reports</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">quality.check.brac</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="brac_quality_check_menu"
+              name="Other QC Reports"
+              parent="quality_control.menu_quality_root"
+              action="action_other_qc_reports"/>
+</odoo>

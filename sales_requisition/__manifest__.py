@@ -43,6 +43,7 @@ Long description of module's purpose
         'views/damage_replacement_view.xml',
         'views/stock_picking_view.xml',
         'data/sales_requisition_sequence.xml',
+        'views/evaporation_loss_view.xml',
         'wizard/send_back_view.xml',
         'wizard/sale_order_wizard_view.xml',
         'wizard/sale_req_wizard_view.xml',

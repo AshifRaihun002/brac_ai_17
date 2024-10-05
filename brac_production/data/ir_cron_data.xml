@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="next_qc_date_mail" model="ir.cron">
+        <field name="name">Next Quality Check Mail Notification</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="doall">False</field>
+        <field name="model_id" ref="model_quality_check_brac"/>
+        <field name="state">code</field>
+        <field name="code">model._send_next_qc_date_mail()</field>
+    </record>
+</odoo>
