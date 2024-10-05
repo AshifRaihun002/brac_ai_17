@@ -25,6 +25,7 @@
                             <field name="bull_station_id"/>
                             <field name="stage"/>
                             <field name="is_delivered" widget="boolean_toggle"/>
+                            <field name="picking_id" invisible="picking_id == False" readonly="1"/>
                         </group>
                     </group>
 
@@ -46,6 +47,11 @@
                         </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
