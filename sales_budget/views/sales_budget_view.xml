@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="sales_budget_form_view" model="ir.ui.view">
+            <field name="name">sales.budget.form</field>
+            <field name="model">sale.budget</field>
+            <field name="arch" type="xml">
+                <form string="Budgets">
+                    <header>
+<button string="Confirm" name="action_budget_confirm" invisible="state != 'draft'" type="object"
+                            class="oe_highlight"/>
+                    <button string="Approve" name="action_budget_validate" invisible="state != 'confirm'" type="object"
+                            class="oe_highlight"/>
+                    <button string="Done" name="action_budget_done" invisible="state != 'validate'" type="object"
+                            class="oe_highlight"/>
+                    <button string="Compute Budget" name="action_compute_budget"  type="object"
+                            class="oe_highlight"/>
+                    <button string="Reset to Draft" name="action_budget_draft" invisible="state != 'cancel'" type="object"/>
+                    <button string="Cancel Budget" name="action_budget_cancel" invisible="state not in ('confirm', 'validate')" type="object"/>
+                    <button string="XLSX" name="get_xlsx_report" type="object"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,validate,done"/>
+
+                </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name" />
+                            </h1>
+                        </div>
+<group>
+                        <group>
+                            <field name="user_id" readonly="state != 'draft'" domain="[('share', '=', False)]"/>
+                        </group>
+                        <group>
+                            <field name="fiscal_id" required="1"/>
+                            <label for="date_from" string="Period"/>
+                            <div>
+                                <div name="date_edit_only" class="o_row oe_edit_only">
+                                    <field name="date_from" class='oe_inline' readonly="1"/>
+                                    <i class="fa fa-long-arrow-right mx-2" aria-label="Arrow icon" title="Arrow"/>
+                                    <field name="date_to" class='oe_inline' readonly="1"/>
+                                </div>
+                                <div name="date_read_only" class="o_row oe_read_only">
+                                    <span invisible="not date_from">From <field name="date_from" class='oe_inline' readonly="state == 'done'"/></span>
+                                    <span invisible="not date_to">To <field name="date_to" class='oe_inline' readonly="state == 'done'"/></span>
+                                </div>
+                            </div>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                        <notebook>
+                            <page name="budget_lines" string="Budget Lines">
+                                <sheet>
+                                    <field name="line_ids" readonly="state != 'draft'" >
+                                        <tree editable="bottom" string="Budget Line">
+                                            <field name="product_id"/>
+                                            <field name="month"/>
+                                            <field name="start_date"/>
+                                            <field name="end_date"/>
+                                            <field name="unit"/>
+                                            <field name="budget"/>
+                                            <field name="warehouse_id"/>
+                                            <field name="actual"/>
+
+                                        </tree>
+                                    </field>
+                                </sheet>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field groups="base.group_user" name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form></field>
+        </record>
+        <record id="sale_budget_tree_view" model="ir.ui.view">
+            <field name="name">sale.budget.tree</field>
+            <field name="model">sale.budget</field>
+            <field name="arch" type="xml">
+                <tree string="Budgets">
+                    <field name="name"/>
+                    <field name="fiscal_id"/>
+                    <field name="user_id"/>
+                    <field name="state"/>
+
+                </tree></field>
+        </record>
+        <record id="sale_budget_search_view" model="ir.ui.view">
+            <field name="name">sale.budget.search</field>
+            <field name="model">sale.budget</field>
+            <field name="arch" type="xml">
+                <search string="Budget">
+                    <field name="name"/>
+<!--                    <field name="description"/>-->
+<!--                    <separator/>-->
+<!--                    <group expand="1" string="Group By">-->
+<!--                        <filter context="{'group_by':'date'}" domain="[]" name="date" string="Date"/>-->
+<!--                        <filter context="{'group_by':'state'}" domain="[]" name="state" string="State"/>-->
+<!--                        <filter context="{'group_by':'department_id'}" domain="[]" name="department_id" string="Department"/>-->
+<!--                        <filter context="{'group_by':'paycycle_ids'}" domain="[]" name="paycycle_ids" string="Pay cycle "/>-->
+<!--                    </group>-->
+                </search></field>
+        </record>
+        <record id="sales_budget_act_window" model="ir.actions.act_window">
+            <field name="name">Sales budget</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">sale.budget</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    There is no examples click here to add new Sales Budget.
+                </p></field>
+        </record>
+        <menuitem action="sales_budget_act_window"  id="hr_irregular_pay_menu" name="Sales budget" parent="sales_budget.root_sale_budget_menu" sequence="100"/>
+    </data>
+</odoo>
