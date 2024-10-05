@@ -1,6 +1,7 @@
+from datetime import datetime
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
-from datetime import datetime
 
 
 class ProcurementProcessLine(models.Model):
@@ -98,22 +99,55 @@ class ProcurementProcess(models.Model):
     _inherit = ['mail.thread']
     _description = 'Procurement Process'
 
-    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
-    requisition_ids = fields.Many2many('brac.purchase.requisition', string='Purchase Requisition', default=lambda self:self.env.context.get('requisition_ids'))
-    requisition_line_ids = fields.One2many('brac.purchase.requisition.line', 'process_id', string='Requisition Lines', domain="""[('requisition_id', 'in', requisition_ids)]""")
+    name = fields.Char(
+        string='Reference',
+        required=True,
+        copy=False,
+        tracking=True,
+        readonly=True,
+        default='/'
+    )
+    requisition_ids = fields.Many2many(
+        comodel_name='brac.purchase.requisition',
+        string='Purchase Requisition',
+        default=lambda self: self.env.context.get('requisition_ids')
+    )
+    requisition_line_ids = fields.One2many(
+        comodel_name='brac.purchase.requisition.line',
+        inverse_name='process_id',
+        string='Requisition Lines',
+        domain="""[('requisition_id', 'in', requisition_ids)]"""
+    )
     lot_number = fields.Char(string='Lot Number')
-    initiator = fields.Many2one('res.users', string='Initiator', auto_join=True, default=lambda self: self.env.user.id, readonly=True)
+    initiator = fields.Many2one(
+        comodel_name='res.users',
+        string='Initiator',
+        auto_join=True,
+        default=lambda self: self.env.user.id,
+        readonly=True
+    )
 
-    department_name = fields.Many2one('hr.department', string='Department', default=lambda self: self.env.user.department_id.id)
+    department_name = fields.Many2one(
+        comodel_name='hr.department',
+        string='Department',
+        default=lambda self: self.env.user.department_id.id
+    )
 
-    state = fields.Selection([
-        ('draft', "Draft"),
-        ('confirm', "Confirm"),
-        ('in_progress', "In Process"),
-        ('lot_generated', "Lot Generated"),
-        ('done', "Done"),
-        ('cancel', "Cancel"),
-    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+    state = fields.Selection(
+        [
+            ('draft', "Draft"),
+            ('confirm', "Confirm"),
+            ('in_progress', "In Process"),
+            ('lot_generated', "Lot Generated"),
+            ('done', "Done"),
+            ('cancel', "Cancel"),
+        ],
+        default='draft',
+        string="State",
+        tracking=True,
+        required=True,
+        readonly=True
+    )
 
     procurement_method = fields.Selection([
         ('quotation_method', 'Quotation Method'),
@@ -122,8 +156,9 @@ class ProcurementProcess(models.Model):
         ('ltm', 'LTM'),
         ('dp-ss', 'DP-SS'),
         ('otm', 'OTM'),
-        ],
-        string='Procurement Method', required=True
+    ],
+        string='Procurement Method',
+        required=True
     )
     remarks = fields.Text(translate=True)
 
@@ -131,21 +166,70 @@ class ProcurementProcess(models.Model):
         comodel_name='procurement.process.line',
         inverse_name='pp_id',
         string="PP Line",
-        copy=True, auto_join=True)
+        copy=True,
+        auto_join=True
+    )
 
     delivery_schedule_ids = fields.One2many(
         comodel_name='procurement.process.delivery.schedule',
         inverse_name='pp_id',
         string="Delivery Schedules",
-        copy=True, auto_join=True)
+        copy=True,
+        auto_join=True
+    )
 
     pp_approval_history_ids = fields.One2many(
         comodel_name='pp.approval.history',
         inverse_name='pp_id',
         string="Approval History",
-        copy=True, auto_join=True)
+        copy=True,
+        auto_join=True
+    )
+    last_lot_sequence = fields.Integer(
+        string='Last Lot Number',
+        default=0
+    )
+    is_generate_lot = fields.Boolean(
+        string='Is Generate Lot',
+        compute='_compute_is_generate_lot',
+        store=True
+    )
+    rfq_count = fields.Integer(
+        string='Is Generate RFQ',
+        default=0,
+        compute='compute_rfq_line_ids',
+        store=True
+    )
 
-    last_lot_sequence = fields.Integer(string='Last Lot Number', default=0)
+    @api.depends('state')
+    def compute_rfq_line_ids(self):
+        self.ensure_one()
+        self.rfq_count = self.env['request.for.quotation'].search_count(
+            [('procurement_id.id', '=', self.id)]
+        )
+
+    def action_get_rfq_lines(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Request for quotation',
+            'view_mode': 'tree,form',
+            'res_model': 'request.for.quotation',
+            'domain': [('procurement_id.id', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
+    @api.depends('requisition_line_ids', 'line_ids')
+    def _compute_is_generate_lot(self):
+        for rec in self:
+            for req_line in rec.requisition_line_ids:
+                processed = any([line.is_processed for line in req_line])
+                if processed:
+                    rec.is_generate_lot = True
+                else:
+                    rec.is_generate_lot = False
+            if rec.line_ids:
+                rec.is_generate_lot = True
 
     @api.onchange('requisition_ids')
     def onchange_requisition_ids(self):
@@ -205,8 +289,10 @@ class ProcurementProcess(models.Model):
         for line in self.requisition_line_ids.filtered(lambda rl: rl.selected):
             if line.is_processed:
                 raise ValidationError(
-                    _("The line with product {} has already been processed and cannot be selected again.").format(
-                        line.product_id.display_name))
+                    _(
+                        "The line with product {} has already been processed and cannot be selected again."
+                    ).format(line.product_id.display_name)
+                )
 
             procurement_line_vals += [(0, 0, {
                 'pp_id': self.id,
@@ -216,6 +302,7 @@ class ProcurementProcess(models.Model):
                 'price_unit': line.price_unit,
                 'uom_id': line.uom_id.id,
                 'specification': line.specification,
+                'budget_code': line.budget_code.id,
 
                 # 'price_unit':line.price_unit
 
@@ -297,4 +384,3 @@ class PurchaseRequisitionLine(models.Model):
     _inherit = 'brac.purchase.requisition.line'
 
     process_id = fields.Many2one('procurement.process', string='Procurement Process')
-

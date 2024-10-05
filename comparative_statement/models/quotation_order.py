@@ -30,6 +30,39 @@ class QuotationOrder(models.Model):
     ], default='draft', string='State', tracking=True)
     price_history_ids = fields.One2many('price.history', 'qo_id', string='Price History')
 
+    # Computed field to display 'default_evaluation_criteria_ids' from 'request.for.quotation'
+    default_evaluation_criteria_ids = fields.Many2many(
+        comodel_name='brac.evaluation.criteria',
+        string='Default Submission Criteria',
+        compute='_compute_default_evaluation_criteria'
+    )
+
+    # Computed field to display 'brac_evaluation_id' from 'request.for.quotation'
+    brac_evaluation_id = fields.One2many(
+        comodel_name='brac.rfq.evaluation.criteria',
+        inverse_name='qo_ids',
+        string="Evaluation Criteria",
+        compute='_compute_brac_evaluation_criteria'
+    )
+
+    @api.depends('rfq_id')
+    def _compute_default_evaluation_criteria(self):
+        for rec in self:
+            if rec.rfq_id and rec.rfq_id.default_evaluation_criteria_ids:
+                rec.default_evaluation_criteria_ids = rec.rfq_id.default_evaluation_criteria_ids
+            else:
+                # Assign an empty recordset if no related records found
+                rec.default_evaluation_criteria_ids = [(5, 0, 0)]
+
+    @api.depends('rfq_id')
+    def _compute_brac_evaluation_criteria(self):
+        for rec in self:
+            if rec.rfq_id and rec.rfq_id.brac_evaluation_id:
+                rec.brac_evaluation_id = rec.rfq_id.brac_evaluation_id
+            else:
+                # Assign an empty recordset if no related records found
+                rec.brac_evaluation_id = [(5, 0, 0)]
+
     @api.model_create_multi
     def create(self, vals_list):
         """ Create a sequence for the quotation model """
@@ -92,6 +125,7 @@ class QuotationOrder(models.Model):
                 'default_partner_ref': self.partner_ref,
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
+                'default_quotation_order_id': self.id,
                 'default_order_line': [(0, 0, {
                     'lot_id': line.lot_id.id,
                     'req_ids': get_req_id(line),
@@ -99,11 +133,12 @@ class QuotationOrder(models.Model):
                         rfq_line.requisition_line_id.id for rfq_line in self.rfq_id.line_ids
                         if line.product_id.id == rfq_line.product_id.id), False),
                     'product_id': line.product_id.id,
-                    'specification': line.specification,
+                    # 'specification': line.specification,
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit,
-                    'name': line.product_id.product_tmpl_id.description,
+                    'name': line.specification,
+                    'quotation_line_id': line.id
                 }) for line in self.qo_vender_ids],
             }
         }

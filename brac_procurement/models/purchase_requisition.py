@@ -20,7 +20,7 @@ class PurchaseRequisitionLine(models.Model):
     selected = fields.Boolean(string='Selected')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
-    product_uom_qty = fields.Float(string='Quantity', required=True)
+    product_uom_qty = fields.Float(string='Quantity', default=1, required=True)
     selected_qty = fields.Float(string='Selected Quantity', required=True)
     remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
     price_unit = fields.Float(string='Unit Price', readonly=False)
@@ -103,7 +103,7 @@ class PurchaseRequisitionLine(models.Model):
 
         return True
 
-    #delivery schedule prepare for each line of product
+    # delivery schedule prepare for each line of product
 
     def delivery_schedule_wizard(self):
         return {
@@ -118,12 +118,10 @@ class PurchaseRequisitionLine(models.Model):
                 'default_requisition_id': self.requisition_id.id,
                 'default_product_id': self.product_id.id,  # Adjust if needed
                 'default_uom_id': self.uom_id.id,
-                'default_original_qty':self.product_uom_qty,         # Adjust if needed
-                'default_selected_qty':self.selected_qty,         # Adjust if needed
+                'default_original_qty': self.product_uom_qty,  # Adjust if needed
+                'default_selected_qty': self.selected_qty,  # Adjust if needed
             },
         }
-
-
 
 
 class PurchaseRequisitionDeliverySchedule(models.Model):
@@ -138,10 +136,14 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
         index=True,
         copy=False)
 
-    requisition_line = fields.Many2one( comodel_name= 'brac.purchase.requisition.line', string=" Requisition Line Ref", required=True,
+    requisition_line = fields.Many2one(
+        comodel_name='brac.purchase.requisition.line',
+        string=" Requisition Line Ref",
+        required=True,
         ondelete='cascade',
         index=True,
-        copy=False )
+        copy=False
+    )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
@@ -150,8 +152,15 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     accepted_date = fields.Datetime(string='Accepted Date', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
-    source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+
+    # Overriding the unlink() method to add custom functionality
+    def unlink(self):
+        for rec in self:
+            rec.requisition_line.remaining_qty += rec.delivery_qty
+            rec.requisition_line.selected_qty -= rec.delivery_qty
+        # Proceed with deletion after custom logic
+        return super(PurchaseRequisitionDeliverySchedule, self).unlink()
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
@@ -183,7 +192,8 @@ class PurchaseRequisition(models.Model):
     _description = 'Purchase Requisition'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
-    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True, readonly=True)
+    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,
+                                readonly=True)
     purchase_type = fields.Selection(
         [('local', 'Local'),
          ('central', 'Central')],
@@ -191,8 +201,10 @@ class PurchaseRequisition(models.Model):
         default='local',
         required=True
     )
-    department_name = fields.Many2one('hr.department', string='Department', default=lambda self: self.env.user.department_id.id, readonly=True)
-    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.', default= datetime.today(), readonly=True)
+    department_name = fields.Many2one('hr.department', string='Department',
+                                      default=lambda self: self.env.user.department_id.id, readonly=True)
+    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.',
+                                   default=datetime.today(), readonly=True)
     budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     state = fields.Selection([
         ('draft', "Draft"),
@@ -248,7 +260,11 @@ class PurchaseRequisition(models.Model):
         compute='_compute_is_user_approver'
     )
 
-    company_id = fields.Many2one(comodel_name='res.company', readonly=True, default=lambda self: self.env.user.company_id)
+    company_id = fields.Many2one(
+        comodel_name='res.company',
+        readonly=True,
+        default=lambda self: self.env.user.company_id
+    )
 
     @api.model
     def create(self, vals):
@@ -296,7 +312,6 @@ class PurchaseRequisition(models.Model):
     @api.model
     def _default_product_id(self):
         return self.env['product.product'].search([], limit=1)
-
 
     def action_approval_cancel(self):
         for records in self:
@@ -433,6 +448,3 @@ class PurchaseRequisition(models.Model):
                 })
 
         return True
-
-    # def _generate_lot_number(self):
-    #     return 'LOT-' + str(random.randint(1000, 9999))

@@ -12,7 +12,6 @@
                     <field name="purchase_type"/>
                     <field name="department_name"/>
                     <field name="requisition_date"/>
-                    <field name="budget_code"/>
                     <field name="state"/>
                     <field name="procurement_method"/>
                     <field name="company_id" widget="many2one"/>
@@ -64,7 +63,6 @@
 
                         <group readonly="state in ('done', 'cancel')">
                             <field name="requisition_date" readonly="state == 'done'"/>
-                            <field name="budget_code"/>
                             <field name="procurement_method"/>
                         </group>
                         <group>
@@ -91,7 +89,7 @@
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
-                                        <field name="requisition_id" column_invisible="1"/>
+                                        <field name="requisition_id"/>
                                         <field name="requisition_line_id" column_invisible="1"/>
                                         <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
@@ -130,7 +128,6 @@
                                         <field name="uom_id"/>
                                         <field name="receive_date"/>
                                         <field name="delivery_place"/>
-                                        <field name="source_location"/>
                                     </tree>
                                 </field>
                             </page>
@@ -276,7 +273,6 @@
                     <field name="purchase_type"/>
                     <field name="department_name"/>
                     <field name="requisition_date"/>
-                    <field name="budget_code"/>
                     <field name="state"/>
                     <field name="procurement_method"/>
                 </search>

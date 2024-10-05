@@ -1,9 +1,7 @@
 import re
+
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError
-from odoo.exceptions import UserError
-from datetime import datetime
-from markupsafe import Markup
 
 
 class PurchaseOrder(models.Model):
@@ -86,8 +84,7 @@ class PurchaseOrder(models.Model):
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
-    @api.model
-    def create(self, vals):
+    def validate_po_price_and_quantity(self, vals):
         """Validate po line quantity and unit price same as Purchase Requisition"""
         rfq_id = vals.get('rfq_id')
         if not rfq_id:
@@ -104,14 +101,18 @@ class PurchaseOrder(models.Model):
                             raise ValidationError(_(
                                 f"{req_line.product_id.name} - {order_line[2].get('price_unit')} - req {line.id}"
                                 f"Unit price not more than Purchase requisition "
-                                f"and Purchase Order item unit price."
+                                f" in Purchase Order."
                             ))
                         if order_line[2].get('product_qty') > req_line.product_uom_qty:
                             raise ValidationError(_(
                                 f"{req_line.product_id.name} - {order_line[2].get('product_qty')} - req {line.id}"
                                 f"Quantity not more than Purchase requisition "
-                                f"and Purchase Order item quantity."
+                                f"in Purchase Order."
                             ))
+
+    @api.model
+    def create(self, vals):
+        self.validate_po_price_and_quantity(vals)
 
         res = super(PurchaseOrder, self).create(vals)
 
@@ -402,7 +403,6 @@ class PurchaseOrderLine(models.Model):
         default=lambda self: self.env.context.get('requisition_ids')
     )
     requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
-    specification = fields.Text(string='Specification')
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
     # storing the domain data in this filed
@@ -450,24 +450,11 @@ class PurchaseOrderLine(models.Model):
                 line.product_id = line.lot_id.product_id.id
                 line.product_qty = line.lot_id.product_uom_qty
                 line.product_uom = line.lot_id.uom_id.id
-                line.price_unit = line.lot_id.price_unit
-                line.price_subtotal = line.lot_id.subtotal
-                line.specification = line.lot_id.specification
+                # line.price_unit = line.lot_id.price_unit
+                # line.price_subtotal = line.lot_id.subtotal
+                line.name = line.lot_id.specification
                 line.requisition_id = line.lot_id.requisition_id.id
                 line.requisition_line_id = line.lot_id.requisition_line_id.id
-
-    @api.onchange('product_id')
-    def _onchange_product_id(self):
-        """
-        Override default product_id onchange to respect lot_id if selected.
-        If lot_id exists, do not execute default product_id logic, else proceed with default.
-        """
-        # Check if lot_id is present; if so, bypass default behavior
-        if self.lot_id:
-            self.onchange_lot_id()  # Skip the default onchange for product_id if lot_id is set
-
-        # If lot_id is not set, proceed with default onchange behavior
-        return super(PurchaseOrderLine, self)._onchange_product_id()
 
     @api.onchange('req_ids')
     def _compute_product_domain(self):
@@ -484,23 +471,9 @@ class PurchaseOrderLine(models.Model):
             self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
 
     @api.onchange('product_id')
-    def _onchange_product_id(self):
-        if self.product_id and self.req_ids:
-            # Fetch requisition lines for the selected product
-            req_line = self.req_ids.line_ids.filtered(lambda l: l.product_id == self.product_id)
-            if req_line:
-                # Update specification and product_qty based on requisition line
-                self.specification = req_line[0].specification or ''  # Replace with your field
-                self.product_qty = req_line[0].product_uom_qty
-                self.price_unit = req_line[0].price_unit
-            else:
-                # Clear fields if no matching requisition line is found
-                self.specification = ''
-                self.product_qty = 0.0
-        else:
-            # Clear fields if no product or req_ids
-            self.specification = ''
-            self.product_qty = 0.0
+    def onchange_product_id(self):
+        super(PurchaseOrderLine, self).onchange_product_id()
+        self.onchange_lot_id()
 
     def write(self, vals):
         for line in self:
