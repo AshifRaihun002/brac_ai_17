@@ -42,32 +42,29 @@ class BudgetReportWizard(models.TransientModel):
             product = line.product_id.name
             if product not in report_data:
                 report_data[product] = {}
+                for month in self.month_ids:
+                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_planned"] = 0
+                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_practical"] = 0
+                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_difference"] = 0
 
-            if int(line.month) not in report_data[product]:
-                report_data[product][int(line.month)] = {
-                    'planned_amount': 0.0,
-                    'practical_amount': 0.0,
-                    'difference': 0.0
-                }
-
-            report_data[product][int(line.month)]['planned_amount'] += line.planned_amount
-            report_data[product][int(line.month)]['practical_amount'] += line.practical_amount
-            report_data[product][int(line.month)]['difference'] += line.difference
-
-        final_report_data = []
-        for line in report_data:
-            for month in report_data[line]:
-                final_report_data.append({
-                    'product': line,
-                    'month': calendar.month_name[month],
-                    'planned_amount': report_data[line][month]['planned_amount'],
-                    'practical_amount': report_data[line][month]['practical_amount'],
-                    'difference': report_data[line][month]['difference'],
-                })
-        # Return the report data to the context or a new action (optional)
+            report_data[product][f"{calendar.month_name[int(line.month)]}_planned"] += line.planned_amount
+            report_data[product][f"{calendar.month_name[int(line.month)]}_practical"] += line.practical_amount
+            report_data[product][f"{calendar.month_name[int(line.month)]}_difference"] += line.difference
         return {
-            'default_report_data': final_report_data
+            'default_report_data': report_data,
+            'default_month_names': [calendar.month_name[int(month.month_number)] for month in self.month_ids],
         }
+        # final_report_data = []
+        # for line in report_data:
+        #     for month in report_data[line]:
+        #         final_report_data.append({
+        #             'product': line,
+        #             'month': calendar.month_name[month],
+        #             'planned_amount': report_data[line][month]['planned_amount'],
+        #             'practical_amount': report_data[line][month]['practical_amount'],
+        #             'difference': report_data[line][month]['difference'],
+        #         })
+        # Return the report data to the context or a new action (optional)
 
 
 class BudgetMonthSelection(models.Model):
