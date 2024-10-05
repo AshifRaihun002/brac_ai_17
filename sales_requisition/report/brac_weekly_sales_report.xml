@@ -122,8 +122,7 @@
                                                             </th>
                                                             <th class="text-center">
                                                                 Amount(tk)
-                                                                <t t-set="seen_items"
-                                                                   t-value="seen_items + [month_week_pack[0]]"/>
+                                                                <t t-set="seen_items" t-value="seen_items + [month_week_pack[0]]"/>
                                                             </th>
                                                         </t>
                                                     </t>

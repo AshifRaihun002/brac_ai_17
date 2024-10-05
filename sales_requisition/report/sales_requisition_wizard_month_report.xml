@@ -61,7 +61,7 @@
                                         <!--                                            [ Months: <t t-esc="m_name"/> ]-->
                                         <!--                                        </span>-->
                                         <span class="text-capitalize">
-                                            - For <span t-esc="doc.requisition_type"/>
+                                            - For <span t-esc="doc[0].requisition_type"/>
                                             <!--                                            <t t-esc="o.date_from.strftime('%G')"/>-->
                                         </span>
                                     </h5>

@@ -61,7 +61,7 @@
                                         <!--                                        </span>-->
                                         <span class="text-capitalize">
                                             - For
-                                            <t t-esc="doc.requisition_type"/>
+                                            <t t-esc="doc[0].requisition_type"/>
                                             <!--  <t t-esc="o.date_from.strftime('%G')"/>-->
                                         </span>
                                     </h5>
