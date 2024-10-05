@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <record id="register_payment_form_inherit" model="ir.ui.view">
+            <field name="name">inherit.register_payment.form</field>
+            <field name="model">account.payment.register</field>
+            <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="//label[@for='amount']" position="before">
+                    <field name="is_loan"/>
+                    <field name="installment_line_ids" invisible="1"/>
+                    <field name="loan_installment_id" invisible="not is_loan" required="is_loan != False"
+                           domain="[('id', 'in', installment_line_ids), ('status', 'in', ('draft', 'due'))]"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -11,24 +11,12 @@
                         <button name="action_approve_stage" type="object" string="Approve"
                                 class="btn-success" invisible="is_approved == True"/>
                         <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
-                                invisible="is_approved == True"/>
+                                invisible="is_approved == True or state in ('draft','cancel')"/>
 
                         <field name="state" widget="statusbar"/>
                         <field name="approval_stage_id" widget="statusbar"/>
-
-
-                        <!--                        <button name="button_asm" type="object" string="ASM Approve" class="btn-outline-info"-->
-                        <!--                                invisible="state in ('asm', 'rsm')"/>-->
-                        <!--                        <button name="button_rsm" type="object" string="RSM Approve" class="btn-outline-primary"-->
-                        <!--                                invisible="state in ('draft', 'rsm')"/>-->
-                        <button name="create_invoice" type="object" string="Create Invoice" class="btn-outline-success"
-                                invisible="state != 'approved'"/>
-                        <button name="create_sales_order" type="object" string="Create Sales Order"
-                                class="btn-outline-info" invisible="state != 'rsm'"/>
-                        <!--                        <field name="state" widget="statusbar" statusbar_visible="draft,asm,rsm"/>-->
                     </header>
                     <sheet>
-                        <!--                        <button name="open_journal_entry" type="object" class="oe_stat_button" icon="fa-truck"/>-->
                         <group>
                             <h1>
                                 <field name="name" class="oe_inline"/>
@@ -36,30 +24,37 @@
                         </group>
 
                         <group>
-                            <group>
-                                <field name="aisp_id"/>
+                            <group name="aisp_info" string="AISP Information">
+                                <field name="aisp_id" readonly="state in ('approved', 'cancelled') or requisition_id != False"/>
+                                <field name="asc_id" readonly="state in ('approved', 'cancelled')"/>
                                 <field name="id_no"/>
                                 <field name="fathers_name"/>
                                 <field name="mothers_name"/>
                                 <field name="mobile"/>
                                 <field name="nid_no"/>
-                                <field name="date"/>
                                 <field name="union_id"/>
                                 <field name="thana_id"/>
                                 <field name="district_id"/>
                                 <field name="division_id"/>
-                                <field name="requisition_id" invisible="requisition_id == False"/>
+                                <field name="aisp_emp_type" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="is_settled"/>
                             </group>
-                            <group>
-                                <field name="aisp_emp_type"/>
+                            <group name="loan_info" string="Loan Information">
+                                <field name="requisition_id" invisible="requisition_id == False"/>
                                 <field name="package_price_total"/>
-                                <field name="loan_amount"/>
                                 <field name="advance_deposit"/>
-                                <field name="loan_purpose"/>
-                                <field name="installment_qty"/>
-                                <field name="installment_category"/>
-                                <field name="due_day"/>
+                                <field name="total_advance_remaining"/>
+                                <field name="loan_amount" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="installment_amount"/>
+                                <field name="paid_amount"/>
+                                <field name="remaining_amount"/>
+                                <field name="loan_purpose" required="1" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="date" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="installment_qty" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="installment_category" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="due_day" readonly="state in ('approved', 'cancelled')"/>
                                 <field name="sale_order_id" invisible="sale_order_id == False"/>
+                                <field name="invoice_id"/>
                             </group>
                         </group>
 
@@ -67,12 +62,12 @@
                             <field name="is_approved" invisible="1"/>
                             <button name="button_installment" type="object" string="Generate Installment"
 
-                                    class="btn-outline-success"/>
+                                    class="btn-outline-success" invisible="state in ('approved', 'cancelled')"/>
                         </group>
 
                         <notebook class="mt-4">
                             <page id="loan_tab_product" string="Product Details">
-                                <field name="order_line_ids">
+                                <field name="order_line_ids" readonly="requisition_id != False">
                                     <tree editable="bottom">
                                         <field name="product_id"/>
                                         <field name="product_uom_id"/>
@@ -90,7 +85,7 @@
                                         <field name="name"/>
                                         <field name="from_date"/>
                                         <field name="due_date"/>
-<!--                                        <field name="to_date"/>-->
+                                        <field name="payment_date"/>
                                         <field name="amount"/>
                                         <field name="status"/>
                                     </tree>
@@ -103,8 +98,8 @@
                                 </group>
                             </page>
                             <page name="approval_history" string="Approval History">
-                                <field name="approval_history_line_ids">
-                                    <tree create="false" delete="false">
+                                <field name="approval_history_line_ids" readonly="1">
+                                    <tree create="false" delete="false" edit="false">
                                         <field name="date"/>
                                         <field name="from_stage_id"/>
                                         <field name="to_stage_id"/>
@@ -156,10 +151,6 @@
             <field name="view_mode">tree,form</field>
         </record>
 
-<!--        <menuitem id="root_aisp_loan_menu"-->
-<!--                  name="AISP Loan"-->
-<!--                  web_icon="brac_loan,static/img/aisp_icon.png"-->
-<!--                  sequence="30"/>-->
 
         <menuitem id="aisp_loan"
                   name="AISP Loan"

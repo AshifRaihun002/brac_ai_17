@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_budget_report_wizard_form" model="ir.ui.view">
+            <field name="name">production.budget.report.wizard</field>
+            <field name="model">production.budget.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Budget Report Wizard">
+                    <group>
+                        <field name="fiscal_year_id"/>
+                        <field name="bull_station_ids" widget="many2many_tags"/>
+                        <field name="month_ids" widget="many2many_tags"/>
+                    </group>
+                    <footer>
+                        <button string="Generate Report" type="object" name="action_fetch_data" class="btn-primary"/>
+                        <button string="Print Xl-Budget Report" type="object" name="print_excel_budget_report" class="btn-outline-success"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_budget_month_selection_form" model="ir.ui.view">
+            <field name="name">budget.month.selection.form</field>
+            <field name="model">budget.month.selection</field>
+            <field name="arch" type="xml">
+                <form string="Budget Month">
+                    <group>
+                        <field name="name"/>
+                        <field name="month_number"/>
+                    </group>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_budget_wise_report" model="ir.actions.act_window">
+            <field name="name">Production Budget Report Wizard</field>
+            <field name="res_model">production.budget.report.wizard</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_budget_report_wizard_form"/>
+            <field name="target">new</field>
+        </record>
+        <record id="action_budget_month_selection" model="ir.actions.act_window">
+            <field name="name">Budget Month Selection</field>
+            <field name="res_model">budget.month.selection</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+        <menuitem id="menu_budget_report_wizard" name="Budget Report Wizard"
+              parent="mrp.menu_mrp_reporting" action="action_budget_wise_report" sequence="10"/>
+
+        <menuitem id="menu_budget_month_selection" name="Budget Month Selection"
+                  parent="mrp.menu_mrp_reporting" action="action_budget_month_selection" sequence="200"/>
+    </data>
+</odoo>

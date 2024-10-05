@@ -6,11 +6,12 @@ from datetime import timedelta, datetime
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    installment_amount = fields.Float(string="Installment Amount")
-    installment_qty = fields.Integer(string="Number of Installments")
-    installment_start_date = fields.Date(string="Installment Start Date")
-    due_day = fields.Integer(string='Due Day', required=True, default=1)
-    installment_line_ids = fields.One2many("aisp.installment", "account_move_id")
+    loan_id = fields.Many2one('aisp.loan', string='Loan No.', domain="""[('aisp_id', '=', partner_id)]""")
+    loan_amount = fields.Float(string="Installment Amount", related='loan_id.loan_amount')
+    installment_qty = fields.Integer(string="Number of Installments", related='loan_id.installment_qty')
+    installment_start_date = fields.Date(string="Installment Start Date", related='loan_id.date')
+    due_day = fields.Integer(string='Due Day', required=True, default=1, related='loan_id.due_day')
+    installment_line_ids = fields.One2many("aisp.installment", compute='_compute_installment_line_ids', string="Installment Lines")
     state = fields.Selection(selection_add=[('check', 'Checked'), ('posted',)], ondelete={'check': 'set default'})
 
     @api.constrains('installment_amount')
@@ -20,27 +21,25 @@ class AccountMove(models.Model):
                 raise ValidationError(
                     _("Installment amount should not be greater than the total invoice amount or less than 0.00!"))
 
-    def button_installment(self):
-        self.ensure_one()
-        self.installment_line_ids.unlink()
-
-        start_date = self.installment_start_date
-
-        if self.installment_qty and self.installment_amount > 0:
-            installment_amount = self.installment_amount / self.installment_qty
-            for i in range(self.installment_qty):
-                sequence = self.name + '/' + 'INS-%03d' % (i + 1)
-                end_date = start_date + timedelta(days=self.due_day)
-                self.installment_line_ids.create({
-                    'name': sequence,
-                    'from_date': start_date,
-                    'to_date': end_date,
-                    'amount': installment_amount,
-                    'account_move_id': self.id,
-                })
-                start_date = end_date + timedelta(days=1)
-
-    def button_check(self):
+    @api.depends('loan_id')
+    def _compute_installment_line_ids(self):
         for rec in self:
-            if rec.state == 'draft':
-                rec.state = 'check'
+            rec.installment_line_ids = rec.loan_id.installment_line_ids
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    def action_register_payment(self):
+        ''' Open the account.payment.register wizard to pay the selected journal items.
+        :return: An action opening the account.payment.register wizard.
+        '''
+
+        result = super().action_register_payment()
+
+        loan_install_id = self.env.context.get('loan_installment_id', False)
+
+        result['context']['default_is_loan'] = loan_install_id != False
+        result['context']['default_loan_installment_id'] = loan_install_id
+
+        return result

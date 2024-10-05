@@ -24,8 +24,9 @@ class SalesRequisitionLine(models.Model):
 
     @api.constrains('product_qty')
     def constraint_product(self):
-        if self.product_qty <= 0:
-            raise UserError('Product quantity must be greater than 0')
+        for rec in self:
+            if rec.product_qty <= 0:
+                raise UserError('Product quantity must be greater than 0')
 
     @api.depends('product_qty', 'product_id')
     def _compute_subtotal(self):
@@ -42,18 +43,19 @@ class SalesRequisitionLine(models.Model):
 class SalesRequisition(models.Model):
     _name = 'sales.requisition'
     _description = 'Sales Requisition'
+    _order = 'id desc'
 
     requisition_number = fields.Char(string="Requisition Number", readonly=True, default='New', required=True,
                                      copy=False)
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
                        copy=False)
-    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='cascade')
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center")
+    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='restrict', tracking=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", ondelete='restrict', tracking=True)
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True, store=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True, readonly=True)
-    requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True)
-    received_amount = fields.Float(string="Received Amount")
-    remaining_amount = fields.Float(string="Remaining Amount", readonly=True)
+    requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True, tracking=True)
+    received_amount = fields.Float(string="Received Amount", tracking=True)
+    remaining_amount = fields.Float(string="Remaining Amount", compute='compute_remaining_amount')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
@@ -149,10 +151,22 @@ class SalesRequisition(models.Model):
 
     @api.depends('requisition_line_ids.price_subtotal')
     def _compute_total_amount(self):
-        self.total_amount = sum(line.price_subtotal for line in self.requisition_line_ids)
+        for rec in self:
+            rec.total_amount = sum(line.price_subtotal for line in rec.requisition_line_ids)
         # for record in self:
         #     record.total_amount = sum(
         #         line.product_id.lst_price * line.product_qty for line in record.requisition_line_ids)
+
+    @api.depends('total_amount')
+    def compute_remaining_amount(self):
+        for rec in self:
+            rec.remaining_amount = rec.total_amount
+
+    @api.constrains('requisition_line_ids')
+    def _check_requisition_line_ids(self):
+        for rec in self:
+            if len(rec.requisition_line_ids) < 1:
+                raise ValidationError(_('Requisition line is empty.'))
 
     @api.model
     def create(self, vals):

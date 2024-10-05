@@ -4,7 +4,7 @@ from odoo import models, fields, api
 class JSSEligibleProduct(models.Model):
     _inherit = 'product.template'
 
-    is_eligible_jss = fields.Boolean(string='Is JSS available for this product', default=False)
+    is_eligible_jss = fields.Boolean(string='Is Semen', default=False)
     # jss_configuration_id = fields.Many2one(
     #     'res.config.settings',
     #     string='JSS Configuration',

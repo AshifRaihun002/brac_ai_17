@@ -13,7 +13,7 @@ class AISP(models.Model):
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
     union_id = fields.Many2one('misl.union', string='Union')
-    thana_id = fields.Many2one('misl.thana', string='Thana')
+    thana_id = fields.Many2one('misl.thana', string='Thana/Upazilla')
     district_id = fields.Many2one('misl.district', string='District')
     division_id = fields.Many2one('misl.division', string='Division')
     target_value = fields.Integer(string='Target Value')
@@ -21,7 +21,6 @@ class AISP(models.Model):
     father_name = fields.Char(string=r"Father's/Husband's Name")
     mother_name = fields.Char(string="Mother Name")
     date_of_birth = fields.Datetime(string='Date of Birth')
-    upazila = fields.Char(string="Upazila Name")
     village = fields.Char(string="Village Name")
     blood_group = fields.Selection([
         ('a+', 'A+'),
