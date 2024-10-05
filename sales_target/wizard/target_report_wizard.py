@@ -293,7 +293,7 @@ class SalesTargetWizard(models.TransientModel):
                 'data_lines': results,
                 'selected_months': [calendar.month_name[int(i)].lower() for i in
                                     selected_months_numbers] if self.is_details else [],
-                'len_of_weeks': len_of_weeks
+                'len_of_weeks': len_of_weeks if len_of_weeks else [],
             },
             'docs': self.env['brac.sales.target'].browse(self.env.context.get('active_ids')),
         }
@@ -337,9 +337,24 @@ class SalesTargetWizard(models.TransientModel):
             return report.report_action(self, data=data)
 
     def print_excel_taget_achieve(self):
-        if self.report_type == 'aisp':
+        if self.report_type == 'aisp' and self.asc_type == 'monthly':
             report = self.env.ref("sales_target.aisp_target_achieve_report_xl_action")
             data = self.action_fetch_data()
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
             return action
+
+        elif self.report_type == 'asc' and self.asc_type == 'monthly':
+            report = self.env.ref("sales_target.asc_target_achieve_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
+
+        # elif self.report_type == 'asc' and self.asc_type == 'weekly':
+        #     report = self.env.ref("sales_target.asc_weekly_target_achieve_report_xl_action")
+        #     data = self.action_fetch_data()
+        #     action = report.report_action(self, data)
+        #     action.update({'close_on_report_download': True})
+        #     return action
+
