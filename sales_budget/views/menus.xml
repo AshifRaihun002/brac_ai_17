@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <menuitem id="root_sale_budget_menu"
+              name="Sale Budget"
+              groups="base.group_no_one"
+              sequence="30"/>
+
+    </data>
+</odoo>
