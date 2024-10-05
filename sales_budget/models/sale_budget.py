@@ -47,6 +47,44 @@ class SaleBudget(models.Model):
         self.write({'state': 'done'})
 
 
+
+
+
+
+
+
+
+    # ================================================================================
+    #                       Compute Budget Sheet\
+
+
+    def action_compute_budget(self):
+        for rec in self:
+            for line in rec.line_ids:
+                actual_sale = 0
+                move_line_ids = self.env['stock.move.line'].search([
+                    ('picking_code', '=', 'outgoing'),
+                    ('product_id', '=', line.product_id.id),
+                    ('state', '=', 'done'),
+                    ('date', '>=', line.start_date),
+                    ('date', '<=', line.end_date),
+                ]).filtered(lambda r: r.lot_id.animal_id.bull_station_id.warehouse_id.id == line.warehouse_id.id)
+
+                # Fetch the sale order lines and related information
+                for move_line in move_line_ids:
+                    sale_line = move_line.move_id.sale_line_id
+
+                    if sale_line:
+                        # Sale order line's price and quantity from stock move line
+                        sale_price = sale_line.price_unit
+                        move_qty = move_line.quantity  # or move_line.product_uom_qty, depending on your need
+
+                        # Print or process the sale price and move quantity
+                        actual_sale += sale_price * move_qty
+                line.actual = actual_sale
+    # ================================================================================
+
+
     @api.onchange('fiscal_id')
     def _onchange_fiscal_id(self):
         if self.fiscal_id:

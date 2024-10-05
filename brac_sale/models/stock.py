@@ -131,6 +131,7 @@ class BracStockMove(models.Model):
                 'lot_id': quant.lot_id.id if quant.lot_id else False,
                 'company_id': self.company_id.id,
                 'location_id': quant.location_id.id,
+                'picking_id': self.picking_id.id,
                 'quantity': quant_move,  # Set the calculated quantity
             }
             quant_mother_warehouse['need_to_move'] -= quant_move

@@ -13,10 +13,13 @@
                             class="oe_highlight"/>
                     <button string="Done" name="action_budget_done" invisible="state != 'validate'" type="object"
                             class="oe_highlight"/>
+                    <button string="Compute Budget" name="action_compute_budget"  type="object"
+                            class="oe_highlight"/>
                     <button string="Reset to Draft" name="action_budget_draft" invisible="state != 'cancel'" type="object"/>
                     <button string="Cancel Budget" name="action_budget_cancel" invisible="state not in ('confirm', 'validate')" type="object"/>
                     <button string="XLSX" name="get_xlsx_report" type="object"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,validate,done"/>
+
                 </header>
                     <sheet>
                         <div class="oe_title">
@@ -112,6 +115,6 @@
                     There is no examples click here to add new Sales Budget.
                 </p></field>
         </record>
-        <menuitem action="sales_budget_act_window" groups="base.group_no_one" id="hr_irregular_pay_menu" name="Sales budget" parent="root_sale_budget_menu" sequence="100"/>
+        <menuitem action="sales_budget_act_window"  id="hr_irregular_pay_menu" name="Sales budget" parent="sales_budget.root_sale_budget_menu" sequence="100"/>
     </data>
 </odoo>
