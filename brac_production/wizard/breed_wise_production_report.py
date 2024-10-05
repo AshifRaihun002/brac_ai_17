@@ -69,7 +69,7 @@ class BreedwiseProductionReportWizard(models.TransientModel):
 
         # Initialize the data template for bulls and month totals
         bull_data_template = {}
-        monthly_totals = {period.lower(): 0 for period, _ in date_ranges.items()}   # To store the totals for each month
+        # monthly_totals = {period.lower(): 0 for period, _ in date_ranges.items()}   # To store the totals for each month
         for period, (start_date, end_date) in date_ranges.items():
             period = period.lower()
             bull_data_template[period] = 0
@@ -99,25 +99,25 @@ class BreedwiseProductionReportWizard(models.TransientModel):
                     period = period.lower()
                     qty = production.product_qty
                     row_datas[production.animal_id.id][period] += qty
-                    monthly_totals[period] += qty  # Accumulate monthly totals
+                    # monthly_totals[period] += qty  # Accumulate monthly totals
 
-        for period in monthly_totals:
-            if monthly_totals[period] == 0:
-                monthly_totals[period] = 0
+        # for period in monthly_totals:
+        #     if monthly_totals[period] == 0:
+        #         monthly_totals[period] = 0
         return {
             'row_datas': row_datas,
             'month_data': date_ranges.items(),
-            'monthly_totals': monthly_totals  # Add monthly totals to the result
+            # 'monthly_totals': monthly_totals  # Add monthly totals to the result
         }
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        if self.report_type == 'monthly':
+        if self.report_type == 'monthly' or self.report_type == 'daily':
             report = self.env.ref("brac_production.action_report_custom_quarantine")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
     def print_pdf_report(self):
-        if self.report_type == 'monthly':
+        if self.report_type == 'monthly' or self.report_type == 'daily':
             report = self.env.ref("brac_production.action_report_custom_quarantine")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()

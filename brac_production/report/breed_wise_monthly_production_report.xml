@@ -19,27 +19,25 @@
                                 </h2>
                             </div>
 
-                            <!--                            <div class="row">-->
-                            <!--                                <div class="col-12 text-center">-->
-                            <!--                                    <h4 style="font-weight:bold; color: #ff169d; text-decoration: underline;">-->
-                            <!--                                        Bull Station:-->
-                            <!--                                        <span t-field="o.bull_station_id"/>-->
-                            <!--                                    </h4>-->
-                            <!--                                </div>-->
-                            <!--                            </div>-->
-
                             <table class="table table-bordered" style="width: 100%">
                                 <thead class="text-center" style="color: black;">
                                     <tr style="background-color: #a1d1f0;">
                                         <th rowspan="2">SL No.</th>
                                         <th rowspan="2">Bull Name</th>
                                         <th rowspan="2">Bull Id</th>
-                                        <th rowspan="2">Blood</th>
-                                        <th rowspan="2">Division</th>
+
+                                        <t t-if="o.report_type == 'monthly'">
+                                            <th rowspan="2">Blood</th>
+                                            <th rowspan="2">Division</th>
+                                        </t>
                                         <t t-foreach="breed_lines['month_data']" t-as="bp_month">
                                             <th class="text-center">
                                                 <t t-esc="bp_month[0]"/>
                                             </th>
+                                        </t>
+                                        <t t-if="o.report_type == 'daily'">
+                                            <th rowspan="2">Total Production</th>
+                                            <th rowspan="2">Avg/d</th>
                                         </t>
                                     </tr>
                                 </thead>
@@ -57,17 +55,26 @@
                                             <td>
                                                 <t t-esc="bp_line[1]['bull_id']"/>
                                             </td>
-                                            <td>
-                                                <t t-esc="bp_line[1]['blood_precentage']"/>
-                                            </td>
-                                            <td>
-                                                <t t-esc="bp_line[1]['roadmap']"/>
-                                            </td>
+
+                                            <t t-if="o.report_type == 'monthly'">
+                                                <td>
+                                                    <t t-esc="bp_line[1]['blood_precentage']"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="bp_line[1]['roadmap']"/>
+                                                </td>
+                                            </t>
+
+                                            <!--  day calculation: brac-breed(set)-->
+
+                                            <t t-set="day_count" t-value="0"/>
+                                            <t t-set="total_day_qty" t-value="0"/>
+                                            <!--  day calculation: brac-breed(set-end)-->
+
                                             <t t-foreach="breed_lines['month_data']" t-as="md">
                                                 <td class="text-center" t-if="o.report_type == 'monthly'">
                                                     <t t-set="dict_month" t-value="md[0].lower()"/>
 
-                                                    <!-- Add t-if to check if the dict_month exists in bp_line[1] -->
                                                     <t t-if="bp_line[1].get(dict_month)">
                                                         <t t-esc="bp_line[1][dict_month]"/>
                                                     </t>
@@ -75,18 +82,61 @@
                                                         0
                                                     </t>
                                                 </td>
+
+                                                <td class="text-center" t-if="o.report_type == 'daily'">
+                                                    <t t-set="dict_day" t-value="md[0].lower()"/>
+
+                                                    <!-- Add t-if to check if the dict_month exists in bp_line[1] -->
+                                                    <t t-if="bp_line[1].get(dict_day)">
+                                                        <t t-esc="bp_line[1][dict_day]"/>
+                                                    </t>
+                                                    <t t-if="not bp_line[1].get(dict_day)">
+                                                        0
+                                                    </t>
+
+                                                    <t t-set="total_day_qty"
+                                                       t-value="total_day_qty + bp_line[1].get(dict_day)"/>
+                                                    <t t-if="len(breed_lines['month_data']) > 0">
+                                                        <t t-set="avg_day_qty"
+                                                           t-value="total_day_qty / len(breed_lines['month_data'])"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <t t-set="avg_day_qty" t-value="0"/>
+                                                    </t>
+                                                </td>
                                             </t>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="5" class="fw-bold text-end">Total</td>
-                                            <t t-foreach="breed_lines['monthly_totals'].values()" t-as="m_total">
-                                                <td>
-                                                    <t t-esc="m_total"/>
-<!--                                                    <t t-esc="sum(bp_line[1][month[0].lower()] for month in breed_lines['month_data'])"/>-->
+                                            <t t-if="o.report_type == 'daily'">
+                                                <td class="text-center">
+                                                    <t t-esc="total_day_qty"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="avg_day_qty"/>
                                                 </td>
                                             </t>
                                         </tr>
                                     </t>
+
+                                    <t t-if="o.report_type == 'daily'">
+                                        <tr>
+                                            <td colspan="3" class="fw-bold text-end">Total</td>
+<!--                                            <t t-foreach="breed_lines['monthly_totals'].values()" t-as="d_total">-->
+<!--                                                <td>-->
+<!--                                                    <t t-esc="m_total"/>-->
+<!--                                                    <t t-esc="sum(bp_line[1][month[0].lower()] for month in breed_lines['month_data'])"/>-->
+<!--                                                </td>-->
+<!--                                            </t>-->
+                                        </tr>
+                                    </t>
+
+                                    <!--                                        <tr t-if="o.report_type == 'monthly'">-->
+                                    <!--                                            <td colspan="5" class="fw-bold text-end">Total</td>-->
+                                    <!--                                            <t t-foreach="breed_lines['monthly_totals'].values()" t-as="m_total">-->
+                                    <!--                                                <td>-->
+                                    <!--                                                    <t t-esc="m_total"/>-->
+                                    <!--                                                    <t t-esc="sum(bp_line[1][month[0].lower()] for month in breed_lines['month_data'])"/>-->
+                                    <!--                                                </td>-->
+                                    <!--                                            </t>-->
+                                    <!--                                        </tr>-->
                                 </tbody>
                             </table>
                         </div>
