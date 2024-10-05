@@ -1,0 +1,59 @@
+from odoo import models, fields, api, _
+
+
+class PurchaseOrder(models.Model):
+    _inherit = 'purchase.order'
+
+    quotation_order_id = fields.Many2one('cs.quotation.order')
+
+    @api.onchange('quotation_order_id')
+    def onchange_quotation_order_id(self):
+        def get_req_id(line):
+            data = next((
+                rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
+                if line.product_id.id == rfq_line.product_id.id
+            ),
+                False
+            )
+            return data
+
+        for rec in self:
+            if rec.quotation_order_id:
+                rec.order_line = [[6, 0, []]]
+                rec.order_line = [(0, 0, {
+                    'lot_id': line.lot_id.id,
+                    'req_ids': get_req_id(line),
+                    'requisition_line_ids': next((
+                        rfq_line.requisition_line_id.id for rfq_line in rec.quotation_order_id.rfq_id.line_ids
+                        if line.product_id.id == rfq_line.product_id.id), False),
+                    'product_id': line.product_id.id,
+                    # 'specification': line.specification,
+                    'product_qty': line.product_qty,
+                    'product_uom': line.unit_of_measure.id,
+                    'price_unit': line.price_unit,
+                    'name': line.specification,
+                    'quotation_line_id': line.id
+                }) for line in rec.quotation_order_id.qo_vender_ids]
+
+
+class PurchaseOrderLine(models.Model):
+    _inherit = 'purchase.order.line'
+
+    quotation_line_id = fields.Many2one('cs.quotation.order.vendor')
+
+    @api.model
+    def create(self, vals):
+        res = super().create(vals)
+        res._onchange_quotation_line_id()
+
+    @api.onchange('quotation_line_id')
+    def _onchange_quotation_line_id(self):
+        for rec in self:
+            if rec.quotation_line_id:
+                rec.price_unit = rec.quotation_line_id.price_unit
+                rec.product_qty = rec.quotation_line_id.product_qty
+
+    @api.onchange('product_id')
+    def onchange_product_id(self):
+        super(PurchaseOrderLine, self).onchange_product_id()
+        self._onchange_quotation_line_id()

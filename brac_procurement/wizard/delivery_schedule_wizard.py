@@ -28,7 +28,6 @@ class DeliveryScheduleWizard(models.TransientModel):
     accepted_date = fields.Datetime(string='Accepted Date', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
-    source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     @api.depends('selected_qty', 'original_qty')
@@ -68,7 +67,6 @@ class DeliveryScheduleWizard(models.TransientModel):
             'accepted_date': self.accepted_date,
             'receive_date': self.receive_date,
             'delivery_place': self.delivery_place.id,
-            'source_location': self.source_location.id,
         })
 
         # Update the selected quantity in the requisition line by adding the current delivery quantity
@@ -116,5 +114,4 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
             # 'accepted_date': self.accepted_date,
             # 'receive_date': self.receive_date,
             # 'delivery_place': self.delivery_place.id,
-            # 'source_location': self.source_location.id,
         })

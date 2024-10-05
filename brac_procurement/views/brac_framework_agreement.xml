@@ -19,7 +19,7 @@
                             type="object"
                             class="oe_highlight" invisible="state in ('done')"/>
 
-                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight btn btn-warning"
                             invisible="state in ('confirm','done')"/>
                     <button string="Cancel"
                             invisible="state not in ('confirm','approval_pending')"
@@ -31,6 +31,7 @@
                             name="review"
                             type="object"
                             class="oe_highlight btn-warning" status="done"/>
+                    <button string="PO Generate" name="po_generate" type="object" class="oe_highlight"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -39,7 +40,7 @@
                         </h1>
                     </div>
                     <group>
-                        <group readonly="state=='done'">
+                        <group readonly="state=='done'" string="Company Information">
                             <field name="purchaser_name"/>
                             <field name="company_name" options="{'no_create': True}" readonly="1" force_save="1"
                                    widget="company"/>
@@ -56,7 +57,7 @@
                                 <field name="period_type" class="oe_inline"/>
                             </div>
                         </group>
-                        <group readonly="state =='done'">
+                        <group readonly="state =='done'" string="Vendor Information">
                             <field name="phone" widget="phone" readonly="state=='done'"/>
                             <field name="email" widget="email" readonly="state=='done'"/>
                             <field name="procurement_method" readonly="state=='done'"/>
