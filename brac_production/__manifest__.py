@@ -29,6 +29,7 @@ Long description of module's purpose
         'data/ir_cron_data.xml',
 
         'report/breed_wise_monthly_production_report.xml',
+        'report/production_budget_monthly_report.xml',
 
         'views/production_grouping.xml',
         'views/production_planning.xml',

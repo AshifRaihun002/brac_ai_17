@@ -54,6 +54,14 @@ class BudgetReportWizard(models.TransientModel):
             'default_report_data': report_data,
             'default_month_names': [calendar.month_name[int(month.month_number)] for month in self.month_ids],
         }
+
+    def print_excel_budget_report(self):
+        report = self.env.ref("brac_production.action_xl_production_budget_report")
+        data = self.action_fetch_data()
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
+
         # final_report_data = []
         # for line in report_data:
         #     for month in report_data[line]:

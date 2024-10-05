@@ -12,8 +12,8 @@
                         <field name="month_ids" widget="many2many_tags"/>
                     </group>
                     <footer>
-                        <button string="Generate Report" type="object" name="action_fetch_data"
-                                class="btn-primary"/>
+                        <button string="Generate Report" type="object" name="action_fetch_data" class="btn-primary"/>
+                        <button string="Print Xl-Budget Report" type="object" name="print_excel_budget_report" class="btn-outline-success"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
