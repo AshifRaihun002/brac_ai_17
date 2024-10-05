@@ -12,7 +12,7 @@ class AispLoan(models.Model):
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
-    asc_id = fields.Many2one('misl.area.sales.center', related='aisp_id.asc_id', string='Area Sales Center')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name')
     mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name')
@@ -27,6 +27,10 @@ class AispLoan(models.Model):
     advance_deposit = fields.Float(string="Advance Deposit (For this requisition)", related='requisition_id.advanced_amount')
     total_advance_remaining = fields.Float(string='Total Advance Remaining', compute="_compute_total_advance_remaining")
     loan_amount = fields.Float(string="Loan Amount")
+    installment_amount = fields.Float(string='Installment Amount', compute='compute_installment_amount', store=True)
+    paid_amount = fields.Float(string='Paid amount', compute='compute_paid_amount', store=True)
+    remaining_amount = fields.Float(string='Remaining amount', compute='compute_remaining_amount', store=True)
+
     loan_purpose = fields.Char(string="Purpose of Loan")
     id_no = fields.Char(string="ID No.", related="aisp_id.aisp_id")
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
@@ -56,6 +60,21 @@ class AispLoan(models.Model):
     due_day = fields.Integer(string='Due Day', required=True)
     sale_order_id = fields.Many2one('sale.order', string="Sale Order", readonly=True)
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
+    invoice_id = fields.Many2one('account.move', string="Invoice", readonly=True)
+    is_settled = fields.Boolean(compute='compute_is_settled', store=True, string='Settled')
+
+    @api.depends('loan_amount', 'paid_amount', 'remaining_amount')
+    def compute_is_settled(self):
+        for rec in self:
+            rec.is_settled = rec.loan_amount == rec.paid_amount or rec.remaining_amount == 0
+
+    @api.onchange('aisp_id')
+    def onchange_aisp_id(self):
+        for rec in self:
+            if rec.aisp_id:
+                rec.asc_id = rec.aisp_id.asc_id
+            else:
+                rec.asc_id = None
 
     @api.constrains('loan_amount')
     def _check_loan_amount(self):
@@ -89,6 +108,24 @@ class AispLoan(models.Model):
             advance_records = self.env['brac.advance.management'].search([('aisp_id', '=', rec.aisp_id.id), ('state', '=', 'approved')])
             rec.total_advance_remaining = sum(advance_records.mapped('remaining_amount'))
 
+    @api.depends('loan_amount', 'installment_qty')
+    def compute_installment_amount(self):
+        for rec in self:
+            if rec.installment_qty == 0:
+                rec.installment_amount = 0
+
+            else:
+                rec.installment_amount = round(rec.loan_amount / rec.installment_qty, 2)
+
+    @api.depends('installment_line_ids.status', 'installment_line_ids.amount')
+    def compute_paid_amount(self):
+        for rec in self:
+            rec.paid_amount = sum(rec.installment_line_ids.filtered(lambda line: line.status == 'paid').mapped('amount'))
+
+    @api.depends('loan_amount', 'paid_amount')
+    def compute_remaining_amount(self):
+        for rec in self:
+            rec.remaining_amount = rec.loan_amount - rec.paid_amount
 
     @api.model
     def create(self, values):

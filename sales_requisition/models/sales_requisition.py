@@ -43,6 +43,7 @@ class SalesRequisitionLine(models.Model):
 class SalesRequisition(models.Model):
     _name = 'sales.requisition'
     _description = 'Sales Requisition'
+    _order = 'id desc'
 
     requisition_number = fields.Char(string="Requisition Number", readonly=True, default='New', required=True,
                                      copy=False)

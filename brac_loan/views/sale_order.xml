@@ -8,11 +8,11 @@
             <field name="inherit_id" ref="sale.view_order_form"/>
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
-                <xpath expr="//page[@name='order_lines']" position="after" invisible="payment_type != 'credit'">
-                    <page string="Loan Information" name="loan">
+                <xpath expr="//page[@name='order_lines']" position="after">
+                    <page string="Loan Information" name="loan" invisible="payment_type != 'credit'">
                         <group>
                             <group>
-                                <field name="loan_id"/>
+                                <field name="loan_id" domain="[('aisp_id', '=', partner_id)]" readonly="1" force_save="1"/>
                                 <field name="installment_qty"/>
                                 <field name="installment_start_date"/>
                             </group>
@@ -26,6 +26,7 @@
                                 <field name="name"/>
                                 <field name="from_date"/>
                                 <field name="due_date"/>
+                                <field name="payment_date"/>
                                 <field name="amount"/>
                                 <field name="status"/>
                             </tree>

@@ -6,8 +6,7 @@ class SaleOrder(models.Model):
 
     requisition_id = fields.Many2one('sales.requisition', string='Requisition No.',
                                      domain="""[('aisp_id', '=', partner_id), ('state', '=', 'approved')]""")
-    payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
-                                    required=True,)
+    payment_type = fields.Selection(string="Payment Type", related='requisition_id.payment_type', store=True)
 
     @api.onchange('requisition_id', 'partner_id')
     def _onchange_sales_requisition_id(self):

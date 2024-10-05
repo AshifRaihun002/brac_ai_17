@@ -106,7 +106,7 @@
                                 </group>
                             </page>
                             <page name="approval_history" string="Approval History">
-                                <field name="approval_history_line_ids">
+                                <field name="approval_history_line_ids" readonly="1">
                                     <tree create="false" delete="false">
                                         <field name="date"/>
                                         <field name="from_stage_id"/>

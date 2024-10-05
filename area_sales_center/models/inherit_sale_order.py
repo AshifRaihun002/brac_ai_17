@@ -5,8 +5,8 @@ class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', help="Area Sales Center")
-    region_id = fields.Many2one('misl.region', string='Region', store=True)
-    zone_id = fields.Many2one('misl.zone', string='Zone', store=True)
+    region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone',related='region_id.zone_id', store=True)
 
     @api.onchange('partner_id')
     def _compute_asc(self):
