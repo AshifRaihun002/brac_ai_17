@@ -4,6 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 import copy
 
+
 class BreedwiseProductionReportWizard(models.TransientModel):
     _name = 'breed.wise.production.report.wizard'
     _description = 'Breed wise Production Wizard'
@@ -18,6 +19,7 @@ class BreedwiseProductionReportWizard(models.TransientModel):
         required=True,
         help='Select whether to generate the report based on months or days'
     )
+    type = fields.Selection([('bull', 'Bull'), ('breed', 'Breed')], string='Type', default='bull', required=True)
 
     def _get_date_ranges(self, from_date, to_date):
         """
@@ -77,19 +79,32 @@ class BreedwiseProductionReportWizard(models.TransientModel):
         # Collect data for each bull and update the dictionary based on the periods (daily/monthly)
         row_datas = {}
         for production in production_ids:
-            if not production.animal_id.id:
-                continue
-            if production.animal_id.id not in row_datas:
-                row_datas[production.animal_id.id] = copy.deepcopy(bull_data_template)
-                row_datas[production.animal_id.id].update(
-                    {
-                        'bull_name': production.animal_id.name,
-                        'bull_id': production.animal_id.id,
-                        'breed_type': production.breed_id.name,
-                        'blood_precentage': production.animal_id.blood_percentage_id.name,
-                        'roadmap': production.animal_id.roadmap_id.name if production.animal_id.roadmap_id.id else 'N/A',
-                    }
-                )
+            if self.type == 'bull':
+                if not production.animal_id.id:
+                    continue
+                if production.animal_id.id not in row_datas:
+                    row_datas[production.animal_id.id] = copy.deepcopy(bull_data_template)
+                    row_datas[production.animal_id.id].update(
+                        {
+                            'bull_name': production.animal_id.name,
+                            'bull_id': production.animal_id.id,
+                            'breed_type': production.breed_id.name,
+                            'blood_precentage': production.animal_id.blood_percentage_id.name,
+                            'roadmap': production.animal_id.roadmap_id.name if production.animal_id.roadmap_id.id else 'N/A',
+                        }
+                    )
+
+            else:
+                if not production.breed_id.id:
+                    continue
+                if production.breed_id.id not in row_datas:
+                    row_datas[production.breed_id.id] = copy.deepcopy(bull_data_template)
+                    row_datas[production.breed_id.id].update(
+                        {
+                            'breed_name': production.breed_id.name,
+                            'breed_id': production.breed_id.id,
+                        }
+                    )
 
             # Update production quantities for each period and accumulate month totals
             for period, (start_date, end_date) in date_ranges.items():
@@ -98,7 +113,10 @@ class BreedwiseProductionReportWizard(models.TransientModel):
                 if start_datetime <= production.date_finished <= end_datetime:
                     period = period.lower()
                     qty = production.product_qty
-                    row_datas[production.animal_id.id][period] += qty
+                    if self.type == 'bull':
+                        row_datas[production.animal_id.id][period] += qty
+                    else:
+                        row_datas[production.breed_id.id][period] += qty
                     # monthly_totals[period] += qty  # Accumulate monthly totals
 
         # for period in monthly_totals:
