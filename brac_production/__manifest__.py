@@ -34,7 +34,11 @@ Long description of module's purpose
         'views/production_planning.xml',
         'views/mrp_production_view.xml',
         'views/quality_check_view.xml',
-        'views/brac_qc_view.xml'
+        'views/production_budget.xml',
+        'views/brac_qc_view.xml',
+        'wizard/breed_wise_wizard_view.xml',
+        'wizard/send_back_view.xml',
+        'wizard/production_budget_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
