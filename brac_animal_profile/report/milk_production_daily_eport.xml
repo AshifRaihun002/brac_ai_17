@@ -53,11 +53,11 @@
                                                 <t t-esc="m_line[0]"/>
                                             </td>
 
-                                            <t t-set="seen_values" t-value="[]"/>
+                                            <!--                                            <t t-set="total_day_qty" t-value="0"/>-->
+                                            test:<t t-esc="m_line[1].values()"/>
                                             <t t-foreach="m_line[1].values()" t-as="day_data">
                                                 <td class="text-center text-wrap">
                                                     <t t-esc="day_data"/>
-                                                    <t t-set="seen_values" t-value="seen_values + [day_data]"/>
                                                 </td>
                                             </t>
                                         </tr>
