@@ -15,11 +15,11 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.1',
+    'version': '17.0.2',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'sale', 'account', 'aisp_profile',
-                'brac_approval', 'sales_requisition'],
+                'brac_approval', 'sales_requisition', 'advance_for_aisp'],
 
     # always loaded
     'data': [
