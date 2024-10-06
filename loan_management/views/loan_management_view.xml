@@ -69,7 +69,8 @@
                                    class="oe_inline" widget="percentage" invisible="apply_interest == 0"
                                    readonly="state in ('done','disbursed')"/>
 
-                            <field name="repayment_date"/>
+                            <field name="repayment_date" readonly="state in('approval_pending','disbursed')" invisible="False"/>
+
                         </group>
                         <group>
                             <field name="number_of_installment"/>
@@ -84,7 +85,8 @@
                             <field name="apply_interest" widget="boolean_toggle"
                                    readonly="state in ('done','disbursed','approval_pending')"/>
                             <field name="loan_amount_with_interest" invisible="apply_interest == 0"/>
-                            <field name="disbursed_date" widget="datetime"/>
+                            <field name="disbursed_date" widget="datetime" invisible="state in ('draft','confirm')" readonly="state in ('approved','disbursed')"/>
+                            <field name="remaining_loan_amount" readonly="state in ('approval_pending','confirm', 'disbursed','done')" invisible="state in ('draft','confirm')"/>
 
                         </group>
                     </group>
