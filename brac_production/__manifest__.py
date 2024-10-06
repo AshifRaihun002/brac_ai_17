@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'portal', 'mrp', 'brac_animal_profile', 'quality_control', 'quality_mrp'],
+    'depends': ['base', 'portal', 'mrp', 'brac_animal_profile', 'quality_control', 'quality_mrp', 'report_xlsx'],
 
     # always loaded
     'data': [
