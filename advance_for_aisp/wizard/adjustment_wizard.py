@@ -1,6 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
-from odoo.odoo.fields import Command
+from odoo.fields import Command
 
 
 class AdjustmentWizard(models.TransientModel):
