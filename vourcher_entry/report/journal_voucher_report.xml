@@ -1,0 +1,110 @@
+<odoo>
+    <template id="report_journal_voucher_entry">
+        <t t-call="web.basic_layout">
+            <div class="page">
+                <h2>Journal Voucher Entry Report</h2>
+                <p>
+                    <strong>Date:</strong>
+                    <t t-esc="current_time"/>
+                </p>
+                <p>
+                    <strong>Company:</strong>
+                    <t t-esc="docs.company_id.name"/>
+                </p>
+                <p>
+                    <strong>Voucher Type:</strong>
+                    <t t-esc="docs.voucher_type"/>
+                </p>
+                <p>
+                    <strong>Reference:</strong>
+                    <t t-esc="docs.name"/>
+                </p>
+
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Partner</th>
+                            <th>Currency</th>
+                            <th>Label</th>
+                            <th>Analytic Distribution</th>
+                            <th>Debit</th>
+                            <th>Credit</th>
+                            <th>Source</th>
+                            <th>Particulars</th>
+                        </tr>
+                    </thead>
+                    <t t-set="total_debit" t-value="0"/>
+                    <t t-set="total_credit" t-value="0"/>
+                    <tbody>
+                        <t t-foreach="docs" t-as="doc">
+                            <t t-foreach="doc.jv_line_ids" t-as="line">
+                                <tr>
+                                    <td>
+                                        <t t-esc="line.account_id.name"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.partner_id.name if line.partner_id else ''"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.currency_id.name"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.name"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.analytic_distribution"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.debit"/>
+                                        <!-- Safely accumulate total debit -->
+                                        <t t-set="total_debit"
+                                           t-value="total_debit + (line.debit if line.debit else 0.0)"/>
+                                    </td>
+                                    <td>
+                                        <t t-esc="line.credit"/>
+                                        <!-- Safely accumulate total credit -->
+                                        <t t-set="total_credit"
+                                           t-value="total_credit + (line.credit if line.credit else 0.0)"/>
+                                    </td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </t>
+                        </t>
+                        <!-- Display Total Debit and Credit here -->
+                        <tr>
+                            <td colspan="5">
+                                <strong>Total Debit:</strong>
+                            </td>
+                            <td>
+                                <strong>
+                                    <t t-esc="total_debit"/>
+                                </strong>
+                            </td>
+                            <td>
+                                <strong>Total Credit:</strong>
+
+                                <strong>
+                                    <t t-esc="total_credit"/>
+                                </strong>
+                            </td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div>
+                    <strong>Total Debit:</strong>
+                    <t t-esc="total_debit"/>
+                    <br/>
+                    <strong>Total Credit:</strong>
+                    <t t-esc="total_credit"/>
+                    <br/>
+                    <strong>Amount in Words:</strong>
+                    <t t-esc="amount_in_words"/>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
