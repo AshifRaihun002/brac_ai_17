@@ -23,9 +23,15 @@
                            readonly="1"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button string="RFQ" class="oe_stat_button" type="object" icon="fa-file-text"
+                                name="action_get_po">
+<!--                            <field string="Comparative Statement" name="cs_line_count" widget="statinfo"/>-->
+                        </button>
+                    </div>
                     <group>
                         <field name="name"/>
-                        <field name="rfq_id" readonly="1"/>
+                        <field name="rfq_id" readonly="1" force_save="1"/>
                         <field name="vendor_id" widget="many2one_avatar_user"/>
                         <field name="partner_ref"/>
                         <field name="expected_delivery_date"/>
@@ -36,8 +42,10 @@
                         <page string="Quotation">
                             <field name="qo_vender_ids">
                                 <tree editable="bottom">
-                                    <field name="rfq_line_ids" column_invisible="1" force_save="1"/>
-                                    <field name="lot_id"/>
+                                    <field name="rfq_id" column_invisible="1"/>
+                                    <field name="rfq_line_ids" column_invisible="1"/>
+                                    <field name="requisition_line_id" column_invisible="1"/>
+                                    <field name="lot_id" required="1"/>
                                     <field name="product_id" readonly="1" force_save="1"/>
                                     <field name="specification" readonly="1" force_save="1"/>
                                     <field name="product_qty"/>

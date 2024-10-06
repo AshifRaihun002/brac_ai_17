@@ -84,35 +84,8 @@ class PurchaseOrder(models.Model):
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
-    def validate_po_price_and_quantity(self, vals):
-        """Validate po line quantity and unit price same as Purchase Requisition"""
-        rfq_id = vals.get('rfq_id')
-        if not rfq_id:
-            raise ValidationError(_("RFQ id not found"))
-
-        rfq_obj = self.env['request.for.quotation'].browse(rfq_id)
-
-        for order_line in vals.get('order_line'):
-            for line in rfq_obj.req_ids:
-                for req_line in line.line_ids:
-                    if (req_line.product_id.id == order_line[2].get('product_id')
-                            and req_line.id == order_line[2].get('requisition_line_ids')):
-                        if order_line[2].get('price_unit') > req_line.price_unit:
-                            raise ValidationError(_(
-                                f"{req_line.product_id.name} - {order_line[2].get('price_unit')} - req {line.id}"
-                                f"Unit price not more than Purchase requisition "
-                                f" in Purchase Order."
-                            ))
-                        if order_line[2].get('product_qty') > req_line.product_uom_qty:
-                            raise ValidationError(_(
-                                f"{req_line.product_id.name} - {order_line[2].get('product_qty')} - req {line.id}"
-                                f"Quantity not more than Purchase requisition "
-                                f"in Purchase Order."
-                            ))
-
     @api.model
     def create(self, vals):
-        self.validate_po_price_and_quantity(vals)
 
         res = super(PurchaseOrder, self).create(vals)
 
@@ -386,7 +359,7 @@ class PurchaseOrder(models.Model):
                     'purchase_id': self.id,
                     'product_id': rfq_schedule.product_id.id,
                     'assign_person': rfq_schedule.assign_person.id,
-                    'date': rfq_schedule.accepted_date,
+                    'date': rfq_schedule.receive_date,
                     'quantity': rfq_schedule.delivery_qty,
                     'delivery_place': rfq_schedule.delivery_place.id,
                     'order_line_id': matching_order_line.id,  # Assign the correct purchase order line
@@ -398,22 +371,22 @@ class PurchaseOrder(models.Model):
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
-    req_ids = fields.Many2one(
-        'brac.purchase.requisition', string='Requisition',
-        default=lambda self: self.env.context.get('requisition_ids')
-    )
-    requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
+    # req_ids = fields.Many2one(
+    #     'brac.purchase.requisition', string='Requisition',
+    #     default=lambda self: self.env.context.get('requisition_ids')
+    # )
+    # requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
     # storing the domain data in this filed
-    product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain')
+    # product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain')
     lot_id = fields.Many2one(
         'request.for.quotation.line',
         string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
     requisition_id = fields.Many2one(
         comodel_name='brac.purchase.requisition',
-        string='Purchase Requisition',
+        string='Purchase Requisition', related='requisition_line_id.requisition_id'
     )
     requisition_line_id = fields.Many2one(
         comodel_name='brac.purchase.requisition.line',
@@ -423,6 +396,13 @@ class PurchaseOrderLine(models.Model):
     delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
     framework_agreement_line_id = fields.Many2one('framework.agreement.line', string='Framework Agreement Line')
+
+    @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    def _check_requisition_amount(self):
+        for rec in self:
+            if rec.requisition_line_id:
+                if rec.price_unit > rec.requisition_line_id.price_unit:
+                    raise ValidationError(_('Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(rec.product_id.display_name)))
 
     def _compute_display_name(self):
         for rec in self:
@@ -456,19 +436,19 @@ class PurchaseOrderLine(models.Model):
                 line.requisition_id = line.lot_id.requisition_id.id
                 line.requisition_line_id = line.lot_id.requisition_line_id.id
 
-    @api.onchange('req_ids')
-    def _compute_product_domain(self):
-        if self.req_ids:
-            # Gather all product_ids from the requisition lines
-            product_ids = self.req_ids.mapped('line_ids.product_id').ids
-            self.product_domain_ids = [(6, 0, product_ids)]
-        else:
-
-            # No requisition IDs means no products should be available
-            # self.product_domain_ids = [(6, 0, [])]
-
-            # No requisition IDs means show all products
-            self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
+    # @api.onchange('req_ids')
+    # def _compute_product_domain(self):
+    #     if self.req_ids:
+    #         # Gather all product_ids from the requisition lines
+    #         product_ids = self.req_ids.mapped('line_ids.product_id').ids
+    #         self.product_domain_ids = [(6, 0, product_ids)]
+    #     else:
+    #
+    #         # No requisition IDs means no products should be available
+    #         # self.product_domain_ids = [(6, 0, [])]
+    #
+    #         # No requisition IDs means show all products
+    #         self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
 
     @api.onchange('product_id')
     def onchange_product_id(self):

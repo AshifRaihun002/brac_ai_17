@@ -46,6 +46,17 @@ class QuotationOrder(models.Model):
         compute='_compute_brac_evaluation_criteria'
     )
 
+    def action_get_po(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Order',
+            'view_mode': 'tree,form',
+            'res_model': 'purchase.order',
+            'domain': [('quotation_order_id', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
     @api.depends('rfq_id')
     def _compute_default_evaluation_criteria(self):
         for rec in self:
@@ -64,13 +75,12 @@ class QuotationOrder(models.Model):
                 # Assign an empty recordset if no related records found
                 rec.brac_evaluation_id = [(5, 0, 0)]
 
-    @api.model_create_multi
-    def create(self, vals_list):
+    @api.model
+    def create(self, vals):
         """ Create a sequence for the quotation model """
-        for vals in vals_list:
-            if vals.get('name', _('New')) == _('New'):
-                vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
-        return super(QuotationOrder, self).create(vals_list)
+        if vals.get('name', _('New')) == _('New'):
+            vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
+        return super(QuotationOrder, self).create(vals)
 
     def write(self, vals):
         if self.state == 'done':
@@ -105,14 +115,6 @@ class QuotationOrder(models.Model):
     def po_generate(self):
         """Generate Purchase Order with send context
         """
-        def get_req_id(line):
-            data = next((
-                rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
-                if line.product_id.id == rfq_line.product_id.id
-            ),
-                False
-            )
-            return data
 
         return {
             'type': 'ir.actions.act_window',
@@ -129,17 +131,14 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_order_line': [(0, 0, {
                     'lot_id': line.lot_id.id,
-                    'req_ids': get_req_id(line),
-                    'requisition_line_ids': next((
-                        rfq_line.requisition_line_id.id for rfq_line in self.rfq_id.line_ids
-                        if line.product_id.id == rfq_line.product_id.id), False),
+                    'requisition_line_id': line.requisition_line_id.id ,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit,
                     'name': line.specification,
-                    'quotation_line_id': line.id
+                    'quotation_line_id': line.id,
                 }) for line in self.qo_vender_ids],
             }
         }

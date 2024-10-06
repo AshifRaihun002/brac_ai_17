@@ -74,8 +74,8 @@
                                         <field name="product_id"/>
                                         <field name="specification" readonly="state == 'done'"/>
                                         <field name="product_uom_qty"/>
-                                        <field name="selected_qty" />
-                                        <field name="remaining_qty"/>
+                                        <field name="selected_qty" column_invisible="1"/>
+                                        <field name="remaining_qty" column_invisible="1"/>
                                         <field name="price_unit" readonly="state == 'done'"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
