@@ -73,8 +73,10 @@ class BracStockMove(models.Model):
         quants = self.env['stock.quant']._gather(self.product_id, self.location_id, strict=False).filtered(
             lambda p: p.quantity > 0 and p.lot_id is not None)
 
-        # if not quants:
-        #     raise UserError(_("No available stock for the product in the source location."))
+        if not quants:
+            self.picking_id.message_post(body="No available stock for the product in the source location.")
+            return vals_list
+            # raise UserError(_("No available stock for the product in the source location."))
 
 
 
@@ -97,7 +99,8 @@ class BracStockMove(models.Model):
 
         # total_available_quantity = sum(quant.quantity - quant.reserved_quantity  for quant in quants)
         if total_available_quantity <= 0:
-            raise UserError(_("No available quantity in stock for the product."))
+            self.picking_id.message_post(body="No available quantity in stock for the product.")
+            return vals_list
 
         # Demand (product_uom_qty) is the total quantity to move
         move_uom_qty = self.product_uom_qty
