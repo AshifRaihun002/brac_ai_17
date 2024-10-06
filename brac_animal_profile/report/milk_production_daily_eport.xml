@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_cow_daily_production_report">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <t t-set="milk_production_lines" t-value="o.action_fetch_data()"/>
+                            <div class="col-12 text-center mb-3" style="font-weight: bold !important;">
+
+                                <h2 style=" font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                    <t t-if="o.report_type == 'monthly'">Cow Monthly Milk Production Report</t>
+                                    <t t-if="o.report_type == 'daily'">Cow Daily Milk Production Report</t>
+                                    <span class="text-capitalize" style="color: #ff169d;">
+                                        -
+                                        <t t-esc="o[0].from_date.strftime('%G')"/>
+                                    </span>
+                                </h2>
+                            </div>
+
+                            <table class="table table-bordered" style="width: 100%">
+                                <thead class="text-center" style="color: black;">
+                                    <tr style="background-color: #a1d1f0;">
+                                        <th rowspan="2" valign="middle">Cow ID</th>
+                                        <t t-foreach="milk_production_lines['date_range']" t-as="mp_day">
+                                            <th class="text-center text-wrap" colspan="4" valign="middle">
+                                                <t t-esc="mp_day"/>
+                                            </th>
+                                        </t>
+                                        <th class="text-wrap">Monthly Total(ltr)</th>
+                                    </tr>
+
+                                    <tr>
+                                        <t t-set="seen_values" t-value="[]"/>
+                                        <t t-foreach="milk_production_lines['data'].values()" t-as="day_name">
+                                            <t t-foreach="day_name" t-as="day_split">
+                                                <t t-if="day_split not in seen_values">
+                                                    <th class="text-center text-wrap" rowspan="2" valign="middle">
+                                                        <t t-esc="day_split"/>
+                                                        <t t-set="seen_values" t-value="seen_values + [day_split]"/>
+                                                    </th>
+                                                </t>
+                                            </t>
+                                        </t>
+                                    </tr>
+                                </thead>
+
+                                <tbody class="text-center">
+                                    <t t-foreach="milk_production_lines['data'].items()" t-as="m_line">
+                                        <tr>
+                                            <td>
+                                                <t t-esc="m_line[0]"/>
+                                            </td>
+
+                                            <!--                                            <t t-set="total_day_qty" t-value="0"/>-->
+                                            test:<t t-esc="m_line[1].values()"/>
+                                            <t t-foreach="m_line[1].values()" t-as="day_data">
+                                                <td class="text-center text-wrap">
+                                                    <t t-esc="day_data"/>
+                                                </td>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <record id="action_report_milk_production" model="ir.actions.report">
+            <field name="name">Cow Daily Milk Production Report</field>
+            <field name="model">milk.production.report.wizard</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">brac_animal_profile.report_cow_daily_production_report</field>
+            <field name="report_file">brac_animal_profile.report_cow_daily_production_report</field>
+            <field name="binding_model_id" ref="brac_animal_profile.model_milk_production_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

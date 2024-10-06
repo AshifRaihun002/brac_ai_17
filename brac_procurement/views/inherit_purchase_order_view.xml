@@ -40,6 +40,7 @@
             </xpath>
             <xpath expr="//field[@name='procurement_method']" position="after">
                 <field name="rfq_id" widget="many2one"/>
+                <field name="framework_agreement_id" invisible="1"/>
                 <field name="copy_from_rfq" options="{'no_create': False, 'no_open': False}"
                                    widget="boolean_toggle"/>
             </xpath>
@@ -82,12 +83,12 @@
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
-                <field name="req_ids" column_invisible="False"/>
+                <field name="req_ids" column_invisible="1"/>
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
                 <field name="rfq_line_ids" column_invisible="1"/>
-                 <field name="requisition_id" column_invisible="1"/>
+                 <field name="requisition_id"/>
                 <field name="requisition_line_id" column_invisible="1"/>
             </xpath>
 
@@ -96,10 +97,10 @@
                         icon="fa-building"/>
             </xpath>
 
-
-            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">
-                <field name="specification" column_invisible="False"/>
+            <xpath expr="//field[@name='order_line']/tree//field[@name='name']" position="attributes">
+                <attribute name="string">Specification</attribute>
             </xpath>
+
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
                 <field name="requisition_line_ids" column_invisible="True"
                        domain="[('requisition_id', 'in', req_ids)]"/>
@@ -111,6 +112,8 @@
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">
                 <field name="lot_id" column_invisible="not parent.rfq_id"/>
+                <field name="framework_agreement_id" column_invisible="1"/>
+                <field name="framework_agreement_line_id" column_invisible="1"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Terms And Condition">

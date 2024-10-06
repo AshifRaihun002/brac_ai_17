@@ -34,7 +34,8 @@
                         <div class="page">
                             <t t-set="line" t-value="doc.action_fetch_data()"/>
                             <t t-set="data" t-value="line['data']"/>
-                            <t t-set="month_data" t-value="line['month_data']"/>
+                            <!--                            <t t-esc="data"/>-->
+
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
                                     <h4>
@@ -54,7 +55,7 @@
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
                                         <t t-if="doc.report_type == 'monthly'">Monthly Brac Sales Report</t>
-                                        <t t-if="doc.report_type == 'weekly'">Weekly Brac Sales Report</t>
+                                        <!--                                        <t t-if="doc.report_type == 'weekly'">Weekly Brac Sales Report</t>-->
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
                                         <!--                                            [ Months: <t t-esc="m_name"/> ]-->
@@ -94,19 +95,33 @@
                                             <th rowspan="2" style="text-align: center;" valign="middle">Product Name
                                             </th>
 
-                                            <!--                                            <t t-set="seen_items" t-value="[]"/>-->
+                                            <!--                                            <t t-foreach="data[0]['month_data'].keys()" t-as="dict">-->
+                                            <!--                                                <t t-esc=""/>-->
+                                            <!--                                            </t>-->
 
-                                            <t t-foreach="line['month_data']" t-as="month_line">
-                                                <th class="text-center">
-                                                    <t t-esc="month_line"/>
-                                                </th>
+                                            <t t-set="seen_items" t-value="[]"/>
+                                            <t t-foreach="data" t-as="dt">
+                                                <t t-foreach="data[dt_index]['month_data']" t-as="md">
+                                                    <t t-if="md not in seen_items">
+                                                        <th class="text-center" colspan="2">
+                                                            <t t-esc="md"/>
+                                                            <t t-set="seen_items" t-value="seen_items + [md]"/>
+                                                        </th>
+                                                    </t>
+                                                </t>
                                             </t>
-
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Remarks</th>
                                         </tr>
-                                        <tr class="text-center">
-                                            <t t-foreach="line['month_data']" t-as="month_line">
-                                                <th>Sold Quantity</th>
+
+                                        <tr>
+                                            <t t-set="seen_items" t-value="[]"/>
+                                            <t t-foreach="data" t-as="dt">
+                                                <t t-foreach="data[dt_index]['month_data']" t-as="md">
+                                                    <t t-if="md not in seen_items">
+                                                        <th class="text-center">Quantity</th>
+                                                        <th class="text-center">Amount(tk)</th>
+                                                        <t t-set="seen_items" t-value="seen_items + [md]"/>
+                                                    </t>
+                                                </t>
                                             </t>
                                         </tr>
 
@@ -133,36 +148,51 @@
                                                 <td class="text-center">
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-                                                <td class="text-center">
+                                                <td class="text-center text-wrap">
                                                     <t t-esc="so_line['product_name']"/>
                                                 </td>
 
-                                                <t t-foreach="line['month_data']" t-as="month_name">
-                                                    <td class="text-right">
-                                                        <t t-if="month_name == so_line['month']">
-                                                            <t t-esc="so_line.get('product_qty', 0)"/>
+                                                <t t-set="mk" t-value="data[so_line_index]['month_data']"/>
+                                                <t t-set="len_month"
+                                                   t-value="len(data[so_line_index]['month_data'].keys())"/>
+
+                                                <t t-set="seen_items" t-value="[]"/>
+                                                <t t-foreach="range(0, len_month)" t-as="dt">
+                                                    <t t-foreach="data[dt_index]['month_data']" t-as="md">
+                                                        <t t-if="md not in seen_items">
+                                                            <td class="text-center">
+                                                                <t t-esc="mk[md]['product_qty']"/>
+                                                            </td>
+                                                            <td class="text-center">
+                                                                <t t-esc="mk[md]['sale_amount']"/>
+                                                            </td>
+                                                            <t t-set="seen_items" t-value="seen_items + [md]"/>
                                                         </t>
-                                                        <!-- when not in month line (product wise): set 0-->
-                                                        <t t-if="month_name != so_line['month']">
-                                                            <t t-set="product_qty" t-value="0"/>
-                                                            <t t-esc="product_qty"/>
-                                                        </t>
-                                                    </td>
+                                                    </t>
                                                 </t>
-                                                <td class="text-center">
-                                                    <t t-esc="line['remarks']"/>
-                                                </td>
+
                                             </tr>
                                         </t>
-                                        <tr>
-                                            <td class="text-end fw-bold" colspan="6">Total</td>
-                                            <t t-foreach="line['month_data']" t-as="month_name">
-                                                <td class="text-right">
-                                                    <!-- Display the total sales for each month -->
-                                                    <t t-esc="line['total_sales_per_month'].get(month_name, 0)"/>
-                                                </td>
-                                            </t>
-                                        </tr>
+
+<!--                                        <tr>-->
+<!--                                            <td class="text-end fw-bold" colspan="6">Total</td>-->
+<!--                                            <t t-set="seen_items" t-value="[]"/>-->
+<!--                                            <t t-foreach="range(0, len_month)" t-as="dt">-->
+<!--                                                 <t t-set="total_qty" t-value="0"/>-->
+<!--                                                 <t t-set="total_amount" t-value="0"/>-->
+<!--                                                <t t-foreach="data[dt_index]['month_data']" t-as="md">-->
+<!--                                                    <t t-if="md not in seen_items">-->
+<!--                                                        <td class="text-center">-->
+<!--                                                            <t t-set="total_qty" t-value="total_qty + mk[md]['product_qty']"/>-->
+<!--                                                        </td>-->
+<!--                                                        <td class="text-center">-->
+<!--                                                            <t t-set="total_amount" t-value="total_amount + mk[md]['sale_amount']"/>-->
+<!--                                                        </td>-->
+<!--                                                        <t t-set="seen_items" t-value="seen_items + [md]"/>-->
+<!--                                                    </t>-->
+<!--                                                </t>-->
+<!--                                            </t>-->
+<!--                                        </tr>-->
                                     </tbody>
                                 </table>
                             </div>
@@ -279,7 +309,7 @@
 
 
         <record id="paperformat_brac_sales_report_wizard" model="report.paperformat">
-            <field name="name">Brac Sales Report Paper format</field>
+            <field name="name">Brac Monthly Sales Report Paper format</field>
             <field name="default" eval="True"/>
             <field name="format">A4</field>
             <field name="page_height">0</field>
@@ -296,7 +326,7 @@
 
 
         <record id="action_sales_order_report" model="ir.actions.report">
-            <field name="name">Brac Sales Report action</field>
+            <field name="name">Brac Monthly Sales Report action</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_brac_sales_report_wizard</field>
@@ -306,7 +336,6 @@
             <field name="binding_type">report</field>
             <field name="paperformat_id" ref="sales_requisition.paperformat_brac_sales_report_wizard"/>
         </record>
-
         <!--    for excel:aisp-->
         <!--        <record id="brac_sales_order_report_xl_action" model="ir.actions.report">-->
         <!--            <field name="name">Sales Excel-Report</field>-->

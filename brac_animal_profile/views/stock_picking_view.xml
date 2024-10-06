@@ -1,13 +1,14 @@
-<!--<?xml version="1.0" encoding="UTF-8" ?>-->
-<!--<odoo>-->
-<!--    <record id="stock_picking_form_inherit_animal" model="ir.ui.view">-->
-<!--        <field name="name">stock.picking.form.animal</field>-->
-<!--        <field name="model">stock.picking</field>-->
-<!--        <field name="inherit_id" ref="stock.view_picking_form"/>-->
-<!--        <field name="arch" type="xml">-->
-<!--            <field name="origin" position="after">-->
-<!--                <field name="is_animal_picking"/>-->
-<!--            </field>-->
-<!--        </field>-->
-<!--    </record>-->
-<!--</odoo>-->
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="stock_picking_form_inherit_feed_delivery" model="ir.ui.view">
+        <field name="name">stock.picking.form.feed.delivery</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <field name="origin" position="after">
+                <field name="animal_id" invisible="animal_id == False" readonly="1"/>
+                <field name="feed_delivery_id" invisible="feed_delivery_id == False" readonly="1"/>
+            </field>
+        </field>
+    </record>
+</odoo>

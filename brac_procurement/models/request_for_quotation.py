@@ -1,7 +1,6 @@
 import re
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
-from odoo.exceptions import UserError
 from datetime import datetime
 from markupsafe import Markup
 
@@ -115,8 +114,14 @@ class RequestForQuotationDeliverySchedule(models.Model):
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
-    source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+
+    def unlink(self):
+        for rec in self:
+            rec.rfq_line_id.remaining_qty += rec.delivery_qty
+            rec.rfq_line_id.selected_qty -= rec.delivery_qty
+        # Proceed with deletion after custom logic
+        return super(RequestForQuotationDeliverySchedule, self).unlink()
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
@@ -145,6 +150,7 @@ class RequestForQuotation(models.Model):
     _name = 'request.for.quotation'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Request For Quotation'
+    _order = "name desc"
 
     name = fields.Char(
         string='Reference',
@@ -186,11 +192,7 @@ class RequestForQuotation(models.Model):
         string='Purchase Requisition',
         readonly=True
     )
-    budget_code = fields.Many2one(
-        'crossovered.budget',
-        string='Budget Code',
-        auto_join=True
-    )
+
     state = fields.Selection(
         [
             ('draft', "Draft"),
@@ -252,7 +254,7 @@ class RequestForQuotation(models.Model):
         copy=True, auto_join=True)
 
     brac_evaluation_id = fields.One2many(
-        comodel_name='brac.evaluation.criteria',
+        comodel_name='brac.rfq.evaluation.criteria',
         inverse_name='rfq_id',
         string="Evaluation Criteria",
         copy=True,
@@ -495,7 +497,7 @@ class RequestForQuotation(models.Model):
 
         # Check if the Boolean field was changed to True
         if 'copy_from_requisition' in vals:
-            is_copy = vals['copy_from_requisition']
+            is_copy = vals.get('copy_from_requisition')
             if is_copy:
                 self.action_copy_from_requisition()
             else:
@@ -594,10 +596,13 @@ class RequestForQuotation(models.Model):
                 raise ValidationError(_("No Approval Remaining"))
 
     def action_copy_from_requisition(self):
+        """This method will copy delivery schedules from the associated Purchase Requisition(s)
+        to the Request For Quotation's delivery schedule. And `sub&sum` remaining quantity to `RFQ_line` line.
         """
-        This method will copy delivery schedules from the associated Purchase Requisition(s)
-        to the Request For Quotation's delivery schedule.
-        """
+        rfq_obj = self.env['request.for.quotation'].search([('id', '=', self.id)])
+        if not rfq_obj:
+            raise ValidationError(_('Requisition for Quotation not found.'))
+
         if not self.req_ids:
             raise ValidationError(_('Please link at least one Purchase Requisition to this RFQ.'))
 
@@ -613,6 +618,13 @@ class RequestForQuotation(models.Model):
 
             # Create corresponding RFQ Delivery Schedule records
             for requisition_schedule in requisition_schedules:
+                rfq_line_obj = rfq_obj.line_ids.filtered(
+                    lambda line: line.product_id.id == requisition_schedule.product_id.id
+                ) or None
+                if rfq_line_obj:
+                    rfq_line_obj.remaining_qty = (rfq_line_obj.product_uom_qty - requisition_schedule.delivery_qty)
+                    rfq_line_obj.selected_qty = requisition_schedule.delivery_qty
+
                 self.env['request.for.quotation.delivery.schedule'].create({
                     'rfq_id': self.id,
                     'product_id': requisition_schedule.product_id.id,
@@ -622,7 +634,6 @@ class RequestForQuotation(models.Model):
                     'delivery_qty': requisition_schedule.delivery_qty,
                     'receive_date': requisition_schedule.receive_date,
                     'delivery_place': requisition_schedule.delivery_place.id,
-                    'source_location': requisition_schedule.source_location.id,
                     'uom_id': requisition_schedule.uom_id.id,
                 })
 
@@ -815,3 +826,25 @@ class TenderCommitteeFormation(models.Model):
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
     com_email = fields.Char(string='Email')
     com_contract = fields.Char(string='Phone')
+
+
+class RFQEvaluationCriteria(models.Model):
+    _name = 'brac.rfq.evaluation.criteria'
+    _description = 'RFQ Evaluation Criteria'
+
+    name = fields.Char(string='Reference', required=True, copy=False)
+    brac_evaluation_type = fields.Selection([
+        ('financial', "Financial"),
+        ('technical', "Technical"),
+        ('legal', "Legal"),
+    ], default='financial', string="Type", required=True)
+    select = fields.Boolean('Select', default=False)
+
+    rfq_id = fields.Many2one(
+        comodel_name='request.for.quotation',
+        string="RFQ Reference",
+        required=False,
+        index=True,
+        copy=False
+    )
+    qo_ids = fields.Many2one('cs.quotation.order')

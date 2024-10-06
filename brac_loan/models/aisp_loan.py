@@ -12,20 +12,25 @@ class AispLoan(models.Model):
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
-    asc_id = fields.Many2one('misl.area.sales.center', related='aisp_id.asc_id', string='Area Sales Center')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
-    fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name', readonly=True)
-    mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name', readonly=True)
-    mobile = fields.Char(string="Mobile", related='aisp_id.mobile', readonly=True)
-    nid_no = fields.Char(string="NID NO.", related='aisp_id.nid', readonly=True)
-    union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id', readonly=True)
-    thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana', readonly=True)
-    district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District', readonly=True)
-    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division', readonly=True)
+    fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name')
+    mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name')
+    mobile = fields.Char(string="Mobile", related='aisp_id.mobile')
+    nid_no = fields.Char(string="NID NO.", related='aisp_id.nid')
+    union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id')
+    thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana')
+    district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District')
+    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division')
     aisp_emp_type = fields.Selection([('old', 'Old'), ('new', 'New')])
     package_price_total = fields.Float(string="Total Price of Package", compute="_compute_package_price_total")
-    advance_deposit = fields.Float(string="Advance Deposit")
+    advance_deposit = fields.Float(string="Advance Deposit (For this requisition)", related='requisition_id.advanced_amount')
+    total_advance_remaining = fields.Float(string='Total Advance Remaining', compute="_compute_total_advance_remaining")
     loan_amount = fields.Float(string="Loan Amount")
+    installment_amount = fields.Float(string='Installment Amount', compute='compute_installment_amount', store=True)
+    paid_amount = fields.Float(string='Paid amount', compute='compute_paid_amount', store=True)
+    remaining_amount = fields.Float(string='Remaining amount', compute='compute_remaining_amount', store=True)
+
     loan_purpose = fields.Char(string="Purpose of Loan")
     id_no = fields.Char(string="ID No.", related="aisp_id.aisp_id")
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
@@ -35,8 +40,7 @@ class AispLoan(models.Model):
                                         domain="[('config_id.approval_type', '=', 'aisp_loan')]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'aisp_loan')
-        ], order='sequence', limit=1).id,
-                                        help="Current approval stage.")
+        ], order='sequence', limit=1).id, help="Current approval stage.")
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
     approval_history_line_ids = fields.One2many('aisp.loan.approval.history', 'loan_id',
@@ -46,7 +50,7 @@ class AispLoan(models.Model):
     installment_category = fields.Selection([('monthly', 'Monthly'), ('weekly', 'Weekly')],
                                             string='Installment Category', default='monthly', required=True)
     installment_line_ids = fields.One2many("aisp.installment", "aisp_loan_id")
-    installment_qty = fields.Integer(string="Number of Installments")
+    installment_qty = fields.Integer(string="Number of Installments", required=True)
     extra_description = fields.Text(string="Description")
     start_month = fields.Selection([('1', 'January'), ('2', 'February'), ('3', 'March'), ('4', 'April'),
                                     ('5', 'May'), ('6', 'June'), ('7', 'July'), ('8', 'August'),
@@ -56,14 +60,34 @@ class AispLoan(models.Model):
     due_day = fields.Integer(string='Due Day', required=True)
     sale_order_id = fields.Many2one('sale.order', string="Sale Order", readonly=True)
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
+    invoice_id = fields.Many2one('account.move', string="Invoice", readonly=True)
+    is_settled = fields.Boolean(compute='compute_is_settled', store=True, string='Settled')
+
+    @api.depends('loan_amount', 'paid_amount', 'remaining_amount')
+    def compute_is_settled(self):
+        for rec in self:
+            rec.is_settled = rec.loan_amount == rec.paid_amount or rec.remaining_amount == 0
+
+    @api.onchange('aisp_id')
+    def onchange_aisp_id(self):
+        for rec in self:
+            if rec.aisp_id:
+                rec.asc_id = rec.aisp_id.asc_id
+            else:
+                rec.asc_id = None
 
     @api.constrains('loan_amount')
     def _check_loan_amount(self):
         if self.loan_amount <= 0:
             raise UserError('Please Enter a valid Loan amount')
 
+    @api.constrains('installment_qty')
+    def _check_installment(self):
+        if self.installment_qty <= 0:
+            raise UserError('Please Enter a valid Number of installment')
+
     @api.constrains('due_day')
-    def _check_loan_amount(self):
+    def _check_due_day(self):
         if self.due_day <= 0:
             raise UserError('Please Enter a Due Date')
 
@@ -77,6 +101,31 @@ class AispLoan(models.Model):
             if rec.loan_amount > rec.package_price_total or rec.loan_amount < 0.00:
                 raise ValidationError(
                     _("Installment amount should not be greater than the total invoice amount or less than 0.00!"))
+
+    @api.depends('aisp_id')
+    def _compute_total_advance_remaining(self):
+        for rec in self:
+            advance_records = self.env['brac.advance.management'].search([('aisp_id', '=', rec.aisp_id.id), ('state', '=', 'approved')])
+            rec.total_advance_remaining = sum(advance_records.mapped('remaining_amount'))
+
+    @api.depends('loan_amount', 'installment_qty')
+    def compute_installment_amount(self):
+        for rec in self:
+            if rec.installment_qty == 0:
+                rec.installment_amount = 0
+
+            else:
+                rec.installment_amount = round(rec.loan_amount / rec.installment_qty, 2)
+
+    @api.depends('installment_line_ids.status', 'installment_line_ids.amount')
+    def compute_paid_amount(self):
+        for rec in self:
+            rec.paid_amount = sum(rec.installment_line_ids.filtered(lambda line: line.status == 'paid').mapped('amount'))
+
+    @api.depends('loan_amount', 'paid_amount')
+    def compute_remaining_amount(self):
+        for rec in self:
+            rec.remaining_amount = rec.loan_amount - rec.paid_amount
 
     @api.model
     def create(self, values):

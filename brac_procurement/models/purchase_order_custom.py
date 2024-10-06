@@ -1,9 +1,7 @@
 import re
+
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError
-from odoo.exceptions import UserError
-from datetime import datetime
-from markupsafe import Markup
 
 
 class PurchaseOrder(models.Model):
@@ -58,8 +56,6 @@ class PurchaseOrder(models.Model):
         copy=True, auto_join=True
     )
 
-    # delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
-
     delivery_schedule_ids = fields.One2many(
         comodel_name='purchase.delivery.schedule',
         inverse_name='purchase_id',
@@ -77,6 +73,7 @@ class PurchaseOrder(models.Model):
             limit=1,
         ),
     )
+    framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
     # has_rfq_id = fields.Boolean(string='Has RFQ', default=False)
     #
     # # rfq_zero = fields.Boolean(compute='_compute_rfq_zero', string='RFQ Zero', default=False)
@@ -86,6 +83,46 @@ class PurchaseOrder(models.Model):
     body = fields.Text(string="Message body")
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
+
+    def validate_po_price_and_quantity(self, vals):
+        """Validate po line quantity and unit price same as Purchase Requisition"""
+        rfq_id = vals.get('rfq_id')
+        if not rfq_id:
+            raise ValidationError(_("RFQ id not found"))
+
+        rfq_obj = self.env['request.for.quotation'].browse(rfq_id)
+
+        for order_line in vals.get('order_line'):
+            for line in rfq_obj.req_ids:
+                for req_line in line.line_ids:
+                    if (req_line.product_id.id == order_line[2].get('product_id')
+                            and req_line.id == order_line[2].get('requisition_line_ids')):
+                        if order_line[2].get('price_unit') > req_line.price_unit:
+                            raise ValidationError(_(
+                                f"{req_line.product_id.name} - {order_line[2].get('price_unit')} - req {line.id}"
+                                f"Unit price not more than Purchase requisition "
+                                f" in Purchase Order."
+                            ))
+                        if order_line[2].get('product_qty') > req_line.product_uom_qty:
+                            raise ValidationError(_(
+                                f"{req_line.product_id.name} - {order_line[2].get('product_qty')} - req {line.id}"
+                                f"Quantity not more than Purchase requisition "
+                                f"in Purchase Order."
+                            ))
+
+    @api.model
+    def create(self, vals):
+        self.validate_po_price_and_quantity(vals)
+
+        res = super(PurchaseOrder, self).create(vals)
+
+        # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
+        if res.copy_from_rfq:
+            res.action_copy_from_rfq()
+        elif not res.copy_from_rfq:
+            res.delivery_schedule_ids.unlink()
+
+        return res
 
     """HTML template replace with dynamic value and make table"""
 
@@ -149,18 +186,6 @@ class PurchaseOrder(models.Model):
 
     """HTML template replace with dynamic value"""
 
-    def create(self, vals):
-        # Call the parent's create method to handle default behavior (including sequence generation)
-        po = super(PurchaseOrder, self).create(vals)
-
-        # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
-        if po.copy_from_rfq:
-            po.action_copy_from_rfq()
-        elif not po.copy_from_rfq:
-            po.delivery_schedule_ids.unlink()
-
-        return po
-
     def write(self, vals):
         result = super(PurchaseOrder, self).write(vals)
 
@@ -214,11 +239,6 @@ class PurchaseOrder(models.Model):
                 # If the next stage is the final stage, call `button_confirm` instead of just writing the state
                 record.write({'stage_id': next_stage.id})
                 record.order_line.state = 'draft'
-                # if next_stage == final_stage:
-                #     record.button_confirm()  # Call the parent class method for final approval
-                # else:
-                #     # If not final, move to the next stage
-                #     record.write({'stage_id': next_stage.id, 'state': 'draft'})
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
@@ -246,63 +266,10 @@ class PurchaseOrder(models.Model):
             },
         }
 
-    # def button_confirm(self):
-    #     # Call super to ensure base functionality runs, but prevent automatic picking creation for lines with schedules
-    #     res = super(PurchaseOrder, self.with_context(skip_picking=True)).button_confirm()
-    #
-    #     # Process order lines to create pickings manually based on delivery schedules
-    #     for order in self:
-    #         for line in order.order_line:
-    #             if line.delivery_schedule_ids:
-    #                 # If delivery schedules exist, create a picking for each delivery schedule
-    #                 for schedule in line.delivery_schedule_ids:
-    #                     picking_vals = {
-    #                         'partner_id': order.partner_id.id,
-    #                         'picking_type_id': order.picking_type_id.id,
-    #                         'location_dest_id': schedule.delivery_place.lot_stock_id.id,
-    #                         'location_id': order.partner_id.property_stock_supplier.id,
-    #                         'scheduled_date': schedule.date,
-    #                         'origin': order.name,
-    #                         'move_ids': [(0, 0, {
-    #                             'product_id': line.product_id.id,
-    #                             'name': line.name,
-    #                             'product_uom_qty': schedule.quantity,
-    #                             'product_uom': line.product_uom.id,
-    #                             'date': schedule.date,
-    #                             'location_id': order.partner_id.property_stock_supplier.id,
-    #                             'location_dest_id': schedule.delivery_place.lot_stock_id.id,
-    #                             'purchase_line_id': line.id,
-    #                         })]
-    #                     }
-    #                     # Create a picking for each delivery schedule
-    #                     self.env['stock.picking'].create(picking_vals)
-    #
-    #             else:
-    #                 # If no delivery schedules exist, fall back to normal picking creation
-    #                 picking_vals = {
-    #                     'partner_id': order.partner_id.id,
-    #                     'picking_type_id': order.picking_type_id.id,
-    #                     'location_dest_id': order._get_destination_location(),
-    #                     'location_id': order.partner_id.property_stock_supplier.id,
-    #                     'origin': order.name,
-    #                     'move_ids': [(0, 0, {
-    #                         'product_id': line.product_id.id,
-    #                         'name': line.name,
-    #                         'product_uom_qty': line.product_qty,
-    #                         'product_uom': line.product_uom.id,
-    #                         'date': line.date_planned,
-    #                         'location_id': order.partner_id.property_stock_supplier.id,
-    #                         'location_dest_id': self._get_destination_location(),
-    #                         'purchase_line_id': line.id,
-    #                     })]
-    #                 }
-    #                 # Create a normal picking for lines without delivery schedules
-    #                 self.env['stock.picking'].create(picking_vals)
-    #
-    #     return res
-
-    #custom the _create_picking based on delivery schedule for brac odoo purchase order if the order has delivery schedule then create picking based on the schedule
     def _create_picking(self):
+        """custom the _create_picking based on delivery schedule for brac odoo purchase order if the order has delivery
+        schedule then create picking based on the schedule
+        """
         StockPicking = self.env['stock.picking']
 
         # Iterate over each purchase order
@@ -387,7 +354,6 @@ class PurchaseOrder(models.Model):
 
         return True
 
-
     def action_copy_from_rfq(self):
         """
         This method will copy delivery schedules from the associated RFQ (Request for Quotation)
@@ -436,9 +402,7 @@ class PurchaseOrderLine(models.Model):
         'brac.purchase.requisition', string='Requisition',
         default=lambda self: self.env.context.get('requisition_ids')
     )
-
     requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
-    specification = fields.Text(string='Specification')
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
     # storing the domain data in this filed
@@ -457,6 +421,8 @@ class PurchaseOrderLine(models.Model):
     )
 
     delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
+    framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
+    framework_agreement_line_id = fields.Many2one('framework.agreement.line', string='Framework Agreement Line')
 
     def _compute_display_name(self):
         for rec in self:
@@ -474,20 +440,6 @@ class PurchaseOrderLine(models.Model):
                 set(rec.order_id.order_line.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
-    # @api.onchange('lot_id')
-    # def onchange_lot_id(self):
-    #     for line in self:
-    #         line.product_id = line.lot_id.product_id.id
-    #         line.product_qty = line.lot_id.product_uom_qty
-    #         line.product_uom = line.lot_id.uom_id.id
-    #         line.price_unit = line.lot_id.price_unit
-    #         line.price_subtotal = line.lot_id.subtotal
-    #         line.specification = line.lot_id.specification
-    #         line.requisition_id = line.lot_id.requisition_id.id
-    #         line.requisition_line_id = line.lot_id.requisition_line_id.id
-
-    # preparing dynamic domain in odoo17 based on req_id (this function is for preparing domain but not used right now)
-
     @api.onchange('lot_id')
     def onchange_lot_id(self):
         """
@@ -498,26 +450,11 @@ class PurchaseOrderLine(models.Model):
                 line.product_id = line.lot_id.product_id.id
                 line.product_qty = line.lot_id.product_uom_qty
                 line.product_uom = line.lot_id.uom_id.id
-                line.price_unit = line.lot_id.price_unit
-                line.price_subtotal = line.lot_id.subtotal
-                line.specification = line.lot_id.specification
+                # line.price_unit = line.lot_id.price_unit
+                # line.price_subtotal = line.lot_id.subtotal
+                line.name = line.lot_id.specification
                 line.requisition_id = line.lot_id.requisition_id.id
                 line.requisition_line_id = line.lot_id.requisition_line_id.id
-
-    @api.onchange('product_id')
-    def _onchange_product_id(self):
-        """
-        Override default product_id onchange to respect lot_id if selected.
-        If lot_id exists, do not execute default product_id logic, else proceed with default.
-        """
-        # Check if lot_id is present; if so, bypass default behavior
-        if self.lot_id:
-            self.onchange_lot_id()  # Skip the default onchange for product_id if lot_id is set
-
-        # If lot_id is not set, proceed with default onchange behavior
-        return super(PurchaseOrderLine, self)._onchange_product_id()
-
-
 
     @api.onchange('req_ids')
     def _compute_product_domain(self):
@@ -534,23 +471,9 @@ class PurchaseOrderLine(models.Model):
             self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
 
     @api.onchange('product_id')
-    def _onchange_product_id(self):
-        if self.product_id and self.req_ids:
-            # Fetch requisition lines for the selected product
-            req_line = self.req_ids.line_ids.filtered(lambda l: l.product_id == self.product_id)
-            if req_line:
-                # Update specification and product_qty based on requisition line
-                self.specification = req_line[0].specification or ''  # Replace with your field
-                self.product_qty = req_line[0].product_uom_qty
-                self.price_unit = req_line[0].price_unit
-            else:
-                # Clear fields if no matching requisition line is found
-                self.specification = ''
-                self.product_qty = 0.0
-        else:
-            # Clear fields if no product or req_ids
-            self.specification = ''
-            self.product_qty = 0.0
+    def onchange_product_id(self):
+        super(PurchaseOrderLine, self).onchange_product_id()
+        self.onchange_lot_id()
 
     def write(self, vals):
         for line in self:

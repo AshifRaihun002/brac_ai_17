@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="milk_production_report_view" model="ir.ui.view">
+            <field name="name">Milk Production Report</field>
+            <field name="model">milk.production.report.wizard</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Milk Production Report Wizard">
+                    <group>
+                        <field name="from_date" required="1"/>
+                        <field name="to_date" required="1"/>
+                        <field name="report_type" required="1"/>
+                        <field name="animal_ids" widget="many2many_tags"
+                               options="{'no_create_edit': True, 'no_create':True}"/>
+                    </group>
+                    <footer>
+                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-outline-success"/>
+                        <button name="preview_report_data" string="Preview Report Data" type="object" class="btn-outline-warning"/>
+                        <button name="print_report_data" string="Print Data" type="object" class="btn-outline-info"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+        <record id="action_milk_production_wise_report" model="ir.actions.act_window">
+            <field name="name">Milk Production Wizard</field>
+            <field name="res_model">milk.production.report.wizard</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="milk_production_report_view"/>
+            <field name="target">new</field>
+        </record>
+        <menuitem id="milk_production_wise_report_wizard"
+                  name="Milk production wise report"
+                  action="action_milk_production_wise_report"
+                  parent="brac_animal_profile.root_brac_animal_reporting"/>
+    </data>
+</odoo>
