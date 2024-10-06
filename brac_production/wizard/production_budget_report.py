@@ -46,10 +46,12 @@ class BudgetReportWizard(models.TransientModel):
                     report_data[product][f"{calendar.month_name[int(month.month_number)]}_planned"] = 0
                     report_data[product][f"{calendar.month_name[int(month.month_number)]}_practical"] = 0
                     report_data[product][f"{calendar.month_name[int(month.month_number)]}_difference"] = 0
+                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_variance"] = 0
 
             report_data[product][f"{calendar.month_name[int(line.month)]}_planned"] += line.planned_amount
             report_data[product][f"{calendar.month_name[int(line.month)]}_practical"] += line.practical_amount
             report_data[product][f"{calendar.month_name[int(line.month)]}_difference"] += line.difference
+            report_data[product][f"{calendar.month_name[int(line.month)]}_variance"] += line.achieve_percentage
         return {
             'default_report_data': report_data,
             'default_month_names': [calendar.month_name[int(month.month_number)] for month in self.month_ids],
