@@ -160,11 +160,11 @@ class FrameworkAgreement(models.Model):
                         rfq_line.requisition_line_id.id for rfq_line in self.rfq_id.line_ids
                         if line.product_id.id == rfq_line.product_id.id), False),
                     'product_id': line.product_id.id,
-                    'specification': line.specification,
+                    # 'specification': line.specification,
                     'product_qty': line.product_uom_qty,
                     'product_uom': line.uom_id.id,
                     'price_unit': line.price_unit,
-                    'name': line.product_id.product_tmpl_id.description,
+                    'name': line.specification,
                 }) for line in self.line_ids],
             }
         }
@@ -510,7 +510,7 @@ class FrameworkAgreementLine(models.Model):
             line.product_id = line.lot_id.product_id.id
             line.product_uom_qty = line.lot_id.product_uom_qty
             line.uom_id = line.lot_id.product_id.uom_id
-            line.specification = line.lot_id.specification
+            line.name = line.lot_id.specification
             line.price_unit = line.lot_id.price_unit
 
 
