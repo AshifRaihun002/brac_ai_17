@@ -4,7 +4,6 @@ import calendar
 from datetime import datetime, date, timedelta
 
 
-
 class AdvanceWizard(models.TransientModel):
     _name = 'advance.wizard'
     _description = 'Advance Wizard'
@@ -36,6 +35,8 @@ class AdvanceWizard(models.TransientModel):
 
     from_date = fields.Date(string='From Date')
     to_date = fields.Date(string='To Date')
+
+    company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company)
 
     def _get_month_dates(self, fiscal_year, month):
         month_int = int(month)
@@ -122,3 +123,15 @@ class AdvanceWizard(models.TransientModel):
             },
             'docs': self.env['brac.advance.management'].browse(self.env.context.get('active_ids')),
         }
+
+    def preview_advance_report(self, report_type: str = 'qweb-html'):
+        report = self.env.ref('advance_for_aisp.action_brac_advance_report')
+        report.sudo().write({'report_type': report_type})
+        return report.report_action(self)
+
+    def print_advance_report(self):
+        report = self.env.ref('advance_for_aisp.action_brac_advance_report')
+        report.sudo().write({"report_type": "qweb-pdf"})
+
+        data = self.action_fetch_data()
+        return report.report_action(self, data=data)
