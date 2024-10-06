@@ -596,10 +596,13 @@ class RequestForQuotation(models.Model):
                 raise ValidationError(_("No Approval Remaining"))
 
     def action_copy_from_requisition(self):
+        """This method will copy delivery schedules from the associated Purchase Requisition(s)
+        to the Request For Quotation's delivery schedule. And `sub&sum` remaining quantity to `RFQ_line` line.
         """
-        This method will copy delivery schedules from the associated Purchase Requisition(s)
-        to the Request For Quotation's delivery schedule.
-        """
+        rfq_obj = self.env['request.for.quotation'].search([('id', '=', self.id)])
+        if not rfq_obj:
+            raise ValidationError(_('Requisition for Quotation not found.'))
+
         if not self.req_ids:
             raise ValidationError(_('Please link at least one Purchase Requisition to this RFQ.'))
 
@@ -615,6 +618,13 @@ class RequestForQuotation(models.Model):
 
             # Create corresponding RFQ Delivery Schedule records
             for requisition_schedule in requisition_schedules:
+                rfq_line_obj = rfq_obj.line_ids.filtered(
+                    lambda line: line.product_id.id == requisition_schedule.product_id.id
+                ) or None
+                if rfq_line_obj:
+                    rfq_line_obj.remaining_qty = (rfq_line_obj.product_uom_qty - requisition_schedule.delivery_qty)
+                    rfq_line_obj.selected_qty = requisition_schedule.delivery_qty
+
                 self.env['request.for.quotation.delivery.schedule'].create({
                     'rfq_id': self.id,
                     'product_id': requisition_schedule.product_id.id,
