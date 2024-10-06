@@ -28,9 +28,11 @@ class QOVendor(models.Model):
     @api.depends('cs_quotation_order_ids.rfq_id')
     def compute_rfq_lines(self):
         for rec in self:
-            rec.rfq_line_ids = list(set(rec.cs_quotation_order_ids.rfq_id.line_ids.mapped('id')) -
-                                    set(rec.cs_quotation_order_ids.qo_vender_ids.filtered(
-                                        lambda line: line.id != rec.id).mapped('lot_id.id')))
+            rec.rfq_line_ids = list(
+                set(rec.cs_quotation_order_ids.rfq_id.line_ids.mapped('id')) -
+                set(rec.cs_quotation_order_ids.qo_vender_ids.filtered(
+                    lambda line: line.id != rec.id).mapped('lot_id.id'))
+            )
 
     @api.onchange('lot_id')
     def onchange_lot_id(self):
@@ -39,7 +41,7 @@ class QOVendor(models.Model):
             line.product_id = line.lot_id.product_id
             line.specification = line.lot_id.specification
             line.product_qty = line.lot_id.product_uom_qty
-            line.unit_of_measure = line.lot_id.product_id.uom_id
+            line.unit_of_measure = line.lot_id.uom_id
             line.price_unit = line.lot_id.price_unit
             line.price_subtotal = line.product_qty * line.price_unit
 

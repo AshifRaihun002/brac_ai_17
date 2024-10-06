@@ -28,7 +28,7 @@
                         <button name="action_approve_stage" type="object" string="Approve"
                                 class="btn-success" invisible="is_approved == True"/>
                         <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
-                                invisible="is_approved == True"/>
+                                invisible="is_approved == True or state in ('draft','cancel')"/>
                         <button name="button_register_payment" string="Register Payment"
                                 groups="aisp_incentive.group_incentive_accountant" type="object"
                                 class="btn-success" invisible="is_approved != True or is_paid == True"/>

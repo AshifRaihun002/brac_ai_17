@@ -31,12 +31,12 @@
                         <button string="Approve"
                                 name="approve_requisition"
                                 type="object"
-                                class="oe_highlight" invisible="state in ('done')" />
+                                class="oe_highlight" invisible="state in ('done')"/>
                         <button name="send_back_note"
-                        string="Send Back"
-                        type="object"
-                        class="btn btn-warning"
-                        invisible="state in ('draft','done') or not is_user_approver"/>
+                                string="Send Back"
+                                type="object"
+                                class="btn btn-warning"
+                                invisible="state in ('draft','done') or not is_user_approver"/>
 
 
                         <button string="Cancel"
@@ -65,21 +65,24 @@
                             <field name="remarks" readonly="state == 'done'"/>
                         </group>
                         <notebook>
-                            <page string="Purchase Requisition Lines" >
-                                <field name="line_ids" widget="section_and_note_one2many" readonly="state in ('done', 'cancel')">
-                                    <tree editable="bottom" create="true" edit="true" delete="false" readonly = "state == 'done'">
+                            <page string="Purchase Requisition Lines">
+                                <field name="line_ids" widget="section_and_note_one2many"
+                                       readonly="state in ('done', 'cancel')">
+                                    <tree editable="bottom" create="true" edit="true" delete="false"
+                                          readonly="state == 'done'">
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
-                                        <field name="specification" readonly = "state == 'done'"/>
+                                        <field name="specification" readonly="state == 'done'"/>
                                         <field name="product_uom_qty"/>
-                                        <field name="selected_qty"/>
+                                        <field name="selected_qty" />
                                         <field name="remaining_qty"/>
-                                        <field name="price_unit" readonly = "state == 'done'"/>
+                                        <field name="price_unit" readonly="state == 'done'"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
                                         <field name="state" column_invisible="True"/>
-                                        <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object" icon="fa-building"/>
+                                        <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
+                                                icon="fa-building"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -97,8 +100,8 @@
                             <page string="Delivery Schedule">
                                 <!-- Add fields or elements for the first extra tab here -->
 
-                                <field name="delivery_schedule_ids">
-                                    <tree create ="false">
+                                <field name="delivery_schedule_ids" readonly="state=='done'">
+                                    <tree create="false">
                                         <field name="product_id"/>
                                         <field name="uom_id"/>
                                         <field name="assign_person"/>
@@ -107,7 +110,6 @@
                                         <field name="accepted_date"/>
                                         <field name="receive_date"/>
                                         <field name="delivery_place"/>
-                                        <field name="source_location"/>
                                     </tree>
                                 </field>
 
@@ -116,7 +118,7 @@
                             <page string="Approval History">
                                 <!-- Add fields or elements for the second extra tab here -->
 
-                                <field name="approval_history_ids">
+                                <field name="approval_history_ids" readonly="True">
                                     <tree create ="false">
                                         <field name="stage_id"/>
                                         <field name="action_type"/>
@@ -132,10 +134,10 @@
 
                     <footer>
                     </footer>
-                     <div class="oe_chatter" style="max-width: 40%; margin: 0 auto; padding: 10px;">
+                    <div class="oe_chatter" style="max-width: 40%; margin: 0 auto; padding: 10px;">
                         <field name="message_follower_ids" widget="mail_followers"/>
                         <field name="message_ids" widget="mail_thread"/>
-                     </div>
+                    </div>
                 </form>
             </field>
         </record>
@@ -153,7 +155,7 @@
                     <field name="requisition_date"/>
                     <field name="budget_code"/>
                     <field name="state"/>
-<!--                    <field name="procurement_mathod"/>-->
+                    <!--                    <field name="procurement_mathod"/>-->
                 </search>
             </field>
         </record>
@@ -193,7 +195,7 @@
         <menuitem id="menu_purchase_requisition_config" name="Configuration" parent="menu_purchase_requisition_root"
                   sequence="20"/>
 
-         Submenu for REQ Approval Config under Configuration
+        Submenu for REQ Approval Config under Configuration
         <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"
                   action="action_req_approval" sequence="11"/>
     </data>

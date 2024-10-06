@@ -1,6 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
-from odoo.odoo.fields import Command
+from odoo.fields import Command
 
 
 class AdjustmentWizard(models.TransientModel):
@@ -12,7 +12,7 @@ class AdjustmentWizard(models.TransientModel):
     advance_amount = fields.Float(string='Advance amount', related='advance_id.advance_received')
     adjusted_amount = fields.Float(string='Previous Adjusted amount', related='advance_id.adjusted_amount')
     amount = fields.Float(string='Invoice Amount')
-    remaining_amount = fields.Float(string='Remaining Amount')
+    remaining_amount = fields.Float(string='Remaining Amount', related='advance_id.remaining_amount')
 
     def adjust(self):
         lines = self.env['account.move.line']
@@ -33,7 +33,7 @@ class AdjustmentWizard(models.TransientModel):
         self.env['advance.adjustment'].create(
             {
                 'invoice_id': self.invoice_id.id,
-                'amount': self.amount,
+                'amount': self.amount if self.amount <= self.remaining_amount else self.remaining_amount,
                 'advance_id': self.advance_id.id,
                 'sale_order_ids': [Command.set(invoice_line_ids.move_id.line_ids.sale_line_ids.order_id.ids)]
             }
@@ -45,7 +45,7 @@ class AdjustmentWizard(models.TransientModel):
         for rec in self:
             if rec.amount > rec.invoice_id.amount_residual:
                 raise ValidationError(_('Amount cannot be greater than invoice Due amount.'))
-            if rec.amount > rec.advance_amount:
-                raise ValidationError(_('Amount cannot be greater than advance amount.'))
-            if rec.amount > rec.advance_amount - rec.adjusted_amount:
-                raise ValidationError(_('Amount cannot be greater than remaining advance amount.'))
+            # if rec.amount > rec.advance_amount:
+            #     raise ValidationError(_('Amount cannot be greater than advance amount.'))
+            # if rec.amount > rec.advance_amount - rec.adjusted_amount:
+            #     raise ValidationError(_('Amount cannot be greater than remaining advance amount.'))

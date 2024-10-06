@@ -119,7 +119,7 @@ access_pplan_approval_history_manager,brac.purchase.pplan.approval.history.manag
 
 
 access_purchase_registry_report_wizard,access_purchase_registry_report_wizard,model_purchase_order_report_wizard,base.group_user,1,1,1,1
-
+brac_procurement.access_brac_rfq_evaluation_criteria,access_brac_rfq_evaluation_criteria,brac_procurement.model_brac_rfq_evaluation_criteria,base.group_user,1,1,1,1
 
 
 
