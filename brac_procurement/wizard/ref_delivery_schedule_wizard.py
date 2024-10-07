@@ -13,7 +13,6 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
-
     rfq_line = fields.Many2one(
         comodel_name='request.for.quotation.line',
         string=" Request For Quotation Line",
@@ -23,17 +22,16 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
         copy=False
     )
 
-
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
     original_qty = fields.Float(string='Quantity', required=True, readonly=True)
     selected_qty = fields.Float(string='Selected Quantity', required=True, readonly=True)
-    delivery_qty = fields.Float(string='Delivery Quantity', required=True, compute='_compute_remaining_qty', readonly=False)
+    delivery_qty = fields.Float(string='Delivery Quantity', required=True, compute='_compute_remaining_qty',
+                                readonly=False)
     assigned_date = fields.Datetime(string='Assigned Date', required=True)
     accepted_date = fields.Datetime(string='Accepted Date', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
-    source_location = fields.Many2one('stock.warehouse', string='Source Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     @api.depends('selected_qty', 'original_qty')
@@ -74,14 +72,9 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
             'accepted_date': self.accepted_date,
             'receive_date': self.receive_date,
             'delivery_place': self.delivery_place.id,
-            'source_location': self.source_location.id,
         })
-
 
         # Update the selected quantity in the requisition line by adding the current delivery quantity
         rfq_line = self.rfq_line
         if rfq_line:
             rfq_line.selected_qty += self.delivery_qty  # Increment the selected quantity
-
-
-

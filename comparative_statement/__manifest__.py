@@ -32,6 +32,7 @@
         'views/cs_send_back.xml',
         'report/comparative_statement_action.xml',
         'report/comparative_statement_report_template.xml',
+        'views/purchase_order.xml'
     ],
 
     'assets': {

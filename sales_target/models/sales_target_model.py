@@ -74,7 +74,7 @@ class SalesTarget(models.Model):
         ], order='sequence', limit=1).id,
                                         help="Current approval stage.")
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
-                                 help="Indicates if the culling process is fully approved.")
+                                 help="Indicates if the Sales target is fully approved.")
     target_achieved_percentage = fields.Float(string="Target Achieved Percentage",
                                               compute='_compute_target_achieved_percentage', store=True)
     aisp_sales_target_line_ids = fields.One2many('brac.aisp.sales.target.line', 'sales_target_id',

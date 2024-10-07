@@ -18,11 +18,11 @@
                             <field name="accepted_date"/>
                             <field name="receive_date"/>
                             <field name="delivery_place"/>
-                            <field name="source_location"/>
                         </group>
                     </sheet>
                     <footer>
-                        <button name="action_create_delivery_schedule_rfq" string="Save Data" type="object" class="btn-primary"/>
+                        <button name="action_create_delivery_schedule_rfq" string="Save Data" type="object"
+                                class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>

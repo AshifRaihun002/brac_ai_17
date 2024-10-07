@@ -111,5 +111,13 @@
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_comparative_statement_tree"/>
     </record>
+    <!-- action menu for cs approve   -->
+    <record id="cs_approval_history_action" model="ir.actions.act_window">
+            <field name="name">CS Approval</field>
+            <field name="res_model">approval.config</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{'default_approval_type': 'cs','default_has_employee_id': 1}</field>
+            <field name="domain">[('approval_type', '=', 'cs')]</field>
+        </record>
 
 </odoo>

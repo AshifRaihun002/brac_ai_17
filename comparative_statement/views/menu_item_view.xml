@@ -15,6 +15,9 @@
     <!-- Menu Item -->
     <menuitem id="menu_comparative_statement" name="Comparative Statement" parent="brac_procurement.menu_procurement"
               action="comparative_statement_action" sequence="11"/>
+    <!-- Menu Item for cs approve -->
+    <menuitem id="menu_cs_approval_config" name="CS Approval Config" parent="purchase.menu_purchase_config"
+                  action="cs_approval_history_action" sequence="10"/>
 
    <!-- Menu Item -->
 <!--    <menuitem id="menu_on_rfq_comparative_statement" name="Comparative Statement" parent="purchase.menu_purchase_root"-->

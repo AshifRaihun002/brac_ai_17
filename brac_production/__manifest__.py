@@ -27,11 +27,19 @@ Long description of module's purpose
         'data/other_qc_mail_tmeplate.xml',
         'data/ir_sequence.xml',
         'data/ir_cron_data.xml',
+
+        'report/breed_wise_monthly_production_report.xml',
+        'report/production_budget_monthly_report.xml',
+
         'views/production_grouping.xml',
         'views/production_planning.xml',
         'views/mrp_production_view.xml',
         'views/quality_check_view.xml',
-        'views/brac_qc_view.xml'
+        'views/production_budget.xml',
+        'views/brac_qc_view.xml',
+        'wizard/breed_wise_wizard_view.xml',
+        'wizard/send_back_view.xml',
+        'wizard/production_budget_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

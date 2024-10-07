@@ -2,6 +2,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from datetime import datetime
 
+
 class RfqApprovalHistory(models.Model):
     _name = 'rfq.approval.history'
     _inherit = ['mail.thread']
@@ -11,7 +12,8 @@ class RfqApprovalHistory(models.Model):
     stage_id = fields.Many2one('approval.line', string='Approval Stage')
     user_id = fields.Many2one('res.users', 'Action Taken By', default=lambda self: self.env.user)
     action_type = fields.Selection(
-        [   ('create', 'Create'),
+        [
+            ('create', 'Create'),
             ('authorized', 'Authorized'),
             ('sent_back', 'Sent Back')
         ],
@@ -26,7 +28,6 @@ class RfqApprovalHistory(models.Model):
         copy=False
     )
     note = fields.Text('Note', translate=True)
-
 
 
 class ApprovalLine(models.Model):
