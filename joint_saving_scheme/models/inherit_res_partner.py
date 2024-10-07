@@ -8,6 +8,7 @@ class JSSInheritAISP(models.Model):
 
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', compute='_compute_eligible_for_jss',
                                       default=False)
+    opening_jss_amount = fields.Float(string='Opening JSS Amount')
     total_jss_amount = fields.Integer(string='Total JSS Amount', store=True)
     jss_start_date = fields.Datetime(string='JSS Start Date', readonly=True)
 
@@ -35,8 +36,6 @@ class JSSInheritAISP(models.Model):
                         rec.jss_start_date = fields.Date.today()
                     rec.eligible_for_jss = True
 
-
-
     def _calculate_total_years(self):
         if self.date_of_joining:
             join_date = fields.Date.from_string(self.date_of_joining)
@@ -46,11 +45,11 @@ class JSSInheritAISP(models.Model):
             return total_years
         return 0
 
-    @api.depends('eligible_for_jss')
+    @api.depends('eligible_for_jss', 'opening_jss_amount')
     def _compute_total_jss_amount(self):
         sale_order = self.env['sale.order'].sudo()
         for record in self:
             sale_orders = sale_order.search([('partner_id', '=', record.id)])
             total_brac_contribution = sum(sale_orders.mapped('brac_contribution_jss'))
             total_aisp_contribution = sum(sale_orders.mapped('aisp_contribution_jss'))
-            record.total_jss_amount = total_brac_contribution + total_aisp_contribution
+            record.total_jss_amount = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
