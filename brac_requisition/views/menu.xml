@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <menuitem id="brac_requisition_root_menu"
+              name="Requisition"
+              web_icon="brac_requisition,static/img/icon.png"
+              sequence="30"/>
+</odoo>

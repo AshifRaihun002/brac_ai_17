@@ -10,11 +10,6 @@
                     <field name="is_animal_product"/>
                     <label for="is_animal_product"/>
                 </span>
-
-                <span class="d-inline-block">
-                    <field name="is_straw_product"/>
-                    <label for="is_straw_product"/>
-                </span>
             </xpath>
 
             <xpath expr="//sheet/notebook/page[@name='general_information']/group[1]/group[1]/field[@name='detailed_type']"
