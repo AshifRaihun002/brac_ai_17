@@ -7,8 +7,7 @@
             <field name="arch" type="xml">
                 <form string="Budget Report Wizard">
                     <group>
-                        <field name="fiscal_year_id"/>
-                        <field name="bull_station_ids" widget="many2many_tags"/>
+                        <field name="production_budget_id"/>
                         <field name="month_ids" widget="many2many_tags"/>
                     </group>
                     <footer>
