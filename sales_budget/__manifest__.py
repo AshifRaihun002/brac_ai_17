@@ -26,6 +26,7 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'views/menus.xml',
         'views/sales_budget_view.xml',
+        'wizard/sales_budget_wizard_view.xml',
 
 
     ],
