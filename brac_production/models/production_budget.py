@@ -134,6 +134,13 @@ class ProductionBudgetLine(models.Model):
     difference = fields.Float(string="Difference", compute='_compute_difference', default=0.0)
     achieve_percentage = fields.Float(string="Achieve Percentage", compute='_compute_achieve_percentage', default=0.0)
 
+    @api.constrains('product_id', 'month', 'production_budget_id')
+    def _check_unique_combination(self):
+        if self.search_count([('product_id', '=', self.product_id.id), ('month', '=', self.month),
+                              ('production_budget_id.bull_station_id', '=', self.production_budget_id.bull_station_id.id)]) > 1:
+            raise ValidationError(_('The combination of product and month must be unique!'))
+
+    @api.depends('planned_amount', 'practical_amount', 'month')
     def calculate_practical_amount(self):
         production_sudo = self.env['mrp.production'].sudo()
         for record in self:
