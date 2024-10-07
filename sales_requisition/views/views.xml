@@ -218,12 +218,14 @@
                   name="Material Requisition (From ASC)"
                   parent="menu_inventory_requisition"
                   action="action_material_requisition_non_saleable_asc"
+                  groups="sales_requisition.group_requisition_non_salable_to_asc"
                   sequence="3"/>
 
         <menuitem id="submenu_material_requisition_non_saleable"
                   name="Material Requisition (From Lab)"
                   parent="menu_inventory_requisition"
                   action="action_material_requisition_non_saleable_lab"
+                  groups="sales_requisition.group_requisition_non_salable_to_lab"
                   sequence="4"/>
     </data>
 </odoo>
