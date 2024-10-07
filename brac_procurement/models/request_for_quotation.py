@@ -124,13 +124,6 @@ class RequestForQuotationDeliverySchedule(models.Model):
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
-    # def unlink(self):
-    #     for rec in self:
-    #         rec.rfq_line_id.remaining_qty += rec.delivery_qty
-    #         rec.rfq_line_id.selected_qty -= rec.delivery_qty
-    #     # Proceed with deletion after custom logic
-    #     return super(RequestForQuotationDeliverySchedule, self).unlink()
-
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
         for schedule in self:

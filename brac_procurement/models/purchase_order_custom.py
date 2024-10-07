@@ -530,12 +530,15 @@ class PurchaseDeliverySchedule(models.Model):
         index=True,
         copy=False
     )
+    purchase_order_line = fields.Many2one('purchase.order.line', string='Purchase Qrder Line')
+    rfq_line_id = fields.Many2one('request.for.quotation.line', string='Request For Quotation Line')
     product_id = fields.Many2one('product.product', string='Product', ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
-    date = fields.Date('Scheduled Delivery Date', required=True)
-    quantity = fields.Float('Scheduled Quantity', required=True)
+    date = fields.Date('Receive Date', required=True)
+    quantity = fields.Float('Delivery Quantity', required=True)
     order_line_id = fields.Many2one('purchase.order.line', string="Purchase Order Line", required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     @api.constrains('product_id', 'quantity')
     def _check_product_and_qty(self):

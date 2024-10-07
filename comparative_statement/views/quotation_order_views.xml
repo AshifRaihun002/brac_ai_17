@@ -24,7 +24,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button string="RFQ" class="oe_stat_button" type="object" icon="fa-file-text"
+                        <button string="Purchase Order" class="oe_stat_button" type="object" icon="fa-file-text"
                                 name="action_get_po">
 <!--                            <field string="Comparative Statement" name="cs_line_count" widget="statinfo"/>-->
                         </button>

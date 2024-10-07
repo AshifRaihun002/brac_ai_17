@@ -13,11 +13,14 @@ class DeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
-    requisition_line = fields.Many2one(comodel_name='brac.purchase.requisition.line', string=" Requisition Line Ref",
-                                       required=True,
-                                       ondelete='cascade',
-                                       index=True,
-                                       copy=False)
+    requisition_line = fields.Many2one(
+        comodel_name='brac.purchase.requisition.line',
+        string=" Requisition Line Ref",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
@@ -81,11 +84,14 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
-    order_line = fields.Many2one(comodel_name='purchase.order.line', string=" Purchase Order Line",
-                                 required=True,
-                                 ondelete='cascade',
-                                 index=True,
-                                 copy=False)
+    order_line = fields.Many2one(
+        comodel_name='purchase.order.line',
+        string=" Purchase Order Line",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')

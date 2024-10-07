@@ -32,11 +32,6 @@ class PurchaseOrderLine(models.Model):
 
     quotation_line_id = fields.Many2one('cs.quotation.order.vendor')
 
-    # @api.model_create_multi
-    # def create(self, vals):
-    #     res = super().create(vals)
-    #     res._onchange_quotation_line_id()
-
     @api.onchange('quotation_line_id', 'product_id')
     def _onchange_quotation_line_id(self):
         for rec in self:
