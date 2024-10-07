@@ -47,15 +47,41 @@ class BudgetReportWizard(models.TransientModel):
                     report_data[warehouse][product] = {}
                     for month in self.month_ids:
                         report_data[warehouse][product][f"{calendar.month_name[int(month.month_number)]}_unit"] = 0
-                        report_data[warehouse][product][f"{calendar.month_name[int(month.month_number)]}_budget"] = 0
-                        report_data[warehouse][product][f"{calendar.month_name[int(month.month_number)]}_actual"] = 0
                         report_data[warehouse][product][
-                            f"{calendar.month_name[int(month.month_number)]}_difference"] = 0
+                            f"{calendar.month_name[int(month.month_number)]}_budget_unit"] = 0
+                        report_data[warehouse][product][
+                            f"{calendar.month_name[int(month.month_number)]}_actual_unit"] = 0
+                        report_data[warehouse][product][
+                            f"{calendar.month_name[int(month.month_number)]}_variance_unit"] = 0
+                        report_data[warehouse][product][
+                            f"{calendar.month_name[int(month.month_number)]}_percentage_unit"] = 0
+
+                        report_data[warehouse][product][
+                            f"{calendar.month_name[int(month.month_number)]}_budget_amount"] = 0
+                        report_data[warehouse][product][
+                            f"{calendar.month_name[int(month.month_number)]}_actual_amount"] = 0
+                        report_data[warehouse][product][
+                            f"{calendar.month_name[int(month.month_number)]}_variance_amount"] = 0
+                        report_data[warehouse][product][
+                            f"{calendar.month_name[int(month.month_number)]}_percentage_amount"] = 0
+
                 report_data[warehouse][product][f"{calendar.month_name[int(line.month)]}_unit"] += line.unit
-                report_data[warehouse][product][f"{calendar.month_name[int(line.month)]}_budget"] += line.budget
-                report_data[warehouse][product][f"{calendar.month_name[int(line.month)]}_actual"] += line.actual
+                report_data[warehouse][product][f"{calendar.month_name[int(line.month)]}_budget_unit"] += line.budget
+                report_data[warehouse][product][f"{calendar.month_name[int(line.month)]}_actual_unit"] += line.actual
                 report_data[warehouse][product][
-                    f"{calendar.month_name[int(line.month)]}_difference"] += line.budget - line.actual
+                    f"{calendar.month_name[int(line.month)]}_variance_unit"] += line.budget - line.actual
+                report_data[warehouse][product][
+                    f"{calendar.month_name[int(month.month_number)]}_percentage_unit"] = line.actual / line.budget * 100 if line.budget > 0 else 0
+                report_data[warehouse][product][
+                    f"{calendar.month_name[int(line.month)]}_budget_amount"] += line.budget * line.unit
+                report_data[warehouse][product][
+                    f"{calendar.month_name[int(line.month)]}_actual_amount"] += line.actual * line.unit
+                report_data[warehouse][product][
+                    f"{calendar.month_name[int(line.month)]}_variance_amount"] += (
+                                                                                              line.budget - line.actual) * line.unit
+                report_data[warehouse][product][
+                    f"{calendar.month_name[int(month.month_number)]}_percentage_amount"] = line.actual / line.budget * 100 if line.budget > 0 else 0
+
         return {
             'default_report_data': report_data,
             'default_month_names': [calendar.month_name[int(month.month_number)] for month in self.month_ids],
