@@ -22,7 +22,7 @@ class PurchaseRequisitionLine(models.Model):
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', default=1, required=True)
     selected_qty = fields.Float(
-        string='Selected Quantity', required=True, compute='compute_delivery_schedule_qty', store=True
+        string='Selected Quantity', compute='compute_delivery_schedule_qty', store=True
     )
     remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
     price_unit = fields.Float(string='Unit Price', readonly=False)
@@ -162,12 +162,6 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     # Overriding the unlink() method to add custom functionality
-    def unlink(self):
-        for rec in self:
-            rec.requisition_line.remaining_qty += rec.delivery_qty
-            rec.requisition_line.selected_qty -= rec.delivery_qty
-        # Proceed with deletion after custom logic
-        return super(PurchaseRequisitionDeliverySchedule, self).unlink()
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):

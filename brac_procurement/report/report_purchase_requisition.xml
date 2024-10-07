@@ -213,7 +213,7 @@
                                         <span t-field="schedule_line.assign_person.name"/>
                                     </th>
                                     <td t-attf-class="b-rm-l b-rm-b">Assigned Date:
-                                        <span t-esc="schedule_line.assigned_date.strftime('%m-%d-%Y')"/>
+                                        <span t-if="schedule_line.assigned_date" t-esc="schedule_line.assigned_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                 </tr>
 

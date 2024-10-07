@@ -371,19 +371,13 @@ class PurchaseOrder(models.Model):
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
-    # req_ids = fields.Many2one(
-    #     'brac.purchase.requisition', string='Requisition',
-    #     default=lambda self: self.env.context.get('requisition_ids')
-    # )
-    # requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
-    # storing the domain data in this filed
-    # product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain')
     lot_id = fields.Many2one(
         'request.for.quotation.line',
         string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
+    rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
     requisition_id = fields.Many2one(
         comodel_name='brac.purchase.requisition',
         string='Purchase Requisition', related='requisition_line_id.requisition_id'
@@ -435,20 +429,6 @@ class PurchaseOrderLine(models.Model):
                 line.name = line.lot_id.specification
                 line.requisition_id = line.lot_id.requisition_id.id
                 line.requisition_line_id = line.lot_id.requisition_line_id.id
-
-    # @api.onchange('req_ids')
-    # def _compute_product_domain(self):
-    #     if self.req_ids:
-    #         # Gather all product_ids from the requisition lines
-    #         product_ids = self.req_ids.mapped('line_ids.product_id').ids
-    #         self.product_domain_ids = [(6, 0, product_ids)]
-    #     else:
-    #
-    #         # No requisition IDs means no products should be available
-    #         # self.product_domain_ids = [(6, 0, [])]
-    #
-    #         # No requisition IDs means show all products
-    #         self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
 
     @api.onchange('product_id')
     def onchange_product_id(self):

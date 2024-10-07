@@ -69,11 +69,6 @@ class DeliveryScheduleWizard(models.TransientModel):
             'delivery_place': self.delivery_place.id,
         })
 
-        # Update the selected quantity in the requisition line by adding the current delivery quantity
-        requisition_line = self.requisition_line
-        if requisition_line:
-            requisition_line.selected_qty += self.delivery_qty  # Increment the selected quantity
-
 
 class PurchaseDeliveryScheduleWizard(models.TransientModel):
     _name = 'purchase.delivery.schedule.wizard'

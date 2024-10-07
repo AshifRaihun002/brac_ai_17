@@ -106,8 +106,8 @@
                                         <field name="uom_id"/>
                                         <field name="assign_person"/>
                                         <field name="delivery_qty"/>
-                                        <field name="assigned_date"/>
-                                        <field name="accepted_date"/>
+                                        <field name="assigned_date" column_invisible="1"/>
+                                        <field name="accepted_date" column_invisible="1"/>
                                         <field name="receive_date"/>
                                         <field name="delivery_place"/>
                                     </tree>
