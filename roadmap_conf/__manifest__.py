@@ -32,5 +32,6 @@ Long description of module's purpose
     'demo': [
         'demo/demo.xml',
     ],
+    'license': 'LGPL-3'
 }
 # -*- coding: utf-8 -*-

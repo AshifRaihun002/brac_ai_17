@@ -5,7 +5,7 @@ class RearingLine(models.Model):
     _name = 'rearing.line'
     _description = 'Rearing Line'
 
-    date = fields.Date(string="Rearing Start Date", required=True)
+    date = fields.Date(string="Date", required=True)
     body_weight = fields.Float(string="Body Weight", help="Body Weight of the Animal")
     height = fields.Float(string="Height", help="Height of the Animal")
     testicular_size = fields.Float(string="Testicular Size", help="Testicular Size of the Animal")

@@ -19,7 +19,7 @@ Long description of module's purpose
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
-                'joint_saving_scheme', 'quality_control', 'area_sales_center'],
+                'joint_saving_scheme', 'quality_control', 'area_sales_center', 'brac_requisition'],
 
     # always loaded
     'data': [
@@ -54,4 +54,5 @@ Long description of module's purpose
     'demo': [
         'demo/demo.xml',
     ],
+    'license': 'LGPL-3',
 }
