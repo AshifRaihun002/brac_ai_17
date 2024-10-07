@@ -6,6 +6,7 @@ class QuotationOrder(models.Model):
     _name = 'cs.quotation.order'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Quotation Order'
+    _order = 'name desc'
 
     name = fields.Char(
         string='Quotation ID',

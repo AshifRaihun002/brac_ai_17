@@ -39,20 +39,35 @@ class BudgetReportWizard(models.TransientModel):
             raise ValidationError("No budget lines found for the selected criteria.")
 
         for line in budget_lines:
+            bull_station = line.production_budget_id.bull_station_id.name
             product = line.product_id.name
-            if product not in report_data:
-                report_data[product] = {}
-                for month in self.month_ids:
-                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_planned"] = 0
-                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_practical"] = 0
-                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_difference"] = 0
+            if bull_station not in report_data:
+                report_data[bull_station] = {}
+                if product not in report_data[bull_station]:
+                    report_data[bull_station][product] = {}
+                    for month in self.month_ids:
+                        report_data[bull_station][product]['bull_station'] = bull_station
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_planned"] = 0
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_practical"] = 0
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_difference"] = 0
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_variance"] = 0
 
-            report_data[product][f"{calendar.month_name[int(line.month)]}_planned"] += line.planned_amount
-            report_data[product][f"{calendar.month_name[int(line.month)]}_practical"] += line.practical_amount
-            report_data[product][f"{calendar.month_name[int(line.month)]}_difference"] += line.difference
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_planned"] += line.planned_amount
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_practical"] += line.practical_amount
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_difference"] += line.difference
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_variance"] += line.achieve_percentage
         return {
             'default_report_data': report_data,
             'default_month_names': [calendar.month_name[int(month.month_number)] for month in self.month_ids],
+
         }
 
     def print_excel_budget_report(self):

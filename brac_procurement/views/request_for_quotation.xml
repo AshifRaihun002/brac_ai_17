@@ -83,7 +83,7 @@
                                         <field name="product_id"/>
                                         <field name="specification"/>
                                         <field name="product_uom_qty"/>
-                                        <field name="selected_qty"/>
+                                        <field name="selected_qty" invisible="1"/>
                                         <field name="remaining_qty"/>
                                         <field name="price_unit"/>
                                         <field name="uom_id"/>

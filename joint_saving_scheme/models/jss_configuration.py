@@ -5,6 +5,15 @@ class JSSEligibleProduct(models.Model):
     _inherit = 'product.template'
 
     is_eligible_jss = fields.Boolean(string='Is Semen', default=False)
+
+    @api.onchange('is_eligible_jss')
+    def _onchange_is_eligible_jss(self):
+        for rec in self:
+            if rec.is_eligible_jss:
+                rec.tracking = 'lot'
+            else:
+                rec.tracking = 'none'
+
     # jss_configuration_id = fields.Many2one(
     #     'res.config.settings',
     #     string='JSS Configuration',

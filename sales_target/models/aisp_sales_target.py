@@ -99,8 +99,7 @@ class AISPSalesTargetLine(models.Model):
         required=True,
         help="Select a month for which the target is set."
     )
-    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage',
-                                         store=True)
+    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage')
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):
@@ -143,7 +142,7 @@ class AISPSalesTargetLine(models.Model):
         """Get selection for month field dynamically."""
         return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
 
-    @api.depends('target_value', 'target_achieved', 'month')
+    @api.depends('target_value', 'month')
     def _compute_completion_percentage(self):
         SaleOrder = self.env['sale.order']
         for record in self:
