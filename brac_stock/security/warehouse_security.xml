@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="warehouse_wise_brac_stock_rule" model="ir.rule">
+            <field name="name">Warehouse Wise Stock Rule</field>
+            <field name="model_id" ref="stock.model_stock_warehouse"/>
+            <field name="groups" eval="[Command.set([ref('base.group_user')])]"/>
+            <field name="domain_force">[('id','in', warehouse_ids)]</field>
+        </record>
+
+        <record id="warehouse_rule_erp_manager" model="ir.rule">
+            <field name="name">Warehouse rule erp manager</field>
+            <field name="model_id" ref="stock.model_stock_warehouse"/>
+            <field name="groups" eval="[Command.set([ref('base.group_erp_manager')])]"/>
+            <field name="domain_force">[(1,'=',1)]</field>
+        </record>
+    </data>
+</odoo>
