@@ -90,8 +90,10 @@ class TransferDistribution(models.Model):
     requisition_id = fields.Many2one('sales.requisition', string="Requisition")
     state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('cancel', 'Cancelled')],
                              string="State", default='draft', readonly=True)
-    ln2_distribution_type = fields.Selection([('to_asc', 'To ASC'), ('asc_to_aisp', 'ASC to AISP')],
+    ln2_distribution_type = fields.Selection([('to_da', 'To DA'), ('to_asc', 'To ASC'), ('asc_to_aisp', 'ASC to AISP')],
                                              string='LN2 Distribution Type', tracking=True)
+    semen_distribution_type = fields.Selection([('to_da', 'To DA'), ('to_asc', 'To ASC')],
+                                               string='Semen Distribution Type', tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
 
     @api.onchange('type', 'ln2_distribution_type')
@@ -101,7 +103,8 @@ class TransferDistribution(models.Model):
                 self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
                 self.source_location = False
             elif self.ln2_distribution_type == 'asc_to_aisp':
-                self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')], limit=1)
+                self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')],
+                                                                                     limit=1)
                 self.source_location = self.asc_id.warehouse_id.lot_stock_id.id
         else:
             self.destination_location = False
@@ -175,8 +178,8 @@ class TransferDistribution(models.Model):
             'location_id': self.source_location.id,
             'location_dest_id': self.destination_location.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
-                    [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
-                    limit=1).id,
+                [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                limit=1).id,
             'move_ids_without_package': picking_lines,
             'transfer_id': self.id,
             'origin': self.name,
