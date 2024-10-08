@@ -1,6 +1,18 @@
 from odoo import models, fields, api, _
 
 
+class InheritASC(models.Model):
+    _inherit = 'misl.area.sales.center'
+
+    aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
+    number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered', store=True)
+
+    @api.depends('aisp_ids')
+    def _calculated_aisp_covered(self):
+        for rec in self:
+            rec.number_of_AISP = len(rec.aisp_ids)
+
+
 class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
