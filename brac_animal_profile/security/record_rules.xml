@@ -7,4 +7,18 @@
         </field>
         <field name="groups" eval="[(4, ref('brac_animal_profile.group_animal_profile_user'))]"/>
     </record>
+
+    <record id="bull_station_wise_user_rule" model="ir.rule">
+        <field name="name">Bull Station wise User Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_bull_station"/>
+        <field name="groups" eval="[Command.set([ref('base.group_user')])]"/>
+        <field name="domain_force">[('warehouse_id','in', warehouse_ids)]</field>
+    </record>
+
+    <record id="bull_station_rule_erp_manager" model="ir.rule">
+        <field name="name">Warehouse rule erp manager</field>
+        <field name="model_id" ref="brac_animal_profile.model_bull_station"/>
+        <field name="groups" eval="[Command.set([ref('base.group_erp_manager')])]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+    </record>
 </odoo>
