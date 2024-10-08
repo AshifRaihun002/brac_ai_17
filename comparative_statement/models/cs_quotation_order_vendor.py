@@ -19,7 +19,7 @@ class QOVendor(models.Model):
     )
     tax_ids = fields.Many2many('account.tax', string='Tax')
     price_subtotal = fields.Float(string='Subtotal')
-    price_with_tax = fields.Float(string='Price with Tax', readonly=True)
+    price_with_tax = fields.Float(string='Price with Tax')
     cs_quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
     rfq_id = fields.Many2one('request.for.quotation', related='cs_quotation_order_ids.rfq_id')
     requisition_line_id = fields.Many2one('brac.purchase.requisition.line')
@@ -37,17 +37,17 @@ class QOVendor(models.Model):
                     lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
-    @api.onchange('lot_id')
-    def onchange_lot_id(self):
-
-        for line in self:
-            line.product_id = line.lot_id.product_id
-            line.specification = line.lot_id.specification
-            line.product_qty = line.lot_id.product_uom_qty
-            line.unit_of_measure = line.lot_id.uom_id
-            line.price_unit = line.lot_id.price_unit
-            line.price_subtotal = line.product_qty * line.price_unit
-            line.requisition_line_id = line.lot_id.requisition_line_id.id
+    # @api.onchange('lot_id')
+    # def onchange_lot_id(self):
+    #
+    #     for line in self:
+    #         line.product_id = line.lot_id.product_id
+    #         line.specification = line.lot_id.specification
+    #         line.product_qty = line.lot_id.product_uom_qty
+    #         line.unit_of_measure = line.lot_id.uom_id.id
+    #         line.price_unit = line.lot_id.price_unit
+    #         line.price_subtotal = line.product_qty * line.price_unit
+    #         line.requisition_line_id = line.lot_id.requisition_line_id.id
 
     @api.onchange('price_unit')
     def onchange_price_subtotal(self):
