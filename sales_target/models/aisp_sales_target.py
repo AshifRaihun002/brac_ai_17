@@ -99,8 +99,7 @@ class AISPSalesTargetLine(models.Model):
         required=True,
         help="Select a month for which the target is set."
     )
-    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage',
-                                         store=True)
+    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage')
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):

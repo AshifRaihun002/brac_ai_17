@@ -13,6 +13,7 @@
                             <field name="product_id" readonly="1"/>
                             <field name="uom_id"/>
                             <field name="assign_person"/>
+                            <field name="selected_qty"/>
                             <field name="delivery_qty"/>
                             <field name="assigned_date"/>
                             <field name="accepted_date"/>

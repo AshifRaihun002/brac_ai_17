@@ -13,19 +13,22 @@ class DeliveryScheduleWizard(models.TransientModel):
         index=True,
         copy=False)
 
-    requisition_line = fields.Many2one(comodel_name='brac.purchase.requisition.line', string=" Requisition Line Ref",
-                                       required=True,
-                                       ondelete='cascade',
-                                       index=True,
-                                       copy=False)
+    requisition_line = fields.Many2one(
+        comodel_name='brac.purchase.requisition.line',
+        string=" Requisition Line Ref",
+        required=True,
+        ondelete='cascade',
+        index=True,
+        copy=False
+    )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
     original_qty = fields.Float(string='Quantity', required=True, readonly=True)
     selected_qty = fields.Float(string='Selected Quantity', required=True, readonly=True)
     delivery_qty = fields.Float(string='Delivery Quantity', required=False, compute='_compute_remaining_qty', store=True, readonly=False)
-    assigned_date = fields.Datetime(string='Assigned Date', required=True)
-    accepted_date = fields.Datetime(string='Accepted Date', required=True)
+    assigned_date = fields.Datetime(string='Assigned Date')
+    accepted_date = fields.Datetime(string='Accepted Date')
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
@@ -69,11 +72,6 @@ class DeliveryScheduleWizard(models.TransientModel):
             'delivery_place': self.delivery_place.id,
         })
 
-        # Update the selected quantity in the requisition line by adding the current delivery quantity
-        requisition_line = self.requisition_line
-        if requisition_line:
-            requisition_line.selected_qty += self.delivery_qty  # Increment the selected quantity
-
 
 class PurchaseDeliveryScheduleWizard(models.TransientModel):
     _name = 'purchase.delivery.schedule.wizard'
@@ -82,20 +80,21 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
         comodel_name='purchase.order',
         string="Purchase Order",
         required=True,
-        ondelete='cascade',
         index=True,
         copy=False)
 
-    order_line = fields.Many2one(comodel_name='purchase.order.line', string=" Purchase Order Line",
-                                 required=True,
-                                 ondelete='cascade',
-                                 index=True,
-                                 copy=False)
+    order_line = fields.Many2one(
+        comodel_name='purchase.order.line',
+        string=" Purchase Order Line",
+        required=True,
+        index=True,
+        copy=False
+    )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
-    date = fields.Date('Scheduled Delivery Date', required=True)
     quantity = fields.Float('Scheduled Quantity', required=True)
+    date = fields.Date('Scheduled Delivery Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
 
     def action_delivery_schedule(self):
@@ -105,8 +104,9 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
         # Create delivery schedule
         self.env['purchase.delivery.schedule'].create({
             'purchase_id': self.purchase_id.id,
+            'purchase_order_line': self.order_line.id,
             'product_id': self.product_id.id,
-            'order_line_id': self.order_line.id,
+            # 'order_line_id': self.order_line.id,
             'assign_person': self.assign_person.id,
             'quantity': self.quantity,
             'date': self.date,

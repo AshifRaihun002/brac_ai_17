@@ -63,7 +63,7 @@ class ComparativeStatement(models.Model):
     )
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
 
-    @api.model_create_multi
+    @api.model
     def create(self, vals_list):
         """ Create a sequence for the student model """
         for vals in vals_list:

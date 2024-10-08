@@ -155,10 +155,7 @@ class FrameworkAgreement(models.Model):
                     'framework_agreement_id': self.id,
                     'framework_agreement_line_id': line.id,
                     'lot_id': line.lot_id.id,
-                    'req_ids': get_req_id(line),
-                    'requisition_line_ids': next((
-                        rfq_line.requisition_line_id.id for rfq_line in self.rfq_id.line_ids
-                        if line.product_id.id == rfq_line.product_id.id), False),
+                    'requisition_line_id': line.lot_id.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
                     'product_qty': line.product_uom_qty,
@@ -510,7 +507,7 @@ class FrameworkAgreementLine(models.Model):
             line.product_id = line.lot_id.product_id.id
             line.product_uom_qty = line.lot_id.product_uom_qty
             line.uom_id = line.lot_id.product_id.uom_id
-            line.name = line.lot_id.specification
+            line.specification = line.lot_id.specification
             line.price_unit = line.lot_id.price_unit
 
 

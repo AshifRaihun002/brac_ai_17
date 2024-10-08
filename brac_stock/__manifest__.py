@@ -18,17 +18,19 @@ Long description of module's purpose
     'version': '17.0.0.2',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'stock'],
+    'depends': ['base', 'stock', 'sale_stock'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+        'security/warehouse_security.xml',
         'data/mail_template.xml',
         'data/ir_cron_data.xml',
         'report/stock_report.xml',
         'views/stock_location_view.xml',
         'views/res_config_settings_view.xml',
         'views/product_template_view.xml',
+        'views/res_users_view.xml',
         'wizard/stock_report_wizard_view.xml',
     ],
     # only loaded in demonstration mode

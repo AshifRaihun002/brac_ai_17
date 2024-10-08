@@ -21,8 +21,16 @@ class PurchaseRequisitionLine(models.Model):
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', default=1, required=True)
-    selected_qty = fields.Float(string='Selected Quantity', required=True)
-    remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
+    selected_qty = fields.Float(
+        string='Selected Quantity',
+        compute='compute_delivery_schedule_qty',
+        store=True
+    )
+    remaining_qty = fields.Float(
+        string='Remaining Quantity',
+        compute='_compute_remaining_qty',
+        store=True
+    )
     price_unit = fields.Float(string='Unit Price', readonly=False)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
@@ -36,6 +44,7 @@ class PurchaseRequisitionLine(models.Model):
         ('sent_back', 'Sent Back'),
         ('cancel', "cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
+    deliver_schedule_ids = fields.One2many('purchase.requisition.delivery.schedule', 'requisition_line')
 
     def _compute_display_name(self):
         for rec in self:
@@ -45,6 +54,11 @@ class PurchaseRequisitionLine(models.Model):
     def _compute_remaining_qty(self):
         for line in self:
             line.remaining_qty = line.product_uom_qty - line.selected_qty
+
+    @api.depends('deliver_schedule_ids.delivery_qty')
+    def compute_delivery_schedule_qty(self):
+        for rec in self:
+            rec.selected_qty = sum(line.delivery_qty for line in rec.deliver_schedule_ids)
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
@@ -140,7 +154,6 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
         comodel_name='brac.purchase.requisition.line',
         string=" Requisition Line Ref",
         required=True,
-        ondelete='cascade',
         index=True,
         copy=False
     )
@@ -148,19 +161,13 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
-    assigned_date = fields.Datetime(string='Assigned Date', required=True)
-    accepted_date = fields.Datetime(string='Accepted Date', required=True)
+    assigned_date = fields.Datetime(string='Assigned Date')
+    accepted_date = fields.Datetime(string='Accepted Date')
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     # Overriding the unlink() method to add custom functionality
-    def unlink(self):
-        for rec in self:
-            rec.requisition_line.remaining_qty += rec.delivery_qty
-            rec.requisition_line.selected_qty -= rec.delivery_qty
-        # Proceed with deletion after custom logic
-        return super(PurchaseRequisitionDeliverySchedule, self).unlink()
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
