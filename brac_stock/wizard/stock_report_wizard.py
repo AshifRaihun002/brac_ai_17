@@ -99,7 +99,7 @@ class StockReportWizard(models.TransientModel):
                 distribution_to_asc_moves = self.env['stock.move.line'].sudo().search(
                     [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
                      ('location_id', '=', location_id.id), ('state', '=', 'done'),
-                     ('picking_type_id.code', '=', 'internal'), ('picking_id.is_semen_distribution', '=', True)])
+                     ('picking_type_id.code', '=', 'internal'), ('picking_id.is_semen_distribution_to_asc', '=', True)])
 
                 distribution_to_asc_qty = sum(distribution_to_asc_moves.mapped('quantity'))
 

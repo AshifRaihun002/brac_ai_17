@@ -22,75 +22,84 @@ class AISPWiseTargetAchieveXlsx(models.AbstractModel):
         report_data = data['default_report_data']
         month_names = data['default_month_names']
 
-        # Add formats
-        bold_format = workbook.add_format({'bold': True})
-        center_format = workbook.add_format({
-            'align': 'center',
-            'valign': 'vcenter',
-            'text_wrap': True  # Enable text wrapping
-        })
-        header_format = workbook.add_format({'bold': True, 'bg_color': '#FFC000', 'align': 'center', 'text_wrap': True})
+        # Formatting
+        bold_format = workbook.add_format(
+            {'bold': True, 'align': 'center', 'valign': 'vcenter', 'text_wrap': True})
+        center_format = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'text_wrap': True})
+        variance_center_format = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'text_wrap': True, 'num_format': '0.00'})
+        variance_total_format = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'text_wrap': True, 'num_format': '0.00', 'bold': True,})
+        header_format = workbook.add_format(
+            {'bold': True, 'bg_color': '#FFC000', 'align': 'center', 'valign': 'vcenter', 'text_wrap': True, 'border': 1, 'border_color': 'black'})
 
-        # Add headers
-        worksheet.write(0, 0, 'Sl No.', header_format)
-        worksheet.write(0, 1, 'Product', header_format)
+        # Write headers
+        headers = ['Sl No', 'Bull Station', 'Product']
 
-        col = 2
+        # Write merged headers for the columns (row 0 to 1)
+        col_num = 0
+        for header in headers:
+            worksheet.merge_range(0, col_num, 1, col_num, header, header_format)
+            col_num += 1
+
+        col = 3
         for month in month_names:
-            worksheet.write(0, col, f'{month} Planned', header_format)
-            worksheet.write(0, col + 1, f'{month} Practical', header_format)
-            worksheet.write(0, col + 2, f'{month} Difference', header_format)
-            col += 3
+            # Merge the month name across four columns (Planned, Practical, Difference, and Variance)
+            worksheet.merge_range(0, col, 0, col + 3, month, header_format)
+            worksheet.write(1, col, f'Planned ({month})', header_format)
+            worksheet.write(1, col + 1, f'Practical ({month})', header_format)
+            worksheet.write(1, col + 2, f'Difference ({month})', header_format)
+            worksheet.write(1, col + 3, f'Variance (%) ({month})', header_format)
+            col += 4
 
-        # Write data lines
-        row = 1
-        sl_no = 1
-        data_lines = []
+        row = 2
+        serial_no = 1
+        for bull_station, products in report_data.items():
+            for product, values in products.items():
+                worksheet.write(row, 0, serial_no, center_format)
+                worksheet.write(row, 1, bull_station, center_format)
+                worksheet.write(row, 2, product, center_format)
 
-        for product, values in report_data.items():
-            worksheet.write(row, 0, sl_no, center_format)
-            worksheet.write(row, 1, product, center_format)
+                col = 3
+                for month in month_names:
+                    worksheet.write(row, col, values.get(f'{month}_planned', 0), center_format)
+                    worksheet.write(row, col + 1, values.get(f'{month}_practical', 0), center_format)
+                    worksheet.write(row, col + 2, values.get(f'{month}_difference', 0), center_format)
+                    worksheet.write(row, col + 3, values.get(f'{month}_variance', 0), variance_center_format)
+                    col += 4
 
-            col = 2
-            line_data = {'product': product}
-            for month in month_names:
-                planned = values.get(f'{month}_planned', 0)
-                practical = values.get(f'{month}_practical', 0)
-                difference = values.get(f'{month}_difference', 0)
+                row += 1
+                serial_no += 1
 
-                worksheet.write(row, col, planned, center_format)
-                worksheet.write(row, col + 1, practical, center_format)
-                worksheet.write(row, col + 2, difference, center_format)
-
-                line_data.update({
-                    f'{month}_planned': planned,
-                    f'{month}_practical': practical,
-                    f'{month}_difference': difference,
-                })
-
-                col += 3
-
-            data_lines.append(line_data)
-            row += 1
-            sl_no += 1
-
-        # Write total row for each month
+        # Write total row
         worksheet.write(row, 0, 'Total', bold_format)
-        col = 2
-
+        col = 3
         for month in month_names:
-            total_planned = sum(line.get(f'{month}_planned', 0) for line in data_lines)
-            total_practical = sum(line.get(f'{month}_practical', 0) for line in data_lines)
-            total_difference = sum(line.get(f'{month}_difference', 0) for line in data_lines)
+            total_planned = sum(
+                values.get(f'{month}_planned', 0) for products in report_data.values() for values in
+                products.values())
+            total_practical = sum(
+                values.get(f'{month}_practical', 0) for products in report_data.values() for values in
+                products.values())
+            total_difference = sum(
+                values.get(f'{month}_difference', 0) for products in report_data.values() for values in
+                products.values())
+            total_variance = sum(
+                values.get(f'{month}_variance', 0) for products in report_data.values() for values in
+                products.values())
 
             worksheet.write(row, col, total_planned, bold_format)
             worksheet.write(row, col + 1, total_practical, bold_format)
             worksheet.write(row, col + 2, total_difference, bold_format)
-            col += 3
+            worksheet.write(row, col + 3, total_variance, variance_total_format)
+            col += 4
+
+        # 1st-index(2nd-row) BS+prodcuts-data:Head adjust
+        # worksheet.set_row(1, 30)
+        for single_row in range(0, row):
+            worksheet.set_row(single_row, 30)
 
         # Adjust column sizes
-        worksheet.set_column(0, 0, 20)
-        worksheet.set_column(1, 1, 50)
-        for each_col in range(2, col):
-            worksheet.set_column(2, each_col, 25)
-
+        worksheet.set_column(0, 0, 5)  # Sl No.
+        worksheet.set_column(1, 1, 20)  # Bull Station
+        worksheet.set_column(2, 2, 20)  # Product
+        for each_col in range(3, col):
+            worksheet.set_column(each_col, each_col, 15)  # Month columns
