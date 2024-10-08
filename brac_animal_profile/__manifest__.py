@@ -26,6 +26,7 @@ Long description of module's purpose
     'data': [
         'security/ir.model.access.csv',
         'security/security_groups.xml',
+        'security/record_rules.xml',
         'data/animal_profile_sequence.xml',
         'data/health_sequences.xml',
         'data/deworming_vaccination_mail_template.xml',
