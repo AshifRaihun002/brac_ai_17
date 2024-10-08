@@ -187,8 +187,11 @@ class TransferDistribution(models.Model):
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
 
-        if self.type == 'semen_distribution':
-            picking.is_semen_distribution = True
+        if self.type == 'semen_distribution' and self.semen_distribution_type == 'to_da':
+            picking.is_semen_distribution_to_da = True
+        if self.type == 'semen_distribution' and self.semen_distribution_type == 'to_asc':
+            picking.is_semen_distribution_to_asc = True
+
         # Link the generated picking to the requisition
         self.picking_id = picking.id
         return {
