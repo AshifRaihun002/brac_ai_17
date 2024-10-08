@@ -28,10 +28,12 @@
 
                 <!-- Optionally add the advance_id field to the form -->
                 <xpath expr="//field[@name='total_amount']" position="after">
-                    <field name="advanced_amount" readonly="1"/>
+                    <field name="advanced_amount" readonly="1"
+                           invisible="advance_ids == False or type != 'material_saleable'"/>
                 </xpath>
                 <xpath expr="//field[@name='remaining_amount']" position="after">
-                    <field name="advance_ids" readonly="1" invisible="advance_ids == False" widget="many2many_tags"/>
+                    <field name="advance_ids" readonly="1"
+                           invisible="advance_ids == False or type != 'material_saleable'" widget="many2many_tags"/>
                 </xpath>
             </field>
         </record>

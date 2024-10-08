@@ -29,10 +29,7 @@ class EmployeeLoanManagement(models.Model):
     ], default='staff', string="Loan Type", tracking=True, required=True, readonly=False)
     apply_interest = fields.Boolean(string='Interest Applicable', tracking=True)
     rate_of_interest = fields.Float(string='Rate Of interest')
-    installment_amount = fields.Integer(size=100, string='Installment Amount', required=True,
-                                        states={'draft': [('invisible', False)], 'confirm': [('readonly', True)],
-                                                'approval_pending': [('readonly', True)],
-                                                'disbursed': [('readonly', True)]})
+    installment_amount = fields.Integer(size=100, string='Installment Amount', required=True)
     number_of_installment = fields.Integer(string='Number Of Installment', compute='_compute_number_of_installments',
                                            store=True)
     loan_amount_with_interest = fields.Float(string="Loan Amount (with Interest)",
@@ -44,12 +41,6 @@ class EmployeeLoanManagement(models.Model):
         'Repayment Date',
         required=True,
         default=fields.Date.today,  # Updated default value
-        states={
-            'draft': [('invisible', False)],
-            'confirm': [('readonly', True)],
-            'approval_pending': [('readonly', True)],
-            'disbursed': [('readonly', True)]
-        }
     )
     period_type = fields.Selection([
         ('days', "Days"),
@@ -89,15 +80,10 @@ class EmployeeLoanManagement(models.Model):
         string="Approval History",
         copy=True, auto_join=True)
 
-    disbursement_date = fields.Datetime('Disbursement Date', readonly=True, copy=False,
-                                        states={'draft': [('invisible', True)], 'applied': [('invisible', True)],
-                                                'approved': [('readonly', True)], 'disbursed': [('readonly', True)]})
+    disbursement_date = fields.Datetime('Disbursement Date', readonly=True, copy=False)
 
     remaining_loan_amount = fields.Float(string="Remaining Loan", digits=(15, 2), readonly=True,
-                                         compute='_compute_loan_amount_with',
-                                         states={'draft': [('invisible', True)], 'confirm': [('invisible', True)],
-                                                 'approved': [('invisible', False)],
-                                                 'disbursed': [('invisible', False)]})
+                                         compute='_compute_loan_amount_with')
 
     loan_journal_id = fields.Many2one('account.account', string='Loan Account', required=False, stoer=True,
                                       tracking=True)
