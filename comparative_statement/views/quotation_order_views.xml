@@ -18,6 +18,8 @@
                             class="oe_hightlight btn btn-info" invisible="state in ('cancel')"/>
                     <button string="PO Generate" name="po_generate" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0"/>
+                    <button string="Create FA" name="create_fa" type="object"
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done')"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirm,done"
                            readonly="1"/>
