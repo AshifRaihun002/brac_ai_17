@@ -30,6 +30,10 @@
                                 name="action_get_po">
                             <field string="PO Count" name="po_count" widget="statinfo"/>
                         </button>
+                        <button string="Framework Agreement" class="oe_stat_button" type="object" icon="fa-list"
+                                name="fa_get_action">
+<!--                            <field string="PO Count" name="po_count" widget="statinfo"/>-->
+                        </button>
                     </div>
                     <group>
                         <field name="name"/>

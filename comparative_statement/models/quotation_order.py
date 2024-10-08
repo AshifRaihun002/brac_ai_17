@@ -132,6 +132,17 @@ class QuotationOrder(models.Model):
             },
         }
 
+    def fa_get_action(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Framework Agreement',
+            'res_model': 'framework.agreement',
+            'view_mode': 'tree,form',
+            'domain': [('quotation_order_id.id', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
     def create_fa(self):
         """Generate Framework Agreement with send context
         """
@@ -144,6 +155,7 @@ class QuotationOrder(models.Model):
                 'view_mode': 'form',
                 'view_type': 'form',
                 'context': {
+                    'default_quotation_order_id': self.id,
                     'default_rfq_id': self.rfq_id.id,
                     'default_vendor_name': self.vendor_id.id,
                     'default_line_ids': [
@@ -153,7 +165,9 @@ class QuotationOrder(models.Model):
                             'specification': line.specification,
                             'product_uom_qty': line.product_qty,
                             'price_unit': line.price_unit,
-                            'uom_id': line.unit_of_measure.id
+                            'uom_id': line.unit_of_measure.id,
+                            'qo_id': self.id,
+                            'qo_line_id': line.id,
                         }) for line in self.qo_vender_ids
                     ]
 
