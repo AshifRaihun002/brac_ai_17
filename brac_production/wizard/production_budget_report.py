@@ -7,8 +7,9 @@ class BudgetReportWizard(models.TransientModel):
     _name = 'production.budget.report.wizard'
     _description = 'Production Budget Report Wizard'
 
-    fiscal_year_id = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
-    bull_station_ids = fields.Many2many('bull.station', string='Bull Station')
+    # fiscal_year_id = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
+    # bull_station_ids = fields.Many2many('bull.station', string='Bull Station')
+    production_budget_id = fields.Many2one('brac.production.budget', string='Production', required=True)
     month_ids = fields.Many2many(
         'budget.month.selection',
         string='Select Months',
@@ -25,10 +26,8 @@ class BudgetReportWizard(models.TransientModel):
 
         # Get production budget lines based on fiscal year and bull station
         domain = [
-            ('production_budget_id.fiscal_year', '=', self.fiscal_year_id.id)
+            ('production_budget_id', '=', self.production_budget_id.id)
         ]
-        if self.bull_station_ids:
-            domain.append(('production_budget_id.bull_station_id', 'in', self.bull_station_ids.ids))
         if self.month_ids:
             domain.append(('month', 'in', self.month_ids.mapped('month_number')))
 

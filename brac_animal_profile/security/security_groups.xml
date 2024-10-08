@@ -8,21 +8,25 @@
 
         <record id="group_animal_profile_user" model="res.groups">
             <field name="name">Animal Profile User</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="category_id" ref="module_category_animal_profile"/>
         </record>
 
         <record id="group_culling_user" model="res.groups">
             <field name="name">Culling User</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="category_id" ref="module_category_animal_profile"/>
         </record>
 
         <record id="group_culling_sale_user" model="res.groups">
             <field name="name">Culling Sale Order</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="category_id" ref="module_category_animal_profile"/>
         </record>
 
         <record id="group_culling_disposal_user" model="res.groups">
             <field name="name">Culling Disposal / Death</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="category_id" ref="module_category_animal_profile"/>
         </record>
     </data>

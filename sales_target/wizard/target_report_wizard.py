@@ -163,7 +163,7 @@ class SalesTargetWizard(models.TransientModel):
                                 line_data['aisp_name'] = line.aisp_id.name
                                 line_data['aisp_id'] = line.aisp_id.id
                                 aisp_data[zone_name][region_name][line.aisp_id.id] = line_data
-                                aisp_data[zone_name][region_name][line.aisp_id.id].update(**month_records, )
+                                aisp_data[zone_name][region_name][line.aisp_id.id].update(**month_records)
 
                             target_value = line.target_value
                             achieved_value = line.target_achieved
@@ -222,14 +222,14 @@ class SalesTargetWizard(models.TransientModel):
                     'remarks': self.remarks or '',
                     'target_data': [],
                 }
+                for month_int in selected_months_numbers:
+                    month_name = calendar.month_name[int(month_int)].lower()
+                    line_data[month_name] = {}
+                    line_data[month_name]['week_names'] = []
+                    line_data[month_name]['week_data_list'] = []
                 for line in sales_target.product_sales_target_line_ids:
-
                     if int(line.month) in selected_months_numbers:
                         month_name = calendar.month_name[int(line.month)].lower()
-                        if month_name not in line_data:
-                            line_data[month_name] = {}
-                            line_data[month_name]['week_names'] = []
-                            line_data[month_name]['week_data_list'] = []
                         if self.asc_type == 'weekly':
                             if line.weekly_target_lines:
                                 len_of_weeks[month_name] = len(line.weekly_target_lines)
