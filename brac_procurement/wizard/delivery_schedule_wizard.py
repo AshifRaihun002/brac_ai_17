@@ -106,8 +106,9 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
         # Create delivery schedule
         self.env['purchase.delivery.schedule'].create({
             'purchase_id': self.purchase_id.id,
+            'purchase_order_line': self.order_line.id,
             'product_id': self.product_id.id,
-            'order_line_id': self.order_line.id,
+            # 'order_line_id': self.order_line.id,
             'assign_person': self.assign_person.id,
             'quantity': self.quantity,
             'date': self.date,

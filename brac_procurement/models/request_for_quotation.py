@@ -611,7 +611,7 @@ class RequestForQuotation(models.Model):
                 'delivery_place': schedule.delivery_place.id,
                 'uom_id': schedule.uom_id.id,
                 'rfq_line_id': line.id
-        }] for schedule in requisition_schedules]
+            }] for schedule in requisition_schedules]
 
         return True
 

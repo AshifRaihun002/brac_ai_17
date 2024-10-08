@@ -84,18 +84,26 @@ class PurchaseOrder(models.Model):
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
-    @api.model
-    def create(self, vals):
+    @api.onchange('copy_from_rfq')
+    def onchange_copy_from_requisition(self):
+        for rec in self:
+            if rec.copy_from_rfq:
+                rec.action_copy_from_rfq()
+            else:
+                rec.delivery_schedule_ids.unlink()
 
-        res = super(PurchaseOrder, self).create(vals)
-
-        # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
-        if res.copy_from_rfq:
-            res.action_copy_from_rfq()
-        elif not res.copy_from_rfq:
-            res.delivery_schedule_ids.unlink()
-
-        return res
+    # @api.model
+    # def create(self, vals):
+    #
+    #     res = super(PurchaseOrder, self).create(vals)
+    #
+    #     # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
+    #     if res.copy_from_rfq:
+    #         res.action_copy_from_rfq()
+    #     elif not res.copy_from_rfq:
+    #         res.delivery_schedule_ids.unlink()
+    #
+    #     return res
 
     """HTML template replace with dynamic value and make table"""
 
@@ -336,34 +344,45 @@ class PurchaseOrder(models.Model):
             raise ValidationError(_('Please link at least one RFQ to this Purchase Order.'))
 
         # Clear existing delivery schedules if needed
-        self.delivery_schedule_ids.unlink()
+        self.delivery_schedule_ids = [[6, 0, []]]
 
         # Loop through the linked RFQ
         for rfq in self.rfq_id:
-            # Find corresponding RFQ Delivery Schedule records
-            rfq_schedules = self.env['request.for.quotation.delivery.schedule'].search([
-                ('rfq_id', '=', rfq.id)
-            ])
-
-            # Loop through each RFQ schedule and map to the corresponding purchase order line
-            for rfq_schedule in rfq_schedules:
-                # Find the matching purchase order line based on the product
-                matching_order_line = self.order_line.filtered(lambda line: line.product_id == rfq_schedule.product_id)
-
-                if not matching_order_line:
-                    raise ValidationError(
-                        _('No matching purchase order line found for product: %s' % rfq_schedule.product_id.name))
-
-                # Create corresponding Purchase Delivery Schedule records
-                self.env['purchase.delivery.schedule'].create({
+            # # Find corresponding RFQ Delivery Schedule records
+            # rfq_schedules = self.env['request.for.quotation.delivery.schedule'].search([
+            #     ('rfq_id', '=', rfq.id)
+            # ])
+            for line in self.order_line:
+                rfq_schedules = line.lot_id.deliver_schedule_ids
+                line.deliver_schedule_ids = [[0, 0, {
                     'purchase_id': self.id,
-                    'product_id': rfq_schedule.product_id.id,
-                    'assign_person': rfq_schedule.assign_person.id,
-                    'date': rfq_schedule.receive_date,
-                    'quantity': rfq_schedule.delivery_qty,
-                    'delivery_place': rfq_schedule.delivery_place.id,
-                    'order_line_id': matching_order_line.id,  # Assign the correct purchase order line
-                })
+                    'purchase_order_line': line.id,
+                    'product_id': schedule.product_id.id,
+                    'assign_person': schedule.assign_person.id,
+                    'quantity': schedule.delivery_qty,
+                    'date': schedule.receive_date,
+                    'delivery_place': schedule.delivery_place.id
+                }] for schedule in rfq_schedules]
+
+            # # Loop through each RFQ schedule and map to the corresponding purchase order line
+            # for rfq_schedule in rfq_schedules:
+            #     # Find the matching purchase order line based on the product
+            #     matching_order_line = self.order_line.filtered(lambda line: line.product_id == rfq_schedule.product_id)
+            #
+            #     if not matching_order_line:
+            #         raise ValidationError(
+            #             _('No matching purchase order line found for product: %s' % rfq_schedule.product_id.name))
+            #
+            #     # Create corresponding Purchase Delivery Schedule records
+            #     self.env['purchase.delivery.schedule'].create({
+            #         'purchase_id': self.id,
+            #         'product_id': rfq_schedule.product_id.id,
+            #         'assign_person': rfq_schedule.assign_person.id,
+            #         'date': rfq_schedule.receive_date,
+            #         'quantity': rfq_schedule.delivery_qty,
+            #         'delivery_place': rfq_schedule.delivery_place.id,
+            #         'order_line_id': matching_order_line.id,  # Assign the correct purchase order line
+            #     })
 
         return True
 
@@ -386,10 +405,17 @@ class PurchaseOrderLine(models.Model):
         comodel_name='brac.purchase.requisition.line',
         string='Requisition Lines'
     )
-
-    delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
+    # delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
-    framework_agreement_line_id = fields.Many2one('framework.agreement.line', string='Framework Agreement Line')
+    framework_agreement_line_id = fields.Many2one(
+        comodel_name='framework.agreement.line',
+        string='Framework Agreement Line'
+    )
+    delivery_schedule_ids = fields.One2many(
+        comodel_name='purchase.delivery.schedule',
+        inverse_name='purchase_order_line',
+        string="Delivery Schedules"
+    )
 
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_requisition_amount(self):
@@ -530,13 +556,14 @@ class PurchaseDeliverySchedule(models.Model):
         index=True,
         copy=False
     )
-    purchase_order_line = fields.Many2one('purchase.order.line', string='Purchase Qrder Line')
-    rfq_line_id = fields.Many2one('request.for.quotation.line', string='Request For Quotation Line')
+    purchase_order_line = fields.Many2one('purchase.order.line', string='Purchase Order Line', required=True)
+    # rfq_line_id = fields.Many2one('request.for.quotation.line', string='Request For Quotation Line')
     product_id = fields.Many2one('product.product', string='Product', ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
-    date = fields.Date('Receive Date', required=True)
     quantity = fields.Float('Delivery Quantity', required=True)
-    order_line_id = fields.Many2one('purchase.order.line', string="Purchase Order Line", required=True)
+    date = fields.Date('Receive Date', required=True)
+    # quantity = fields.Float('Delivery Quantity', required=True)
+    # order_line_id = fields.Many2one('purchase.order.line', string="Purchase Order Line")
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 

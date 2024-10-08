@@ -131,7 +131,7 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_order_line': [(0, 0, {
                     'lot_id': line.lot_id.id,
-                    'requisition_line_id': line.requisition_line_id.id ,
+                    'requisition_line_id': line.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
                     'product_qty': line.product_qty,

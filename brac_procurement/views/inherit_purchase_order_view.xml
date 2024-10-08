@@ -41,8 +41,7 @@
             <xpath expr="//field[@name='procurement_method']" position="after">
                 <field name="rfq_id" widget="many2one"/>
                 <field name="framework_agreement_id" invisible="1"/>
-                <field name="copy_from_rfq" options="{'no_create': False, 'no_open': False}"
-                                   widget="boolean_toggle"/>
+                <field name="copy_from_rfq" options="{'no_create': False, 'no_open': False}"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="purchase_type" widget="selection" required="True"/>
@@ -145,11 +144,13 @@
                 <page string="Delivery Schedule">
                     <field name="delivery_schedule_ids">
                         <tree string="Delivery Schedule">
+                            <field name="purchase_id"/>
+                            <field name="purchase_order_line"/>
                             <field name="product_id"/>
                             <field name="assign_person"/>
                             <field name="date"/>
                             <field name="quantity"/>
-                            <field name="order_line_id"/>
+                            <field name="uom_id"/>
                             <field name="delivery_place"/>
                         </tree>
                     </field>
