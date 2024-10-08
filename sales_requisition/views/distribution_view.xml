@@ -56,8 +56,8 @@
                                         <field name="demand_quantity"/>
                                         <!--                                        <field name="delivered_quantity"/>-->
                                         <field name="product_uom_id"/>
-                                        <field name="source_location" invisible="1"/>
-                                        <field name="destination_location" invisible="1"/>
+<!--                                        <field name="source_location" invisible="1"/>-->
+<!--                                        <field name="destination_location" invisible="1"/>-->
                                     </tree>
                                 </field>
                             </page>
