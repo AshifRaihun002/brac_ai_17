@@ -59,6 +59,16 @@
             <field name="implied_ids" eval="[(4, ref('sales_requisition.group_requisition_only_view'))]"/>
         </record>
 
+        <record id="group_requisition_non_salable_to_asc" model="res.groups">
+            <field name="name">Material (Non-Salable) To ASC</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_non_salable_to_lab" model="res.groups">
+            <field name="name">Material (Non-Salable) To Lab</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
 
         <record id="group_distribution_only_view" model="res.groups">
             <field name="name"> Only View</field>

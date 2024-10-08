@@ -29,7 +29,7 @@ class EmployeeLoanManagement(models.Model):
     ], default='staff', string="Loan Type", tracking=True, required=True, readonly=False)
     apply_interest = fields.Boolean(string='Interest Applicable', tracking=True)
     rate_of_interest = fields.Float(string='Rate Of interest')
-    installment_amount = fields.Integer(size=100, string='Installment Amount', required=True)
+    installment_amount = fields.Integer(string='Installment Amount', required=True)
     number_of_installment = fields.Integer(string='Number Of Installment', compute='_compute_number_of_installments',
                                            store=True)
     loan_amount_with_interest = fields.Float(string="Loan Amount (with Interest)",
@@ -85,13 +85,13 @@ class EmployeeLoanManagement(models.Model):
     remaining_loan_amount = fields.Float(string="Remaining Loan", digits=(15, 2), readonly=True,
                                          compute='_compute_loan_amount_with')
 
-    loan_journal_id = fields.Many2one('account.account', string='Loan Account', required=False, stoer=True,
+    loan_journal_id = fields.Many2one('account.account', string='Loan Account', required=False,
                                       tracking=True)
 
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal', required=False, store=True,
                                          tracking=True)
     disbursed_date = fields.Datetime(string='Disbursed Date', readonly=True, tracking=True)
-    adjustment_account_id = fields.Many2one('account.account', string='Loan Adjust Account', required=False, stoer=True,
+    adjustment_account_id = fields.Many2one('account.account', string='Loan Adjust Account', required=False,
                                             tracking=True)
     account_move_id = fields.Many2one('account.move', string='Loan Journal Entry', tracking=True, readonly=True)
 
@@ -333,7 +333,7 @@ class EmployeeLoanManagementLine(models.Model):
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     schedule_date = fields.Date(string="Schedule Date")
-    installment = fields.Float(size=100, string='Installment Amount', readonly=True)
+    installment = fields.Float(string='Installment Amount', readonly=True)
     num_installment = fields.Integer(string="Installment No")
 
     """ Relational Fields """

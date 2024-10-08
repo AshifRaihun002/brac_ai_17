@@ -76,7 +76,7 @@ class SalesTarget(models.Model):
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the Sales target is fully approved.")
     target_achieved_percentage = fields.Float(string="Target Achieved Percentage",
-                                              compute='_compute_target_achieved_percentage', store=True)
+                                              compute='_compute_target_achieved_percentage')
     aisp_sales_target_line_ids = fields.One2many('brac.aisp.sales.target.line', 'sales_target_id',
                                                  string="AISP Sales Target Lines")
     # target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
@@ -176,19 +176,20 @@ class SalesTarget(models.Model):
         for record in self:
             record.weekly_target_quantity = int(record.yearly_sales_target_quantity / 52)
 
-    @api.depends('yearly_sales_target_quantity')
+    @api.depends('yearly_sales_target_quantity', 'product_sales_target_line_ids.target_achieved',
+                 'product_sales_target_line_ids.target_value')
     def _compute_target_achieved_percentage(self):
-        SaleOrder = self.env['sale.order'].sudo()
         for record in self:
-            total_sales = SaleOrder.search([
-                ('asc_id', '=', record.asc_id.id),
-                ('date_order', '>=', record.date_from),
-                ('date_order', '<=', record.date_to),
-                ('state', '=', 'sale')
-            ]).mapped('order_line.qty_invoiced')
-            total_sales_amount = sum(total_sales)
-            record.target_achieved_percentage = (
-                                                        total_sales_amount / record.yearly_sales_target_quantity) * 100 if record.yearly_sales_target_quantity else 0
+            if not record.product_sales_target_line_ids:
+                record.target_achieved_percentage = 0
+            target_total, target_achieved = 0, 0
+            for line in record.product_sales_target_line_ids:
+                line._compute_completion_percentage()
+                if line.target_value:
+                    target_total += line.target_value
+                    target_achieved += line.target_achieved
+
+            record.target_achieved_percentage = (target_achieved / target_total) * 100 if target_total else 0
 
     @api.model
     def create(self, vals):
@@ -241,8 +242,8 @@ class ProductSalesTargetLine(models.Model):
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='cascade')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='sales_target_id.asc_id')
-    target_value = fields.Float(string="Assigned Target")
-    target_achieved = fields.Float(string="Target Achieved", compute='_compute_completion_percentage', store=True)
+    target_value = fields.Float(string="Assigned Target", default=0.0)
+    target_achieved = fields.Float(string="Target Achieved", compute='_compute_completion_percentage')
     month = fields.Selection(
         selection=lambda self: self._get_month_selection(),
         string='Month',
@@ -251,8 +252,7 @@ class ProductSalesTargetLine(models.Model):
     )
 
     weekly_target_lines = fields.One2many('brac.weekly.target', 'target_line_id', string="Weekly Target")
-    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage',
-                                         store=True)
+    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage')
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):
@@ -285,32 +285,30 @@ class ProductSalesTargetLine(models.Model):
     def _get_month_selection(self):
         return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
 
-    @api.depends('target_value', 'month')
+    @api.depends('product_id', 'target_value', 'month')
     def _compute_completion_percentage(self):
         SaleOrder = self.env['sale.order']
         for record in self:
-            if not record.product_id:
-                record.target_value = 0
-            else:
-                start_date, end_date = self._get_month_date_range(record.sales_target_id.date_from,
-                                                                  record.sales_target_id.date_to, record.month)
-                total_sales_lines = SaleOrder.search([
-                    ('asc_id', '=', record.sales_target_id.asc_id.id),
-                    ('date_order', '>=', start_date),
-                    ('date_order', '<=', end_date),
-                    ('state', '=', 'sale')
-                ])
+            start_date, end_date = self._get_month_date_range(record.sales_target_id.date_from,
+                                                              record.sales_target_id.date_to, record.month)
+            total_sales_lines = SaleOrder.search([
+                ('asc_id', '=', record.sales_target_id.asc_id.id),
+                ('date_order', '>=', start_date),
+                ('date_order', '<=', end_date),
+                ('state', '=', 'sale')
+            ])
 
-                total_sales_amount = 0.0
-                for order in total_sales_lines:
-                    for line in order.order_line:
-                        if line.product_id.id == record.product_id.id:
-                            total_sales_amount += line.qty_invoiced if line.qty_invoiced else 0
+            total_sales_amount = 0.0
+            for order in total_sales_lines:
+                for line in order.order_line:
+                    if line.product_id.id == record.product_id.id:
+                        total_sales_amount += line.qty_invoiced if line.qty_invoiced else 0
 
-                # total_sales_amount = sum(total_sales)
-                record.target_achieved = total_sales_amount
-                record.completion_percentage = (
-                                                       total_sales_amount / record.target_value) * 100 if record.target_value else 0.0
+            # total_sales_amount = sum(total_sales)
+
+            record.target_achieved = total_sales_amount
+            record.completion_percentage = (
+                                                   total_sales_amount / record.target_value) * 100 if record.target_value else 0.0
 
     @api.model
     def unlink(self):
@@ -365,6 +363,11 @@ class ProductSalesTargetLine(models.Model):
                 })
 
     def find_days_in_month(self, start_date, end_date, day, month):
+        if not start_date or not end_date or not day or not month:
+            return []
+        if day not in ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']:
+            raise ValidationError(
+                "Invalid day of week must be in the format 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'")
         month_dict = {
             'mon': 0,
             'tue': 1,
