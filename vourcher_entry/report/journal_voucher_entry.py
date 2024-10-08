@@ -6,7 +6,7 @@ from num2words import num2words
 
 
 class JournalVoucherEntryReport(models.AbstractModel):
-    _name = 'report.brac_procurement.report_journal_voucher_entry'
+    _name = 'report.vourcher_entry.journal_voucher_report'
     _description = 'Journal Voucher Entry Report'
 
     @api.model

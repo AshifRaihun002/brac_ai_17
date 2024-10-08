@@ -201,12 +201,12 @@ class ProcurementProcess(models.Model):
         store=True
     )
 
-    @api.depends('state')
-    def compute_rfq_line_ids(self):
-        self.ensure_one()
-        self.rfq_count = self.env['request.for.quotation'].search_count(
-            [('procurement_id.id', '=', self.id)]
-        )
+    # @api.depends('state')
+    # def compute_rfq_line_ids(self):
+    #     for record in self:
+    #         record.rfq_count = self.env['request.for.quotation'].search_count(
+    #             [('procurement_id', '=', record.id)]
+    #         )
 
     def action_get_rfq_lines(self):
         self.ensure_one()

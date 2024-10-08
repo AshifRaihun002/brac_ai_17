@@ -5,7 +5,7 @@ import pytz
 
 
 class VoucherEntryReport(models.AbstractModel):
-    _name = 'report.brac_procurement.report_voucher_entry'
+    _name = 'report.vourcher_entry.report_debit_voucher_entry'
     _description = 'Voucher Entry Report'
 
     @api.model
