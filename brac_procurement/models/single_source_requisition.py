@@ -216,6 +216,38 @@ class SingleSourceREQ(models.Model):
             },
         }
 
+    def po_generate(self):
+        """Generate Purchase Order with send context
+        Note:: Need to modify this function after understand this functionality
+        """
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate Purchase Order'),
+            'res_model': 'purchase.order',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_partner_id': self.supplier_id.id,
+                'default_partner_ref': self.brand_name,
+                'default_procurement_method': 'dp-ss',
+                'default_rfq_id': self.rfq_id.id,
+                'default_quotation_order_id': self.id,
+                'default_order_line': [(0, 0, {
+                    'lot_id': line.lot_id.id,
+                    'requisition_line_id': line.requisition_line_id.id,
+                    'product_id': line.product_id.id,
+                    # 'specification': line.specification,
+                    'product_qty': line.product_qty,
+                    'product_uom': line.unit_of_measure.id,
+                    'price_unit': line.price_unit,
+                    'name': line.specification,
+                    'quotation_line_id': line.id,
+                }) for line in self.qo_vender_ids],
+            }
+        }
+
 
 class SingleSourceREQLine(models.Model):
     _name = 'single.source.req.line'

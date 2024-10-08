@@ -127,6 +127,17 @@ class FrameworkAgreement(models.Model):
     v_department = fields.Char(string='Department:')
     vendor_company = fields.Char(string='Company Name:')
 
+    def action_get_po(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Order',
+            'view_mode': 'tree,form',
+            'res_model': 'purchase.order',
+            'domain': [('framework_agreement_id.id', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
     def po_generate(self):
         """Generate Purchase Order with send context
         """

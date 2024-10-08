@@ -30,15 +30,18 @@ class RFQOrders(models.Model):
         for rfq_line in self.line_ids:
             quotation_order_lines = self.env['cs.quotation.order.vendor'].search([('lot_id', '=', rfq_line.id)])
 
-            quotation_lines = [(0, 0, {'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
-                                       'partner_ref': qol.cs_quotation_order_ids.partner_ref,
-                                       'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
-                                       'payment_terms': qol.cs_quotation_order_ids.payment_terms,
-                                       'vat_and_ait': qol.vat_and_ait,
-                                       'price_unit': qol.price_unit,
-                                       'price_subtotal': qol.price_subtotal,
-                                       'product_qty': rfq_line.product_uom_qty,
-                                       }) for qol in quotation_order_lines]
+            quotation_lines = [
+                (0, 0, {
+                    'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
+                    'partner_ref': qol.cs_quotation_order_ids.partner_ref,
+                    'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
+                    'payment_terms': qol.cs_quotation_order_ids.payment_terms,
+                    'vat_and_ait': qol.vat_and_ait,
+                    'price_unit': qol.price_unit,
+                    'price_subtotal': qol.price_subtotal,
+                    'product_qty': rfq_line.product_uom_qty,
+                    }) for qol in quotation_order_lines
+            ]
             cs_vals = {
                 'request_by_id': self.env.user.id,
                 'product_id': rfq_line.product_id.id,

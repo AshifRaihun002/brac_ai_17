@@ -31,9 +31,15 @@
                             name="review"
                             type="object"
                             class="oe_highlight btn-warning" status="done"/>
-                    <button string="PO Generate" name="po_generate" type="object" class="oe_highlight"/>
+                    <button string="PO Generate" name="po_generate" type="object" class="oe_highlight" invisible="state not in ('done')"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                            <button string="PO" class="oe_stat_button" type="object" name="action_get_po"
+                                    icon="fa-list-ul">
+<!--                                <field string="Purchase Order" name="po_count" widget="statinfo"/>-->
+                            </button>
+                        </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>

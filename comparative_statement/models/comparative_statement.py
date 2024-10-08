@@ -64,27 +64,26 @@ class ComparativeStatement(models.Model):
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
 
     @api.model
-    def create(self, vals_list):
+    def create(self, vals):
         """ Create a sequence for the student model """
-        for vals in vals_list:
-            if vals.get('name', _('New')) == _('New'):
-                vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
+        if vals.get('name', _('New')) == _('New'):
+            vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
 
-            # Sort the quotation lines by subtotal in ascending order
-            if 'quotation_ids' in vals:
-                quotation_lines = vals['quotation_ids']
-                quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
+        # Sort the quotation lines by subtotal in ascending order
+        if 'quotation_ids' in vals:
+            quotation_lines = vals['quotation_ids']
+            quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
 
-                # Assign position based on sorted order
-                for index, line in enumerate(quotation_lines_sorted):
-                    line[2]['position'] = num2words(index + 1, to='ordinal_num')
+            # Assign position based on sorted order
+            for index, line in enumerate(quotation_lines_sorted):
+                line[2]['position'] = num2words(index + 1, to='ordinal_num')
 
-                # Set the lowest price and bidder from the first line
-                lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
-                vals['lowest_price'] = lowest_line['price_subtotal']
-                vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
+            # Set the lowest price and bidder from the first line
+            lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
+            vals['lowest_price'] = lowest_line['price_subtotal']
+            vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
 
-        return super(ComparativeStatement, self).create(vals_list)
+        return super(ComparativeStatement, self).create(vals)
 
     def write(self, vals):
         if self.state == 'done':
