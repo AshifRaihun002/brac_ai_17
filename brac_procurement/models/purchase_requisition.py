@@ -22,9 +22,15 @@ class PurchaseRequisitionLine(models.Model):
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', default=1, required=True)
     selected_qty = fields.Float(
-        string='Selected Quantity', compute='compute_delivery_schedule_qty', store=True
+        string='Selected Quantity',
+        compute='compute_delivery_schedule_qty',
+        store=True
     )
-    remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
+    remaining_qty = fields.Float(
+        string='Remaining Quantity',
+        compute='_compute_remaining_qty',
+        store=True
+    )
     price_unit = fields.Float(string='Unit Price', readonly=False)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)

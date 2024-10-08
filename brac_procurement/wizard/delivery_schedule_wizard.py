@@ -80,7 +80,6 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
         comodel_name='purchase.order',
         string="Purchase Order",
         required=True,
-        ondelete='cascade',
         index=True,
         copy=False)
 
@@ -88,15 +87,14 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
         comodel_name='purchase.order.line',
         string=" Purchase Order Line",
         required=True,
-        ondelete='cascade',
         index=True,
         copy=False
     )
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
-    date = fields.Date('Scheduled Delivery Date', required=True)
     quantity = fields.Float('Scheduled Quantity', required=True)
+    date = fields.Date('Scheduled Delivery Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
 
     def action_delivery_schedule(self):

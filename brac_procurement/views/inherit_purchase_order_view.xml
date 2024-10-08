@@ -27,9 +27,9 @@
                        widget="statusbar"/>
             </header>
 
-<!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">-->
-<!--                <field name="product_domain_ids" column_invisible="True"/>-->
-<!--            </xpath>-->
+            <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">-->
+            <!--                <field name="product_domain_ids" column_invisible="True"/>-->
+            <!--            </xpath>-->
             <!--              This line is adding the domain in odoo view inherit from parent view using the py function dynamic domain in odoo17-->
             <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="attributes">-->
             <!--                <attribute name="domain">[('id', 'in', product_domain_ids)]</attribute>-->
@@ -81,19 +81,21 @@
                 <attribute name="statusbar_visible">draft,approval_pending,approved,purchase,done,cancel</attribute>
             </xpath>
 
-<!--            <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">-->
-<!--                <field name="req_ids" column_invisible="1"/>-->
-<!--            </xpath>-->
+            <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">-->
+            <!--                <field name="req_ids" column_invisible="1"/>-->
+            <!--            </xpath>-->
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
                 <field name="rfq_line_ids" column_invisible="1"/>
-                 <field name="requisition_id"/>
+                <field name="requisition_id"/>
+                <field name="selected_qty" column_invisible="1"/>
+                <field name="remaining_qty" column_invisible="1"/>
                 <field name="requisition_line_id" column_invisible="1"/>
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='price_subtotal']" position="after">
                 <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
-                        icon="fa-building"/>
+                        icon="fa-building" invisible="parent.copy_from_rfq != False"/>
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='name']" position="attributes">
@@ -170,8 +172,8 @@
 
             <!-- Ensure that product_id is included and handled by the onchange method -->
             <xpath expr="//field[@name='product_id']" position="after">
-<!--                <field name="req_ids"/>-->
-<!--                <field name="requisition_line_ids"/>-->
+                <!--                <field name="req_ids"/>-->
+                <!--                <field name="requisition_line_ids"/>-->
                 <field name="product_id"/> <!-- Ensure this field is included here -->
             </xpath>
 
@@ -192,8 +194,8 @@
     <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"
               action="action_po_approval" sequence="16"/>
 
-<!--    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="purchase.menu_purchase_config"-->
-<!--              action="brac_procurement.action_invoice_approval" sequence="17"/>-->
+    <!--    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="purchase.menu_purchase_config"-->
+    <!--              action="brac_procurement.action_invoice_approval" sequence="17"/>-->
 
     <!--    <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">-->
     <!--        <field name="groups_id" eval="[(6, 0, [ref('base.group_system')])]"/>-->

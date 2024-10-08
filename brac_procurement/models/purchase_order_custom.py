@@ -167,18 +167,17 @@ class PurchaseOrder(models.Model):
 
     """HTML template replace with dynamic value"""
 
-    def write(self, vals):
-        result = super(PurchaseOrder, self).write(vals)
-
-        # Check if the 'copy_from_requisition' field has been updated
-        if 'copy_from_rfq' in vals:
-            is_copy = vals['copy_from_rfq']
-            if is_copy:
-                self.action_copy_from_rfq()
-            else:
-                self.delivery_schedule_ids.unlink()
-
-        return result
+    # def write(self, vals):
+    #     result = super(PurchaseOrder, self).write(vals)
+    #
+    #     # Check if the 'copy_from_requisition' field has been updated
+    #     if 'copy_from_rfq' in vals:
+    #         is_copy = vals['copy_from_rfq']
+    #         if is_copy:
+    #             self.action_copy_from_rfq()
+    #         else:
+    #             self.delivery_schedule_ids.unlink()
+    #     return result
 
     def approve_po(self):
         for record in self:
@@ -416,6 +415,26 @@ class PurchaseOrderLine(models.Model):
         inverse_name='purchase_order_line',
         string="Delivery Schedules"
     )
+    selected_qty = fields.Float(
+        string='Selected Quantity',
+        compute='compute_delivery_schedule_qty',
+        store=True
+    )
+    remaining_qty = fields.Float(
+        string='Remaining Quantity',
+        compute='_compute_remaining_qty',
+        store=True
+    )
+
+    @api.depends('delivery_schedule_ids.quantity')
+    def compute_delivery_schedule_qty(self):
+        for rec in self:
+            rec.selected_qty = sum(line.quantity for line in rec.delivery_schedule_ids)
+
+    @api.depends('product_qty', 'selected_qty')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_qty - line.selected_qty
 
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_requisition_amount(self):
@@ -489,11 +508,11 @@ class PurchaseOrderLine(models.Model):
             'view_type': 'form',
             'context': {
                 # 'default_order_id':self.purchase_id,
-                'default_order_line': self.id,
                 'default_purchase_id': self.order_id.id,
+                'default_order_line': self.id,
                 'default_product_id': self.product_id.id,  # Adjust if needed
                 # 'default_uom_id': self.uom_id.id,
-                'default_quantity': self.product_qty,  # Adjust if needed
+                'default_quantity': self.remaining_qty,  # Adjust if needed
             },
         }
 
@@ -552,11 +571,14 @@ class PurchaseDeliverySchedule(models.Model):
         comodel_name='purchase.order',
         string="Purchase Order",
         required=False,
-        ondelete='cascade',
         index=True,
         copy=False
     )
-    purchase_order_line = fields.Many2one('purchase.order.line', string='Purchase Order Line', required=True)
+    purchase_order_line = fields.Many2one(
+        comodel_name='purchase.order.line',
+        string='Purchase Order Line',
+        required=True
+    )
     # rfq_line_id = fields.Many2one('request.for.quotation.line', string='Request For Quotation Line')
     product_id = fields.Many2one('product.product', string='Product', ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
