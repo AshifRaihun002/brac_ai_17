@@ -354,7 +354,7 @@ class PurchaseOrder(models.Model):
             # ])
             for line in self.order_line:
                 rfq_schedules = line.lot_id.deliver_schedule_ids
-                line.deliver_schedule_ids = [[0, 0, {
+                line.delivery_schedule_ids = [[0, 0, {
                     'purchase_id': self.id,
                     'purchase_order_line': line.id,
                     'product_id': schedule.product_id.id,
