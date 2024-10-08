@@ -507,7 +507,7 @@ class FrameworkAgreementLine(models.Model):
             line.product_id = line.lot_id.product_id.id
             line.product_uom_qty = line.lot_id.product_uom_qty
             line.uom_id = line.lot_id.product_id.uom_id
-            line.name = line.lot_id.specification
+            line.specification = line.lot_id.specification
             line.price_unit = line.lot_id.price_unit
 
 
