@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="crossovered_budget_account_head_form_view" model="ir.ui.view">
+            <field name="name">crossovered.budget.account.head.form</field>
+            <field name="model">crossovered.budget.account.head</field>
+            <field name="arch" type="xml">
+                <form string="Budget Account Head">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="crossovered_budget_account_head_tree_view" model="ir.ui.view">
+            <field name="name">crossovered.budget.account.head.tree</field>
+            <field name="model">crossovered.budget.account.head</field>
+            <field name="arch" type="xml">
+                <tree string="Budget Account Head">
+                    <field name="name"/>
+                    <field name="code"/>
+                </tree>
+            </field>
+        </record>
+
+             <record id="crossovered_budget_account_head_search_view" model="ir.ui.view">
+            <field name="name">crossovered.budget.account.head.search</field>
+            <field name="model">crossovered.budget.account.head</field>
+            <field name="arch" type="xml">
+                <search string="Budget Account Head">
+                    <group expand="1" string="Group By">
+                        <filter string="Code" name="code" domain="[]"
+                                context="{'group_by':'code'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+
+        <record id="crossovered_budget_account_head_act_window" model="ir.actions.act_window">
+            <field name="name">Budget Account Head</field>
+            <field name="res_model">crossovered.budget.account.head</field>
+            <field name="view_mode">tree,form</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">
+                    There is no examples click here to add new Budget Account Head.
+                </p>
+            </field>
+        </record>
+
+    <menuitem action="crossovered_budget_account_head_act_window" id="menu_budget_account_head_form"
+              parent="account.account_management_menu" sequence="5"/>
+
+    </data>
+</odoo>
