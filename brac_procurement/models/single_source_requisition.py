@@ -10,23 +10,41 @@ class SingleSourceREQ(models.Model):
     _description = 'Single Source Requisition'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
-    initiator = fields.Many2one('hr.employee', string='Initiator',default=lambda self: self.env['hr.employee'].search([('user_id', '=', self.env.uid)],limit=1),
-                                auto_join=True, readonly=False, tracking=True)
+    initiator = fields.Many2one(
+        comodel_name='hr.employee',
+        string='Initiator',
+        default=lambda self: self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1),
+        auto_join=True, readonly=False, tracking=True
+    )
     designation = fields.Many2one('hr.job', string='Job Position')
     department_name = fields.Many2one(
         'hr.department',
         string='Department',
         default=lambda self: self._get_default_department(),
     )
-
-    department_name = fields.Many2one('hr.department', string='Department',
-                                      default=lambda self: self.env.user.department_id.id)
-    estimated_commencement_date = fields.Date(string='Estimated Commencement Date', required=True, help='Estimated Date.')
-    estimated_delivery_date = fields.Date(string='Estimated Delivery Date', required=True, help='Estimated Delivery Date.')
-    supplier_id = fields.Many2one ('res.partner', string='Proposed Supplier Name', required=True, tracking=True)
+    # department_name = fields.Many2one(
+    #     comodel_name='hr.department',
+    #     string='Department',
+    #     default=lambda self: self.env.user.department_id.id
+    # )
+    estimated_commencement_date = fields.Date(
+        string='Estimated Commencement Date',
+        required=True, help='Estimated Date.'
+    )
+    estimated_delivery_date = fields.Date(
+        string='Estimated Delivery Date',
+        required=True, help='Estimated Delivery Date.'
+    )
+    supplier_id = fields.Many2one(
+        comodel_name='res.partner', string='Proposed Supplier Name',
+        required=True, tracking=True
+    )
     brand_name = fields.Char(string='Brand')
 
-    req_id = fields.Many2one('brac.purchase.requisition', string='Purchase Requisition', readonly=False, tracking=True)
+    req_id = fields.Many2one(
+        comodel_name='brac.purchase.requisition',
+        string='Purchase Requisition', readonly=False, tracking=True
+    )
 
     state = fields.Selection([
         ('draft', "Draft"),
@@ -53,10 +71,8 @@ class SingleSourceREQ(models.Model):
         comodel_name='single.source.approval.history',
         inverse_name='ss_id',
         string="Approval History",
-        copy=True, auto_join=True)
-
-
-
+        copy=True, auto_join=True
+    )
     basis_for_supplier_selection = fields.Html(string='Selection Basis Template', store=True)
     remarks = fields.Text(translate=True)
 
@@ -178,7 +194,7 @@ class SingleSourceREQ(models.Model):
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.product_uom_qty,
                     'specification': line.specification,
-                    'price_unit'  : line.price_unit,
+                    'price_unit': line.price_unit,
                     # You can add other fields here based on the fields you need to copy
                 }
                 new_lines.append((0, 0, new_line))
@@ -200,11 +216,11 @@ class SingleSourceREQ(models.Model):
             },
         }
 
+
 class SingleSourceREQLine(models.Model):
     _name = 'single.source.req.line'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Single Source REQ Line'
-
 
     ss_id = fields.Many2one(
         comodel_name='single.source.req',
@@ -214,7 +230,6 @@ class SingleSourceREQLine(models.Model):
         index=True,
         copy=False
     )
-
 
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
@@ -244,6 +259,7 @@ class SingleSourceREQLine(models.Model):
             else:
                 line.uom_id = False
 
+
 class SingleSourceApproval(models.Model):
     _name = 'single.source.approval.history'
     _rec_name = 'ss_id'
@@ -272,11 +288,11 @@ class SingleSourceApproval(models.Model):
     note = fields.Text('Note', translate=True)
 
 
-
 class ApprovalLine(models.Model):
     _inherit = 'approval.config'
 
     approval_type = fields.Selection(selection_add=[('ss-dp', 'SS-DP')], ondelete={'ss-dp': 'set default'})
+
 
 class SingleSourceSelectionReason(models.Model):
     _name = 'single.source.selection.reason'
@@ -293,4 +309,3 @@ class SingleSourceSelectionReason(models.Model):
         index=True,
         copy=False
     )
-
