@@ -61,8 +61,9 @@ class QuotationOrder(models.Model):
 
     @api.depends('is_create_po')
     def compute_po_count(self):
+        breakpoint()
         for rec in self:
-            count = self.count_po_by_qo_id(self.id)
+            count = self.count_po_by_qo_id(rec.id)
             rec.is_create_po = True if count > 0 else False
             rec.po_count = count
 
