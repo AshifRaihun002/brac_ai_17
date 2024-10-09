@@ -42,6 +42,7 @@ Long description of module's purpose
         'views/market_return.xml',
         'views/damage_replacement_view.xml',
         'views/stock_picking_view.xml',
+        'views/distribution_line_view.xml',
         'data/sales_requisition_sequence.xml',
         'views/evaporation_loss_view.xml',
         'wizard/send_back_view.xml',
