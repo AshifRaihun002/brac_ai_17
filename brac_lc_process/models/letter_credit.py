@@ -234,9 +234,8 @@ class LetterOfCredit(models.Model):
         """Return the ids of the lines for the purchase order."""
         self.ensure_one()
 
-        if not (self.requisition_id and self.requisition_id.prod_serv_requisition_id):
+        if not (self.requisition_id and self.requisition_id.line_ids):
             return False
-
         lines = [
             (
                 0,
@@ -245,12 +244,12 @@ class LetterOfCredit(models.Model):
                     "lc_id": self.id,
                     "requisition_line_id": line.id,
                     "product_id": line.product_id.id,
-                    "product_uom": line.product_uom_id.id,
+                    "product_uom": line.uom_id.id,
                     "product_qty": line.remaining_qty,
                 },
             )
 
-            for line in self.requisition_id.prod_serv_requisition_id
+            for line in self.requisition_id.line_ids
         ]
 
         return lines
@@ -672,7 +671,7 @@ class LetterCreditLine(models.Model):
         compute="_compute_ordered_qty", string="Ordered Quantities", store=True
     )
     requisition_line_id = fields.Many2one(
-        "requisition.product.service", string="Requisition Line", readonly=True, copy=True
+        "brac.purchase.requisition.line", string="Requisition Line", readonly=False, copy=True
     )
     move_id = fields.Many2one(
         "stock.move", string="Downstream Move", copy=False, readonly=True
@@ -692,7 +691,8 @@ class LetterCreditLine(models.Model):
                     )
                 )
 
-    @api.constrains("requisition_line_id", "product_qty", "product_id")
+
+
     def _check_product_line(self):
         for line in self:
             if line.requisition_line_id:

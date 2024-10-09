@@ -19,6 +19,7 @@ from . import supplier_custom_fields
 from . import account_move_custom
 from . import stock_picking_inherite
 from . import procurement_plan
+from . import stock_picking
 
 
 

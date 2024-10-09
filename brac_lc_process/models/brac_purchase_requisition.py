@@ -9,6 +9,14 @@ class PurchaseRequisition(models.Model):
     lc_ready_count = fields.Integer(compute="_compute_lc_count")
     lc_done_count = fields.Integer(compute="_compute_lc_count")
 
+    warehouse_id = fields.Many2one(
+        'stock.warehouse',
+        string='Default Warehouse',
+        help="Default warehouse for this user.",
+        company_dependent=True  # Usually used for property fields
+    )
+    date_required = fields.Datetime(string='Required Date LC')
+
     def _compute_lc_count(self):
         for rec in self:
             rec.lc_ready_count = self.env["letter.credit"].search_count(
@@ -33,7 +41,7 @@ class PurchaseRequisition(models.Model):
             "context": {
                 "default_requisition_id": self.id,
                 "default_origin": self.name,
-                "default_description": self.description,
+                "default_description": self.remarks,
             },
         }
 

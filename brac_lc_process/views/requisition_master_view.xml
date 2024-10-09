@@ -11,6 +11,11 @@
                         class="oe_highlight" data-hotkey="l"/>
             </header>
 
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="warehouse_id"/>
+                <field name="date_required"/>
+            </xpath>
+
 
             <xpath expr="//group[1]" position="after">
 
@@ -32,22 +37,12 @@
                             <span class="o_stat_value">
                                 <field name="lc_done_count"/>
                             </span>
-                            position="attributes">
                         </div>
                     </button>
                 </div>
 
 
-                <!--                <div class="oe_button_box" name="button_box">-->
-                <!--                    <button class="oe_stat_button" type="object" icon="fa-brands fa-quora"-->
-                <!--                            name="action_get_quotation_lines" invisible="quotation_line_count == 0">-->
-                <!--                        <field string="Quotation Order" name="quotation_line_count" widget="statinfo"/>-->
-                <!--                    </button>-->
-                <!--                    <button class="oe_stat_button" type="object" icon="fa-file-text"-->
-                <!--                            name="action_get_cs_lines"  invisible="cs_line_count == 0">-->
-                <!--                        <field string="Comparative Statement" name="cs_line_count" widget="statinfo"/>-->
-                <!--                    </button>-->
-                <!--                </div>-->
+
             </xpath>
         </field>
     </record>

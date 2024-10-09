@@ -318,5 +318,5 @@ class InheritLandedCostLines(models.Model):
         for rec in self:
             # In Odoo 17, we keep the same logic but ensure proper handling of state
             rec.is_only_actual = rec.state == "done"
-            if rec.state == "done":
-                rec.price_unit = 0.0
+            # if rec.state == "done":
+            #     rec.price_unit = 0.0

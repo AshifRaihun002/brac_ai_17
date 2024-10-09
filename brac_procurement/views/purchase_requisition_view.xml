@@ -45,6 +45,9 @@
                                 type="object"
                                 class="oe_highlight btn btn-danger" status="confirm"/>
 
+                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"
+                                class="oe_highlight btn btn-danger"/>
+
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
@@ -194,6 +197,11 @@
 
         <menuitem id="menu_purchase_requisition_config" name="Configuration" parent="menu_purchase_requisition_root"
                   sequence="20"/>
+
+        <menuitem id="menu_purchase_requisition"
+                  name="Purchase"
+                  parent="brac_requisition.brac_requisition_root_menu"
+                  sequence="10"/>
 
         Submenu for REQ Approval Config under Configuration
         <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"

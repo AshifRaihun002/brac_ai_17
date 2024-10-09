@@ -455,3 +455,71 @@ class PurchaseRequisition(models.Model):
                 })
 
         return True
+
+
+    def action_generate_ssdp(self):
+        # Loop through each procurement process
+        for rquisition in self:
+            # Create the RFQ record
+            ssdp_name = self.env['ir.sequence'].next_by_code('single.source.req', datetime.today()) or '/'
+            sss = self.env['single.source.req'].create({
+                'name': ssdp_name,  # Set the name of the REQ
+                'initiator': rquisition.initiator.id,  # Set the initiator
+                # 'requisition_date': fields.Date.today(),  # Set the requisition date
+                'req_id': self.id,
+                'state': 'draft',  # Initial state of the RFQ
+                # 'procurement_method': procurement.procurement_method,  # Set the procurement method
+                # 'procurement_id': procurement.id,  # Link to procurement process if necessary
+            })
+
+            # Loop through each procurement line and create corresponding RFQ lines
+            for line in rquisition.line_ids:
+                self.env['single.source.req.line'].create({
+                    # 'lot_number': line.lot_number,
+                    'req_id': line.requisition_id.id,  # Procurement Pprocess reference
+                    'req_line_id': line.id,  # Procurement Pprocess Line reference
+                    'product_id': line.product_id.id,  # Product
+                    'specification': line.specification,
+                    'product_uom_qty': line.product_uom_qty,  # Quantity
+                    'price_unit': line.price_unit,  # Unit price
+                    'uom_id': line.uom_id.id,  # Unit of measure
+                    'remarks': line.remarks,
+                    'subtotal': line.subtotal,
+                    'sss_id': sss.id,  # Link to the SSDP
+                    'requisition_id': line.requisition_id.id,
+                    'requisition_line_id': line.requisition_line_id.id,
+                })
+            rquisition.write({
+                'state': 'done'
+            })
+
+            # Optionally, log or return the RFQ
+        return sss
+
+    def create_ssdp(self):
+        """Generate Framework Agreement with send context
+        """
+        # if self.rfq_id.procurement_method == 'framework_purchase':
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Single Source Derect Purchase'),
+            'res_model': 'single.source.req',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_req_id': self.id,
+                'default_initiator': self.initiator.id,
+                'state':'draft',
+                'default_line_ids': [
+                    (0, 0, {
+                        'product_id': line.product_id.id,
+                        'specification': line.specification,
+                        'product_uom_qty': line.product_uom_qty,
+                        'price_unit': line.price_unit,
+                        'uom_id': line.uom_id.id
+                    }) for line in self.line_ids
+                ]
+
+            }
+        }

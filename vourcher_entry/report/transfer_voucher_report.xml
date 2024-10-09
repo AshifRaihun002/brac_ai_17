@@ -96,7 +96,7 @@
                                 </div>
                                 <div class="col-6 text-right">
                                     <strong>Code:</strong>
-                                    <t t-esc=""/>
+
                                 </div>
                             </div>
 
@@ -105,20 +105,20 @@
                                 <thead>
                                     <tr>
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">Status</th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Amount</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">From Amount</th>
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">Status</th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Amount</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">TO Amount</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
                                         <td style="border: 1px solid #000; padding: 8px;">DR</td>
                                         <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.to_journal_id.name"/>
+                                            <t t-esc="doc.to_journal_id.default_account_id.display_name"/>
                                         </td>
                                         <td style="border: 1px solid #000; padding: 8px;">CR</td>
                                         <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.from_journal_id.name"/>
+                                            <t t-esc="doc.from_journal_id.default_account_id.display_name"/>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -135,10 +135,12 @@
                             </p>
                             <p>
                                 <strong>Bank:</strong>
+                                <t t-esc="doc.bank_name"/>
 
                             </p>
                             <p>
                                 <strong>Cheque Number:</strong>
+                                <t t-esc="doc.cheque_number"/>
 
                             </p>
 
