@@ -21,6 +21,8 @@
 
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
                             invisible="state in ('confirm','done')"/>
+                    <button string="PO Generate" name="po_generate" type="object"
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done')"/>
                     <button string="Cancel"
                             invisible="state not in ('confirm','approval_pending')"
                             name="action_approval_cancel"
