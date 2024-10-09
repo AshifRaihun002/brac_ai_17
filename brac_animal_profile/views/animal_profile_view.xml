@@ -288,9 +288,9 @@
                                     <field name="date"/>
                                     <field name="body_weight"/>
                                     <field name="height"/>
-                                    <field name="testicular_size"/>
-                                    <field name="body_structure"/>
-                                    <field name="bcs_score"/>
+                                    <field name="testicular_size" column_invisible="parent.animal_type == 'bull_mother'"/>
+                                    <field name="body_structure" column_invisible="parent.animal_type == 'bull'"/>
+                                    <field name="bcs_score" column_invisible="parent.animal_type == 'bull_mother'"/>
                                     <field name="first_heat_date" column_invisible="parent.animal_type != 'heifer'"/>
                                     <field name="remarks"/>
                                 </tree>

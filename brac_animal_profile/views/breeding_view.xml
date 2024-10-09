@@ -19,7 +19,8 @@
 
                     <group>
                         <group string="General Information">
-                            <field name="animal_id" domain="[('animal_type', '=', 'bull_mother')]"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" domain="[('animal_type', '=', 'bull_mother'), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
                                    string="Bull Mother" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="animal_name"/>
                             <field name="calf_animal_id" readonly="1"/>
@@ -36,7 +37,8 @@
                                     <field name="bull_id" domain="[('animal_type', '=', 'bull')]"
                                            options="{'no_create_edit': True, 'no_create':True}}"/>
                                     <field name="sier_blood_percentage_id"/>
-                                    <field name="product_id"/>
+                                    <field name="product_id"
+                                           options="{'no_create_edit': True, 'no_create':True}}"/>
                                     <field name="heat_result"/>
                                     <field name="pregnancy_result"/>
                                     <field name="expected_delivery_date"/>
