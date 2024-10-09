@@ -1,0 +1,18 @@
+<odoo>
+    <data>
+        <record id="warehouse_res_users_form_view" model="ir.ui.view">
+            <field name="name">warehouse.res.users.form.view</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='access_rights']/group" position="after">
+                    <group name="multi_warehouses" string="Multi Warehouses">
+                        <field string="Allowed Warehouses" name="warehouse_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                        <field name="property_warehouse_id" options="{'no_create': True}"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>
