@@ -189,7 +189,7 @@
                   name="Field Distribution"
                   parent="sales_requisition.menu_distribution_configuration"
                   sequence="20"
-                  groups="sales_requisition.group_distribution_asc_aisp"
+                  groups="sales_requisition.group_distribution_asc"
                   action="action_semen_to_asc_distribution"/>
 
         <menuitem id="menu_asc_to_aisp_distribution"

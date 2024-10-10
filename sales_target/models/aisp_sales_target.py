@@ -147,12 +147,18 @@ class AISPSalesTargetLine(models.Model):
         SaleOrder = self.env['sale.order']
         for record in self:
             start_date_time, end_date_time = self._get_month_date_range(record.sales_target_id.date_from,
-                                                              record.sales_target_id.date_to, record.month)
+                                                                        record.sales_target_id.date_to, record.month)
+            product_id_jss = self.env['ir.config_parameter'].sudo().get_param(
+                'joint_saving_scheme.jss_product_id')
+            insurance_product = self.env['ir.config_parameter'].sudo().get_param(
+                'insurance_premium.insurance_product_id')
+
             total_sales = SaleOrder.search([
                 ('partner_id', '=', record.aisp_id.id),
                 ('date_order', '>=', start_date_time),
                 ('date_order', '<=', end_date_time),
-                ('state', '=', 'sale')  # or 'done' if that's the final state
+                ('state', '=', 'sale'),  # or 'done' if that's the final state
+                ('order_line.product_id', 'not in', (int(product_id_jss), int(insurance_product)))
             ]).mapped('order_line.qty_invoiced')
             total_sales_amount = sum(total_sales)
             # willbe removed afer saleorder properly integrated
