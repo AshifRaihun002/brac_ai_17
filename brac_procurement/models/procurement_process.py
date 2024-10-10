@@ -18,7 +18,12 @@ class ProcurementProcessLine(models.Model):
     )
 
     lot_number = fields.Char(string='Lot Number')
-    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product', required=True,
+        help='You need to select Product item.',
+        ondelete='restrict'
+    )
     product_uom_qty = fields.Float(string='Quantity', required=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     specification = fields.Text(string='Specification')

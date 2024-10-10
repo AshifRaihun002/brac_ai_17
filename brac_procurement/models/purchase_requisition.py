@@ -16,11 +16,27 @@ class PurchaseRequisitionLine(models.Model):
         index=True,
         copy=False
     )
-    is_processed = fields.Boolean(string="Processed", default=False)
-    selected = fields.Boolean(string='Selected')
-    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
-    specification = fields.Text(string='Specification')
-    product_uom_qty = fields.Float(string='Quantity', default=1, required=True)
+    is_processed = fields.Boolean(
+        string="Processed",
+        default=False
+    )
+    selected = fields.Boolean(
+        string='Selected'
+    )
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product',
+        required=True,
+        ondelete='restrict'
+    )
+    specification = fields.Text(
+        string='Specification'
+    )
+    product_uom_qty = fields.Float(
+        string='Quantity',
+        default=1,
+        required=True
+    )
     selected_qty = fields.Float(
         string='Selected Quantity',
         compute='compute_delivery_schedule_qty',
@@ -31,20 +47,92 @@ class PurchaseRequisitionLine(models.Model):
         compute='_compute_remaining_qty',
         store=True
     )
-    price_unit = fields.Float(string='Unit Price', readonly=False)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
-    subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
-    budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
-    remarks = fields.Text(translate=True)
-    process_id = fields.Many2one('procurement.process', string='Procurement Process')
+    price_unit = fields.Float(
+        string='Unit Price',
+        readonly=False
+    )
+    uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Unit of Measure',
+        compute='_compute_uom_id',
+        store=True
+    )
+    subtotal = fields.Float(
+        string='Subtotal',
+        compute='_compute_subtotal',
+        store=True
+    )
+    budget_code = fields.Many2one(
+        comodel_name='crossovered.budget',
+        string='Budget Code',
+        auto_join=True
+    )
+    remarks = fields.Text(
+        string='Remarks',
+        translate=True
+    )
+    process_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Process'
+    )
     state = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('sent_back', 'Sent Back'),
         ('cancel', "cancel"),
-    ], default='draft', string="State", tracking=True, required=True, readonly=True)
-    deliver_schedule_ids = fields.One2many('purchase.requisition.delivery.schedule', 'requisition_line')
+    ], default='draft', string="State", tracking=True, required=True, readonly=True
+    )
+    deliver_schedule_ids = fields.One2many(
+        comodel_name='purchase.requisition.delivery.schedule',
+        inverse_name='requisition_line'
+    )
+    purchase_order_line_ids = fields.One2many(
+        comodel_name='purchase.order.line',
+        inverse_name='requisition_line_id',
+        string='Purchase Order Line'
+    )
+    po_product_qty = fields.Float(
+        string='PO Qty', default=0.0
+    )
+    po_rec_qty = fields.Float(
+        string='PO Received Qty',
+        compute='compute_po_line_product_qty',
+        store=True
+    )
+    rfq_line_ids = fields.One2many(
+        comodel_name='request.for.quotation.line',
+        inverse_name='requisition_line_id',
+        string='RFQ Line'
+    )
+    rfq_product_qty = fields.Float(
+        string='RFQ Product Qty', default=0.0
+    )
+    rfq_selected_qty = fields.Float(
+        string='RFQ Select Qty',
+        compute='compute_rfq_product_qty',
+        store=True
+    )
+
+    @api.depends('rfq_line_ids.selected_qty')
+    def compute_rfq_product_qty(self):
+        for rec in self:
+            rec.rfq_selected_qty = sum(
+                line.selected_qty for line in rec.rfq_line_ids if line.product_id.id == rec.product_id.id
+            )
+            rec.rfq_product_qty = sum(
+                line.product_uom_qty for line in rec.rfq_line_ids if line.product_id.id == rec.product_id.id
+            )
+
+    @api.depends('purchase_order_line_ids.qty_received', 'purchase_order_line_ids.product_qty')
+    def compute_po_line_product_qty(self):
+        for rec in self:
+            rec.po_rec_qty = sum(
+                line.qty_received for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
+            )
+            rec.po_product_qty = sum(
+                line.product_qty for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
+            )
 
     def _compute_display_name(self):
         for rec in self:
@@ -202,8 +290,10 @@ class PurchaseRequisition(models.Model):
     initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,
                                 readonly=True)
     purchase_type = fields.Selection(
-        [('local', 'Local'),
-         ('central', 'Central')],
+        [
+            ('local', 'BS Own Purchase'),
+            ('central', 'Via Supply Chain')
+         ],
         string='Purchase Type',
         default='local',
         required=True
@@ -291,18 +381,18 @@ class PurchaseRequisition(models.Model):
 
         res = self.env.ref('brac_procurement.view_procurement_process_form')
 
-        result = {'name': _('Procurement Process'),
-                  'view_type': 'form',
-                  'view_mode': 'form',
-                  'view_id': res.id if res else False,
-                  'res_model': 'procurement.process',
-
-                  'type': 'ir.actions.act_window',
-                  'target': 'current',
-                  'context': {
-                      'requisition_ids': self.ids,
-                  },
-                  }
+        result = {
+            'name': _('Procurement Process'),
+            'view_type': 'form',
+            'view_mode': 'form',
+            'view_id': res.id if res else False,
+            'res_model': 'procurement.process',
+            'type': 'ir.actions.act_window',
+            'target': 'current',
+            'context': {
+              'requisition_ids': self.ids,
+            },
+        }
 
         return result
 
@@ -425,7 +515,7 @@ class PurchaseRequisition(models.Model):
     def action_open_wizard(self):
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Purchase Requisition Wizard',
+            'name': _('Purchase Requisition Wizard'),
             'res_model': 'purchase.requisition.wizard',
             'view_mode': 'form',
             'view_id': self.env.ref('brac_procurement.view_purchase_requisition_wizard_form').id,

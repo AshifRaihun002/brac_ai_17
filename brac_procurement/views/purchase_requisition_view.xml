@@ -31,21 +31,17 @@
                         <button string="Approve"
                                 name="approve_requisition"
                                 type="object"
-                                class="oe_highlight" invisible="state in ('done')"/>
+                                class="oe_highlight" invisible="state in ('done', 'cancel')"/>
                         <button name="send_back_note"
                                 string="Send Back"
                                 type="object"
                                 class="btn btn-warning"
-                                invisible="state in ('draft','done') or not is_user_approver"/>
-
-
+                                invisible="state in ('draft','done', 'cancel') or not is_user_approver"/>
                         <button string="Cancel"
-                                invisible="state in ('confirm','in_progress','done')"
+                                invisible="state in ('confirm','in_progress','done', 'cancel')"
                                 name="action_approval_cancel"
                                 type="object"
                                 class="oe_highlight btn btn-danger" status="confirm"/>
-
-
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
                     </header>
@@ -74,8 +70,12 @@
                                         <field name="product_id"/>
                                         <field name="specification" readonly="state == 'done'"/>
                                         <field name="product_uom_qty"/>
-                                        <field name="selected_qty" column_invisible="1"/>
-                                        <field name="remaining_qty" column_invisible="1"/>
+                                        <field name="po_product_qty" optional="hide"/>
+                                        <field name="po_rec_qty" optional="hide"/>
+                                        <field name="rfq_product_qty" optional="hide"/>
+                                        <field name="rfq_selected_qty" optional="hide"/>
+                                        <field name="selected_qty" optional="hide"/>
+                                        <field name="remaining_qty" optional="hide"/>
                                         <field name="price_unit" readonly="state == 'done'"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
@@ -119,7 +119,7 @@
                                 <!-- Add fields or elements for the second extra tab here -->
 
                                 <field name="approval_history_ids" readonly="True">
-                                    <tree create ="false">
+                                    <tree create="false">
                                         <field name="stage_id"/>
                                         <field name="action_type"/>
                                         <field name="user_id"/>

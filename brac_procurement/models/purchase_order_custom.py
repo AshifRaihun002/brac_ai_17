@@ -74,10 +74,6 @@ class PurchaseOrder(models.Model):
         ),
     )
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
-    # has_rfq_id = fields.Boolean(string='Has RFQ', default=False)
-    #
-    # # rfq_zero = fields.Boolean(compute='_compute_rfq_zero', string='RFQ Zero', default=False)
-    # #
 
     title = fields.Text(string="Title")
     body = fields.Text(string="Message body")
@@ -404,7 +400,6 @@ class PurchaseOrderLine(models.Model):
         comodel_name='brac.purchase.requisition.line',
         string='Requisition Lines'
     )
-    # delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
     framework_agreement_line_id = fields.Many2one(
         comodel_name='framework.agreement.line',
