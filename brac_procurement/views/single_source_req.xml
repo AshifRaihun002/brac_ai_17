@@ -82,6 +82,7 @@
                         <page string="Single Source Justification">
                             <field name="justification_ids">
                                 <tree editable="bottom">
+                                    <field name="selection_reason" widget="boolean"/>
                                     <field name="name"/>
                                     <field name="reason" widget="text"/>
                                 </tree>

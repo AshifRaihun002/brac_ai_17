@@ -102,7 +102,7 @@
                     <t t-esc="total_credit"/>
                     <br/>
                     <strong>Amount in Words:</strong>
-                    <t t-esc="amount_in_words"/>
+                    <t t-esc="total"/>
                 </div>
             </div>
         </t>

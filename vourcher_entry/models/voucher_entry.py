@@ -36,6 +36,9 @@ class VoucherEntry(models.Model):
     to_journal_id = fields.Many2one('account.journal', string="From Journal")
     from_journal_id = fields.Many2one('account.journal', string="TO Journal")
 
+    bank_name = fields.Char(string="Bank Name", tracking=True)
+    cheque_number = fields.Text(string="Cheque Number", tracking=True)
+
     company_id = fields.Many2one(
         'res.company', string="Company", required=True, default=lambda self: self.env.company, readonly=True
     )
@@ -56,6 +59,12 @@ class VoucherEntry(models.Model):
         auto_join=True,
         tracking=True
     )
+
+    @api.constrains('cheque_number')
+    def _check_cheque_number(self):
+        for record in self:
+            if record.cheque_number and not record.cheque_number.isdigit():
+                raise ValidationError("Cheque Number must contain only numeric characters.")
 
     @api.model
     def create(self, vals):

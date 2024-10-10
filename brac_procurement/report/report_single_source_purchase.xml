@@ -83,7 +83,8 @@
                                          t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
                                                                 width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
                                     <br/>
-                                    <span t-field="doc.name"/><br/>
+                                    <span t-field="doc.name"/>
+                                    <br/>
                                     <span t-field="doc.state"/>
                                 </div>
                             </div>
@@ -110,7 +111,7 @@
                             <!--                            </p>-->
                             <p>
                                 <strong>Subject:</strong>
-                                 ERP implementation for BRAC AI Enterprise Single Source Selection From Requisition
+                                ERP implementation for BRAC AI Enterprise Single Source Selection From Requisition
                             </p>
 
                             <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
@@ -144,7 +145,7 @@
                                                 <t t-esc="line.product_id.name"/>
                                             </td>
                                             <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="line.name"/>
+                                                <t t-esc="line.specification"/>
                                             </td>
                                             <td style="border: 1px solid #000; padding: 8px;">
                                                 <t t-esc="line.uom_id.name"/>
@@ -175,7 +176,11 @@
                                         </td>
                                     </tr>
                                     <tr style="border: 1px solid #000;">
-                                    <td style="text-align:left;" colspan="7">In Word:<strong style="padding-left: 20px"><t t-esc="order_line_total"/> </strong> </td>
+                                        <td style="text-align:left;" colspan="7">In Word:
+                                            <strong style="padding-left: 20px">
+                                                <t t-esc="order_line_total"/>
+                                            </strong>
+                                        </td>
                                     </tr>
 
                                 </tbody>
@@ -239,20 +244,25 @@
                                     <t t-set="si" t-value="si+1"/>
                                 </td>
                                 <td style="border: 1px solid #000; padding: 6px;">
-                                    <span t-field="reason.name"/>
+                                    <t t-if="reason.selection_reason">
+                                        <input type="checkbox" id="true" checked="checked" disabled="disabled"/>
+                                    </t>
+                                    <t t-else="">
+                                        <input type="checkbox" id="false" disabled="disabled"/>
+                                    </t>
                                 </td>
                                 <td style="border: 1px solid #000; padding: 6px;">
                                     <span t-field="reason.reason"/>
                                 </td>
-<!--                                <td style="border: 1px solid #000; padding: 6px;">-->
-<!--                                    <span t-field="approval.user_id.name"/>-->
-<!--                                </td>-->
-<!--                                <td style="border: 1px solid #000; padding: 6px;">-->
-<!--                                    <span t-esc="approval.date.strftime('%m-%d-%Y %I:%M %p')"/>-->
-<!--                                </td>-->
-<!--                                <td style="border: 1px solid #000; padding: 6px;">-->
-<!--                                    <span t-field="approval.note"/>-->
-<!--                                </td>-->
+                                <!--                                <td style="border: 1px solid #000; padding: 6px;">-->
+                                <!--                                    <span t-field="approval.user_id.name"/>-->
+                                <!--                                </td>-->
+                                <!--                                <td style="border: 1px solid #000; padding: 6px;">-->
+                                <!--                                    <span t-esc="approval.date.strftime('%m-%d-%Y %I:%M %p')"/>-->
+                                <!--                                </td>-->
+                                <!--                                <td style="border: 1px solid #000; padding: 6px;">-->
+                                <!--                                    <span t-field="approval.note"/>-->
+                                <!--                                </td>-->
                             </tr>
                         </tbody>
                     </table>

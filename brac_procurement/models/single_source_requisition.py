@@ -330,6 +330,7 @@ class SingleSourceSelectionReason(models.Model):
     _name = 'single.source.selection.reason'
     _description = 'justification for Single Source Selection'
 
+    selection_reason = fields.Boolean(string='Selected', default=False)
     name = fields.Char(string='justification Name')
     reason = fields.Text(string='justification criteria')
 
