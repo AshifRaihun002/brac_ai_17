@@ -57,6 +57,7 @@
                                         <tree editable="bottom" string="Budget Line">
                                             <field name="product_id"/>
                                             <field name="month"/>
+                                            <field name="year"/>
                                             <field name="start_date"/>
                                             <field name="end_date"/>
                                             <field name="unit"/>
