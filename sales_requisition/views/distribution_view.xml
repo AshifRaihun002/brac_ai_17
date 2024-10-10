@@ -10,7 +10,7 @@
                         <button name="action_approve" type="object" string="Confirm"
                                 class="btn-success"
                                 invisible="state == 'confirm'"/>
-                        <button name="action_generate_picking" type="object" string="Generate Picking"
+                        <button name="action_generate_picking" type="object" string="Generate Transfer"
                                 class="btn-info"
                                 invisible="state != 'confirm' or picking_id != False"/>
                         <!--                                invisible="state != 'approved' or picking_id != False"/>-->
