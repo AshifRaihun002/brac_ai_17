@@ -31,18 +31,21 @@
                                 invisible="is_approved != True or damage_type in ('aisp', 'asc') or is_fully_returned == True"/>
                         <field name="state" widget="statusbar"/>
 
-                        <button name="action_view_replaced_pickings" type="object"
-                                icon="fa-refresh" class="oe_stat_button">
-                            <field name="replaced_count" widget="statinfo" string="Replaced"/>
-                        </button>
-                        <button name="action_view_returned_pickings" type="object"
-                                icon="fa-undo" class="oe_stat_button">
-                            <field name="returned_count" widget="statinfo" string="Returned"/>
-                        </button>
-
                         <field name="approval_stage_id" widget="statusbar"/>
                     </header>
                     <sheet>
+
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_replaced_pickings" type="object"
+                                    icon="fa-refresh" class="oe_stat_button">
+                                <field name="replaced_count" widget="statinfo" string="Replaced"/>
+                            </button>
+
+                            <button name="action_view_returned_pickings" type="object"
+                                    icon="fa-undo" class="oe_stat_button">
+                                <field name="returned_count" widget="statinfo" string="Returned"/>
+                            </button>
+                        </div>
 
                         <group>
                             <group>
@@ -240,7 +243,7 @@
         <!--        </record>-->
 
         <!-- Menu item for Damage Replacement -->
-        <menuitem id="menu_damage_management" name="Damage Management" parent="sale.sale_menu_root" sequence="10"/>
+        <menuitem id="menu_damage_management" name="Damage Replacement" parent="sale.sale_menu_root" sequence="10"/>
         <menuitem id="menu_damage_replacement" name="Damage Request" parent="menu_damage_management"
                   action="action_damage_replacement" sequence="10"/>
         <!--        <menuitem id="menu_damage_management_submenu" name="Damage Management" parent="menu_damage_management"-->

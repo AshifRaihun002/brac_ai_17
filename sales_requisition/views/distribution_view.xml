@@ -7,28 +7,48 @@
                 <form string="Transfer Distribution">
                     <header>
                         <field name="picking_id" invisible="1"/>
-                        <button name="action_approve" type="object" string="Approve"
+                        <button name="action_approve" type="object" string="Confirm"
                                 class="btn-success"
-                                invisible="state == 'approved'"/>
+                                invisible="state == 'confirm'"/>
                         <button name="action_generate_picking" type="object" string="Generate Picking"
                                 class="btn-info"
-                                invisible="state != 'approved' or picking_id != False"/>
+                                invisible="state != 'confirm' or picking_id != False"/>
                         <!--                                invisible="state != 'approved' or picking_id != False"/>-->
+
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm"/>
                     </header>
                     <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_distribution_picking" type="object" class="oe_stat_button"
+                                    icon="fa-car" invisible="picking_id == False">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_text">View Picking</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <div class="oe_title">
+                            <h1>
+                                 <field name="name"/>
+                            </h1>
+                        </div>
+
                         <group>
                             <group>
-                                <field name="name"/>
                                 <field name="type" readonly="1"/>
                                 <field name="ln2_distribution_type"
                                        invisible="type != 'ln2_distribution'" readonly="1"/>
                                 <field name="semen_distribution_type"
                                        invisible="type != 'semen_distribution'" readonly="1"/>
-                                <field name="state"/>
+                                <field name="delivery_agent_name"
+                                       invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
                             </group>
                             <group>
-                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True} "/>
-                                <field name="bull_warehouse_id" options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="is_warehouse_readonly" invisible="1"/>
+                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True} "
+                                       invisible="type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
+                                <field name="bull_warehouse_id" options="{'no_create_edit': True, 'no_create':True} "
+                                       readonly="is_warehouse_readonly == True"/>
                                 <field name="asc_id"
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
@@ -41,6 +61,7 @@
 
                         <group>
                             <group string="Locations">
+                                <field name="location_domain_ids" invisible="1"/>
                                 <field name="source_location" options="{'no_create_edit': True, 'no_create':True} "/>
                                 <field name="destination_location"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
@@ -50,19 +71,28 @@
                             <page string="Lines">
                                 <field name="distribution_line_ids">
                                     <tree editable="bottom">
-                                        <field name="product_id"/>
-                                        <field name="name" invisible="1"/>
+<!--                                        <field name="semen_product_domain_ids" column_invisible="1"/>-->
+                                        <field name="product_id" options="{'no_create_edit': True, 'no_create':True} "/>
+                                        <!--                                        <field name="name" invisible="1"/>-->
                                         <!--                                        <field name="product_uom_qty"/>-->
                                         <field name="demand_quantity"/>
-                                        <!--                                        <field name="delivered_quantity"/>-->
+                                        <field name="transfer_quantity"/>
                                         <field name="product_uom_id"/>
-<!--                                        <field name="source_location" invisible="1"/>-->
-<!--                                        <field name="destination_location" invisible="1"/>-->
+                                        <field name="sales_price" column_invisible="parent.type != 'semen_distribution'"/>
+                                        <field name="total_price" column_invisible="parent.type != 'semen_distribution'"/>
+                                        <!--                                        <field name="source_location" invisible="1"/>-->
+                                        <!--                                        <field name="destination_location" invisible="1"/>-->
                                     </tree>
                                 </field>
                             </page>
                         </notebook>
                     </sheet>
+
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
                 </form>
             </field>
         </record>
@@ -82,12 +112,13 @@
             </field>
         </record>
 
-        <record id="action_transfer_distribution" model="ir.actions.act_window">
-            <field name="name">Sales Distribution</field>
-            <field name="res_model">transfer.distribution</field>
-            <field name="view_mode">tree,form</field>
-            <field name="view_id" ref="view_transfer_distribution_tree"/>
-        </record>
+        <!--        <record id="action_transfer_distribution" model="ir.actions.act_window">-->
+        <!--            <field name="name">Semen Distribution</field>-->
+        <!--            <field name="res_model">transfer.distribution</field>-->
+        <!--            <field name="view_mode">tree,form</field>-->
+        <!--            <field name="view_id" ref="view_transfer_distribution_tree"/>-->
+        <!--        </record>-->
+
         <record id="action_semen_to_da_distribution" model="ir.actions.act_window">
             <field name="name">DA Distribution</field>
             <field name="res_model">transfer.distribution</field>
@@ -96,6 +127,7 @@
             </field>
             <field name="domain">[('semen_distribution_type', '=', 'to_da')]</field>
         </record>
+
         <record id="action_semen_to_asc_distribution" model="ir.actions.act_window">
             <field name="name">Field Distribution</field>
             <field name="res_model">transfer.distribution</field>
@@ -104,7 +136,6 @@
             </field>
             <field name="domain">[('semen_distribution_type', '=', 'to_asc')]</field>
         </record>
-
 
         <record id="action_asc_to_aisp_distribution" model="ir.actions.act_window">
             <field name="name">ASC to AISP Distribution</field>
@@ -142,10 +173,10 @@
                   sequence="20"/>
 
         <menuitem id="menu_distribution_configuration"
-                  name="Sales Distribution"
+                  name="Semen Distribution"
                   parent="sales_requisition.menu_distribution"
-                  sequence="10"
-                  action="action_transfer_distribution"/>
+                  action="action_semen_to_da_distribution"
+                  sequence="10"/>
 
         <menuitem id="menu_semen_to_da_distribution"
                   name="DA Distribution"
