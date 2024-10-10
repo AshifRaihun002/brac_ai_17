@@ -202,5 +202,26 @@
             <field name="name">Evaporation Loss Done</field>
             <field name="category_id" ref="sales_requisition.module_category_evaporation_loss"/>
         </record>
+
+
+        <record model="ir.module.category" id="module_category_internal_transfer">
+            <field name="name">Internal Transfer</field>
+            <field name="sequence">70</field>
+        </record>
+
+        <record id="group_source_confirm" model="res.groups">
+            <field name="name">Source Confirm</field>
+            <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
+        </record>
+
+        <record id="group_destination_confirm" model="res.groups">
+            <field name="name">Destination Confirm</field>
+            <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
+        </record>
+
+        <record id="group_post_thaw_motility" model="res.groups">
+            <field name="name">Post Thaw Motility</field>
+            <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
+        </record>
     </data>
 </odoo>
