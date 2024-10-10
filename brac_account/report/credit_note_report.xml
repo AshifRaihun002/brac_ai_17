@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_credit_note">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-2">
+                            <div class="col-7">
+                                Debit/Credit Note No:
+                                <t t-esc="doc.name"/>
+                            </div>
+
+                            <div class="col-5 text-end">
+                                Date:
+                                <t t-if="doc.date">
+                                    <t t-esc="doc.date.strftime('%d-%m-%Y')"/>
+                                </t>
+                                <t t-else="">
+
+                                </t>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            To
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-7">
+                                Name of Region/Are
+                            </div>
+
+                            <div class="col-5 text-end">
+
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            We have debited your C/A in our books with the undermentioned amount
+                        </div>
+
+                        <div class="row mb-5">
+                            <table class="table table-bordered" style="width: 100%">
+                                <thead class="text-center" style="color: black;">
+                                    <tr>
+                                        <th>Description</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    <t t-foreach="doc.line_ids" t-as="line">
+                                        <tr>
+                                            <td>
+                                                <t t-esc="line.product_id.display_name"/>
+                                            </td>
+
+                                            <td class="text-end">
+                                                <t t-esc="line.cost"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr>
+                                        <td>
+                                            Total Taka:
+                                        </td>
+
+                                        <td class="text-end">
+                                            <t t-esc="doc.total_cost"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="row mt-5" style="margin-top: 60px;">
+                            <div class="col-2">
+
+                            </div>
+                            <div class="col-3 text-center"
+                                 style="border-top: 1px solid black !important; margin-right: 20px;">
+                                Prepared By
+                            </div>
+
+                            <div class="col-3 text-center"
+                                 style="border-top: 1px solid black !important; margin-left: 110px;">
+                                Authorised By
+                            </div>
+                            <div class="col-2">
+
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_credit_note" model="ir.actions.report">
+        <field name="name">Credit Note</field>
+        <field name="model">credit.note</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_account.report_credit_note</field>
+        <field name="report_file">brac_account.report_credit_note</field>
+        <field name="binding_model_id" ref="brac_account.model_credit_note"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
