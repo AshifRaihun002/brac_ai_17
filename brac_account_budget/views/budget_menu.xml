@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!-- Inherit Form View to Modify it -->
+<odoo>
+    <menuitem id="brac_account_budget_menu" name="BRAC Budget"
+               web_icon="brac_account_budget,static/description/icon.png"
+              sequence="10"/>
+
+    <menuitem id="brac_account_budget_submenu" name="Budgets" parent="brac_account_budget.brac_account_budget_menu" sequence="1"
+              action="account_budget.act_crossovered_budget_view"/>
+
+    <menuit
+<!--    <record id="action_brac_account_budget" model="ir.actions.act_window">-->
+<!--        <field name="name">Budgets</field>-->
+<!--        <field name="res_model">brac.account.budget</field>-->
+<!--        <field name="view_mode">tree,form</field>-->
+<!--    </record>-->
+</odoo>
