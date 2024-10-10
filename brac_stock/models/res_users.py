@@ -20,6 +20,7 @@ class ResUser(models.Model):
 
     @api.depends("warehouse_ids", "property_warehouse_id")
     def _compute_allowed_warehouse_ids(self):
+        self.env.registry.clear_cache()
         for rec in self:
             warehouses = set(rec.warehouse_ids.ids)
             warehouses.add(rec.property_warehouse_id.id)
