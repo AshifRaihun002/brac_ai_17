@@ -154,6 +154,7 @@ class TransferDistribution(models.Model):
 
     @api.onchange('type', 'ln2_distribution_type')
     def _onchange_ln2_distribution_type(self):
+        # [FIX ME]
         if self.type == 'ln2_distribution':
             if self.ln2_distribution_type == 'to_asc':
                 self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
@@ -168,6 +169,7 @@ class TransferDistribution(models.Model):
 
     @api.onchange('asc_id')
     def _onchange_asc_id(self):
+        # [FIX ME]
         if self.asc_id and self.type == 'ln2_distribution':
             if self.ln2_distribution_type == 'to_asc':
                 self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
@@ -176,6 +178,21 @@ class TransferDistribution(models.Model):
                 self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')],
                                                                                      limit=1)
                 self.source_location = self.asc_id.warehouse_id.lot_stock_id.id
+        if self.asc_id and self.type == 'semen_distribution' and self.semen_distribution_type == 'to_asc':
+            self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
+
+    @api.onchange('bull_warehouse_id')
+    def _onchange_bull_warehouse_id(self):
+        # [FIX ME]
+        if self.bull_warehouse_id:
+            if self.semen_distribution_type == 'to_da' or self.ln2_distribution_type == 'to_da':
+                self.source_location = self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_dispatch_location', '=', True)], limit=1).id
+                self.destination_location = self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_da_location', '=', True)], limit=1).id
+            elif self.semen_distribution_type == 'to_asc':
+                self.source_location = self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_da_location', '=', True)], limit=1).id
 
     # @api.onchange('type')
     # def _onchange_type(self):
