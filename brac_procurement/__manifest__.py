@@ -36,6 +36,7 @@
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
+        'views/approval_config_view_inherit.xml',
         'views/purchase_requisition_view.xml',
         'views/procurement_process.xml',
         'views/request_for_quotation.xml',

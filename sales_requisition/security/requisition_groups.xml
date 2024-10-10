@@ -187,5 +187,20 @@
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         </record>
 
+
+        <record model="ir.module.category" id="module_category_evaporation_loss">
+            <field name="name">Evaporation Loss</field>
+            <field name="sequence">60</field>
+        </record>
+
+        <record id="group_evaporation_loss_confirm" model="res.groups">
+            <field name="name">Confirm</field>
+            <field name="category_id" ref="sales_requisition.module_category_evaporation_loss"/>
+        </record>
+
+        <record id="group_evaporation_loss_done" model="res.groups">
+            <field name="name">Evaporation Loss Done</field>
+            <field name="category_id" ref="sales_requisition.module_category_evaporation_loss"/>
+        </record>
     </data>
 </odoo>

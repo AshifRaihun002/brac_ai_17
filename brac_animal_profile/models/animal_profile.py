@@ -598,4 +598,7 @@ class AnimalProfile(models.Model):
                         record.message_post(
                             body=_("Lactation #%s ended on date: %s." % (last_lactation.name, lactation_end_date)))
 
+                if original_state == 'quarantine' and vals.get('state') != 'quarantine':
+                    record.quarantine_end_date = fields.Date.context_today(self)
+
         return res

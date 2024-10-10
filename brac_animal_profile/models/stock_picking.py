@@ -40,6 +40,7 @@ class StockPicking(models.Model):
                                     'animal_type': 'none',
                                     'lot_id': move_line.lot_id.id,
                                     'state': 'quarantine',
+                                    'quarantine_start_date': fields.Date.context_today(self),
                                     'bull_station_id': bull_station.id if bull_station else False
                                 }
                                 animal = self.env['animal.profile'].sudo().create(animal_vals)

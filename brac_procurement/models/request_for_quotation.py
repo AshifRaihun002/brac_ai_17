@@ -24,18 +24,58 @@ class RequestForQuotationLine(models.Model):
         readonly=False,
         store=True
     )
-    pp_id = fields.Many2one('procurement.process', string='Procurement Pprocess')
-    pp_line_id = fields.Many2one('procurement.process.line', string='Procurement Pprocess Line')
-    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
-    product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
-    selected_qty = fields.Float(string='Selected Quantity', compute='compute_selected_qty', store=True)
-    remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
-    price_unit = fields.Float(string='Unit Price')
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
-    subtotal = fields.Float(string='Subtotal')
-    budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
-    remarks = fields.Text(translate=True)
-    specification = fields.Text(string='Specification')
+    pp_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Pprocess'
+    )
+    pp_line_id = fields.Many2one(
+        comodel_name='procurement.process.line',
+        string='Procurement Pprocess Line'
+    )
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product',
+        required=True,
+        ondelete='restrict'
+    )
+    product_uom_qty = fields.Float(
+        string='Quantity',
+        required=True,
+        tracking=True
+    )
+    selected_qty = fields.Float(
+        string='Selected Quantity',
+        compute='compute_selected_qty',
+        store=True
+    )
+    remaining_qty = fields.Float(
+        string='Remaining Quantity',
+        compute='_compute_remaining_qty',
+        store=True
+    )
+    price_unit = fields.Float(
+        string='Unit Price'
+    )
+    uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Unit of Measure',
+        compute='_compute_uom_id',
+        store=True
+    )
+    subtotal = fields.Float(
+        string='Subtotal'
+    )
+    budget_code = fields.Many2one(
+        comodel_name='crossovered.budget',
+        string='Budget Code',
+        auto_join=True
+    )
+    remarks = fields.Text(
+        translate=True
+    )
+    specification = fields.Text(
+        string='Specification'
+    )
     requisition_id = fields.Many2one(
         comodel_name='brac.purchase.requisition',
         string='Purchase Requisition',
@@ -53,10 +93,13 @@ class RequestForQuotationLine(models.Model):
         ('done', "Approved"),
         ('cancel', "Cancel"),
     ],
-        default='draft', string="State", tracking=True, required=True, readonly=True
+        default='draft', string="State",
+        tracking=True, required=True, readonly=True
     )
     deliver_schedule_ids = fields.One2many(
-        'request.for.quotation.delivery.schedule', 'rfq_line_id', string='Delivery schedule'
+        comodel_name='request.for.quotation.delivery.schedule',
+        inverse_name='rfq_line_id',
+        string='Delivery schedule'
     )
 
     @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty')
