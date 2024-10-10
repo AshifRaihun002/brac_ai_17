@@ -32,11 +32,12 @@
             <form string="Letter Of Credit">
                 <header>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done"/>
-                    <button name="action_confirm" type="object" string="Confirm" class="oe_highlight" state="draft"
+                    <button name="action_confirm" type="object" string="Confirm" class="oe_highlight" invisible="state!='draft'"
                             groups="brac_lc_process.group_lc_user"/>
                     <button name="action_new_po" type="object" string="New Quotation" class="oe_highlight"
-                            state="confirm" groups="brac_lc_process.group_lc_user"/>
+                            state="confirm" groups="brac_lc_process.group_lc_user" invisible="state !='confirm'"/>
                     <button name="action_done" type="object" string="L/C Done" class="oe_highlight" state="approve"
+                            invisible="state =='done'"
                             groups="brac_lc_process.group_lc_manager"/>
                     <button name="action_cancel" type="object" string="Cancel" class="btn btn-danger"
                             confirm="This will cancel all related Purchase Order. Do you still want to proceed?"
@@ -46,9 +47,66 @@
                             invisible="state != 'done' and 'picking_done_count' !=0"/>
                     <button string="Add Landed Cost" name="action_new_landed_cost" type="object"
                             class="oe_highlight" groups="stock.group_stock_user"
-                            invisible ="state != 'done' and 'picking_done_count' !=0"/>
+                            invisible="state != 'done' or 'picking_done_count' == 0"/>
                 </header>
                 <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+
+                        <button name="action_view_landed_cost" type="object" class="oe_stat_button" icon="fa-dollar"
+                                groups="stock.group_stock_user">
+                            <field name="landed_cost_count" widget="statinfo" string="Landed Cost" help="Landed Cost"/>
+                        </button>
+
+                        <button name="action_view_landed_cost" type="object" class="oe_stat_button" icon="fa-dollar"
+                                groups="stock.group_stock_user">
+                            <div class="o_field_widget o_stat_info mr4">
+                                <span class="o_stat_text">Posted:</span>
+                                <span class="o_stat_text">Actual:</span>
+                            </div>
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="landed_cost_posted_count"/>
+                                </span>
+                                <span class="o_stat_value">
+                                    <field name="landed_cost_actual_count"/>
+                                </span>
+                            </div>
+                        </button>
+
+                        <button name="action_view_picking" type="object" class="oe_stat_button" icon="fa-truck"
+                                groups="stock.group_stock_user">
+                            <div class="o_field_widget o_stat_info mr4">
+                                <span class="o_stat_text">Ready:</span>
+                                <span class="o_stat_text">Done :</span>
+                            </div>
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="picking_ready_count"/>
+                                </span>
+                                <span class="o_stat_value">
+                                    <field name="picking_done_count"/>
+                                </span>
+                            </div>
+                        </button>
+
+                        <button name="action_view_po" type="object" class="oe_stat_button" icon="fa-credit-card"
+                                groups="purchase.group_purchase_user">
+                            <div class="o_field_widget o_stat_info mr4">
+                                <span class="o_stat_text">Offer:</span>
+                                <span class="o_stat_text">Order:</span>
+                            </div>
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="offer_count"/>
+                                </span>
+                                <span class="o_stat_value">
+                                    <field name="po_count"/>
+                                </span>
+                            </div>
+                        </button>
+
+                    </div>
                     <div class="oe_title mb-3">
                         <h1>
                             <field name="name"/>
@@ -56,37 +114,37 @@
                     </div>
 
                     <group>
-                        <group>
-                            <field name="requisition_id" options="{'no_create': True}"/>
-                            <field name="lc_number"/>
-                            <field name="advise_bank"/>
-                            <field name="company_id"/>
-                            <field name="issue_bank"/>
-                            <field name="port_land"/>
-                            <field name="port_destination"/>
-                            <field name="proforma_invoice"/>
-                            <field name="customer_invoice"/>
+                        <group readonly="state!='draft'">
+                            <field name="requisition_id" options="{'no_create': True}" readonly="state!='done'"/>
+                            <field name="lc_number" readonly="state!='draft'"/>
+                            <field name="advise_bank" readonly="state!='draft'"/>
+                            <field name="company_id" readonly="state!='draft'"/>
+                            <field name="issue_bank" readonly="state!='draft'"/>
+                            <field name="port_land" readonly="state!='draft'"/>
+                            <field name="port_destination" readonly="state!='draft'"/>
+                            <field name="proforma_invoice" readonly="state!='draft'"/>
+                            <field name="customer_invoice" readonly="state!='draft'"/>
                         </group>
-                        <group>
-                            <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}"/>
-                            <field name="partner_id" widget="res_partner_many2one"/>
-                            <field name="opening_date"/>
-                            <field name="last_shipment_date"/>
-                            <field name="expire_date"/>
-                            <field name="schedule_date"/>
-                            <field name="origin"/>
-                            <field name="warehouse_id" options="{'no_create': True}"/>
+                        <group readonly="state!='draft'">
+                            <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}" readonly="state!='draft'"/>
+                            <field name="partner_id" widget="res_partner_many2one" readonly="state!='draft'"/>
+                            <field name="opening_date" readonly="state!='draft'"/>
+                            <field name="last_shipment_date" readonly="state!='draft'"/>
+                            <field name="expire_date" readonly="state!='draft'"/>
+                            <field name="schedule_date" readonly="state!='draft'"/>
+                            <field name="origin" readonly="state!='draft'"/>
+                            <field name="warehouse_id" options="{'no_create': True}" readonly="state!='draft'"/>
                             <field name="company_id" groups="base.group_multi_company"
-                                   options="{'no_create': True}"/>
+                                   options="{'no_create': True}" readonly="state!='draft'"/>
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Product Lines">
-                            <field name="lc_lines" context="{'default_company_id': company_id}">
+                            <field name="lc_lines" context="{'default_company_id': company_id}" readonly="state!='draft'">
                                 <tree editable="bottom">
-                                    <field name="company_id" invisible="1"/>
-                                    <field name="product_uom_category_id" invisible="1"/>
+                                    <field name="company_id" column_invisible="1"/>
+                                    <field name="product_uom_category_id" column_invisible="1"/>
                                     <field name="requisition_line_id" column_invisible="1"/>
                                     <field name="product_id"/>
                                     <field name="product_qty" string="Quantity"/>
@@ -98,7 +156,7 @@
                             <field name="internal_notes" placeholder="Add Internal Notes"/>
                         </page>
                         <page string="Description">
-                            <field name="description" placeholder="Add Description"/>
+                            <field name="description" placeholder="Add Description" readonly="state=='done'"/>
                         </page>
                     </notebook>
                 </sheet>
