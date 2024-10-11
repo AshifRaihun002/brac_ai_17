@@ -232,19 +232,17 @@ class SingleSourceREQ(models.Model):
                 'default_partner_id': self.supplier_id.id,
                 'default_partner_ref': self.brand_name,
                 'default_procurement_method': 'dp-ss',
-                'default_rfq_id': self.rfq_id.id,
-                'default_quotation_order_id': self.id,
+                'default_req_id': self.req_id.id,
                 'default_order_line': [(0, 0, {
-                    'lot_id': line.lot_id.id,
+                    # 'lot_id': line.lot_id.id,
                     'requisition_line_id': line.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
-                    'product_qty': line.product_qty,
-                    'product_uom': line.unit_of_measure.id,
+                    'product_qty': line.product_uom_qty,
+                    'product_uom': line.uom_id.id,
                     'price_unit': line.price_unit,
                     'name': line.specification,
-                    'quotation_line_id': line.id,
-                }) for line in self.qo_vender_ids],
+                }) for line in self.line_ids],
             }
         }
 
@@ -269,6 +267,7 @@ class SingleSourceREQLine(models.Model):
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price', required=True, treacking=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+    requisition_line_id = fields.Many2one('brac.purchase.requisition.line', string='requisition line', tracking=True)
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):

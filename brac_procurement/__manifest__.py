@@ -4,7 +4,9 @@
 
 {
     'name': 'Brac Purchase Requisition',
-    'version': '17.0.2.0',
+
+    'version': '17.0.4.0',
+
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
     'description': 'Purchase Requisition in Odoo 17',
@@ -55,7 +57,7 @@
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',
-        'data/notification_award_letter_email_template.xml',# Report action file
+        'data/notification_award_letter_email_template.xml',  # Report action file
         'report/report_notification_award_letter.xml',
         'report/report_request_for_quotation.xml',
         'report/report_single_source_purchase.xml',

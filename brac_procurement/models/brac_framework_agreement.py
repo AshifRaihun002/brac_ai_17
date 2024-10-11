@@ -477,6 +477,8 @@ class FrameworkAgreementLine(models.Model):
     lot_id = fields.Many2one(
         'request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
+    rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
+
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)

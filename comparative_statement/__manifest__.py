@@ -9,11 +9,12 @@
     """,
 
     'author': "MISL",
-    'website': "https://www.comparative-statement.com",
+    'website': "https://www.mirinfosys.com",
 
     # for the full list
     'category': 'comparative_statement',
-    'version': '0.1',
+
+    'version': '17.0.3.0',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement'],

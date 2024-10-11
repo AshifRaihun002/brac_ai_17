@@ -48,6 +48,12 @@
                                 type="object"
                                 class="btn btn-warning"
                                 invisible="state in ('draft','done', 'cancel') or not is_user_approver"/>
+
+                        <button name="review_requisition"
+                                string="Review"
+                                type="object"
+                                class="btn btn-warning"
+                                invisible="state not in ('done') or not is_user_approver"/>
                         <button string="Cancel"
                                 invisible="state in ('confirm','in_progress','done', 'cancel')"
                                 name="action_approval_cancel"

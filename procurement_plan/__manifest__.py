@@ -3,7 +3,7 @@
 
 {
     'name': 'Odoo 17 Procurement Plan',
-    'version': '17.0.1.2',
+    'version': '17.0.1.3',
     'category': 'Procurement',
     'summary': ' Procurement Plan in Odoo 17',
     'description': 'Procurement Plan in Odoo 17',
