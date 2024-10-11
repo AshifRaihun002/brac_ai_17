@@ -24,9 +24,20 @@
             <field name="arch" type="xml">
                 <form string="Purchase Requisition">
                     <header>
+                        <field name="stage_domain" invisible="1"/>
                         <field name="stage_id"
-                               domain="[('config_id.approval_type','=','requisition')]"
                                widget="statusbar"/>
+
+
+<!--                        <field name="stage_id"-->
+<!--                               domain="[('config_id.approval_type','=','requisition'), ('config_id.approval_subtype','=', 'purchase_type')]"-->
+<!--                               widget="statusbar"/>-->
+
+                        <!--                        <field name="stage_id"-->
+                        <!--                               widget="statusbar"-->
+                        <!--                               domain="[('config_id.approval_type','=','requisition'), ('config_id.approval_subtype','=',approval_subtype)]"/>-->
+
+
                         <field name="is_user_approver" invisible="1"/>
                         <button string="Approve"
                                 name="approve_requisition"
@@ -203,7 +214,7 @@
                   parent="brac_requisition.brac_requisition_root_menu"
                   sequence="10"/>
 
-<!--        Submenu for REQ Approval Config under Configuration-->
+        <!--        Submenu for REQ Approval Config under Configuration-->
         <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"
                   action="action_req_approval" sequence="11"/>
     </data>

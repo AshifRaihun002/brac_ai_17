@@ -13,7 +13,7 @@ class StockLandedCost(models.Model):
     _order = "id desc"
 
     state = fields.Selection(selection_add=[("actual", "Actual Cost Posted")])
-    cost_lines = fields.One2many(states={"actual": [("readonly", True)]})
+    # cost_lines = fields.One2many(states={"actual": [("readonly", True)]})
     actual_account_move_id = fields.Many2one(
         "account.move", "Actual Cost Journal Entry", copy=False, readonly=True
     )
@@ -24,18 +24,18 @@ class StockLandedCost(models.Model):
         string="Show Populate Cost Line", compute="_compute_show_populate_cost_line"
     )
 
-    date = fields.Date(
-        states={"done": [("readonly", True)], "actual": [("readonly", True)]}
-    )
-    target_model = fields.Selection(
-        states={"done": [("readonly", True)], "actual": [("readonly", True)]},
-    )
-    picking_ids = fields.Many2many(
-        states={"done": [("readonly", True)], "actual": [("readonly", True)]},
-    )
-    account_journal_id = fields.Many2one(
-        states={"done": [("readonly", True)], "actual": [("readonly", True)]},
-    )
+    # date = fields.Date(
+    #     states={"done": [("readonly", True)], "actual": [("readonly", True)]}
+    # )
+    # target_model = fields.Selection(
+    #     states={"done": [("readonly", True)], "actual": [("readonly", True)]},
+    # )
+    # picking_ids = fields.Many2many(
+    #     states={"done": [("readonly", True)], "actual": [("readonly", True)]},
+    # )
+    # account_journal_id = fields.Many2one(
+    #     states={"done": [("readonly", True)], "actual": [("readonly", True)]},
+    # )
 
     def _get_cost_templates(self):
         self.ensure_one()

@@ -7,5 +7,5 @@ class ApprovalLine(models.Model):
     approval_type = fields.Selection(
         selection_add=[('requisition', 'Requisition')], ondelete={'requisition': 'set default'}
     )
-    approval_subtype = fields.Selection([('bs_own_location', 'BS Own Purchase'), ('local_purchase', 'Local Purchase')],
+    approval_subtype = fields.Selection([('central', 'BS Own Purchase'), ('local', 'Local Purchase')],
                                         string='Approval Subtype')
