@@ -58,7 +58,7 @@ class PurchaseRequisitionLine(models.Model):
         store=True
     )
     subtotal = fields.Float(
-        string='Subtotal',
+        string='Approximate Cost',
         compute='_compute_subtotal',
         store=True
     )

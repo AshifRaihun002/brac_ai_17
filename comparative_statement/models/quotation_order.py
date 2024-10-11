@@ -189,6 +189,33 @@ class QuotationOrder(models.Model):
                 }
             }
 
+    def create_noal(self):
+        """Generate NOAL with send context
+        """
+        if self.rfq_id.procurement_method == 'framework_purchase':
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Award Notification Let'),
+                'res_model': 'notification.award.letter',
+                'target': 'current',
+                'view_mode': 'form',
+                'view_type': 'form',
+                'context': {
+                    'default_quotation_order_id': self.id,
+                    'default_rfq_id': self.rfq_id.id,
+                    'default_vendor_name': self.vendor_id.id,
+                    'default_line_ids': [
+                        (0, 0, {
+                            'product_id': line.product_id.id,
+                            'product_uom_qty': line.product_qty,
+                            'uom_id': line.unit_of_measure.id,
+                            'price_unit': line.price_unit,
+                        }) for line in self.qo_vender_ids
+                    ]
+
+                }
+            }
+
     def po_generate(self):
         """Generate Purchase Order with send context
         """
