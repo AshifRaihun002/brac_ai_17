@@ -49,6 +49,7 @@ Long description of module's purpose
         'wizard/sale_order_wizard_view.xml',
         'wizard/sale_req_wizard_view.xml',
         'wizard/damage_replacement_wizard_view.xml',
+        'wizard/evaporation_loss_wizard_view.xml',
         'views/inherit_sale_order.xml'
     ],
     # only loaded in demonstration mode
