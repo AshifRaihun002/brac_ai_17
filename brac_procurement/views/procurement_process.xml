@@ -81,8 +81,8 @@
                         </group>
                         <notebook>
                             <page string="Procurement Lines" delete="fales">
-                                <field name="line_ids" readonly="state=='done'">
-                                    <tree editable="bottom" delete="false">
+                                <field name="line_ids" readonly="state=='done'" >
+                                    <tree editable="bottom" edit="false" delete="false" create="false">
                                         <field name="lot_number"/>
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
@@ -91,7 +91,7 @@
                                         <field name="price_unit"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
-                                        <field name="subtotal" readonly="1"/>
+                                        <field name="subtotal" readonly="1" force_save="1"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -101,7 +101,7 @@
                                             <field name="price_unit"/>
                                             <field name="uom_id"/>
                                             <field name="remarks"/>
-                                            <field name="subtotal" readonly="1"/>
+                                            <field name="subtotal" readonly="1" force_save="1"/>
                                         </group>
                                     </form>
                                 </field>

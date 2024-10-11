@@ -1,4 +1,5 @@
 from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class RFQOrders(models.Model):
@@ -30,15 +31,18 @@ class RFQOrders(models.Model):
         for rfq_line in self.line_ids:
             quotation_order_lines = self.env['cs.quotation.order.vendor'].search([('lot_id', '=', rfq_line.id)])
 
-            quotation_lines = [(0, 0, {'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
-                                       'partner_ref': qol.cs_quotation_order_ids.partner_ref,
-                                       'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
-                                       'payment_terms': qol.cs_quotation_order_ids.payment_terms,
-                                       'vat_and_ait': qol.vat_and_ait,
-                                       'price_unit': qol.price_unit,
-                                       'price_subtotal': qol.price_subtotal,
-                                       'product_qty': rfq_line.product_uom_qty,
-                                       }) for qol in quotation_order_lines]
+            quotation_lines = [
+                (0, 0, {
+                    'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
+                    'partner_ref': qol.cs_quotation_order_ids.partner_ref,
+                    'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
+                    'payment_terms': qol.cs_quotation_order_ids.payment_terms,
+                    'vat_and_ait': qol.vat_and_ait,
+                    'price_unit': qol.price_unit,
+                    'price_subtotal': qol.price_subtotal,
+                    'product_qty': rfq_line.product_uom_qty,
+                    }) for qol in quotation_order_lines
+            ]
             cs_vals = {
                 'request_by_id': self.env.user.id,
                 'product_id': rfq_line.product_id.id,
@@ -83,5 +87,16 @@ class RFQOrders(models.Model):
             'view_type': 'form',
             'context': {
                 'default_rfq_id': self.id,
+                'default_qo_vender_ids': [(0, 0, {
+                    'rfq_id': self.id,
+                    'lot_id': line.id,
+                    'product_id': line.product_id.id,
+                    'specification': line.specification,
+                    'product_qty': line.product_uom_qty,
+                    'unit_of_measure': line.uom_id.id,
+                    'price_unit': line.price_unit,
+                    'price_subtotal': line.product_uom_qty * line.price_unit,
+                    'requisition_line_id': line.requisition_line_id.id
+                }) for line in self.line_ids]
             },
         }

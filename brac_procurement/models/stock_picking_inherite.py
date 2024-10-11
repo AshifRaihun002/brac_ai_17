@@ -12,6 +12,7 @@ class StockPicking(models.Model):
     fail_quantity = fields.Float(string="Total Fail Quantity",store=True)
     hold_quantity = fields.Float(string="Total Hold Quantity", store=True)
     qc_product_line_ids = fields.One2many('stock.picking.qc.product.line', 'picking_id', string='QC Product Lines')
+    is_qc_process = fields.Boolean(string="QC Processed", default=False, readonly=False, tracking=True)
 
     grn_approval_history_ids = fields.One2many(
         comodel_name='grn.approval.history',
