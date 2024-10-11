@@ -43,7 +43,7 @@ class bracAccountBudget(models.Model):
         # col_total_revenue_var_per_percent = 0
 
         # This for Revenue(Head) total month wise
-        rev_month_wise_totals = {month: {'planned': 0, 'practical': 0, 'difference': 0, 'var_percent': 0} for month
+        rev_month_wise_totals = {month: {'planned': 0, 'planned_post_percent':0, 'practical': 0, 'difference': 0, 'var_percent': 0} for month
                                  in
                                  month_data}
 
@@ -51,6 +51,8 @@ class bracAccountBudget(models.Model):
             worksheet.write(row, 0, coa, center_format)
 
             row_total_revenue_planned = 0
+            row_total_revenue_planned_post_percent = 0
+
             row_total_revenue_practical = 0
             row_total_revenue_difference = 0
             row_total_revenue_var_per_percent = 0
@@ -60,24 +62,35 @@ class bracAccountBudget(models.Model):
                 month_num = month.split('_')[0]
                 if month_num in months:
                     planned_amount = abs(months[month_num].get('planned_amount', 0)) if head_type == 'positive' else months[month_num].get('planned_amount', 0)
+                    budget_post_percent = (planned_amount / rev_month_wise_totals[month]['planned'] * 100) if (rev_month_wise_totals[month]['planned'] > 0 and head_name != 'Revenue') else 0
+
                     practical_amount = abs(months[month_num].get('practical_amount', 0))  if head_type == 'positive' else months[month_num].get('practical_amount', 0)
-                    percentage =abs(months[month_num].get('percentage', 0))  if head_type == 'positive' else months[month_num].get('percentage', 0)
+                    actual_post_percent = (practical_amount / rev_month_wise_totals[month]['practical'] * 100) if (rev_month_wise_totals[month]['practical'] > 0 and head_name != 'Revenue') else 0
+                    percentage = abs(months[month_num].get('percentage', 0))  if head_type == 'positive' else months[month_num].get('percentage', 0)
+
                     difference = practical_amount - planned_amount
                     var_percent = (difference / planned_amount) * 100 if planned_amount > 0 else 0
 
                     worksheet.write(row, col, planned_amount, currency_format)
+                    worksheet.write(row, col+1, f'{budget_post_percent} %', currency_format)
+
                     worksheet.write(row, col + 2, practical_amount, currency_format)
                     worksheet.write(row, col + 3, percentage, currency_format)
+                    # worksheet.write(row, col + 3, actual_post_percent, currency_format)
                     worksheet.write(row, col + 4, difference, currency_format)
                     worksheet.write(row, col + 5, var_percent, currency_format)
 
                     row_total_revenue_planned += planned_amount
+                    row_total_revenue_planned_post_percent += budget_post_percent
+
                     row_total_revenue_practical += practical_amount
                     row_total_revenue_difference += difference
                     row_total_revenue_var_per_percent += percentage
 
                     # Very Important Use
                     rev_month_wise_totals[month]['planned'] += planned_amount
+                    rev_month_wise_totals[month]['planned_post_percent'] += budget_post_percent
+
                     rev_month_wise_totals[month]['practical'] += practical_amount
                     rev_month_wise_totals[month]['difference'] += difference
                     rev_month_wise_totals[month]['var_percent'] += var_percent
@@ -86,6 +99,8 @@ class bracAccountBudget(models.Model):
 
             # Write the row-wise grand total after the months
             worksheet.write(row, col, row_total_revenue_planned, bold_format)
+            worksheet.write(row, col+1, row_total_revenue_planned_post_percent, bold_format)
+
             worksheet.write(row, col + 2, row_total_revenue_practical, bold_format)
             worksheet.write(row, col + 4, row_total_revenue_difference, bold_format)
             worksheet.write(row, col + 5, row_total_revenue_var_per_percent, bold_format)
@@ -96,28 +111,38 @@ class bracAccountBudget(models.Model):
 
         col = 1
         row_total_grand_revenue_planned = 0
+        row_total_grand_revenue_planned_post_percent = 0
         row_total_grand_revenue_practical = 0
         row_total_grand_revenue_difference = 0
         row_total_grand_revenue_var_per_percent = 0
 
+        #(Ex: A.Total) head wise: rows sum after rows data ends
         for month in month_data:
             total_planned = rev_month_wise_totals[month]['planned']
+            total_planned_post_percent = rev_month_wise_totals[month]['planned_post_percent']
+
             total_practical = rev_month_wise_totals[month]['practical']
             total_difference = total_practical - total_planned
             total_variance = round((total_difference / total_planned) * 100, 2) if total_planned > 0 else 0
 
             worksheet.write(row, col, total_planned, bold_format)
+            worksheet.write(row, col+1, total_planned_post_percent, bold_format)
+            
             worksheet.write(row, col + 2, total_practical, bold_format)
             worksheet.write(row, col + 4, total_difference, bold_format)
             worksheet.write(row, col + 5, total_variance, bold_format)
 
             row_total_grand_revenue_planned += total_planned
+            row_total_grand_revenue_planned_post_percent += total_planned_post_percent
+
             row_total_grand_revenue_practical += total_practical
             row_total_grand_revenue_difference += total_difference
             row_total_grand_revenue_var_per_percent += total_variance
 
             col += 6
         worksheet.write(row, col, row_total_grand_revenue_planned, bold_format)
+        worksheet.write(row, col+1, row_total_grand_revenue_planned_post_percent, bold_format)
+
         worksheet.write(row, col + 2, row_total_grand_revenue_practical, bold_format)
         worksheet.write(row, col + 4, row_total_grand_revenue_difference, bold_format)
         worksheet.write(row, col + 5, row_total_grand_revenue_var_per_percent, bold_format)
