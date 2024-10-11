@@ -1,15 +1,15 @@
-from odoo import models, fields, api, _
 import io
 import json
+import base64
+from datetime import datetime
 
+from odoo import models, fields, api, _
 try:
     from odoo.tools.misc import xlsxwriter
 except ImportError:
     import xlsxwriter
-from datetime import datetime
 from odoo.tools import date_utils
 from odoo.tools.misc import formatLang
-import base64
 from odoo.http import content_disposition, request
 
 
@@ -88,25 +88,25 @@ class PurchaseOrderReportWizard(models.TransientModel):
             FROM
                 purchase_order po
                 
-            INNER JOIN
+            LEFT JOIN
                 purchase_order_line pol ON po.id = pol.order_id
-            INNER JOIN
+            LEFT JOIN
                 brac_purchase_requisition req ON pol.requisition_id = req.id
-            INNER JOIN
+            LEFT JOIN
                 request_for_quotation_line rfq_line ON pol.lot_id = rfq_line.id
-            INNER JOIN
+            LEFT JOIN
                 res_partner vendor ON po.partner_id = vendor.id
-            INNER JOIN 
+            LEFT JOIN 
                 res_company company ON po.company_id = company.id
-            INNER JOIN
+            LEFT JOIN
                 uom_uom uom ON pol.product_uom = uom.id
-            INNER JOIN
+            LEFT JOIN
                 hr_employee hr ON po.company_person_id = hr.id
-            INNER JOIN
+            LEFT JOIN
                 product_product pp ON pol.product_id = pp.id
-            INNER JOIN 
+            LEFT JOIN 
                 product_template pt ON pp.product_tmpl_id = pt.id
-            INNER JOIN
+            LEFT JOIN
                 product_category pc ON pt.categ_id = pc.id
             
             WHERE
@@ -229,8 +229,10 @@ class PurchaseOrderReportWizard(models.TransientModel):
             elif self.category_ids:
                 report_data = report_dict.get(line['category_name'], [])
             else:
-                product_name = line['product_name'].split(']')[1].strip()
-                report_data = report_dict.get(product_name, [])
+                product_name = line['product_name'].split(']')
+                if len(product_name) > 1:
+                    product_name = product_name[1].strip()
+                report_data = report_dict.get(product_name[0], [])
 
             # Call to process query data and prepare report data
             self.prepare_report_dict_data(line, report_data)

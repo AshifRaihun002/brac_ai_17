@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/group/group[@id='header_right_group']/div[@name='journal_div']" position="after">
-                <field name="advance_id" readonly="1" invisible="advance_id == False"/>
+                <field name="advance_to_third_party_id" readonly="1" invisible="advance_to_third_party_id == False"/>
             </xpath>
         </field>
     </record>

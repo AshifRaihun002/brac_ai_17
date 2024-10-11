@@ -31,20 +31,19 @@
                         <button string="Approve"
                                 name="approve_requisition"
                                 type="object"
-                                class="oe_highlight" invisible="state in ('done')"/>
+                                class="oe_highlight" invisible="state in ('done', 'cancel')"/>
                         <button name="send_back_note"
                                 string="Send Back"
                                 type="object"
                                 class="btn btn-warning"
-                                invisible="state in ('draft','done') or not is_user_approver"/>
-
-
+                                invisible="state in ('draft','done', 'cancel') or not is_user_approver"/>
                         <button string="Cancel"
-                                invisible="state in ('confirm','in_progress','done')"
+                                invisible="state in ('confirm','in_progress','done', 'cancel')"
                                 name="action_approval_cancel"
                                 type="object"
                                 class="oe_highlight btn btn-danger" status="confirm"/>
-
+                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"
+                                class="oe_highlight btn btn-danger"/>
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
@@ -74,8 +73,12 @@
                                         <field name="product_id"/>
                                         <field name="specification" readonly="state == 'done'"/>
                                         <field name="product_uom_qty"/>
-                                        <field name="selected_qty" />
-                                        <field name="remaining_qty"/>
+                                        <field name="po_product_qty" optional="hide"/>
+                                        <field name="po_rec_qty" optional="hide"/>
+                                        <field name="rfq_product_qty" optional="hide"/>
+                                        <field name="rfq_selected_qty" optional="hide"/>
+                                        <field name="selected_qty" optional="hide"/>
+                                        <field name="remaining_qty" optional="hide"/>
                                         <field name="price_unit" readonly="state == 'done'"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
@@ -106,8 +109,8 @@
                                         <field name="uom_id"/>
                                         <field name="assign_person"/>
                                         <field name="delivery_qty"/>
-                                        <field name="assigned_date"/>
-                                        <field name="accepted_date"/>
+                                        <field name="assigned_date" column_invisible="1"/>
+                                        <field name="accepted_date" column_invisible="1"/>
                                         <field name="receive_date"/>
                                         <field name="delivery_place"/>
                                     </tree>
@@ -119,7 +122,7 @@
                                 <!-- Add fields or elements for the second extra tab here -->
 
                                 <field name="approval_history_ids" readonly="True">
-                                    <tree create ="false">
+                                    <tree create="false">
                                         <field name="stage_id"/>
                                         <field name="action_type"/>
                                         <field name="user_id"/>
@@ -195,7 +198,12 @@
         <menuitem id="menu_purchase_requisition_config" name="Configuration" parent="menu_purchase_requisition_root"
                   sequence="20"/>
 
-        Submenu for REQ Approval Config under Configuration
+        <menuitem id="menu_purchase_requisition"
+                  name="Purchase"
+                  parent="brac_requisition.brac_requisition_root_menu"
+                  sequence="10"/>
+
+<!--        Submenu for REQ Approval Config under Configuration-->
         <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"
                   action="action_req_approval" sequence="11"/>
     </data>

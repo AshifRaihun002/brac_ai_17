@@ -25,6 +25,8 @@
                         <field name="amount" readonly="state == 'posted'"
                                invisible="voucher_type == 'journal_voucher'"/>
                         <field name="description" readonly="state == 'posted'"/>
+                        <field name="bank_name" invisible="voucher_type != 'transfer_voucher'" readonly="state == 'posted'"/>
+                        <field name="cheque_number" placeholder="Enter Cheque Number" invisible="voucher_type != 'transfer_voucher'" readonly="state == 'posted'"/>
                         <field name="voucher_number"/>
                         <field name="jv_journal_id"
                                invisible="voucher_type in('debit_voucher','transfer_voucher','credit_voucher')"

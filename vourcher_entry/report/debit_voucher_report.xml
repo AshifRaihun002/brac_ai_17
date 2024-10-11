@@ -198,7 +198,7 @@
                                         <td colspan="6">
                                             <strong>In Words:</strong>
                                             <t t-esc="order_line_total"/>
-                                            <t t-esc="doc.amount"/>
+                                            <t t-esc="total_amount"/>
                                         </td>
                                     </tr>
                                 </tbody>

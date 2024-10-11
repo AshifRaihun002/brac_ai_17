@@ -6,9 +6,19 @@
        <field name="model">crossovered.budget</field>
        <field name="inherit_id" ref="account_budget.crossovered_budget_view_form"/>
        <field name="arch" type="xml">
+           <xpath expr="//header" position="inside">
+               <button string="XLSX" name="get_xlsx_report" type="object"/>
+           </xpath>
+
+
 
            <xpath expr="//field[@name='analytic_account_id']" position="after">
                <field name="account_id"/>
+               <field name="month"/>
+               <field name="year"/>
+           </xpath>
+           <xpath expr="//field[@name='analytic_account_id']" position="before">
+               <field name="account_head"/>
            </xpath>
            <xpath expr="//field[@name='general_budget_id']" position="attributes">
               <attribute name="column_invisible">1 </attribute>

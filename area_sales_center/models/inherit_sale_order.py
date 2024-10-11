@@ -10,13 +10,15 @@ class SaleOrder(models.Model):
 
     @api.onchange('partner_id')
     def _compute_asc(self):
-        if self.partner_id.is_aisp:
-            self.asc_id = self.partner_id.asc_id
+        for rec in self:
+            if rec.partner_id.is_aisp:
+                rec.asc_id = rec.partner_id.asc_id
 
     @api.onchange('asc_id')
     def _onchange_asc_id(self):
-        if self.asc_id:
-            self.warehouse_id = self.asc_id.warehouse_id
+        for rec in self:
+            if rec.asc_id:
+                rec.warehouse_id = rec.asc_id.warehouse_id
 
 
 class SaleReportInherit(models.Model):

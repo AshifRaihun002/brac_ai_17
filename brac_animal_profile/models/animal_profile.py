@@ -274,6 +274,12 @@ class AnimalProfile(models.Model):
                                         ('sheep', 'Sheep')], string='Animal Category', tracking=True)
     lactating_history_line_ids = fields.One2many('lactating.history.line', 'animal_id')
 
+    @api.onchange('transfer_regular_shed_id')
+    def _onchange_transfer_regular_shed_id(self):
+        for rec in self:
+            if rec.transfer_regular_shed_id:
+                rec.shed_id = rec.transfer_regular_shed_id.id
+
     @api.depends('udder_depth', 'udder_rear', 'teat_placement', 'fore_udder', 'teats_shape_size',
                  'udder_balance_texture')
     def _compute_total_udder_point(self):
@@ -591,5 +597,8 @@ class AnimalProfile(models.Model):
                         # Log a message on the record indicating that lactation history end date was set
                         record.message_post(
                             body=_("Lactation #%s ended on date: %s." % (last_lactation.name, lactation_end_date)))
+
+                if original_state == 'quarantine' and vals.get('state') != 'quarantine':
+                    record.quarantine_end_date = fields.Date.context_today(self)
 
         return res

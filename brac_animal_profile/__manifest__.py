@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.10',
+    'version': '17.0.0.12',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
@@ -26,6 +26,7 @@ Long description of module's purpose
     'data': [
         'security/ir.model.access.csv',
         'security/security_groups.xml',
+        'security/record_rules.xml',
         'data/animal_profile_sequence.xml',
         'data/health_sequences.xml',
         'data/deworming_vaccination_mail_template.xml',
