@@ -6,3 +6,4 @@ from . import approval_history
 from . import cs_sent_back_wizard
 # from . import price_history
 from . import purchase_order
+from . import res_framework_agreement

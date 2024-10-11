@@ -126,7 +126,7 @@ class FrameworkAgreement(models.Model):
     v_designation = fields.Char(string='Job Position:')
     v_department = fields.Char(string='Department:')
     vendor_company = fields.Char(string='Company Name:')
-    quotation_order_id = fields.Many2one('cs.quotation.order')
+    # quotation_order_id = fields.Many2one('cs.quotation.order')
 
     def action_get_po(self):
         self.ensure_one()
@@ -483,8 +483,8 @@ class FrameworkAgreementLine(models.Model):
     price_unit = fields.Float(string='Unit Price', required=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
-    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
+    # qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    # qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
         string="Framework Agreement",
