@@ -9,10 +9,9 @@
     <menuitem id="brac_account_budget_submenu" name="Budgets" parent="brac_account_budget.brac_account_budget_menu" sequence="1"
               action="account_budget.act_crossovered_budget_view"/>
 
-    <menuit
-<!--    <record id="action_brac_account_budget" model="ir.actions.act_window">-->
-<!--        <field name="name">Budgets</field>-->
-<!--        <field name="res_model">brac.account.budget</field>-->
-<!--        <field name="view_mode">tree,form</field>-->
-<!--    </record>-->
+    <menuitem id="brac_account_budget_configuration" name="Configuration" parent="brac_account_budget.brac_account_budget_menu" sequence="10"
+             />
+
+    <menuitem action="crossovered_budget_account_head_act_window" id="menu_budget_account_head_form"
+              parent="brac_account_budget.brac_account_budget_configuration" sequence="10"/>
 </odoo>

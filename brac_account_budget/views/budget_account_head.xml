@@ -53,8 +53,8 @@
             </field>
         </record>
 
-    <menuitem action="crossovered_budget_account_head_act_window" id="menu_budget_account_head_form"
-              parent="account.account_management_menu" sequence="5"/>
+<!--    <menuitem action="crossovered_budget_account_head_act_window" id="menu_budget_account_head_form"-->
+<!--              parent="account.account_management_menu" sequence="5"/>-->
 
     </data>
 </odoo>

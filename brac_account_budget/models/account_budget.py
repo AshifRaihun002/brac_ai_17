@@ -24,6 +24,8 @@ class BracAccountBudgetHead(models.Model):
 class bracAccountBudget(models.Model):
     _inherit = 'crossovered.budget'
 
+    bullstation_id =fields.Many2one('stock.warehouse')
+
 
 
     def _format_xls(self,data, worksheet,workbook):
@@ -256,7 +258,7 @@ class bracAccountBudget(models.Model):
 
 
         attachment_id = self.env['ir.attachment'].create({
-            'name': f"Lot Wise Finished Product- {_('XLSX report')}",
+            'name': f"Budgeted Profit and Loss Statement- {_('XLSX report')}",
             'datas': base64.encodebytes(output.getvalue())
         })
 
