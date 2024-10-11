@@ -13,15 +13,27 @@ class QuotationOrder(models.Model):
         default=lambda self: _('New'),
         copy=False, readonly=True, tracking=True
     )
-    vendor_id = fields.Many2one('res.partner', string='Vendor', required=True, tracking=True)
+    vendor_id = fields.Many2one(
+        'res.partner',
+        string='Vendor', required=True, tracking=True
+    )
     partner_ref = fields.Char(string='Vendor Reference')
-    rfq_id = fields.Many2one('request.for.quotation', string='Request For Quotation')
-    expected_delivery_date = fields.Date(string='Expected Delivery Date', tracking=True)
+    rfq_id = fields.Many2one(
+        'request.for.quotation',
+        string='Request For Quotation'
+    )
+    expected_delivery_date = fields.Date(
+        string='Expected Delivery Date', tracking=True
+    )
     payment_terms = fields.Char(string='Payment Terms')
     position = fields.Char(string='Position', tracking=True)
-    cs_lines = fields.Many2one('comparative.statement', string='CS')
+    cs_lines = fields.Many2one(
+        'comparative.statement', string='CS'
+    )
     qo_vender_ids = fields.One2many(
-        'cs.quotation.order.vendor', 'cs_quotation_order_ids', string='Quotation Order Vendor'
+        'cs.quotation.order.vendor',
+        'cs_quotation_order_ids',
+        string='Quotation Order Vendor'
     )
     state = fields.Selection([
         ('draft', 'Draft'),
@@ -29,7 +41,10 @@ class QuotationOrder(models.Model):
         ('done', "Approved"),
         ('cancel', 'Cancel'),
     ], default='draft', string='State', tracking=True)
-    price_history_ids = fields.One2many('price.history', 'qo_id', string='Price History')
+    price_history_ids = fields.One2many(
+        'price.history', 'qo_id',
+        string='Price History'
+    )
 
     # Computed field to display 'default_evaluation_criteria_ids' from 'request.for.quotation'
     default_evaluation_criteria_ids = fields.Many2many(
@@ -61,7 +76,6 @@ class QuotationOrder(models.Model):
 
     @api.depends('is_create_po')
     def compute_po_count(self):
-        breakpoint()
         for rec in self:
             count = self.count_po_by_qo_id(rec.id)
             rec.is_create_po = True if count > 0 else False
@@ -134,7 +148,6 @@ class QuotationOrder(models.Model):
         }
 
     def fa_get_action(self):
-        self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
             'name': 'Framework Agreement',
@@ -169,6 +182,33 @@ class QuotationOrder(models.Model):
                             'uom_id': line.unit_of_measure.id,
                             'qo_id': self.id,
                             'qo_line_id': line.id,
+                        }) for line in self.qo_vender_ids
+                    ]
+
+                }
+            }
+
+    def create_noal(self):
+        """Generate NOAL with send context
+        """
+        if self.rfq_id.procurement_method == 'framework_purchase':
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Award Notification Let'),
+                'res_model': 'notification.award.letter',
+                'target': 'current',
+                'view_mode': 'form',
+                'view_type': 'form',
+                'context': {
+                    'default_quotation_order_id': self.id,
+                    'default_rfq_id': self.rfq_id.id,
+                    'default_vendor_name': self.vendor_id.id,
+                    'default_line_ids': [
+                        (0, 0, {
+                            'product_id': line.product_id.id,
+                            'product_uom_qty': line.product_qty,
+                            'uom_id': line.unit_of_measure.id,
+                            'price_unit': line.price_unit,
                         }) for line in self.qo_vender_ids
                     ]
 

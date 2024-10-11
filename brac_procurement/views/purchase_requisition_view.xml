@@ -90,13 +90,13 @@
                                         <field name="product_id"/>
                                         <field name="specification" readonly="state == 'done'"/>
                                         <field name="product_uom_qty"/>
-                                        <field name="po_product_qty" optional="hide"/>
-                                        <field name="po_rec_qty" optional="hide"/>
-                                        <field name="rfq_product_qty" optional="hide"/>
-                                        <field name="rfq_selected_qty" optional="hide"/>
-                                        <field name="selected_qty" optional="hide"/>
-                                        <field name="remaining_qty" optional="hide"/>
-                                        <field name="price_unit" readonly="state == 'done'"/>
+                                        <field name="po_product_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="po_rec_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="rfq_product_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="rfq_selected_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="selected_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="remaining_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="price_unit" readonly="state == 'done'" force_save="1"/>
                                         <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
@@ -175,7 +175,7 @@
                     <field name="requisition_date"/>
                     <field name="budget_code"/>
                     <field name="state"/>
-                    <!--                    <field name="procurement_mathod"/>-->
+                    <!-- <field name="procurement_mathod"/>-->
                 </search>
             </field>
         </record>
@@ -215,7 +215,7 @@
         <menuitem id="menu_purchase_requisition_config" name="Configuration" parent="menu_purchase_requisition_root"
                   sequence="20"/>
 
-        <menuitem id="menu_purchase_requisition"
+        <menuitem id="menu_purchase_requisition_all"
                   name="Purchase"
                   parent="brac_requisition.brac_requisition_root_menu"
                   sequence="10"/>

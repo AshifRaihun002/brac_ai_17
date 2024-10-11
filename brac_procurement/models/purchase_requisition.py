@@ -59,7 +59,7 @@ class PurchaseRequisitionLine(models.Model):
         store=True
     )
     subtotal = fields.Float(
-        string='Subtotal',
+        string='Approximate Cost',
         compute='_compute_subtotal',
         store=True
     )
@@ -286,6 +286,7 @@ class PurchaseRequisition(models.Model):
     _name = 'brac.purchase.requisition'
     _inherit = ['mail.thread']
     _description = 'Purchase Requisition'
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,
@@ -301,16 +302,25 @@ class PurchaseRequisition(models.Model):
     )
     department_name = fields.Many2one('hr.department', string='Department',
                                       default=lambda self: self.env.user.department_id.id, readonly=True)
-    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.',
-                                   default=datetime.today(), readonly=True)
-    budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
+    requisition_date = fields.Date(
+        string='Requisition Date ',
+        required=True, help='requisition Date.',
+        default=datetime.today(), readonly=True
+    )
+    budget_code = fields.Many2one(
+        'crossovered.budget',
+        string='Budget Code', auto_join=True
+    )
     state = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('sent_back', 'Sent Back'),
         ('cancel', "cancel"),
-    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+    ],
+        default='draft', string="State", tracking=True,
+        required=True, readonly=True
+    )
 
     remarks = fields.Text(translate=True)
 

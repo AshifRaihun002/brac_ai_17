@@ -504,9 +504,9 @@ class FrameworkAgreementLine(models.Model):
     #         else:
     #             line.uom_id = False
 
-    def _compute_display_name(self):
-        for rec in self:
-            rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
+    # def _compute_display_name(self):
+    #     for rec in self:
+    #         rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
 
 
     @api.depends('fp_id.rfq_id')

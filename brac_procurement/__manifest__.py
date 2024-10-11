@@ -6,71 +6,69 @@
     'name': 'Brac Purchase Requisition',
     'version': '17.0.3.0',
 
-               'category': 'Purchase',
-'summary': ' Purchase Requisition in Odoo 17',
-'description': 'Purchase Requisition in Odoo 17',
-'sequence': '1',
-'author': 'Ashif Raihun',
-'maintainer': 'MISL',
-'license': 'LGPL-3',
+    'category': 'Purchase',
+    'summary': ' Purchase Requisition in Odoo 17',
+    'description': 'Purchase Requisition in Odoo 17',
+    'sequence': '1',
+    'author': 'Ashif Raihun',
+    'maintainer': 'MISL',
+    'license': 'LGPL-3',
 
-# 'depends': ['base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase', 'account_budget', 'stock', 'uom', 'hr', 'purchase_stock'],
-
-'depends': [
-    'base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase',
-    'account_budget', 'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock'
-],
-
-'data': [
-    'security/purchase_requisition_security.xml',
-    'security/ir.model.access.csv',
-    'security/ir.rule.xml',
-    'wizard/send_back_note.xml',
-    'wizard/req_to_rfq_view.xml',
-    'wizard/req_wizard_view.xml',
-    'wizard/rfq_send_back.xml',
-    'wizard/delivery_schedule_wizard.xml',
-    'wizard/ref_delivery_schedule_wizard.xml',
-    'wizard/ref_time_extension.xml',
-    'wizard/stock_picking_wizard_qc_view.xml',
-    'wizard/purchase_register_report_wizard.xml',
-    'data/purchase_requisition_seq.xml',
-    'data/req_approval_process.xml',
-    'data/server_action.xml',
-    'views/approval_config_view_inherit.xml',
-    'views/purchase_requisition_view.xml',
-    'views/procurement_process.xml',
-    'views/request_for_quotation.xml',
-    'views/brac_evalualition_criteria.xml',
-    'views/brac_tender_submission.xml',
-    'views/brac_tender_template_view.xml',
-    'views/brac_terms_condition_view.xml',
-    'views/performance_security_template_view.xml',
-    'views/noal_template_view.xml',
-    'views/notification_award_letter.xml',
-    'views/brac_framework_agreement.xml',
-    'views/single_source_req.xml',
-    'views/inherit_purchase_order_view.xml',
-    'views/supplier_custom_fields.xml',
-    'views/inherit_account_move_view.xml',
-    'views/stock_picking_inherite_view.xml',
-    'views/procurement_plan_view.xml',
-    'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
-    'report/report_purchase_requisition.xml',  # QWeb template file
-    'report/purchase_requisition_action.xml',
-    'data/notification_award_letter_email_template.xml',  # Report action file
-    'report/report_notification_award_letter.xml',
-    'report/report_request_for_quotation.xml',
-    'report/report_single_source_purchase.xml',
-    'report/brac_framework_agreement_report.xml',
-    'report/report_purchase_order.xml',
-    'report/purchase_register_report.xml',
-
-],
-
-'assets': {
-    'web.assets_backend': [
-        'brac_procurement/static/description/**/*',
+    'depends': [
+        'base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase',
+        'account_budget', 'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock', 'brac_requisition'
     ],
-},
+
+    'data': [
+        'security/purchase_requisition_security.xml',
+        'security/ir.model.access.csv',
+        'security/ir.rule.xml',
+        'wizard/send_back_note.xml',
+        'wizard/req_to_rfq_view.xml',
+        'wizard/req_wizard_view.xml',
+        'wizard/rfq_send_back.xml',
+        'wizard/delivery_schedule_wizard.xml',
+        'wizard/ref_delivery_schedule_wizard.xml',
+        'wizard/ref_time_extension.xml',
+        'wizard/stock_picking_wizard_qc_view.xml',
+        'wizard/purchase_register_report_wizard.xml',
+        'data/purchase_requisition_seq.xml',
+        'data/req_approval_process.xml',
+        'data/server_action.xml',
+        'views/approval_config_view_inherit.xml',
+        'views/purchase_requisition_view.xml',
+        'views/procurement_process.xml',
+        'views/request_for_quotation.xml',
+        'views/brac_evalualition_criteria.xml',
+        'views/brac_tender_submission.xml',
+        'views/brac_tender_template_view.xml',
+        'views/brac_terms_condition_view.xml',
+        'views/performance_security_template_view.xml',
+        'views/noal_template_view.xml',
+        'views/notification_award_letter.xml',
+        'views/brac_framework_agreement.xml',
+        'views/single_source_req.xml',
+        'views/inherit_purchase_order_view.xml',
+        'views/supplier_custom_fields.xml',
+        'views/inherit_account_move_view.xml',
+        'views/stock_picking_inherite_view.xml',
+        'views/procurement_plan_view.xml',
+        'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
+        'report/report_purchase_requisition.xml',  # QWeb template file
+        'report/purchase_requisition_action.xml',
+        'data/notification_award_letter_email_template.xml',  # Report action file
+        'report/report_notification_award_letter.xml',
+        'report/report_request_for_quotation.xml',
+        'report/report_single_source_purchase.xml',
+        'report/brac_framework_agreement_report.xml',
+        'report/report_purchase_order.xml',
+        'report/purchase_register_report.xml',
+
+    ],
+
+    'assets': {
+        'web.assets_backend': [
+            'brac_procurement/static/description/**/*',
+        ],
+    },
 }

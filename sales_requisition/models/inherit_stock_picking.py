@@ -10,8 +10,10 @@ class StockPicking(models.Model):
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     is_semen_distribution_to_da = fields.Boolean(string='Is Semen Distribution', default=False)
     is_semen_distribution_to_asc = fields.Boolean(string='Is Semen Distribution', default=False)
-    state = fields.Selection(selection_add=[('qc_passed', 'QC Passed'), ('qc_failed', 'QC Failed'), ("done",)],
-                             ondelete={'qc_passed': 'cascade', 'qc_failed': 'cascade'})
+    state = fields.Selection(selection_add=[('qc_passed', 'QC Passed'), ('qc_failed', 'QC Failed'),
+                                            ('src_confirm', 'Source Confirm'), ('dst_confirm', 'Destination Confirm'),
+                                            ("done",)], ondelete={'qc_passed': 'cascade', 'qc_failed': 'cascade',
+                                                                  'src_confirm': 'cascade', 'dst_confirm': 'cascade'})
     evaporation_loss_id = fields.Many2one('evaporation.loss', string='Evaporation Loss Ref.')
 
     def button_post_thaw_motility(self):
@@ -41,5 +43,18 @@ class StockPicking(models.Model):
             'res_id': quality_check.id,
             'target': 'current',  # Opens the form in a popup window
         }
+
+    def confirm_source(self):
+        for rec in self:
+            if rec.is_semen_distribution_to_da and rec.state == 'qc_passed':
+                rec.state = 'src_confirm'
+            if not rec.is_semen_distribution_to_da or rec.state == 'assigned':
+                rec.state = 'src_confirm'
+
+    def confirm_destination(self):
+        for rec in self:
+            if rec.state == 'src_confirm':
+                rec.state = 'dst_confirm'
+
 
 
