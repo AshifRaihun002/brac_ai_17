@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Sale',
-    'version': '17.0.0.3',
+    'version': '17.0.0.4',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'stock', 'brac_stock', 'sale_management'],
