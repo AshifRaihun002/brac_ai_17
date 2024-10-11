@@ -33,7 +33,7 @@ class AdvanceToThirdParty(models.Model):
                                  domain=[('type', 'in', ('bank', 'cash'))])
     debit_account_id = fields.Many2one('account.account', string="Debit Account")
     expense_account_id = fields.Many2one('account.account', string="Expense Account")
-    account_move_ids = fields.One2many('account.move', 'advance_id', string="Payments")
+    account_move_ids = fields.One2many('account.move', 'advance_to_third_party_id', string="Payments")
     payment_count = fields.Integer(string="Payment Count", compute='_compute_payment_count')
 
     @api.depends('account_move_ids')
@@ -126,7 +126,7 @@ class AdvanceToThirdParty(models.Model):
                 'ref': f"Payment for {rec.name} - {rec.payment_schedule_id.name}",
                 'date': fields.Date.today(),
                 'journal_id': rec.journal_id.id,
-                'advance_id': rec.id,
+                'advance_to_third_party_id': rec.id,
                 'line_ids': [
                     (0, 0, {
                         'account_id': rec.debit_account_id.id,
@@ -159,7 +159,7 @@ class AdvanceToThirdParty(models.Model):
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'view_mode': 'tree,form',
-            'domain': [('advance_id', '=', self.id)],
+            'domain': [('advance_to_third_party_id', '=', self.id)],
             'context': dict(self._context, create=False),
         }
         return action
