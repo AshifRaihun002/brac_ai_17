@@ -17,11 +17,17 @@
     'version': '17.0.0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['account', 'account_accountant', 'stock_account'],
+    'depends': ['account', 'account_accountant', 'stock_account', 'portal', 'brac_animal_profile'],
 
     # always loaded
     'data': [
-
+        'security/ir.model.access.csv',
+        'data/sequence.xml',
+        'report/debit_note_report.xml',
+        'report/credit_note_report.xml',
+        'views/debit_note_views.xml',
+        'views/credit_note_views.xml',
+        'views/bull_station_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
@@ -29,4 +35,3 @@
     ],
     'license': 'LGPL-3',
 }
-

@@ -5,7 +5,10 @@ from odoo import models, fields, api
 
 class InheritAnimalProfile(models.Model):
     _inherit = 'animal.profile'
-
+    _sql_constraints = [
+        ('unique_animal_roadmap', 'unique(roadmap_id, id)',
+         'An animal profile can only be assigned to one roadmap at a time!')
+    ]
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
     roadmap_start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
     roadmap_end_date = fields.Date(string='Roadmap End Date', tracking=True)
@@ -34,7 +37,7 @@ class RoadmapConf(models.Model):
 
     # bull_information_ids = fields.One2many('animal.profile', 'roadmap_id', string='Bull Information')
     total_semen_straw = fields.Integer(string='Total Semen Straw', compute='_compute_total_semen_straw', store=True)
-    animal_profile_ids = fields.One2many('animal.profile', 'roadmap_id', string='Animal Profiles', tracking=True)
+    animal_profile_ids = fields.Many2many('animal.profile', 'roadmap_id', string='Animal Profiles', tracking=True)
 
     @api.model
     def create(self, vals):
