@@ -15,7 +15,7 @@ class AISP(models.Model):
                                                  compute='_compute_overall_completion_percentage', store=True)
 
     sale_order_ids = fields.One2many('sale.order', 'partner_id', string="Sales Orders")
-    sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
+    sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target')
 
     def _calculate_total_years(self):
         if self.date_of_joining:
