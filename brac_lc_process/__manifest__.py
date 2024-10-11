@@ -1,6 +1,8 @@
 {
     'name': 'BRAC LC Management',
+
     'version': '17.0.3.0',
+
     'category': 'Purchase',
     'sequence': 1,
     'summary': 'Manage your foreign purchase activities',

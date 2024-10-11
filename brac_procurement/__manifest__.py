@@ -4,6 +4,7 @@
 
 {
     'name': 'Brac Purchase Requisition',
+
     'version': '17.0.3.0',
 
     'category': 'Purchase',
