@@ -5,6 +5,10 @@
         <field name="model">framework.agreement</field>
         <field name="inherit_id" ref="brac_procurement.view_framework_agreement_form"/>
         <field name="arch" type="xml">
+             <xpath expr="//field[@name='vendor_contract_person_phone']" position="after">
+                <field name="quotation_order_id" widget="many2one" invisible="1"/>
+            </xpath>
+
             <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
                 <field name="qo_id" column_invisible="1"/>
                 <field name="qo_line_id" column_invisible="1"/>
