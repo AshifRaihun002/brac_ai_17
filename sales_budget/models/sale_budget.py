@@ -121,11 +121,11 @@ class SaleBudget(models.Model):
 
             report_data[warehouse][product][mon]["budget_unit"]+=line.budget
             report_data[warehouse][product][mon]["actual_unit"]+= line.actual
-            report_data[warehouse][product][mon]["variance_unit"] += line.budget - line.actual
+            report_data[warehouse][product][mon]["variance_unit"] += abs(line.actual - line.budget)
             report_data[warehouse][product][mon]["percentage_unit"] += ((line.actual - line.budget)/line.budget) * 100 if line.budget > 0 else 0
             report_data[warehouse][product][mon]["budget_amount"]+= line.budget * line.unit
             report_data[warehouse][product][mon]["actual_amount"]+=line.actual * line.unit
-            report_data[warehouse][product][mon]["variance_amount"]+= line.actual - (line.budget * line.unit)
+            report_data[warehouse][product][mon]["variance_amount"]+= abs(line.actual - (line.budget * line.unit))
             report_data[warehouse][product][mon]["percentage_amount"]+=((line.actual - (line.budget * line.unit))/line.budget) * 100 if line.budget > 0 else 0
 
 
@@ -229,13 +229,13 @@ class SaleBudget(models.Model):
                         # Accumulate month-wise totals
                         month_wise_totals[month_num]['budget_unit'] += budget
                         month_wise_totals[month_num]['actual_unit'] += actual
-                        month_wise_totals[month_num]['variance_unit'] += variance
-                        month_wise_totals[month_num]['percentage_unit'] += percentage
+                        month_wise_totals[month_num]['variance_unit'] += abs(actual - budget)
+                        month_wise_totals[month_num]['percentage_unit'] += round(((actual - budget)/budget) * 100,2) if budget > 0 else 0
 
                         grand_total_budget_unit += budget
                         grand_total_actual_unit += actual
-                        grand_total_variance_unit += variance
-                        grand_total_percentage_unit += percentage
+                        grand_total_variance_unit += abs(actual - budget)
+                        grand_total_percentage_unit += round(((actual - budget)/budget) * 100,2) if budget > 0 else 0
 
                     col += 4
 
@@ -251,7 +251,7 @@ class SaleBudget(models.Model):
             for month in month_data:
                 total_planned = month_wise_totals[month]['budget_unit']
                 total_practical = month_wise_totals[month]['actual_unit']
-                total_difference = total_planned - total_practical
+                total_difference = abs(total_practical - total_planned)
                 total_variance = round((total_difference / total_planned) * 100, 2) if total_planned > 0 else 0
 
                 sheet.write(row, col, total_planned, total_format)
@@ -288,13 +288,13 @@ class SaleBudget(models.Model):
                         # Accumulate month-wise totals
                         month_wise_totals[month_num]['budget_amount'] += budget
                         month_wise_totals[month_num]['actual_amount'] += actual
-                        month_wise_totals[month_num]['variance_amount'] += variance
-                        month_wise_totals[month_num]['percentage_amount'] += percentage
+                        month_wise_totals[month_num]['variance_amount'] +=  actual-budget
+                        month_wise_totals[month_num]['percentage_amount'] += ((actual - budget)/budget) * 100 if budget > 0 else 0
 
                         grand_total_budget_amount += budget
                         grand_total_actual_amount += actual
-                        grand_total_variance_amount += variance
-                        grand_total_percentage_amount += percentage
+                        grand_total_variance_amount += abs(actual-budget)
+                        grand_total_percentage_amount += round(((actual - budget)/budget) * 100,2) if budget > 0 else 0
 
                     col += 4
 
@@ -311,13 +311,13 @@ class SaleBudget(models.Model):
             for month in month_data:
                 total_planned = month_wise_totals[month]['budget_amount']
                 total_practical = month_wise_totals[month]['actual_amount']
-                total_difference = total_planned - total_practical
-                total_variance = round((total_difference / total_planned) * 100, 2) if total_planned > 0 else 0
+                total_variance = abs(total_planned - total_practical)
+                total_percentage = round((total_difference / total_planned) * 100, 2) if total_planned > 0 else 0
 
                 sheet.write(row, col, total_planned, total_format)
                 sheet.write(row, col + 1, total_practical, total_format)
-                sheet.write(row, col + 2, total_difference, total_format)
-                sheet.write(row, col + 3, total_variance, total_format)
+                sheet.write(row, col + 2, total_variance, total_format)
+                sheet.write(row, col + 3, total_percentage, total_format)
 
                 col += 4
             row += 1
