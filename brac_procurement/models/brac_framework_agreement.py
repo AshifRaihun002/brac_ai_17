@@ -474,17 +474,19 @@ class FrameworkAgreementLine(models.Model):
         # compute='_compute_lot_number',
         store=True
     )
+    rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
     lot_id = fields.Many2one(
         'request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
+    rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
+
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price', required=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
-    rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
-    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', store=True)
+    # qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    # qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
         string="Framework Agreement",
@@ -494,17 +496,18 @@ class FrameworkAgreementLine(models.Model):
         copy=False
     )
 
-    @api.depends('product_id')
-    def _compute_uom_id(self):
-        for line in self:
-            if line.product_id:
-                line.uom_id = line.product_id.uom_id.id
-            else:
-                line.uom_id = False
+    # @api.depends('product_id')
+    # def _compute_uom_id(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.uom_id = line.product_id.uom_id.id
+    #         else:
+    #             line.uom_id = False
 
     def _compute_display_name(self):
         for rec in self:
             rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
+
 
     @api.depends('fp_id.rfq_id')
     def compute_rfq_lines(self):

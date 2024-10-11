@@ -172,7 +172,6 @@ class QuotationOrder(models.Model):
                         }) for line in self.qo_vender_ids
                     ]
 
-
                 }
             }
 
@@ -208,3 +207,16 @@ class QuotationOrder(models.Model):
                 }) for line in self.qo_vender_ids],
             }
         }
+
+
+class FrameworkAgreementExt(models.Model):
+    _inherit = 'framework.agreement'
+
+    quotation_order_id = fields.Many2one('cs.quotation.order')
+
+
+class FrameworkAgreementLine(models.Model):
+    _inherit = 'framework.agreement.line'
+
+    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')

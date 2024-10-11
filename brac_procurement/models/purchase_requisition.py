@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError
 from datetime import datetime
 import random
 
@@ -293,7 +294,7 @@ class PurchaseRequisition(models.Model):
         [
             ('local', 'BS Own Purchase'),
             ('central', 'Via Supply Chain')
-         ],
+        ],
         string='Purchase Type',
         default='local',
         required=True
@@ -343,7 +344,7 @@ class PurchaseRequisition(models.Model):
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', self.stage_domain)],
+            [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', self.stage_domain)],
             order="sequence asc",
             limit=1,
         ),
@@ -373,7 +374,6 @@ class PurchaseRequisition(models.Model):
         if self.purchase_type == 'central':
             self.stage_domain = 'central'
 
-
     @api.model
     def create(self, vals):
         # Generate the sequence number
@@ -388,6 +388,44 @@ class PurchaseRequisition(models.Model):
 
         return requisition
 
+    def review_requisition(self):
+        for requisition in self:
+            # Validation: Check if the requisition is already in 'done' state
+            if requisition.state != 'done':
+                raise UserError(_('Only completed requisitions can be reviewed and reset.'))
+
+            # Find the first stage in the approval workflow
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
+            if not approval_config:
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            # Fetch the first stage by finding the minimum sequence stage
+            first_stage = self.env['approval.line'].sudo().search(
+                [('config_id', '=', approval_config.id)],
+                order='sequence asc',
+                limit=1
+            )
+
+            if not first_stage:
+                raise UserError(_('No stages are defined for the requisition workflow.'))
+
+            # Reset the requisition to the first stage and back to draft
+            requisition.write({
+                'stage_id': first_stage.id,
+                'state': 'draft'
+            })
+            requisition.line_ids.write({'state': 'draft'})
+
+            # Prepare history data for the reset
+            history_data = {
+                'action_type': 'reset_to_draft',
+                'requisition_id': requisition.id,
+                'stage_id': first_stage.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now()
+            }
+            self.env['req.approval.history'].create(history_data)
+
     def generate_procurement_process(self):
 
         res = self.env.ref('brac_procurement.view_procurement_process_form')
@@ -401,7 +439,7 @@ class PurchaseRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'target': 'current',
             'context': {
-              'requisition_ids': self.ids,
+                'requisition_ids': self.ids,
             },
         }
 
@@ -557,7 +595,6 @@ class PurchaseRequisition(models.Model):
 
         return True
 
-
     def action_generate_ssdp(self):
         # Loop through each procurement process
         for rquisition in self:
@@ -611,7 +648,7 @@ class PurchaseRequisition(models.Model):
             'context': {
                 'default_req_id': self.id,
                 'default_initiator': self.initiator.id,
-                'state':'draft',
+                'state': 'draft',
                 'default_line_ids': [
                     (0, 0, {
                         'product_id': line.product_id.id,
