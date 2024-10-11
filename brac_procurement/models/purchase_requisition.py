@@ -344,13 +344,16 @@ class PurchaseRequisition(models.Model):
         copy=True, auto_join=True
     )
 
+    stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
+        domain="[('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', stage_domain)]",
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'requisition')],
+            [('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', self.stage_domain)],
             order="sequence asc",
             limit=1,
         ),
@@ -372,6 +375,14 @@ class PurchaseRequisition(models.Model):
         readonly=True,
         default=lambda self: self.env.user.company_id
     )
+
+    @api.onchange('purchase_type')
+    def _onchange_purchase_type(self):
+        if self.purchase_type == 'local':
+            self.stage_domain = 'local'
+        if self.purchase_type == 'central':
+            self.stage_domain = 'central'
+
 
     @api.model
     def create(self, vals):

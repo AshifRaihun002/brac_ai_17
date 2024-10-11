@@ -112,7 +112,12 @@ class LandedCostTemplate(models.Model):
             ) or _("New")
         return super().create(vals_list)
 
-    def name_get(self):
+
+    # def _compute_display_name(self):
+    #     for rec in self:
+    #         rec.display_name = f"Record - {rec.id}"
+
+    def _compute_display_name(self):
         """Return custom display name for records."""
         return [
             (rec.id, f"[{rec.name}] Estimated {rec.product_id.name} Landed Cost")
