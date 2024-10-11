@@ -1,9 +1,10 @@
-from odoo import api, fields, models, _
+import base64
 from datetime import datetime
+from base64 import b85decode
+
+from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
-import base64
-from base64 import b85decode
 
 
 class NoalTemplate(models.Model):
@@ -162,12 +163,12 @@ class NotificationAwardLetterLine(models.Model):
         index=True,
         copy=False
     )
-    lot_number = fields.Char(
-        string='Lot Number',
-        readonly=True,
-        compute='_compute_lot_number',
-        store=True
-    )
+    # lot_number = fields.Char(
+    #     string='Lot Number',
+    #     readonly=True,
+    #     compute='_compute_lot_number',
+    #     store=True
+    # )
 
     lot_number = fields.Char(string='Lot Number')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')

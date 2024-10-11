@@ -74,55 +74,32 @@ class PurchaseOrder(models.Model):
         ),
     )
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
-    # has_rfq_id = fields.Boolean(string='Has RFQ', default=False)
-    #
-    # # rfq_zero = fields.Boolean(compute='_compute_rfq_zero', string='RFQ Zero', default=False)
-    # #
 
     title = fields.Text(string="Title")
     body = fields.Text(string="Message body")
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
-    def validate_po_price_and_quantity(self, vals):
-        """Validate po line quantity and unit price same as Purchase Requisition"""
-        rfq_id = vals.get('rfq_id')
-        if not rfq_id:
-            raise ValidationError(_("RFQ id not found"))
+    @api.onchange('copy_from_rfq')
+    def onchange_copy_from_requisition(self):
+        for rec in self:
+            if rec.copy_from_rfq:
+                rec.action_copy_from_rfq()
+            else:
+                rec.delivery_schedule_ids.unlink()
 
-        rfq_obj = self.env['request.for.quotation'].browse(rfq_id)
-
-        for order_line in vals.get('order_line'):
-            for line in rfq_obj.req_ids:
-                for req_line in line.line_ids:
-                    if (req_line.product_id.id == order_line[2].get('product_id')
-                            and req_line.id == order_line[2].get('requisition_line_ids')):
-                        if order_line[2].get('price_unit') > req_line.price_unit:
-                            raise ValidationError(_(
-                                f"{req_line.product_id.name} - {order_line[2].get('price_unit')} - req {line.id}"
-                                f"Unit price not more than Purchase requisition "
-                                f" in Purchase Order."
-                            ))
-                        if order_line[2].get('product_qty') > req_line.product_uom_qty:
-                            raise ValidationError(_(
-                                f"{req_line.product_id.name} - {order_line[2].get('product_qty')} - req {line.id}"
-                                f"Quantity not more than Purchase requisition "
-                                f"in Purchase Order."
-                            ))
-
-    @api.model
-    def create(self, vals):
-        self.validate_po_price_and_quantity(vals)
-
-        res = super(PurchaseOrder, self).create(vals)
-
-        # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
-        if res.copy_from_rfq:
-            res.action_copy_from_rfq()
-        elif not res.copy_from_rfq:
-            res.delivery_schedule_ids.unlink()
-
-        return res
+    # @api.model
+    # def create(self, vals):
+    #
+    #     res = super(PurchaseOrder, self).create(vals)
+    #
+    #     # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
+    #     if res.copy_from_rfq:
+    #         res.action_copy_from_rfq()
+    #     elif not res.copy_from_rfq:
+    #         res.delivery_schedule_ids.unlink()
+    #
+    #     return res
 
     """HTML template replace with dynamic value and make table"""
 
@@ -186,18 +163,17 @@ class PurchaseOrder(models.Model):
 
     """HTML template replace with dynamic value"""
 
-    def write(self, vals):
-        result = super(PurchaseOrder, self).write(vals)
-
-        # Check if the 'copy_from_requisition' field has been updated
-        if 'copy_from_rfq' in vals:
-            is_copy = vals['copy_from_rfq']
-            if is_copy:
-                self.action_copy_from_rfq()
-            else:
-                self.delivery_schedule_ids.unlink()
-
-        return result
+    # def write(self, vals):
+    #     result = super(PurchaseOrder, self).write(vals)
+    #
+    #     # Check if the 'copy_from_requisition' field has been updated
+    #     if 'copy_from_rfq' in vals:
+    #         is_copy = vals['copy_from_rfq']
+    #         if is_copy:
+    #             self.action_copy_from_rfq()
+    #         else:
+    #             self.delivery_schedule_ids.unlink()
+    #     return result
 
     def approve_po(self):
         for record in self:
@@ -363,34 +339,45 @@ class PurchaseOrder(models.Model):
             raise ValidationError(_('Please link at least one RFQ to this Purchase Order.'))
 
         # Clear existing delivery schedules if needed
-        self.delivery_schedule_ids.unlink()
+        self.delivery_schedule_ids = [[6, 0, []]]
 
         # Loop through the linked RFQ
         for rfq in self.rfq_id:
-            # Find corresponding RFQ Delivery Schedule records
-            rfq_schedules = self.env['request.for.quotation.delivery.schedule'].search([
-                ('rfq_id', '=', rfq.id)
-            ])
-
-            # Loop through each RFQ schedule and map to the corresponding purchase order line
-            for rfq_schedule in rfq_schedules:
-                # Find the matching purchase order line based on the product
-                matching_order_line = self.order_line.filtered(lambda line: line.product_id == rfq_schedule.product_id)
-
-                if not matching_order_line:
-                    raise ValidationError(
-                        _('No matching purchase order line found for product: %s' % rfq_schedule.product_id.name))
-
-                # Create corresponding Purchase Delivery Schedule records
-                self.env['purchase.delivery.schedule'].create({
+            # # Find corresponding RFQ Delivery Schedule records
+            # rfq_schedules = self.env['request.for.quotation.delivery.schedule'].search([
+            #     ('rfq_id', '=', rfq.id)
+            # ])
+            for line in self.order_line:
+                rfq_schedules = line.lot_id.deliver_schedule_ids
+                line.delivery_schedule_ids = [[0, 0, {
                     'purchase_id': self.id,
-                    'product_id': rfq_schedule.product_id.id,
-                    'assign_person': rfq_schedule.assign_person.id,
-                    'date': rfq_schedule.accepted_date,
-                    'quantity': rfq_schedule.delivery_qty,
-                    'delivery_place': rfq_schedule.delivery_place.id,
-                    'order_line_id': matching_order_line.id,  # Assign the correct purchase order line
-                })
+                    'purchase_order_line': line.id,
+                    'product_id': schedule.product_id.id,
+                    'assign_person': schedule.assign_person.id,
+                    'quantity': schedule.delivery_qty,
+                    'date': schedule.receive_date,
+                    'delivery_place': schedule.delivery_place.id
+                }] for schedule in rfq_schedules]
+
+            # # Loop through each RFQ schedule and map to the corresponding purchase order line
+            # for rfq_schedule in rfq_schedules:
+            #     # Find the matching purchase order line based on the product
+            #     matching_order_line = self.order_line.filtered(lambda line: line.product_id == rfq_schedule.product_id)
+            #
+            #     if not matching_order_line:
+            #         raise ValidationError(
+            #             _('No matching purchase order line found for product: %s' % rfq_schedule.product_id.name))
+            #
+            #     # Create corresponding Purchase Delivery Schedule records
+            #     self.env['purchase.delivery.schedule'].create({
+            #         'purchase_id': self.id,
+            #         'product_id': rfq_schedule.product_id.id,
+            #         'assign_person': rfq_schedule.assign_person.id,
+            #         'date': rfq_schedule.receive_date,
+            #         'quantity': rfq_schedule.delivery_qty,
+            #         'delivery_place': rfq_schedule.delivery_place.id,
+            #         'order_line_id': matching_order_line.id,  # Assign the correct purchase order line
+            #     })
 
         return True
 
@@ -398,31 +385,58 @@ class PurchaseOrder(models.Model):
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
-    req_ids = fields.Many2one(
-        'brac.purchase.requisition', string='Requisition',
-        default=lambda self: self.env.context.get('requisition_ids')
-    )
-    requisition_line_ids = fields.Many2one('brac.purchase.requisition.line', string='Requisition Lines')
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
 
-    # storing the domain data in this filed
-    product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain')
     lot_id = fields.Many2one(
         'request.for.quotation.line',
         string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
+    rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
     requisition_id = fields.Many2one(
         comodel_name='brac.purchase.requisition',
-        string='Purchase Requisition',
+        string='Purchase Requisition', related='requisition_line_id.requisition_id'
     )
     requisition_line_id = fields.Many2one(
         comodel_name='brac.purchase.requisition.line',
         string='Requisition Lines'
     )
-
-    delivery_schedule_ids = fields.One2many('purchase.delivery.schedule', 'order_line_id', string="Delivery Schedules")
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
-    framework_agreement_line_id = fields.Many2one('framework.agreement.line', string='Framework Agreement Line')
+    framework_agreement_line_id = fields.Many2one(
+        comodel_name='framework.agreement.line',
+        string='Framework Agreement Line'
+    )
+    delivery_schedule_ids = fields.One2many(
+        comodel_name='purchase.delivery.schedule',
+        inverse_name='purchase_order_line',
+        string="Delivery Schedules"
+    )
+    selected_qty = fields.Float(
+        string='Selected Quantity',
+        compute='compute_delivery_schedule_qty',
+        store=True
+    )
+    remaining_qty = fields.Float(
+        string='Remaining Quantity',
+        compute='_compute_remaining_qty',
+        store=True
+    )
+
+    @api.depends('delivery_schedule_ids.quantity')
+    def compute_delivery_schedule_qty(self):
+        for rec in self:
+            rec.selected_qty = sum(line.quantity for line in rec.delivery_schedule_ids)
+
+    @api.depends('product_qty', 'selected_qty')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_qty - line.selected_qty
+
+    @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    def _check_requisition_amount(self):
+        for rec in self:
+            if rec.requisition_line_id:
+                if rec.price_unit > rec.requisition_line_id.price_unit:
+                    raise ValidationError(_('Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(rec.product_id.display_name)))
 
     def _compute_display_name(self):
         for rec in self:
@@ -455,20 +469,6 @@ class PurchaseOrderLine(models.Model):
                 line.name = line.lot_id.specification
                 line.requisition_id = line.lot_id.requisition_id.id
                 line.requisition_line_id = line.lot_id.requisition_line_id.id
-
-    @api.onchange('req_ids')
-    def _compute_product_domain(self):
-        if self.req_ids:
-            # Gather all product_ids from the requisition lines
-            product_ids = self.req_ids.mapped('line_ids.product_id').ids
-            self.product_domain_ids = [(6, 0, product_ids)]
-        else:
-
-            # No requisition IDs means no products should be available
-            # self.product_domain_ids = [(6, 0, [])]
-
-            # No requisition IDs means show all products
-            self.product_domain_ids = [(6, 0, self.env['product.product'].search([]).ids)]
 
     @api.onchange('product_id')
     def onchange_product_id(self):
@@ -503,11 +503,11 @@ class PurchaseOrderLine(models.Model):
             'view_type': 'form',
             'context': {
                 # 'default_order_id':self.purchase_id,
-                'default_order_line': self.id,
                 'default_purchase_id': self.order_id.id,
+                'default_order_line': self.id,
                 'default_product_id': self.product_id.id,  # Adjust if needed
                 # 'default_uom_id': self.uom_id.id,
-                'default_quantity': self.product_qty,  # Adjust if needed
+                'default_quantity': self.remaining_qty,  # Adjust if needed
             },
         }
 
@@ -566,16 +566,23 @@ class PurchaseDeliverySchedule(models.Model):
         comodel_name='purchase.order',
         string="Purchase Order",
         required=False,
-        ondelete='cascade',
         index=True,
         copy=False
     )
+    purchase_order_line = fields.Many2one(
+        comodel_name='purchase.order.line',
+        string='Purchase Order Line',
+        required=True
+    )
+    # rfq_line_id = fields.Many2one('request.for.quotation.line', string='Request For Quotation Line')
     product_id = fields.Many2one('product.product', string='Product', ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
-    date = fields.Date('Scheduled Delivery Date', required=True)
-    quantity = fields.Float('Scheduled Quantity', required=True)
-    order_line_id = fields.Many2one('purchase.order.line', string="Purchase Order Line", required=True)
+    quantity = fields.Float('Delivery Quantity', required=True)
+    date = fields.Date('Receive Date', required=True)
+    # quantity = fields.Float('Delivery Quantity', required=True)
+    # order_line_id = fields.Many2one('purchase.order.line', string="Purchase Order Line")
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
     @api.constrains('product_id', 'quantity')
     def _check_product_and_qty(self):

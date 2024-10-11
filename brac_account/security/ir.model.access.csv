@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+brac_account.access_debit_note,access_debit_note,brac_account.model_debit_note,base.group_user,1,1,1,1
+brac_account.access_debit_note_line,access_debit_note_line,brac_account.model_debit_note_line,base.group_user,1,1,1,1
+brac_account.access_credit_note,access_credit_note,brac_account.model_credit_note,base.group_user,1,1,1,1
+brac_account.access_credit_note_line,access_credit_note_line,brac_account.model_credit_note_line,base.group_user,1,1,1,1

@@ -24,18 +24,58 @@ class RequestForQuotationLine(models.Model):
         readonly=False,
         store=True
     )
-    pp_id = fields.Many2one('procurement.process', string='Procurement Pprocess')
-    pp_line_id = fields.Many2one('procurement.process.line', string='Procurement Pprocess Line')
-    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
-    product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
-    selected_qty = fields.Float(string='Selected Quantity', required=True)
-    remaining_qty = fields.Float(string='Remaining Quantity', compute='_compute_remaining_qty', store=True)
-    price_unit = fields.Float(string='Unit Price')
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
-    subtotal = fields.Float(string='Subtotal')
-    budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
-    remarks = fields.Text(translate=True)
-    specification = fields.Text(string='Specification')
+    pp_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Pprocess'
+    )
+    pp_line_id = fields.Many2one(
+        comodel_name='procurement.process.line',
+        string='Procurement Pprocess Line'
+    )
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product',
+        required=True,
+        ondelete='restrict'
+    )
+    product_uom_qty = fields.Float(
+        string='Quantity',
+        required=True,
+        tracking=True
+    )
+    selected_qty = fields.Float(
+        string='Selected Quantity',
+        compute='compute_selected_qty',
+        store=True
+    )
+    remaining_qty = fields.Float(
+        string='Remaining Quantity',
+        compute='_compute_remaining_qty',
+        store=True
+    )
+    price_unit = fields.Float(
+        string='Unit Price'
+    )
+    uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Unit of Measure',
+        compute='_compute_uom_id',
+        store=True
+    )
+    subtotal = fields.Float(
+        string='Subtotal'
+    )
+    budget_code = fields.Many2one(
+        comodel_name='crossovered.budget',
+        string='Budget Code',
+        auto_join=True
+    )
+    remarks = fields.Text(
+        translate=True
+    )
+    specification = fields.Text(
+        string='Specification'
+    )
     requisition_id = fields.Many2one(
         comodel_name='brac.purchase.requisition',
         string='Purchase Requisition',
@@ -53,8 +93,19 @@ class RequestForQuotationLine(models.Model):
         ('done', "Approved"),
         ('cancel', "Cancel"),
     ],
-        default='draft', string="State", tracking=True, required=True, readonly=True
+        default='draft', string="State",
+        tracking=True, required=True, readonly=True
     )
+    deliver_schedule_ids = fields.One2many(
+        comodel_name='request.for.quotation.delivery.schedule',
+        inverse_name='rfq_line_id',
+        string='Delivery schedule'
+    )
+
+    @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty')
+    def compute_selected_qty(self):
+        for rec in self:
+            rec.selected_qty = sum(line.delivery_qty for line in rec.deliver_schedule_ids)
 
     def _compute_display_name(self):
         for rec in self:
@@ -88,7 +139,7 @@ class RequestForQuotationLine(models.Model):
                 'default_uom_id': self.uom_id.id,
                 'default_original_qty': self.product_uom_qty,  # Adjust if needed
                 'default_selected_qty': self.selected_qty,
-                # 'default_delivery_qty': self.product_uom_qty,  # Adjust if needed
+                'default_delivery_qty': self.remaining_qty,  # Adjust if needed
             },
         }
 
@@ -109,19 +160,12 @@ class RequestForQuotationDeliverySchedule(models.Model):
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='Request For Quotation Line')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
-    assigned_date = fields.Datetime(string='Assigned Date', required=True)
-    accepted_date = fields.Datetime(string='Accepted Date', required=True)
+    assigned_date = fields.Datetime(string='Assigned Date')
+    accepted_date = fields.Datetime(string='Accepted Date')
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
-
-    def unlink(self):
-        for rec in self:
-            rec.rfq_line_id.remaining_qty += rec.delivery_qty
-            rec.rfq_line_id.selected_qty -= rec.delivery_qty
-        # Proceed with deletion after custom logic
-        return super(RequestForQuotationDeliverySchedule, self).unlink()
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
@@ -383,7 +427,7 @@ class RequestForQuotation(models.Model):
                                        store=True)
     noal_template = fields.Html(string='NOAL Template', store=True)
 
-    copy_from_requisition = fields.Boolean(string="Same As Requisition", default=False, tracking=True)
+    copy_from_requisition = fields.Boolean(string="Delivery Schedule same as Requisition", default=False, tracking=True)
     subject = fields.Char(string="Report Subject")
 
     @api.onchange('performance_template_id')
@@ -460,6 +504,14 @@ class RequestForQuotation(models.Model):
 
             rec.is_user_approver = has_approval_access or is_administration
 
+    @api.onchange('copy_from_requisition')
+    def onchange_copy_from_requisition(self):
+        for rec in self:
+            if rec.copy_from_requisition:
+                rec.action_copy_from_requisition()
+            else:
+                rec.delivery_schedule_ids.unlink()
+
     @api.model
     def create(self, vals):
 
@@ -485,25 +537,8 @@ class RequestForQuotation(models.Model):
                 'date': fields.Datetime.now()
             }
         )
-        if rfq.copy_from_requisition:
-            rfq.action_copy_from_requisition()
-        elif not rfq.copy_from_requisition:
-            rfq.delivery_schedule_ids.unlink()
 
         return rfq
-
-    def write(self, vals):
-        result = super(RequestForQuotation, self).write(vals)
-
-        # Check if the Boolean field was changed to True
-        if 'copy_from_requisition' in vals:
-            is_copy = vals.get('copy_from_requisition')
-            if is_copy:
-                self.action_copy_from_requisition()
-            else:
-                self.delivery_schedule_ids.unlink()
-
-        return result
 
     def add_product_line(self):
         self.line_ids.create({
@@ -599,43 +634,27 @@ class RequestForQuotation(models.Model):
         """This method will copy delivery schedules from the associated Purchase Requisition(s)
         to the Request For Quotation's delivery schedule. And `sub&sum` remaining quantity to `RFQ_line` line.
         """
-        rfq_obj = self.env['request.for.quotation'].search([('id', '=', self.id)])
-        if not rfq_obj:
-            raise ValidationError(_('Requisition for Quotation not found.'))
 
         if not self.req_ids:
             raise ValidationError(_('Please link at least one Purchase Requisition to this RFQ.'))
 
         # Clear existing delivery schedules if needed
-        self.delivery_schedule_ids.unlink()
+        self.delivery_schedule_ids = [[6, 0, []]]
 
-        # Loop through all linked requisitions
-        for requisition in self.req_ids:
-            # Find corresponding Purchase Requisition Delivery Schedule records
-            requisition_schedules = self.env['purchase.requisition.delivery.schedule'].search([
-                ('requisition_id', '=', requisition.id)
-            ])
-
-            # Create corresponding RFQ Delivery Schedule records
-            for requisition_schedule in requisition_schedules:
-                rfq_line_obj = rfq_obj.line_ids.filtered(
-                    lambda line: line.product_id.id == requisition_schedule.product_id.id
-                ) or None
-                if rfq_line_obj:
-                    rfq_line_obj.remaining_qty = (rfq_line_obj.product_uom_qty - requisition_schedule.delivery_qty)
-                    rfq_line_obj.selected_qty = requisition_schedule.delivery_qty
-
-                self.env['request.for.quotation.delivery.schedule'].create({
-                    'rfq_id': self.id,
-                    'product_id': requisition_schedule.product_id.id,
-                    'assign_person': requisition_schedule.assign_person.id,
-                    'assigned_date': requisition_schedule.assigned_date,
-                    'accepted_date': requisition_schedule.accepted_date,
-                    'delivery_qty': requisition_schedule.delivery_qty,
-                    'receive_date': requisition_schedule.receive_date,
-                    'delivery_place': requisition_schedule.delivery_place.id,
-                    'uom_id': requisition_schedule.uom_id.id,
-                })
+        for line in self.line_ids:
+            requisition_schedules = line.requisition_line_id.deliver_schedule_ids
+            line.deliver_schedule_ids = [[0, 0, {
+                'rfq_id': self.id,
+                'product_id': schedule.product_id.id,
+                'assign_person': schedule.assign_person.id,
+                'assigned_date': schedule.assigned_date,
+                'accepted_date': schedule.accepted_date,
+                'delivery_qty': schedule.delivery_qty,
+                'receive_date': schedule.receive_date,
+                'delivery_place': schedule.delivery_place.id,
+                'uom_id': schedule.uom_id.id,
+                'rfq_line_id': line.id
+            }] for schedule in requisition_schedules]
 
         return True
 

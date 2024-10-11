@@ -1,0 +1,77 @@
+<odoo>
+    <record id="view_debit_note_form" model="ir.ui.view">
+        <field name="name">debit.note.form</field>
+        <field name="model">debit.note</field>
+        <field name="arch" type="xml">
+            <form string="Debit Note">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="note_type" widget="selection_badge"/>
+                            <field name="date"/>
+                        </group>
+
+                        <group>
+                            <field name="from_analytic_account_id"
+                                   options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
+                            <field name="to_analytic_account_id"
+                                   options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
+                            <field name="total_cost"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Debit Lines">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id" domain="[('detailed_type', '=', 'service')]"
+                                           options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
+                                    <field name="cost"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_debit_note_tree" model="ir.ui.view">
+        <field name="name">debit.note.tree</field>
+        <field name="model">debit.note</field>
+        <field name="arch" type="xml">
+            <tree string="Debit Notes">
+                <field name="name"/>
+                <field name="note_type"/>
+                <field name="date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_debit_note" model="ir.actions.act_window">
+        <field name="name">Debit Notes</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">debit.note</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_debit_credit_note_root"
+              name="Debit &amp; Credit Notes"
+              parent="account_accountant.menu_accounting"
+              sequence="33"/>
+
+    <menuitem id="menu_debit_note"
+              name="Debit Notes"
+              parent="brac_account.menu_debit_credit_note_root"
+              action="brac_account.action_debit_note"
+              sequence="1"/>
+</odoo>

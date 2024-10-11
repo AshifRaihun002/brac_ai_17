@@ -126,6 +126,18 @@ class FrameworkAgreement(models.Model):
     v_designation = fields.Char(string='Job Position:')
     v_department = fields.Char(string='Department:')
     vendor_company = fields.Char(string='Company Name:')
+    quotation_order_id = fields.Many2one('cs.quotation.order')
+
+    def action_get_po(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Order',
+            'view_mode': 'tree,form',
+            'res_model': 'purchase.order',
+            'domain': [('framework_agreement_id.id', '=', self.id)],
+            'context': "{'create': False}"
+        }
 
     def po_generate(self):
         """Generate Purchase Order with send context
@@ -155,10 +167,7 @@ class FrameworkAgreement(models.Model):
                     'framework_agreement_id': self.id,
                     'framework_agreement_line_id': line.id,
                     'lot_id': line.lot_id.id,
-                    'req_ids': get_req_id(line),
-                    'requisition_line_ids': next((
-                        rfq_line.requisition_line_id.id for rfq_line in self.rfq_id.line_ids
-                        if line.product_id.id == rfq_line.product_id.id), False),
+                    'requisition_line_id': line.lot_id.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
                     'product_qty': line.product_uom_qty,
@@ -474,7 +483,8 @@ class FrameworkAgreementLine(models.Model):
     price_unit = fields.Float(string='Unit Price', required=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
-
+    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
         string="Framework Agreement",
@@ -492,9 +502,9 @@ class FrameworkAgreementLine(models.Model):
             else:
                 line.uom_id = False
 
-    def _compute_display_name(self):
-        for rec in self:
-            rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
+    # def _compute_display_name(self):
+    #     for rec in self:
+    #         rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
 
     @api.depends('fp_id.rfq_id')
     def compute_rfq_lines(self):
@@ -510,7 +520,7 @@ class FrameworkAgreementLine(models.Model):
             line.product_id = line.lot_id.product_id.id
             line.product_uom_qty = line.lot_id.product_uom_qty
             line.uom_id = line.lot_id.product_id.uom_id
-            line.name = line.lot_id.specification
+            line.specification = line.lot_id.specification
             line.price_unit = line.lot_id.price_unit
 
 

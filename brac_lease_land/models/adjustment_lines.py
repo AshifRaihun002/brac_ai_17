@@ -26,7 +26,7 @@ class AdjustmentLines(models.Model):
                 'ref': f"Adjustment for {line.name}",
                 'date': fields.Date.today(),
                 'journal_id': line.advance_id.journal_id.id,
-                'advance_id': line.advance_id.id,
+                'advance_to_third_party_id': line.advance_id.id,
                 'line_ids': [
                     (0, 0, {
                         'account_id': line.advance_id.expense_account_id.id,
