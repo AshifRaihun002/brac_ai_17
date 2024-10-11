@@ -6,9 +6,15 @@
             <field name="description">Helps you handle your animal Profile menu.</field>
         </record>
 
+        <record id="group_animal_profile_user_only_view" model="res.groups">
+            <field name="name">Only View</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
         <record id="group_animal_profile_user" model="res.groups">
             <field name="name">Animal Profile User</field>
-            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="implied_ids" eval="[(4, ref('brac_animal_profile.group_animal_profile_user_only_view'))]"/>
             <field name="category_id" ref="module_category_animal_profile"/>
         </record>
 
