@@ -664,6 +664,7 @@ class PurchaseRequisition(models.Model):
                         'product_id': line.product_id.id,
                         'specification': line.specification,
                         'product_uom_qty': line.product_uom_qty,
+                        'requisition_line_id' : line.id,
                         'price_unit': line.price_unit,
                         'uom_id': line.uom_id.id
                     }) for line in self.line_ids
