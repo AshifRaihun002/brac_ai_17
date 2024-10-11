@@ -1,3 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 sales_budget.access_sale_budget,access_sale_budget,sales_budget.model_sale_budget,base.group_user,1,1,1,1
 sales_budget.access_sale_budget_line,access_sale_budget_line,sales_budget.model_sale_budget_line,base.group_user,1,1,1,1
+sales_budget.access_sales_budget_report_wizard,access_sales_budget_report_wizard,sales_budget.model_sales_budget_report_wizard,base.group_user,1,1,1,1
+sales_budget.access_sales_budget_month_selection,access_sales_budget_month_selection,sales_budget.model_sales_budget_month_selection,base.group_user,1,1,1,1

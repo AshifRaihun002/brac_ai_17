@@ -23,7 +23,7 @@
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button name="action_view_picking" type="object" class="oe_stat_button"
-                                    icon="fa-eye"
+                                    icon="fa-car"
                                     invisible="picking_count == 0">
                                 <div class="o_field_widget o_stat_info">
                                     <span class="o_stat_value">
@@ -34,7 +34,7 @@
                             </button>
 
                             <button name="action_view_distribution" type="object" class="oe_stat_button"
-                                    icon="fa-eye"
+                                    icon="fa-car"
                                     invisible="distribution_count == 0">
                                 <div class="o_field_widget o_stat_info">
                                     <span class="o_stat_value">
@@ -50,7 +50,7 @@
                                 <field name="aisp_id" string="AISP" domain="[('is_aisp', '=', True)]"
                                        invisible="type == 'semen_requisition'" readonly="is_approved==True"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
-                                       widget="selection_badge" required="1"/>
+                                       widget="selection_badge" required="1" readonly="1 "/>
                                 <field name="asc_id" required="sales_requisition_type == 'asc'"
                                        readonly="is_approved==True"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
@@ -64,20 +64,21 @@
                                 <field name="zone_id" readonly="1"/>
                             </group>
                             <group>
-                                <field name="total_amount" readonly="1"/>
+                                <field name="total_amount" readonly="1" invisible="type == 'material_non_saleable'"/>
                                 <!--                                <field name="received_amount"/>-->
                                 <!--                                <field name="received_amount"/>-->
-                                <field name="remaining_amount" readonly="1"/>
+                                <field name="remaining_amount" readonly="1" invisible="type != 'material_saleable'"/>
                                 <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
                                        required="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        invisible="type == 'semen_requisition'"/>
                             </group>
                             <group>
                                 <field name="is_approved" invisible="1"/>
-                                <field name="type" required="1" readonly="1"/>
+                                <field name="type" invisible="1"/>
                                 <!--                                <field name="material_type" required="1" readonly="1"/>-->
                                 <field name="payment_type"
-                                       readonly="type != 'material_saleable' or is_approved == True"/>
+                                       readonly="type != 'material_saleable' or is_approved == True"
+                                       invisible="type == 'material_non_saleable'"/>
                                 <field name="requisition_date" required="1" readonly="is_approved==True"/>
                                 <field name="requisition_month" invisible="type != 'semen_requisition'"/>
 
@@ -85,6 +86,7 @@
                         </group>
                         <notebook>
                             <page string="Requisition Lines">
+                                <field name="type" invisible="1"/>
                                 <field name="requisition_line_ids" readonly="is_approved == True">
                                     <tree editable="bottom">
                                         <!--                                        <field name="product_id" string="Product" required="1"/>-->
@@ -92,8 +94,8 @@
                                         <field name="product_id"/>
                                         <field name="product_uom_id"/>
                                         <field name="product_qty"/>
-                                        <field name="price_unit"/>
-                                        <field name="price_subtotal"/>
+                                        <field name="price_unit" invisible="parent.type != 'material_saleable'"/>
+                                        <field name="price_subtotal" invisible="parent.type != 'material_saleable'"/>
                                     </tree>
                                 </field>
                                 <group name="note_group" col="6" class="mt-2 mt-md-0">
@@ -133,14 +135,17 @@
                 </tree>
             </field>
         </record>
+
         <record id="action_sale_requisition" model="ir.actions.act_window">
             <field name="name">Sales Requisitions</field>
             <field name="res_model">sales.requisition</field>
             <field name="view_mode">tree,form</field>
         </record>
-        <menuitem id="menu_sales_requisition" name="Sales Requisition" parent="sale.sale_menu_root"
-                  action="action_sale_requisition"/>
 
+        <menuitem id="menu_sales_requisition"
+                  name="Sales"
+                  parent="brac_requisition.brac_requisition_root_menu"
+                  action="action_sale_requisition"/>
 
         <record id="action_semen_requisition" model="ir.actions.act_window">
             <field name="name">Semen Requisition</field>
@@ -159,6 +164,24 @@
             <field name="context">{'default_type': 'material_non_saleable'}</field>
         </record>
 
+        <!-- Action for Material Requisition ASC -->
+        <record id="action_material_requisition_non_saleable_asc" model="ir.actions.act_window">
+            <field name="name">Material Requisition (From ASC)</field>
+            <field name="res_model">sales.requisition</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('type', '=', 'material_non_saleable'), ('sales_requisition_type', '=', 'asc')]</field>
+            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'asc'}</field>
+        </record>
+
+        <!-- Action for Material Requisition Lab -->
+        <record id="action_material_requisition_non_saleable_lab" model="ir.actions.act_window">
+            <field name="name">Material Requisition (From Lab)</field>
+            <field name="res_model">sales.requisition</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('type', '=', 'material_non_saleable'), ('sales_requisition_type', '=', 'lab')]</field>
+            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'lab'}</field>
+        </record>
+
         <!-- Action for Material Requisition (Saleable) -->
         <record id="action_material_requisition_saleable" model="ir.actions.act_window">
             <field name="name">Material Requisition (Saleable)</field>
@@ -168,12 +191,41 @@
             <field name="context">{'default_type': 'material_saleable'}</field>
         </record>
 
-        <menuitem id="submenu_semen_requisition" name="Semen Requisition" parent="menu_sales_requisition"
-                  action="action_semen_requisition" sequence="1"/>
-        <menuitem id="submenu_material_requisition_non_saleable" name="Material Requisition (Non-Saleable)"
-                  parent="menu_sales_requisition" action="action_material_requisition_non_saleable" sequence="2"/>
+        <menuitem id="submenu_semen_requisition"
+                  name="Semen Requisition"
+                  parent="menu_sales_requisition"
+                  action="action_semen_requisition"
+                  sequence="1"/>
 
-        <menuitem id="submenu_material_requisition_saleable" name="Material Requisition (Saleable)"
-                  parent="menu_sales_requisition" action="action_material_requisition_saleable" sequence="3"/>
+        <menuitem id="menu_inventory_requisition"
+                  name="Inventory"
+                  parent="brac_requisition.brac_requisition_root_menu"
+                  sequence="10"/>
+
+        <menuitem id="submenu_material_requisition_saleable"
+                  name="Material Requisition (Saleable)"
+                  parent="menu_sales_requisition"
+                  action="action_material_requisition_saleable"
+                  sequence="3"/>
+
+        <menuitem id="submenu_material_requisition_non_saleable"
+                  name="Material Requisition (Non-Saleable)"
+                  parent="menu_inventory_requisition"
+                  action="action_material_requisition_non_saleable"
+                  sequence="2"/>
+
+        <menuitem id="submenu_material_requisition_non_saleable_asc"
+                  name="Material Requisition (From ASC)"
+                  parent="menu_inventory_requisition"
+                  action="action_material_requisition_non_saleable_asc"
+                  groups="sales_requisition.group_requisition_non_salable_to_asc"
+                  sequence="3"/>
+
+        <menuitem id="submenu_material_requisition_non_saleable"
+                  name="Material Requisition (From Lab)"
+                  parent="menu_inventory_requisition"
+                  action="action_material_requisition_non_saleable_lab"
+                  groups="sales_requisition.group_requisition_non_salable_to_lab"
+                  sequence="4"/>
     </data>
 </odoo>

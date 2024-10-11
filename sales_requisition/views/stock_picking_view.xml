@@ -20,19 +20,27 @@
             <field name="origin" position="after">
                 <field name="sales_requisition_id" readonly="1" invisible="sales_requisition_id == False"/>
                 <field name="bull_station_id" readonly="1" invisible="bull_station_id == False"/>
-                <field name="is_semen_distribution" invisible="1"/>
+                <field name="is_semen_distribution_to_da" invisible="1"/>
+                <field name="is_semen_distribution_to_asc" invisible="1"/>
                 <field name="evaporation_loss_id" invisible="evaporation_loss_id == False" readonly="1"/>
             </field>
 
             <xpath expr="//header" position="inside">
+                <button name="confirm_source" string="Source Confirm" class="btn-outline-success" type="object"
+                        invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and is_semen_distribution_to_da == False and state != 'assigned' or picking_type_code == 'internal' and is_semen_distribution_to_da == True and state != 'qc_passed'"
+                        groups="sales_requisition.group_source_confirm"/>
+
+                <button name="confirm_destination" string="Destination Confirm" class="btn-success" type="object"
+                        invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and state != 'src_confirm'"
+                        groups="sales_requisition.group_destination_confirm"/>
+
                 <button name="button_post_thaw_motility" string="Post Thaw Motility" type="object" class="btn-info"
-                        invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and state not in ('assigned', 'qc_failed') or is_semen_distribution == False"/>
+                        invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and state not in ('assigned', 'qc_failed') or is_semen_distribution_to_da == False"
+                        groups="sales_requisition.group_post_thaw_motility"/>
             </xpath>
 
             <xpath expr="//header/button[@name='button_validate'][1]" position="attributes">
-                <attribute name="invisible">
-                    state in ('draft', 'waiting', 'confirmed', 'done', 'cancel') or picking_type_code == 'outgoing' and state != 'assigned' or picking_type_code == 'incoming' and state != 'assigned' or picking_type_code == 'internal' and state != 'qc_passed' and is_semen_distribution == True
-                </attribute>
+                <attribute name="invisible">state in ('draft', 'waiting', 'confirmed', 'done', 'cancel') or picking_type_code == 'outgoing' and state != 'assigned' or picking_type_code == 'incoming' and state != 'assigned' or picking_type_code == 'internal' and state != 'dst_confirm'</attribute>
             </xpath>
         </field>
     </record>

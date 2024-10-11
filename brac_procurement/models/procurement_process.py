@@ -18,7 +18,12 @@ class ProcurementProcessLine(models.Model):
     )
 
     lot_number = fields.Char(string='Lot Number')
-    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Product', required=True,
+        help='You need to select Product item.',
+        ondelete='restrict'
+    )
     product_uom_qty = fields.Float(string='Quantity', required=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     specification = fields.Text(string='Specification')
@@ -201,6 +206,13 @@ class ProcurementProcess(models.Model):
         store=True
     )
 
+    # @api.depends('state')
+    # def compute_rfq_line_ids(self):
+    #     for record in self:
+    #         record.rfq_count = self.env['request.for.quotation'].search_count(
+    #             [('procurement_id', '=', record.id)]
+    #         )
+
     @api.depends('state')
     def compute_rfq_line_ids(self):
         self.ensure_one()
@@ -283,10 +295,58 @@ class ProcurementProcess(models.Model):
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
 
+    # def action_generate_lot(self):
+    #     lot_no = 'Lot' + str(self.last_lot_sequence + 1)
+    #     procurement_line_vals = []
+    #     for line in self.requisition_line_ids.filtered(lambda rl: rl.selected):
+    #         if line.is_processed:
+    #             raise ValidationError(
+    #                 _(
+    #                     "The line with product {} has already been processed and cannot be selected again."
+    #                 ).format(line.product_id.display_name)
+    #             )
+    #
+    #         procurement_line_vals += [(0, 0, {
+    #             'pp_id': self.id,
+    #             'lot_number': lot_no,
+    #             'product_id': line.product_id.id,
+    #             'product_uom_qty': line.product_uom_qty,
+    #             'price_unit': line.price_unit,
+    #             'uom_id': line.uom_id.id,
+    #             'specification': line.specification,
+    #             'budget_code': line.budget_code.id,
+    #
+    #             # 'price_unit':line.price_unit
+    #
+    #             'subtotal': line.subtotal,
+    #
+    #             'remarks': line.remarks,
+    #             'requisition_id': line.requisition_id.id,
+    #             'requisition_line_id': line.id,
+    #         })]
+    #
+    #         # Mark the line as processed
+    #         line.is_processed = True
+    #
+    #     self.line_ids = procurement_line_vals
+    #     self.last_lot_sequence += 1
+    #
+    #     # Deselect all lines
+    #     for line in self.requisition_line_ids:
+    #         line.selected = False
+    #     # update status
+    #     self.update({'state': 'lot_generated'})
+
     def action_generate_lot(self):
+        # Check if any requisition lines are selected
+        selected_lines = self.requisition_line_ids.filtered(lambda rl: rl.selected)
+        if not selected_lines:
+            raise ValidationError(_("You must select at least one requisition line to generate lots."))
+
         lot_no = 'Lot' + str(self.last_lot_sequence + 1)
         procurement_line_vals = []
-        for line in self.requisition_line_ids.filtered(lambda rl: rl.selected):
+
+        for line in selected_lines:
             if line.is_processed:
                 raise ValidationError(
                     _(
@@ -303,11 +363,7 @@ class ProcurementProcess(models.Model):
                 'uom_id': line.uom_id.id,
                 'specification': line.specification,
                 'budget_code': line.budget_code.id,
-
-                # 'price_unit':line.price_unit
-
                 'subtotal': line.subtotal,
-
                 'remarks': line.remarks,
                 'requisition_id': line.requisition_id.id,
                 'requisition_line_id': line.id,
@@ -322,7 +378,8 @@ class ProcurementProcess(models.Model):
         # Deselect all lines
         for line in self.requisition_line_ids:
             line.selected = False
-        # update status
+
+        # Update status
         self.update({'state': 'lot_generated'})
 
     def reset_lot(self):
@@ -339,6 +396,36 @@ class ProcurementProcess(models.Model):
         self.update({'state': 'confirm'})
 
     def action_generate_rfq(self):
+        """Note:: Need to implemented target current view redirect rfq"""
+        # return_ = {
+        #     'type': 'ir.actions.act_window',
+        #     'name': _('Request for Quotation'),
+        #     'res_model': 'request.for.quotation',
+        #     'target': 'current',
+        #     'view_mode': 'form',
+        #     'view_type': 'form',
+        #     'context': {
+        #         'name': self.env['ir.sequence'].next_by_code('request.for.quotation', datetime.today()) or '/',  # Set the name of the RFQ
+        #         'lot_number': self.lot_number,
+        #         'initiator': self.initiator.id,  # Set the initiator
+        #         'requisition_date': fields.Date.today(),  # Set the requisition date
+        #         'req_ids': self.requisition_ids,
+        #         'state': 'draft',  # Initial state of the RFQ
+        #         'procurement_method': self.procurement_method,  # Set the procurement method
+        #         'procurement_id': self.id,  # Link to procurement process if necessary
+        #         'line_ids':[(0, 0, {
+        #                 'rfq_id': self.id,
+        #                 'lot_id': line.id,
+        #                 'product_id': line.product_id.id,
+        #                 'specification': line.specification,
+        #                 'product_qty': line.product_uom_qty,
+        #                 'unit_of_measure': line.uom_id.id,
+        #                 'price_unit': line.price_unit,
+        #                 'price_subtotal': line.product_uom_qty * line.price_unit,
+        #                 'requisition_line_id': line.requisition_line_id.id
+        #             }) for line in self.line_ids]
+        # }}
+
         # Loop through each procurement process
         for procurement in self:
             # Create the RFQ record

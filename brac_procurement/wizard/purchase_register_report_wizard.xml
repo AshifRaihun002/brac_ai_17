@@ -48,7 +48,7 @@
     </record>
 
     <!-- Menu item to access the wizard -->
-    <menuitem id="menu_purchase_report_root" name="Reports" sequence="10"/>
+    <menuitem id="menu_purchase_report_root" name="Purchase Register Reports" parent="purchase.menu_purchase_root" sequence="10"/>
     <menuitem id="menu_purchase_order_report" parent="menu_purchase_report_root" name="Purchase Order Report"
               action="action_purchase_order_wizard" sequence="20"/>
 

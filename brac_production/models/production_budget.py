@@ -129,11 +129,19 @@ class ProductionBudgetLine(models.Model):
     product_id = fields.Many2one('product.product', string="Product", required=True)
     month = fields.Selection([(str(i), calendar.month_name[i]) for i in range(1, 13)], string="Month", required=True)
     planned_amount = fields.Float(string="Planned Amount", required=True, default=0.0)
-    practical_amount = fields.Float(string="Practical Amount", default=0.0)
+    practical_amount = fields.Float(string="Practical Amount", default=0.0, readonly=True)
     theoretical_amount = fields.Float(string="Theoretical Amount", compute='_compute_theoretical_amount', default=0.0)
     difference = fields.Float(string="Difference", compute='_compute_difference', default=0.0)
     achieve_percentage = fields.Float(string="Achieve Percentage", compute='_compute_achieve_percentage', default=0.0)
 
+    @api.constrains('product_id', 'month', 'production_budget_id')
+    def _check_unique_combination(self):
+        if self.search_count([('product_id', '=', self.product_id.id), ('month', '=', self.month),
+                              ('production_budget_id.bull_station_id', '=',
+                               self.production_budget_id.bull_station_id.id)]) > 1:
+            raise ValidationError(_('The combination of product and month must be unique!'))
+
+    @api.depends('planned_amount', 'practical_amount', 'month')
     def calculate_practical_amount(self):
         production_sudo = self.env['mrp.production'].sudo()
         for record in self:

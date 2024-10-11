@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="animal_profile_warehouse_rule" model="ir.rule">
+        <field name="name">Animal Profile Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_animal_profile"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="bull_station_wise_user_rule" model="ir.rule">
+        <field name="name">Bull Station wise User Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_bull_station"/>
+        <field name="groups" eval="[Command.set([ref('base.group_user')])]"/>
+        <field name="domain_force">[('warehouse_id','in', warehouse_ids)]</field>
+    </record>
+
+    <record id="bull_station_rule_erp_manager" model="ir.rule">
+        <field name="name">Warehouse rule erp manager</field>
+        <field name="model_id" ref="brac_animal_profile.model_bull_station"/>
+        <field name="groups" eval="[Command.set([ref('base.group_erp_manager')])]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+    </record>
+</odoo>

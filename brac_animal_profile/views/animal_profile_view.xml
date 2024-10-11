@@ -34,7 +34,8 @@
                             <field name="blood_percentage_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="species_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="animal_category" widget="selection_badge"/>
                             <field name="animal_type"/>
@@ -60,7 +61,8 @@
                     </group>
 
                     <notebook>
-                        <page string="Types &amp; Components (Bull)" name="type_and_component"  invisible="animal_type != 'bull'">
+                        <page string="Types &amp; Components (Bull)" name="type_and_component"
+                              invisible="animal_type != 'bull'">
                             <group string="Type and Component">
                                 <group>
                                     <field name="stature"/>
@@ -80,7 +82,8 @@
                             </group>
                         </page>
 
-                        <page string="Body Conformation &amp; Udder Quality (Cow)" name="body_conformation"  invisible="animal_type != 'bull_mother'">
+                        <page string="Body Conformation &amp; Udder Quality (Cow)" name="body_conformation"
+                              invisible="animal_type != 'bull_mother'">
                             <group>
                                 <group string="Frame (15 Points)">
                                     <field name="bm_rump"/>
@@ -266,12 +269,15 @@
                             <group string="Quarantine Information">
                                 <field name="quarantine_start_date"/>
                                 <field name="quarantine_end_date"/>
-                                <field name="quarantine_shed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                                <field name="quarantine_shed_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                       domain="[('bull_station_id', '=', bull_station_id)]"/>
                                 <field name="quarantine_height"/>
                                 <field name="quarantine_bcs_score"/>
-                                <field name="transfer_regular_shed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                                <field name="rearing_start_date"/>
+                                <field name="transfer_regular_shed_id"
+                                       options="{'no_create_edit': True, 'no_create':True}}"
+                                       domain="[('bull_station_id', '=', bull_station_id)]"/>
                                 <field name="transfer_to_regular_shed_date"/>
+                                <field name="rearing_start_date"/>
                                 <field name="quarantine_remarks"/>
                             </group>
                         </page>
@@ -282,9 +288,9 @@
                                     <field name="date"/>
                                     <field name="body_weight"/>
                                     <field name="height"/>
-                                    <field name="testicular_size"/>
-                                    <field name="body_structure"/>
-                                    <field name="bcs_score"/>
+                                    <field name="testicular_size" column_invisible="parent.animal_type == 'bull_mother'"/>
+                                    <field name="body_structure" column_invisible="parent.animal_type == 'bull'"/>
+                                    <field name="bcs_score" column_invisible="parent.animal_type == 'bull_mother'"/>
                                     <field name="first_heat_date" column_invisible="parent.animal_type != 'heifer'"/>
                                     <field name="remarks"/>
                                 </tree>
@@ -348,17 +354,17 @@
                             </field>
                         </page>
 
-<!--                        <page string="Milk Production" name="milk_production_tab"-->
-<!--                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">-->
-<!--                            <field name="milk_production_line_ids">-->
-<!--                                <tree editable="bottom">-->
-<!--                                    <field name="date"/>-->
-<!--                                    <field name="period"/>-->
-<!--                                    <field name="quantity"/>-->
-<!--                                    <field name="uom_id"/>-->
-<!--                                </tree>-->
-<!--                            </field>-->
-<!--                        </page>-->
+                        <!--                        <page string="Milk Production" name="milk_production_tab"-->
+                        <!--                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">-->
+                        <!--                            <field name="milk_production_line_ids">-->
+                        <!--                                <tree editable="bottom">-->
+                        <!--                                    <field name="date"/>-->
+                        <!--                                    <field name="period"/>-->
+                        <!--                                    <field name="quantity"/>-->
+                        <!--                                    <field name="uom_id"/>-->
+                        <!--                                </tree>-->
+                        <!--                            </field>-->
+                        <!--                        </page>-->
 
                         <page string="Lactation History" name="lactation_tab"
                               invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">

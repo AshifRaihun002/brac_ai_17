@@ -34,6 +34,11 @@
                         </page>
                     </notebook>
                 </sheet>
+                                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -113,7 +118,7 @@
         </field>
     </record>
 
-    <menuitem id="menu_roadmap_conf" name="Roadmap Configuration" sequence="15"/>
+    <menuitem id="menu_roadmap_conf" name="Roadmap Configuration" sequence="15" web_icon="roadmap_conf,static/img/icon.png"/>
     <record id="action_roadmap_conf" model="ir.actions.act_window">
         <field name="name">Roadmaps</field>
         <field name="res_model">misl.roadmap</field>

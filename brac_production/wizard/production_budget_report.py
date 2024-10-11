@@ -7,8 +7,9 @@ class BudgetReportWizard(models.TransientModel):
     _name = 'production.budget.report.wizard'
     _description = 'Production Budget Report Wizard'
 
-    fiscal_year_id = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
-    bull_station_ids = fields.Many2many('bull.station', string='Bull Station')
+    # fiscal_year_id = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
+    # bull_station_ids = fields.Many2many('bull.station', string='Bull Station')
+    production_budget_id = fields.Many2one('brac.production.budget', string='Production', required=True)
     month_ids = fields.Many2many(
         'budget.month.selection',
         string='Select Months',
@@ -25,10 +26,8 @@ class BudgetReportWizard(models.TransientModel):
 
         # Get production budget lines based on fiscal year and bull station
         domain = [
-            ('production_budget_id.fiscal_year', '=', self.fiscal_year_id.id)
+            ('production_budget_id', '=', self.production_budget_id.id)
         ]
-        if self.bull_station_ids:
-            domain.append(('production_budget_id.bull_station_id', 'in', self.bull_station_ids.ids))
         if self.month_ids:
             domain.append(('month', 'in', self.month_ids.mapped('month_number')))
 
@@ -39,20 +38,35 @@ class BudgetReportWizard(models.TransientModel):
             raise ValidationError("No budget lines found for the selected criteria.")
 
         for line in budget_lines:
+            bull_station = line.production_budget_id.bull_station_id.name
             product = line.product_id.name
-            if product not in report_data:
-                report_data[product] = {}
-                for month in self.month_ids:
-                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_planned"] = 0
-                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_practical"] = 0
-                    report_data[product][f"{calendar.month_name[int(month.month_number)]}_difference"] = 0
+            if bull_station not in report_data:
+                report_data[bull_station] = {}
+                if product not in report_data[bull_station]:
+                    report_data[bull_station][product] = {}
+                    for month in self.month_ids:
+                        report_data[bull_station][product]['bull_station'] = bull_station
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_planned"] = 0
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_practical"] = 0
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_difference"] = 0
+                        report_data[bull_station][product][
+                            f"{calendar.month_name[int(month.month_number)]}_variance"] = 0
 
-            report_data[product][f"{calendar.month_name[int(line.month)]}_planned"] += line.planned_amount
-            report_data[product][f"{calendar.month_name[int(line.month)]}_practical"] += line.practical_amount
-            report_data[product][f"{calendar.month_name[int(line.month)]}_difference"] += line.difference
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_planned"] += line.planned_amount
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_practical"] += line.practical_amount
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_difference"] += line.difference
+                report_data[bull_station][product][
+                    f"{calendar.month_name[int(line.month)]}_variance"] += line.achieve_percentage
         return {
             'default_report_data': report_data,
             'default_month_names': [calendar.month_name[int(month.month_number)] for month in self.month_ids],
+
         }
 
     def print_excel_budget_report(self):

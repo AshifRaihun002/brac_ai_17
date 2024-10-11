@@ -7,9 +7,9 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet/div[2]/h1" position="after">
                 <div class="oe_title">
-                    <label for="internal_sequence" name="internal_sequence_label"/>
+                    <label for="internal_sequence" name="internal_sequence_label" invisible="state == 'model'"/>
                     <h4>
-                        <field name="internal_sequence"/>
+                        <field name="internal_sequence" invisible="state == 'model'"/>
                     </h4>
 
                     <label for="short_code" name="short_code_label" invisible="state != 'model'"/>

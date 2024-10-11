@@ -22,7 +22,6 @@
                             <field name="sales_day"/>
                         </group>
                             <group string="Other Information">
-                            <field name="number_of_AISP"/>
                             <field name="number_of_ln2"/>
                             <field name="number_of_semen_container"/>
                             <field name="number_of_union"/>

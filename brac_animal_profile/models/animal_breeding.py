@@ -13,6 +13,7 @@ class AnimalBreeding(models.Model):
     animal_name = fields.Char(related="animal_id.animal_name", string="Bull Mother Name")
     breeding_line_ids = fields.One2many('breeding.line', 'breeding_id', string="Breeding Line")
     calf_animal_id = fields.Many2one('animal.profile', string="Calf Animal")
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
     @api.model
     def create(self, vals):

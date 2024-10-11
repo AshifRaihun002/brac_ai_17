@@ -1,6 +1,7 @@
 from odoo import api, fields, models, _
 from num2words import num2words
 
+
 class Currency(models.Model):
     _inherit = "res.currency"
 

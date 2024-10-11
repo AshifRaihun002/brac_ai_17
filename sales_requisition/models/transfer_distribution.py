@@ -22,62 +22,84 @@ class TransferDistributionLine(models.Model):
     _name = 'transfer.distribution.line'
     _description = 'Transfer Distribution Line'
 
-    transfer_id = fields.Many2one('transfer.distribution', string="Requisition", required=True, ondelete='cascade')
+    transfer_id = fields.Many2one('transfer.distribution', string="Distribution Ref", required=True, ondelete='cascade')
     product_id = fields.Many2one('product.product', string="Product", required=True)
     name = fields.Char(string="Name", _related="product_id.name", readonly=True)
     product_uom_qty = fields.Float('UOM Quantity', digits='Product Unit of Measure', default=0.0, store=True,
                                    readonly=False,
                                    required=True)
     demand_quantity = fields.Float(string="Quantity", required=True)
-    delivered_quantity = fields.Float(string="Delivered Quantity")
+    transfer_quantity = fields.Float(string="Transferred Quantity", compute='_compute_transfer_quantity')
     product_uom_id = fields.Many2one('uom.uom', 'UoM', related='product_id.uom_id', store=True, readonly=False)
     source_location = fields.Many2one('stock.location', related='transfer_id.source_location', string="Source Location")
     destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
                                            string="Destination Location")
+    sales_price = fields.Float(related='product_id.lst_price')
+    total_price = fields.Float(string='Total Price', compute='_compute_total_cost')
 
-    @api.onchange('product_id')
-    def _onchange_product_id(self):
-        if self.transfer_id.type == 'ln2_distribution' and self.product_id:
-            if not self.transfer_id.asc_id:
-                raise UserError(_('Please select an ASC!'))
+    @api.depends('demand_quantity', 'sales_price')
+    def _compute_total_cost(self):
+        for rec in self:
+            if rec.demand_quantity or rec.sales_price:
+                rec.total_price = rec.demand_quantity * rec.sales_price
+            else:
+                rec.total_price = 0.0
 
-            number_of_aisp = self.transfer_id.asc_id.number_of_AISP
-            number_of_semen_container = self.transfer_id.asc_id.number_of_semen_container
-            ln2_at_aisp = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_aisp')
-            ln2_at_asc = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_asc')
-            evaporation_loss_aisp_percentage = float(
-                self.env['ir.config_parameter'].sudo().get_param('brac_stock.aisp_evaporation_loss'))
-            evaporation_loss_asc_percentage = float(
-                self.env['ir.config_parameter'].sudo().get_param('brac_stock.asc_evaporation_loss'))
+    # semen_product_domain_ids = fields.Many2many('product.product', compute='_compute_semen_product_domain_ids')
 
-            evaporation_loss_aisp = (number_of_aisp * float(ln2_at_aisp) * evaporation_loss_aisp_percentage)
-            evaporation_loss_asc = (number_of_semen_container * float(ln2_at_asc) * evaporation_loss_asc_percentage)
+    @api.depends('transfer_id.picking_id.move_line_ids.quantity')
+    def _compute_transfer_quantity(self):
+        for rec in self:
+            if rec.transfer_id.picking_id:
+                rec.transfer_quantity = sum(rec.transfer_id.picking_id.move_line_ids.mapped('quantity'))
+            else:
+                rec.transfer_quantity = 0.0
 
-            quantity = ((number_of_aisp * float(ln2_at_aisp)) + float(evaporation_loss_aisp)) + \
-                       ((number_of_semen_container * float(ln2_at_asc)) + float(evaporation_loss_asc))
-
-            # self.product_uom_qty = quantity
-            self.demand_quantity = quantity
+    # @api.onchange('product_id')
+    # def _onchange_product_id(self):
+    #     if self.transfer_id.type == 'ln2_distribution' and self.product_id:
+    #         if not self.transfer_id.asc_id:
+    #             raise UserError(_('Please select an ASC!'))
+    #
+    #         number_of_aisp = self.transfer_id.asc_id.number_of_AISP
+    #         number_of_semen_container = self.transfer_id.asc_id.number_of_semen_container
+    #         ln2_at_aisp = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_aisp')
+    #         ln2_at_asc = self.env['ir.config_parameter'].sudo().get_param('brac_stock.allocated_ln2_for_asc')
+    #         evaporation_loss_aisp_percentage = float(
+    #             self.env['ir.config_parameter'].sudo().get_param('brac_stock.aisp_evaporation_loss'))
+    #         evaporation_loss_asc_percentage = float(
+    #             self.env['ir.config_parameter'].sudo().get_param('brac_stock.asc_evaporation_loss'))
+    #
+    #         evaporation_loss_aisp = (number_of_aisp * float(ln2_at_aisp) * evaporation_loss_aisp_percentage)
+    #         evaporation_loss_asc = (number_of_semen_container * float(ln2_at_asc) * evaporation_loss_asc_percentage)
+    #
+    #         quantity = ((number_of_aisp * float(ln2_at_aisp)) + float(evaporation_loss_aisp)) + \
+    #                    ((number_of_semen_container * float(ln2_at_asc)) + float(evaporation_loss_asc))
+    #
+    #         # self.product_uom_qty = quantity
+    #         self.demand_quantity = quantity
 
 
 class TransferDistribution(models.Model):
     _name = 'transfer.distribution'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Transfer Distribution'
 
     name = fields.Char(string="Transfer Distribution Name", readonly=True, default='New', required=True,
                        copy=False)
 
-    type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution'),
-                             ('indent', 'Indent')], default='semen_distribution', string="Type", required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center")
+    type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
+                            string="Type", required=True, tracking=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", tracking=True)
 
-    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True)
 
     asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse")
-    bull_warehouse_id = fields.Many2one('stock.warehouse', related='bull_station_id.warehouse_id',
-                                        string="Bull Warehouse", readonly=True)
-    source_location = fields.Many2one('stock.location', string="Source Location")
-    destination_location = fields.Many2one('stock.location', string="Destination Location")
+    bull_warehouse_id = fields.Many2one('stock.warehouse', string="Source Warehouse")
+    source_location = fields.Many2one('stock.location', string="Source Location", tracking=True,
+                                      domain="[('id', 'in', location_domain_ids)]")
+    destination_location = fields.Many2one('stock.location', string="Destination Location", tracking=True,
+                                           domain="[('id', 'in', location_domain_ids)]")
 
     partner_id = fields.Many2one('res.partner', related='asc_id.asm_id.user_id.partner_id', string="Partner",
                                  ondelete='cascade')
@@ -88,20 +110,58 @@ class TransferDistribution(models.Model):
     distribution_line_ids = fields.One2many('transfer.distribution.line', 'transfer_id', string="Distribution Lines",
                                             copy=True, auto_join=True)
     requisition_id = fields.Many2one('sales.requisition', string="Requisition")
-    state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('cancel', 'Cancelled')],
-                             string="State", default='draft', readonly=True)
-    ln2_distribution_type = fields.Selection([('to_asc', 'To ASC'), ('asc_to_aisp', 'ASC to AISP')],
+    state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm'), ('cancel', 'Cancelled')],
+                             string="State", default='draft', readonly=True, tracking=True)
+    ln2_distribution_type = fields.Selection([('to_da', 'To DA'), ('to_asc', 'To ASC'), ('asc_to_aisp', 'ASC to AISP')],
                                              string='LN2 Distribution Type', tracking=True)
+    semen_distribution_type = fields.Selection([('to_da', 'To DA'), ('to_asc', 'To ASC')],
+                                               string='Semen Distribution Type', tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+    is_warehouse_readonly = fields.Boolean(string='Is Warehouse Readonly', default=False)
+    delivery_agent_name = fields.Char(string='Delivery Agent Name', help='Name of the Delivery Agent', tracking=True)
+    location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
+
+    @api.depends('bull_warehouse_id', 'asc_warehouse')
+    def _compute_location_domain_ids(self):
+        for rec in self:
+            # Initialize an empty domain list
+            location_domain = []
+
+            # Add locations of the bull_warehouse_id, if selected
+            if rec.bull_warehouse_id:
+                location_domain += self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', rec.bull_warehouse_id.id), ('usage', '=', 'internal')]
+                ).ids
+
+            # Add locations of the asc_warehouse, if selected
+            if rec.asc_warehouse:
+                location_domain += self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', rec.asc_warehouse.id), ('usage', '=', 'internal')]
+                ).ids
+
+            # Assign the combined location domain to location_domain_ids
+            rec.location_domain_ids = [(6, 0, location_domain)]
+
+    @api.onchange('bull_station_id')
+    def _onchange_bull_station_id(self):
+        for rec in self:
+            if rec.bull_station_id:
+                rec.bull_warehouse_id = rec.bull_station_id.warehouse_id.id
+                rec.is_warehouse_readonly = True
+            else:
+                rec.bull_warehouse_id = False
+                rec.is_warehouse_readonly = False
 
     @api.onchange('type', 'ln2_distribution_type')
     def _onchange_ln2_distribution_type(self):
+        # [FIX ME]
         if self.type == 'ln2_distribution':
             if self.ln2_distribution_type == 'to_asc':
                 self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
                 self.source_location = False
             elif self.ln2_distribution_type == 'asc_to_aisp':
-                self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')], limit=1)
+                self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')],
+                                                                                     limit=1)
                 self.source_location = self.asc_id.warehouse_id.lot_stock_id.id
         else:
             self.destination_location = False
@@ -109,6 +169,7 @@ class TransferDistribution(models.Model):
 
     @api.onchange('asc_id')
     def _onchange_asc_id(self):
+        # [FIX ME]
         if self.asc_id and self.type == 'ln2_distribution':
             if self.ln2_distribution_type == 'to_asc':
                 self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
@@ -117,6 +178,21 @@ class TransferDistribution(models.Model):
                 self.destination_location = self.env['stock.location'].sudo().search([('usage', '=', 'customer')],
                                                                                      limit=1)
                 self.source_location = self.asc_id.warehouse_id.lot_stock_id.id
+        if self.asc_id and self.type == 'semen_distribution' and self.semen_distribution_type == 'to_asc':
+            self.destination_location = self.asc_id.warehouse_id.lot_stock_id.id
+
+    @api.onchange('bull_warehouse_id')
+    def _onchange_bull_warehouse_id(self):
+        # [FIX ME]
+        if self.bull_warehouse_id:
+            if self.semen_distribution_type == 'to_da' or self.ln2_distribution_type == 'to_da':
+                self.source_location = self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_dispatch_location', '=', True)], limit=1).id
+                self.destination_location = self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_da_location', '=', True)], limit=1).id
+            elif self.semen_distribution_type == 'to_asc':
+                self.source_location = self.env['stock.location'].sudo().search(
+                    [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_da_location', '=', True)], limit=1).id
 
     # @api.onchange('type')
     # def _onchange_type(self):
@@ -137,13 +213,13 @@ class TransferDistribution(models.Model):
     def action_approve(self):
         self.ensure_one()
         if self.state != 'draft':
-            raise UserError(_("You can only approve an unapproved distribution."))
-        self.write({'state': 'approved'})
+            raise UserError(_("You can only approve an draft distribution."))
+        self.write({'state': 'confirm'})
 
     def action_generate_picking(self):
         self.ensure_one()
-        if self.state != 'approved':
-            raise UserError(_("You can only generate a picking from an approved distribution."))
+        if self.state != 'confirm':
+            raise UserError(_("You can only generate a picking from an confirmed distribution."))
 
         if self.picking_id:
             raise UserError(_("Picking has already been generated for this distribution."))
@@ -175,8 +251,8 @@ class TransferDistribution(models.Model):
             'location_id': self.source_location.id,
             'location_dest_id': self.destination_location.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
-                    [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
-                    limit=1).id,
+                [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                limit=1).id,
             'move_ids_without_package': picking_lines,
             'transfer_id': self.id,
             'origin': self.name,
@@ -184,8 +260,11 @@ class TransferDistribution(models.Model):
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
 
-        if self.type == 'semen_distribution':
-            picking.is_semen_distribution = True
+        if self.type == 'semen_distribution' and self.semen_distribution_type == 'to_da':
+            picking.is_semen_distribution_to_da = True
+        if self.type == 'semen_distribution' and self.semen_distribution_type == 'to_asc':
+            picking.is_semen_distribution_to_asc = True
+
         # Link the generated picking to the requisition
         self.picking_id = picking.id
         return {
@@ -196,3 +275,15 @@ class TransferDistribution(models.Model):
             'type': 'ir.actions.act_window',
             'res_id': picking.id,
         }
+
+    def action_view_distribution_picking(self):
+        self.ensure_one()
+        action = {
+            'name': _('Stock Picking'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'view_mode': 'tree,form',
+            'domain': [('transfer_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action

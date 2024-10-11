@@ -4,7 +4,7 @@
 
 {
     'name': 'Brac Purchase Requisition',
-    'version': '17.0.1.3',
+    'version': '17.0.2.0',
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
     'description': 'Purchase Requisition in Odoo 17',
@@ -36,6 +36,7 @@
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
+        'views/approval_config_view_inherit.xml',
         'views/purchase_requisition_view.xml',
         'views/procurement_process.xml',
         'views/request_for_quotation.xml',

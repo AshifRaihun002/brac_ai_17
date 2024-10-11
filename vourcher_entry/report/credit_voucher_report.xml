@@ -1,0 +1,243 @@
+<odoo>
+    <template id="voucher_entry_external_layout_standard">
+
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+             t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+
+        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+            <div class="row border">
+                <div class="col-12">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td>Developed By. MISL</td>
+                                <td>User:
+                                    <t t-esc="env.user.name"/>
+                                </td>
+                                <td>Printing Date &amp; Time:
+                                    <t t-esc="current_time"/>
+                                </td>
+                                <td>Page:
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="voucher_entry_external_layout">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+
+        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+            <t t-out="0"/>
+        </t>
+        <t t-else="else" t-call="vourcher_entry.voucher_entry_external_layout_standard">
+            <t t-out="0"/>
+        </t>
+
+    </template>
+
+
+    <template id="report_credit_voucher_entry">
+        <t t-call="vourcher_entry.voucher_entry_external_layout">
+            <t t-foreach="docs" t-as="doc">
+                <main>
+                    <div class="page o_content_pdf">
+                        <div class="oe_structure">
+                            <div class="row">
+                                <div class="col-3">
+                                    <img width="120px" height="60px"
+                                         t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                         alt="Logo"/>
+                                </div>
+                                <div class="col-6 text-center" style="display:flex; align-items:center;">
+                                    <p>FROM</p>
+                                    <p>BRAC Center</p>
+                                    <br/>
+                                    <h4>Credit Voucher</h4>
+                                </div>
+                            </div>
+
+                            <!-- Reference and Date Section -->
+                            <p>
+                                <strong>Reference:</strong>
+                                <t t-esc="doc.name"/>
+                            </p>
+                            <p>
+                                <strong>Date:</strong>
+                                <t t-esc="doc.date"/>
+                            </p>
+
+                            <!-- Explanation Section -->
+                            <div>
+                                <p>
+                                    <strong>Explanation:</strong>
+                                </p>
+                                <p>
+                                    <t t-esc="doc.description"/>
+                                </p>
+                            </div>
+
+                            <!-- Main Table: Explanation, Account, Amount -->
+                            <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">SL</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                            Head Of Account
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                            Account No:
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Amount(Taka)</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Ps.</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Number
+                                        </th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Particulars.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="serial_no" t-value="0"/>
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 8px;">
+                                            <t t-esc="serial_no + 1"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 8px;">
+                                            <t t-esc="doc.description"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 8px;">
+                                            <t t-esc="doc.account_id.display_name"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 8px;">
+                                            <t t-esc="doc.amount"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 8px;">
+
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+
+
+
+                                    </tr>
+
+                                    <!-- Additional blank row for more entries -->
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    </tr>
+                                    <br/>
+                                    <br/>
+                                    <!-- Total Section -->
+                                    <tr style="border: 1px solid #000;">
+                                        <td colspan="4" style="text-align:right; border: 1px solid #000; padding: 8px;">
+                                            <strong>Total (Taka): <t t-esc="doc.amount"/></strong>
+
+                                        </td>
+                                        <td colspan="2" style="text-align:left;">
+                                            <strong>
+
+                                            </strong>
+                                        </td>
+                                    </tr>
+                                    <tr style="border: 1px solid #000;">
+                                        <td colspan="6">
+                                            <strong>In Words:</strong>
+                                            <t t-esc="total_amount"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Payment Received and Signatures -->
+                            <div style="margin-top: 20px;">
+                                <p>
+                                    <strong>Payment Received:</strong>
+                                    ___________________________
+                                </p>
+                                <p>
+                                    <strong>Originator:</strong>
+                                    ___________________________
+                                </p>
+                                <p>
+                                    <strong>Checker:</strong>
+                                    ___________________________
+                                </p>
+                                <p>
+                                    <strong>Authorized Signature:</strong>
+                                    ___________________________
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </t>
+        </t>
+    </template>
+
+</odoo>
