@@ -1,3 +1,5 @@
+from email.policy import default
+
 from odoo import api, fields, models, _
 from datetime import timedelta, date
 from odoo.exceptions import UserError
@@ -13,6 +15,7 @@ class DewormingSchedule(models.Model):
     date = fields.Date(string="Deworming Date", required=True, tracking=True)
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True, tracking=True)
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True)
+    animal_stage = fields.Selection(related='animal_id.state', string="Current Stage of the Animal", store=True)
     product_id = fields.Many2one('product.product', string="Medicine Name", tracking=True)
     attachment = fields.Binary(string="Attachment",
                                help="Upload a file, document, or picture", tracking=True)
@@ -22,7 +25,10 @@ class DewormingSchedule(models.Model):
     company_id = fields.Many2one("res.company", string="Company", readonly=True, tracking=True,
                                  default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string='Picking Reference')
-    user_id = fields.Many2one('res.users', string='Done By')
+    user_id = fields.Many2one('res.users', string='Done By', default=lambda self: self.env.user)
+    state = fields.Selection([('draft', 'Draft'), ('done', 'Done')], string='State', default='draft',
+                             tracking=True, readonly=True)
+    doses = fields.Integer(string="Doses", default=1, tracking=True, help="Doses of the Medicine")
 
     @api.model
     def create(self, values):
@@ -45,11 +51,17 @@ class DewormingSchedule(models.Model):
         if self.picking_id:
             raise UserError(_('Already Deworming is done for this record!'))
 
+        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.product_id.id), (
+        'location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id)], limit=1).quantity
+
+        if quant < self.doses:
+            raise UserError(_('Quantity is not enough in the stock!'))
+
         move_lines = [(0, 0, {
             'name': self.product_id.name,
             'product_id': self.product_id.id,
-            'product_uom_qty': 1,
-            'quantity': 1,
+            'product_uom_qty': self.doses,
+            'quantity': self.doses,
             'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
             'location_dest_id': self.env['stock.location'].sudo().search(
                 [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
@@ -76,3 +88,19 @@ class DewormingSchedule(models.Model):
             f"Deworming done by {self.env.user.name} and medicine {self.product_id.display_name} is moved out from "
             f"stock. Reference {self.picking_id.name}"
         ))
+
+    def button_confirm(self):
+        for rec in self:
+            if rec.state == 'draft':
+                rec.state = 'done'
+
+    def action_open_stock_picking(self):
+        self.ensure_one()
+        picking = self.picking_id
+        return {
+            'name': _('Stock Picking'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'res_id': picking.id,
+            'view_mode': 'form',
+        }
