@@ -88,6 +88,7 @@
                                           readonly="state == 'done'">
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
+                                        <field name="po_quantity"/>
                                         <field name="specification" readonly="state == 'done'"/>
                                         <field name="product_uom_qty"/>
                                         <field name="po_product_qty" readonly="1" force_save="1" optional="hide"/>
@@ -215,7 +216,7 @@
         <menuitem id="menu_purchase_requisition_config" name="Configuration" parent="menu_purchase_requisition_root"
                   sequence="20"/>
 
-        <menuitem id="menu_purchase_requisition_all"
+        <menuitem id="menu_purchase_requisition_all" action="action_purchase_requisition"
                   name="Purchase"
                   parent="brac_requisition.brac_requisition_root_menu"
                   sequence="10"/>

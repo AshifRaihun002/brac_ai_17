@@ -115,6 +115,22 @@ class PurchaseRequisitionLine(models.Model):
         store=True
     )
 
+    po_quantity = fields.Float(
+        string='Ordered Quantity',
+        compute='_compute_total_po_quantity',
+        store=True,
+    )
+
+    @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.state')
+    def _compute_total_po_quantity(self):
+        """
+        Compute the total quantity ordered for this requisition line.
+        """
+        for line in self:
+            total_qty = sum(
+                order_line.product_qty for order_line in line.purchase_order_line_ids if order_line.state != 'cancel')
+            line.po_quantity = total_qty
+
     @api.depends('rfq_line_ids.selected_qty')
     def compute_rfq_product_qty(self):
         for rec in self:
@@ -665,6 +681,7 @@ class PurchaseRequisition(models.Model):
                         'specification': line.specification,
                         'product_uom_qty': line.product_uom_qty,
                         'requisition_line_id' : line.id,
+                        'requisition_id':self.id,
                         'price_unit': line.price_unit,
                         'uom_id': line.uom_id.id
                     }) for line in self.line_ids

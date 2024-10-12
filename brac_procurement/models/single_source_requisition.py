@@ -193,6 +193,8 @@ class SingleSourceREQ(models.Model):
                 new_line = {
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.product_uom_qty,
+                    'requisition_line_id' : line.id,
+                    'requisition_id' : self.req_id.id,
                     'specification': line.specification,
                     'price_unit': line.price_unit,
                     # You can add other fields here based on the fields you need to copy
@@ -232,9 +234,10 @@ class SingleSourceREQ(models.Model):
                 'default_partner_id': self.supplier_id.id,
                 'default_partner_ref': self.brand_name,
                 'default_procurement_method': 'dp-ss',
-                'default_req_id': self.req_id.id,
+                # 'default_requisition_id': self.req_id.id,
                 'default_order_line': [(0, 0, {
                     # 'lot_id': line.lot_id.id,
+                    'requisition_id': self.req_id.id,
                     'requisition_line_id': line.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
@@ -268,6 +271,7 @@ class SingleSourceREQLine(models.Model):
     price_unit = fields.Float(string='Unit Price', required=True, treacking=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
     requisition_line_id = fields.Many2one('brac.purchase.requisition.line', string='requisition line', tracking=True)
+    requisition_id = fields.Many2one('brac.purchase.requisition', string='requisition', tracking=True)
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
