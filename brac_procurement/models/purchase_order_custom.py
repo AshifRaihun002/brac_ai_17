@@ -15,7 +15,7 @@ class PurchaseOrder(models.Model):
         ('ltm', 'LTM'),
         ('dp-ss', 'DP-SS'),
         ('otm', 'OTM'),
-        ],
+    ],
         string='Procurement Method', tracking=True, required=True
     )
 
@@ -436,7 +436,31 @@ class PurchaseOrderLine(models.Model):
         for rec in self:
             if rec.requisition_line_id:
                 if rec.price_unit > rec.requisition_line_id.price_unit:
-                    raise ValidationError(_('Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(rec.product_id.display_name)))
+                    raise ValidationError(_(
+                        'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+                            rec.product_id.display_name)))
+
+    @api.constrains('product_qty', 'requisition_line_id', 'state')
+    def _check_po_quantity(self):
+        """
+        Constraint to ensure that the total ordered quantity does not exceed the requisition quantity.
+        """
+        for po_line in self:
+            if po_line.requisition_line_id:
+                # Recompute the total quantity for the requisition line
+                total_ordered_qty = sum(
+                    line.product_uom_qty for line in po_line.requisition_line_id.purchase_order_line_ids
+                    if line.state != 'cancel'
+                )
+
+                requisition_qty = po_line.requisition_line_id.product_uom_qty
+
+                # Check if the total ordered quantity exceeds the requisition quantity
+                if total_ordered_qty > requisition_qty:
+                    raise ValidationError(
+                        _('The total quantity ordered for product %s exceeds the requisition quantity.')
+                        % po_line.product_id.display_name
+                    )
 
     def _compute_display_name(self):
         for rec in self:
