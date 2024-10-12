@@ -75,7 +75,7 @@ class AreaSalesCenter(models.Model):
         asc = super(AreaSalesCenter, self).create(vals)
         warehouse = self.env['stock.warehouse'].sudo().create({
             'name': asc.name,
-            'code': 'W-' + asc.code[-3:],
+            'code': asc.name[0:30],
             'partner_id': self.env['res.partner'].create({'name': asc.name}).id,
             # Create a related partner for the warehouse
         })

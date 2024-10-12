@@ -16,6 +16,7 @@ class InheritAccountMove(models.Model):
                     asset.write({
                         'asset_user_id': line.asset_user_id.id,
                         'asset_location_id': line.asset_location_id.id,
+                        'department_id': line.department_id.id,
                     })
 
         return assets
@@ -24,5 +25,6 @@ class InheritAccountMove(models.Model):
 class InheritAccountMoveLine(models.Model):
     _inherit = 'account.move.line'
 
-    asset_user_id = fields.Many2one('res.users', string='Responsible User')
-    asset_location_id = fields.Many2one('stock.location', string='Asset Location')
+    asset_user_id = fields.Many2one('hr.employee', string='Responsible User')
+    asset_location_id = fields.Many2one('stock.warehouse', string='Asset Location')
+    department_id = fields.Many2one('hr.department', string='Department')
