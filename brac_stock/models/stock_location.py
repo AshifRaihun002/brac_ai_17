@@ -9,3 +9,10 @@ class StockLocation(models.Model):
     is_da_location = fields.Boolean(string='Is DA Location', default=False)
     is_damage_location = fields.Boolean(string='Is Damage Location', default=False)
 
+
+class StockWarehouse(models.Model):
+    _inherit = 'stock.warehouse'
+
+    code = fields.Char(size=30)
+
+
