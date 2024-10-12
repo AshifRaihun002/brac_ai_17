@@ -11,6 +11,7 @@ class DewormingSchedule(models.Model):
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     date = fields.Date(string="Deworming Date", required=True, tracking=True)
+    bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True, tracking=True)
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True)
     product_id = fields.Many2one('product.product', string="Medicine Name", tracking=True)
     attachment = fields.Binary(string="Attachment",
