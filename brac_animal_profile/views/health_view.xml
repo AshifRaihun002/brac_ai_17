@@ -20,7 +20,9 @@
                     <group>
                         <group>
                             <field name="date"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="attachment"/>
                             <field name="remarks"/>
@@ -45,6 +47,7 @@
             <tree>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="product_id"/>
                 <field name="remarks"/>
@@ -74,7 +77,9 @@
                         <group>
                             <field name="vaccination_due_date"/>
                             <field name="date"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="attachment"/>
                             <field name="remarks"/>
@@ -99,6 +104,7 @@
             <tree>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="product_id"/>
                 <field name="remarks"/>
@@ -121,7 +127,9 @@
                     </div>
                     <group>
                         <group>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="date_start"/>
                             <field name="date_end"/>
                             <field name="findings"/>
@@ -149,6 +157,7 @@
             <tree>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="date_start"/>
                 <field name="date_end"/>
@@ -175,7 +184,9 @@
                     <group>
                         <group>
                             <field name="date"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="test_name"/>
                             <field name="test_result" widget="radio"/>
                             <field name="attachment"/>
@@ -200,6 +211,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="date"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="test_name"/>
                 <field name="remarks"/>

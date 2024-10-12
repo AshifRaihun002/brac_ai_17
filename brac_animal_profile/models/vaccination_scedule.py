@@ -12,6 +12,7 @@ class VaccinationSchedule(models.Model):
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     vaccination_due_date = fields.Date(string="Vaccination Due Date", required=True, tracking=True)
     date = fields.Date(string="Vaccination Actual Date", required=True, tracking=True)
+    bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True, tracking=True)
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True)
     product_id = fields.Many2one('product.product', string="Vaccine Name", tracking=True)
     attachment = fields.Binary(string="Attachment",
