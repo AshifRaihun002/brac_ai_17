@@ -394,7 +394,7 @@ class PurchaseOrderLine(models.Model):
     rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
     requisition_id = fields.Many2one(
         comodel_name='brac.purchase.requisition',
-        string='Purchase Requisition', related='requisition_line_id.requisition_id'
+        string='Purchase Requisition', related='requisition_line_id.requisition_id', store=True
     )
     requisition_line_id = fields.Many2one(
         comodel_name='brac.purchase.requisition.line',

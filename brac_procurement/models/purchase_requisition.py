@@ -518,8 +518,14 @@ class PurchaseRequisition(models.Model):
             if not record.line_ids:
                 raise ValidationError(_("No products added to the requisition. Please add products to proceed."))
 
-            # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
+            # Validation: Check if the approval config exists based on approval_type and approval_subtype
+            approval_config = self.env["approval.config"].search(
+                [
+                    ("approval_type", "=", 'requisition'),
+                    ("approval_subtype", "=", record.purchase_type)  # Use record's approval_subtype
+                ],
+                limit=1
+            )
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
@@ -680,8 +686,8 @@ class PurchaseRequisition(models.Model):
                         'product_id': line.product_id.id,
                         'specification': line.specification,
                         'product_uom_qty': line.product_uom_qty,
-                        'requisition_line_id' : line.id,
-                        'requisition_id':self.id,
+                        'requisition_line_id': line.id,
+                        'requisition_id': self.id,
                         'price_unit': line.price_unit,
                         'uom_id': line.uom_id.id
                     }) for line in self.line_ids
