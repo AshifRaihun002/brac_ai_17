@@ -1,5 +1,8 @@
-from odoo import api, fields, models
+from Tools.scripts.dutree import store
+
+from odoo import api, fields, models, _
 from datetime import datetime, timedelta, date
+from odoo.exceptions import UserError
 
 
 class BreedingLine(models.Model):
@@ -7,9 +10,9 @@ class BreedingLine(models.Model):
     _description = 'Breeding Line'
 
     date = fields.Datetime(string="Date & Time", required=True, help="Date and Time of the Task")
-    type = fields.Selection([('ai', 'AI'), ('check_heat', 'Check Heat'), ('test_pregnancy', 'Test Pregnancy'),
-                             ('medical_check', 'Medical Check-up')], string="Type",
-                            help="Type of the task user is doing")
+    type = fields.Selection([('natural', 'Natural'), ('ai', 'AI'), ('check_heat', 'Heat Check'),
+                             ('test_pregnancy', 'Pregnancy Test'),('medical_check', 'Medical Check-up'),
+                             ('delivery', 'Delivery')], string="Type", help="Type of the task user is doing")
     heat_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Heat Result",
                                    help="Result of the Check Heat")
     pregnancy_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Pregnancy Result",
@@ -20,7 +23,8 @@ class BreedingLine(models.Model):
     remarks = fields.Text(string="Remarks")
     product_id = fields.Many2one('product.product', string="Straw/Semen", help="Straw/Semen used for AI")
     bull_id = fields.Many2one('animal.profile', string="Sire", help="Which Bull's Straw/Semen is used")
-    sier_blood_percentage_id = fields.Many2one(related='bull_id.blood_percentage_id', string="Genotype")
+    sier_blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype")
+    straw_lot_id = fields.Many2one('stock.lot', string="Straw Lot")
     company_id = fields.Many2one('res.company', string="Company", default=lambda self: self.env.company)
     breeding_id = fields.Many2one('animal.breeding', string="Breeding")
     is_mail_sent = fields.Boolean(string="Is Mail Sent", default=False)
@@ -28,7 +32,29 @@ class BreedingLine(models.Model):
     eligible_for_ai = fields.Boolean(string="Eligible for AI", default=False)
     calving_ease = fields.Selection([('normal', 'Normal'), ('dystocia', 'Dystocia'),
                                      ('c_section', 'C Section')], string="Calving Ease")
+    picking_id = fields.Many2one('stock.picking', string="Picking")
+    dry_phase_date = fields.Date(string="Dry Phase Date", help="Dry Phase Date of the Animal",
+                                 compute="_compute_dry_phase_date", store=True)
 
+    @api.onchange('pregnancy_result')
+    def _onchange_pregnancy_result(self):
+        for rec in self:
+            if rec.pregnancy_result == 'positive':
+                rec.breeding_id.animal_id.state = 'pregnant'
+            else:
+                pass
+
+    @api.onchange('bull_id')
+    def _onchange_bull_id(self):
+        for rec in self:
+            if rec.bull_id:
+                rec.sier_blood_percentage_id = rec.bull_id.blood_percentage_id.id if rec.bull_id.blood_percentage_id else False
+                rec.product_id = rec.bull_id.straw_product_id.id if rec.bull_id.straw_product_id else False
+                rec.straw_lot_id = rec.bull_id.production_lot_id.id if rec.bull_id.production_lot_id else False
+            else:
+                rec.product_id = False
+                rec.sier_blood_percentage_id = False
+                rec.straw_lot_id = False
 
     @api.depends('pregnancy_result', 'date')
     def _compute_expected_delivery_date(self):
@@ -37,6 +63,14 @@ class BreedingLine(models.Model):
                 rec.expected_delivery_date = rec.date + timedelta(days=280)
             else:
                 rec.expected_delivery_date = False
+
+    @api.depends('expected_delivery_date')
+    def _compute_dry_phase_date(self):
+        for rec in self:
+            if rec.expected_delivery_date:
+                rec.dry_phase_date = rec.expected_delivery_date - timedelta(days=60)
+            else:
+                rec.dry_phase_date = False
 
     def _send_delivery_date_mail(self):
         template = self.env.ref('brac_animal_profile.breeding_email_template')
@@ -47,3 +81,53 @@ class BreedingLine(models.Model):
         for record in delivery_mail_to_send:
             template.send_mail(record.id, force_send=True)
             record.write({'is_mail_sent': True})
+
+    def _send_dry_phase_date_mail(self):
+        template = self.env.ref('brac_animal_profile.dry_phase_email_template')
+        future_date = fields.Date.today() + timedelta(days=15)
+        dry_phase_mail_to_send = self.sudo().search(
+            [("dry_phase_date", "=", future_date), ("pregnancy_result", "=", "positive"),
+             ("is_mail_sent", "=", False)])
+        for record in dry_phase_mail_to_send:
+            template.send_mail(record.id, force_send=True)
+
+    def button_ai_done(self):
+        self.ensure_one()
+        if self.picking_id:
+            raise UserError(_('Already Straw is moved out from stock!'))
+
+        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.product_id.id), (
+            'location_id', '=', self.breeding_id.bull_station_id.warehouse_id.lot_stock_id.id)], limit=1).quantity
+
+        if quant < 1:
+            raise UserError(_('Quantity is not enough in the stock!'))
+
+        move_lines = [(0, 0, {
+            'product_id': self.product_id.id,
+            'quantity': 1,
+            'lot_id': self.straw_lot_id.id,
+            'location_id': self.breeding_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+        })]
+
+        picking_vals = {
+            'location_id': self.breeding_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                [('code', '=', 'internal'), ('warehouse_id', '=', self.breeding_id.bull_station_id.warehouse_id.id)],
+                limit=1).id,
+            'move_line_ids': move_lines,
+            'origin': f"Breeding Ref - {self.breeding_id.name}",
+            'scheduled_date': fields.Datetime.now(),
+        }
+
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+
+        picking.sudo().button_validate()
+
+        self.picking_id = picking.id
+        self.breeding_id.message_post(body=_(
+            f"Straw is Moved out from Stock. Done by {self.env.user.name}. Reference {self.picking_id.name}"
+        ))
