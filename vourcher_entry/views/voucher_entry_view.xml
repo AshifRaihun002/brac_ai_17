@@ -9,16 +9,18 @@
 
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirm,posted" readonly="1"/>
-                    <button string="Create Journal Entry" type="object" name="action_create_journal_entry"
-                            state="draft" class="btn-primary" invisible="state in ('posted')"/>
+                    <button name="confirm_voucher" string="Confirm" invisible="state in ('confirm', 'posted')"
+                            type="object" class="oe_highlight"/>
+<!--                    <button string="Create Journal Entry" type="object" name="action_create_journal_entry"-->
+<!--                            state="draft" class="btn-primary" invisible="state in ('posted')"/>-->
                     <button string="Post" type="object" name="action_post"
-                            state="draft" class="btn-primary" invisible="1"/>
+                            invisible="state in ('posted', 'draft')" class="btn-primary"/>
                     <button string="Reset to Draft" type="object" name="action_draft"
                             state="posted" class="btn-secondary" invisible="state in ('draft','confirm')"/>
                 </header>
                 <sheet>
                     <group readonly="state == 'posted'">
-                        <field name="voucher_type" required="1" readonly="state == 'posted'"/>
+                        <field name="voucher_type" invisible="1"/>
                         <field name="name" readonly="1"/>
                         <field name="account_analytic_id" readonly="state == 'posted'"/>
                         <field name="date" readonly="state == 'posted'"/>
@@ -37,20 +39,22 @@
                     <group string="Credit Account" invisible="voucher_type != 'credit_voucher'"
                            readonly="state == 'posted'">
                         <field name="account_id" required="voucher_type=='credit_voucher'"
-                               readonly="state == 'posted'"/>
+                               readonly="state == 'posted'" />
+                        <field name="journal_id" string="Voucher Journal"/>
                         <field name="payment_journal_id" required="voucher_type=='credit_voucher'"
-                               readonly="state == 'posted'"/>
-                        <field name="journal_id"/>
-                        <field name="state" readonly="1"/>
+                               readonly="state == 'posted'" string="Payment Journal" domain="[('type', 'in', ('bank', 'cash'))]"
+                        />
+
+<!--                        <field name="state" readonly="1"/>-->
                     </group>
                     <group string="Debit Account" invisible="voucher_type != 'debit_voucher'"
                            readonly="state in ('posted','confirm')">
                         <field name="deb_account_id" required="voucher_type=='debit_voucher'"
                                readonly="state == 'posted'"/>
                         <field name="deb_journal_id" required="voucher_type=='debit_voucher'"
-                               readonly="state == 'posted'"/>
+                               readonly="state == 'posted'" string="Voucher Journal"/>
                         <field name="deb_payment_journal_id" required="voucher_type=='debit_voucher'"
-                               readonly="state == 'posted'"/>
+                               readonly="state == 'posted'" string="Payment Journal" domain="[('type', 'in', ('bank', 'cash'))]"/>
                     </group>
 
                     <group string="Transfer Account" invisible="voucher_type != 'transfer_voucher'"
@@ -147,12 +151,12 @@
 
 
     <!-- Voucher Entry Menu -->
-    <menuitem id="menu_voucher_management" name="Voucher Management" parent="account_accountant.menu_accounting"
+    <menuitem id="menu_voucher_management" name="Vouchers" parent="account_accountant.menu_accounting"
               sequence="7"/>
     <menuitem id="menu_debit_voucher_entry" name="Debit Vouchers" parent="menu_voucher_management" action="action_debit_voucher_entry" sequence="1"/>
     <menuitem id="menu_credit_voucher_entry" name="Credit Vouchers" parent="menu_voucher_management" action="action_credit_voucher_entry" sequence="2"/>
     <menuitem id="menu_transfer_voucher_entry" name="Transfer Vouchers" parent="menu_voucher_management" action="action_transfer_voucher_entry" sequence="3"/>
     <menuitem id="menu_journal_voucher_entry" name="Journal Vouchers" parent="menu_voucher_management" action="action_journal_voucher_entry" sequence="4"/>
-    <menuitem id="menu_voucher_entry" name="Voucher Entries" parent="menu_voucher_management"
-              action="action_voucher_entry" sequence="1"/>
+<!--    <menuitem id="menu_voucher_entry" name="Voucher Entries" parent="menu_voucher_management"-->
+<!--              action="action_voucher_entry" sequence="1"/>-->
 </odoo>
