@@ -21,9 +21,12 @@
 
     # always loaded
     'data': [
+
+        'security/comparative_statement_security.xml',
+        'security/ir.model.access.csv',
         'data/cs_sequence.xml',
         'data/qo_sequence.xml',
-        'security/ir.model.access.csv',
+
         'wizard/price_negotiation.xml',
         # 'views/res_framework_agreement.xml',
         'views/quotation_order_views.xml',
