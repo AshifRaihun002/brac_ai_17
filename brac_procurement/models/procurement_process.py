@@ -422,6 +422,7 @@ class ProcurementProcess(models.Model):
                     'product_id': line.product_id.id,  # Product
                     'specification': line.specification,
                     'product_uom_qty': line.product_uom_qty,  # Quantity
+                    'budget_code': line.budget_code.id,
                     'price_unit': line.price_unit,  # Unit price
                     'uom_id': line.uom_id.id,  # Unit of measure
                     'remarks': line.remarks,

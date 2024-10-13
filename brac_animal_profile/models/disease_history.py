@@ -14,6 +14,7 @@ class DiseaseHistory(models.Model):
     tentative_diagnosis = fields.Text(string="Tentative Diagnosis", help="Tentative diagnosis of the disease")
     treatment = fields.Text(string="Treatment", help="Treatment of the disease")
     prognosis = fields.Text(string="Prognosis", help="Prognosis of the disease")
+    bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True)
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True)
     attachment = fields.Binary(string="Attachment",
                                help="Upload a file, document, or picture")

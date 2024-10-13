@@ -465,7 +465,8 @@ class PurchaseRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'target': 'current',
             'context': {
-                'requisition_ids': self.ids,
+                'default_requisition_ids': self.ids,
+                'default_remarks': self.remarks,
             },
         }
 
