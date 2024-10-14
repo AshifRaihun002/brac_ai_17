@@ -59,7 +59,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
         self.ensure_one()
 
         # Define the SQL query with placeholders for filters
-        sql_query = """
+        sql_query = f"""
             SELECT
                 company.name AS project_name,
                 req.id AS req_id,
@@ -107,7 +107,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
         """
 
         # Initialize filter parameters
-        params = [self.start_date, self.end_date]
+        params = [self.start_date.strftime('%Y-%m-%d'), self.end_date.strftime('%Y-%m-%d')]
 
         # Apply additional filters only if provided
         if self.vendor_ids:
@@ -195,7 +195,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
             category_name = [category_id.name for category_id in self.category_ids] if self.category_ids else 'All'
             filter_info.update({'category_name': category_name})
 
-        # Prepare the data for the report
+        # Prepare the data for the report pass the data based on filter data to template
         report_dict = {}
 
         for vendor in filter_info.get('vendor_name', []):
@@ -212,6 +212,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         for category_value in filter_info.get('category_name', []):
             report_dict.update({f'{category_value}': []})
+
 
         # process and store query row data in report_dict variable
         for line in query_row_data:
@@ -234,8 +235,11 @@ class PurchaseOrderReportWizard(models.TransientModel):
                     product_name = product_name[1].strip()
                 report_data = report_dict.get(product_name[0], [])
             else:
+                if not report_dict.get('all_data'):
+                    report_dict.update({'all_data': []})
+
                 # Default case for when only date range is selected
-                report_dict.update({'all_data': []})
+
                 report_data = report_dict.get('all_data', [])
 
             self.prepare_report_dict_data(line, report_data)
