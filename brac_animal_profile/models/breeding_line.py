@@ -1,5 +1,3 @@
-from Tools.scripts.dutree import store
-
 from odoo import api, fields, models, _
 from datetime import datetime, timedelta, date
 from odoo.exceptions import UserError
