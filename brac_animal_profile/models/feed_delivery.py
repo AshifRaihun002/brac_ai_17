@@ -18,12 +18,13 @@ class FeedDelivery(models.Model):
                               ('trial', 'Trial'),
                               ('production', 'Production'),
                               ('isolation', 'Isolation'),
-                              ('culling', 'Culling'),
                               ('dry', 'Dry'),
                               ('lactating', 'Lactating')], string="Stage", tracking=True)
     is_delivered = fields.Boolean(string='Is Delivered', default=False, readonly=True)
     feed_delivery_line_ids = fields.One2many('feed.delivery.line', 'feed_delivery_id', string="Feed Delivery Line")
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
+    state = fields.Selection([('draft', 'Draft'), ('delivered', 'Delivered')], string='Status', readonly=True,
+                             default='draft')
 
     @api.model
     def create(self, values):
@@ -47,7 +48,7 @@ class FeedDelivery(models.Model):
         planning_records = self.env['feed.planning'].sudo().search([
             ('from_date', '<=', self.from_date),
             ('to_date', '>=', self.to_date),
-            ('bull_station_id', '=', self.bull_station_id.id)
+            ('bull_station_id', '=', self.bull_station_id.id), ('state', '=', 'confirm')
         ])
 
         if not planning_records:
@@ -56,6 +57,10 @@ class FeedDelivery(models.Model):
 
         for planning in planning_records:
             for planning_line in planning.feeding_planning_line_ids:
+                if self.stage and planning_line.animal_id.state != self.stage:
+                    # Skip animals that do not match the selected stage
+                    continue
+
                 delivery_line_vals = {
                     'feed_delivery_id': self.id,
                     'animal_id': planning_line.animal_id.id,
@@ -95,7 +100,8 @@ class FeedDelivery(models.Model):
         picking.sudo().button_validate()
 
         self.picking_id = picking.id
-        self.sudo().write({'is_delivered': True})
+        self.sudo().write({'is_delivered': True,
+                           'state': 'delivered'})
 
 
 class FeedDeliveryLine(models.Model):
