@@ -26,9 +26,8 @@ class InheritAccountMove(models.Model):
                     # Journal Entry for Customer's Account
                     if len(line.sale_line_ids) == 1:
                         self.env['account.move'].sudo().create({
-                            'name': 'JSS-' + line.move_name,
                             'move_type': 'entry',
-                            'ref': line.move_name,
+                            'ref': 'JSS-' + line.move_name,
                             'journal_id': int(jss_journal),
                             'line_ids': [(0, 0, {
                                 'name': 'JSS Journal Entry AISP',
