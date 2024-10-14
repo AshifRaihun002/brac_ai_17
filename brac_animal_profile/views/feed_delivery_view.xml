@@ -7,9 +7,11 @@
             <form>
                 <header>
                     <button name="button_delivery_feed" type="object" string="Delivery" class="btn-success"
-                            invisible="is_delivered == True"/>
+                            invisible="state == 'delivered'"/>
                     <button name="button_generate_delivery_lines" type="object" string="Generate Delivery Lines"
-                            class="btn-info" invisible="is_delivered == True"/>
+                            class="btn-info" invisible="state == 'delivered'"/>
+
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -19,19 +21,19 @@
                     </div>
                     <group>
                         <group>
-                            <field name="from_date"/>
-                            <field name="to_date"/>
-                            <field name="days"/>
-                            <field name="bull_station_id"/>
-                            <field name="stage"/>
-                            <field name="is_delivered" widget="boolean_toggle"/>
+                            <field name="from_date" readonly="state == 'delivered'"/>
+                            <field name="to_date" readonly="state == 'delivered'"/>
+                            <field name="days" readonly="state == 'delivered'"/>
+                            <field name="bull_station_id" readonly="state == 'delivered'" options="{'no_create': True}"/>
+                            <field name="stage" readonly="state == 'delivered'"/>
+<!--                            <field name="is_delivered" widget="boolean_toggle"/>-->
                             <field name="picking_id" invisible="picking_id == False" readonly="1"/>
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Feeding Delivery" name="feeding_delivery_tab">
-                            <field name="feed_delivery_line_ids" readonly="is_delivered == True">
+                            <field name="feed_delivery_line_ids" readonly="True">
                                 <tree editable="bottom">
                                     <field name="animal_id"/>
                                     <field name="animal_name"/>
@@ -60,14 +62,15 @@
         <field name="name">feed.delivery.tree</field>
         <field name="model">feed.delivery</field>
         <field name="arch" type="xml">
-            <tree decoration-success="is_delivered == True" decoration-info="is_delivered == False">
+            <tree decoration-success="state == 'delivered'" decoration-info="state == 'draft'">
                 <field name="name"/>
                 <field name="from_date"/>
                 <field name="to_date"/>
                 <field name="days"/>
                 <field name="bull_station_id"/>
                 <field name="stage"/>
-                <field name="is_delivered" widget="boolean_toggle"/>
+<!--                <field name="is_delivered" widget="boolean_toggle"/>-->
+                <field name="state"/>
             </tree>
         </field>
     </record>
