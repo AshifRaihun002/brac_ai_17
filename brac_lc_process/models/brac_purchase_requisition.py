@@ -12,8 +12,8 @@ class PurchaseRequisition(models.Model):
     warehouse_id = fields.Many2one(
         'stock.warehouse',
         string='Default Warehouse',
-        help="Default warehouse for this user.",
-        company_dependent=True  # Usually used for property fields
+        default=lambda self: self.env.user.property_warehouse_id.id,
+        readonly=False
     )
     date_required = fields.Datetime(string='Required Date LC')
 

@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError
 from datetime import datetime
 import random
 
@@ -113,6 +114,22 @@ class PurchaseRequisitionLine(models.Model):
         compute='compute_rfq_product_qty',
         store=True
     )
+
+    po_quantity = fields.Float(
+        string='Ordered Quantity',
+        compute='_compute_total_po_quantity',
+        store=True,
+    )
+
+    @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.state')
+    def _compute_total_po_quantity(self):
+        """
+        Compute the total quantity ordered for this requisition line.
+        """
+        for line in self:
+            total_qty = sum(
+                order_line.product_qty for order_line in line.purchase_order_line_ids if order_line.state != 'cancel')
+            line.po_quantity = total_qty
 
     @api.depends('rfq_line_ids.selected_qty')
     def compute_rfq_product_qty(self):
@@ -353,7 +370,7 @@ class PurchaseRequisition(models.Model):
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', self.stage_domain)],
+            [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', self.stage_domain)],
             order="sequence asc",
             limit=1,
         ),
@@ -383,7 +400,6 @@ class PurchaseRequisition(models.Model):
         if self.purchase_type == 'central':
             self.stage_domain = 'central'
 
-
     @api.model
     def create(self, vals):
         # Generate the sequence number
@@ -398,6 +414,44 @@ class PurchaseRequisition(models.Model):
 
         return requisition
 
+    def review_requisition(self):
+        for requisition in self:
+            # Validation: Check if the requisition is already in 'done' state
+            if requisition.state != 'done':
+                raise UserError(_('Only completed requisitions can be reviewed and reset.'))
+
+            # Find the first stage in the approval workflow
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
+            if not approval_config:
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            # Fetch the first stage by finding the minimum sequence stage
+            first_stage = self.env['approval.line'].sudo().search(
+                [('config_id', '=', approval_config.id)],
+                order='sequence asc',
+                limit=1
+            )
+
+            if not first_stage:
+                raise UserError(_('No stages are defined for the requisition workflow.'))
+
+            # Reset the requisition to the first stage and back to draft
+            requisition.write({
+                'stage_id': first_stage.id,
+                'state': 'draft'
+            })
+            requisition.line_ids.write({'state': 'draft'})
+
+            # Prepare history data for the reset
+            history_data = {
+                'action_type': 'reset_to_draft',
+                'requisition_id': requisition.id,
+                'stage_id': first_stage.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now()
+            }
+            self.env['req.approval.history'].create(history_data)
+
     def generate_procurement_process(self):
 
         res = self.env.ref('brac_procurement.view_procurement_process_form')
@@ -411,7 +465,8 @@ class PurchaseRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'target': 'current',
             'context': {
-                'requisition_ids': self.ids,
+                'default_requisition_ids': self.ids,
+                'default_remarks': self.remarks,
             },
         }
 
@@ -464,8 +519,14 @@ class PurchaseRequisition(models.Model):
             if not record.line_ids:
                 raise ValidationError(_("No products added to the requisition. Please add products to proceed."))
 
-            # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
+            # Validation: Check if the approval config exists based on approval_type and approval_subtype
+            approval_config = self.env["approval.config"].search(
+                [
+                    ("approval_type", "=", 'requisition'),
+                    ("approval_subtype", "=", record.purchase_type)  # Use record's approval_subtype
+                ],
+                limit=1
+            )
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
@@ -626,6 +687,8 @@ class PurchaseRequisition(models.Model):
                         'product_id': line.product_id.id,
                         'specification': line.specification,
                         'product_uom_qty': line.product_uom_qty,
+                        'requisition_line_id': line.id,
+                        'requisition_id': self.id,
                         'price_unit': line.price_unit,
                         'uom_id': line.uom_id.id
                     }) for line in self.line_ids

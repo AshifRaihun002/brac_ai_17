@@ -10,7 +10,7 @@
         <field name="report_file">vourcher_entry.report_credit_voucher_entry</field>
         <field name="print_report_name">'Credit Voucher- %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_voucher_entry"/>
-        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>
+<!--        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>-->
         <field name="binding_type">report</field>
     </record>
 
@@ -23,7 +23,7 @@
         <field name="report_file">vourcher_entry.report_debit_voucher_entry</field>
         <field name="print_report_name">'Debit Voucher- %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_voucher_entry"/>
-        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>
+<!--        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>-->
         <field name="binding_type">report</field>
     </record>
 
@@ -35,7 +35,7 @@
         <field name="report_file">vourcher_entry.transfer_voucher_entry</field>
         <field name="print_report_name">'Transfer Voucher- %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_voucher_entry"/>
-        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>
+<!--        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>-->
         <field name="binding_type">report</field>
     </record>
 
@@ -47,7 +47,7 @@
         <field name="report_file">vourcher_entry.report_journal_voucher_entry</field>
         <field name="print_report_name">'Journal Voucher- %s' % (object.name)</field>
         <field name="binding_model_id" ref="model_voucher_entry"/>
-        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>
+<!--        <field name="paperformat_id" ref="loan_management.employee_loan_management_report_template"/>-->
         <field name="binding_type">report</field>
     </record>
 

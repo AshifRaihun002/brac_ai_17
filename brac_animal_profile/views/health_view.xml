@@ -178,6 +178,7 @@
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
                                    domain="[('bull_station_id', '=', bull_station_id)]"/>
+                            <field name="animal_state"/>
                             <field name="date_start"/>
                             <field name="date_end"/>
                             <field name="findings"/>
@@ -207,6 +208,7 @@
                 <field name="name"/>
                 <field name="bull_station_id"/>
                 <field name="animal_id"/>
+                <field name="animal_state"/>
                 <field name="date_start"/>
                 <field name="date_end"/>
                 <field name="findings"/>
