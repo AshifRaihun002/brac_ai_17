@@ -18,7 +18,7 @@ class VoucherEntryReport(models.AbstractModel):
             'doc_model': 'voucher.entry',
             'data': data,
             'docs': docs,
-            'total_amount': account_word,
+            'total_amount': account_word.upper(),
             'company': self.env.user.company_id,
             'current_time': self.get_user_local_time(),
         }
@@ -101,14 +101,16 @@ class TrasnferEntryReport(models.AbstractModel):
 
     @api.model
     def _get_report_values(self, docids, data=None):
+
         docs = self.env['voucher.entry'].browse(docids)
         account_word = self.amount_to_word(docs.amount)
+        filtered_docs = docs.filtered(lambda d: d.voucher_type == 'transfer_voucher')
 
         return {
             'doc_ids': docids,
             'doc_model': 'voucher.entry',
             'data': data,
-            'docs': docs,
+            'docs': filtered_docs,
             'total_amount': account_word.upper(),
             'company': self.env.user.company_id,
             'current_time': self.get_user_local_time(),

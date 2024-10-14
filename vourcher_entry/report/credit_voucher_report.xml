@@ -82,7 +82,7 @@
 
                             <!-- Reference and Date Section -->
                             <p>
-                                <strong>Reference:</strong>
+                                <strong>Voucher No:</strong>
                                 <t t-esc="doc.name"/>
                             </p>
                             <p>
@@ -92,12 +92,16 @@
 
                             <!-- Explanation Section -->
                             <div>
+
                                 <p>
-                                    <strong>Explanation:</strong>
+                                    <strong>Project: </strong>
+                                    <t t-esc="doc.company_id.name"/>
                                 </p>
                                 <p>
-                                    <t t-esc="doc.description"/>
+                                    <strong>Location:</strong>
+                                    <t t-esc="doc.company_id.street"/>
                                 </p>
+
                             </div>
 
                             <!-- Main Table: Explanation, Account, Amount -->
