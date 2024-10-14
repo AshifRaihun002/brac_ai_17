@@ -27,7 +27,8 @@ class QualityCheck(models.Model):
     fsp_final_qty = fields.Float(string='Filling Sealing Printing Final Qty', compute='_compute_fsp_final_qty')
     qc_motility_qty = fields.Float(string='Motility (%)', tracking=True, help='After freezing Motility Percentage')
     qc_intensity_qty = fields.Float(string='Intensity', tracking=True, help='After Freezing Intensity')
-    straw_loss_qty = fields.Float(string="Number of Straw Loss", tracking=True, help="Number of straw Loss")
+    straw_loss_qty = fields.Float(string="Number of Straw Loss", tracking=True, help="Number of straw Loss",
+                                  compute='_compute_straw_loss_qty', store=True)
     straw_stored_qty = fields.Float(string="Number of Straw Stored", compute='_compute_straw_stored_qty', tracking=True,
                                     help="NUmber of Straw Stored")
     filling_sealing_qty_for_motility = fields.Float(string="Filling Sealing Printing Final Qty")
@@ -38,6 +39,8 @@ class QualityCheck(models.Model):
     post_thaw_intensity = fields.Float(string='Intensity', tracking=True)
     post_thaw_user_id = fields.Many2one('res.users', string='Post Thaw Test By', tracking=True)
     post_thaw_remarks = fields.Text(string='Remarks')
+    freezing_zone_damage_straw = fields.Float(string='Freezing Zone Damage Straw', tracking=True)
+    qc_related_straw_loss = fields.Float(string='QC Related Damage Straw', tracking=True)
 
     def do_pass(self):
         res = super().do_pass()
@@ -94,3 +97,9 @@ class QualityCheck(models.Model):
     def _compute_straw_stored_qty(self):
         for rec in self:
             rec.straw_stored_qty = rec.filling_sealing_qty_for_motility - rec.straw_loss_qty
+
+    @api.depends('freezing_zone_damage_straw', 'qc_related_straw_loss')
+    def _compute_straw_loss_qty(self):
+        for rec in self:
+            if rec.freezing_zone_damage_straw or rec.qc_related_straw_loss:
+                rec.straw_loss_qty = rec.freezing_zone_damage_straw + rec.qc_related_straw_loss
