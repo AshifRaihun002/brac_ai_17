@@ -3,7 +3,7 @@
 
 
     <record id="action_report_credit_voucher" model="ir.actions.report">
-        <field name="name">credit Voucher Report</field>
+        <field name="name">Credit Voucher Report</field>
         <field name="model">voucher.entry</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">vourcher_entry.report_credit_voucher_entry</field>

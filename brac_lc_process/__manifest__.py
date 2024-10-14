@@ -8,7 +8,7 @@
     'summary': 'Manage your foreign purchase activities',
     'description': """Manage your foreign purchase activities.""",
     'author': 'Mir InfoSys',
-    'depends': ['base', 'purchase', 'mail', 'stock', 'account', 'stock_landed_costs', 'brac_procurement'],
+    'depends': ['base', 'purchase', 'mail', 'stock', 'account', 'stock_landed_costs', 'brac_procurement', 'brac_stock'],
     'data': [
         'security/lc_groups.xml',
         'security/ir.model.access.csv',
@@ -19,7 +19,7 @@
         'views/landed_cost_template_views.xml',
         'views/stock_landed_cost_view.xml',
         'views/requisition_master_view.xml',
-        'views/res_user_custom_view.xml',
+        # 'views/res_user_custom_view.xml',
         # 'views/employee_loan_management_line_views.xml',
 
     ],
