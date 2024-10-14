@@ -141,7 +141,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
     #
     #     return result
 
-    def get_report_query_data(self) -> dict:
+    def get_report_query_data(self):
         """This method return purchase register dict values based on raw query."""
         self.ensure_one()
 

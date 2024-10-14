@@ -196,6 +196,8 @@ class PurchaseOrderLine(models.Model):
     def _check_product_qty(self):
         for line in self:
             lc = line.order_id.lc_id
+            if not lc:
+                continue
             if line.requisition_line_id:
                 if line.product_qty > line.requisition_line_id.remaining_qty:
                     raise ValidationError(
