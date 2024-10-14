@@ -16,7 +16,7 @@ class PurchaseOrder(models.Model):
         ('dp-ss', 'DP-SS'),
         ('otm', 'OTM'),
     ],
-        string='Procurement Method', tracking=True, required=True
+        string='Procurement Method', tracking=True, required=True, default='quotation_method'
     )
 
     purchase_type = fields.Selection(

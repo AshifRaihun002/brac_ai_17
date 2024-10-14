@@ -163,7 +163,7 @@ class ProcurementProcess(models.Model):
         ('otm', 'OTM'),
     ],
         string='Procurement Method',
-        required=True
+        required=True, default='quotation_method'
     )
     remarks = fields.Text(translate=True)
 

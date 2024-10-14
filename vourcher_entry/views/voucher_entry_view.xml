@@ -10,7 +10,7 @@
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirm,posted" readonly="1"/>
                     <button name="confirm_voucher" string="Confirm" invisible="state in ('confirm', 'posted')"
-                            type="object" class="oe_highlight"/>
+                            type="object" class="oe_highlight" group="group_voucher_accountant,group_voucher_manager"/>
 <!--                    <button string="Create Journal Entry" type="object" name="action_create_journal_entry"-->
 <!--                            state="draft" class="btn-primary" invisible="state in ('posted')"/>-->
                     <button string="Post" type="object" name="action_post"
