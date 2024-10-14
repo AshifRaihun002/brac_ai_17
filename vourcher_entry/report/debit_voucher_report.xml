@@ -82,7 +82,11 @@
 
                             <!-- Reference and Date Section -->
                             <p>
-                                <strong>Reference:</strong>
+                                <strong>Code:</strong>
+
+                            </p>
+                            <p>
+                                <strong>Voucher No:</strong>
                                 <t t-esc="doc.name"/>
                             </p>
                             <p>
@@ -93,7 +97,7 @@
                             <!-- Explanation Section -->
                             <div>
                                 <p>
-                                    <strong>Explanation:</strong>
+                                    <strong>Project:</strong>
                                 </p>
                                 <p>
                                     <t t-esc="doc.description"/>
@@ -128,7 +132,7 @@
                                             <t t-esc="doc.description"/>
                                         </td>
                                         <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.account_id.name"/>
+                                            <t t-esc="doc.deb_account_id.display_name"/>
                                         </td>
                                         <td style="border: 1px solid #000; padding: 8px;">
                                             <t t-esc="doc.account_id.code"/>

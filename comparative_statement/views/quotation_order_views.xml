@@ -11,17 +11,17 @@
                             invisible="state not in ('draft')"/>
                     <button string="Approve" name="approved" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state not in ('confirm')"/>
+                            invisible="state not in ('confirm')" groups="group_qo_manager"/>
                     <button string="Cancel" name="cancel" type="object"
                             class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"/>
                     <button string="Price Negotiation" name="price_negotiation" type="object"
-                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')"/>
+                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')" groups="group_qo_manager"/>
                     <button string="PO Generate" name="po_generate" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0"/>
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0" groups="group_qo_manager"/>
                     <button string="Create FA" name="create_fa" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'" groups="group_qo_manager"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirm,done"
                            readonly="1"/>
