@@ -14,7 +14,8 @@ class ApprovalHistory(models.Model):
     action_type = fields.Selection(
         [
             ('authorized', 'Authorized'),
-            ('sent_back', 'Sent Back')
+            ('sent_back', 'Sent Back'),
+            ('reset_to_draft', 'Review')
         ],
         required=True
     )

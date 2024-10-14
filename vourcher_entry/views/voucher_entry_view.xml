@@ -10,13 +10,13 @@
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirm,posted" readonly="1"/>
                     <button name="confirm_voucher" string="Confirm" invisible="state in ('confirm', 'posted')"
-                            type="object" class="oe_highlight"/>
+                            type="object" class="oe_highlight" group="group_voucher_accountant,group_voucher_manager"/>
 <!--                    <button string="Create Journal Entry" type="object" name="action_create_journal_entry"-->
 <!--                            state="draft" class="btn-primary" invisible="state in ('posted')"/>-->
                     <button string="Post" type="object" name="action_post"
-                            invisible="state in ('posted', 'draft')" class="btn-primary"/>
+                            invisible="state in ('posted', 'draft')" class="btn-primary" group="group_voucher_accountant,group_voucher_manager"/>
                     <button string="Reset to Draft" type="object" name="action_draft"
-                            state="posted" class="btn-secondary" invisible="state in ('draft','confirm')"/>
+                            state="posted" class="btn-secondary" invisible="state in ('draft','confirm')" group=""/>
                 </header>
                 <sheet>
                     <group readonly="state == 'posted'">

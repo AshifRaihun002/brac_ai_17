@@ -130,8 +130,8 @@
             <main>
                 <div class="page">
                     <h2>Purchase Register Report</h2>
-                    Display filter information with safe access
 
+                    <!-- Filter Display -->
                     <p t-if="filter_data.get('vendor_name', 'All') != 'All'">
                         <strong>Vendor:</strong>
                         <t t-esc="filter_data.get('vendor_name')"/>
@@ -148,7 +148,6 @@
                         <strong>Requisition Wise:</strong>
                         <t t-esc="filter_data.get('req_name')"/>
                     </p>
-
                     <p t-if="filter_data.get('category_name', 'All') != 'All'">
                         <strong>Category Wise:</strong>
                         <t t-esc="filter_data.get('category_name')"/>
@@ -160,6 +159,7 @@
                         <t t-esc="filter_data.get('end_date')"/>
                     </p>
 
+                    <!-- Data Table -->
                     <t t-if="vendor_data">
                         <t t-foreach="vendor_data.items()" t-as="datas">
                             <table class="table table-sm">
@@ -184,7 +184,6 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <!-- Iterate over each entry in the vendor's data -->
                                     <t t-foreach="datas[1]" t-as="line">
                                         <tr>
                                             <td>
@@ -242,15 +241,12 @@
                         </t>
                     </t>
                     <t t-else="">
-                        <tr>
-                            <td colspan="8" style="text-align:center;">No data found for the selected
-                                filters.
-                            </td>
-                        </tr>
+                        <div style="text-align:center;">No data found for the selected filters.</div>
                     </t>
                 </div>
             </main>
         </t>
+
 
         <report
                 id="action_purchase_order_report"

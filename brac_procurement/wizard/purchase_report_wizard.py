@@ -4,6 +4,7 @@ import base64
 from datetime import datetime
 
 from odoo import models, fields, api, _
+
 try:
     from odoo.tools.misc import xlsxwriter
 except ImportError:
@@ -53,15 +54,95 @@ class PurchaseOrderReportWizard(models.TransientModel):
             return f'({value_list[0].id})'
         return tuple([value.id for value in value_list])
 
-    def get_report_query_data(self) -> dict:
-        """This method return purchase register dict values based on raw query.
+    # def get_report_query_data(self) -> dict:
+    #     """This method return purchase register dict values based on raw query.
+    #
+    #     ``self.vendor_ids`` vendor_id values taken from wizard for filter based on this field.
+    #     ``self.product_id``: product_id values taken from wizard.
+    #     ``self.procurement_method``: procurement_method values taken from wizard.
+    #     ``self.req_ids``: req_ids values taken from wizard.
+    #     ``self.category_ids``: req_ids values taken from wizard.
+    #     """
+    #     self.ensure_one()
+    #
+    #     # Define the SQL query with placeholders for filters
+    #     sql_query = """
+    #         SELECT
+    #             company.name AS project_name,
+    #             req.id AS req_id,
+    #             req.name AS req_name,
+    #             req.create_date AS req_date,
+    #             po.name AS po_name,
+    #             po.procurement_method AS name_of_method,
+    #             rfq_line.lot_number AS lot_number,
+    #             po.create_date AS po_issue_date,
+    #             vendor.name AS vendor_name,
+    #             pol.name AS product_name,
+    #             uom.name -> 'en_US' product_uom,
+    #             pol.product_qty AS product_qty,
+    #             pol.price_unit AS unit_price,
+    #             pol.price_subtotal AS subtotal,
+    #             po.date_planned AS delivery_date,
+    #             hr.name AS company_person_name,
+    #             pc.name AS category_name,
+    #             po.state AS state
+    #         FROM
+    #             purchase_order po
+    #
+    #         LEFT JOIN
+    #             purchase_order_line pol ON po.id = pol.order_id
+    #         LEFT JOIN
+    #             brac_purchase_requisition req ON pol.requisition_id = req.id
+    #         LEFT JOIN
+    #             request_for_quotation_line rfq_line ON pol.lot_id = rfq_line.id
+    #         LEFT JOIN
+    #             res_partner vendor ON po.partner_id = vendor.id
+    #         LEFT JOIN
+    #             res_company company ON po.company_id = company.id
+    #         LEFT JOIN
+    #             uom_uom uom ON pol.product_uom = uom.id
+    #         LEFT JOIN
+    #             hr_employee hr ON po.company_person_id = hr.id
+    #         LEFT JOIN
+    #             product_product pp ON pol.product_id = pp.id
+    #         LEFT JOIN
+    #             product_template pt ON pp.product_tmpl_id = pt.id
+    #         LEFT JOIN
+    #             product_category pc ON pt.categ_id = pc.id
+    #
+    #         WHERE
+    #                 po.state != 'cancel'
+    #             -- filter with date_form and date_to
+    #             AND po.date_order BETWEEN %s AND %s
+    #     """
+    #
+    #     # Initialize filter parameters
+    #     params = [self.start_date, self.end_date]
+    #
+    #     # Apply additional filters if provided
+    #     if self.vendor_ids:
+    #         sql_query += f" AND po.partner_id IN {self.check_tuple_value_for_query(self.vendor_ids)}"
+    #
+    #     if self.product_ids:
+    #         sql_query += f" AND pol.product_id IN {self.check_tuple_value_for_query(self.product_ids)}"
+    #
+    #     if self.procurement_method:
+    #         sql_query += f" AND po.procurement_method = '{self.procurement_method}'"
+    #
+    #     if self.req_ids:
+    #         sql_query += f" AND req.id IN {self.check_tuple_value_for_query(self.req_ids)}"
+    #
+    #     if self.category_ids:
+    #         sql_query += f" AND pc.id IN {self.check_tuple_value_for_query(self.category_ids)}"
+    #
+    #     # Execute the SQL query
+    #     self.env.cr.execute(sql_query, tuple(params))
+    #     result = self.env.cr.dictfetchall()
+    #
+    #     return result
 
-        ``self.vendor_ids`` vendor_id values taken from wizard for filter based on this field.
-        ``self.product_id``: product_id values taken from wizard.
-        ``self.procurement_method``: procurement_method values taken from wizard.
-        ``self.req_ids``: req_ids values taken from wizard.
-        ``self.category_ids``: req_ids values taken from wizard.
-        """
+    def get_report_query_data(self):
+        """This method return purchase register dict values based on raw query."""
         self.ensure_one()
 
         # Define the SQL query with placeholders for filters
@@ -87,7 +168,6 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 po.state AS state                
             FROM
                 purchase_order po
-                
             LEFT JOIN
                 purchase_order_line pol ON po.id = pol.order_id
             LEFT JOIN
@@ -108,17 +188,15 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 product_template pt ON pp.product_tmpl_id = pt.id
             LEFT JOIN
                 product_category pc ON pt.categ_id = pc.id
-            
             WHERE
                     po.state != 'cancel'
-                -- filter with date_form and date_to
                 AND po.date_order BETWEEN %s AND %s
         """
 
         # Initialize filter parameters
         params = [self.start_date, self.end_date]
 
-        # Apply additional filters if provided
+        # Apply additional filters only if provided
         if self.vendor_ids:
             sql_query += f" AND po.partner_id IN {self.check_tuple_value_for_query(self.vendor_ids)}"
 
@@ -137,6 +215,10 @@ class PurchaseOrderReportWizard(models.TransientModel):
         # Execute the SQL query
         self.env.cr.execute(sql_query, tuple(params))
         result = self.env.cr.dictfetchall()
+
+        # If no results found and only date range is provided, ensure proper handling
+        if not result:
+            return []  # Return an empty list or appropriate value if no results found
 
         return result
 
@@ -220,21 +302,25 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         # process and store query row data in report_dict variable
         for line in query_row_data:
+            report_data = []
+
+            # If vendor is present, categorize by vendor
             if self.vendor_ids:
                 report_data = report_dict.get(line['vendor_name'], [])
+
+            # Otherwise, if procurement method exists, categorize by method
             elif filter_info.get('procurement_method'):
                 report_data = report_dict.get('procurement_method', [])
+
+            # Similarly, check for requisition and category
             elif self.req_ids:
                 report_data = report_dict.get(line['req_name'], [])
             elif self.category_ids:
                 report_data = report_dict.get(line['category_name'], [])
             else:
-                product_name = line['product_name'].split(']')
-                if len(product_name) > 1:
-                    product_name = product_name[1].strip()
-                report_data = report_dict.get(product_name[0], [])
+                # Default case for when only date range is selected
+                report_data = report_dict.get('all_data', [])
 
-            # Call to process query data and prepare report data
             self.prepare_report_dict_data(line, report_data)
 
         # context_data for pdf report
@@ -286,7 +372,7 @@ class PurchaseOrderXlsx(models.AbstractModel):
 
         # Set column widths for better spacing
         for index, header in enumerate(headers):
-            worksheet.set_column(index, index, len(header)+5)
+            worksheet.set_column(index, index, len(header) + 5)
 
         for col, header in enumerate(headers):
             worksheet.write(0, col, header, header_format)
