@@ -185,6 +185,10 @@ class MrpProductionStraw(models.Model):
         for rec in self:
             if rec.processing_unit_expected_straw_qty:
                 rec.processing_unit_qty = rec.processing_unit_expected_straw_qty
+                self.env['change.production.qty'].sudo().with_context(skip_activity=True).create({
+                    'mo_id': rec._origin.id,
+                    'product_qty': rec.processing_unit_qty
+                }).change_prod_qty()
 
 
 
