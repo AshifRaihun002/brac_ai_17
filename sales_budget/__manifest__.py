@@ -19,12 +19,12 @@ Long description of module's purpose
     'version': '17.0.0.10',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','sale','brac_sale'],
+    'depends': ['base','sale','brac_sale','brac_account_budget'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
-        'views/menus.xml',
+        # 'views/menus.xml',
         'views/sales_budget_view.xml',
         'wizard/sales_budget_wizard_view.xml',
 
