@@ -93,4 +93,20 @@
         </field>
         <field eval="True" name="global" />
     </record>
+
+    <record id="embryo_transfer_group_warehouse_rule" model="ir.rule">
+        <field name="name">Embryo Transfer Group Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_embryo_transfer_group"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="embryo_transfer_warehouse_rule" model="ir.rule">
+        <field name="name">Embryo Transfer Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_embryo_transfer"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
 </odoo>

@@ -1,5 +1,6 @@
-from odoo import api, fields, models
+from odoo import api, fields, models, _
 from datetime import datetime, timedelta, date
+from odoo.exceptions import UserError
 
 
 class EmbryoTransferLine(models.Model):
@@ -8,6 +9,8 @@ class EmbryoTransferLine(models.Model):
 
     date = fields.Date(string="Date", required=True, help="Date of the Task")
     product_id = fields.Many2one('product.product', string='Hormone', help="Hormone used for ET")
+    type = fields.Selection([('hormone', 'Hormone Push'), ('embryo', 'Embryo Transfer'), ('pregnancy', 'Pregnancy Test'), ('delivery', 'Delivery')], string="Type")
+    embryo_product_id = fields.Many2one('product.product', string='Embryo', help="Embryo used for ET")
     day_no = fields.Integer(string="Day No", help="Day No of the Task")
     heat_check = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Heat Check")
     selection_status = fields.Selection([('accepted', 'Accepted'), ('rejected', 'Rejected')], string="Selection Status",
@@ -23,6 +26,15 @@ class EmbryoTransferLine(models.Model):
     embryo_transfer_id = fields.Many2one('embryo.transfer', string="Embryo Transfer", index=True, ondelete='cascade')
     remarks = fields.Text(string="Remarks")
     company_id = fields.Many2one('res.company', string="Company", default=lambda self: self.env.company)
+    picking_id = fields.Many2one('stock.picking', 'Transfer', readonly=True)
+
+    @api.onchange('pregnancy_result')
+    def _onchange_pregnancy_result(self):
+        for rec in self:
+            if rec.pregnancy_result == 'positive':
+                rec.embryo_transfer_id.animal_id.state = 'pregnant'
+            else:
+                pass
 
     @api.depends('pregnancy_result', 'date')
     def _compute_expected_delivery_date(self):
@@ -40,3 +52,88 @@ class EmbryoTransferLine(models.Model):
         for record in delivery_mail_to_send:
             template.send_mail(record.id, force_send=True)
 
+    def button_hormone_push_done(self):
+        self.ensure_one()
+        if self.picking_id:
+            raise UserError(_('Already Hormone is moved out from stock!'))
+
+        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.product_id.id), (
+            'location_id', '=', self.embryo_transfer_id.bull_station_id.warehouse_id.lot_stock_id.id)], limit=1).quantity
+
+        if quant < 1:
+            raise UserError(_('Quantity is not enough in the stock!'))
+
+        move_lines = [(0, 0, {
+            'name': self.product_id.name,
+            'product_id': self.product_id.id,
+            'product_uom_qty': 1,
+            'quantity': 1,
+            'location_id': self.embryo_transfer_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+        })]
+
+        picking_vals = {
+            'location_id': self.embryo_transfer_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                [('code', '=', 'internal'), ('warehouse_id', '=', self.embryo_transfer_id.bull_station_id.warehouse_id.id)],
+                limit=1).id,
+            'move_ids_without_package': move_lines,
+            'origin': f"Hormone Push Ref - {self.embryo_transfer_id.name}",
+            'scheduled_date': fields.Date.context_today(self),
+        }
+
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+
+        picking.sudo().button_validate()
+
+        self.picking_id = picking.id
+        self.embryo_transfer_id.message_post(body=_(
+            f"Hormone is Moved out from Stock. Done by {self.env.user.name}. Reference {self.picking_id.name}"
+        ))
+
+    def button_embryo_transfer_done(self):
+        self.ensure_one()
+        if self.picking_id:
+            raise UserError(_('Already Embryo is moved out from stock!'))
+
+        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.embryo_product_id.id), (
+            'location_id', '=', self.embryo_transfer_id.bull_station_id.warehouse_id.lot_stock_id.id)],
+                                                      limit=1).quantity
+
+        if quant < 1:
+            raise UserError(_('Quantity is not enough in the stock!'))
+
+        move_lines = [(0, 0, {
+            'name': self.embryo_product_id.name,
+            'product_id': self.embryo_product_id.id,
+            'product_uom_qty': 1,
+            'quantity': 1,
+            'location_id': self.embryo_transfer_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+        })]
+
+        picking_vals = {
+            'location_id': self.embryo_transfer_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_dest_id': self.env['stock.location'].sudo().search(
+                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                [('code', '=', 'internal'),
+                 ('warehouse_id', '=', self.embryo_transfer_id.bull_station_id.warehouse_id.id)],
+                limit=1).id,
+            'move_ids_without_package': move_lines,
+            'origin': f"Hormone Push Ref - {self.embryo_transfer_id.name}",
+            'scheduled_date': fields.Date.context_today(self),
+        }
+
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+
+        picking.sudo().button_validate()
+
+        self.picking_id = picking.id
+        self.embryo_transfer_id.message_post(body=_(
+            f"Embryo is Moved out from Stock. Done by {self.env.user.name}. Reference {self.picking_id.name}"
+        ))
