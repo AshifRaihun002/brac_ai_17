@@ -7,8 +7,9 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet/notebook/page[1]/field[@name='invoice_line_ids']/tree/field[@name='analytic_distribution']"
                    position="after">
-                <field name="asset_user_id" options="{'no_create_edit': True, 'no_create':True}"/>
-                <field name="asset_location_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                <field name="asset_user_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'"/>
+                <field name="asset_location_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'"/>
+                <field name="department_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'"/>
             </xpath>
         </field>
     </record>

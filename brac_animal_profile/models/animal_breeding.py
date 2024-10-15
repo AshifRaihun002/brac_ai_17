@@ -14,6 +14,7 @@ class AnimalBreeding(models.Model):
     breeding_line_ids = fields.One2many('breeding.line', 'breeding_id', string="Breeding Line")
     calf_animal_id = fields.Many2one('animal.profile', string="Calf Animal")
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+    mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder")
 
     @api.model
     def create(self, vals):
@@ -24,10 +25,34 @@ class AnimalBreeding(models.Model):
 
     def button_create_calf(self):
         for record in self:
+            if record.calf_animal_id:
+                raise UserError(_('Calf already created!'))
+
+            delivery_lines = record.breeding_line_ids.filtered(lambda line: line.type == 'delivery' and line.actual_delivery_date)
+            if not delivery_lines:
+                raise UserError(_('No delivery task found in Breeding Lines!'))
+            actual_delivery_date = delivery_lines[-1].actual_delivery_date
+            if not actual_delivery_date:
+                raise UserError(_('Please provide the actual delivery date for the delivery task!'))
+            calf_date_of_birth = actual_delivery_date
+
+            bull_lines = record.breeding_line_ids.filtered(lambda line: line.bull_id)
+            if bull_lines:
+                latest_bull_line = bull_lines.sorted('date', reverse=True)[0]
+                sire_id = latest_bull_line.bull_id
+            else:
+                sire_id = False
+
             if not record.animal_id.bull_station_id:
-                raise UserError(_('Please select Bull Station.'))
+                raise UserError(_('Please select Bull Mothers Bull Station!'))
             if not record.animal_id.breed_id:
-                raise UserError(_('Please select Breed.'))
+                raise UserError(_('Please select Bull Mothers Breed!'))
+            if not record.animal_id.shed_id:
+                raise UserError(_('Please select Bull Mothers Shed!'))
+            if not record.animal_id.animal_category:
+                raise UserError(_('Please select Bull Mothers Category!'))
+            if not record.animal_id.blood_percentage_id:
+                raise UserError(_('Please select Bull Mothers Blood Percentage!'))
 
             # Get the current year and breed name
             current_year = fields.Date.today().strftime('%y')
@@ -43,11 +68,17 @@ class AnimalBreeding(models.Model):
             # Create a new animal profile for the calf
             calf_values = {
                 'name': calf_sequence,
-                'date_of_birth': fields.Date.today(),
+                'date_of_birth': calf_date_of_birth,
                 'breed_id': record.animal_id.breed_id.id,
+                'blood_percentage_id': record.animal_id.blood_percentage_id.id,
                 'bull_station_id': record.animal_id.bull_station_id.id,
+                'shed_id': record.animal_id.shed_id.id,
                 'animal_type': 'calf',  # Set animal_type to 'calf'
                 'dam_id': f"{record.animal_id.name}-{record.animal_id.animal_name}",
+                'sire_id': f"{sire_id.name}-{sire_id.animal_name}",
+                'animal_profile_sire_id': sire_id.id,
+                'animal_profile_dam_id': record.animal_id.id,
+                'animal_category': record.animal_id.animal_category,
                 'type': 'in_situ',  # Automatically set to in-situ
             }
             calf = self.env['animal.profile'].sudo().create(calf_values)

@@ -8,7 +8,7 @@
 
             <header position="inside">
                 <button name="action_new_lc" groups="brac_lc_process.group_lc_user" type="object" string="New LC"
-                        class="oe_highlight" data-hotkey="l"/>
+                        class="oe_highlight" data-hotkey="l" invisible="state !='done'"/>
             </header>
 
             <xpath expr="//field[@name='company_id']" position="after">

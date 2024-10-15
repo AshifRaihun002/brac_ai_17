@@ -19,6 +19,11 @@
             <field name="category_id" ref="module_category_purchase_requisition"/>
         </record>
 
+        <record id="group_purchase_requisition_request" model="res.groups">
+            <field name="name">Requisition Requester</field>
+            <field name="category_id" ref="module_category_purchase_requisition"/>
+        </record>
+
         <record id="module_category_procurement_process" model="ir.module.category">
             <field name="name">Procurement Process</field>
             <field name="description">Module for managing the procurement process.</field>
@@ -28,6 +33,11 @@
         <!-- Define a group for Procurement Process managers -->
         <record id="group_procurement_process_manager" model="res.groups">
             <field name="name">Procurement Process Manager</field>
+            <field name="category_id" ref="module_category_procurement_process"/>
+        </record>
+
+        <record id="group_procurement_process_request" model="res.groups">
+            <field name="name">Procurement Process Requester</field>
             <field name="category_id" ref="module_category_procurement_process"/>
         </record>
 
@@ -49,6 +59,11 @@
             <field name="category_id" ref="module_category_request_for_quotation"/>
         </record>
 
+         <record id="group_rfq_request" model="res.groups">
+            <field name="name">RFQ Requester</field>
+            <field name="category_id" ref="module_category_request_for_quotation"/>
+        </record>
+
         <!-- Define a group for RFQ users -->
         <record id="group_rfq_user" model="res.groups">
             <field name="name">RFQ User</field>
@@ -63,6 +78,11 @@
 
         <record id="group_framework_agreement_manager" model="res.groups">
             <field name="name">Framework Agreement Manager</field>
+            <field name="category_id" ref="module_category_framework_purchase"/>
+        </record>
+
+        <record id="group_framework_agreement_request" model="res.groups">
+            <field name="name">Framework Agreement Requester</field>
             <field name="category_id" ref="module_category_framework_purchase"/>
         </record>
 
@@ -81,6 +101,11 @@
         <!-- Define the Manager Group -->
         <record id="group_single_source_manager" model="res.groups">
             <field name="name">Single Source Manager</field>
+            <field name="category_id" ref="module_category_single_source"/>
+        </record>
+
+        <record id="group_single_source_request" model="res.groups">
+            <field name="name">Single Source Requester</field>
             <field name="category_id" ref="module_category_single_source"/>
         </record>
 
@@ -103,6 +128,11 @@
 
         <record id="group_procurement_manager" model="res.groups">
             <field name="name">Procurement Manager</field>
+            <field name="category_id" ref="module_category_procurement"/>
+        </record>
+
+         <record id="group_procurement_request" model="res.groups">
+            <field name="name">Procurement Requester</field>
             <field name="category_id" ref="module_category_procurement"/>
         </record>
 

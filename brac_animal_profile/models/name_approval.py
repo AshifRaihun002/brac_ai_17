@@ -8,6 +8,7 @@ class NameApproval(models.Model):
     _description = 'Name Approval'
 
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True, tracking=True)
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True)
     date = fields.Date(string="Approval Date", required=True, tracking=True)
     line_ids = fields.One2many('name.approval.line', 'approval_id', string="Name Lines")

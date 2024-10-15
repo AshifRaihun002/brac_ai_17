@@ -86,12 +86,20 @@
 
                                             <t t-foreach="range(0, len(no_of_months))" t-as="targets">
                                                 <t t-set="month_name" t-value="no_of_months[targets]"/>
-                                                <t t-set="length_week_data"
-                                                   t-value="line['data']['len_of_weeks'][month_name]"/>
-                                                <th t-att-colspan="length_week_data * 3" class="text-center">
-                                                    <t t-esc="no_of_months[targets]"/>
-                                                </th>
+                                                <t t-if="month_name in line['data']['len_of_weeks']">
+                                                    <t t-set="length_week_data"
+                                                       t-value="line['data']['len_of_weeks'][month_name]"/>
+                                                    <th t-att-colspan="length_week_data * 3" class="text-center">
+                                                        <t t-esc="month_name"/>
+                                                    </th>
+                                                </t>
+                                                <t t-else="">
+                                                    <th class="text-center text-capitalize">
+                                                        <t t-esc="month_name"/>
+                                                    </th>
+                                                </t>
                                             </t>
+
                                             <th rowspan="3" style="text-align: center;" valign="middle">Remarks</th>
                                         </tr>
 
@@ -348,14 +356,14 @@
         </record>
 
         <!--    for weekly excel report : asc,asm-->
-<!--        <record id="asc_weekly_target_achieve_report_xl_action" model="ir.actions.report">-->
-<!--            <field name="name">Weekly ASC Target VS Achieve Excel-Report</field>-->
-<!--            <field name="model">sales.target.wizard</field>-->
-<!--            <field name="report_type">xlsx</field>-->
-<!--            <field name="report_name">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
-<!--            <field name="report_file">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
-<!--            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>-->
-<!--            <field name="binding_type">report</field>-->
-<!--        </record>-->
+        <!--        <record id="asc_weekly_target_achieve_report_xl_action" model="ir.actions.report">-->
+        <!--            <field name="name">Weekly ASC Target VS Achieve Excel-Report</field>-->
+        <!--            <field name="model">sales.target.wizard</field>-->
+        <!--            <field name="report_type">xlsx</field>-->
+        <!--            <field name="report_name">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
+        <!--            <field name="report_file">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
+        <!--            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>-->
+        <!--            <field name="binding_type">report</field>-->
+        <!--        </record>-->
     </data>
 </odoo>
