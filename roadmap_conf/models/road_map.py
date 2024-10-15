@@ -12,11 +12,28 @@ class InheritAnimalProfile(models.Model):
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
     roadmap_start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
     roadmap_end_date = fields.Date(string='Roadmap End Date', tracking=True)
+    roadmap_history_ids = fields.One2many('animal.roadmap.history', 'animal_id', string='Roadmap Histories')
 
     def unlink(self):
         for record in self:
             record.roadmap_end_date = fields.Date.today()
+            road_map_history = self.env['animal.roadmap.history'].sudo()
+            road_map_history.create({
+                'animal_id': record.id,
+                'roadmap_id': record.roadmap_id,
+                'start_date': record.roadmap_end_date,
+                'end_date': record.roadmap_end_date,
+            })
         return super(InheritAnimalProfile, self).unlink()
+
+
+class AnimalRoadmapHistory(models.Model):
+    _name = 'animal.roadmap.history'
+
+    animal_id = fields.Many2one('animal.profile', string='Animal')
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
+    start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
+    end_date = fields.Date(string='Roadmap End Date')
 
 
 class RoadmapConf(models.Model):
