@@ -18,7 +18,7 @@
                                 <tree editable="bottom">
                                     <field name="bull_mother_id" options="{'no_create': 1}"/>
                                     <field name="breed_id"/>
-                                    <field name="heat_sync_protocol"/>
+                                    <field name="heat_sync_protocol_id" options="{'no_create': 1}"/>
                                     <field name="remarks"/>
                                 </tree>
                             </field>
@@ -39,6 +39,9 @@
         <field name="model">embryo.transfer</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="button_create_calf" type="object" string="Create Calf" class="btn-success"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1>
@@ -47,9 +50,12 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="protocol_id"/>
-                            <field name="group_id"/>
-                            <field name="animal_id" domain="[('animal_type', '=', 'bull_mother')]"/>
+                            <field name="bull_station_id" options="{'no_create': 1}"/>
+                            <field name="group_animal_ids" invisible="1"/>
+                            <field name="protocol_id" options="{'no_create': 1}"/>
+                            <field name="group_id" options="{'no_create': 1}"/>
+                            <field name="animal_id" options="{'no_create': 1}"/>
+                            <field name="calf_animal_id"/>
                         </group>
                     </group>
 
@@ -58,16 +64,22 @@
                             <field name="embryo_transfer_line_ids">
                                 <tree editable="bottom">
                                     <field name="date"/>
-                                    <field name="product_id"/>
+                                    <field name="type"/>
+                                    <field name="product_id" options="{'no_create': 1}" invisible="type != 'hormone'"/>
+                                    <field name="embryo_product_id" options="{'no_create': 1}" invisible="type != 'embryo'"/>
                                     <field name="day_no"/>
                                     <field name="heat_check"/>
                                     <field name="selection_status"/>
                                     <field name="ultrasound_result"/>
-                                    <field name="transfer_status"/>
-                                    <field name="pregnancy_result"/>
-                                    <field name="expected_delivery_date"/>
-                                    <field name="actual_delivery_date"/>
+                                    <field name="transfer_status" invisible="type != 'embryo'"/>
+                                    <field name="pregnancy_result" invisible="type != 'pregnancy'"/>
+                                    <field name="expected_delivery_date" invisible="type != 'pregnancy'"/>
+                                    <field name="actual_delivery_date" invisible="type != 'delivery'" required="type == 'delivery'"/>
                                     <field name="remarks"/>
+                                    <button name="button_hormone_push_done" type="object" class="btn-info"
+                                            string="Hormone Push Done" invisible="type != 'hormone'"/>
+                                     <button name="button_embryo_transfer_done" type="object" class="btn-success"
+                                            string="Embryo Transfer Done" invisible="type != 'embryo'"/>
                                 </tree>
                             </field>
                         </page>
@@ -100,6 +112,7 @@
         <field name="arch" type="xml">
             <tree string="Embryo Transfer">
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="protocol_id"/>
                 <field name="group_id"/>
                 <field name="animal_id"/>
