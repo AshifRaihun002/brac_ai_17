@@ -39,6 +39,14 @@
                 <field name="straw_product_domain_ids" invisible="1"/>
             </xpath>
 
+            <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='product_qty']" position="attributes">
+                <attribute name="force_save">1</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/div[1]/button[1]/field[@name='product_qty']" position="attributes">
+                <attribute name="force_save">1</attribute>
+            </xpath>
+
             <xpath expr="//sheet/group[1]/group[1]/label[@for='product_qty']" position="attributes">
                 <attribute name="string">Straw Quantity</attribute>
             </xpath>

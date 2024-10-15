@@ -15,7 +15,8 @@ class MrpProductionStraw(models.Model):
     breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
                                tracking=True)
     animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
-                                tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production')]")
+                                tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production'), "
+                                                      "('bull_station_id', '=', bull_station_id)]")
     state = fields.Selection(
         selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
                        ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
@@ -185,6 +186,10 @@ class MrpProductionStraw(models.Model):
         for rec in self:
             if rec.processing_unit_expected_straw_qty:
                 rec.processing_unit_qty = rec.processing_unit_expected_straw_qty
+                self.env['change.production.qty'].sudo().with_context(skip_activity=True).create({
+                    'mo_id': rec._origin.id,
+                    'product_qty': rec.processing_unit_qty
+                }).change_prod_qty()
 
 
 
