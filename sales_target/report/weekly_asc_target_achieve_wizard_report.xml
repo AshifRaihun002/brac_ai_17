@@ -70,16 +70,16 @@
                                 <table class="table table-bordered">
                                     <thead>
                                         <tr>
-                                            <th rowspan="3" class="text-break" style="text-align: center;"
+                                            <th rowspan="3" class="text-wrap" style="text-align: center;"
                                                 valign="middle">Sl No.
                                             </th>
-                                            <th rowspan="3" class="text-break" style="text-align: center;"
+                                            <th rowspan="3" class="text-wrap" style="text-align: center;"
                                                 valign="middle">Name of ASC
                                             </th>
-                                            <th rowspan="3" class="text-break" style="text-align: center;"
+                                            <th rowspan="3" class="text-wrap" style="text-align: center;"
                                                 valign="middle">Name of Region
                                             </th>
-                                            <th rowspan="3" class="text-break" style="text-align: center;"
+                                            <th rowspan="3" class="text-wrap" style="text-align: center;"
                                                 valign="middle">Roadmap
                                             </th>
 
@@ -89,32 +89,47 @@
                                                 <t t-if="month_name in line['data']['len_of_weeks']">
                                                     <t t-set="length_week_data"
                                                        t-value="line['data']['len_of_weeks'][month_name]"/>
-                                                    <th t-att-colspan="length_week_data * 3" class="text-center">
-                                                        <t t-esc="month_name"/>
-                                                    </th>
+<!--                                                    <t t-esc="length_week_data"/>-->
+
+                                                    <t t-if="length_week_data &gt; 0">
+                                                        <th t-att-colspan="length_week_data * 3" class="text-center">
+                                                            <t t-esc="month_name"/>
+                                                        </th>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <th t-att-colspan="15" class="text-center">
+                                                            <t t-esc="month_name"/>
+                                                        </th>
+                                                    </t>
                                                 </t>
                                                 <t t-else="">
-                                                    <th class="text-center text-capitalize">
+                                                    <th class="text-center text-capitalize" colspan="15">
                                                         <t t-esc="month_name"/>
                                                     </th>
                                                 </t>
                                             </t>
 
-                                            <th rowspan="3" style="text-align: center;" valign="middle">Remarks</th>
+                                            <!-- <th rowspan="3" style="text-align: center;" valign="middle">Remarks</th>-->
                                         </tr>
 
                                         <tr>
+                                            <t t-set="seen_items" t-value="[]"/>
+
                                             <t t-foreach="line['data']['data_lines']" t-as="dline">
                                                 <t t-foreach="range(0, len(no_of_months))" t-as="m_no">
                                                     <t t-set="m_name" t-value="no_of_months[m_no]"/>
 
                                                     <t t-if="dline.get(m_name)">
                                                         <t t-if="dline.get(m_name, [])['week_names']">
-                                                            <t t-foreach="dline.get(m_name, [])['week_names']"
-                                                               t-as="week_name">
-                                                                <th class="text-center" t-att-colspan="3">
-                                                                    <span t-esc="week_name"/>
-                                                                </th>
+                                                            <t t-if="dline.get(m_name, [])['week_names'] not in seen_items">
+                                                                <t t-foreach="dline.get(m_name, [])['week_names']"
+                                                                   t-as="week_name">
+                                                                    <th class="text-center" colspan="3">
+                                                                        <span t-esc="week_name"/>
+                                                                        <t t-set="seen_items"
+                                                                           t-value="seen_items + [dline.get(m_name, [])['week_names']]"/>
+                                                                    </th>
+                                                                </t>
                                                             </t>
                                                         </t>
                                                     </t>
@@ -123,25 +138,30 @@
                                         </tr>
 
                                         <tr>
+                                            <t t-set="seen_items" t-value="[]"/>
                                             <t t-foreach="line['data']['data_lines']" t-as="dline">
                                                 <t t-foreach="range(0, len(no_of_months))" t-as="m_no">
                                                     <t t-set="m_name" t-value="no_of_months[m_no]"/>
 
                                                     <t t-if="dline.get(m_name)">
                                                         <t t-if="dline.get(m_name, [])['week_names']">
-                                                            <t t-foreach="dline.get(m_name, [])['week_names']"
-                                                               t-as="week_name">
-                                                                <th class="text-center text-wrap" valign="middle">
-                                                                    Target-
-                                                                    <t t-esc="week_name"/>
-                                                                </th>
-                                                                <th class="text-center text-wrap" valign="middle">
-                                                                    Achieve-
-                                                                    <t t-esc="week_name"/>
-                                                                </th>
-                                                                <th class="text-center text-wrap" valign="middle">%-
-                                                                    <t t-esc="week_name"/>
-                                                                </th>
+                                                            <t t-if="dline.get(m_name, [])['week_names'] not in seen_items">
+                                                                <t t-foreach="dline.get(m_name, [])['week_names']"
+                                                                   t-as="week_name">
+                                                                    <th class="text-center text-wrap" valign="middle">
+                                                                        Target-
+                                                                        <t t-esc="week_name"/>
+                                                                    </th>
+                                                                    <th class="text-center text-wrap" valign="middle">
+                                                                        Achieve-
+                                                                        <t t-esc="week_name"/>
+                                                                    </th>
+                                                                    <th class="text-center text-wrap" valign="middle">%-
+                                                                        <t t-esc="week_name"/>
+                                                                        <t t-set="seen_items"
+                                                                           t-value="seen_items + [dline.get(m_name, [])['week_names']]"/>
+                                                                    </th>
+                                                                </t>
                                                             </t>
                                                         </t>
                                                     </t>
@@ -174,41 +194,48 @@
                                                 </td>
 
                                                 <!-- Now adding target, achieve, percentage data: week wise-->
+                                                <t t-set="seen_items" t-value="[]"/>
+
                                                 <t t-foreach="line['data']['data_lines']" t-as="dline">
                                                     <t t-foreach="range(0, len(no_of_months))" t-as="m_no">
                                                         <t t-set="m_name" t-value="no_of_months[m_no]"/>
 
                                                         <t t-if="dline.get(m_name)">
                                                             <t t-if="dline.get(m_name, [])['week_names']">
-                                                                <t t-foreach="dline.get(m_name, [])['week_names']"
-                                                                   t-as="week_name">
-                                                                    <t t-set="week_line"
-                                                                       t-value="dline.get(m_name, [])['week_data_list'][week_name_index]"/>
+                                                                <t t-if="dline.get(m_name, [])['week_names'] not in seen_items">
+                                                                    <t t-foreach="dline.get(m_name, [])['week_names']"
+                                                                       t-as="week_name">
+                                                                        <t t-set="week_line"
+                                                                           t-value="dline.get(m_name, [])['week_data_list'][week_name_index]"/>
 
-                                                                    <td class="text-center">
-                                                                        <t t-set="target_col"
-                                                                           t-value="week_name+'_target'"/>
-                                                                        <t t-esc="week_line[target_col]"/>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        <t t-set="achieve_col"
-                                                                           t-value="week_name+'_achieve'"/>
-                                                                        <t t-esc="week_line[achieve_col]"/>
-                                                                    </td>
-                                                                    <td class="text-center">
-                                                                        <t t-set="percentage_col"
-                                                                           t-value="week_name+'_percentage'"/>
-                                                                        <t t-esc="'%.2f' % week_line[percentage_col]"/>
-                                                                    </td>
+                                                                        <td class="text-center">
+                                                                            <t t-set="target_col"
+                                                                               t-value="week_name+'_target'"/>
+                                                                            <t t-esc="week_line[target_col]"/>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <t t-set="achieve_col"
+                                                                               t-value="week_name+'_achieve'"/>
+                                                                            <t t-esc="week_line[achieve_col]"/>
+                                                                        </td>
+                                                                        <td class="text-center">
+                                                                            <t t-set="percentage_col"
+                                                                               t-value="week_name+'_percentage'"/>
+                                                                            <t t-esc="'%.2f' % week_line[percentage_col]"/>
+
+                                                                            <t t-set="seen_items"
+                                                                               t-value="seen_items + [dline.get(m_name, [])['week_names']]"/>
+                                                                        </td>
+                                                                    </t>
                                                                 </t>
                                                             </t>
                                                         </t>
                                                     </t>
                                                 </t>
 
-                                                <td class="text-center text-wrap">
-                                                    <t t-esc="sale_line['remarks']"/>
-                                                </td>
+                                                <!--                                                <td class="text-center text-wrap">-->
+                                                <!--                                                    <t t-esc="sale_line['remarks']"/>-->
+                                                <!--                                                </td>-->
                                             </tr>
                                         </t>
 
@@ -299,8 +326,6 @@
                 </div>
             </div>
         </template>
-
-        <!-- Public api: layout to t-call from reports -->
 
         <template id="brac_sales_external_layout">
             <t t-if="not o" t-set="o" t-value="doc"/>
