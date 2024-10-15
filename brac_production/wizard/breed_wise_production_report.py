@@ -129,14 +129,23 @@ class BreedwiseProductionReportWizard(models.TransientModel):
         }
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        if self.report_type == 'monthly' or self.report_type == 'daily':
-            report = self.env.ref("brac_production.action_report_custom_quarantine")
+        # bull wise: report preview
+        if self.type == 'bull' and (self.report_type == 'monthly' or self.report_type == 'daily'):
+            report = self.env.ref("brac_production.action_report_bull_production")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        # breed wise: report preview
+        elif self.type == 'breed' and (self.report_type == 'monthly' or self.report_type == 'daily'):
+            report = self.env.ref("brac_production.action_report_breed_production")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
     def print_pdf_report(self):
-        if self.report_type == 'monthly' or self.report_type == 'daily':
-            report = self.env.ref("brac_production.action_report_custom_quarantine")
+        # bull wise: report print
+        if self.type == 'bull' and (self.report_type == 'monthly' or self.report_type == 'daily'):
+            report = self.env.ref("brac_production.action_report_bull_production")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
             return report.report_action(self, data=data)
+
