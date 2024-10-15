@@ -14,7 +14,8 @@ class InheritAnimalProfile(models.Model):
     roadmap_end_date = fields.Date(string='Roadmap End Date', tracking=True)
     roadmap_history_ids = fields.One2many('animal.roadmap.history', 'animal_id', string='Roadmap Histories')
 
-    def unlink(self):
+    @api.onchange('roadmap_id')
+    def _change_history(self):
         for record in self:
             record.roadmap_end_date = fields.Date.today()
             road_map_history = self.env['animal.roadmap.history'].sudo()
@@ -24,7 +25,6 @@ class InheritAnimalProfile(models.Model):
                 'start_date': record.roadmap_end_date,
                 'end_date': record.roadmap_end_date,
             })
-        return super(InheritAnimalProfile, self).unlink()
 
 
 class AnimalRoadmapHistory(models.Model):
@@ -76,3 +76,11 @@ class RoadmapConf(models.Model):
     def _compute_total_semen_straw(self):
         for record in self:
             record.total_semen_straw = sum(line.production_lot_id.product_qty for line in record.animal_profile_ids)
+            for bulls in record.animal_profile_ids:
+                road_map_history = self.env['animal.roadmap.history'].sudo()
+                road_map_history.create({
+                    'animal_id': bulls.id,
+                    'roadmap_id': record.id,
+                    'start_date': bulls.roadmap_end_date,
+                    'end_date': bulls.roadmap_end_date,
+                })
