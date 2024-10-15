@@ -138,6 +138,7 @@
     <menuitem id="root_embryo_transfer_menu"
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Embryo Transfer"
+              groups="brac_animal_profile.group_animal_embryo_transfer_user"
               sequence="40"/>
 
     <menuitem id="embryo_transfer_grouping_menu"
