@@ -85,7 +85,7 @@
                             <t t-esc="docs.voucher_type"/>
                         </p>
                         <p>
-                            <strong>Reference:</strong>
+                            <strong>Voucher No:</strong>
                             <t t-esc="docs.name"/>
                         </p>
 

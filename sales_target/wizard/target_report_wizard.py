@@ -174,7 +174,7 @@ class SalesTargetWizard(models.TransientModel):
                             aisp_data[zone_name][region_name][line.aisp_id.id][achieve_key] = achieved_value
                             # aisp_data[zone_name][region_name][line.aisp_id.id][percent_key] = (achieved_value / target_value) * 100 if target_value else 0
                             aisp_data[zone_name][region_name][line.aisp_id.id][percent_key] = (
-                                                                                                          achieved_value / target_value) * 100 if target_value > 0 else 0
+                                                                                                      achieved_value / target_value) * 100 if target_value > 0 else 0
 
                             # if not line_data.get('total_target'):
                             #     line_data['total_target'] = target_value
@@ -229,12 +229,28 @@ class SalesTargetWizard(models.TransientModel):
                 }
                 for month_int in selected_months_numbers:
                     month_name = calendar.month_name[int(month_int)].lower()
-                    line_data[month_name] = {}
-                    line_data[month_name]['week_names'] = []
-                    line_data[month_name]['week_data_list'] = []
+                    len_of_weeks[month_name] = 0
+                    week_names = ['week1', 'week2', 'week3', 'week4']
+                    default_week_data_list = [
+                        {f"{week}_target": 0.0, f"{week}_achieve": 0.0,
+                         f"{week}_percentage": 0.0}
+                        for week in week_names
+                    ]
+                    default_week_data = {}
+                    for week in week_names:
+                        default_week_data[f"{week}_target"] = 0
+                        default_week_data[f"{week}_achieve"] = 0.0
+                        default_week_data[f"{week}_percentage"] = 0.0
+
+                    line_data[month_name] = {
+                        'week_names': week_names,
+                        'week_data_list': default_week_data_list,
+                        'week_data': default_week_data
+                    }
                 for line in sales_target.product_sales_target_line_ids:
+                    month_name = calendar.month_name[int(line.month)].lower()
+
                     if int(line.month) in selected_months_numbers:
-                        month_name = calendar.month_name[int(line.month)].lower()
                         if self.asc_type == 'weekly':
                             if line.weekly_target_lines:
                                 len_of_weeks[month_name] = len(line.weekly_target_lines)
@@ -254,6 +270,8 @@ class SalesTargetWizard(models.TransientModel):
                                         else:
                                             new_data[key] = value
                                 line_data[month_name]['week_data'] = new_data
+
+
                         else:
                             target_key = f'{month_name.lower()}_target'
                             achieve_key = f'{month_name.lower()}_achieve'
@@ -375,4 +393,3 @@ class SalesTargetWizard(models.TransientModel):
         #     action = report.report_action(self, data)
         #     action.update({'close_on_report_download': True})
         #     return action
-
