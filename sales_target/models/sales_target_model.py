@@ -243,7 +243,7 @@ class ProductSalesTargetLine(models.Model):
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='cascade')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='sales_target_id.asc_id')
     target_value = fields.Float(string="Assigned Target", default=0.0)
-    target_achieved = fields.Float(string="Target Achieved", compute='_compute_completion_percentage')
+    target_achieved = fields.Float(string="Target Achieved", store=True)
     month = fields.Selection(
         selection=lambda self: self._get_month_selection(),
         string='Month',
@@ -252,7 +252,8 @@ class ProductSalesTargetLine(models.Model):
     )
 
     weekly_target_lines = fields.One2many('brac.weekly.target', 'target_line_id', string="Weekly Target")
-    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage')
+    completion_percentage = fields.Float(string="Completion Percentage",
+                                         store=True)
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):
@@ -285,7 +286,7 @@ class ProductSalesTargetLine(models.Model):
     def _get_month_selection(self):
         return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
 
-    @api.depends('product_id', 'target_value', 'month')
+    @api.onchange('product_id', 'target_value', 'month')
     def _compute_completion_percentage(self):
         SaleOrder = self.env['sale.order']
         for record in self:
