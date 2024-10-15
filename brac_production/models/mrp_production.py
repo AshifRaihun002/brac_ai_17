@@ -15,7 +15,8 @@ class MrpProductionStraw(models.Model):
     breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
                                tracking=True)
     animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
-                                tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production')]")
+                                tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production'), "
+                                                      "('bull_station_id', '=', bull_station_id)]")
     state = fields.Selection(
         selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
                        ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
