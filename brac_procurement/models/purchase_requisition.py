@@ -58,7 +58,7 @@ class PurchaseRequisitionLine(models.Model):
         store=True
     )
     subtotal = fields.Float(
-        string='Subtotal',
+        string='Approximate Cost',
         compute='_compute_subtotal',
         store=True
     )
@@ -285,6 +285,7 @@ class PurchaseRequisition(models.Model):
     _name = 'brac.purchase.requisition'
     _inherit = ['mail.thread']
     _description = 'Purchase Requisition'
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,
@@ -293,23 +294,32 @@ class PurchaseRequisition(models.Model):
         [
             ('local', 'BS Own Purchase'),
             ('central', 'Via Supply Chain')
-         ],
+        ],
         string='Purchase Type',
         default='local',
         required=True
     )
     department_name = fields.Many2one('hr.department', string='Department',
                                       default=lambda self: self.env.user.department_id.id, readonly=True)
-    requisition_date = fields.Date(string='Requisition Date ', required=True, help='requisition Date.',
-                                   default=datetime.today(), readonly=True)
-    budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
+    requisition_date = fields.Date(
+        string='Requisition Date ',
+        required=True, help='requisition Date.',
+        default=datetime.today(), readonly=True
+    )
+    budget_code = fields.Many2one(
+        'crossovered.budget',
+        string='Budget Code', auto_join=True
+    )
     state = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('sent_back', 'Sent Back'),
         ('cancel', "cancel"),
-    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+    ],
+        default='draft', string="State", tracking=True,
+        required=True, readonly=True
+    )
 
     remarks = fields.Text(translate=True)
 
@@ -334,13 +344,16 @@ class PurchaseRequisition(models.Model):
         copy=True, auto_join=True
     )
 
+    stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
+        domain="[('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', stage_domain)]",
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'requisition')],
+            [('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', self.stage_domain)],
             order="sequence asc",
             limit=1,
         ),
@@ -362,6 +375,14 @@ class PurchaseRequisition(models.Model):
         readonly=True,
         default=lambda self: self.env.user.company_id
     )
+
+    @api.onchange('purchase_type')
+    def _onchange_purchase_type(self):
+        if self.purchase_type == 'local':
+            self.stage_domain = 'local'
+        if self.purchase_type == 'central':
+            self.stage_domain = 'central'
+
 
     @api.model
     def create(self, vals):
@@ -390,7 +411,7 @@ class PurchaseRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'target': 'current',
             'context': {
-              'requisition_ids': self.ids,
+                'requisition_ids': self.ids,
             },
         }
 
@@ -546,7 +567,6 @@ class PurchaseRequisition(models.Model):
 
         return True
 
-
     def action_generate_ssdp(self):
         # Loop through each procurement process
         for rquisition in self:
@@ -600,7 +620,7 @@ class PurchaseRequisition(models.Model):
             'context': {
                 'default_req_id': self.id,
                 'default_initiator': self.initiator.id,
-                'state':'draft',
+                'state': 'draft',
                 'default_line_ids': [
                     (0, 0, {
                         'product_id': line.product_id.id,

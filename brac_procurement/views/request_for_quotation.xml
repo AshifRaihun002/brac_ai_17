@@ -135,7 +135,7 @@
                                 <field name="rfq_approval_history_ids" readonly="state == 'done'">
                                     <tree create="false" edit="true" delete="false">
                                         <field name="date"/>
-                                        <!--                                        <field name="from_stage"/>-->
+                                        <!-- <field name="from_stage"/>-->
                                         <field name="stage_id"/>
                                         <field name="user_id"/>
                                         <field name="action_type"/>
@@ -191,10 +191,13 @@
                                     <field name="opening_place" readonly="state in ('done', 'cancel')"/>
                                     <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"
                                            widget="boolean_toggle"/>
-                                    <label for="offer_validity_date" string="Offer Validity Days" readonly="state in ('done', 'cancel')"/>
+                                    <label for="offer_validity_date" string="Offer Validity Days"
+                                           readonly="state in ('done', 'cancel')"/>
                                     <div>
-                                        <field name="offer_validity_date" style="width: 3rem;" readonly="state in ('done', 'cancel')"/>
-                                        <field name="period_type" class="oe_inline" readonly="state in ('done', 'cancel')"/>
+                                        <field name="offer_validity_date" style="width: 3rem;"
+                                               readonly="state in ('done', 'cancel')"/>
+                                        <field name="period_type" class="oe_inline"
+                                               readonly="state in ('done', 'cancel')"/>
                                     </div>
                                 </group>
 

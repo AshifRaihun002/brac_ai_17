@@ -23,6 +23,7 @@
                 <group string="Asset Responsible">
                     <field name="asset_user_id"/>
                     <field name="asset_location_id"/>
+                    <field name="department_id"/>
                 </group>
             </xpath>
         </field>

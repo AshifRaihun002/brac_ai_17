@@ -19,7 +19,9 @@
                     <button string="PO Generate" name="po_generate" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0"/>
                     <button string="Create FA" name="create_fa" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done')"/>
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
+                    <button string="Create NOAL" name="create_noal" type="object"
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirm,done"
                            readonly="1"/>
@@ -28,7 +30,7 @@
                     <div class="oe_button_box" name="button_box">
                         <button string="Purchase Order" class="oe_stat_button" type="object" icon="fa-file-text"
                                 name="action_get_po">
-                            <field string="PO Count" name="po_count" widget="statinfo"/>
+                            <field string="Purchase Order" name="po_count" widget="statinfo"/>
                         </button>
                         <button string="Framework Agreement" class="oe_stat_button" type="object" icon="fa-list"
                                 name="fa_get_action">
@@ -67,7 +69,7 @@
                         </page>
                         <page string="Price History">
                             <field name="price_history_ids">
-                                <tree editable="bottom">
+                                <tree editable="bottom" create="false" edit="false" delete="false">
                                     <field name="qo_id"/>
                                     <field name="qo_line_id"/>
                                     <field name="user"/>

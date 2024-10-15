@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.10',
+    'version': '17.0.0.11',
 
     # any module necessary for this one to work correctly
     'depends': ['base','sale','brac_sale','brac_account_budget'],

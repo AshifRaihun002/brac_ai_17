@@ -8,6 +8,7 @@ class AccountAsset(models.Model):
     internal_sequence = fields.Char(string='Internal Sequence', readonly=True, copy=False)
     asset_user_id = fields.Many2one('res.users', string='Responsible User')
     asset_location_id = fields.Many2one('stock.location', string='Asset Location')
+    department_id = fields.Many2one('hr.department', string='Department')
     short_code = fields.Char(string='Code', help='Short code of the Asset Model')
 
     def validate(self):

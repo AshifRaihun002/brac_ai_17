@@ -16,10 +16,12 @@ class AnimalProfile(models.Model):
                               ('trial', 'Trial'),
                               ('production', 'Production'),
                               ('breeding', 'Breeding'),
+                              ('pregnant', 'Pregnant'),
+                              ('dry', 'Dry'),
+                              ('lactating', 'Lactating'),
                               ('isolation', 'Isolation'),
                               ('culling', 'Culling'),
-                              ('dry', 'Dry'),
-                              ('lactating', 'Lactating')], string="State", tracking=True)
+                              ], string="State", tracking=True)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     animal_name = fields.Char(string="Name", help="Name of the Animal", tracking=True)
     breed_id = fields.Many2one('animal.breed', string="Breed", tracking=True, help="Breed of the Animal")
@@ -273,6 +275,10 @@ class AnimalProfile(models.Model):
     animal_category = fields.Selection([('cattle', 'Cattle'), ('buffalo', 'Buffalo'), ('goat', 'Goat'),
                                         ('sheep', 'Sheep')], string='Animal Category', tracking=True)
     lactating_history_line_ids = fields.One2many('lactating.history.line', 'animal_id')
+
+    animal_profile_sire_id = fields.Many2one('animal.profile', string="Sire Reference", readonly=True)
+    animal_profile_dam_id = fields.Many2one('animal.profile', string="Dam Reference", readonly=True)
+
 
     @api.onchange('transfer_regular_shed_id')
     def _onchange_transfer_regular_shed_id(self):

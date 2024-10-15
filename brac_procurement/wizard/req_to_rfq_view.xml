@@ -22,7 +22,7 @@
 
                 </sheet>
                 <footer>
-<!--                    <button string="Confirm" type="object" name="action_confirm" class="oe_highlight"/>-->
+                    <!-- <button string="Confirm" type="object" name="action_confirm" class="oe_highlight"/>-->
                     <button string="Cancel" class="oe_link" special="cancel"/>
                 </footer>
             </form>
@@ -30,7 +30,7 @@
     </record>
 
 
-   <record id="action_open_wizard" model="ir.actions.act_window">
+    <record id="action_open_wizard" model="ir.actions.act_window">
         <field name="name">Purchase Requisition Wizard</field>
         <field name="res_model">purchase.requisition.wizard</field>
         <field name="view_mode">form</field>

@@ -9,7 +9,7 @@ from odoo.tools import float_round
 class VoucherEntry(models.Model):
     _name = 'voucher.entry'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
-    _description = 'Voucher Entry on Brac'
+    _description = 'Vouchers'
 
     VOUCHER_TYPES = [
         ('debit_voucher', 'Debit Voucher'),
@@ -20,21 +20,22 @@ class VoucherEntry(models.Model):
 
     voucher_type = fields.Selection(VOUCHER_TYPES, string="Voucher Type", required=True)
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, default='/')
-    account_analytic_id = fields.Many2one("account.analytic.account", string='Cost Center')
-    date = fields.Date(string="Date", default=fields.Date.context_today)
-    amount = fields.Float(string="Amount")
+    account_analytic_id = fields.Many2one("account.analytic.account", string='Cost Center', tracking=True)
+    date = fields.Date(string="Date", default=fields.Date.context_today, tracking=True)
+    amount = fields.Float(string="Amount", tracking=True)
     description = fields.Text(string="Description")
-    account_id = fields.Many2one('account.account', string="Credit Account")
-    journal_id = fields.Many2one('account.journal', string="Credit Journal")
+    account_id = fields.Many2one('account.account', string="Credit Account", tracking=True)
+    journal_id = fields.Many2one('account.journal', string="Credit Journal", tracking=True)
     voucher_number = fields.Many2one('account.move', string="Journal Entry", readonly=True, tracking=True)
-    payment_journal_id = fields.Many2one('account.journal', string='Credit Payment Journal', required=False, store=True)
+    payment_journal_id = fields.Many2one('account.journal', string='Credit Payment Journal', required=False, store=True,
+                                         tracking=True)
 
-    deb_account_id = fields.Many2one('account.account', string="Debit Account")
-    deb_journal_id = fields.Many2one('account.journal', string="Debit Journal")
+    deb_account_id = fields.Many2one('account.account', string="Debit Account", tracking=True)
+    deb_journal_id = fields.Many2one('account.journal', string="Debit Journal", tracking=True)
     deb_payment_journal_id = fields.Many2one('account.journal', string='Debit Payment Journal', required=False,
-                                             store=True)
-    to_journal_id = fields.Many2one('account.journal', string="From Journal")
-    from_journal_id = fields.Many2one('account.journal', string="TO Journal")
+                                             store=True, tracking=True)
+    to_journal_id = fields.Many2one('account.journal', string="From Journal", tracking=True)
+    from_journal_id = fields.Many2one('account.journal', string="TO Journal", tracking=True)
 
     bank_name = fields.Char(string="Bank Name", tracking=True)
     cheque_number = fields.Text(string="Cheque Number", tracking=True)
@@ -47,7 +48,7 @@ class VoucherEntry(models.Model):
         ('draft', 'Draft'),
         ('confirm', 'Confirm'),
         ('posted', 'Posted')
-    ], default='draft', string="Status")
+    ], default='draft', string="Status", tracking=True)
 
     jv_journal_id = fields.Many2one('account.journal', string="Journal")
 
@@ -85,8 +86,9 @@ class VoucherEntry(models.Model):
                 # Generate the sequence number from the appropriate sequence code
                 new_seq = self.env['ir.sequence'].next_by_code(sequence_code) or '/'
                 # Format the sequence with custom logic, e.g., adding the current year
-                custom_string = f'{voucher_type.replace("_", " ").title()}-'
-                vals['name'] = f'{custom_string}{new_seq}'
+                # custom_string = f'{voucher_type.replace("_", " ").title()}-'
+                # vals['name'] = f'{custom_string}{new_seq}'
+                vals['name'] = new_seq
 
         return super(VoucherEntry, self).create(vals)
 
@@ -310,10 +312,14 @@ class VoucherEntry(models.Model):
 
     def action_post(self):
         for voucher in self:
-            if voucher.state != 'draft':
-                raise UserError(_('Only draft vouchers can be posted.'))
+            if voucher.state != 'confirm':
+                raise UserError(_('Only confirmed vouchers can be posted.'))
             voucher.action_create_journal_entry()
             voucher.state = 'posted'
+
+    def confirm_voucher(self):
+        for voucher in self:
+            voucher.state = 'confirm'
 
     def action_draft(self):
         for voucher in self:
