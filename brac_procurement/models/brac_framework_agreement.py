@@ -126,7 +126,7 @@ class FrameworkAgreement(models.Model):
     v_designation = fields.Char(string='Job Position:')
     v_department = fields.Char(string='Department:')
     vendor_company = fields.Char(string='Company Name:')
-    quotation_order_id = fields.Many2one('cs.quotation.order')
+    # quotation_order_id = fields.Many2one('cs.quotation.order')
 
     def action_get_po(self):
         self.ensure_one()
@@ -477,14 +477,16 @@ class FrameworkAgreementLine(models.Model):
     lot_id = fields.Many2one(
         'request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
+    rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
+
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
-    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
+    # qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    # qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
         string="Framework Agreement",

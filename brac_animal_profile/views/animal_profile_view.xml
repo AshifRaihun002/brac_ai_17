@@ -54,7 +54,7 @@
                             <field name="product_id"/>
                         </group>
 
-                        <group string="Purchase Information">
+                        <group string="Purchase Information" invisible="type == 'in_situ'">
                             <field name="purchase_order_id"/>
                             <field name="purchase_date"/>
                         </group>
@@ -139,6 +139,7 @@
                                 <group string="Sire Information">
                                     <field name="sire_id"/>
                                     <field name="sire_name"/>
+                                    <field name="animal_profile_sire_id"/>
                                     <field name="sire_breed_id"/>
                                     <field name="sire_blood_percentage_id"/>
                                     <field name="sire_source"/>
@@ -155,6 +156,7 @@
                                 <group string="Dam Information">
                                     <field name="dam_id"/>
                                     <field name="dam_name"/>
+                                    <field name="animal_profile_dam_id"/>
                                     <field name="dam_breed_id"/>
                                     <field name="dam_blood_percentage_id"/>
                                     <field name="dam_source"/>
@@ -343,16 +345,16 @@
                             </field>
                         </page>
 
-                        <page string="Feeding" name="feeding_tab">
-                            <field name="feeding_line_ids">
-                                <tree editable="bottom">
-                                    <field name="date"/>
-                                    <field name="product_id"/>
-                                    <field name="quantity"/>
-                                    <field name="uom_id"/>
-                                </tree>
-                            </field>
-                        </page>
+<!--                        <page string="Feeding" name="feeding_tab">-->
+<!--                            <field name="feeding_line_ids">-->
+<!--                                <tree editable="bottom">-->
+<!--                                    <field name="date"/>-->
+<!--                                    <field name="product_id"/>-->
+<!--                                    <field name="quantity"/>-->
+<!--                                    <field name="uom_id"/>-->
+<!--                                </tree>-->
+<!--                            </field>-->
+<!--                        </page>-->
 
                         <!--                        <page string="Milk Production" name="milk_production_tab"-->
                         <!--                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">-->

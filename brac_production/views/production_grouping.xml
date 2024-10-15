@@ -12,8 +12,10 @@
                         </h1>
                     </div>
                     <group>
+                        <field name="bull_station_id" options="{'no_create': True}"/>
                         <field name="animal_ids" widget="many2many_tags"
-                               domain="[('animal_type', 'in', ('bull', 'buck', 'buffalo'))]"/>
+                               domain="[('animal_type', 'in', ('bull', 'buck', 'buffalo')), ('bull_station_id', '=', bull_station_id), ('state', '!=', 'culling')]"
+                               options="{'no_create': True}"/>
                     </group>
                 </sheet>
 
@@ -32,6 +34,7 @@
         <field name="arch" type="xml">
             <tree>
                 <field name="name"/>
+                 <field name="bull_station_id"/>
                 <field name="animal_ids" widget="many2many_tags"/>
             </tree>
         </field>
