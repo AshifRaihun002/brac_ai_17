@@ -24,6 +24,13 @@ class BracAccountBudgetHead(models.Model):
 class bracAccountBudget(models.Model):
     _inherit = 'crossovered.budget'
 
+    BUDGET_TYPES = [
+            ('budget_profitloss', 'Profit Loss'),
+        ('budget_capex', 'CAPEX Budget'),
+    ]
+
+    budget_type = fields.Selection(BUDGET_TYPES, string="Budget Type", required=True)
+
     def _head_wise_budget_format(self,worksheet,start_row,month_data,head_name,total_head_item,bold_format,center_format,currency_format,head_type=""):
 
         """"
@@ -473,8 +480,19 @@ class bracAccountBudget(models.Model):
         month_year_set = set(f"{str(line['month']).zfill(2)}_{line['year']}" for line in budget_lines)
 
         # Sort the unique month-year combinations
-        sorted_month_year = sorted(month_year_set, key=lambda x: (
-        int(x.split('_')[1]), int(x.split('_')[0])))  # Sort by year, then month
+        month_year_set = set(
+            f"{str(line['month']).zfill(2)}_{line['year']}"
+            for line in budget_lines
+            if line['month'] and line['year']  # Ensure both month and year exist
+        )
+
+        # Sort the unique month-year combinations
+        sorted_month_year = sorted(
+            month_year_set,
+            key=lambda x: (int(x.split('_')[1]), int(x.split('_')[0]))  # Sort by year, then month
+        )
+
+        # return sorted_month_year
 
         # Initialize the nested dictionary
         nested_budget = {}
@@ -535,6 +553,45 @@ class bracAccountBudget(models.Model):
             "url": f"/web/content/{attachment_id.id}",
             "target": "download",
         }
+
+    def generate_xlsx_report(self, workbook, data, budgets):
+        # Add a sheet to the workbook
+        sheet = workbook.add_worksheet('Budget Report')
+
+        # Define formats for Excel cells
+        bold = workbook.add_format({'bold': True})
+        currency_format = workbook.add_format({'num_format': '#,##0.00'})
+
+        # Set up header row
+        headers = ['Budget Name', 'Responsible', 'Budget Type', 'Period', 'Company', 'Analytic Account',
+                   'Account', 'Month', 'Year', 'Start Date', 'End Date', 'Planned Amount', 'Practical Amount',
+                   'Theoretical Amount', 'Achievement (%)']
+
+        for col_num, header in enumerate(headers):
+            sheet.write(0, col_num, header, bold)
+
+        # Populate the budget data
+        row = 1
+        for budget in budgets:
+            sheet.write(row, 0, budget.name)
+            sheet.write(row, 1, budget.user_id.name)
+            sheet.write(row, 2, budget.budget_type)
+            sheet.write(row, 3, f"{budget.date_from} - {budget.date_to}")
+            sheet.write(row, 4, budget.company_id.name)
+
+            # Iterate over the budget lines
+            for line in budget.crossovered_budget_line:
+                sheet.write(row, 5, line.analytic_account_id.name)
+                sheet.write(row, 6, line.general_budget_id.name)
+                sheet.write(row, 7, line.date_from.strftime('%B'))
+                sheet.write(row, 8, line.date_from.year)
+                sheet.write(row, 9, line.date_from.strftime('%Y-%m-%d'))
+                sheet.write(row, 10, line.date_to.strftime('%Y-%m-%d'))
+                sheet.write(row, 11, line.planned_amount, currency_format)
+                sheet.write(row, 12, line.practical_amount, currency_format)
+                sheet.write(row, 13, line.theoritical_amount, currency_format)
+                sheet.write(row, 14, f"{line.percentage}%", bold)
+                row += 1
 
 class BracAccountBudgetLines(models.Model):
     _inherit = 'crossovered.budget.lines'

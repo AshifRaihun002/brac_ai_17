@@ -28,7 +28,7 @@
             </field>
         </record>
 
-             <record id="crossovered_budget_account_head_search_view" model="ir.ui.view">
+        <record id="crossovered_budget_account_head_search_view" model="ir.ui.view">
             <field name="name">crossovered.budget.account.head.search</field>
             <field name="model">crossovered.budget.account.head</field>
             <field name="arch" type="xml">
@@ -53,8 +53,35 @@
             </field>
         </record>
 
-<!--    <menuitem action="crossovered_budget_account_head_act_window" id="menu_budget_account_head_form"-->
-<!--              parent="account.account_management_menu" sequence="5"/>-->
+        <record id="view_crossovered_budget_form_inherit" model="ir.ui.view">
+            <field name="name">crossovered.budget.form.inherit</field>
+            <field name="model">crossovered.budget</field>
+            <field name="inherit_id" ref="account_budget.crossovered_budget_view_form"/>  <!-- Reference to the original form view -->
+
+            <field name="arch" type="xml">
+                <!-- Locate where you want to add the field -->
+                <xpath expr="//form//field[@name='user_id']" position="after">
+                    <!-- Add the new selection field after company_id -->
+                    <field name="budget_type"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_profit_loss" model="ir.actions.act_window">
+            <field name="name">Profit Loss Budget</field>
+            <field name="res_model">crossovered.budget</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('budget_type', '=', 'budget_profitloss')]</field>
+            <field name="context">{'default_budget_type': 'budget_profitloss'}</field>
+        </record>
+
+        <record id="action_capex_budget" model="ir.actions.act_window">
+            <field name="name">CAPEX Budget</field>
+            <field name="res_model">crossovered.budget</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('budget_type', '=', 'budget_capex')]</field>
+            <field name="context">{'default_budget_type': 'budget_capex'}</field>
+        </record>
 
     </data>
 </odoo>
