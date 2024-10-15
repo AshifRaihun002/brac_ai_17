@@ -7,11 +7,24 @@ class EmbryoTransferGroup(models.Model):
     _description = 'Embryo Transfer Group'
 
     name = fields.Char(string='Group Name', required=True, tracking=True)
-    bull_mother_ids = fields.Many2many('animal.profile', string='Bull Mothers', required=True, tracking=True)
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+    line_ids = fields.One2many('embryo.transfer.group.line', 'group_id')
 
     _sql_constraints = [
         ('name_uniq', 'unique(name)', 'The name must be unique!')
     ]
+
+
+class EmbryoTransferGroupLine(models.Model):
+    _name = 'embryo.transfer.group.line'
+    _description = 'Lines of Embryo Transfer Group'
+
+    bull_mother_id = fields.Many2one('animal.profile', string='Bull Mother',
+                                     domain="[('bull_station_id', '=', parent.bull_station_id), ('animal_type', '=', 'bull_mother')]")
+    breed_id = fields.Many2one('animal.breed', related='bull_mother_id.breed_id')
+    heat_sync_protocol = fields.Selection([('gpg', 'GPG'), ('ppg', 'PPG')], string='Heat Sync Protocol')
+    remarks = fields.Text(string='Remarks')
+    group_id = fields.Many2one('embryo.transfer.group')
 
 
 class EmbryoTransfer(models.Model):
