@@ -1,34 +1,39 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-   <!-- Inherit Form View to Modify it -->
-   <record id="crossovered_budget_view_form_inherit" model="ir.ui.view">
-       <field name="name">crossovered.budget.view.form</field>
-       <field name="model">crossovered.budget</field>
-       <field name="inherit_id" ref="account_budget.crossovered_budget_view_form"/>
-       <field name="arch" type="xml">
-           <xpath expr="//header" position="inside">
-               <button string="XLSX" name="get_xlsx_report" type="object" invisible="budget_type !='budget_profitloss'"/>
-           </xpath>
-<!--           <xpath expr="//page[@name='budget_lines']//tree" position="inside">-->
+    <!-- Inherit Form View to Modify it -->
+    <record id="crossovered_budget_view_form_inherit" model="ir.ui.view">
+        <field name="name">crossovered.budget.view.form</field>
+        <field name="model">crossovered.budget</field>
+        <field name="inherit_id" ref="account_budget.crossovered_budget_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button string="XLSX" name="get_xlsx_report" type="object"
+                        invisible="budget_type !='budget_profitloss'"/>
+                <button class="btn btn-info" string="CAPEX xlsx" name="generate_capex_xlsx_report" type="object"
+                        invisible="budget_type !='budget_capex'"/>
+            </xpath>
 
-<!--           </xpath>-->
+            <!--            <xpath expr="//form//field[@name='user_id']" position="after">-->
+            <!--                &lt;!&ndash; Add the new selection field after company_id &ndash;&gt;-->
+            <!--                <field name="budget_type"/>-->
+            <!--            </xpath>-->
 
 
-           <xpath expr="//field[@name='analytic_account_id']" position="after">
-               <field name="account_id"/>
-               <field name="month"/>
-               <field name="year"/>
-           </xpath>
-           <xpath expr="//field[@name='analytic_account_id']" position="before">
-               <field name="account_head" column_invisible="parent.budget_type != 'budget_profitloss'"/>
-           </xpath>
-           <xpath expr="//field[@name='general_budget_id']" position="attributes">
-              <attribute name="column_invisible">1 </attribute>
-           </xpath>
-<!--           <xpath expr="//field[@name='analytic_account_id']" position="attributes">-->
-<!--              <attribute name="column_invisible">1 </attribute>-->
-<!--           </xpath>-->
+            <xpath expr="//field[@name='analytic_account_id']" position="after">
+                <field name="account_id"/>
+                <field name="month"/>
+                <field name="year"/>
+            </xpath>
+            <xpath expr="//field[@name='analytic_account_id']" position="before">
+                <field name="account_head" column_invisible="parent.budget_type != 'budget_profitloss'"/>
+            </xpath>
+            <xpath expr="//field[@name='general_budget_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <!--           <xpath expr="//field[@name='analytic_account_id']" position="attributes">-->
+            <!--              <attribute name="column_invisible">1 </attribute>-->
+            <!--           </xpath>-->
 
-       </field>
-   </record>
+        </field>
+    </record>
 </odoo>

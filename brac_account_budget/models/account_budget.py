@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 import base64
 import io
-from odoo import models, fields, api,_
+from odoo import models, fields, api, _
 from odoo.exceptions import ValidationError
 import xlsxwriter
-from datetime import datetime,timedelta
+from datetime import datetime, timedelta
 import calendar
 
 MONTH_DICT = {
@@ -18,28 +18,30 @@ class BracAccountBudgetHead(models.Model):
     _name = 'crossovered.budget.account.head'
     _description = 'Budget Account Head'
 
-    name= fields.Char(string='Name')
+    name = fields.Char(string='Name')
     code = fields.Char(string='Code')
 
-class bracAccountBudget(models.Model):
+
+class BracAccountBudget(models.Model):
     _inherit = 'crossovered.budget'
 
     BUDGET_TYPES = [
-            ('budget_profitloss', 'Profit Loss'),
+        ('budget_profitloss', 'Profit Loss'),
         ('budget_capex', 'CAPEX Budget'),
     ]
 
     budget_type = fields.Selection(BUDGET_TYPES, string="Budget Type", required=True)
 
-    def _head_wise_budget_format(self,worksheet,start_row,month_data,head_name,total_head_item,bold_format,center_format,currency_format,head_type=""):
-
-        """"
+    def _head_wise_budget_format(
+            self, worksheet, start_row, month_data, head_name, total_head_item, bold_format,
+            center_format, currency_format, head_type=""
+    ):
+        """
             params:
 
             return :
                 end_row: This the end row
                 month wise total
-
         """
         row = start_row
         worksheet.merge_range(row, 0, row, 6, head_name, bold_format)
@@ -66,9 +68,12 @@ class bracAccountBudget(models.Model):
             for month_index, month in enumerate(month_data):
                 month_num = month.split('_')[0]
                 if month_num in months:
-                    planned_amount = abs(months[month_num].get('planned_amount', 0)) if head_type == 'positive' else months[month_num].get('planned_amount', 0)
-                    practical_amount = abs(months[month_num].get('practical_amount', 0))  if head_type == 'positive' else months[month_num].get('practical_amount', 0)
-                    percentage =abs(months[month_num].get('percentage', 0))  if head_type == 'positive' else months[month_num].get('percentage', 0)
+                    planned_amount = abs(months[month_num].get('planned_amount', 0)) if head_type == 'positive' else \
+                        months[month_num].get('planned_amount', 0)
+                    practical_amount = abs(months[month_num].get('practical_amount', 0)) if head_type == 'positive' else \
+                        months[month_num].get('practical_amount', 0)
+                    percentage = abs(months[month_num].get('percentage', 0)) if head_type == 'positive' else months[
+                        month_num].get('percentage', 0)
                     difference = practical_amount - planned_amount
                     var_percent = (difference / planned_amount) * 100 if planned_amount > 0 else 0
 
@@ -135,18 +140,19 @@ class bracAccountBudget(models.Model):
 
         return return_data
 
-
-
-    def _format_xls(self,data, worksheet,workbook):
+    def _format_xls(self, data, worksheet, workbook):
         bold_format = workbook.add_format({'bold': True, 'text_wrap': True})
         center_format = workbook.add_format({
             'align': 'center',
             'valign': 'vcenter',
             'text_wrap': True
         })
-        header_format = workbook.add_format({'bold': True, 'bg_color': '#FFC000', 'align': 'center', 'text_wrap': True,'border': 1, 'border_color': 'black'})
+        header_format = workbook.add_format(
+            {'bold': True, 'bg_color': '#FFC000', 'align': 'center', 'text_wrap': True, 'border': 1,
+             'border_color': 'black'})
         grand_total_header_format = workbook.add_format(
-            {'bold': True, 'bg_color': '#FCD5B4', 'align': 'center', 'valign': 'vcenter', 'text_wrap': True, 'border': 1, 'border_color': 'black'})
+            {'bold': True, 'bg_color': '#FCD5B4', 'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
+             'border': 1, 'border_color': 'black'})
         grand_grand_total_header_format = workbook.add_format(
             {'bold': True, 'bg_color': 'green', 'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
              'border': 1, 'border_color': 'black'})
@@ -195,15 +201,13 @@ class bracAccountBudget(models.Model):
 
         total_initial = 0
 
-        gross_profit_month_wise_totals = {month: {'planned': 0, 'practical': 0, 'difference': 0, 'var_percent': 0} for
-                                          month
-                                          in
-                                          month_data}
+        gross_profit_month_wise_totals = {
+            month: {
+                'planned': 0, 'practical': 0, 'difference': 0, 'var_percent': 0
+            } for month in month_data
+        }
 
-
-
-        #================================ Revenue =========================================
-
+        # ================================ Revenue =========================================
 
         # for coa_data in total_revenue.items():
 
@@ -217,21 +221,28 @@ class bracAccountBudget(models.Model):
         So head_type should be "positive" or as it is. If positive given the we will use abs. 
         """
 
-
         total_revenue = budget.get('Revenue', '')
         rev_month_wise_totals = {}
         if total_revenue:
-           revenue_data= self._head_wise_budget_format(worksheet=worksheet,start_row=row,month_data=month_data,head_name='Revenue', total_head_item=total_revenue,bold_format=bold_format,center_format=center_format,currency_format=currency_format)
-           row = revenue_data['end_row']
-           rev_month_wise_totals = revenue_data['month_wise_totals']
+            revenue_data = self._head_wise_budget_format(
+                worksheet=worksheet, start_row=row, month_data=month_data,
+                head_name='Revenue', total_head_item=total_revenue,
+                bold_format=bold_format, center_format=center_format,
+                currency_format=currency_format
+            )
+            row = revenue_data['end_row']
+            rev_month_wise_totals = revenue_data['month_wise_totals']
 
         total_direct_cost = budget.get('Direct Cost', '')
         direct_cost_month_wise_totals = {}
         if total_direct_cost:
-            direct_cost_data = self._head_wise_budget_format(worksheet=worksheet, start_row=row, month_data=month_data,
-                                                         head_name='Direct Cost', head_type='positive',total_head_item=total_direct_cost,
-                                                         bold_format=bold_format, center_format=center_format,
-                                                         currency_format=currency_format)
+            direct_cost_data = self._head_wise_budget_format(
+                worksheet=worksheet, start_row=row, month_data=month_data,
+                head_name='Direct Cost', head_type='positive',
+                total_head_item=total_direct_cost,
+                bold_format=bold_format, center_format=center_format,
+                currency_format=currency_format
+            )
             row = direct_cost_data['end_row']
             direct_cost_month_wise_totals = direct_cost_data['month_wise_totals']
 
@@ -248,18 +259,15 @@ class bracAccountBudget(models.Model):
 
         # Selling & Administrative Expenses
         sade_month_wise_totals = {}
-        total_selling_administrative_expenses =  budget.get('Selling & Administrative Expenses', '')
+        total_selling_administrative_expenses = budget.get('Selling & Administrative Expenses', '')
         if total_selling_administrative_expenses:
             sade_data = self._head_wise_budget_format(worksheet=worksheet, start_row=row, month_data=month_data,
-                                                         head_name='Selling & Administrative Expenses', total_head_item=total_selling_administrative_expenses,
-                                                         bold_format=bold_format, center_format=center_format,
-                                                         currency_format=currency_format)
+                                                      head_name='Selling & Administrative Expenses',
+                                                      total_head_item=total_selling_administrative_expenses,
+                                                      bold_format=bold_format, center_format=center_format,
+                                                      currency_format=currency_format)
             row = sade_data['end_row']
             cogs_month_wise_totals = sade_data['month_wise_totals']
-
-
-
-
 
         # ================ Gross Profit Calculation ================
 
@@ -284,7 +292,7 @@ class bracAccountBudget(models.Model):
             gross_profit_practical = revenue_practical - cogs_practical
             gross_profit_difference = gross_profit_practical - gross_profit_planned
             gross_profit_var_percent = (
-                                                   gross_profit_difference / gross_profit_planned) * 100 if gross_profit_planned > 0 else 0
+                                               gross_profit_difference / gross_profit_planned) * 100 if gross_profit_planned > 0 else 0
 
             # Write the calculated gross profit values to the worksheet
             worksheet.write(row, col, gross_profit_planned, currency_format)
@@ -467,7 +475,7 @@ class bracAccountBudget(models.Model):
         row += 1  # Increment row for further calculations
 
         # row and col size adjusting:
-        for down_row in range(0, row+1):
+        for down_row in range(0, row + 1):
             worksheet.set_row(down_row, 30)
 
         for each_col in range(0, col):
@@ -538,8 +546,7 @@ class bracAccountBudget(models.Model):
         workbook = xlsxwriter.Workbook(output, {'in_memory': True})
         sheet = workbook.add_worksheet()
 
-
-        self._format_xls(data, sheet,workbook)
+        self._format_xls(data, sheet, workbook)
         workbook.close()
         output.seek(0)
         output.read()
@@ -554,44 +561,99 @@ class bracAccountBudget(models.Model):
             "target": "download",
         }
 
-    def generate_xlsx_report(self, workbook, data, budgets):
-        # Add a sheet to the workbook
-        sheet = workbook.add_worksheet('Budget Report')
+    def prepare_capex_xls_data(self) -> dict:
+        budget_line = self.crossovered_budget_line
+        month_index_list = {}
+        for line in budget_line:
+            month_index_list.update(
+                {
+                    f'{MONTH_DICT.get(line.month)}_{line.year}': {
+                        'month': line.month,
+                        'year': line.year,
+                        'account_head': line.account_head,
+                        'budget': line.planned_amount,
+                        'actual': line.practical_amount,
+                        'actual_percentage': line.practical_amount,
+                        'Variance_percentage': line.practical_amount,
+                    }
+                }
+            )
+        return {}
 
-        # Define formats for Excel cells
-        bold = workbook.add_format({'bold': True})
-        currency_format = workbook.add_format({'num_format': '#,##0.00'})
+    @staticmethod
+    def _format_capex_xls(data, sheet, workbook):
+        # Define formats for header and numbers
+        header_format = workbook.add_format(
+            {
+                'bg_color': '#FFC000',
+                'valign': 'vcenter',
+                'text_wrap': True,
+                'border': 1,
+                'border_color': 'black'
+            }
+        )
+        sub_header_format = workbook.add_format({
+            'bold': True,
+            'align': 'center',
+            'valign': 'vcenter',
+            'bg_color': '#D3D3D3',
+            'border': 1
+        })
+        number_format = workbook.add_format({'num_format': '#,##0.00'})
 
-        # Set up header row
-        headers = ['Budget Name', 'Responsible', 'Budget Type', 'Period', 'Company', 'Analytic Account',
-                   'Account', 'Month', 'Year', 'Start Date', 'End Date', 'Planned Amount', 'Practical Amount',
-                   'Theoretical Amount', 'Achievement (%)']
+        # particulars header
+        sheet.merge_range(0, 0, 0, 5, 'BRAC AI  Enterprises', header_format)
+        sheet.merge_range(1, 0, 1, 5, 'Budgeted Capital Expenditure 2024-25 - Mymensingh', header_format)
+        sheet.merge_range(0, 6, 1, 10, 'CapEx_2024-25 (Mymensingh)', header_format)
+        # Set Row Height
+        sheet.set_row(0, 25)
+        sheet.set_row(1, 25)
 
-        for col_num, header in enumerate(headers):
-            sheet.write(0, col_num, header, bold)
+        """Prepare sub header"""
+        """Note:: Need to dynamic header with month wise.
+        `month_name_list`:: Need to pass dynamic months name
+        """
+        sheet.merge_range(2, 0, 3, 0, 'SL. No.', sub_header_format)
+        sheet.merge_range(2, 1, 3, 1, 'Heads of Expenditure', sub_header_format)
+        # Set Column Width
+        sheet.set_column(1, 1, len('Heads of Expenditure') + 5, None)
 
-        # Populate the budget data
-        row = 1
-        for budget in budgets:
-            sheet.write(row, 0, budget.name)
-            sheet.write(row, 1, budget.user_id.name)
-            sheet.write(row, 2, budget.budget_type)
-            sheet.write(row, 3, f"{budget.date_from} - {budget.date_to}")
-            sheet.write(row, 4, budget.company_id.name)
+        # Here goes to dynamic month name
+        month_name_list = ['January', 'February']
+        month_col = 2
+        for _, month_name in enumerate(month_name_list, start=2):
+            # sheet.merge_range(2, 2, 2, 7, 'May-2024', sub_header_format)
+            sheet.merge_range(2, month_col, 2, month_col + 5, month_name, sub_header_format)
+            # Here goes to dynamic month name wise subtitle
+            headers = ['Budget', '%', 'Actual', '%', 'Difference', 'Variance-%']
+            for col, header in enumerate(headers, start=month_col):
+                sheet.write(3, col, header, sub_header_format)
+                sheet.set_column(col, col, len(header) + 5, None)
+            month_col += 6
+        """End Prepare sub header"""
 
-            # Iterate over the budget lines
-            for line in budget.crossovered_budget_line:
-                sheet.write(row, 5, line.analytic_account_id.name)
-                sheet.write(row, 6, line.general_budget_id.name)
-                sheet.write(row, 7, line.date_from.strftime('%B'))
-                sheet.write(row, 8, line.date_from.year)
-                sheet.write(row, 9, line.date_from.strftime('%Y-%m-%d'))
-                sheet.write(row, 10, line.date_to.strftime('%Y-%m-%d'))
-                sheet.write(row, 11, line.planned_amount, currency_format)
-                sheet.write(row, 12, line.practical_amount, currency_format)
-                sheet.write(row, 13, line.theoritical_amount, currency_format)
-                sheet.write(row, 14, f"{line.percentage}%", bold)
-                row += 1
+    def generate_capex_xlsx_report(self):
+        data = self.prepare_capex_xls_data()
+
+        output = io.BytesIO()
+        workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        sheet = workbook.add_worksheet('CAPEX Budget Report')
+
+        self._format_capex_xls(data, sheet, workbook)
+        workbook.close()
+        output.seek(0)
+        output.read()
+        attachment_id = self.env['ir.attachment'].create({
+            'name': f"CAPEX Budget Report- {_('XLSX report')}",
+            'datas': base64.encodebytes(output.getvalue())
+        })
+
+        return {
+            "type": "ir.actions.act_url",
+            "url": f"/web/content/{attachment_id.id}",
+            "target": "download",
+        }
+
 
 class BracAccountBudgetLines(models.Model):
     _inherit = 'crossovered.budget.lines'
@@ -605,11 +667,12 @@ class BracAccountBudgetLines(models.Model):
     account_head = fields.Many2one('crossovered.budget.account.head')
 
     account_id = fields.Many2one('account.account', "Account",
-                                   # check_company=True,
-                                   domain="[('deprecated', '=', False)]")
+                                 # check_company=True,
+                                 domain="[('deprecated', '=', False)]")
 
     month = fields.Selection(MONTH_SELECTION, string="Month", required=True)
     year = fields.Integer(string="Year", default=lambda self: datetime.now().year)
+
     @api.onchange('month', 'year')
     def _onchange_month(self):
         if self.month and self.year:
@@ -621,14 +684,12 @@ class BracAccountBudgetLines(models.Model):
             self.date_from = False
             self.date_to = False
 
-    @api.constrains('general_budget_id', 'analytic_account_id','account_id')
+    @api.constrains('general_budget_id', 'analytic_account_id', 'account_id')
     def _must_have_analytical_or_budgetary_or_both(self):
         for record in self:
             if not record.analytic_account_id and not record.general_budget_id and not record.account_id:
                 raise ValidationError(
                     _("You have to enter at least a budgetary position or analytic account or account on a budget line."))
-
-
 
     def _compute_practical_amount(self):
         # super()._compute_practical_amount()
