@@ -5,14 +5,26 @@
         <field name="name">landed.cost.difference.form</field>
         <field name="model">landed.cost.difference</field>
         <field name="arch" type="xml">
-
             <form string="Landed Cost Difference">
                 <header>
-                    <button name="button_apply_landed_cost" type="object" string="Apply Landed Cost" class="oe_highlight"/>
-
+                    <button name="button_apply_landed_cost_cancel" type="object" string="Cancel Landed Cost" class="oe_highlight"  invisible="state  in ['draft','canceled']"/>
+                    <button name="button_apply_landed_cost" type="object" string="Apply Landed Cost" class="oe_highlight"   invisible="is_applied"/>
+                      <button name="action_view_related_records"
+                        type="object"
+                        string="View Related Records"
+                        class="o_stat_text text-success" invisible="state in ['draft','canceled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,applied,canceled"/>
+                    <field name="is_applied" invisible="1"/>
                 </header>
-
                 <sheet>
+                    <widget name="web_ribbon"
+                            title="Applied"
+                            invisible="state in ['draft','canceled']"/>
+                    <widget name="web_ribbon"
+                            title="Draft"
+                            invisible="state not in ['draft']"/>
+                    <widget name="web_ribbon"
+                            title="Canceled" invisible="state not in ['canceled']"/>
 
                     <group>
                         <field name="date_from"/>
@@ -34,10 +46,8 @@
                                     <field name="manufacturing_ids" widget="many2many_tags"/>
                                     <field name="planned_price_unit"/>
                                     <field name="actual_price_unit"/>
-
                                 </tree>
                             </field>
-
                         </page>
                     </notebook>
                 </sheet>

@@ -24,6 +24,23 @@ class LandCostDiff(models.Model):
     cost_lines = fields.One2many(
         'diff.landed.cost.lines', 'cost_id', 'Cost Lines',
         copy=True)
+    # stage_id = fields.Many2one(
+    #     comodel_name='stage',
+    #     string='Stage',
+    #     default='draft'
+    # )
+    state = fields.Selection(
+        selection=[
+            ('draft', 'Draft'),
+            ('applied', 'Applied'),
+            ('done', 'Done'),
+            ('canceled', 'Canceled'),
+        ],
+        string="Stage",
+        default='draft',  # Default stage
+        track_visibility='onchange',  # Optional: track changes for notifications
+    )
+    is_applied = fields.Boolean(string="Confirmed", default=False)
 
     @api.depends('date_from','date_to')
     def _compute_display_name(self):
@@ -89,6 +106,22 @@ class LandCostDiff(models.Model):
             # Set the unique cost lines
             record.cost_lines = lines
 
+    def action_view_related_records(self):
+        action = self.env["ir.actions.actions"]._for_xml_id("stock_landed_costs.action_stock_landed_cost")
+        if action:
+            # Set domain if you want to filter specific records
+            action['domain'] = [('state', '=', 'draft')]  # Adjust based on your filtering needs
+            # You can also add any context variables if needed
+            action['context'] = {
+                "default_some_field": self.id, # Adjust to any default value you need
+                # "state": 'draft',
+                "manufacturing_ids": self.manufacturing_ids
+            }
+            return action
+        return {'type': 'ir.actions.act_window_close'}
+
+    def button_apply_landed_cost_cancel(self):
+       self.state = 'canceled'
 
     def button_apply_landed_cost(self):
         # Dictionary to group products by their associated manufacturing orders (MOs)
@@ -146,8 +179,8 @@ class LandCostDiff(models.Model):
                 'cost_lines': cost_lines,
             })
 
-
-
+        self.state = 'applied'
+        self.is_applied = 1
 
 class BoMLandedCostLine(models.Model):
     _name = 'diff.landed.cost.lines'
