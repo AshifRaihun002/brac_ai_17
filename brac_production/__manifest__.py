@@ -40,6 +40,7 @@ Long description of module's purpose
         'wizard/breed_wise_wizard_view.xml',
         'wizard/send_back_view.xml',
         'wizard/production_budget_wizard_view.xml',
+        'wizard/straw_loss_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
