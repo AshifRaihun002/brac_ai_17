@@ -7,9 +7,12 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet/notebook/page[1]/field[@name='invoice_line_ids']/tree/field[@name='analytic_distribution']"
                    position="after">
-                <field name="asset_user_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'"/>
-                <field name="asset_location_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'"/>
-                <field name="department_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'"/>
+<!--                <field name="move_id" column_invisible="1"/>-->
+                <field name="account_id" column_invisible="1"/>
+                <field name="asset_user_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'" column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"/>
+                <field name="asset_location_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'" column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"/>
+                <field name="department_id" options="{'no_create_edit': True, 'no_create':True}" readonly="parent.state != 'draft'" column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"/>
+                <field name="asset_wip_id" readonly="parent.state in ('posted', 'cancel')" column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"/>
             </xpath>
         </field>
     </record>
