@@ -18,14 +18,14 @@ Long description of module's purpose
     'version': '17.0.0.3',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','account_budget','report_xlsx'],
+    'depends': ['base', 'account_budget', 'report_xlsx'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
-
-        'views/budget_line.xml',
         'views/budget_account_head.xml',
+        'views/budget_line.xml',
+
         'views/budget_menu.xml',
     ],
     # only loaded in demonstration mode
@@ -33,4 +33,3 @@ Long description of module's purpose
         'demo/demo.xml',
     ],
 }
-

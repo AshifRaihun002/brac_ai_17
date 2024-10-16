@@ -38,17 +38,17 @@
                             <field name="department_name"/>
                         </group>
                         <group>
-                            <field name="supplier_id"/>
-                            <field name="brand_name"/>
-                            <field name="estimated_commencement_date" widget="date"/>
-                            <field name="estimated_delivery_date" widget="date"/>
-                            <field name="req_id" widget="many2one"/>
+                            <field name="supplier_id" readonly="state =='done'"/>
+                            <field name="brand_name" readonly="state =='done'"/>
+                            <field name="estimated_commencement_date" widget="date" readonly="state =='done'"/>
+                            <field name="estimated_delivery_date" widget="date" readonly="state =='done'"/>
+                            <field name="req_id" widget="many2one" readonly="state =='done'"/>
                         </group>
                     </group>
                     <notebook>
                         <!-- Line Items -->
                         <page string="Line Items">
-                            <field name="line_ids">
+                            <field name="line_ids" readonly="state in ('done', 'cancel')">
                                 <tree editable="bottom">
                                     <field name="product_id"/>
                                     <field name="requisition_line_id" column_invisible="1"/>
@@ -109,10 +109,10 @@
         <field name="arch" type="xml">
             <tree string="Single Source Requisition">
                 <field name="name"/>
-                <field name="initiator"/>
-                <field name="supplier_id"/>
-                <field name="estimated_commencement_date"/>
-                <field name="estimated_delivery_date"/>
+                <field name="initiator" readonly="state =='done'"/>
+                <field name="supplier_id" readonly="state =='done'"/>
+                <field name="estimated_commencement_date" readonly="state =='done'"/>
+                <field name="estimated_delivery_date" readonly="state =='done'"/>
                 <field name="state" widget="badge" decoration-success="state == 'approval_pending' or state == 'done'"
                        decoration-warning="state == 'cancel'" decoration-info="state == 'draft'"/>
             </tree>

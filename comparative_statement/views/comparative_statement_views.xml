@@ -71,7 +71,7 @@
                             </field>
                         </page>
                         <page string="Approval History">
-                                <field name="cs_approval_history_ids">
+                                <field name="cs_approval_history_ids" readonly="1">
                                     <tree editable="bottom" create="false" delete="false">
                                         <field name="create_date" string="Date"/>
                                         <field name="stage_id"/>
