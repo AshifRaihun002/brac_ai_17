@@ -58,7 +58,10 @@ class BreedingLine(models.Model):
     def _compute_expected_delivery_date(self):
         for rec in self:
             if rec.pregnancy_result == 'positive' and rec.date:
-                rec.expected_delivery_date = rec.date + timedelta(days=280)
+                if rec.breeding_id.animal_id.animal_type == 'bull_mother':
+                    rec.expected_delivery_date = rec.date + timedelta(days=280)
+                elif rec.breeding_id.animal_id.animal_type == 'buck_mother':
+                    rec.expected_delivery_date = rec.date + timedelta(days=150)
             else:
                 rec.expected_delivery_date = False
 
