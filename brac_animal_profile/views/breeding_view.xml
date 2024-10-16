@@ -87,6 +87,7 @@
     <menuitem id="root_breeding_menu"
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Breeding"
+              groups="brac_animal_profile.group_animal_breeding_user"
               sequence="33"/>
 
     <menuitem id="breeding_menu"

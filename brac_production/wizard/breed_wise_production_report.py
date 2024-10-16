@@ -149,3 +149,11 @@ class BreedwiseProductionReportWizard(models.TransientModel):
             data = self.action_fetch_data()
             return report.report_action(self, data=data)
 
+    # xl-report : breed wise(monthly+daily)
+    def print_xl_breed_report(self):
+        report = self.env.ref("brac_production.action_xl_breed_production_report")
+        data = self.action_fetch_data()
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
+
