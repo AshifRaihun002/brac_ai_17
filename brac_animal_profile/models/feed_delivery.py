@@ -111,6 +111,7 @@ class FeedDeliveryLine(models.Model):
     feed_delivery_id = fields.Many2one('feed.delivery', string="Feed Delivery")
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, help="Animal ID of the Animal")
     animal_name = fields.Char(related="animal_id.animal_name", string="Name", help="Name of the Animal")
+    bull_station_id = fields.Many2one('bull.station', related='animal_id.bull_station_id', string="Bull Station")
     blood_percentage_id = fields.Many2one('blood.percentage', related='animal_id.blood_percentage_id',
                                           string="Blood Percentage")
     breed_id = fields.Many2one('animal.breed', related="animal_id.breed_id", string="Breed", help="Breed of the Animal")
