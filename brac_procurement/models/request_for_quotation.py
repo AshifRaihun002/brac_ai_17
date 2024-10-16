@@ -263,7 +263,7 @@ class RequestForQuotation(models.Model):
     ],
         string='Procurement Method',
         tracking=True,
-        required=True
+        required=True,  default='quotation_method'
     )
     remarks = fields.Text(translate=True)
 

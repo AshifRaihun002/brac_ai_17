@@ -82,7 +82,11 @@
 
                             <!-- Reference and Date Section -->
                             <p>
-                                <strong>Reference:</strong>
+                                <strong>Code:</strong>
+
+                            </p>
+                            <p>
+                                <strong>Voucher No:</strong>
                                 <t t-esc="doc.name"/>
                             </p>
                             <p>
@@ -93,10 +97,12 @@
                             <!-- Explanation Section -->
                             <div>
                                 <p>
-                                    <strong>Explanation:</strong>
-                                </p>
+                                    <strong>Project:</strong>
+                                <t t-esc="doc.company_id.name"/>
+                               </p>
                                 <p>
-                                    <t t-esc="doc.description"/>
+                                    <strong>Location:</strong>
+                                    <t t-esc="doc.company_id.street"/>
                                 </p>
                             </div>
 
@@ -128,7 +134,7 @@
                                             <t t-esc="doc.description"/>
                                         </td>
                                         <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.account_id.name"/>
+                                            <t t-esc="doc.deb_account_id.display_name"/>
                                         </td>
                                         <td style="border: 1px solid #000; padding: 8px;">
                                             <t t-esc="doc.account_id.code"/>
@@ -181,8 +187,8 @@
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
                                     </tr>
-                                     <br/>
-                                     <br/>
+                                    <br/>
+                                    <br/>
                                     <!-- Total Section -->
                                     <tr style="border: 1px solid #000;">
                                         <td colspan="4" style="text-align:right; border: 1px solid #000; padding: 8px;">

@@ -49,7 +49,7 @@ class ReqOrderWizard(models.TransientModel):
         ('ltm', 'LTM'),
         ('dp-ss', 'DP-SS'),
         ('otm', 'OTM'),
-    ], string='Purchase Type', required=True)
+    ], string='Purchase Type', required=True,  default='quotation_method')
 
 
 

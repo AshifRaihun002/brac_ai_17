@@ -515,3 +515,27 @@ class SalesReportWizard(models.TransientModel):
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
             return report.report_action(self, data=data)
+
+    # print excel-report(for SO - monthly only):
+    def print_xlxs_report(self):
+        if self.report_type == 'monthly' and self.is_details == False:
+            report = self.env.ref("sales_requisition.brac_sales_order_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
+
+        # print excel-report(for SO - weekly only):
+        elif self.report_type == 'weekly' and self.is_details == False:
+            report = self.env.ref("sales_requisition.brac_sales_order_weekly_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
+
+        elif self.is_details == True:
+            report = self.env.ref("sales_requisition.brac_detailed_sales_order_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action

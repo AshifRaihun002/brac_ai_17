@@ -13,12 +13,12 @@
                             name="approve_cs"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done')"/>
+                            invisible="state in ('done')" groups="comparative_statement.group_cs_manager"/>
                     <button string="Send Back"
                             name="send_back_note"
                             type="object"
                             class="oe_highlight btn btn-info"
-                            invisible="state in ('confirm','done')" />
+                            invisible="state in ('confirm','done')" groups="comparative_statement.group_cs_manager"/>
                     <button string="Confirm"
                             name="confirm"
                             type="object"

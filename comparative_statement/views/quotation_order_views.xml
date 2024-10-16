@@ -11,17 +11,17 @@
                             invisible="state not in ('draft')"/>
                     <button string="Approve" name="approved" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state not in ('confirm')"/>
+                            invisible="state not in ('confirm')" groups="comparative_statement.group_qo_manager"/>
                     <button string="Cancel" name="cancel" type="object"
                             class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"/>
                     <button string="Price Negotiation" name="price_negotiation" type="object"
-                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')"/>
+                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')" groups="comparative_statement.group_qo_manager"/>
                     <button string="PO Generate" name="po_generate" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0"/>
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0" groups="comparative_statement.group_qo_manager"/>
                     <button string="Create FA" name="create_fa" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'" groups="comparative_statement.group_qo_manager"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirm,done"
                            readonly="1"/>
@@ -127,6 +127,25 @@
         <field name="res_model">cs.quotation.order</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_quotation_order_tree"/>
+    </record>
+
+
+    <record id="framework_agreement_form_inherit" model="ir.ui.view">
+        <field name="name">Framework Agreement Line</field>
+        <field name="model">framework.agreement</field>
+        <field name="inherit_id" ref="brac_procurement.view_framework_agreement_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='vendor_contract_person_phone']" position="after">
+                <field name="quotation_order_id" widget="many2one" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
+                <field name="qo_id" column_invisible="1"/>
+                <field name="qo_line_id" column_invisible="1"/>
+            </xpath>
+
+        </field>
     </record>
 
 </odoo>

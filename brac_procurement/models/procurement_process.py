@@ -163,7 +163,7 @@ class ProcurementProcess(models.Model):
         ('otm', 'OTM'),
     ],
         string='Procurement Method',
-        required=True
+        required=True, default='quotation_method'
     )
     remarks = fields.Text(translate=True)
 
@@ -215,10 +215,10 @@ class ProcurementProcess(models.Model):
 
     @api.depends('state')
     def compute_rfq_line_ids(self):
-        self.ensure_one()
-        self.rfq_count = self.env['request.for.quotation'].search_count(
-            [('procurement_id.id', '=', self.id)]
-        )
+        for record in self:  # Loop through each record in case of multiple records
+            record.rfq_count = self.env['request.for.quotation'].search_count(
+                [('procurement_id', '=', record.id)]  # Use 'procurement_id' directly
+            )
 
     def action_get_rfq_lines(self):
         self.ensure_one()
@@ -397,34 +397,6 @@ class ProcurementProcess(models.Model):
 
     def action_generate_rfq(self):
         """Note:: Need to implemented target current view redirect rfq"""
-        # return_ = {
-        #     'type': 'ir.actions.act_window',
-        #     'name': _('Request for Quotation'),
-        #     'res_model': 'request.for.quotation',
-        #     'target': 'current',
-        #     'view_mode': 'form',
-        #     'view_type': 'form',
-        #     'context': {
-        #         'name': self.env['ir.sequence'].next_by_code('request.for.quotation', datetime.today()) or '/',  # Set the name of the RFQ
-        #         'lot_number': self.lot_number,
-        #         'initiator': self.initiator.id,  # Set the initiator
-        #         'requisition_date': fields.Date.today(),  # Set the requisition date
-        #         'req_ids': self.requisition_ids,
-        #         'state': 'draft',  # Initial state of the RFQ
-        #         'procurement_method': self.procurement_method,  # Set the procurement method
-        #         'procurement_id': self.id,  # Link to procurement process if necessary
-        #         'line_ids':[(0, 0, {
-        #                 'rfq_id': self.id,
-        #                 'lot_id': line.id,
-        #                 'product_id': line.product_id.id,
-        #                 'specification': line.specification,
-        #                 'product_qty': line.product_uom_qty,
-        #                 'unit_of_measure': line.uom_id.id,
-        #                 'price_unit': line.price_unit,
-        #                 'price_subtotal': line.product_uom_qty * line.price_unit,
-        #                 'requisition_line_id': line.requisition_line_id.id
-        #             }) for line in self.line_ids]
-        # }}
 
         # Loop through each procurement process
         for procurement in self:
@@ -450,7 +422,7 @@ class ProcurementProcess(models.Model):
                     'product_id': line.product_id.id,  # Product
                     'specification': line.specification,
                     'product_uom_qty': line.product_uom_qty,  # Quantity
-                    ''
+                    'budget_code': line.budget_code.id,
                     'price_unit': line.price_unit,  # Unit price
                     'uom_id': line.uom_id.id,  # Unit of measure
                     'remarks': line.remarks,
