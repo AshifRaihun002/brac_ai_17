@@ -26,5 +26,6 @@
               parent="brac_animal_profile.root_brac_animal_menu"
               action="action_milk_production"
               name="Milk Production"
+              groups="brac_animal_profile.group_animal_milk_production_user"
               sequence="45"/>
 </odoo>
