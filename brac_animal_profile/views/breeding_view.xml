@@ -20,8 +20,8 @@
                     <group>
                         <group string="General Information">
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}" required="1"/>
-                            <field name="animal_id" domain="[('animal_type', '=', 'bull_mother'), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
-                                   string="Bull Mother" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" domain="[('animal_type', 'in', ('bull_mother', 'buck_mother')), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
+                                   string="Bull / Buck Mother" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="animal_name"/>
                             <field name="calf_animal_id" readonly="1"/>
                             <field name="mark_as_repeat_breeder"/>
@@ -87,6 +87,7 @@
     <menuitem id="root_breeding_menu"
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Breeding"
+              groups="brac_animal_profile.group_animal_breeding_user"
               sequence="33"/>
 
     <menuitem id="breeding_menu"

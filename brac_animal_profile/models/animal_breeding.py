@@ -25,6 +25,9 @@ class AnimalBreeding(models.Model):
 
     def button_create_calf(self):
         for record in self:
+            if record.calf_animal_id:
+                raise UserError(_('Calf already created!'))
+
             delivery_lines = record.breeding_line_ids.filtered(lambda line: line.type == 'delivery' and line.actual_delivery_date)
             if not delivery_lines:
                 raise UserError(_('No delivery task found in Breeding Lines!'))

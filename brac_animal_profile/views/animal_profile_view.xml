@@ -519,6 +519,14 @@
         <field name="model">animal.profile</field>
         <field name="arch" type="xml">
             <search string="Animals">
+                <field name="name" string="ID"/>
+                <field name="animal_name" string="Name"/>
+                <field name="bull_station_id" string="Bull Station"/>
+                <field name="shed_id" string="Shed"/>
+                <field name="breed_id" string="Breed"/>
+                <field name="blood_percentage_id" string="Blood Percentage"/>
+                <field name="purchase_order_id" string="Purchase Order"/>
+                <separator/>
                 <filter string="Bull" name="bull" domain="[('animal_type', '=', 'bull')]"/>
                 <filter string="Bull Mother" name="bull_mother" domain="[('animal_type', '=', 'bull_mother')]"/>
                 <filter string="Cow" name="cow" domain="[('animal_type', '=', 'cow')]"/>
