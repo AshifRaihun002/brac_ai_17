@@ -28,8 +28,7 @@ class StrawLossReport(models.Model):
                 'final_evaluation_loss': qc.qc_related_straw_loss,
                 'other_loss': qc.correction,  # Assuming correction accounts for other losses
                 'total_loss': qc.straw_loss_qty,
-                'straw_loss_percent': (
-                                                  qc.straw_loss_qty / qc.filling_sealing_qty_for_motility) * 100 if qc.filling_sealing_qty_for_motility else 0,
+                'straw_loss_percent': (qc.straw_loss_qty / qc.filling_sealing_qty_for_motility) * 100 if qc.filling_sealing_qty_for_motility else 0,
                 'actual_stored': qc.straw_stored_qty,
                 'remarks': qc.remarks or ''
             }
