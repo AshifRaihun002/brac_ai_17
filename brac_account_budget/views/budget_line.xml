@@ -9,13 +9,14 @@
             <xpath expr="//header" position="inside">
                 <button string="XLSX" name="get_xlsx_report" type="object"
                         invisible="budget_type !='budget_profitloss'"/>
+                <button class="btn btn-info" string="CAPEX xlsx" name="generate_capex_xlsx_report" type="object"
+                        invisible="budget_type !='budget_capex'"/>
             </xpath>
 
-
-            <xpath expr="//form//field[@name='user_id']" position="after">
-                <!-- Add the new selection field after company_id -->
-                <field name="budget_type"/>
-            </xpath>
+            <!--            <xpath expr="//form//field[@name='user_id']" position="after">-->
+            <!--                &lt;!&ndash; Add the new selection field after company_id &ndash;&gt;-->
+            <!--                <field name="budget_type"/>-->
+            <!--            </xpath>-->
 
 
             <xpath expr="//field[@name='analytic_account_id']" position="after">
@@ -24,7 +25,7 @@
                 <field name="year"/>
             </xpath>
             <xpath expr="//field[@name='analytic_account_id']" position="before">
-                <field name="account_head" column_invisible="parent.budget_type != 'budget_profitloss'"/>
+                <field name="account_head"/>
             </xpath>
             <xpath expr="//field[@name='general_budget_id']" position="attributes">
                 <attribute name="column_invisible">1</attribute>
@@ -33,6 +34,6 @@
             <!--              <attribute name="column_invisible">1 </attribute>-->
             <!--           </xpath>-->
 
-        </field>
-    </record>
+       </field>
+   </record>
 </odoo>
