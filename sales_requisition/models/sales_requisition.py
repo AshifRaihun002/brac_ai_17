@@ -62,7 +62,7 @@ class SalesRequisition(models.Model):
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),
                              ('material_saleable', 'Material Saleable'),
                              ('material_non_saleable', 'Material Non Saleable')],
-                            string="Type", required=True, default='material', readonly=True)
+                            string="Type", required=True, default='material_saleable', readonly=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
