@@ -2,7 +2,6 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from datetime import datetime
 
-
 SPLIT_METHOD = [
     ("equal", "Equal"),
     ("by_quantity", "By Quantity"),
@@ -68,6 +67,11 @@ class LandedCostTemplate(models.Model):
         default=lambda self: self.env.company,
     )
 
+    display_name = fields.Char(
+        compute="_compute_display_name",
+        store=True,
+    )
+
     _sql_constraints = [
         (
             "name",
@@ -86,7 +90,8 @@ class LandedCostTemplate(models.Model):
         """Ensure Cost Lines are provided"""
         without_cost_lines = self.filtered(lambda lc: not lc.cost_lines)
         if without_cost_lines:
-            raise ValidationError(_(f"No cost lines found!\n Invalid Landed Cost Templates: {without_cost_lines.mapped('name')}"))
+            raise ValidationError(
+                _(f"No cost lines found!\n Invalid Landed Cost Templates: {without_cost_lines.mapped('name')}"))
 
     @api.onchange("company_id")
     def _onchange_company(self):
@@ -112,10 +117,11 @@ class LandedCostTemplate(models.Model):
             ) or _("New")
         return super().create(vals_list)
 
-
     # def _compute_display_name(self):
+    #     """Compute and assign custom display name for each record."""
     #     for rec in self:
-    #         rec.display_name = f"Record - {rec.id}"
+    #         # Assign a custom display name based on the name and product information
+    #         rec.display_name = f"[{rec.name}] Estimated {rec.product_id.name} Landed Cost"
 
     def _compute_display_name(self):
         """Return custom display name for records."""
@@ -123,6 +129,7 @@ class LandedCostTemplate(models.Model):
             (rec.id, f"[{rec.name}] Estimated {rec.product_id.name} Landed Cost")
             for rec in self
         ]
+
 
 
 class LandedCostTemplateLine(models.Model):
@@ -156,10 +163,10 @@ class LandedCostTemplateLine(models.Model):
         string="Split Method",
         required=True,
         help="Equal : Cost will be equally divided.\n"
-        "By Quantity : Cost will be divided according to product's quantity.\n"
-        "By Current cost : Cost will be divided according to product's current cost.\n"
-        "By Weight : Cost will be divided depending on its weight.\n"
-        "By Volume : Cost will be divided depending on its volume.",
+             "By Quantity : Cost will be divided according to product's quantity.\n"
+             "By Current cost : Cost will be divided according to product's current cost.\n"
+             "By Weight : Cost will be divided depending on its weight.\n"
+             "By Volume : Cost will be divided depending on its volume.",
     )
     price_unit = fields.Monetary(
         "Cost",
@@ -194,6 +201,6 @@ class LandedCostTemplateLine(models.Model):
         product = self.product_id.product_tmpl_id
         self.account_id = product.get_product_accounts()["stock_input"]
         self.split_method = (
-            product.split_method_landed_cost or self.split_method or "equal"
+                product.split_method_landed_cost or self.split_method or "equal"
         )
         self.price_unit = self.product_id.standard_price or 0.0

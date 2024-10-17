@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
 
             <xpath expr="//button[@name='button_confirm'][1]" position="attributes">
-                <attribute name="invisible">state in ('draft','purchase','done')</attribute>
+                <attribute name="invisible">state in ('draft','purchase','done','sent')</attribute>
             </xpath>
 
             <xpath expr="//button[@name='button_confirm'][2]" position="attributes">
@@ -36,15 +36,16 @@
             <!--            </xpath>-->
 
             <xpath expr="//field[@name='currency_id']" position="after">
-                <field name="procurement_method" widget="selection" required="True"/>
+                <field name="procurement_method" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
             </xpath>
             <xpath expr="//field[@name='procurement_method']" position="after">
-                <field name="rfq_id" widget="many2one"/>
+<!--                readonly="quotation_order_id != 0"-->
+                <field name="rfq_id" widget="many2one" />
                 <field name="framework_agreement_id" invisible="1"/>
                 <field name="copy_from_rfq" options="{'no_create': False, 'no_open': False}"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="purchase_type" widget="selection" required="True"/>
+                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
             </xpath>
 
             <xpath expr="//field[@name='origin']" position="before">

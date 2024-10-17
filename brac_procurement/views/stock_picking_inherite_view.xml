@@ -24,7 +24,7 @@
             </xpath>
 
             <xpath expr="//field[@name='state']" position="before">
-                <field name="qc_state" widget="statusbar" statusbar_visible="qc_pending,qc_passed,qc_partial,qc_failed"
+                <field name="qc_state" widget="statusbar" statusbar_visible="qc_pending,qc_partial,qc_passed,qc_failed"
                        readonly="1" invisible="picking_type_code != 'incoming'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">

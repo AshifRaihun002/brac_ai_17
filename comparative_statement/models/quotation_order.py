@@ -192,8 +192,8 @@ class QuotationOrder(models.Model):
     def create_noal(self):
         """Generate NOAL with send context
         """
-        if self.rfq_id.procurement_method != 'framework_purchase':
-            raise ValidationError('You have to choose Framework Purchase in RFQ.')
+        # if self.rfq_id.procurement_method != 'framework_purchase':
+        #     raise ValidationError('You have to choose Framework Purchase in RFQ.')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Award Notification Let'),

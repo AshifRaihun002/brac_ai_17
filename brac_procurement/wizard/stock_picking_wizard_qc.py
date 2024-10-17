@@ -69,7 +69,7 @@ class StockPickingQCWizard(models.TransientModel):
         self.picking_id.pass_quantity = total_pass_qty
         self.picking_id.fail_quantity = total_fail_qty
         self.picking_id.hold_quantity = total_hold_qty
-        self.picking_id.is_qc_process = True
+        # self.picking_id.is_qc_process = True
 
         if total_pass_qty == picking_total_qty:
             self.picking_id.qc_state = 'qc_passed'

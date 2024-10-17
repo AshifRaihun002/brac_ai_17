@@ -185,7 +185,8 @@ class SingleSourceREQ(models.Model):
             self.line_ids = [(5, 0, 0)]
 
             # Fetch the products from the selected Purchase Requisition (req_id)
-            requisition_lines = self.req_id.line_ids  # Assuming line_ids in 'brac.purchase.requisition'
+            requisition_lines = self.req_id.line_ids,
+            requisition_id = self.req_id, # Assuming line_ids in 'brac.purchase.requisition'
 
             new_lines = []
             for line in requisition_lines:

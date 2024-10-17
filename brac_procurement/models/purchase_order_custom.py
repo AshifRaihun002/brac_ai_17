@@ -218,7 +218,7 @@ class PurchaseOrder(models.Model):
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
-            elif record.state == 'draft':
+            elif record.state in ('draft','sent'):
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
                 record.button_confirm()
 

@@ -31,7 +31,7 @@ class PurchaseRequisitionLine(models.Model):
         ondelete='restrict'
     )
     specification = fields.Text(
-        string='Specification'
+        string='Specification', required=True
     )
     product_uom_qty = fields.Float(
         string='Quantity',
@@ -52,11 +52,18 @@ class PurchaseRequisitionLine(models.Model):
         string='Unit Price',
         readonly=False
     )
+    uom_category_id = fields.Many2one(
+        comodel_name='uom.category',
+        string='UoM Category',
+        related='product_id.uom_id.category_id',
+        store=True,
+        readonly=True
+    )
+
     uom_id = fields.Many2one(
         comodel_name='uom.uom',
         string='Unit of Measure',
-        compute='_compute_uom_id',
-        store=True
+        required=True,  # Only show UoMs under the product's UoM category
     )
     subtotal = fields.Float(
         string='Approximate Cost',
@@ -93,9 +100,9 @@ class PurchaseRequisitionLine(models.Model):
         inverse_name='requisition_line_id',
         string='Purchase Order Line'
     )
-    po_product_qty = fields.Float(
-        string='PO Qty', default=0.0
-    )
+    # po_product_qty = fields.Float(
+    #     string='PO Qty', default=0.0
+    # )
     po_rec_qty = fields.Float(
         string='PO Received Qty',
         compute='compute_po_line_product_qty',
@@ -128,7 +135,8 @@ class PurchaseRequisitionLine(models.Model):
         """
         for line in self:
             total_qty = sum(
-                order_line.product_qty for order_line in line.purchase_order_line_ids if order_line.state != 'cancel')
+                order_line.product_qty for order_line in line.purchase_order_line_ids if
+                order_line.state != 'cancel' and order_line.product_id.id == line.product_id.id)
             line.po_quantity = total_qty
 
     @api.depends('rfq_line_ids.selected_qty')
@@ -141,15 +149,26 @@ class PurchaseRequisitionLine(models.Model):
                 line.product_uom_qty for line in rec.rfq_line_ids if line.product_id.id == rec.product_id.id
             )
 
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        """Update the UoM field based on the selected product."""
+        for record in self:
+            if record.product_id:
+                record.uom_id = record.product_id.uom_id.id  # Set UoM to the product's UoM
+                record.uom_category_id = record.product_id.uom_id.category_id  # Update UoM category
+            else:
+                record.uom_id = False
+                record.uom_category_id = False
+
     @api.depends('purchase_order_line_ids.qty_received', 'purchase_order_line_ids.product_qty')
     def compute_po_line_product_qty(self):
         for rec in self:
             rec.po_rec_qty = sum(
                 line.qty_received for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
             )
-            rec.po_product_qty = sum(
-                line.product_qty for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
-            )
+            # rec.po_product_qty = sum(
+            #     line.product_qty for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
+            # )
 
     def _compute_display_name(self):
         for rec in self:
@@ -268,7 +287,7 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
     assigned_date = fields.Datetime(string='Assigned Date')
     accepted_date = fields.Datetime(string='Accepted Date')
-    receive_date = fields.Datetime(string='Receive Date', required=True)
+    receive_date = fields.Date(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
@@ -317,7 +336,7 @@ class PurchaseRequisition(models.Model):
         required=True
     )
     department_name = fields.Many2one('hr.department', string='Department',
-                                      default=lambda self: self.env.user.department_id.id, readonly=True)
+                                      default=lambda self: self.env.user.department_id.id, readonly=False)
     requisition_date = fields.Date(
         string='Requisition Date ',
         required=True, help='requisition Date.',
@@ -453,9 +472,20 @@ class PurchaseRequisition(models.Model):
             self.env['req.approval.history'].create(history_data)
 
     def generate_procurement_process(self):
+        # Check that all selected requisitions are in the "done" state
+        if any(req.state != 'done' for req in self):
+            raise ValidationError(
+                _('You cannot create a Procurement Process for a requisition that is not in the "Done" state.')
+            )
 
+        # Reference to the form view for the procurement process
         res = self.env.ref('brac_procurement.view_procurement_process_form')
 
+        # Collect remarks from all requisitions and filter out False or None values
+        valid_remarks = filter(None, self.mapped('remarks'))
+        concatenated_remarks = ', '.join(valid_remarks)
+
+        # Prepare the result dictionary
         result = {
             'name': _('Procurement Process'),
             'view_type': 'form',
@@ -465,8 +495,8 @@ class PurchaseRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'target': 'current',
             'context': {
-                'default_requisition_ids': self.ids,
-                'default_remarks': self.remarks,
+                'default_requisition_ids': self.ids,  # List of selected requisition IDs
+                'default_remarks': concatenated_remarks,  # Use concatenated remarks
             },
         }
 
@@ -680,7 +710,7 @@ class PurchaseRequisition(models.Model):
             'view_type': 'form',
             'context': {
                 'default_req_id': self.id,
-                'default_initiator': self.initiator.id,
+                'default_initiator': self.initiator.employee_id.id,
                 'state': 'draft',
                 'default_line_ids': [
                     (0, 0, {
