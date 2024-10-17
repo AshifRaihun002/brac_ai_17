@@ -8,9 +8,10 @@ class PriceNegotiation(models.TransientModel):
     _description = "Price Negotiation"
 
     qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
+    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Product')
     product_qty = fields.Float(string='Quantity', digits='Product Unit of Measure')
     unit_price = fields.Float(string='Unit Price')
+    new_price = fields.Float(string='New Price')
 
     @api.model
     def create(self, vals):
@@ -22,12 +23,12 @@ class PriceNegotiation(models.TransientModel):
                 'qo_line_id': vals.get('qo_line_id'),
                 'user': self.env.user.id,
                 'old_price': qo_line_obj.price_unit,
-                'new_price': vals.get('unit_price')
+                'new_price': vals.get('new_price')
             }
         )
 
-        qo_line_obj.price_unit = vals.get('unit_price')
-        qo_line_obj.price_subtotal = vals.get('unit_price') * qo_line_obj.product_qty
+        qo_line_obj.price_unit = vals.get('new_price')
+        qo_line_obj.price_subtotal = vals.get('new_price') * qo_line_obj.product_qty
 
         return super(PriceNegotiation, self).create(vals)
 

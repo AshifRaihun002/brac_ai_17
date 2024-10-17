@@ -22,6 +22,7 @@ class QuotationOrder(models.Model):
         'request.for.quotation',
         string='Request For Quotation'
     )
+    procurement_method = fields.Selection(related='rfq_id.procurement_method', store=True)
     expected_delivery_date = fields.Date(
         string='Expected Delivery Date', tracking=True
     )
