@@ -69,8 +69,27 @@
                 <field name="days"/>
                 <field name="bull_station_id"/>
                 <field name="stage"/>
-<!--                <field name="is_delivered" widget="boolean_toggle"/>-->
+                <!--                <field name="is_delivered" widget="boolean_toggle"/>-->
                 <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_feed_delivery_line_tree" model="ir.ui.view">
+        <field name="name">feed.delivery.line.tree</field>
+        <field name="model">feed.delivery.line</field>
+        <field name="arch" type="xml">
+            <tree create="0" edit="0" delete="0">
+                <field name="animal_id"/>
+                <field name="animal_name"/>
+                <field name="bull_station_id"/>
+                <field name="shed_id"/>
+                <field name="stage"/>
+                <field name="blood_percentage_id"/>
+                <field name="breed_id"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+                <field name="uom_id"/>
             </tree>
         </field>
     </record>
@@ -82,9 +101,22 @@
         <field name="view_mode">tree,form</field>
     </record>
 
+    <record id="action_feed_delivery_line" model="ir.actions.act_window">
+        <field name="name">Animal Wise Feed Delivery</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">feed.delivery.line</field>
+        <field name="view_mode">tree</field>
+    </record>
+
     <menuitem id="feed_delivery_menu"
               parent="brac_animal_profile.root_feeding_menu"
               action="action_feed_delivery"
               name="Feed Delivery"
               sequence="15"/>
+
+    <menuitem id="feed_delivery_line_menu"
+              parent="brac_animal_profile.root_feeding_menu"
+              action="action_feed_delivery_line"
+              name="Animal wise Feed Delivery"
+              sequence="20"/>
 </odoo>

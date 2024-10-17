@@ -19,7 +19,7 @@ Long description of module's purpose
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
-                'joint_saving_scheme', 'quality_control', 'area_sales_center', 'brac_requisition'],
+                'joint_saving_scheme', 'quality_control', 'area_sales_center', 'brac_requisition', 'report_xlsx'],
 
     # always loaded
     'data': [
@@ -34,6 +34,8 @@ Long description of module's purpose
         'report/sales_requisition_wizard_month_report.xml',
         'report/detailed_brac_monthly_custom_sales_wizard_report.xml',
         'report/sales_requisition_wizard_week_report.xml',
+
+        'report/brac_evaporation_loss_report_wizard.xml',
 
         'views/views.xml',
         'views/templates.xml',
