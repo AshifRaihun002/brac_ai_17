@@ -318,13 +318,13 @@ class RequestForQuotation(models.Model):
         copy=True, ondelete='set null')
 
     tender_type = fields.Selection([
-        ('qm', "QM"),
+        ('quotation_method', "QM"),
         ('ltm', "LTM"),
-        ('dd', "DD"),
-        ('dp', "DP"),
-        ('fp', "FP"),
+        ('dp-ss', "DP-SS"),
+        ('direct_purchase', "DP"),
+        ('framework_purchase', "FP"),
+        ('otm', 'OTM'),
     ],
-        default='ltm',
         string="Template Type",
         required=True
     )
@@ -841,10 +841,19 @@ class TenderCommitteeFormation(models.Model):
         ('opening_committee', "Opening Committee"),
     ], default='opening_committee', string="Committee Type", required=False)
 
-    recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
-    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    employee_id = fields.Many2one(string='Recommender/Approver', comodel_name='hr.employee', store=True)
+    # approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
     com_email = fields.Char(string='Email')
     com_contract = fields.Char(string='Phone')
+
+    @api.onchange('employee_id')
+    def _onchange_employee_id(self):
+        if self.employee_id:
+            self.com_email = self.employee_id.work_email  # Assuming the field in hr.employee is 'work_email'
+            self.com_contract = self.employee_id.mobile_phone  # Assuming the field in hr.employee is 'mobile_phone'
+        else:
+            self.com_email = ''
+            self.com_contract = ''
 
 
 class RFQEvaluationCriteria(models.Model):

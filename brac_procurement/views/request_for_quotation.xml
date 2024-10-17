@@ -173,8 +173,8 @@
                             <page string="Tender Template">
                                 <group>
                                     <field name="brac_tender_template_id"
-                                           options="{'no_create': False, 'no_open': False}" widget=""/>
-                                    <field name="tender_type"/>
+                                           options="{'no_create': False, 'no_open': False}" widget="" domain="[('tender_template_type', '=', procurement_method)]"/>
+                                    <field name="tender_type" invisible="1"/>
                                     <field name="tender_doc"/>
                                 </group>
 
@@ -246,8 +246,8 @@
                                         <field name="member_type" widget="radio"/>
                                         <field name="request_type"/>
                                         <field name="committee_type"/>
-                                        <field name="recommender" widget="many2one"/>
-                                        <field name="approver" widget="many2one"/>
+                                        <field name="employee_id" widget="many2one"/>
+<!--                                        <field name="approver" widget="many2one"/>-->
                                         <field name="com_email" widget="email"/>
                                         refq_time_ext_id
                                         <field name="com_contract" widget="phone"/>
