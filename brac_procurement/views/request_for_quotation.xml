@@ -148,10 +148,10 @@
                                 <group>
                                     <field name="default_evaluation_criteria_ids" widget="many2many_checkboxes"
                                            string="Default Evaluation Criteria"/>
-                                    <field name="brac_evaluation_id">
+                                    <field name="additional_evaluation_criteria_ids">
                                         <tree string="Evaluation Criteria">
                                             <field name="name"/>
-                                            <field name="brac_evaluation_type"/>
+                                            <field name="evaluation_type"/>
                                         </tree>
                                     </field>
                                 </group>

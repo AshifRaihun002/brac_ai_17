@@ -297,15 +297,16 @@ class RequestForQuotation(models.Model):
         string="Approval History",
         copy=True, auto_join=True)
 
-    brac_evaluation_id = fields.One2many(
-        comodel_name='brac.rfq.evaluation.criteria',
-        inverse_name='rfq_id',
-        string="Evaluation Criteria",
-        copy=True,
-        auto_join=True
+    additional_evaluation_criteria_ids = fields.One2many(
+        'rfq.additional.evaluation.criteria',
+        'rfq_id', string='Additional Evaluation Criteria'
+    )
+    default_tender_criteria_ids = fields.Many2many(
+        'brac.tender.submission.criteria',
+        string='Default submission Criteria'
     )
     brac_tender_submission_id = fields.One2many(
-        comodel_name='brac.tender.submission.criteria',
+        comodel_name='rfq.additional.tender.submission.criteria',
         inverse_name='rfq_id',
         string="Tender Submission Criteria",
         copy=True,
@@ -401,10 +402,7 @@ class RequestForQuotation(models.Model):
     default_evaluation_criteria_ids = fields.Many2many(
         'brac.evaluation.criteria', string='Default Evaluation Criteria'
     )
-    default_tender_criteria_ids = fields.Many2many(
-        'brac.tender.submission.criteria',
-        string='Default submission Criteria'
-    )
+
     period_type = fields.Selection(
         [
             ('days', "Days"),
@@ -847,23 +845,58 @@ class TenderCommitteeFormation(models.Model):
     com_contract = fields.Char(string='Phone')
 
 
-class RFQEvaluationCriteria(models.Model):
-    _name = 'brac.rfq.evaluation.criteria'
-    _description = 'RFQ Evaluation Criteria'
+class RfqAdditionalEvaluationCriteria(models.Model):
+    _name = 'rfq.additional.evaluation.criteria'
 
-    name = fields.Char(string='Reference', required=True, copy=False)
-    brac_evaluation_type = fields.Selection([
+    name = fields.Char(string='Criteria name', required=True, copy=False)
+    rfq_id = fields.Many2one('request.for.quotation', string='RFQ')
+    evaluation_type = fields.Selection([
         ('financial', "Financial"),
         ('technical', "Technical"),
         ('legal', "Legal"),
     ], default='financial', string="Type", required=True)
-    select = fields.Boolean('Select', default=False)
 
+
+class RfqAdditionalTenderSubmissionCriteria(models.Model):
+    _name = 'rfq.additional.tender.submission.criteria'
+    _description = 'Additional Tender Evaluation Criteria'
+
+    name = fields.Char(string='Tender Criteria', required=True, copy=False)
+    tender_submission_type = fields.Selection(
+        [
+            ('both', "Both"),
+            ('farm', "Farm"),
+            ('individual', "Individual"),
+        ],
+        default='farm', string="Type", required=True
+    )
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
         string="RFQ Reference",
-        required=True,
+        required=False,
         index=True,
         copy=False
     )
-    qo_ids = fields.Many2one('cs.quotation.order', string='quotation id')
+
+
+#need to move further
+# class RFQEvaluationCriteria(models.Model):
+#     _name = 'brac.rfq.evaluation.criteria'
+#     _description = 'RFQ Evaluation Criteria'
+#
+#     name = fields.Char(string='Reference', required=True, copy=False)
+#     brac_evaluation_type = fields.Selection([
+#         ('financial', "Financial"),
+#         ('technical', "Technical"),
+#         ('legal', "Legal"),
+#     ], default='financial', string="Type", required=True)
+#     select = fields.Boolean('Select', default=False)
+#
+#     rfq_id = fields.Many2one(
+#         comodel_name='request.for.quotation',
+#         string="RFQ Reference",
+#         required=True,
+#         index=True,
+#         copy=False
+#     )
+#     qo_ids = fields.Many2one('cs.quotation.order', string='quotation id')

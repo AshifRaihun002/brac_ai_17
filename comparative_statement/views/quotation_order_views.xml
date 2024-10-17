@@ -78,20 +78,24 @@
                         </page>
                         <page string="Evaluation Criteria">
                             <group>
-                                <!-- Field for Default Submission Criteria (read-only) -->
-                                <field name="default_evaluation_criteria_ids">
-                                    <tree editable="bottom">
+                                <field name="evaluation_criteria_ids">
+                                    <tree editable="bottom" create="False">
                                         <field name="name"/>
-                                        <field name="brac_evaluation_type"/>
+                                        <field name="evaluation_type"/>
+                                        <field name="received"/>
+                                        <field name="attachment_id"/>
                                     </tree>
                                 </field>
-
-                                <!-- Field for Evaluation Criteria (read-only) -->
-                                <field name="brac_evaluation_id">
-                                    <tree editable="bottom">
+                            </group>
+                        </page>
+                        <page string="Tender Submission Criteria">
+                            <group>
+                                <field name="tender_submission_criteria_ids">
+                                    <tree editable="bottom" create="False">
                                         <field name="name"/>
-                                        <field name="brac_evaluation_type"/>
-                                        <field name="select"/>
+                                        <field name="tender_submission_type"/>
+                                        <field name="received"/>
+                                        <field name="attachment_id"/>
                                     </tree>
                                 </field>
                             </group>
