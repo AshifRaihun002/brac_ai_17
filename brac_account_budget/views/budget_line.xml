@@ -25,7 +25,7 @@
                 <field name="year"/>
             </xpath>
             <xpath expr="//field[@name='analytic_account_id']" position="before">
-                <field name="account_head" column_invisible="parent.budget_type != 'budget_profitloss'"/>
+                <field name="account_head"/>
             </xpath>
             <xpath expr="//field[@name='general_budget_id']" position="attributes">
                 <attribute name="column_invisible">1</attribute>

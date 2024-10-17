@@ -562,26 +562,41 @@ class BracAccountBudget(models.Model):
         }
 
     def prepare_capex_xls_data(self) -> dict:
+        """Prepare `budget_line` data for capex xlsx data and return as dict
+        NOTE:: Need to work on ``budget_percentage`` or need to calculate this variable value.
+        """
+
         budget_line = self.crossovered_budget_line
-        month_index_list = {}
+        row_data_dict = {}
+        month_list = []
         for line in budget_line:
-            month_index_list.update(
+            # Append month items in list for header
+            # month_list.append(line.month)
+
+            # Updated row data month wise
+            row_data_dict.update(
                 {
                     f'{MONTH_DICT.get(line.month)}_{line.year}': {
                         'month': line.month,
                         'year': line.year,
-                        'account_head': line.account_head,
+                        'account_head': line.account_head.name,
                         'budget': line.planned_amount,
+                        'budget_percentage': 0,
                         'actual': line.practical_amount,
-                        'actual_percentage': line.practical_amount,
-                        'Variance_percentage': line.practical_amount,
+                        'actual_percentage': ((line.practical_amount * 100) / line.planned_amount),
+                        'difference': line.planned_amount - line.practical_amount if line.practical_amount != 0 else 0,
+                        'Variance_percentage': 100 - ((line.practical_amount * 100) / line.planned_amount),
                     }
                 }
             )
-        return {}
+        # update month index in data dict
+        # row_data_dict.update({'month_name_list': month_list})
+        return row_data_dict
 
     @staticmethod
     def _format_capex_xls(data, sheet, workbook):
+        """This script generates an Excel report for the Budgeted Capital Expenditure of BRAC AI Enterprises."""
+
         # Define formats for header and numbers
         header_format = workbook.add_format(
             {
@@ -610,16 +625,14 @@ class BracAccountBudget(models.Model):
         sheet.set_row(1, 25)
 
         """Prepare sub header"""
-        """Note:: Need to dynamic header with month wise.
-        `month_name_list`:: Need to pass dynamic months name
-        """
         sheet.merge_range(2, 0, 3, 0, 'SL. No.', sub_header_format)
         sheet.merge_range(2, 1, 3, 1, 'Heads of Expenditure', sub_header_format)
         # Set Column Width
         sheet.set_column(1, 1, len('Heads of Expenditure') + 5, None)
 
         # Here goes to dynamic month name
-        month_name_list = ['January', 'February']
+        # month_name_list = [MONTH_DICT.get(name) for name in data.get('month_name_list')]
+        month_name_list = [name for name in data.keys()]
         month_col = 2
         for _, month_name in enumerate(month_name_list, start=2):
             # sheet.merge_range(2, 2, 2, 7, 'May-2024', sub_header_format)
@@ -632,11 +645,37 @@ class BracAccountBudget(models.Model):
             month_col += 6
         """End Prepare sub header"""
 
+        """Write row value here for SL and Heads of Expenditure"""
+        col_index = 0
+        row_index = 1
+        for index, row_data in enumerate(data, start=4):
+            sheet.write(index, col_index, row_index)
+            sheet.write(index, col_index+1, data.get(row_data, {}).get('account_head', 'N/A'))
+            row_index += 1
+
+        """Writes budget-related 
+        (budget, budget_percentage, actual, actual_percentage, difference, and Variance_percentage)
+        data to a spreadsheet based on month.
+        """
+        col2_index = 2
+        for index, row_data in enumerate(data, start=4):
+            sheet.write(index, col2_index, data.get(row_data, {}).get('budget', 'N/A') or 'N/A')
+            sheet.write(index, col2_index + 1, data.get(row_data, {}).get('budget_percentage', 'N/A'))
+            sheet.write(index, col2_index + 2, data.get(row_data, {}).get('actual', 'N/A'))
+            sheet.write(index, col2_index + 3, data.get(row_data, {}).get('actual_percentage', 'N/A'))
+            sheet.write(index, col2_index + 4, data.get(row_data, {}).get('difference', 'N/A'))
+            sheet.write(index, col2_index + 5, data.get(row_data, {}).get('Variance_percentage', 'N/A'))
+            col2_index += 6
+
     def generate_capex_xlsx_report(self):
+        """This function encapsulates the entire process of generating a CapEx budget report in Excel format,
+        formatting it, saving/downloading the report.
+        """
         data = self.prepare_capex_xls_data()
 
         output = io.BytesIO()
         workbook = xlsxwriter.Workbook(output, {'in_memory': True})
+        # Add Work Sheet with name
         sheet = workbook.add_worksheet('CAPEX Budget Report')
 
         self._format_capex_xls(data, sheet, workbook)
