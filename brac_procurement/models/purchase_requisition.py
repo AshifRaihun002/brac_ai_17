@@ -393,6 +393,16 @@ class PurchaseRequisition(models.Model):
         default=lambda self: self.env.user.company_id
     )
 
+    def get_rfq_action(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Request For Quotation',
+            'res_model': 'request.for.quotation',
+            'view_mode': 'tree,form',
+            'domain': [('req_ids', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
     @api.onchange('purchase_type')
     def _onchange_purchase_type(self):
         if self.purchase_type == 'local':

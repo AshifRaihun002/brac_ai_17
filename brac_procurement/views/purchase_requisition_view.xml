@@ -66,6 +66,12 @@
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
                     </header>
                     <sheet readonly="state == 'done'">
+                        <div class="oe_button_box" name="button_box">
+                        <button string="RFQ" class="oe_stat_button" type="object" icon="fa-file-text"
+                                name="get_rfq_action">
+                        </button>
+
+                    </div>
                         <group>
                             <field name="name"/>
                             <field name="initiator"/>
