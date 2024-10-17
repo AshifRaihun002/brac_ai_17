@@ -214,8 +214,8 @@ class RequestForQuotation(models.Model):
     )
     purchase_type = fields.Selection(
         [
-            ('local', 'Local'),
-            ('central', 'Central')
+            ('local', 'BS Own Purchase'),
+            ('central', 'Via Supply Chain')
         ],
         string='Purchase Type',
         default='local',
@@ -862,8 +862,8 @@ class RFQEvaluationCriteria(models.Model):
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
         string="RFQ Reference",
-        required=False,
+        required=True,
         index=True,
         copy=False
     )
-    qo_ids = fields.Many2one('cs.quotation.order')
+    qo_ids = fields.Many2one('cs.quotation.order', string='quotation id')

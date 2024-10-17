@@ -20,8 +20,8 @@ class PurchaseOrder(models.Model):
     )
 
     purchase_type = fields.Selection(
-        [('local', 'Local'),
-         ('central', 'Central')],
+        [('local', 'BS Own Purchase'),
+         ('central', 'Via Supply Chain')],
         string='Purchase Type',
         default='local',
         required=True
