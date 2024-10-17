@@ -102,7 +102,7 @@ class RequestForQuotationLine(models.Model):
         string='Delivery schedule'
     )
 
-    @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty')
+    @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty', 'rfq_id.copy_from_requisition')
     def compute_selected_qty(self):
         for rec in self:
             rec.selected_qty = sum(line.delivery_qty for line in rec.deliver_schedule_ids)
@@ -508,7 +508,7 @@ class RequestForQuotation(models.Model):
             if rec.copy_from_requisition:
                 rec.action_copy_from_requisition()
             else:
-                rec.delivery_schedule_ids.unlink()
+                rec.delivery_schedule_ids = [[6, 0, []]]
 
     @api.model
     def create(self, vals):

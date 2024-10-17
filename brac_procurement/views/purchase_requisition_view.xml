@@ -53,7 +53,7 @@
                                 string="Review"
                                 type="object"
                                 class="btn btn-warning"
-                                invisible="state not in ('done') or not is_user_approver"/>
+                                invisible="state not in ('done') or not is_user_approver or line_ids.po_quantity !=0"/>
                         <button string="Cancel"
                                 invisible="state in ('confirm','in_progress','done', 'cancel')"
                                 name="action_approval_cancel"
@@ -74,10 +74,10 @@
                     </div>
                         <group>
                             <field name="name"/>
-                            <field name="initiator"/>
-                            <field name="purchase_type" widget="radio"/>
-                            <field name="department_name"/>
-                            <field name="company_id"/>
+                            <field name="initiator" readonly="1" force_save="1"/>
+                            <field name="purchase_type" widget="radio" readonly="1" force_save="1"/>
+                            <field name="department_name" readonly="1" force_save="1"/>
+                            <field name="company_id" readonly="1" force_save="1"/>
                         </group>
 
                         <group>
@@ -89,22 +89,25 @@
                         <notebook>
                             <page string="Purchase Requisition Lines">
                                 <field name="line_ids" widget="section_and_note_one2many"
-                                       readonly="state in ('done', 'cancel')">
+                                       readonly="state =='done'">
                                     <tree editable="bottom" create="true" edit="true" delete="false"
                                           readonly="state == 'done'">
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
-                                        <field name="po_quantity"/>
                                         <field name="specification" readonly="state == 'done'"/>
+                                        <field name="uom_category_id" column_invisible="1"/>
                                         <field name="product_uom_qty"/>
-                                        <field name="po_product_qty" readonly="1" force_save="1" optional="hide"/>
-                                        <field name="po_rec_qty" readonly="1" force_save="1" optional="hide"/>
-                                        <field name="rfq_product_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="rfq_product_qty" readonly="1" force_save="1" optional="show"/>
+                                        <field name="po_quantity"/>
+                                        <field name="po_rec_qty" readonly="1" force_save="1" optional="show"/>
+<!--                                        <field name="po_product_qty" readonly="1" force_save="1" optional="hide"/>-->
+
+
                                         <field name="rfq_selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remaining_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="price_unit" readonly="state == 'done'" force_save="1"/>
-                                        <field name="uom_id"/>
+                                        <field name="uom_id" domain="[('category_id', '=', uom_category_id)]"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1"/>
                                         <field name="state" column_invisible="True"/>
