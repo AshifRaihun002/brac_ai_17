@@ -77,3 +77,6 @@ class BreedWiseProductionXlsx(models.AbstractModel):
             col += 1
 
         worksheet.write(row, col, grand_total, total_format)  # Grand total
+
+        for down_row in range(0, row + 1):
+            worksheet.set_row(down_row, 30)
