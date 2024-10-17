@@ -12,7 +12,8 @@ class CustomMonthSelection(models.Model):
          'A product can only have one target per month in a specific sales target.')
     ]
     name = fields.Char(string='Name')
-    month = fields.Selection(lambda self: self._get_month_selection())
+    # month = fields.Selection(lambda self: self._get_month_selection())
+    month = fields.Selection(selection='_get_month_selection', string='Month')
 
     @api.model
     def _get_month_selection(self):
@@ -93,9 +94,11 @@ class SalesTargetWizard(models.TransientModel):
             month_record = self.env['custom.month.selection'].search([])
             if month_record:
                 months_in_fiscal_year.extend(month_record.ids)
-            self.month_selection = [(6, 0, months_in_fiscal_year)]
+            # self.month_selection = [(6, 0, months_in_fiscal_year)]
+            self.write({'month_selection': [(6, 0, months_in_fiscal_year)]})
 
-        selected_months = self.month_selection
+        # selected_months = self.month_selection
+        selected_months = self.month_selection or self.env['custom.month.selection'].search([]).ids
         results = []
         selected_months_numbers = [int(month.month) for month in selected_months]
         # Define search domain based on the selected filters
@@ -169,8 +172,10 @@ class SalesTargetWizard(models.TransientModel):
                             achieved_value = line.target_achieved
                             aisp_data[zone_name][region_name][line.aisp_id.id][target_key] = target_value
                             aisp_data[zone_name][region_name][line.aisp_id.id][achieve_key] = achieved_value
+                            # aisp_data[zone_name][region_name][line.aisp_id.id][percent_key] = (achieved_value / target_value) * 100 if target_value else 0
                             aisp_data[zone_name][region_name][line.aisp_id.id][percent_key] = (
-                                                                                                      achieved_value / target_value) * 100 if target_value else 0
+                                                                                                      achieved_value / target_value) * 100 if target_value > 0 else 0
+
                             # if not line_data.get('total_target'):
                             #     line_data['total_target'] = target_value
                             # if not line_data.get('total_achieve'):
@@ -224,12 +229,28 @@ class SalesTargetWizard(models.TransientModel):
                 }
                 for month_int in selected_months_numbers:
                     month_name = calendar.month_name[int(month_int)].lower()
-                    line_data[month_name] = {}
-                    line_data[month_name]['week_names'] = []
-                    line_data[month_name]['week_data_list'] = []
+                    len_of_weeks[month_name] = 0
+                    week_names = ['week1', 'week2', 'week3', 'week4','week5']
+                    default_week_data_list = [
+                        {f"{week}_target": 0.0, f"{week}_achieve": 0.0,
+                         f"{week}_percentage": 0.0}
+                        for week in week_names
+                    ]
+                    default_week_data = {}
+                    for week in week_names:
+                        default_week_data[f"{week}_target"] = 0
+                        default_week_data[f"{week}_achieve"] = 0.0
+                        default_week_data[f"{week}_percentage"] = 0.0
+
+                    line_data[month_name] = {
+                        'week_names': week_names,
+                        'week_data_list': default_week_data_list,
+                        'week_data': default_week_data
+                    }
                 for line in sales_target.product_sales_target_line_ids:
+                    month_name = calendar.month_name[int(line.month)].lower()
+
                     if int(line.month) in selected_months_numbers:
-                        month_name = calendar.month_name[int(line.month)].lower()
                         if self.asc_type == 'weekly':
                             if line.weekly_target_lines:
                                 len_of_weeks[month_name] = len(line.weekly_target_lines)
@@ -249,21 +270,28 @@ class SalesTargetWizard(models.TransientModel):
                                         else:
                                             new_data[key] = value
                                 line_data[month_name]['week_data'] = new_data
+
+
                         else:
                             target_key = f'{month_name.lower()}_target'
                             achieve_key = f'{month_name.lower()}_achieve'
                             percent_key = f'{month_name.lower()}_percentage'
-                            if not line_data.get('target_key'):
+                            # if not line_data.get('target_key'):
+                            if target_key not in line_data:
                                 line_data[target_key] = 0
-                            if not line_data.get('achieve_key'):
+
+                            # if not line_data.get('achieve_key'):
+                            if achieve_key not in line_data:
                                 line_data[achieve_key] = 0
-                            if not line_data.get('percent_key'):
+                            # if not line_data.get('percent_key'):
+                            if percent_key not in line_data:
                                 line_data[percent_key] = 0
                             target_value = line.target_value
                             achieved_value = line.target_achieved
                             line_data[target_key] += target_value
                             line_data[achieve_key] += achieved_value
                             line_data[percent_key] = (achieved_value / target_value) * 100 if target_value else 0
+                            # if not line_data.get('total_target'):
                             if not line_data.get('total_target'):
                                 line_data['total_target'] = 0
                             if not line_data.get('total_achieve'):
@@ -299,7 +327,7 @@ class SalesTargetWizard(models.TransientModel):
         }
 
     def preview_pdf_taget_achieve(self, report_type: str = "qweb-html"):
-        if self.report_type == 'aisp':
+        if self.report_type == 'aisp' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
@@ -310,12 +338,13 @@ class SalesTargetWizard(models.TransientModel):
             return report.report_action(self)
 
         elif self.report_type == 'asc' and self.asc_type == 'weekly':
+            # breakpoint()
             report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
     def print_pdf_taget_achieve(self):
-        if self.report_type == 'aisp':
+        if self.report_type == 'aisp' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
 
@@ -351,10 +380,16 @@ class SalesTargetWizard(models.TransientModel):
             action.update({'close_on_report_download': True})
             return action
 
+        elif self.report_type == 'asc' and self.asc_type == 'weekly':
+            report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
+
         # elif self.report_type == 'asc' and self.asc_type == 'weekly':
         #     report = self.env.ref("sales_target.asc_weekly_target_achieve_report_xl_action")
         #     data = self.action_fetch_data()
         #     action = report.report_action(self, data)
         #     action.update({'close_on_report_download': True})
         #     return action
-

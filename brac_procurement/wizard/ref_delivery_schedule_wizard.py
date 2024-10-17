@@ -25,11 +25,11 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     assign_person = fields.Many2one('hr.employee', string='Assigned Person', required=True, ondelete='restrict')
     original_qty = fields.Float(string='Quantity', required=True, readonly=True)
-    selected_qty = fields.Float(string='Selected Quantity', required=True, readonly=True)
-    delivery_qty = fields.Float(string='Delivery Quantity', required=True, compute='_compute_remaining_qty',
-                                readonly=False)
-    assigned_date = fields.Datetime(string='Assigned Date', required=True)
-    accepted_date = fields.Datetime(string='Accepted Date', required=True)
+    selected_qty = fields.Float(string='Selected Quantity', readonly=True)
+    remaining_qty = fields.Float('remaining qty', compute='_compute_remaining_qty')
+    delivery_qty = fields.Float(string='Delivery Quantity')
+    assigned_date = fields.Datetime(string='Assigned Date')
+    accepted_date = fields.Datetime(string='Accepted Date')
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
@@ -38,7 +38,7 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
     def _compute_remaining_qty(self):
         for record in self:
             # Calculate the remaining quantity
-            record.delivery_qty = record.original_qty - record.selected_qty
+            record.remaining_qty = record.original_qty - record.selected_qty
 
     @api.constrains('delivery_qty')
     def _check_delivery_qty(self):
@@ -73,8 +73,3 @@ class RFQDeliveryScheduleWizard(models.TransientModel):
             'receive_date': self.receive_date,
             'delivery_place': self.delivery_place.id,
         })
-
-        # Update the selected quantity in the requisition line by adding the current delivery quantity
-        rfq_line = self.rfq_line
-        if rfq_line:
-            rfq_line.selected_qty += self.delivery_qty  # Increment the selected quantity

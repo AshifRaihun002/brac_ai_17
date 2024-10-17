@@ -13,7 +13,6 @@ class StageChangeWizard(models.TransientModel):
                               ('production', 'Production'),
                               ('breeding', 'Breeding'),
                               ('isolation', 'Isolation'),
-                              ('culling', 'Culling'),
                               ('dry', 'Dry'),
                               ('lactating', 'Lactating')], string="Stage")
     lactation_start_date = fields.Date(string='Lactation Start Date')

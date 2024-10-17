@@ -213,7 +213,7 @@
                                         <span t-field="schedule_line.assign_person.name"/>
                                     </th>
                                     <td t-attf-class="b-rm-l b-rm-b">Assigned Date:
-                                        <span t-esc="schedule_line.assigned_date.strftime('%m-%d-%Y')"/>
+                                        <span t-if="schedule_line.assigned_date" t-esc="schedule_line.assigned_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                 </tr>
 
@@ -222,7 +222,7 @@
                                         <span t-field="schedule_line.assign_person.mobile_phone"/>
                                     </th>
                                     <td t-attf-class="b-rm-l b-rm-t">Accepted Date:
-                                        <span t-esc="schedule_line.accepted_date.strftime('%m-%d-%Y')"/>
+                                        <span t-if="schedule_line.accepted_date" t-esc="schedule_line.accepted_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                 </tr>
 
@@ -242,17 +242,18 @@
                                         <t t-set="si" t-value="si+1"/>
                                     </td>
                                     <td colspan="2">
-                                        <span t-field="schedule_line.delivery_qty"/>
+                                        <span t-if="schedule_line.delivery_qty" t-field="schedule_line.delivery_qty"/>
                                     </td>
                                     <td colspan="2">
-                                        <span t-esc="schedule_line.receive_date.strftime('%m-%d-%Y')"/>
+                                        <span t-if="schedule_line.receive_date" t-esc="schedule_line.receive_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                     <td colspan="7">
-                                        <span t-field="schedule_line.source_location.name"/>,
-                                        <span t-field="schedule_line.source_location.company_id.street"/>,
+                                        <span t-if="schedule_line.delivery_place.name" t-esc="schedule_line.delivery_place.name"/>,
+                                        <span t-if="schedule_line.delivery_place.company_id.street"
+                                              t-esc="schedule_line.delivery_place.company_id.street"/>,
                                         Mobile:
-                                        <span t-if="schedule_line.source_location.company_id.mobile"
-                                              t-field="schedule_line.source_location.company_id.mobile"/>
+                                        <span t-if="schedule_line.delivery_place.company_id.mobile"
+                                              t-esc="schedule_line.delivery_place.company_id.mobile"/>
                                     </td>
                                 </tr>
                             </tbody>

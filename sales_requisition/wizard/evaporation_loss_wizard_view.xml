@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_evaporation_loss_wizard" model="ir.ui.view">
+            <field name="name">Evaporation Loss</field>
+            <field name="model">evaporation.loss.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Evaporation Loss">
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="warehouse_ids" widget="many2many_tags"/>
+                        <field name="is_monthly"/>
+                    </group>
+                    <footer>
+                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>
+                        <button name="action_preview_el_report" string="Preview EL-Report" type="object" class="btn-outline-warning"/>
+                        <button name="action_print_el_report" string="Print EL-Report" type="object" class="btn-outline-success"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+        <record id="action_evaporation_loss_report_wizard" model="ir.actions.act_window">
+            <field name="name">Evaporation Loss Report Wizard</field>
+            <field name="res_model">evaporation.loss.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_evaporation_loss_wizard"/>
+            <field name="target">new</field>
+        </record>
+
+
+        <menuitem id="menu_evaporation_loss_report"
+                  name="Evaporation Loss Report"
+                  parent="sales_requisition.menu_distribution"
+                  sequence="60"
+                  action="action_evaporation_loss_report_wizard"/>
+    </data>
+</odoo>

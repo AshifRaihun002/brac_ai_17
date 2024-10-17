@@ -122,7 +122,8 @@
                                                             </th>
                                                             <th class="text-center">
                                                                 Amount(tk)
-                                                                <t t-set="seen_items" t-value="seen_items + [month_week_pack[0]]"/>
+                                                                <t t-set="seen_items"
+                                                                   t-value="seen_items + [month_week_pack[0]]"/>
                                                             </th>
                                                         </t>
                                                     </t>
@@ -328,16 +329,15 @@
             <field name="paperformat_id" ref="sales_requisition.paperformat_brac_sales_report_wizard"/>
         </record>
 
-
-        <!--    for excel:aisp-->
-        <!--        <record id="brac_sales_order_report_xl_action" model="ir.actions.report">-->
-        <!--            <field name="name">Sales Excel-Report</field>-->
-        <!--            <field name="model">sales.target.wizard</field>-->
-        <!--            <field name="report_type">xlsx</field>-->
-        <!--            <field name="report_name">sales_requisition.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="report_file">sales_requisition.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="binding_model_id" ref="sales_requisition.model_sales_report_wizard"/>-->
-        <!--            <field name="binding_type">report</field>-->
-        <!--        </record>-->
+        <!--    for excel: SO(weekly)-->
+        <record id="brac_sales_order_weekly_report_xl_action" model="ir.actions.report">
+            <field name="name">Sales Excel-Report</field>
+            <field name="model">sales.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_requisition.weekly_sales_order_xlsx</field>
+            <field name="report_file">sales_requisition.weekly_sales_order_xlsx</field>
+            <field name="binding_model_id" ref="sales_requisition.model_sales_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
     </data>
 </odoo>

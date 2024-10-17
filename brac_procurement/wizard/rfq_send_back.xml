@@ -64,11 +64,7 @@
                         </group>
                     </sheet>
                     <footer>
-                        <button name="send_back_fp"
-                                string="Send Back FP"
-                                type="object"
-                                class="btn-primary"
-                                />
+                        <button name="send_back_fp" string="Send Back FP" type="object" class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>

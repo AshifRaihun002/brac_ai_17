@@ -22,10 +22,29 @@
 
             <xpath expr="//sheet/group[1]/group[1]/field[@name='product_id']" position="before">
                 <field name="production_type" readonly="state == 'done'" widget="radio"/>
-                <field name="planning_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
-                <field name="group_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
-                <field name="breed_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
-                <field name="animal_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
+                <field name="bull_station_id" options="{'no_create': True}" readonly="state == 'done'"/>
+                <field name="planning_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"
+                       invisible="production_type != 'semen_straw'"
+                       domain="[('bull_station_id', '=', bull_station_id)]" options="{'no_create': True}"/>
+                <field name="group_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"
+                       invisible="production_type != 'semen_straw'"
+                       options="{'no_create': True}" domain="[('bull_station_id', '=', bull_station_id)]"/>
+                <field name="breed_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"
+                       invisible="production_type != 'semen_straw'"
+                       options="{'no_create': True}"/>
+                <field name="animal_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"
+                       invisible="production_type != 'semen_straw'"
+                       options="{'no_create': True}"/>
+
+                <field name="straw_product_domain_ids" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='product_qty']" position="attributes">
+                <attribute name="force_save">1</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/div[1]/button[1]/field[@name='product_qty']" position="attributes">
+                <attribute name="force_save">1</attribute>
             </xpath>
 
             <xpath expr="//sheet/group[1]/group[1]/label[@for='product_qty']" position="attributes">
@@ -36,20 +55,24 @@
                 <field name="first_ejaculation_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
                 <field name="second_ejaculation_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
                 <field name="total_ejaculation_qty" groups="brac_production.group_brac_production_user" invisible="production_type != 'semen_straw'"/>
-                <field name="filling_sealing_printing_final_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
-                <field name="final_qc_qty" groups="brac_production.group_brac_production_qc_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
+                <field name="processing_unit_qty" groups="brac_production.group_brac_production_user" invisible="production_type != 'semen_straw'" readonly="True" force_save="1"/>
+                <field name="filling_sealing_printing_final_qty" groups="brac_production.group_brac_production_user" readonly="True" invisible="production_type != 'semen_straw'"/>
+                <field name="final_qc_qty" groups="brac_production.group_brac_production_qc_user" readonly="True" invisible="production_type != 'semen_straw'"/>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='product_id']" position="attributes">
+                <attribute name="domain">[('id', 'in', straw_product_domain_ids)]</attribute>
             </xpath>
 
             <xpath expr="//sheet/notebook/page[@name='components']" position="after">
                 <page name="processing_unit_tab" string="Processing Unit"
-                      invisible="production_type == 'semen_straw' and state not in ('semen_collection', 'processing_unit', 'filling_sealing_qc_fail', 'freezing_zone', 'processing_unit_mi', 'processing_unit_mi_fail', 'done') or production_type == 'other'"
+                      invisible="production_type == 'semen_straw' and state not in ('semen_collection', 'processing_unit', 'filling_sealing_qc_fail', 'freezing_zone', 'processing_unit_mi', 'processing_unit_mi_fail', 'to_close', 'done', 'progress') or production_type == 'other'"
                       groups="brac_production.group_processing_unit_user">
                     <group>
                         <group>
                             <field name="processing_unit_expected_straw_qty"
                                    groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="diluter_added" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
-                            <field name="semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="number_of_straw_printed" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                         </group>

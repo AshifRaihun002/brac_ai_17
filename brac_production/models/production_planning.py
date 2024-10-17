@@ -22,6 +22,7 @@ class ProductionPlanning(models.Model):
 
     year = fields.Selection(get_years(), string="Year", required=True, tracking=True,
                             help="Year of the Production Planning")
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     production_line_ids = fields.One2many('production.planning.line', 'planning_id')
 
     @api.model

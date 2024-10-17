@@ -1,12 +1,13 @@
 {
     'name': 'Brac Voucher Management',
-    'version': '1.0',
+    'version': '17.0.3.1',
+
     'category': 'Account',
     'sequence': 1,
     'summary': 'Manage Voucher Entry',
     'description': """Module for Brac AI Voucher Management.""",
     'author': 'Ashif',
-    'depends': ['base', 'hr', 'mail', 'analytic', 'account',],
+    'depends': ['base', 'hr', 'mail', 'analytic', 'account_accountant','loan_management'],
     'data': [
         'security/voucher_management_security.xml',
         'security/ir.model.access.csv',

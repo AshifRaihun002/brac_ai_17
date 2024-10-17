@@ -6,8 +6,9 @@ class AccountAsset(models.Model):
     _inherit = 'account.asset'
 
     internal_sequence = fields.Char(string='Internal Sequence', readonly=True, copy=False)
-    asset_user_id = fields.Many2one('res.users', string='Responsible User')
-    asset_location_id = fields.Many2one('stock.location', string='Asset Location')
+    asset_user_id = fields.Many2one('hr.employee', string='Responsible User')
+    asset_location_id = fields.Many2one('stock.warehouse', string='Asset Location')
+    department_id = fields.Many2one('hr.department', string='Department')
     short_code = fields.Char(string='Code', help='Short code of the Asset Model')
 
     def validate(self):
@@ -16,6 +17,8 @@ class AccountAsset(models.Model):
 
         # Generate the internal sequence for each asset if it's not already set
         for asset in self:
+            if not asset.asset_user_id or not asset.asset_location_id:
+                raise UserError(_('Please Select Asset Location and Asset User!'))
             if not asset.internal_sequence:
                 # Retrieve the short code from the model if available
                 if not asset.model_id:

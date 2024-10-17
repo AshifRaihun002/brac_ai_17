@@ -5,7 +5,7 @@
         <field name="model_id" ref="brac_animal_profile.model_animal_profile"/>
         <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
         </field>
-        <field name="groups" eval="[(4, ref('brac_animal_profile.group_animal_profile_user'))]"/>
+        <field eval="True" name="global" />
     </record>
 
     <record id="bull_station_wise_user_rule" model="ir.rule">
@@ -20,5 +20,101 @@
         <field name="model_id" ref="brac_animal_profile.model_bull_station"/>
         <field name="groups" eval="[Command.set([ref('base.group_erp_manager')])]"/>
         <field name="domain_force">[(1,'=',1)]</field>
+    </record>
+
+    <record id="feed_planning_warehouse_rule" model="ir.rule">
+        <field name="name">Feed Planning Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_feed_planning"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="name_approval_warehouse_rule" model="ir.rule">
+        <field name="name">Name Approval Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_name_approval"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="feed_delivery_warehouse_rule" model="ir.rule">
+        <field name="name">Feed Delivery Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_feed_delivery"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="feed_delivery_line_warehouse_rule" model="ir.rule">
+        <field name="name">Feed Delivery Line Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_feed_delivery_line"/>
+        <field name="domain_force">[('animal_id.bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="animal_breeding_warehouse_rule" model="ir.rule">
+        <field name="name">Animal Breeding Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_animal_breeding"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="deworming_schedule_warehouse_rule" model="ir.rule">
+        <field name="name">Deworming Schedule Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_deworming_schedule"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="vaccination_schedule_warehouse_rule" model="ir.rule">
+        <field name="name">Vaccination Schedule Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_vaccination_schedule"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="disease_history_warehouse_rule" model="ir.rule">
+        <field name="name">Disease History Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_disease_history"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="test_history_warehouse_rule" model="ir.rule">
+        <field name="name">Test History Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_test_history"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="animal_shed_warehouse_rule" model="ir.rule">
+        <field name="name">Animal Shed Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_animal_shed"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="embryo_transfer_group_warehouse_rule" model="ir.rule">
+        <field name="name">Embryo Transfer Group Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_embryo_transfer_group"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="embryo_transfer_warehouse_rule" model="ir.rule">
+        <field name="name">Embryo Transfer Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_animal_profile.model_embryo_transfer"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
     </record>
 </odoo>

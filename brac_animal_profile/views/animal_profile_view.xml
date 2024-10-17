@@ -54,7 +54,7 @@
                             <field name="product_id"/>
                         </group>
 
-                        <group string="Purchase Information">
+                        <group string="Purchase Information" invisible="type == 'in_situ'">
                             <field name="purchase_order_id"/>
                             <field name="purchase_date"/>
                         </group>
@@ -139,6 +139,7 @@
                                 <group string="Sire Information">
                                     <field name="sire_id"/>
                                     <field name="sire_name"/>
+                                    <field name="animal_profile_sire_id"/>
                                     <field name="sire_breed_id"/>
                                     <field name="sire_blood_percentage_id"/>
                                     <field name="sire_source"/>
@@ -155,6 +156,7 @@
                                 <group string="Dam Information">
                                     <field name="dam_id"/>
                                     <field name="dam_name"/>
+                                    <field name="animal_profile_dam_id"/>
                                     <field name="dam_breed_id"/>
                                     <field name="dam_blood_percentage_id"/>
                                     <field name="dam_source"/>
@@ -288,9 +290,9 @@
                                     <field name="date"/>
                                     <field name="body_weight"/>
                                     <field name="height"/>
-                                    <field name="testicular_size"/>
-                                    <field name="body_structure"/>
-                                    <field name="bcs_score"/>
+                                    <field name="testicular_size" column_invisible="parent.animal_type == 'bull_mother'"/>
+                                    <field name="body_structure" column_invisible="parent.animal_type == 'bull'"/>
+                                    <field name="bcs_score" column_invisible="parent.animal_type == 'bull_mother'"/>
                                     <field name="first_heat_date" column_invisible="parent.animal_type != 'heifer'"/>
                                     <field name="remarks"/>
                                 </tree>
@@ -343,16 +345,16 @@
                             </field>
                         </page>
 
-                        <page string="Feeding" name="feeding_tab">
-                            <field name="feeding_line_ids">
-                                <tree editable="bottom">
-                                    <field name="date"/>
-                                    <field name="product_id"/>
-                                    <field name="quantity"/>
-                                    <field name="uom_id"/>
-                                </tree>
-                            </field>
-                        </page>
+<!--                        <page string="Feeding" name="feeding_tab">-->
+<!--                            <field name="feeding_line_ids">-->
+<!--                                <tree editable="bottom">-->
+<!--                                    <field name="date"/>-->
+<!--                                    <field name="product_id"/>-->
+<!--                                    <field name="quantity"/>-->
+<!--                                    <field name="uom_id"/>-->
+<!--                                </tree>-->
+<!--                            </field>-->
+<!--                        </page>-->
 
                         <!--                        <page string="Milk Production" name="milk_production_tab"-->
                         <!--                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">-->
@@ -517,6 +519,14 @@
         <field name="model">animal.profile</field>
         <field name="arch" type="xml">
             <search string="Animals">
+                <field name="name" string="ID"/>
+                <field name="animal_name" string="Name"/>
+                <field name="bull_station_id" string="Bull Station"/>
+                <field name="shed_id" string="Shed"/>
+                <field name="breed_id" string="Breed"/>
+                <field name="blood_percentage_id" string="Blood Percentage"/>
+                <field name="purchase_order_id" string="Purchase Order"/>
+                <separator/>
                 <filter string="Bull" name="bull" domain="[('animal_type', '=', 'bull')]"/>
                 <filter string="Bull Mother" name="bull_mother" domain="[('animal_type', '=', 'bull_mother')]"/>
                 <filter string="Cow" name="cow" domain="[('animal_type', '=', 'cow')]"/>

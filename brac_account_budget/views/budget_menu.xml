@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!-- Inherit Form View to Modify it -->
+<odoo>
+    <menuitem id="brac_account_budget_menu" name="BRAC Budget"
+               web_icon="brac_account_budget,static/description/icon.png"
+              sequence="10"/>
+
+    <menuitem id="brac_account_budget_submenu" name="Budgets" parent="brac_account_budget.brac_account_budget_menu" sequence="1"
+              action="account_budget.act_crossovered_budget_view"/>
+
+    <menuitem id="brac_account_budget_configuration" name="Configuration" parent="brac_account_budget.brac_account_budget_menu" sequence="10"
+             />
+
+    <menuitem action="crossovered_budget_account_head_act_window" id="menu_budget_account_head_form"
+              parent="brac_account_budget.brac_account_budget_configuration" sequence="10"/>
+</odoo>

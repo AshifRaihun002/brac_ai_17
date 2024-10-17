@@ -10,7 +10,7 @@
                         <group>
                             <field name="requisition_id" invisible="1"/>
                             <field name="requisition_line" invisible="1"/>
-                            <field name="product_id" readonly="1"/>
+                            <field name="product_id" readonly="1" force_save="1"/>
                             <field name="uom_id"/>
                             <field name="assign_person"/>
                             <field name="original_qty"/>
@@ -23,7 +23,8 @@
                         </group>
                     </sheet>
                     <footer>
-                        <button name="action_create_delivery_schedule" string="Save Data" type="object" class="btn-primary"/>
+                        <button name="action_create_delivery_schedule" string="Save Data" type="object"
+                                class="btn-primary"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>
@@ -39,8 +40,6 @@
         </record>
 
 
-
-
         <record id="purchase_delivery_schedule_form" model="ir.ui.view">
             <field name="name">purchase.delivery.schedule.form</field>
             <field name="model">purchase.delivery.schedule.wizard</field>
@@ -50,15 +49,15 @@
                         <group>
                             <field name="purchase_id" invisible="0"/>
                             <field name="order_line" invisible="0"/>
-                            <field name="product_id" readonly="1"/>
-<!--                            <field name="uom_id"/>-->
+                            <field name="product_id" readonly="1" force_save="1"/>
+                            <!--                            <field name="uom_id"/>-->
                             <field name="assign_person"/>
                             <field name="quantity"/>
                             <field name="date"/>
                             <field name="delivery_place"/>
-<!--                            <field name="accepted_date"/>-->
-<!--                            <field name="receive_date"/>-->
-<!--                            <field name="delivery_place"/>-->
+                            <!-- <field name="accepted_date"/>-->
+                            <!-- <field name="receive_date"/>-->
+                            <!-- <field name="delivery_place"/>-->
                         </group>
                     </sheet>
                     <footer>

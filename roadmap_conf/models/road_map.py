@@ -5,15 +5,35 @@ from odoo import models, fields, api
 
 class InheritAnimalProfile(models.Model):
     _inherit = 'animal.profile'
-
+    _sql_constraints = [
+        ('unique_animal_roadmap', 'unique(roadmap_id, id)',
+         'An animal profile can only be assigned to one roadmap at a time!')
+    ]
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
     roadmap_start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
     roadmap_end_date = fields.Date(string='Roadmap End Date', tracking=True)
+    roadmap_history_ids = fields.One2many('animal.roadmap.history', 'animal_id', string='Roadmap Histories')
 
-    def unlink(self):
+    @api.onchange('roadmap_id')
+    def _change_history(self):
         for record in self:
             record.roadmap_end_date = fields.Date.today()
-        return super(InheritAnimalProfile, self).unlink()
+            road_map_history = self.env['animal.roadmap.history'].sudo()
+            road_map_history.create({
+                'animal_id': record.id,
+                'roadmap_id': record.roadmap_id,
+                'start_date': record.roadmap_end_date,
+                'end_date': record.roadmap_end_date,
+            })
+
+
+class AnimalRoadmapHistory(models.Model):
+    _name = 'animal.roadmap.history'
+
+    animal_id = fields.Many2one('animal.profile', string='Animal')
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
+    start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
+    end_date = fields.Date(string='Roadmap End Date')
 
 
 class RoadmapConf(models.Model):
@@ -34,7 +54,7 @@ class RoadmapConf(models.Model):
 
     # bull_information_ids = fields.One2many('animal.profile', 'roadmap_id', string='Bull Information')
     total_semen_straw = fields.Integer(string='Total Semen Straw', compute='_compute_total_semen_straw', store=True)
-    animal_profile_ids = fields.One2many('animal.profile', 'roadmap_id', string='Animal Profiles', tracking=True)
+    animal_profile_ids = fields.Many2many('animal.profile', 'roadmap_id', string='Animal Profiles', tracking=True)
 
     @api.model
     def create(self, vals):
@@ -56,3 +76,11 @@ class RoadmapConf(models.Model):
     def _compute_total_semen_straw(self):
         for record in self:
             record.total_semen_straw = sum(line.production_lot_id.product_qty for line in record.animal_profile_ids)
+            for bulls in record.animal_profile_ids:
+                road_map_history = self.env['animal.roadmap.history'].sudo()
+                road_map_history.create({
+                    'animal_id': bulls.id,
+                    'roadmap_id': record.id,
+                    'start_date': bulls.roadmap_end_date,
+                    'end_date': bulls.roadmap_end_date,
+                })

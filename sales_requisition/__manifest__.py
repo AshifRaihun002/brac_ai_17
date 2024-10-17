@@ -15,11 +15,11 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.9',
+    'version': '17.0.0.13',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
-                'joint_saving_scheme', 'quality_control', 'area_sales_center', 'brac_requisition'],
+                'joint_saving_scheme', 'quality_control', 'area_sales_center', 'brac_requisition', 'report_xlsx'],
 
     # always loaded
     'data': [
@@ -35,6 +35,8 @@ Long description of module's purpose
         'report/detailed_brac_monthly_custom_sales_wizard_report.xml',
         'report/sales_requisition_wizard_week_report.xml',
 
+        'report/brac_evaporation_loss_report_wizard.xml',
+
         'views/views.xml',
         'views/templates.xml',
         'views/distribution_view.xml',
@@ -42,12 +44,14 @@ Long description of module's purpose
         'views/market_return.xml',
         'views/damage_replacement_view.xml',
         'views/stock_picking_view.xml',
+        'views/distribution_line_view.xml',
         'data/sales_requisition_sequence.xml',
         'views/evaporation_loss_view.xml',
         'wizard/send_back_view.xml',
         'wizard/sale_order_wizard_view.xml',
         'wizard/sale_req_wizard_view.xml',
         'wizard/damage_replacement_wizard_view.xml',
+        'wizard/evaporation_loss_wizard_view.xml',
         'views/inherit_sale_order.xml'
     ],
     # only loaded in demonstration mode

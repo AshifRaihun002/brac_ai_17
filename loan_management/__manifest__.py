@@ -1,6 +1,6 @@
 {
     'name': 'Employee Loan Management',
-    'version': '1.0',
+    'version': '17.0.3.2',
     'category': 'Human Resources',
     'sequence': 1,
     'summary': 'Manage Employee Loans',

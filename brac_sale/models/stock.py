@@ -163,7 +163,7 @@ class BracStockMove(models.Model):
             # moves = self.filtered(lambda m: m.product_id == move.product_id)
             # sale_lines = moves._get_sale_order_lines()
             move.move_line_ids.unlink()
-            move.move_line_ids.create(self._create_move_lines_brac())
+            move.move_line_ids.create(move._create_move_lines_brac())
             # sale_lines.delivered_lot_ids = [6, 0, []]
             # if not sale_lines.delivered_lot_ids:
                 # free_reserved_lots = sale_lines.reserved_lot_ids.filtered(lambda s: s not in moves.move_line_ids.lot_id)

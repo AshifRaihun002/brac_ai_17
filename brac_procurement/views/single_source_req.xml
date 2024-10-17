@@ -21,6 +21,8 @@
 
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
                             invisible="state in ('confirm','done')"/>
+                    <button string="PO Generate" name="po_generate" type="object"
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done')"/>
                     <button string="Cancel"
                             invisible="state not in ('confirm','approval_pending')"
                             name="action_approval_cancel"
@@ -49,6 +51,8 @@
                             <field name="line_ids">
                                 <tree editable="bottom">
                                     <field name="product_id"/>
+                                    <field name="requisition_line_id" column_invisible="1"/>
+                                    <field name="requisition_id"/>
                                     <field name="specification"/>
                                     <field name="uom_id" readonly="1"/>
                                     <field name="product_uom_qty"/>
@@ -80,6 +84,7 @@
                         <page string="Single Source Justification">
                             <field name="justification_ids">
                                 <tree editable="bottom">
+                                    <field name="selection_reason" widget="boolean"/>
                                     <field name="name"/>
                                     <field name="reason" widget="text"/>
                                 </tree>

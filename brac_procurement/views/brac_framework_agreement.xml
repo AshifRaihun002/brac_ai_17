@@ -31,9 +31,15 @@
                             name="review"
                             type="object"
                             class="oe_highlight btn-warning" status="done"/>
-                    <button string="PO Generate" name="po_generate" type="object" class="oe_highlight"/>
+                    <button string="PO Generate" name="po_generate" type="object" class="oe_highlight" invisible="state not in ('done')"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                            <button string="PO" class="oe_stat_button" type="object" name="action_get_po"
+                                    icon="fa-list-ul">
+<!--                                <field string="Purchase Order" name="po_count" widget="statinfo"/>-->
+                            </button>
+                        </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -78,12 +84,15 @@
                             <field name="line_ids" context="{'default_fp_id': active_id}" readonly="state=='done'">
                                 <tree editable="bottom">
                                     <field name="rfq_line_ids" column_invisible="1"/>
+                                    <field name="rfq_id" column_invisible="1"/>
                                     <field name="lot_id"/>
                                     <field name="product_id"/>
                                     <field name="specification"/>
                                     <field name="product_uom_qty"/>
                                     <field name="uom_id"/>
                                     <field name="price_unit"/>
+<!--                                    <field name="qo_id" column_invisible="1"/>-->
+<!--                                    <field name="qo_line_id" column_invisible="1"/>-->
                                 </tree>
                             </field>
                         </page>

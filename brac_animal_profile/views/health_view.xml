@@ -9,9 +9,23 @@
                     <field name="picking_id" invisible="1"/>
 
                     <button name="button_deworming_done" type="object" string="Deworming Done" class="btn-info"
-                            invisible="picking_id != False"/>
+                            invisible="picking_id != False or state != 'done'"/>
+
+                    <button name="button_confirm" type="object" string="Confirm" class="btn-success"
+                            invisible="state != 'draft'"/>
+
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_stock_picking" type="object" class="oe_stat_button" icon="fa-bitbucket"
+                                invisible="picking_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Stock Picking</span>
+                            </div>
+                        </button>
+                    </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -19,13 +33,23 @@
                     </div>
                     <group>
                         <group>
-                            <field name="date"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="attachment"/>
-                            <field name="remarks"/>
-                            <field name="next_deworming_date"/>
-                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   readonly="state == 'done'"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
+                            <field name="animal_stage"/>
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   readonly="state == 'done'"/>
+                            <field name="doses" readonly="state == 'done'"/>
+                        </group>
+
+                        <group>
+                            <field name="attachment" readonly="state == 'done'"/>
+                            <field name="remarks" readonly="state == 'done'"/>
+                            <field name="next_deworming_date" readonly="state == 'done'"/>
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   readonly="state == 'done'"/>
                         </group>
                     </group>
                 </sheet>
@@ -42,13 +66,15 @@
         <field name="name">deworming.schedule.tree</field>
         <field name="model">deworming.schedule</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-success="state == 'done'" decoration-info="state == 'draft'">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="product_id"/>
                 <field name="remarks"/>
                 <field name="next_deworming_date"/>
+                <field name="state"/>
             </tree>
         </field>
     </record>
@@ -62,9 +88,23 @@
                     <field name="picking_id" invisible="1"/>
 
                     <button name="button_vaccination_done" type="object" string="Vaccination Done" class="btn-info"
-                            invisible="picking_id != False"/>
+                            invisible="picking_id != False or state != 'done'"/>
+
+                    <button name="button_confirm" type="object" string="Confirm" class="btn-success"
+                            invisible="state != 'draft'"/>
+
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_stock_picking" type="object" class="oe_stat_button" icon="fa-bitbucket"
+                                invisible="picking_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Stock Picking</span>
+                            </div>
+                        </button>
+                    </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -72,14 +112,24 @@
                     </div>
                     <group>
                         <group>
-                            <field name="vaccination_due_date"/>
-                            <field name="date"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="attachment"/>
-                            <field name="remarks"/>
-                            <field name="next_vaccination_date"/>
-                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="vaccination_due_date" readonly="state == 'done'"/>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   readonly="state == 'done'"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
+                            <field name="animal_stage"/>
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   readonly="state == 'done'"/>
+                            <field name="doses" readonly="state == 'done'"/>
+                        </group>
+
+                        <group>
+                            <field name="attachment" readonly="state == 'done'"/>
+                            <field name="remarks" readonly="state == 'done'"/>
+                            <field name="next_vaccination_date" readonly="state == 'done'"/>
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   readonly="state == 'done'"/>
                         </group>
                     </group>
                 </sheet>
@@ -96,13 +146,17 @@
         <field name="name">vaccination.schedule.tree</field>
         <field name="model">vaccination.schedule</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-info="state == 'draft'" decoration-success="state == 'done'">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
+                <field name="animal_stage"/>
                 <field name="product_id"/>
+                <field name="doses"/>
                 <field name="remarks"/>
                 <field name="next_vaccination_date"/>
+                <field name="state"/>
             </tree>
         </field>
     </record>
@@ -121,7 +175,10 @@
                     </div>
                     <group>
                         <group>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
+                            <field name="animal_state"/>
                             <field name="date_start"/>
                             <field name="date_end"/>
                             <field name="findings"/>
@@ -149,7 +206,9 @@
             <tree>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
+                <field name="animal_state"/>
                 <field name="date_start"/>
                 <field name="date_end"/>
                 <field name="findings"/>
@@ -175,7 +234,9 @@
                     <group>
                         <group>
                             <field name="date"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="test_name"/>
                             <field name="test_result" widget="radio"/>
                             <field name="attachment"/>
@@ -200,10 +261,45 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="date"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="test_name"/>
                 <field name="remarks"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="deworming_search_view" model="ir.ui.view">
+        <field name="name">deworming.schedule.search</field>
+        <field name="model">deworming.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter string="Quarantine" name="quarantine" domain="[('animal_stage', '=', 'quarantine')]"/>
+                <filter string="Rearing" name="rearing" domain="[('animal_stage', '=', 'rearing')]"/>
+                <filter string="Trial" name="trial" domain="[('animal_stage', '=', 'trial')]"/>
+                <filter string="Production" name="production" domain="[('animal_stage', '=', 'production')]"/>
+                <filter string="Breeding" name="breeding" domain="[('animal_stage', '=', 'breeding')]"/>
+                <filter string="Isolation" name="isolation" domain="[('animal_stage', '=', 'isolation')]"/>
+                <filter string="Dry" name="dry" domain="[('animal_stage', '=', 'dry')]"/>
+                <filter string="Lactating" name="lactating" domain="[('animal_stage', '=', 'lactating')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="vaccination_search_view" model="ir.ui.view">
+        <field name="name">vaccination.schedule.search</field>
+        <field name="model">vaccination.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter string="Quarantine" name="quarantine" domain="[('animal_stage', '=', 'quarantine')]"/>
+                <filter string="Rearing" name="rearing" domain="[('animal_stage', '=', 'rearing')]"/>
+                <filter string="Trial" name="trial" domain="[('animal_stage', '=', 'trial')]"/>
+                <filter string="Production" name="production" domain="[('animal_stage', '=', 'production')]"/>
+                <filter string="Breeding" name="breeding" domain="[('animal_stage', '=', 'breeding')]"/>
+                <filter string="Isolation" name="isolation" domain="[('animal_stage', '=', 'isolation')]"/>
+                <filter string="Dry" name="dry" domain="[('animal_stage', '=', 'dry')]"/>
+                <filter string="Lactating" name="lactating" domain="[('animal_stage', '=', 'lactating')]"/>
+            </search>
         </field>
     </record>
 
