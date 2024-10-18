@@ -15,11 +15,35 @@ class ProcurementPlanLine(models.Model):
     product_uom_qty = fields.Float(string='Quantity', required=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+    uom_category_id = fields.Many2one(
+        comodel_name='uom.category',
+        string='UoM Category',
+        related='product_id.uom_id.category_id',
+        store=True,
+        readonly=True
+    )
+
+    uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Unit of Measure',
+        required=True,  # Only show UoMs under the product's UoM category
+    )
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
         for line in self:
             line.subtotal = line.product_uom_qty * line.price_unit
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        """Update the UoM field based on the selected product."""
+        for record in self:
+            if record.product_id:
+                record.uom_id = record.product_id.uom_id.id  # Set UoM to the product's UoM
+                record.uom_category_id = record.product_id.uom_id.category_id  # Update UoM category
+            else:
+                record.uom_id = False
+                record.uom_category_id = False
 
 
 class ProcurementPlan(models.Model):
@@ -28,7 +52,8 @@ class ProcurementPlan(models.Model):
     _description = 'Procurement Plan'
 
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, tracking=True, default='/')
-    initiator = fields.Many2one('res.users', string='Initiator', auto_join=True)
+    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,
+                                readonly=True)
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year')
     date_from = fields.Date(string='Start Date', required=True, help='Start Date, included in the fiscal year.')
     date_to = fields.Date(string='End Date', required=True, help='End Date, included in the fiscal year.')
@@ -74,6 +99,9 @@ class ProcurementPlan(models.Model):
         vals['name'] = new_seq
         return super(ProcurementPlan, self).create(vals)
 
+
+
+
     def confirm(self):
         for record in self:
             if record.state == 'cancel':
@@ -96,6 +124,13 @@ class ProcurementPlan(models.Model):
             'product_uom_qty': 0,
             'price_unit': 0,
         })
+
+    @api.onchange('fiscal_year')
+    def _onchange_fiscal_year(self):
+        if self.fiscal_year:
+            # Automatically set the date_from and date_to based on the selected fiscal_year
+            self.date_from = self.fiscal_year.date_from
+            self.date_to = self.fiscal_year.date_to
 
     @api.model
     def _default_product_id(self):

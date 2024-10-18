@@ -37,6 +37,10 @@
                 <attribute name="invisible"> move_type == 'in_invoice' or state in ('draft','posted','cancelled')</attribute>
             </xpath>
 
+            <xpath expr="//button[@name='button_draft']" position="attributes">
+                <attribute name="groups">account.group_account_manager</attribute>
+            </xpath>
+
             <!-- Add a field for current approval stage in the header -->
 
             <!-- Add a button to trigger the invoice approval process -->

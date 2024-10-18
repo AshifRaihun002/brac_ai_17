@@ -48,6 +48,44 @@
             <field name="category_id" ref="module_category_quotation_order"/>
         </record>
 
+        <!-- Quotation Evaluation Criteri -->
+        <record id="module_quotation_evaluation_criteria" model="ir.module.category">
+            <field name="name">Quotation Evaluation Criteria</field>
+            <field name="description">Module for QEC.</field>
+            <field name="sequence" eval="11"/>
+        </record>
+        <record id="group_qec_user" model="res.groups">
+            <field name="name">QEC User</field>
+            <field name="category_id" ref="module_quotation_evaluation_criteria"/>
+        </record>
+        <record id="group_qec_request" model="res.groups">
+            <field name="name">QEC Requester</field>
+            <field name="category_id" ref="module_quotation_evaluation_criteria"/>
+        </record>
+        <record id="group_qec_approve" model="res.groups">
+            <field name="name">QEC Approver</field>
+            <field name="category_id" ref="module_quotation_evaluation_criteria"/>
+        </record>
+
+        <!-- Quotation tender_submission Criteri -->
+        <record id="module_quotation_tender_submission_criteria" model="ir.module.category">
+            <field name="name">Quotation Tender Submission Criteria</field>
+            <field name="description">Module for TSC.</field>
+            <field name="sequence" eval="11"/>
+        </record>
+        <record id="group_tsc_user" model="res.groups">
+            <field name="name">TSC User</field>
+            <field name="category_id" ref="module_quotation_tender_submission_criteria"/>
+        </record>
+        <record id="group_tsc_request" model="res.groups">
+            <field name="name">TSC Requester</field>
+            <field name="category_id" ref="module_quotation_tender_submission_criteria"/>
+        </record>
+        <record id="group_tsc_approve" model="res.groups">
+            <field name="name">TSC Approver</field>
+            <field name="category_id" ref="module_quotation_tender_submission_criteria"/>
+        </record>
+
     </data>
 
 </odoo>
