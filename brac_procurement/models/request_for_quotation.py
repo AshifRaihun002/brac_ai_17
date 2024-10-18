@@ -327,7 +327,6 @@ class RequestForQuotation(models.Model):
         ('otm', 'OTM'),
     ],
         string="Template Type",
-        required=True
     )
 
     tender_doc = fields.Html(string='Tender Template', store=True)

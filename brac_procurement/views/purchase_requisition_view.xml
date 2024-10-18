@@ -42,18 +42,18 @@
                         <button string="Approve"
                                 name="approve_requisition"
                                 type="object"
-                                class="oe_highlight" invisible="state in ('done', 'cancel')"/>
+                                class="oe_highlight" invisible="state in ('done', 'cancel') or not is_user_approver" groups="brac_procurement.group_purchase_requisition_manager"/>
                         <button name="send_back_note"
                                 string="Send Back"
                                 type="object"
                                 class="btn btn-warning"
-                                invisible="state in ('draft','done', 'cancel') or not is_user_approver"/>
+                                invisible="state in ('draft','done', 'cancel') or not is_user_approver" groups="brac_procurement.group_purchase_requisition_manager"/>
 
                         <button name="review_requisition"
                                 string="Review"
                                 type="object"
                                 class="btn btn-warning"
-                                invisible="state not in ('done') or not is_user_approver or line_ids.po_quantity !=0"/>
+                                invisible="state not in ('done') or not is_user_approver or line_ids.po_quantity !=0" groups="brac_procurement.group_purchase_requisition_manager"/>
                         <button string="Cancel"
                                 invisible="state in ('confirm','in_progress','done', 'cancel')"
                                 name="action_approval_cancel"
@@ -75,7 +75,7 @@
                         <group>
                             <field name="name"/>
                             <field name="initiator" readonly="1" force_save="1"/>
-                            <field name="purchase_type" widget="radio" readonly="1" force_save="1"/>
+                            <field name="purchase_type" widget="radio" readonly="state in ('done','cancel','in_progress')" force_save="1"/>
                             <field name="department_name" readonly="1" force_save="1"/>
                             <field name="company_id" readonly="1" force_save="1"/>
                         </group>
