@@ -128,6 +128,7 @@ class PurchaseRequisitionLine(models.Model):
         store=True,
     )
 
+
     @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.state')
     def _compute_total_po_quantity(self):
         """
@@ -138,6 +139,12 @@ class PurchaseRequisitionLine(models.Model):
                 order_line.product_qty for order_line in line.purchase_order_line_ids if
                 order_line.state != 'cancel' and order_line.product_id.id == line.product_id.id)
             line.po_quantity = total_qty
+
+    @api.constrains('price_unit')
+    def _check_price_unit(self):
+        for rec in self:
+            if rec.price_unit <= 0:
+                raise ValidationError(_('Unit Price must be greater than 0. product: {}'.format(rec.product_id.name)))
 
     @api.depends('rfq_line_ids.selected_qty')
     def compute_rfq_product_qty(self):
@@ -332,7 +339,7 @@ class PurchaseRequisition(models.Model):
             ('central', 'Via Supply Chain')
         ],
         string='Purchase Type',
-        default='local',
+        default='central',
         required=True
     )
     department_name = fields.Many2one('hr.department', string='Department',
@@ -380,16 +387,16 @@ class PurchaseRequisition(models.Model):
         copy=True, auto_join=True
     )
 
-    stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
+    # stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
 
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
-        domain="[('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', stage_domain)]",
+        domain="[('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', purchase_type)]",
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', self.stage_domain)],
+            [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', 'central')],
             order="sequence asc",
             limit=1,
         ),
@@ -412,22 +419,30 @@ class PurchaseRequisition(models.Model):
         default=lambda self: self.env.user.company_id
     )
 
+    rfq_ids = fields.Many2many('request.for.quotation', compute='compute_rfq_ids')
+    rfq_count = fields.Integer(compute='compute_rfq_ids')
+
+    def compute_rfq_ids(self):
+        for rec in self:
+            rec.rfq_ids = self.line_ids.rfq_line_ids.mapped('rfq_id')
+            rec.rfq_count = len(self.line_ids.rfq_line_ids.mapped('rfq_id'))
+
     def get_rfq_action(self):
         return {
             'type': 'ir.actions.act_window',
             'name': 'Request For Quotation',
             'res_model': 'request.for.quotation',
             'view_mode': 'tree,form',
-            'domain': [('req_ids', '=', self.id)],
+            'domain': [('id', 'in', self.rfq_ids.ids)],
             'context': "{'create': False}"
         }
 
-    @api.onchange('purchase_type')
-    def _onchange_purchase_type(self):
-        if self.purchase_type == 'local':
-            self.stage_domain = 'local'
-        if self.purchase_type == 'central':
-            self.stage_domain = 'central'
+    # @api.onchange('purchase_type')
+    # def _onchange_purchase_type(self):
+    #     if self.purchase_type == 'local':
+    #         self.stage_domain = 'local'
+    #     if self.purchase_type == 'central':
+    #         self.stage_domain = 'central'
 
     @api.model
     def create(self, vals):
@@ -591,9 +606,8 @@ class PurchaseRequisition(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage and self.env.user in next_stage.user_ids:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
-                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
@@ -623,6 +637,10 @@ class PurchaseRequisition(models.Model):
                 'requisition_id': self.id,
             },
         }
+
+    def confirm_requisition(self):
+        for rec in self:
+            rec.state = 'approval_pending'
 
     # @api.depends('stage_id.user_ids')
     # def _compute_is_user_approver(self):

@@ -13,7 +13,7 @@
 
             <xpath expr="//field[@name='company_id']" position="after">
                 <field name="warehouse_id" readonly="state == 'done'"/>
-                <field name="date_required" readonly="state == 'done'"/>
+<!--                <field name="date_required" readonly="state == 'done'"/>-->
             </xpath>
 
 
