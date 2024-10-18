@@ -59,7 +59,7 @@ class AccountInvoiceCustom(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in next_stage.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -74,6 +74,8 @@ class AccountInvoiceCustom(models.Model):
 
                 # Create the approval history record
                 self.env['invoice.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'draft':
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
                 record.action_post()

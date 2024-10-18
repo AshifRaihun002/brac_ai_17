@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from datetime import datetime
 
 
@@ -82,7 +82,6 @@ class ProcurementPlan(models.Model):
                 record.message_post(body="Confirm the requisition.")
                 self.write({'state': 'confirm'})
 
-
     def action_approval_cancel(self):
         for records in self:
             if records.state == 'done':
@@ -134,7 +133,7 @@ class ProcurementPlan(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in next_stage.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -146,6 +145,8 @@ class ProcurementPlan(models.Model):
 
                 # Create the approval history record
                 self.env['proplan.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state

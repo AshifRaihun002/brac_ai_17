@@ -1,7 +1,7 @@
 import re
 
 from odoo import api, fields, models, SUPERUSER_ID, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class PurchaseOrder(models.Model):
@@ -208,7 +208,7 @@ class PurchaseOrder(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in next_stage.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -218,7 +218,9 @@ class PurchaseOrder(models.Model):
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
-            elif record.state in ('draft','sent'):
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            elif record.state in ('draft', 'sent'):
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
                 record.button_confirm()
 
