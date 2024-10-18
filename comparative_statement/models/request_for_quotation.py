@@ -41,7 +41,7 @@ class RFQOrders(models.Model):
                     'price_unit': qol.price_unit,
                     'price_subtotal': qol.price_subtotal,
                     'product_qty': rfq_line.product_uom_qty,
-                    }) for qol in quotation_order_lines
+                    }) for qol in quotation_order_lines if qol.cs_quotation_order_ids.state == 'done'
             ]
             cs_vals = {
                 'request_by_id': self.env.user.id,

@@ -3,7 +3,6 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_voucher_management_manager,access_voucher_management_manager,model_voucher_entry,group_voucher_manager,1,1,1,1
 access_voucher_management_account,access_voucher_management_account,model_voucher_entry,group_voucher_accountant,1,1,1,1
 access_voucher_management_user,access_voucher_management_user,model_voucher_entry,group_voucher_user,1,0,0,0
-access_voucher_management_user,access_voucher_management_user,vourcher_entry.model_journal_voucher_entry,group_voucher_user,1,0,0,0
 
 
 

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Form View for the Straw Loss Report Wizard -->
+        <record id="straw_loss_report_view" model="ir.ui.view">
+            <field name="name">Straw Loss Report Wizard</field>
+            <field name="model">straw.loss.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Straw Loss Report Wizard">
+                    <group>
+                        <field name="from_date" required="1"/>
+                        <field name="to_date" required="1"/>
+                    </group>
+                    <footer>
+                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-outline-success"/>
+<!--                        <button name="preview_pdf_report" string="Preview Report" type="object"-->
+<!--                                class="btn-outline-warning"/>-->
+<!--                        <button name="print_pdf_report" string="Print Report" type="object" class="btn-outline-info"/>-->
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action to open the wizard -->
+        <record id="action_straw_loss_report" model="ir.actions.act_window">
+            <field name="name">Straw Loss Report Wizard</field>
+            <field name="res_model">straw.loss.report.wizard</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="straw_loss_report_view"/>
+            <field name="target">new</field>
+        </record>
+
+        <!-- Menu item to access the wizard -->
+        <menuitem id="straw_loss_report_wizard_menu"
+                  name="Straw Loss Report"
+                  action="action_straw_loss_report"
+                  parent="mrp.menu_mrp_reporting"/>
+    </data>
+</odoo>

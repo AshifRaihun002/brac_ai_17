@@ -243,7 +243,7 @@ class ProductSalesTargetLine(models.Model):
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='cascade')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='sales_target_id.asc_id')
     target_value = fields.Float(string="Assigned Target", default=0.0)
-    target_achieved = fields.Float(string="Target Achieved", compute='_compute_completion_percentage')
+    target_achieved = fields.Float(string="Target Achieved", store=True)
     month = fields.Selection(
         selection=lambda self: self._get_month_selection(),
         string='Month',
@@ -252,7 +252,8 @@ class ProductSalesTargetLine(models.Model):
     )
 
     weekly_target_lines = fields.One2many('brac.weekly.target', 'target_line_id', string="Weekly Target")
-    completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage')
+    completion_percentage = fields.Float(string="Completion Percentage",
+                                         store=True)
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):
@@ -285,7 +286,7 @@ class ProductSalesTargetLine(models.Model):
     def _get_month_selection(self):
         return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
 
-    @api.depends('product_id', 'target_value', 'month')
+    @api.onchange('product_id', 'target_value', 'month')
     def _compute_completion_percentage(self):
         SaleOrder = self.env['sale.order']
         for record in self:
@@ -334,33 +335,35 @@ class ProductSalesTargetLine(models.Model):
 
     @api.onchange('target_value', 'target_achieved', 'month')
     def _calculate_weekly_target(self):
-        date_list = self.find_days_in_month(self.sales_target_id.date_from, self.sales_target_id.date_to,
-                                            self.sales_target_id.asc_id.sales_day, int(self.month))
-        SaleOrder = self.env['sale.order']
-        assigned_target = self.target_value / (len(date_list) - 2)
-        if self.ids:
-            self.env['brac.weekly.target'].sudo().search([('target_line_id', '=', self.ids[0])]).unlink()
-            for i in range(1, len(date_list)):
-                date_from = date_list[i - 1]
-                date_to = date_list[i]
-                total_sales_lines = SaleOrder.search([
-                    ('asc_id', '=', self.sales_target_id.asc_id.id),
-                    ('date_order', '>=', date_from),
-                    ('date_order', '<=', date_to),
-                    ('state', '=', 'sale')
-                ])
-                total_sales_amount = 0.0
-                for order in total_sales_lines:
-                    for line in order.order_line:
-                        if line.product_id.id == self.product_id.id:
-                            total_sales_amount += line.qty_invoiced if line.qty_invoiced else 0
-                self.env['brac.weekly.target'].sudo().create({
-                    'target_line_id': self.ids[0],
-                    'target': assigned_target,
-                    'name': f"week{i}",
-                    'achieve': total_sales_amount,
-                    'completion_percentage': (total_sales_amount / assigned_target) * 100 if assigned_target else 0.0
-                })
+        for rec in self:
+            date_list = rec.find_days_in_month(rec.sales_target_id.date_from, rec.sales_target_id.date_to,
+                                                rec.sales_target_id.asc_id.sales_day, int(rec.month))
+            SaleOrder = rec.env['sale.order']
+
+            assigned_target = rec.target_value / (len(date_list) - 1)
+            if rec.ids:
+                rec.env['brac.weekly.target'].sudo().search([('target_line_id', '=', rec.ids[0])]).unlink()
+                for i in range(1, len(date_list)):
+                    date_from = date_list[i - 1]
+                    date_to = date_list[i]
+                    total_sales_lines = SaleOrder.search([
+                        ('asc_id', '=', rec.sales_target_id.asc_id.id),
+                        ('date_order', '>=', date_from),
+                        ('date_order', '<=', date_to),
+                        ('state', '=', 'sale')
+                    ])
+                    total_sales_amount = 0.0
+                    for order in total_sales_lines:
+                        for line in order.order_line:
+                            if line.product_id.id == rec.product_id.id:
+                                total_sales_amount += line.qty_invoiced if line.qty_invoiced else 0
+                    rec.env['brac.weekly.target'].sudo().create({
+                        'target_line_id': rec.ids[0],
+                        'target': assigned_target,
+                        'name': f"week{i}",
+                        'achieve': total_sales_amount,
+                        'completion_percentage': (total_sales_amount / assigned_target) * 100 if assigned_target else 0.0
+                    })
 
     def find_days_in_month(self, start_date, end_date, day, month):
         if not start_date or not end_date or not day or not month:

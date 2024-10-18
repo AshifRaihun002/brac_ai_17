@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
 
 
 class PurchaseOrder(models.Model):
@@ -32,6 +33,17 @@ class PurchaseOrderLine(models.Model):
 
     quotation_line_id = fields.Many2one('cs.quotation.order.vendor')
 
+    @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    def _check_qo_amount(self):
+        for rec in self:
+            if not rec.quotation_line_id:
+                continue
+            if rec.price_unit != rec.quotation_line_id.price_unit:
+                raise ValidationError(_(
+                    'Po Unit price can not be bigger than Quotation Order unit price. Reference: {}'.format(
+                        rec.product_id.display_name)
+                ))
+
     @api.onchange('quotation_line_id', 'product_id')
     def _onchange_quotation_line_id(self):
         for rec in self:
@@ -42,4 +54,9 @@ class PurchaseOrderLine(models.Model):
     @api.onchange('product_id')
     def onchange_product_id(self):
         super(PurchaseOrderLine, self).onchange_product_id()
+        self._onchange_quotation_line_id()
+
+    @api.depends('product_qty', 'product_uom', 'company_id', 'quotation_line_id')
+    def _compute_price_unit_and_date_planned_and_name(self):
+        super()._compute_price_unit_and_date_planned_and_name()
         self._onchange_quotation_line_id()

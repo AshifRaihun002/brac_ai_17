@@ -11,7 +11,7 @@ class PurchaseRequisition(models.Model):
 
     warehouse_id = fields.Many2one(
         'stock.warehouse',
-        string='BullStation',
+        string='Bull Station',
         default=lambda self: self.env.user.property_warehouse_id.id,
         readonly=False
     )
