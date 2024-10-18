@@ -14,9 +14,21 @@
                 <xpath expr="//field[@name='order_line']/tree/field[@name='company_id']" position="after">
                     <field name="quotation_line_id" column_invisible="1" force_save="1"/>
                 </xpath>
+
             </field>
 
 
+        </record>
+
+        <record id="purchase_order_inherit_rfq" model="ir.ui.view">
+            <field name="name">inherit.purchase.order.form.rfq</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="brac_procurement.view_purchase_order_form_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='rfq_id']" position="attributes">
+                    <attribute name="readonly">quotation_order_id!=False</attribute>
+                </xpath>
+            </field>
         </record>
     </data>
 </odoo>

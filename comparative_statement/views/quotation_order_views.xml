@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <form delete="false">
                 <header>
+                    <field name="procurement_method" invisible="1"/>
                     <button string="Confirm" name="confirm" type="object"
                             class="oe_hightlight btn btn-primary"
                             invisible="state not in ('draft')"/>
@@ -19,12 +20,10 @@
                     <button string="PO Generate" name="po_generate" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0" groups="comparative_statement.group_qo_manager"/>
                     <button string="Create FA" name="create_fa" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
+                            class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'" groups="comparative_statement.group_qo_manager"/>
-                    <field name="state" widget="statusbar"
-                           statusbar_visible="draft,confirm,done"
-                           readonly="1"/>
+                            class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method not in ('ltm', 'otm')" groups="comparative_statement.group_qo_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done" readonly="1"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -50,7 +49,7 @@
                     </group>
                     <notebook>
                         <page string="Quotation">
-                            <field name="qo_vender_ids">
+                            <field name="qo_vender_ids" readonly="state =='done'">
                                 <tree editable="bottom">
                                     <field name="rfq_id" column_invisible="1"/>
                                     <field name="rfq_line_ids" column_invisible="1"/>
@@ -62,7 +61,6 @@
                                     <field name="unit_of_measure" readonly="1" force_save="1"/>
                                     <field name="price_unit"/>
                                     <field name="vat_and_ait"/>
-                                    <field name="tax_ids" widget="many2many_tags"/>
                                     <field name="price_subtotal" readonly="1" force_save="1"/>
                                 </tree>
                             </field>
@@ -80,20 +78,24 @@
                         </page>
                         <page string="Evaluation Criteria">
                             <group>
-                                <!-- Field for Default Submission Criteria (read-only) -->
-                                <field name="default_evaluation_criteria_ids">
-                                    <tree editable="bottom">
+                                <field name="evaluation_criteria_ids">
+                                    <tree editable="bottom" create="False">
                                         <field name="name"/>
-                                        <field name="brac_evaluation_type"/>
+                                        <field name="evaluation_type"/>
+                                        <field name="received"/>
+                                        <field name="attachment_id"/>
                                     </tree>
                                 </field>
-
-                                <!-- Field for Evaluation Criteria (read-only) -->
-                                <field name="brac_evaluation_id">
-                                    <tree editable="bottom">
+                            </group>
+                        </page>
+                        <page string="Tender Submission Criteria">
+                            <group>
+                                <field name="tender_submission_criteria_ids">
+                                    <tree editable="bottom" create="False">
                                         <field name="name"/>
-                                        <field name="brac_evaluation_type"/>
-                                        <field name="select"/>
+                                        <field name="tender_submission_type"/>
+                                        <field name="received"/>
+                                        <field name="attachment_id"/>
                                     </tree>
                                 </field>
                             </group>

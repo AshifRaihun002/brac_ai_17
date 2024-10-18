@@ -7,11 +7,11 @@
 
 
             <xpath expr="//button[@name='button_validate'][1]" position="attributes">
-                <attribute name="invisible">picking_type_code == 'incoming' or state in ('done','cancel')</attribute>
+                <attribute name="invisible">state in ('draft', 'confirmed', 'done', 'cancel') or (qc_state in ('qc_failed','qc_pending') and picking_type_code == 'incoming')</attribute>
             </xpath>
 
             <xpath expr="//button[@name='button_validate'][2]" position="attributes">
-                <attribute name="invisible">qc_state in ('qc_failed','qc_pending') or state in ('done','cancel')
+                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or (qc_state in ('qc_failed','qc_pending') and picking_type_code == 'incoming')
                 </attribute>
             </xpath>
             <xpath expr="//header" position="inside">
@@ -24,11 +24,11 @@
             </xpath>
 
             <xpath expr="//field[@name='state']" position="before">
-                <field name="qc_state" widget="statusbar" statusbar_visible="qc_pending,qc_passed,qc_partial,qc_failed"
+                <field name="qc_state" widget="statusbar" statusbar_visible="qc_pending,qc_partial,qc_passed,qc_failed"
                        readonly="1" invisible="picking_type_code != 'incoming'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page string="Quality Checking Info">
+                <page string="Quality Checking Info" invisible="picking_type_code != 'incoming'">
                     <group>
                         <field name="pass_quantity" readonly="1" force_save="1"/>
                         <field name="fail_quantity" readonly="1" force_save="1"/>
@@ -38,8 +38,8 @@
                 </page>
 
 
-                <page string="Approval History">
-                    <field name="grn_approval_history_ids" context="{'default_invoice_id': active_id}">
+                <page string="Approval History" invisible="picking_type_code != 'incoming'">
+                    <field name="grn_approval_history_ids" context="{'default_invoice_id': active_id}" invisible="picking_type_code != 'incoming'">
                         <tree>
                             <field name="user_id"/>
                             <field name="action_type"/>
@@ -48,8 +48,8 @@
                         </tree>
                     </field>
                 </page>
-                <page string="Quality Control History">
-                    <field name="qc_product_line_ids">
+                <page string="Quality Control History" invisible="picking_type_code != 'incoming'">
+                    <field name="qc_product_line_ids" invisible="picking_type_code != 'incoming'">
                         <tree editable="bottom" create="0">
                             <field name="product_id" readonly="1" force_save="1"/>
                             <field name="pass_quantity" readonly="1" force_save="1"/>

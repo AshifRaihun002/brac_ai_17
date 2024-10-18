@@ -38,7 +38,11 @@ class StockPicking(models.Model):
         ('qc_failed', 'QC Failed'),
     ], string="QC State", default='qc_pending', store=True)
 
-
+    @api.onchange('is_qc_process')
+    def _onchange_is_qc_process(self):
+        """Set product_uom_qty to quantity if is_qc_process is True."""
+        if self.is_qc_process:
+            self.product_uom_qty = self.quantity
 
     def approve_grn(self):
         for record in self:
