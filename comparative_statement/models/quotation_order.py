@@ -2,6 +2,41 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
 
+class QuotationEvaluationCriteria(models.Model):
+    _name = 'quotation.evaluation.criteria'
+
+    name = fields.Char(
+        string='Criteria Name'
+    )
+    evaluation_type = fields.Selection([
+        ('financial', "Financial"),
+        ('technical', "Technical"),
+        ('legal', "Legal"),
+    ], default='financial', string="Type", required=True)
+    received = fields.Boolean(default=False, string='Received?')
+    attachment_id = fields.Binary(string='Attachment')
+    quotation_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+
+
+class TenderSubmissionCriteria(models.Model):
+    _name = 'quotation.tender.submission.criteria'
+
+    name = fields.Char(
+        string='Criteria Name'
+    )
+    tender_submission_type = fields.Selection(
+        [
+            ('both', "Both"),
+            ('farm', "Farm"),
+            ('individual', "Individual"),
+        ],
+        default='farm', string="Type", required=True
+    )
+    received = fields.Boolean(default=False, string='Received?')
+    attachment_id = fields.Binary(string='Attachment')
+    quotation_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+
+
 class QuotationOrder(models.Model):
     _name = 'cs.quotation.order'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
@@ -22,6 +57,7 @@ class QuotationOrder(models.Model):
         'request.for.quotation',
         string='Request For Quotation'
     )
+    procurement_method = fields.Selection(related='rfq_id.procurement_method', store=True)
     expected_delivery_date = fields.Date(
         string='Expected Delivery Date', tracking=True
     )
@@ -46,20 +82,10 @@ class QuotationOrder(models.Model):
         string='Price History'
     )
 
-    # Computed field to display 'default_evaluation_criteria_ids' from 'request.for.quotation'
-    default_evaluation_criteria_ids = fields.Many2many(
-        comodel_name='brac.evaluation.criteria',
-        string='Default Submission Criteria',
-        compute='_compute_default_evaluation_criteria'
-    )
+    evaluation_criteria_ids = fields.One2many('quotation.evaluation.criteria', 'quotation_id')
 
-    # Computed field to display 'brac_evaluation_id' from 'request.for.quotation'
-    brac_evaluation_id = fields.One2many(
-        comodel_name='brac.rfq.evaluation.criteria',
-        inverse_name='qo_ids',
-        string="Evaluation Criteria",
-        compute='_compute_brac_evaluation_criteria'
-    )
+    tender_submission_criteria_ids = fields.One2many('quotation.tender.submission.criteria', 'quotation_id')
+
     po_count = fields.Integer(
         string='Purchase Order count',
         default=0,
@@ -73,6 +99,20 @@ class QuotationOrder(models.Model):
         return self.env['purchase.order'].search_count(
             [('quotation_order_id.id', '=', qo_id)]
         )
+
+    @api.onchange('rfq_id')
+    def onchange_rfq_id(self):
+        for rec in self:
+            if rec.rfq_id:
+                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'evaluation_type': a.brac_evaluation_type,}] for a in rec.rfq_id.default_evaluation_criteria_ids]
+                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'evaluation_type': a.evaluation_type,}] for a in rec.rfq_id.additional_evaluation_criteria_ids]
+
+                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.default_tender_criteria_ids]
+                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.brac_tender_submission_id]
 
     @api.depends('is_create_po')
     def compute_po_count(self):
@@ -192,8 +232,8 @@ class QuotationOrder(models.Model):
     def create_noal(self):
         """Generate NOAL with send context
         """
-        if self.rfq_id.procurement_method != 'framework_purchase':
-            raise ValidationError('You have to choose Framework Purchase in RFQ.')
+        # if self.rfq_id.procurement_method != 'framework_purchase':
+        #     raise ValidationError('You have to choose Framework Purchase in RFQ.')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Award Notification Let'),

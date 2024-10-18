@@ -102,7 +102,7 @@ class RequestForQuotationLine(models.Model):
         string='Delivery schedule'
     )
 
-    @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty')
+    @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty', 'rfq_id.copy_from_requisition')
     def compute_selected_qty(self):
         for rec in self:
             rec.selected_qty = sum(line.delivery_qty for line in rec.deliver_schedule_ids)
@@ -214,8 +214,8 @@ class RequestForQuotation(models.Model):
     )
     purchase_type = fields.Selection(
         [
-            ('local', 'Local'),
-            ('central', 'Central')
+            ('local', 'BS Own Purchase'),
+            ('central', 'Via Supply Chain')
         ],
         string='Purchase Type',
         default='local',
@@ -297,15 +297,16 @@ class RequestForQuotation(models.Model):
         string="Approval History",
         copy=True, auto_join=True)
 
-    brac_evaluation_id = fields.One2many(
-        comodel_name='brac.rfq.evaluation.criteria',
-        inverse_name='rfq_id',
-        string="Evaluation Criteria",
-        copy=True,
-        auto_join=True
+    additional_evaluation_criteria_ids = fields.One2many(
+        'rfq.additional.evaluation.criteria',
+        'rfq_id', string='Additional Evaluation Criteria'
+    )
+    default_tender_criteria_ids = fields.Many2many(
+        'brac.tender.submission.criteria',
+        string='Default submission Criteria'
     )
     brac_tender_submission_id = fields.One2many(
-        comodel_name='brac.tender.submission.criteria',
+        comodel_name='rfq.additional.tender.submission.criteria',
         inverse_name='rfq_id',
         string="Tender Submission Criteria",
         copy=True,
@@ -318,13 +319,13 @@ class RequestForQuotation(models.Model):
         copy=True, ondelete='set null')
 
     tender_type = fields.Selection([
-        ('qm', "QM"),
+        ('quotation_method', "QM"),
         ('ltm', "LTM"),
-        ('dd', "DD"),
-        ('dp', "DP"),
-        ('fp', "FP"),
+        ('dp-ss', "DP-SS"),
+        ('direct_purchase', "DP"),
+        ('framework_purchase', "FP"),
+        ('otm', 'OTM'),
     ],
-        default='ltm',
         string="Template Type",
         required=True
     )
@@ -401,10 +402,7 @@ class RequestForQuotation(models.Model):
     default_evaluation_criteria_ids = fields.Many2many(
         'brac.evaluation.criteria', string='Default Evaluation Criteria'
     )
-    default_tender_criteria_ids = fields.Many2many(
-        'brac.tender.submission.criteria',
-        string='Default submission Criteria'
-    )
+
     period_type = fields.Selection(
         [
             ('days', "Days"),
@@ -510,7 +508,7 @@ class RequestForQuotation(models.Model):
             if rec.copy_from_requisition:
                 rec.action_copy_from_requisition()
             else:
-                rec.delivery_schedule_ids.unlink()
+                rec.delivery_schedule_ids = [[6, 0, []]]
 
     @api.model
     def create(self, vals):
@@ -841,24 +839,46 @@ class TenderCommitteeFormation(models.Model):
         ('opening_committee', "Opening Committee"),
     ], default='opening_committee', string="Committee Type", required=False)
 
-    recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
-    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    employee_id = fields.Many2one(string='Recommender/Approver', comodel_name='hr.employee', store=True)
+    # approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
     com_email = fields.Char(string='Email')
     com_contract = fields.Char(string='Phone')
 
+    @api.onchange('employee_id')
+    def _onchange_employee_id(self):
+        if self.employee_id:
+            self.com_email = self.employee_id.work_email  # Assuming the field in hr.employee is 'work_email'
+            self.com_contract = self.employee_id.mobile_phone  # Assuming the field in hr.employee is 'mobile_phone'
+        else:
+            self.com_email = ''
+            self.com_contract = ''
 
-class RFQEvaluationCriteria(models.Model):
-    _name = 'brac.rfq.evaluation.criteria'
-    _description = 'RFQ Evaluation Criteria'
 
-    name = fields.Char(string='Reference', required=True, copy=False)
-    brac_evaluation_type = fields.Selection([
+class RfqAdditionalEvaluationCriteria(models.Model):
+    _name = 'rfq.additional.evaluation.criteria'
+
+    name = fields.Char(string='Criteria name', required=True, copy=False)
+    rfq_id = fields.Many2one('request.for.quotation', string='RFQ')
+    evaluation_type = fields.Selection([
         ('financial', "Financial"),
         ('technical', "Technical"),
         ('legal', "Legal"),
     ], default='financial', string="Type", required=True)
-    select = fields.Boolean('Select', default=False)
 
+
+class RfqAdditionalTenderSubmissionCriteria(models.Model):
+    _name = 'rfq.additional.tender.submission.criteria'
+    _description = 'Additional Tender Evaluation Criteria'
+
+    name = fields.Char(string='Tender Criteria', required=True, copy=False)
+    tender_submission_type = fields.Selection(
+        [
+            ('both', "Both"),
+            ('farm', "Farm"),
+            ('individual', "Individual"),
+        ],
+        default='farm', string="Type", required=True
+    )
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
         string="RFQ Reference",
@@ -866,4 +886,26 @@ class RFQEvaluationCriteria(models.Model):
         index=True,
         copy=False
     )
-    qo_ids = fields.Many2one('cs.quotation.order')
+
+
+#need to move further
+# class RFQEvaluationCriteria(models.Model):
+#     _name = 'brac.rfq.evaluation.criteria'
+#     _description = 'RFQ Evaluation Criteria'
+#
+#     name = fields.Char(string='Reference', required=True, copy=False)
+#     brac_evaluation_type = fields.Selection([
+#         ('financial', "Financial"),
+#         ('technical', "Technical"),
+#         ('legal', "Legal"),
+#     ], default='financial', string="Type", required=True)
+#     select = fields.Boolean('Select', default=False)
+#
+#     rfq_id = fields.Many2one(
+#         comodel_name='request.for.quotation',
+#         string="RFQ Reference",
+#         required=True,
+#         index=True,
+#         copy=False
+#     )
+#     qo_ids = fields.Many2one('cs.quotation.order', string='quotation id')

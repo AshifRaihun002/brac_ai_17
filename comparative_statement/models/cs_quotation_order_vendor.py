@@ -17,7 +17,6 @@ class QOVendor(models.Model):
     vat_and_ait = fields.Selection(
         [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
     )
-    tax_ids = fields.Many2many('account.tax', string='Tax')
     price_subtotal = fields.Float(string='Subtotal')
     price_with_tax = fields.Float(string='Price with Tax')
     cs_quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
