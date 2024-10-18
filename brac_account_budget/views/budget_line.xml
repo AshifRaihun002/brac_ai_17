@@ -15,7 +15,7 @@
 
             <xpath expr="//form//field[@name='user_id']" position="after">
                 <!-- Add the new selection field after company_id -->
-                <field name="budget_type"/>
+                <field name="budget_type" required="1"/>
             </xpath>
 
 

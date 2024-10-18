@@ -887,26 +887,3 @@ class RfqAdditionalTenderSubmissionCriteria(models.Model):
         index=True,
         copy=False
     )
-
-
-#need to move further
-# class RFQEvaluationCriteria(models.Model):
-#     _name = 'brac.rfq.evaluation.criteria'
-#     _description = 'RFQ Evaluation Criteria'
-#
-#     name = fields.Char(string='Reference', required=True, copy=False)
-#     brac_evaluation_type = fields.Selection([
-#         ('financial', "Financial"),
-#         ('technical', "Technical"),
-#         ('legal', "Legal"),
-#     ], default='financial', string="Type", required=True)
-#     select = fields.Boolean('Select', default=False)
-#
-#     rfq_id = fields.Many2one(
-#         comodel_name='request.for.quotation',
-#         string="RFQ Reference",
-#         required=True,
-#         index=True,
-#         copy=False
-#     )
-#     qo_ids = fields.Many2one('cs.quotation.order', string='quotation id')
