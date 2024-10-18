@@ -117,7 +117,7 @@
 
                             </page>
                             <page string="Delivery Schedule">
-                                <field name="delivery_schedule_ids">
+                                <field name="delivery_schedule_ids" readonly="1" force_save="1">
                                     <tree create="false">
                                         <field name="product_id"/>
                                         <field name="rfq_line_id" column_invisible="1"/>
@@ -182,7 +182,7 @@
 
                             <page string="Tender Submission Dates">
 
-                                <group readonly="state in ('done', 'cancel')">
+                                <group >
                                     <field name="tender_submission_date" widget="date"
                                            readonly="state in ('done', 'cancel')"/>
                                     <field name="tender_opening_date" options="{'no_create': False, 'no_open': False}"
@@ -205,13 +205,11 @@
                             </page>
                             <page string="Tender Documents Fees and Security Money">
 
-                                <group>
-                                    <field name="tender_doc_fees_money"
-                                           options="{'no_create': False, 'no_open': False}"/>
-                                    <field name="tender_security_amount"
-                                           options="{'no_create': False, 'no_open': False}"/>
-                                    <field name="advance_amount" options="{'no_create': False, 'no_open': False}"/>
-                                    <field name="tender_see_amount" options="{'no_create': False, 'no_open': False}"
+                                <group readonly="state=='done'">
+                                    <field name="tender_doc_fees_money"/>
+                                    <field name="tender_security_amount"/>
+                                    <field name="advance_amount"/>
+                                    <field name="tender_see_amount"
                                            class="oe_inline" widget="percentage"/>
                                     <!--<field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
                                 </group>
