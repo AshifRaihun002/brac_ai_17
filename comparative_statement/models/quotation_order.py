@@ -263,7 +263,7 @@ class QuotationOrder(models.Model):
         """
         # Check framework agreement before create purchase order
         fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
-        if not fa_obj:
+        if not fa_obj and self.procurement_method == 'framework_purchase':
             raise ValidationError("Create Framework Agreement First.")
 
         # Check purchase order and update in Quotation order po count
