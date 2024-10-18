@@ -1,6 +1,6 @@
 import re
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from datetime import datetime
 from markupsafe import Markup
 
@@ -326,7 +326,7 @@ class RequestForQuotation(models.Model):
         ('framework_purchase', "FP"),
         ('otm', 'OTM'),
     ],
-        string="Template Type",
+        string="Template Type"
     )
 
     tender_doc = fields.Html(string='Tender Template', store=True)
@@ -609,7 +609,7 @@ class RequestForQuotation(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in next_stage.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -619,6 +619,8 @@ class RequestForQuotation(models.Model):
 
                 # Create the approval history record
                 self.env['rfq.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 record.line_ids.state = 'done'
@@ -885,26 +887,3 @@ class RfqAdditionalTenderSubmissionCriteria(models.Model):
         index=True,
         copy=False
     )
-
-
-#need to move further
-# class RFQEvaluationCriteria(models.Model):
-#     _name = 'brac.rfq.evaluation.criteria'
-#     _description = 'RFQ Evaluation Criteria'
-#
-#     name = fields.Char(string='Reference', required=True, copy=False)
-#     brac_evaluation_type = fields.Selection([
-#         ('financial', "Financial"),
-#         ('technical', "Technical"),
-#         ('legal', "Legal"),
-#     ], default='financial', string="Type", required=True)
-#     select = fields.Boolean('Select', default=False)
-#
-#     rfq_id = fields.Many2one(
-#         comodel_name='request.for.quotation',
-#         string="RFQ Reference",
-#         required=True,
-#         index=True,
-#         copy=False
-#     )
-#     qo_ids = fields.Many2one('cs.quotation.order', string='quotation id')

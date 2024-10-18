@@ -244,12 +244,12 @@
                         <div class="row mt-3">
                             <div class="col-12">
                                 <p>
-                                    <h5>In Word:</h5>
+                                    <h5>In Word: <t t-esc="order_line_total"/> </h5>
                                     <br/><b style="color:red;">*</b>Note: For detailed specification additional papers may be affixed
                                 </p>
-                                <h3>
+                                <h5>
                                     <U>Terms AND Condition</U>
-                                </h3>
+                                </h5>
                                 <div>
                                     <t t-esc="o.terms_condition_id.name"/>
                                     <br/>
