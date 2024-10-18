@@ -30,7 +30,7 @@ class BracAccountBudget(models.Model):
         ('budget_capex', 'CAPEX Budget'),
     ]
 
-    budget_type = fields.Selection(BUDGET_TYPES, string="Budget Type", required=True)
+    budget_type = fields.Selection(BUDGET_TYPES, default='budget_profitloss', string="Budget Type", required=False)
 
     def _head_wise_budget_format(
             self, worksheet, start_row, month_data, head_name, total_head_item, bold_format,
@@ -732,7 +732,7 @@ class BracAccountBudgetLines(models.Model):
                                  # check_company=True,
                                  domain="[('deprecated', '=', False)]")
 
-    month = fields.Selection(MONTH_SELECTION, string="Month", required=True)
+    month = fields.Selection(MONTH_SELECTION, string="Month",default=datetime.now().strftime("%m"), required=True)
     year = fields.Integer(string="Year", default=lambda self: datetime.now().year)
 
     @api.onchange('month', 'year')
