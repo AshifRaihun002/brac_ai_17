@@ -32,7 +32,7 @@
                             <field string="Purchase Order" name="po_count" widget="statinfo"/>
                         </button>
                         <button string="Framework Agreement" class="oe_stat_button" type="object" icon="fa-list"
-                                name="fa_get_action">
+                                name="fa_get_action" invisible="state != 'done' or procurement_method != 'framework_purchase'">
 <!--                            <field string="PO Count" name="po_count" widget="statinfo"/>-->
                         </button>
                     </div>
