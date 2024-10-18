@@ -90,7 +90,7 @@
                             <page string="Purchase Requisition Lines">
                                 <field name="line_ids" widget="section_and_note_one2many"
                                        readonly="state =='done'">
-                                    <tree editable="bottom" create="true" edit="true" delete="false"
+                                    <tree editable="bottom" create="true" edit="true"
                                           readonly="state == 'done'">
                                         <field name="budget_code"/>
                                         <field name="product_id"/>
@@ -112,7 +112,7 @@
                                         <field name="subtotal" readonly="1"/>
                                         <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
-                                                icon="fa-building"/>
+                                                icon="fa-building" invisible="parent.state=='done'"/>
                                     </tree>
                                     <form>
                                         <group>
