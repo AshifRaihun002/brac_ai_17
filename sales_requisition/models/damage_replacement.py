@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 
 import logging
@@ -25,7 +26,6 @@ class StockPicking(models.Model):
         res = super(StockPicking, self).button_validate()
         if self.damage_replacement_id:
             self.damage_replacement_id._update_line_quantities()
-        return res
         return res
 
 

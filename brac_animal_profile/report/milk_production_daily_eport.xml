@@ -24,9 +24,17 @@
                                     <tr style="background-color: #a1d1f0;">
                                         <th rowspan="2" valign="middle">Cow ID</th>
                                         <t t-foreach="milk_production_lines['date_range']" t-as="mp_day">
-                                            <th class="text-center text-wrap" colspan="4" valign="middle">
-                                                <t t-esc="mp_day"/>
-                                            </th>
+                                            <t t-if="o.report_type == 'daily'">
+                                                <th class="text-center text-wrap" t-attf-colspan="4" valign="middle">
+                                                    <t t-esc="mp_day"/>
+                                                </th>
+                                            </t>
+                                            <t t-else="">
+                                                <th class="text-center text-wrap" valign="middle">
+                                                    <t t-esc="mp_day"/>
+                                                </th>
+                                            </t>
+
                                         </t>
                                         <th class="text-wrap">Monthly Total(ltr)</th>
                                     </tr>
@@ -36,10 +44,18 @@
                                         <t t-foreach="milk_production_lines['data'].values()" t-as="day_name">
                                             <t t-foreach="day_name" t-as="day_split">
                                                 <t t-if="day_split not in seen_values">
-                                                    <th class="text-center text-wrap" rowspan="2" valign="middle">
-                                                        <t t-esc="day_split"/>
-                                                        <t t-set="seen_values" t-value="seen_values + [day_split]"/>
-                                                    </th>
+                                                    <t t-if="o.report_type == 'daily'">
+                                                        <th class="text-center text-wrap" valign="middle">
+                                                            <t t-esc="day_split"/>
+                                                            <t t-set="seen_values" t-value="seen_values + [day_split]"/>
+                                                        </th>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <th class="text-center text-wrap" valign="middle">
+                                                            <t t-esc="day_split"/> <span>-Qty</span>
+                                                            <t t-set="seen_values" t-value="seen_values + [day_split]"/>
+                                                        </th>
+                                                    </t>
                                                 </t>
                                             </t>
                                         </t>
@@ -53,8 +69,9 @@
                                                 <t t-esc="m_line[0]"/>
                                             </td>
 
-                                            <!--                                            <t t-set="total_day_qty" t-value="0"/>-->
-                                            test:<t t-esc="m_line[1].values()"/>
+                                            <!--  <t t-set="total_day_qty" t-value="0"/>-->
+                                            <!--   test:<t t-esc="m_line[1].values()"/>-->
+                                            
                                             <t t-foreach="m_line[1].values()" t-as="day_data">
                                                 <td class="text-center text-wrap">
                                                     <t t-esc="day_data"/>
