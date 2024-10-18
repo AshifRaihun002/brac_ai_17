@@ -10,9 +10,17 @@ class SaleOrder(models.Model):
 
     @api.onchange('partner_id')
     def _compute_asc(self):
+        user = self.env.user
+        # Assuming 'employee_id' field links res.users to hr.employee
+        asm_id = user.employee_id.id if user.employee_id else False
+        # Fetching ASCs where the current user is the ASM
+        user_asc_ids = self.env['misl.area.sales.center'].search([('asm_id', '=', asm_id)])
         for rec in self:
-            if rec.partner_id.is_aisp:
-                rec.asc_id = rec.partner_id.asc_id
+                rec.asc_id = user_asc_ids[0] if user_asc_ids else False
+
+        # for rec in self:
+        #     if rec.partner_id.is_aisp:
+        #         rec.asc_id = rec.partner_id.asc_id
 
     @api.onchange('asc_id')
     def _onchange_asc_id(self):
