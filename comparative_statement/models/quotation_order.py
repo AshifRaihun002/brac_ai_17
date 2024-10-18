@@ -4,6 +4,7 @@ from odoo.exceptions import ValidationError
 
 class QuotationEvaluationCriteria(models.Model):
     _name = 'quotation.evaluation.criteria'
+    _description = 'Quotation Evaluation Criteria'
 
     name = fields.Char(
         string='Criteria Name'
@@ -260,9 +261,16 @@ class QuotationOrder(models.Model):
     def po_generate(self):
         """Generate Purchase Order with send context
         """
+        # Check framework agreement before create purchase order
+        fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
+        if not fa_obj:
+            raise ValidationError("Create Framework Agreement First.")
+
+        # Check purchase order and update in Quotation order po count
         for rec in self:
             count = self.count_po_by_qo_id(self.id)
             rec.is_create_po = True if count == 0 else False
+
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate Purchase Order'),
