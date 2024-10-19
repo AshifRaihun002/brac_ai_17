@@ -57,12 +57,12 @@
                                 string="Review"
                                 type="object"
                                 class="btn btn-warning"
-                                invisible="state not in ('done') or not is_user_approver or line_ids.po_quantity !=0" groups="brac_procurement.group_purchase_requisition_manager"/>
+                                invisible="state not in ('done') or not is_user_approver" groups="brac_procurement.group_purchase_requisition_manager"/>
                         <button string="Cancel"
                                 invisible="state in ('done', 'cancel') or not is_user_approver"
                                 name="action_approval_cancel"
                                 type="object"
-                                class="oe_highlight btn btn-danger" status="confirm"/>
+                                class="oe_highlight btn btn-danger" status="confirm" groups="brac_procurement.group_purchase_requisition_manager"/>
                         <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"
                                 class="oe_highlight btn btn-danger"/>
 
@@ -72,9 +72,15 @@
                     <sheet readonly="state == 'done'">
                         <div class="oe_button_box" name="button_box">
                             <field name="rfq_count" invisible="1"/>
+                            <field name="process_count" invisible="1"/>
                         <button string="RFQ" class="oe_stat_button" type="object" icon="fa-file-text"
                                 name="get_rfq_action" invisible="rfq_count == 0">
                             <field name="rfq_count" widget="statinfo" string="RFQ(s)" help="RFQ"/>
+                        </button>
+
+                            <button string="Process" class="oe_stat_button" type="object" icon="fa-file-text" groups="brac_procurement.group_procurement_process_user"
+                                name="get_pp_action" invisible="process_count == 0">
+                            <field name="process_count" widget="statinfo" string="Process(s)" help="RFQ"/>
                         </button>
 
                     </div>
@@ -91,11 +97,12 @@
                         </group>
                         <group>
                             <field name="remarks" readonly="state in ('done', 'cancel')"/>
+                            <field name="processing_status"/>
                         </group>
                         <notebook>
                             <page string="Purchase Requisition Lines">
                                 <field name="line_ids" widget="section_and_note_one2many"
-                                       readonly="state in ('done', 'cancel') or (state =='approval_pending' and not is_user_approver)">
+                                       readonly="state in ('done', 'cancel') or (state == 'approval_pending' and not is_user_approver)">
                                     <tree editable="bottom" create="true" edit="true"
                                           readonly="state == 'done'">
                                         <field name="budget_code"/>
@@ -118,7 +125,7 @@
                                         <field name="remarks"/>
                                         <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
-                                                icon="fa-building" invisible="parent.state in ('done', 'cancel') or (parent.state =='approval_pending' and not parent.is_user_approver)" groups="brac_procurement.group_purchase_requisition_request"/>
+                                                icon="fa-building" invisible="parent.state in ('done', 'cancel') or (parent.state == 'approval_pending' and not parent.is_user_approver)" groups="brac_procurement.group_purchase_requisition_request"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -136,7 +143,7 @@
                             <page string="Delivery Schedule">
                                 <!-- Add fields or elements for the first extra tab here -->
 
-                                <field name="delivery_schedule_ids" readonly="state in ('done', 'cancel') or (state =='approval_pending' and not is_user_approver)">
+                                <field name="delivery_schedule_ids" readonly="state in ('done', 'cancel') or (state == 'approval_pending' and not is_user_approver)">
                                     <tree create="false">
                                         <field name="product_id"/>
                                         <field name="uom_id"/>

@@ -15,6 +15,7 @@ class SaleOrder(models.Model):
     number_of_semen = fields.Integer(string='Number of Semen', compute='_compute_aisp_contribution_jss', store=True)
     amount_of_semen_sales = fields.Integer(string='Amount of Semen Sales', compute='_compute_aisp_contribution_jss',
                                            store=True)
+    is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
 
     @api.depends('order_line.product_id.is_eligible_jss', 'order_line.product_uom_qty')
     def _compute_aisp_contribution_jss(self):
@@ -45,8 +46,8 @@ class SaleOrder(models.Model):
             'joint_saving_scheme.jss_product_id')
         if not product_id:
             # Optionally handle the case where the product does not exist
-            raise ValidationError("please set jss contribution amount for aisp")
-            # return res
+            # raise ValidationError("please set jss contribution amount for aisp")
+            return res
         aisp_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
             'joint_saving_scheme.aisp_contributed_jss')
         product = self.env['product.product'].sudo().search([('id', '=', int(product_id))])
