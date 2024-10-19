@@ -14,9 +14,9 @@
                             class="oe_hightlight btn btn-primary"
                             invisible="state not in ('confirm')" groups="comparative_statement.group_qo_manager"/>
                     <button string="Cancel" name="cancel" type="object"
-                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"/>
+                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel')" groups="comparative_statement.group_qo_manager"/>
                     <button string="Price Negotiation" name="price_negotiation" type="object"
-                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')" groups="comparative_statement.group_qo_manager"/>
+                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')" groups="comparative_statement.group_qo_request"/>
                     <button string="PO Generate" name="po_generate" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0" groups="comparative_statement.group_qo_manager"/>
                     <button string="Create FA" name="create_fa" type="object"

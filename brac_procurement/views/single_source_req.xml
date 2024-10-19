@@ -152,6 +152,6 @@
 <!--    <menuitem id="menu_single_source_req_root" name="Single Source Requisition" sequence="10"/>-->
     <menuitem id="menu_single_source_req" name="Single Source Selection" parent="purchase.menu_purchase_root"
               action="action_single_source_req"/>
-    <menuitem id="menu_single_source_approval_config" name="Single Source Approval Config" parent="purchase.menu_purchase_config"
-              action="action_ss_approval" sequence="15"/>
+<!--    <menuitem id="menu_single_source_approval_config" name="Single Source Approval Config" parent="purchase.menu_purchase_config"-->
+<!--              action="action_ss_approval" sequence="15"/>-->
 </odoo>

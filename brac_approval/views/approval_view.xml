@@ -62,5 +62,5 @@
               parent="brac_approval.root_approval_menu"
               name="Approval Config"
               action="action_approval_config"
-              sequence="50"/>
+              sequence="50" groups="base.group_erp_manager"/>
 </odoo>

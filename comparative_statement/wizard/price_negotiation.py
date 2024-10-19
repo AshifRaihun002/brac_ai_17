@@ -17,7 +17,7 @@ class PriceNegotiation(models.TransientModel):
     def create(self, vals):
         """ Create a sequence for the quotation model """
         qo_line_obj = self.env['cs.quotation.order.vendor'].search([('id', '=', vals.get('qo_line_id'))])
-        price_history_obj = self.env['price.history'].create(
+        price_history_obj = self.env['price.history'].sudo().create(
             {
                 'qo_id': vals.get('qo_id'),
                 'qo_line_id': vals.get('qo_line_id'),
@@ -45,6 +45,6 @@ class PriceHistory(models.Model):
 
     qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
     qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Line')
-    user = fields.Many2one('res.partner', string='User')
+    user = fields.Many2one('res.users', string='User')
     old_price = fields.Float(string='Old Price')
     new_price = fields.Float(string='New Price')

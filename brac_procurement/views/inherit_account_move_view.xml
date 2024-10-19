@@ -106,9 +106,9 @@
         <field name="domain">[('approval_type', '=', 'invoice')]</field>
     </record>
 
-    <menuitem id="menu_inv_approval_config" name="Invoice Approval Config"
-              parent="purchase.menu_purchase_config"
-              action="action_invoice_approval" sequence="16"/>
+<!--    <menuitem id="menu_inv_approval_config" name="Invoice Approval Config"-->
+<!--              parent="purchase.menu_purchase_config"-->
+<!--              action="action_invoice_approval" sequence="16"/>-->
 
 
 

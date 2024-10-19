@@ -140,7 +140,7 @@
 
         <!-- Menu Item -->
         <menuitem id="menu_procurement_plan" name="Procurement Plans" parent="brac_procurement.menu_procurement" action="action_procurement_plan" sequence="10"/>
-         <menuitem id="menu_plan_approval_config" name="Procurement-Plan Approval Config" parent="purchase.menu_purchase_config"
-                  action="action_procurementplan_approval" sequence="13"/>
+<!--         <menuitem id="menu_plan_approval_config" name="Procurement-Plan Approval Config" parent="purchase.menu_purchase_config"-->
+<!--                  action="action_procurementplan_approval" sequence="13"/>-->
     </data>
 </odoo>

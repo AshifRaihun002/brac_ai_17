@@ -38,8 +38,8 @@
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
 
-                        <button string="Single Source"
-                                invisible="state in ('draft', 'cancel') or procurement_method != 'dp-ss'"
+                        <button string="Single Source Selection Form"
+                                invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'dp-ss'"
                                 name="create_ssdp"
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
