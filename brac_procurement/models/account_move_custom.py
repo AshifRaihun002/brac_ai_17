@@ -25,6 +25,23 @@ class AccountInvoiceCustom(models.Model):
             limit=1,
         ),
     )
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def approve_invoice(self):
         for record in self:
@@ -59,7 +76,7 @@ class AccountInvoiceCustom(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage and self.env.user in next_stage.user_ids:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 

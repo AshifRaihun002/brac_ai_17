@@ -95,7 +95,7 @@
                         <notebook>
                             <page string="Purchase Requisition Lines">
                                 <field name="line_ids" widget="section_and_note_one2many"
-                                       readonly="state in ('done', 'cancel') or not is_user_approver">
+                                       readonly="state in ('done', 'cancel') or (state =='approval_pending' and not is_user_approver)">
                                     <tree editable="bottom" create="true" edit="true"
                                           readonly="state == 'done'">
                                         <field name="budget_code"/>
@@ -118,7 +118,7 @@
                                         <field name="remarks"/>
                                         <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
-                                                icon="fa-building" invisible="parent.state in ('done', 'cancel') or not parent.is_user_approver" groups="brac_procurement.group_purchase_requisition_request"/>
+                                                icon="fa-building" invisible="parent.state in ('done', 'cancel') or (parent.state =='approval_pending' and not parent.is_user_approver)" groups="brac_procurement.group_purchase_requisition_request"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -136,7 +136,7 @@
                             <page string="Delivery Schedule">
                                 <!-- Add fields or elements for the first extra tab here -->
 
-                                <field name="delivery_schedule_ids" readonly="state in ('done', 'cancel') or not is_user_approver">
+                                <field name="delivery_schedule_ids" readonly="state in ('done', 'cancel') or (state =='approval_pending' and not is_user_approver)">
                                     <tree create="false">
                                         <field name="product_id"/>
                                         <field name="uom_id"/>

@@ -88,6 +88,10 @@ class ProcurementPlan(models.Model):
             limit=1,
         ),
     )
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
 
     @api.model
     def create(self, vals):
@@ -99,9 +103,6 @@ class ProcurementPlan(models.Model):
         vals['name'] = new_seq
         return super(ProcurementPlan, self).create(vals)
 
-
-
-
     def confirm(self):
         for record in self:
             if record.state == 'cancel':
@@ -109,6 +110,19 @@ class ProcurementPlan(models.Model):
             else:
                 record.message_post(body="Confirm the requisition.")
                 self.write({'state': 'confirm'})
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def action_approval_cancel(self):
         for records in self:
@@ -168,7 +182,7 @@ class ProcurementPlan(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage and self.env.user in next_stage.user_ids:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
