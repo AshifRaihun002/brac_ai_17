@@ -41,7 +41,7 @@ class SingleSourceREQ(models.Model):
     )
     brand_name = fields.Char(string='Brand')
 
-    req_id = fields.Many2one(
+    req_id = fields.Many2many(
         comodel_name='brac.purchase.requisition',
         string='Purchase Requisition', readonly=False, tracking=True
     )
@@ -180,31 +180,58 @@ class SingleSourceREQ(models.Model):
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
 
+    # @api.onchange('req_id')
+    # def _onchange_req_id(self):
+    #     if self.req_id:
+    #         # Clear the existing line_ids
+    #         self.line_ids = [(5, 0, 0)]
+    #
+    #         # Fetch the products from the selected Purchase Requisition (req_id)
+    #         requisition_lines = self.req_id.line_ids  # Remove the comma to avoid creating a tuple
+    #         requisition_id = self.req_id  # Assuming line_ids is in 'brac.purchase.requisition'
+    #
+    #         new_lines = []
+    #         for line in requisition_lines:
+    #             # Check if `line` is a singleton (i.e., one record) and access its fields correctly
+    #             new_line = {
+    #                 'product_id': line.product_id.id,
+    #                 'product_uom_qty': line.product_uom_qty,
+    #                 'requisition_line_id': line.id,
+    #                 'requisition_id': self.req_id.id,
+    #                 'specification': line.specification,
+    #                 'price_unit': line.price_unit,
+    #                 # You can add other fields here based on the fields you need to copy
+    #             }
+    #             new_lines.append((0, 0, new_line))
+    #
+    #         # Update the line_ids with the new lines
+    #         self.line_ids = new_lines
+
     @api.onchange('req_id')
     def _onchange_req_id(self):
         if self.req_id:
             # Clear the existing line_ids
             self.line_ids = [(5, 0, 0)]
 
-            # Fetch the products from the selected Purchase Requisition (req_id)
-            requisition_lines = self.req_id.line_ids,
-            requisition_id = self.req_id, # Assuming line_ids in 'brac.purchase.requisition'
-
             new_lines = []
-            for line in requisition_lines:
-                # Create new line_ids based on the purchase requisition's line products
-                new_line = {
-                    'product_id': line.product_id.id,
-                    'product_uom_qty': line.product_uom_qty,
-                    'requisition_line_id' : line.id,
-                    'requisition_id' : self.req_id.id,
-                    'specification': line.specification,
-                    'price_unit': line.price_unit,
-                    # You can add other fields here based on the fields you need to copy
-                }
-                new_lines.append((0, 0, new_line))
 
-            # Update the line_ids with the new lines
+            # Iterate over each selected requisition in req_id
+            for requisition in self.req_id:
+                # Fetch the products from each Purchase Requisition (requisition.line_ids)
+                for line in requisition.line_ids:
+                    # Create new line_ids based on the purchase requisition's line products
+                    new_line = {
+                        'product_id': line.product_id.id,
+                        'product_uom_qty': line.product_uom_qty,
+                        'requisition_line_id': line.id,
+                        'requisition_id': requisition.id,  # Use the current requisition's ID
+                        'specification': line.specification,
+                        'price_unit': line.price_unit,
+                        # Add other fields if needed
+                    }
+                    new_lines.append((0, 0, new_line))
+
+            # Update the line_ids with the accumulated new lines
             self.line_ids = new_lines
 
     def send_back_note(self):

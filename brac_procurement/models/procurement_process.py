@@ -474,6 +474,39 @@ class ProcurementProcess(models.Model):
             # Optionally, log or return the RFQ
         return rfq
 
+    def create_ssdp(self):
+        """Generate Single Source Direct Purchase (SSDP) with context for multiple requisitions"""
+        # Collect all the line items from all selected requisitions
+        line_items = []
+        for requisition in self.requisition_ids:  # Loop through the Many2many field (multiple requisitions)
+            for line in requisition.line_ids:  # Loop through the lines of each requisition
+                # Create a dictionary for each line and append it to the line_items list
+                line_items.append((0, 0, {
+                    'product_id': line.product_id.id,
+                    'specification': line.specification,
+                    'product_uom_qty': line.product_uom_qty,
+                    'requisition_line_id': line.id,
+                    'requisition_id': requisition.id,  # Use the current requisition's ID
+                    'price_unit': line.price_unit,
+                    'uom_id': line.uom_id.id
+                }))
+
+        # Return the action to open the form view with the default context values prefilled
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Single Source Direct Purchase'),
+            'res_model': 'single.source.req',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_req_id': [(6, 0, self.requisition_ids.ids)],  # Pass multiple requisitions in Many2many format
+                'default_initiator': self.initiator.employee_id.id,  # Use the initiator of the process
+                'state': 'draft',  # Default state for the SSDP
+                'default_line_ids': line_items  # Prefill the line items with all the requisition lines
+            }
+        }
+
 
 class PurchaseRequisitionLine(models.Model):
     _inherit = 'brac.purchase.requisition.line'

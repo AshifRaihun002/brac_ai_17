@@ -38,6 +38,12 @@
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
 
+                        <button string="Single Source"
+                                invisible="state in ('draft', 'cancel','confirm') or procurement_method != 'dp-ss'"
+                                name="create_ssdp"
+                                type="object"
+                                class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
+
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,lot_generated,confirm,done" readonly="1"/>
                     </header>
