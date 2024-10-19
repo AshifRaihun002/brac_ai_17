@@ -14,10 +14,14 @@
                 <strong>
                     <t t-out="object.product_id.display_name"/>
                 </strong>
+                at location
+                <strong>
+                    <t t-out="object.location_id.warehouse_id.display_name"/>
+                </strong>
                 has dropped below the minimum quantity.
                 <br/>
                 <strong>Current Stock:
-                    <t t-out="object.product_id.qty_available"/>
+                    <t t-out="object.qty_on_hand"/>
                 </strong>
                 <br/>
                 <strong>Minimum Required:
