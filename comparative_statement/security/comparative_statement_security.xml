@@ -22,6 +22,7 @@
         <record id="group_cs_manager" model="res.groups">
             <field name="name">CS Approver</field>
             <field name="category_id" ref="module_category_comparative_statement"/>
+            <field name="implied_ids" eval="[(4, ref('comparative_statement.group_cs_request'))]"/>
         </record>
 
 

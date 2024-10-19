@@ -23,6 +23,10 @@
                             class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method not in ('ltm', 'otm')" groups="comparative_statement.group_qo_manager"/>
+                    <button string="Generate CS" name="generate_cs" type="object" class="oe_highlight btn-info"
+                        invisible="state not in ('done')" groups="comparative_statement.group_cs_request"/>
+                    <button string="Update CS" name="update_cs" type="object" class="oe_highlight btn-info"
+                        invisible="state not in ('done')" groups="comparative_statement.group_cs_request"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done" readonly="1"/>
                 </header>
                 <sheet>

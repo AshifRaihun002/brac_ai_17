@@ -82,11 +82,14 @@ class QuotationOrder(models.Model):
         'price.history', 'qo_id',
         string='Price History'
     )
-
-    evaluation_criteria_ids = fields.One2many('quotation.evaluation.criteria', 'quotation_id')
-
-    tender_submission_criteria_ids = fields.One2many('quotation.tender.submission.criteria', 'quotation_id')
-
+    evaluation_criteria_ids = fields.One2many(
+        'quotation.evaluation.criteria',
+        'quotation_id'
+    )
+    tender_submission_criteria_ids = fields.One2many(
+        'quotation.tender.submission.criteria',
+        'quotation_id'
+    )
     po_count = fields.Integer(
         string='Purchase Order count',
         default=0,
@@ -298,6 +301,69 @@ class QuotationOrder(models.Model):
             }
         }
 
+    def generate_cs(self):
+        for qo_line in self:
+            for qol in self.qo_vender_ids:
+                quotation_lines = [
+                    (0, 0, {
+                        'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
+                        'partner_ref': qol.cs_quotation_order_ids.partner_ref,
+                        'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
+                        'payment_terms': qol.cs_quotation_order_ids.payment_terms,
+                        'vat_and_ait': qol.vat_and_ait,
+                        'price_unit': qol.price_unit,
+                        'price_subtotal': qol.price_subtotal,
+                        'product_qty': qol.product_qty,
+                        })
+                ]
+                cs_vals = {
+                    'request_by_id': self.env.user.id,
+                    'product_id': qo_line.product_id.id,
+                    'specification': qo_line.specification,
+                    'product_qty': qo_line.product_qty,
+                    'quotation_ids': quotation_lines,
+                    'rfq_id': qo_line.rfq_id.id,
+                    'rfq_line_id': qo_line.lot_id.id,
+                }
+                self.env['comparative.statement'].create(cs_vals)
+
+    def update_cs(self):
+        for qo_line in self.qo_vender_ids:
+            # Search for existing comparative statement based on some unique identifier, e.g., 'rfq_id' or 'rfq_line_id'
+            existing_cs = self.env['comparative.statement'].search([
+                ('rfq_id', '=', qo_line.rfq_id.id),
+                ('rfq_line_id', '=', qo_line.lot_id.id)
+            ], limit=1)  # Assuming there's one unique record to update per RFQ and line
+
+            if existing_cs:
+                quotation_order_lines = self.env['cs.quotation.order.vendor'].search(
+                    [('cs_quotation_order_ids', '=', qo_line.id)]
+                )
+
+                # Prepare the updated quotation lines
+                quotation_lines = [
+                    (1, qol.id, {  # Use (1, id, values) to update existing lines
+                        'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
+                        'partner_ref': qol.cs_quotation_order_ids.partner_ref,
+                        'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
+                        'payment_terms': qol.cs_quotation_order_ids.payment_terms,
+                        'vat_and_ait': qol.vat_and_ait,
+                        'price_unit': qol.price_unit,
+                        'price_subtotal': qol.price_subtotal,
+                        'product_qty': qol.product_qty,
+                    }) for qol in quotation_order_lines
+                ]
+
+                # Update the existing comparative statement record
+                existing_cs.write({
+                    'product_id': qo_line.product_id.id,
+                    'specification': qo_line.specification,
+                    'product_qty': qo_line.product_qty,
+                    'quotation_ids': quotation_lines,
+                })
+            else:
+                # If no existing record is found, you could choose to create one instead
+                self.generate_cs()
 
 class FrameworkAgreementExt(models.Model):
     _inherit = 'framework.agreement'
