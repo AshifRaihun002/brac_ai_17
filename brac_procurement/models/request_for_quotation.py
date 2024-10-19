@@ -232,6 +232,7 @@ class RequestForQuotation(models.Model):
             ('draft', "Draft"),
             ('approval_pending', "Approval Pending"),
             ('done', "Approved"),
+            ('closed', 'Closed'),
             ('cancel', "Cancel"),
         ],
         default='draft',

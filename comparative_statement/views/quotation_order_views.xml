@@ -7,6 +7,7 @@
             <form delete="false">
                 <header>
                     <field name="procurement_method" invisible="1"/>
+                    <field name="need_update" invisible="1"/>
                     <button string="Confirm" name="confirm" type="object"
                             class="oe_hightlight btn btn-primary"
                             invisible="state not in ('draft')"/>
@@ -16,17 +17,15 @@
                     <button string="Cancel" name="cancel" type="object"
                             class="oe_hightlight btn btn-warning" invisible="state in ('cancel')" groups="comparative_statement.group_qo_manager"/>
                     <button string="Price Negotiation" name="price_negotiation" type="object"
-                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')" groups="comparative_statement.group_qo_request"/>
+                            class="oe_hightlight btn btn-info" invisible="state in ('draft','cancel', 'done')" groups="comparative_statement.group_qo_request"/>
                     <button string="PO Generate" name="po_generate" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0" groups="comparative_statement.group_qo_manager"/>
                     <button string="Create FA" name="create_fa" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
                             class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method not in ('ltm', 'otm')" groups="comparative_statement.group_qo_manager"/>
-                    <button string="Generate CS" name="generate_cs" type="object" class="oe_highlight btn-info"
-                        invisible="state not in ('done')" groups="comparative_statement.group_cs_request"/>
                     <button string="Update CS" name="update_cs" type="object" class="oe_highlight btn-info"
-                        invisible="state not in ('done')" groups="comparative_statement.group_cs_request"/>
+                        invisible="state not in ('done') or not need_update" groups="comparative_statement.group_cs_request"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done" readonly="1"/>
                 </header>
                 <sheet>
