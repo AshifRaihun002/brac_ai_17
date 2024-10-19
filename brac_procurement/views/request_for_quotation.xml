@@ -308,7 +308,7 @@
         <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
 
         <!-- Submenu for RFQ Approval Config under Configuration -->
-        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config"
-                  action="action_rfq_approval" sequence="13"/>
+<!--        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config"-->
+<!--                  action="action_rfq_approval" sequence="13"/>-->
     </data>
 </odoo>

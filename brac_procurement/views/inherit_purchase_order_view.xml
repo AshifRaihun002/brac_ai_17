@@ -200,8 +200,8 @@
     <!--    <menuitem id="menu_po_approval_config" name="PO Approval Config" parent="purchase.menu_purchase_config"-->
     <!--              action="action_po_approval" sequence="20"/>-->
 
-    <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"
-              action="action_po_approval" sequence="16"/>
+<!--    <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"-->
+<!--              action="action_po_approval" sequence="16"/>-->
 
     <!--    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="purchase.menu_purchase_config"-->
     <!--              action="brac_procurement.action_invoice_approval" sequence="17"/>-->

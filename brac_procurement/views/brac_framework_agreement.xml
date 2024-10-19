@@ -250,6 +250,6 @@
     <!--    <menuitem id="menu_framework_agreement_root" name="Framework Agreements" sequence="10"/>-->
     <menuitem id="menu_framework_agreement" name="Framework Agreements" parent="purchase.menu_purchase_root"
               action="action_framework_agreement" sequence="21"/>
-    <menuitem id="menu_fp_approval_config" name="FP Approval Config" parent="purchase.menu_purchase_config"
-              action="action_fp_approval" sequence="15"/>
+<!--    <menuitem id="menu_fp_approval_config" name="FP Approval Config" parent="purchase.menu_purchase_config"-->
+<!--              action="action_fp_approval" sequence="15"/>-->
 </odoo>
