@@ -85,17 +85,7 @@ class RequestForQuotationLine(models.Model):
         string='Requisition Lines'
     )
 
-    state = fields.Selection([
-        ('draft', "Draft"),
-        ('confirm', "Confirm"),
-        ('approval_pending', "Approval Pending"),
-        ('receive', "Received"),
-        ('done', "Approved"),
-        ('cancel', "Cancel"),
-    ],
-        default='draft', string="State",
-        tracking=True, required=True, readonly=True
-    )
+    state = fields.Selection(related='rfq_id.state', string='State')
     deliver_schedule_ids = fields.One2many(
         comodel_name='request.for.quotation.delivery.schedule',
         inverse_name='rfq_line_id',
@@ -240,9 +230,7 @@ class RequestForQuotation(models.Model):
     state = fields.Selection(
         [
             ('draft', "Draft"),
-            ('confirm', "Confirm"),
             ('approval_pending', "Approval Pending"),
-            ('receive', "Received"),
             ('done', "Approved"),
             ('cancel', "Cancel"),
         ],
@@ -553,14 +541,16 @@ class RequestForQuotation(models.Model):
 
     def action_approval_cancel(self):
         for records in self:
-            if records.state == 'done':
-                raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
+            if records.state in ('done', 'cancel'):
+                raise ValidationError("You cannot cancel Approval Data in Done or Draft stage")
             records.state = 'cancel'
+            for pp in records.procurement_id:
+                pp.reset_lot()
 
     def confirm(self):
         for record in self:
             if record:
-                record.sudo().write({"state": "confirm"})
+                record.sudo().write({"state": "approval_pending"})
             else:
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
