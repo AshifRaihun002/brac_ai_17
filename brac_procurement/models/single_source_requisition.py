@@ -46,6 +46,7 @@ class SingleSourceREQ(models.Model):
         string='Purchase Requisition', readonly=False, tracking=True
     )
 
+
     state = fields.Selection([
         ('draft', "Draft"),
         ('confirm', "Confirm"),
@@ -76,6 +77,12 @@ class SingleSourceREQ(models.Model):
     basis_for_supplier_selection = fields.Html(string='Selection Basis Template', store=True)
     remarks = fields.Text(translate=True)
 
+    procurement_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Process',
+        ondelete='set null'
+    )
+
     line_ids = fields.One2many(
         comodel_name='single.source.req.line', inverse_name='ss_id',
         string="SS-DP Line", copy=True, auto_join=True, tracking=True
@@ -101,6 +108,9 @@ class SingleSourceREQ(models.Model):
 
         # Create the ss-dp
         ss_dp = super(SingleSourceREQ, self).create(vals)
+
+        if ss_dp.procurement_id:
+            ss_dp.procurement_id.ssdp_id = ss_dp.id
 
         return ss_dp
 

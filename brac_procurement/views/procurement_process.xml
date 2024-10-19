@@ -39,7 +39,7 @@
                                 class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
 
                         <button string="Single Source"
-                                invisible="state in ('draft', 'cancel','confirm') or procurement_method != 'dp-ss'"
+                                invisible="state in ('draft', 'cancel') or procurement_method != 'dp-ss'"
                                 name="create_ssdp"
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
@@ -53,7 +53,13 @@
                                     icon="fa-list-ul">
                                 <field string="RFQ" name="rfq_count" widget="statinfo"/>
                             </button>
+
+                            <button string="SSDP" class="oe_stat_button" type="object" name="action_get_ssdp_lines"
+                                    icon="fa-list-ul">
+                            </button>
                         </div>
+
+
                         <group>
                             <field name="name"/>
                             <field name="initiator"/>

@@ -43,6 +43,7 @@
                             <field name="estimated_commencement_date" widget="date" readonly="state =='done'"/>
                             <field name="estimated_delivery_date" widget="date" readonly="state =='done'"/>
                             <field name="req_id" widget="many2many_tags" readonly="state =='done'"/>
+                            <field name="procurement_id"/>
                         </group>
                     </group>
                     <notebook>
