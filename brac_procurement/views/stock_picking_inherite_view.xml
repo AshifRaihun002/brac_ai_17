@@ -101,7 +101,7 @@
         <field name="domain">[('approval_type', '=', 'grn')]</field>
     </record>
 
-    <menuitem id="menu_invoice_approval_config" name="Picking Approval Config"
-              parent="purchase.menu_purchase_config"
-              action="action_grn_approval" sequence="16"/>
+<!--    <menuitem id="menu_invoice_approval_config" name="Picking Approval Config"-->
+<!--              parent="purchase.menu_purchase_config"-->
+<!--              action="action_grn_approval" sequence="16"/>-->
 </odoo>
