@@ -72,9 +72,9 @@ class SalesRequisition(models.Model):
                              string='State', readonly=True, default='draft', tracking=True)
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', type)]",
+                                        domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search([
-            ('config_id.approval_type', '=', type)
+            ('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type)
         ], order='sequence', limit=1).id,
                                         help="Current approval stage.")
 
