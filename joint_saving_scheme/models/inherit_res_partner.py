@@ -7,7 +7,7 @@ class JSSInheritAISP(models.Model):
     _description = 'Artificial Insemination Service Provider (AISP)'
 
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', compute='_compute_eligible_for_jss',
-                                      default=False)
+                                      default=False, store=True)
     opening_jss_amount = fields.Float(string='Opening JSS Amount')
     total_jss_amount = fields.Integer(string='Total JSS Amount', store=True)
     jss_start_date = fields.Datetime(string='JSS Start Date', readonly=True)
@@ -16,6 +16,8 @@ class JSSInheritAISP(models.Model):
     def _compute_eligible_for_jss(self):
         for rec in self:
             rec.eligible_for_jss = False
+            if not rec.is_aisp:
+                continue
             sale_order = self.env['sale.order'].sudo()
             eligible_years = self.env['ir.config_parameter'].sudo().get_param(
                 'joint_saving_scheme.eligible_years')
