@@ -21,6 +21,15 @@ class SalesRequisitionLine(models.Model):
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+    # product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
+
+    # @api.depends('requisition_id.type')
+    # def _compute_product_domain_ids(self):
+    #     for rec in self:
+    #         if rec.requisition_id.type == 'semen_requisition':
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
+    #         else:
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([])
 
     @api.constrains('product_qty')
     def constraint_product(self):
@@ -44,6 +53,11 @@ class SalesRequisition(models.Model):
     _name = 'sales.requisition'
     _description = 'Sales Requisition'
     _order = 'id desc'
+
+    # def _get_default_type(self):
+    #     self.env.registry.clear_cache()
+    #     # Retrieve the default type from the context, or use 'material_saleable' as a fallback
+    #     return self.env.context.get('default_type')
 
     requisition_number = fields.Char(string="Requisition Number", readonly=True, default='New', required=True,
                                      copy=False)
@@ -69,7 +83,7 @@ class SalesRequisition(models.Model):
                                     default='cash')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
                               ('canceled', 'Canceled')],
-                             string='State', readonly=True, default='draft', tracking=True)
+                             string='Status', readonly=True, default='draft', tracking=True)
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
