@@ -72,7 +72,7 @@
         </record>
 
         <menuitem id="menu_advance_return" name="Advance Return" parent="menu_advance_root"
-                  action="action_advance_return"/>
+                  action="action_advance_return" groups="advance_for_aisp.group_advance_only_view"/>
 
     </data>
 </odoo>
