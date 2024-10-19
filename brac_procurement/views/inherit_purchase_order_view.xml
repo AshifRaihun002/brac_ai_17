@@ -10,25 +10,29 @@
                 <attribute name="invisible">state in ('draft','purchase','done','sent')</attribute>
             </xpath>
 
-            <xpath expr="//button[@name='print_quotation']" position="attributes">
+            <xpath expr="//button[@name='print_quotation'][1]" position="attributes">
+                <attribute name="invisible">True</attribute>
+            </xpath>
+            <xpath expr="//button[@name='print_quotation'][2]" position="attributes">
                 <attribute name="invisible">True</attribute>
             </xpath>
 
             <xpath expr="//button[@name='button_confirm'][2]" position="attributes">
-                <attribute name="invisible">state in ('draft','purchase','done')</attribute>
+                <attribute name="invisible">state in ('draft','purchase','done','sent')</attribute>
             </xpath>
 
             <xpath expr="//header/button[@name='button_confirm']" position="after">
                 <!-- Approve button -->
                 <button name="approve_po" type="object" string="Approve" class="oe_highlight"
-                        invisible="state in ('purchase')"/>
+                        invisible="state in ('purchase') or not is_user_approver"/>
                 <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                        invisible="state in ('purchase','done')"/>
+                        invisible="state in ('purchase','done') or not is_user_approver"/>
             </xpath>
             <header>
                 <field name="stage_id"
                        domain="[('config_id.approval_type','=','po')]"
                        widget="statusbar"/>
+                <field name="is_user_approver" invisible="1"/>
             </header>
 
             <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">-->
@@ -208,6 +212,10 @@
 
     <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">
         <field name="action" eval="False"/>
+    </record>
+
+    <record id="purchase.menu_procurement_management" model="ir.ui.menu">
+        <field name="sequence">5</field>
     </record>
 
 

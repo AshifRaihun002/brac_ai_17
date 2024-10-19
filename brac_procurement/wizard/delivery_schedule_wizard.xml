@@ -19,7 +19,7 @@
                             <field name="assigned_date"/>
                             <field name="accepted_date"/>
                             <field name="receive_date"/>
-                            <field name="delivery_place"/>
+                            <field name="delivery_place" required="1"/>
                         </group>
                     </sheet>
                     <footer>

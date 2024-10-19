@@ -1,5 +1,5 @@
 <odoo>
-    <data noupdate="1">
+    <data noupdate="0">
         <!-- Define the module category for Purchase Requisitions -->
         <record id="module_category_purchase_requisition" model="ir.module.category">
             <field name="name">Purchase Requisitions</field>
@@ -8,20 +8,22 @@
         </record>
 
         <!-- Define a group for purchase requisition managers -->
-        <record id="group_purchase_requisition_manager" model="res.groups">
-            <field name="name">Requisition Manager</field>
-            <field name="category_id" ref="module_category_purchase_requisition"/>
-        </record>
 
         <!-- Define a group for purchase requisition users -->
         <record id="group_purchase_requisition_user" model="res.groups">
-            <field name="name">Requisition User</field>
+            <field name="name">Only View</field>
             <field name="category_id" ref="module_category_purchase_requisition"/>
         </record>
 
         <record id="group_purchase_requisition_request" model="res.groups">
             <field name="name">Requisition Requester</field>
             <field name="category_id" ref="module_category_purchase_requisition"/>
+        </record>
+
+        <record id="group_purchase_requisition_manager" model="res.groups">
+            <field name="name">Requisition Manager</field>
+            <field name="category_id" ref="module_category_purchase_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('brac_procurement.group_purchase_requisition_request'))]"/>
         </record>
 
         <record id="module_category_procurement_process" model="ir.module.category">
@@ -31,8 +33,10 @@
         </record>
 
         <!-- Define a group for Procurement Process managers -->
-        <record id="group_procurement_process_manager" model="res.groups">
-            <field name="name">Procurement Process Manager</field>
+
+        <!-- Define a group for Procurement Process users -->
+        <record id="group_procurement_process_user" model="res.groups">
+            <field name="name">Only View</field>
             <field name="category_id" ref="module_category_procurement_process"/>
         </record>
 
@@ -41,10 +45,10 @@
             <field name="category_id" ref="module_category_procurement_process"/>
         </record>
 
-        <!-- Define a group for Procurement Process users -->
-        <record id="group_procurement_process_user" model="res.groups">
-            <field name="name">Procurement Process User</field>
+        <record id="group_procurement_process_manager" model="res.groups">
+            <field name="name">Procurement Process Manager</field>
             <field name="category_id" ref="module_category_procurement_process"/>
+            <field name="implied_ids" eval="[(4, ref('brac_procurement.group_procurement_process_request'))]"/>
         </record>
 
         <record id="module_category_request_for_quotation" model="ir.module.category">

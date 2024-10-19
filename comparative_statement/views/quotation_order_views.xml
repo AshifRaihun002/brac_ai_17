@@ -32,14 +32,14 @@
                             <field string="Purchase Order" name="po_count" widget="statinfo"/>
                         </button>
                         <button string="Framework Agreement" class="oe_stat_button" type="object" icon="fa-list"
-                                name="fa_get_action">
+                                name="fa_get_action" invisible="state != 'done' or procurement_method != 'framework_purchase'">
 <!--                            <field string="PO Count" name="po_count" widget="statinfo"/>-->
                         </button>
                     </div>
                     <group>
                         <field name="name"/>
                         <field name="rfq_id" readonly="1" force_save="1"/>
-                        <field name="vendor_id" widget="many2one_avatar_user"/>
+                        <field name="vendor_id" widget="many2one_avatar_user" domain="[('is_vendor', '=', True)]"/>
                         <field name="partner_ref"/>
                         <field name="expected_delivery_date"/>
                         <field name="payment_terms"/>

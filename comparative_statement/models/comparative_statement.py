@@ -1,6 +1,7 @@
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
 from num2words import num2words
+
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
 
 
 class ComparativeStatement(models.Model):
@@ -136,12 +137,14 @@ class ComparativeStatement(models.Model):
                 'user_id': self.env.user.id
             }
 
-            if next_stage:
+            if next_stage and self.env.user in next_stage.user_ids:
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
 
                 # Create the approval history record
                 self.env['cs.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # record.line_ids.state = 'done'

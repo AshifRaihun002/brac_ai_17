@@ -89,7 +89,7 @@
                         <div class="row pt-3">
                             <div class="col-12">
                                 <strong class="text-light bg-secondary p-2">Project/Program/Dept</strong>
-                                <span t-field="doc.department_name.name"/>
+                                <span t-field="doc.company_id.name"/>
                             </div>
                         </div>
                         <div class="row pt-3">
@@ -249,11 +249,14 @@
                                     </td>
                                     <td colspan="7">
                                         <span t-if="schedule_line.delivery_place.name" t-esc="schedule_line.delivery_place.name"/>,
-                                        <span t-if="schedule_line.delivery_place.company_id.street"
-                                              t-esc="schedule_line.delivery_place.company_id.street"/>,
-                                        Mobile:
-                                        <span t-if="schedule_line.delivery_place.company_id.mobile"
-                                              t-esc="schedule_line.delivery_place.company_id.mobile"/>
+                                        <span t-if="schedule_line.delivery_place.partner_id.street"
+                                              t-esc="schedule_line.delivery_place.partner_id.street"/>,
+                                        <t t-if="schedule_line.delivery_place.partner_id.child_ids">
+                                            <span t-esc="schedule_line.delivery_place.partner_id.child_ids[0].name"/>
+                                            <span>Mobile:</span>
+                                            <span t-esc="schedule_line.delivery_place.partner_id.child_ids[0].mobile or schedule_line.delivery_place.partner_id.child_ids[0].mobile"/>
+                                        </t>
+
                                     </td>
                                 </tr>
                             </tbody>
