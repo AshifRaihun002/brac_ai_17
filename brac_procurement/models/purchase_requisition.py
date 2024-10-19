@@ -13,7 +13,7 @@ class PurchaseRequisitionLine(models.Model):
         comodel_name='brac.purchase.requisition',
         string="Order Reference",
         required=True,
-        ondelete='cascade',
+        ondelete='restrict',
         index=True,
         copy=False
     )
@@ -79,10 +79,10 @@ class PurchaseRequisitionLine(models.Model):
         string='Remarks',
         translate=True
     )
-    process_id = fields.Many2one(
-        comodel_name='procurement.process',
-        string='Procurement Process'
-    )
+    # process_id = fields.Many2one(
+    #     comodel_name='procurement.process',
+    #     string='Procurement Process'
+    # )
     state = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
@@ -127,6 +127,45 @@ class PurchaseRequisitionLine(models.Model):
         compute='_compute_total_po_quantity',
         store=True,
     )
+    procurement_process_line_ids = fields.One2many('procurement.process.line', 'requisition_line_id', string='Procurement Process Lines')
+
+    @api.model
+    def create(self, vals):
+        create_note = ''
+        if vals.get('product_id'):
+            product_name = self.env['product.product'].browse(vals['product_id']).name
+            create_note = u'\u2022' + " Product Added. Name: {}, Requesting Qty: {}, Unit Price: {} ".format(product_name,
+                                                                                             str(vals.get('product_uom_qty',
+                                                                                                          0)), str(vals.get('price_unit',
+                                                                                                          0)))
+        result = super(PurchaseRequisitionLine, self).create(vals)
+        if len(create_note) > 0:
+            result.requisition_id.message_post(body=create_note)
+
+        return result
+
+    def write(self, vals):
+        tracking_notes = []
+        if vals.get('product_uom_qty'):
+            qty_notes = "\t\t" + u'\u2022' + " Requested Quantity Updated for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.product_uom_qty) + u'\u2192' + str(vals['product_uom_qty'])
+            tracking_notes += [qty_notes]
+        if vals.get('product_id'):
+            product_change_notes = "\t\t" + u'\u2022' + " Product Changed" + "\n" + str(
+                self.product_id.name) + u'\u2192' + self.env['product.product'].browse(vals['product_id']).name
+            tracking_notes += [product_change_notes]
+
+        if vals.get('price_unit'):
+            qty_notes = "\t\t" + u'\u2022' + " Price Unit Updated for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.price_unit) + u'\u2192' + str(
+                vals['price_unit'])
+            tracking_notes += [qty_notes]
+
+        result = super(PurchaseRequisitionLine, self).write(vals)
+        for note in tracking_notes:
+            self.requisition_id.message_post(body=note)
+
+        return result
 
 
     @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.state')
@@ -234,7 +273,7 @@ class PurchaseRequisitionLine(models.Model):
                 raise ValidationError("No lines selected in the purchase requisition.")
             for line in selected_lines:
                 self.env['procurement.process.line'].create({
-                    'pp_id': requisition_line.process_id.id,  # Assuming the process ID is already linked
+                    # 'pp_id': requisition_line.process_id.id,  # Assuming the process ID is already linked
                     'lot_number': lot_number,
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.product_uom_qty,
@@ -277,7 +316,7 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
         comodel_name='brac.purchase.requisition',
         string="Requisition Reference",
         required=True,
-        ondelete='cascade',
+        ondelete='restrict',
         index=True,
         copy=False)
 
@@ -422,10 +461,36 @@ class PurchaseRequisition(models.Model):
     rfq_ids = fields.Many2many('request.for.quotation', compute='compute_rfq_ids')
     rfq_count = fields.Integer(compute='compute_rfq_ids')
 
+    process_ids = fields.Many2many('procurement.process', compute='compute_process_ids')
+    process_count = fields.Integer(compute='compute_process_ids')
+
+    processing_status = fields.Selection([('pending', 'Pending'),
+                                          ('partial', 'Partial'),
+                                          ('done', 'Done')], compute='compute_process_ids')
+
+    @api.onchange('purchase_type')
+    def onchange_type_id(self):
+        for rec in self:
+            domain_approval_conf = [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', rec.purchase_type)]
+            rec.stage_id = (
+                self.env["approval.line"].search(domain_approval_conf, limit=1).id
+            )
+
     def compute_rfq_ids(self):
         for rec in self:
             rec.rfq_ids = self.line_ids.rfq_line_ids.mapped('rfq_id')
             rec.rfq_count = len(self.line_ids.rfq_line_ids.mapped('rfq_id'))
+
+    def compute_process_ids(self):
+        for rec in self:
+            rec.process_ids = self.line_ids.procurement_process_line_ids.mapped('pp_id')
+            rec.process_count = len(self.line_ids.procurement_process_line_ids.mapped('pp_id'))
+            if all(not line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
+                rec.processing_status = 'pending'
+            elif all(line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
+                rec.processing_status = 'done'
+            elif any(line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
+                rec.processing_status = 'partial'
 
     def get_rfq_action(self):
         return {
@@ -434,6 +499,16 @@ class PurchaseRequisition(models.Model):
             'res_model': 'request.for.quotation',
             'view_mode': 'tree,form',
             'domain': [('id', 'in', self.rfq_ids.ids)],
+            'context': "{'create': False}"
+        }
+
+    def get_pp_action(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Procurement Process',
+            'res_model': 'procurement.process',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', self.process_ids.ids)],
             'context': "{'create': False}"
         }
 

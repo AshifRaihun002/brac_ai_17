@@ -33,10 +33,10 @@
                         <button string="Approve"
                                 name="approve_plan"
                                 type="object"
-                                class="oe_hightlight btn btn-info" invisible="state in ('done','cancel','draft')" groups="brac_procurement.group_procurement_manager"/>
+                                class="oe_hightlight btn btn-info" invisible="state in ('done','cancel','draft') or not is_user_approver" groups="brac_procurement.group_procurement_manager"/>
 
                         <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                            invisible="state in ('cancel','done','draft')" groups="brac_procurement.group_procurement_manager"/>
+                            invisible="state in ('cancel','done','draft') or not is_user_approver" groups="brac_procurement.group_procurement_manager"/>
 
                         <button string="Cancel" name="action_approval_cancel" type="object" class="oe_hightlight btn btn-warning"
                             invisible="state in ('cancel','done')"/>
@@ -48,6 +48,7 @@
                         <group readonly="state == 'done'">
                             <field name="name"/>
                             <field name="initiator" readonly ="1" force_save="1"/>
+                            <field name="is_user_approver" invisible="1"/>
                             <field name="fiscal_year" readonly ="state in ('done','cancel')"/>
                         </group>
                         <group readonly="state == 'done'">

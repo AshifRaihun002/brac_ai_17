@@ -6,13 +6,14 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/group[@name='sale_header']/group[@name='order_details']" position="after">
-                <group name="joint_saving_scheme">
-                    <field name="brac_contribution_jss"/>
-                    <field name="aisp_contribution_jss"/>
+                <field name="is_aisp" invisible="1"/>
+                <group name="joint_saving_scheme" invisible="not is_aisp">
+                    <field name="brac_contribution_jss" invisible="not is_aisp"/>
+                    <field name="aisp_contribution_jss" invisible="not is_aisp"/>
                 </group>
-                <group name="sale_semen">
-                    <field name="number_of_semen"/>
-                    <field name="amount_of_semen_sales"/>
+                <group name="sale_semen" invisible="not is_aisp">
+                    <field name="number_of_semen" invisible="not is_aisp"/>
+                    <field name="amount_of_semen_sales" invisible="not is_aisp"/>
                 </group>
             </xpath>
         </field>
@@ -23,8 +24,11 @@
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//tree/field[@name='company_id'][2]" position="after">
-                <field name="brac_contribution_jss" optional="show" invisible="brac_contribution_jss == 0"/>
-                <field name="aisp_contribution_jss" optional="show" invisible="aisp_contribution_jss == 0"/>
+                <field name="is_aisp" invisible="1"/>
+                <field name="brac_contribution_jss" optional="show"
+                       invisible="brac_contribution_jss == 0 or not partner_id.is_aisp"/>
+                <field name="aisp_contribution_jss" optional="show"
+                       invisible="aisp_contribution_jss == 0 or not partner_id.is_aisp"/>
             </xpath>
         </field>
     </record>
