@@ -45,12 +45,12 @@ class StockReportWizard(models.TransientModel):
             else:
                 raise UserError('Please Select Location Type!')
 
-        # Add warehouse to the report dictionary if it doesn't exist
-        if warehouse.name not in report_wa_dict:
-            report_wa_dict[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
+            # Add warehouse to the report dictionary if it doesn't exist
+            if warehouse.name not in report_wa_dict:
+                report_wa_dict[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
 
-        # Loop over products
-        final_report[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
+            # Loop over products
+            final_report[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
         for product in self.product_ids:
             if self.location_type == 'final':
                 opening_da_stock = product.with_context({"to_date": date_from}, location=da_location.id).qty_available
