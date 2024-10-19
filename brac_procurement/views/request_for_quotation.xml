@@ -49,7 +49,7 @@
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,approval_pending,receive,done" readonly="1"/>
                         <button string="Time Extention" name="time_extension_wizard" type="object" class="oe_highlight"
-                                invisible="state in ('cancel','draft','approval_pending')"/>
+                                invisible="state in ('cancel','draft','approval_pending')" groups="brac_procurement.group_rfq_manager"/>
                     </header>
                     <sheet readonly="state == 'done'">
                         <group readonly="state in ('done', 'cancel')">
@@ -151,8 +151,8 @@
                                 <!--                                <label for="default_evaluation_criteria_ids"/>-->
                                 <group>
                                     <field name="default_evaluation_criteria_ids" widget="many2many_checkboxes"
-                                           string="Default Evaluation Criteria"/>
-                                    <field name="additional_evaluation_criteria_ids">
+                                           string="Default Evaluation Criteria" readonly="state in ('done', 'cancel')"/>
+                                    <field name="additional_evaluation_criteria_ids" readonly="state in ('done', 'cancel')">
                                         <tree string="Evaluation Criteria" editable="bottom">
                                             <field name="name"/>
                                             <field name="evaluation_type"/>
@@ -164,8 +164,8 @@
                             <page string="Tender Submission Criteria">
                                 <group>
                                     <field name="default_tender_criteria_ids"
-                                           widget="many2many_checkboxes" string="Default Tender Submission Criteria"/>
-                                    <field name="brac_tender_submission_id">
+                                           widget="many2many_checkboxes" string="Default Tender Submission Criteria" readonly="state in ('done', 'cancel')"/>
+                                    <field name="brac_tender_submission_id" readonly="state in ('done', 'cancel')">
                                         <tree string="Tender Submission Criteria" editable="bottom">
                                             <field name="name"/>
                                             <field name="tender_submission_type"/>
@@ -194,7 +194,7 @@
                                     <field name="submission_place" readonly="state in ('done', 'cancel')"/>
                                     <field name="opening_place" readonly="state in ('done', 'cancel')"/>
                                     <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"
-                                           widget="boolean_toggle"/>
+                                           widget="boolean_toggle" readonly="state in ('done', 'cancel')"/>
                                     <label for="offer_validity_date" string="Offer Validity Days"
                                            readonly="state in ('done', 'cancel')"/>
                                     <div>
@@ -209,12 +209,12 @@
                             </page>
                             <page string="Tender Documents Fees and Security Money">
 
-                                <group readonly="state=='done'">
-                                    <field name="tender_doc_fees_money"/>
-                                    <field name="tender_security_amount"/>
-                                    <field name="advance_amount"/>
+                                <group >
+                                    <field name="tender_doc_fees_money" readonly="state in ('done', 'cancel')"/>
+                                    <field name="tender_security_amount" readonly="state in ('done', 'cancel')"/>
+                                    <field name="advance_amount" readonly="state in ('done', 'cancel')"/>
                                     <field name="tender_see_amount"
-                                           class="oe_inline" widget="percentage"/>
+                                           class="oe_inline" widget="percentage" readonly="state in ('done', 'cancel')"/>
                                     <!--<field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
                                 </group>
 
@@ -229,7 +229,7 @@
 
                             <page string="Award Notification Template">
                                 <group>
-                                    <field name="is_noal" options="{'no_create': False, 'no_open': False}"
+                                    <field name="is_noal"
                                            widget="boolean_toggle"/>
                                     <field name="noal_template_id" widget="many2one" invisible="is_noal == 0"/>
                                     <field name="noal_template" widget="html"/>
@@ -243,7 +243,7 @@
                                 </group>
                             </page>
                             <page string="Tender Committee Formation Information">
-                                <field name="tender_committee_id">
+                                <field name="tender_committee_id" readonly="state in ('done', 'cancel')">
                                     <tree editable="bottom">
                                         <field name="member_type"/>
                                         <field name="request_type"/>
