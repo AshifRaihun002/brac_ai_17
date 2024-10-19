@@ -69,3 +69,22 @@ class PurchaseTermstemplate(models.Model):
         help="This field is used to set Purchase Order Template",
         store=True
     )
+
+
+class SingleSourcetemplate(models.Model):
+    _name = 'ssdp.template'
+    _inherit = ['mail.thread']
+    _description = 'Single Source Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    single_source_template = fields.Html(
+        'Single Source Template',
+        help="This field is used to single source Template",
+        store=True
+    )
+    justification_document = fields.Html(
+        'Single Source Justification Documents',
+        help="This field is used to Justification Template",
+        store=True
+    )

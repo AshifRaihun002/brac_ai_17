@@ -137,7 +137,7 @@ class ComparativeStatement(models.Model):
                 'user_id': self.env.user.id
             }
 
-            if next_stage and self.env.user in next_stage.user_ids:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
 
@@ -177,14 +177,15 @@ class ComparativeStatement(models.Model):
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
         for rec in self:
-            is_administration = False
+            is_erp_manager = False
             has_approval_access = self.env.user in rec.stage_id.user_ids
 
-            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
-                if self.env.user in group.users:
-                    is_administration = True
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
 
-            rec.is_user_approver = has_approval_access or is_administration
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def send_back_note(self):
         return {

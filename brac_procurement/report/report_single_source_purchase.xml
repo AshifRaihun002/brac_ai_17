@@ -220,7 +220,14 @@
                                 Single Source Selection Basis Template
                             </h3>
                             <div>
-                                <t t-esc="doc.basis_for_supplier_selection"/>
+                                <span>
+                                   <strong>Please Prove below further explanation/details/commentary to justify the request:</strong>
+                                    <t t-esc="doc.justification_document"/>
+                                </span>
+                                <spa>
+                                   <strong>Basis For Supplier Selection</strong>
+                                    <t t-esc="doc.basis_for_supplier_selection"/>
+                                </spa>
                                 <br/>
 
                             </div>
