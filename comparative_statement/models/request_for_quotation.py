@@ -16,6 +16,10 @@ class RFQOrders(models.Model):
         string="Quotation Order", copy=False, auto_join=True, tracking=True
     )
 
+    def close_quotation(self):
+        self.ensure_one()
+        self.state = 'closed'
+
     def compute_quotation_line_ids(self):
         for record in self:
             record.quotation_line_count = self.env['cs.quotation.order'].search_count(
@@ -41,6 +45,7 @@ class RFQOrders(models.Model):
                     'price_unit': qol.price_unit,
                     'price_subtotal': qol.price_subtotal,
                     'product_qty': rfq_line.product_uom_qty,
+                    'qo_line': qol.id
                     }) for qol in quotation_order_lines if qol.cs_quotation_order_ids.state == 'done'
             ]
             cs_vals = {
@@ -53,7 +58,8 @@ class RFQOrders(models.Model):
                 'quotation_ids': quotation_lines,
             }
 
-            self.env['comparative.statement'].create(cs_vals)
+            cs = self.env['comparative.statement'].create(cs_vals)
+            cs.update_position()
 
     def action_get_quotation_lines(self):
         self.ensure_one()

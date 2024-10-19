@@ -64,25 +64,40 @@ class ComparativeStatement(models.Model):
     )
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
 
+    def update_position(self):
+        # Sort the quotation lines by subtotal in ascending order
+        if quotation_lines := self.quotation_ids:
+            # quotation_lines = vals['quotation_ids']
+            quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line.price_subtotal)
+
+            # Assign position based on sorted order
+            for index, line in enumerate(quotation_lines_sorted):
+                line.position = num2words(index + 1, to='ordinal_num')
+
+            # Set the lowest price and bidder from the first line
+            lowest_line = quotation_lines_sorted[0]  # First line after sorting
+            self.lowest_price = lowest_line.price_subtotal
+            self.lowest_bidder = lowest_line.vendor_id  # Assuming vendor_id is used
+
     @api.model
     def create(self, vals):
         """ Create a sequence for the student model """
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
 
-        # Sort the quotation lines by subtotal in ascending order
-        if 'quotation_ids' in vals:
-            quotation_lines = vals['quotation_ids']
-            quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
-
-            # Assign position based on sorted order
-            for index, line in enumerate(quotation_lines_sorted):
-                line[2]['position'] = num2words(index + 1, to='ordinal_num')
-
-            # Set the lowest price and bidder from the first line
-            lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
-            vals['lowest_price'] = lowest_line['price_subtotal']
-            vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
+        # # Sort the quotation lines by subtotal in ascending order
+        # if 'quotation_ids' in vals:
+        #     quotation_lines = vals['quotation_ids']
+        #     quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
+        #
+        #     # Assign position based on sorted order
+        #     for index, line in enumerate(quotation_lines_sorted):
+        #         line[2]['position'] = num2words(index + 1, to='ordinal_num')
+        #
+        #     # Set the lowest price and bidder from the first line
+        #     lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
+        #     vals['lowest_price'] = lowest_line['price_subtotal']
+        #     vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
 
         return super(ComparativeStatement, self).create(vals)
 
