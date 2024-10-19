@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="approval_config_view_inherit_material_requisition" model="ir.ui.view">
+        <field name="name">approval.config.view.inherit.material.requisition</field>
+        <field name="model">approval.config</field>
+        <field name="inherit_id" ref="brac_approval.view_approval_config_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='approval_type']" position="after">
+                <field name="material_non_salable_subtype" invisible="approval_type != 'material_non_saleable'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

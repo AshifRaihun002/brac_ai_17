@@ -10,3 +10,5 @@ access_advance_adjustment_lines,access_advance_adjustment_lines,model_advance_ad
 
 access_advance_return,access_advance_return,model_advance_return,advance_for_aisp.group_advance_only_view,1,0,0,0
 access_advance_return_op,access_advance_return_op,model_advance_return,advance_for_aisp.group_advance_receive,1,1,1,0
+
+access_brac_advance_management_base_user,brac_advance_management,model_brac_advance_management,base.group_user,1,0,0,0

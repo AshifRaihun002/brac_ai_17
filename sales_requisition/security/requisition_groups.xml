@@ -11,21 +11,25 @@
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_sales_distribution">
             <field name="name">Distribution</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_damage_replacement">
             <field name="name">Damage Replacement</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_damage_management">
             <field name="name">Damage Management</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_market_return">
             <field name="name">Market Return</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
@@ -66,6 +70,16 @@
 
         <record id="group_requisition_non_salable_to_lab" model="res.groups">
             <field name="name">Material (Non-Salable) To Lab</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_semen" model="res.groups">
+            <field name="name">Semen Requisition</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_material_salable" model="res.groups">
+            <field name="name">Material Requisition (Salable)</field>
             <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
         </record>
 

@@ -79,8 +79,8 @@ class PurchaseOrder(models.Model):
         compute='_compute_is_user_approver'
     )
 
-    title = fields.Text(string="Title")
-    body = fields.Text(string="Message body")
+    title = fields.Text(string="Title", help="Report Subject")
+    body = fields.Text(string="Message body", help="Report body")
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
