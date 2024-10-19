@@ -10,7 +10,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//button[@name='schedule_meeting']" position="replace">
                     <button name="view_advance" type="object" class="oe_stat_button"
-                            icon="fa-money"
+                            icon="fa-money" groups="advance_for_aisp.group_advance_only_view"
                             invisible="advance_remaining == 0">
                         <div class="o_field_widget o_stat_info">
                             <span class="o_stat_value">
