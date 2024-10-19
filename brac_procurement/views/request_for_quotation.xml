@@ -68,6 +68,7 @@
                         <group>
                             <field name="remarks"/>
                             <field name="subject"/>
+                            <field name="body"/>
                             <field name="copy_from_requisition"/>
                         </group>
                         <notebook>
