@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet/group[@name='sale_header']/group[@name='order_details']" position="after">
                 <group name="area_sales_center">
-                    <field name="asc_id"/>
+                    <field name="asc_id" readonly="state !='draft'"/>
                     <field name="region_id"/>
                     <field name="zone_id"/>
                 </group>
