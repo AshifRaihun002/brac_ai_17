@@ -373,7 +373,7 @@ class RequestForQuotation(models.Model):
         comodel_name='brac.terms.condition',
         compute='_compute_terms_condition_id',
         readonly=False,
-        store=True
+        store=True, domain="[('terms_type', '=', procurement_method)]"
     )
     description = fields.Html(string='Description', store=True)
 
