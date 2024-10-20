@@ -18,5 +18,5 @@ class ApprovalConfig(models.Model):
                                                'market_return': 'set default',
                                                })
 
-    material_non_salable_subtype = fields.Selection([('lab', 'LAB'), ('asc', 'ASC')],
+    material_non_salable_subtype = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')],
                                                     string='Material Requisition Approval Subtype')

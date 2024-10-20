@@ -19,11 +19,12 @@ class BracTermsCondition(models.Model):
     )
     terms_type = fields.Selection(
         [
-            ('qm', "QM"),
-            ('ltm', "LTM"),
-            ('dd', "DD"),
-            ('dp', "DP"),
-            ('fp', "FP"),
+            ('quotation_method', 'Quotation Method'),
+            ('framework_purchase', 'Framework Purchase'),
+            ('direct_purchase', 'Direct Purchase'),
+            ('ltm', 'LTM'),
+            ('dp-ss', 'DP-SS'),
+            ('otm', 'OTM'),
         ],
         default='ltm', string="Term And Condition Type", required=True
     )

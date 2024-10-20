@@ -3,15 +3,13 @@
         <field name="name">Purchase Register PagerFormat</field>
         <field name="default" eval="True"/>
         <field name="format">A4</field>
-        <field name="page_height">0</field>
-        <field name="page_width">0</field>
         <field name="orientation">Landscape</field>
-        <field name="margin_top">20</field>
-        <field name="margin_bottom">20</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">15</field>
         <field name="margin_left">7</field>
         <field name="margin_right">7</field>
         <field name="header_line" eval="False"/>
-        <field name="header_spacing">15</field>
+        <field name="header_spacing">30</field>
         <field name="dpi">90</field>
     </record>
 
@@ -34,11 +32,26 @@
         </div>
 
         <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
-            <div class="row">
-                <div class="col-12 text-center">
-                    <div t-if="report_type == 'pdf'">
-                        <span class="page"/>
-                    </div>
+            <div class="row border">
+                <div class="col-12">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td>Developed By. MISL</td>
+                                <td>User:
+                                    <t t-esc="env.user.name"/>
+                                </td>
+                                <td>Printing Date &amp; Time:
+                                    <t t-esc="current_time.strftime('%m-%d-%Y %I:%M %p')"/>
+                                </td>
+                                <td>Page:
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -73,7 +86,7 @@
         <t t-call="brac_procurement.purchase_order_external_layout">
             <main>
                 <div class="page">
-                    <div class="row mb-3">
+                    <div class="row">
                         <div class="col-12 text-center">
                             <p>
                                 <b>BRAC
