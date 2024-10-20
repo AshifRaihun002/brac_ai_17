@@ -85,17 +85,7 @@ class RequestForQuotationLine(models.Model):
         string='Requisition Lines'
     )
 
-    state = fields.Selection([
-        ('draft', "Draft"),
-        ('confirm', "Confirm"),
-        ('approval_pending', "Approval Pending"),
-        ('receive', "Received"),
-        ('done', "Approved"),
-        ('cancel', "Cancel"),
-    ],
-        default='draft', string="State",
-        tracking=True, required=True, readonly=True
-    )
+    state = fields.Selection(related='rfq_id.state', string='State')
     deliver_schedule_ids = fields.One2many(
         comodel_name='request.for.quotation.delivery.schedule',
         inverse_name='rfq_line_id',
@@ -240,10 +230,9 @@ class RequestForQuotation(models.Model):
     state = fields.Selection(
         [
             ('draft', "Draft"),
-            ('confirm', "Confirm"),
             ('approval_pending', "Approval Pending"),
-            ('receive', "Received"),
             ('done', "Approved"),
+            ('closed', 'Closed'),
             ('cancel', "Cancel"),
         ],
         default='draft',
@@ -316,7 +305,8 @@ class RequestForQuotation(models.Model):
     brac_tender_template_id = fields.Many2one(
         comodel_name='brac.tender.template',
         string="Tender Template",
-        copy=True, ondelete='set null')
+        copy=True, ondelete='set null'
+    )
 
     tender_type = fields.Selection([
         ('quotation_method', "QM"),
@@ -426,6 +416,7 @@ class RequestForQuotation(models.Model):
 
     copy_from_requisition = fields.Boolean(string="Delivery Schedule same as Requisition", default=False, tracking=True)
     subject = fields.Char(string="Report Subject")
+    body = fields.Text(string='Report body')
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):
@@ -455,6 +446,7 @@ class RequestForQuotation(models.Model):
                 # Directly access the related terms and conditions text
                 record.description = record.terms_condition_id.brac_terms_condition or ""
                 record.subject = record.terms_condition_id.subject or ""
+                record.body = record.terms_condition_id.body or ""
             else:
                 record.description = ""
                 record.subject = ""
@@ -553,14 +545,16 @@ class RequestForQuotation(models.Model):
 
     def action_approval_cancel(self):
         for records in self:
-            if records.state == 'done':
-                raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
+            if records.state in ('done', 'cancel'):
+                raise ValidationError("You cannot cancel Approval Data in Done or Draft stage")
             records.state = 'cancel'
+            for pp in records.procurement_id:
+                pp.reset_lot()
 
     def confirm(self):
         for record in self:
             if record:
-                record.sudo().write({"state": "confirm"})
+                record.sudo().write({"state": "approval_pending"})
             else:
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
@@ -807,13 +801,13 @@ class RequestForQuotation(models.Model):
 
     """HTML template replace with dynamic value"""
 
-    @api.onchange('brac_tender_template_id')
-    def update_tender_type(self):
-        for record in self:
-            if record.brac_tender_template_id:
-                record.tender_type = record.brac_tender_template_id.tender_template_type or ""
-            else:
-                record.tender_type = ""
+    # @api.onchange('brac_tender_template_id')
+    # def update_tender_type(self):
+    #     for record in self:
+    #         if record.brac_tender_template_id:
+    #             record.tender_type = record.brac_tender_template_id.tender_template_type or ""
+    #         else:
+    #             record.tender_type = ""
 
 
 class TenderCommitteeFormation(models.Model):
