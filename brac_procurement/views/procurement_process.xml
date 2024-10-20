@@ -25,51 +25,60 @@
                     <header>
 
                         <button string="Confirm" name="confirm" type="object" class="oe_highlight"
-                                invisible="state in ('confirm','lot_generated','done')"/>
+                                invisible="state in ('draft', 'confirm', 'done', 'cancel')"/>
                         <button string="LOT-Generate" name="action_generate_lot" type="object" class="oe_highlight"
-                                invisible="state in ('draft','done',)"/>
+                                invisible="state in ('confirm', 'done', 'cancel')"/>
                         <button string="LOT-Reset" name="reset_lot" type="object" class="oe_highlight"
-                                invisible="state in ('done') or is_generate_lot != True"/>
+                                invisible="state in ('draft', 'done', 'confirm', 'cancel')"/>
                         <button string="RFQ-Generate" name="action_generate_rfq" type="object" class="oe_highlight"
-                                invisible="state in ('confirm','draft','done') or is_generate_lot != True"/>
+                                invisible="state != 'confirm' or (procurement_method == 'dp-ss' and not ssdp_id)" groups="brac_procurement.group_rfq_request"/>
                         <button string="Cancel"
-                                invisible="state in ('confirm','in_process','done') or is_generate_lot != True"
+                                invisible="state in ('done', 'cancel')"
                                 name="action_approval_cancel"
                                 type="object"
-                                class="oe_highlight"/>
+                                class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
+
+                        <button string="Single Source Selection Form"
+                                invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'dp-ss' or ssdp_id != False"
+                                name="create_ssdp"
+                                type="object"
+                                class="oe_highlight" groups="brac_procurement.group_single_source_request"/>
 
                         <field name="state" widget="statusbar"
-                               statusbar_visible="draft,confirm,in_process,lot_generated,done" readonly="1"/>
+                               statusbar_visible="draft,lot_generated,confirm,done" readonly="1"/>
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button string="RFQ" class="oe_stat_button" type="object" name="action_get_rfq_lines"
-                                    icon="fa-list-ul">
+                                    icon="fa-list-ul" invisible="rfq_count == 0">
                                 <field string="RFQ" name="rfq_count" widget="statinfo"/>
                             </button>
+
+                            <button string="SSDP" class="oe_stat_button" type="object" name="action_get_ssdp_lines"
+                                    icon="fa-list-ul" invisible="procurement_method != 'dp-ss' or not ssdp_id">
+                            </button>
                         </div>
+
+
                         <group>
                             <field name="name"/>
                             <field name="initiator"/>
-                            <field name="requisition_ids" widget="many2many_tags" readonly="state=='done'"/>
-                            <field name="requisition_line_ids">
-                                <tree editable="bottom" edit="1" create="0" delete="0">
+                            <field name="requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+                            <field name="ssdp_id" invisible="1"/>
+                            <field name="requisition_line_ids" readonly="state in ('confirm', 'done', 'cancel')">
+                                <tree editable="bottom" edit="1" create="0" delete="1">
+                                    <field name="requisition_line_id" force_save="1" readonly="1" column_invisible="1" />
                                     <field name="selected" widget="boolean" readonly="parent.state=='done'"/>
-                                    <field name="budget_code" readonly="1" force_save="1"/>
                                     <field name="product_id" readonly="1" force_save="1"/>
                                     <field name="specification" readonly="1" force_save="1"/>
-                                    <field name="product_uom_qty" readonly="1" force_save="1"/>
-                                    <field name="selected_qty" readonly="1" force_save="1"/>
-                                    <field name="remaining_qty" readonly="1" force_save="1"/>
-                                    <field name="price_unit" readonly="1" force_save="1"/>
                                     <field name="uom_id" readonly="1" force_save="1"/>
-                                    <field name="remarks" readonly="1" force_save="1"/>
+                                    <field name="product_uom_qty" readonly="1" force_save="1"/>
+                                    <field name="price_unit" force_save="1" readonly="1"/>
                                     <field name="subtotal" readonly="1" force_save="1"/>
                                     <field name="is_processed" readonly="1" force_save="1"/>
                                 </tree>
                             </field>
-                            <field name="department_name" readonly="state=='done'"/>
-                            <field name="is_generate_lot" invisible="1"/>
+                            <field name="department_name" readonly="state=='done'" invisible="1"/>
                             <field name="rfq_count" invisible="1"/>
                         </group>
 
@@ -84,12 +93,12 @@
                                 <field name="line_ids" readonly="state=='done'" >
                                     <tree editable="bottom" edit="false" delete="false" create="false">
                                         <field name="lot_number"/>
-                                        <field name="budget_code"/>
+                                        <field name="budget_code" column_invisible="1"/>
                                         <field name="product_id"/>
                                         <field name="specification"/>
+                                        <field name="uom_id"/>
                                         <field name="product_uom_qty"/>
                                         <field name="price_unit"/>
-                                        <field name="uom_id"/>
                                         <field name="remarks"/>
                                         <field name="subtotal" readonly="1" force_save="1"/>
                                     </tree>
@@ -160,7 +169,7 @@
         </record>
 
         <!-- Menu Item -->
-        <menuitem id="menu_procurement" name="Procurement" parent="purchase.menu_purchase_root" sequence="20"/>
+        <menuitem id="menu_procurement" name="Procurement" parent="purchase.menu_purchase_root" sequence="2"/>
         <menuitem id="menu_procurement_process" name="Procurement Processes" parent="brac_procurement.menu_procurement"
                   action="action_procurement_process" sequence="14"/>
     </data>

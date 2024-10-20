@@ -1,2 +1,2 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_brac_fixed_asset_brac_fixed_asset,brac_fixed_asset.brac_fixed_asset,model_brac_fixed_asset_brac_fixed_asset,base.group_user,1,1,1,1
+access_asset_wip,access_asset_wip,brac_fixed_asset.model_asset_wip,account.group_account_readonly,1,1,1,0

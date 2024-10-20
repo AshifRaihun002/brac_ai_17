@@ -22,9 +22,10 @@ Long description of module's purpose
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        'security/ir.model.access.csv',
         'data/sequence.xml',
         'views/account_asset_view.xml',
+        'views/asset_wip.xml',
         'views/account_move_view.xml'
     ],
     # only loaded in demonstration mode

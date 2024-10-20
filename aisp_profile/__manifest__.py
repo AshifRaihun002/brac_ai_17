@@ -27,6 +27,7 @@ Long description of module's purpose
         'data/ir_sequence_data.xml',
         'views/views.xml',
         'views/inherit_asc_view.xml',
+        'views/inherit_sale_order_view.xml',
         # 'views/inherit_sale_setting.xml',
         'views/templates.xml',
     ],

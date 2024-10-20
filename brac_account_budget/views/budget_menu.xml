@@ -7,7 +7,9 @@
               sequence="10"/>
 
     <menuitem id="brac_account_budget_submenu" name="Budgets" parent="brac_account_budget.brac_account_budget_menu" sequence="1"
-              action="account_budget.act_crossovered_budget_view"/>
+              action="action_profit_loss"/>
+    <menuitem id="brac_account_capex_submenu" name="CAPEX Budgets" parent="brac_account_budget.brac_account_budget_menu" action="action_capex_budget" sequence="2"/>
+
 
     <menuitem id="brac_account_budget_configuration" name="Configuration" parent="brac_account_budget.brac_account_budget_menu" sequence="10"
              />

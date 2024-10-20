@@ -17,12 +17,34 @@ class QOVendor(models.Model):
     vat_and_ait = fields.Selection(
         [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
     )
-    tax_ids = fields.Many2many('account.tax', string='Tax')
     price_subtotal = fields.Float(string='Subtotal')
     price_with_tax = fields.Float(string='Price with Tax')
     cs_quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
     rfq_id = fields.Many2one('request.for.quotation', related='cs_quotation_order_ids.rfq_id')
     requisition_line_id = fields.Many2one('brac.purchase.requisition.line')
+    status = fields.Selection([('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")], compute='_compute_status', string='Status')
+    cs_status = fields.Selection([
+        ('draft', "Draft"),
+        ('approval_pending', "Approval Pending"),
+        ('done', "Approved"),
+        ('cancel', "Cancel"),
+    ], sring='CS Status', compute='_compute_cs_status')
+
+    def _compute_cs_status(self):
+        for rec in self:
+            cs_line = self.env['cs.quotation.line'].search([('qo_line', '=', rec.id), ('cs_id.state', '!=', 'cancel')])
+            if cs_line:
+                rec.cs_status = cs_line.cs_id.state
+            else:
+                rec.cs_status = None
+
+    def _compute_status(self):
+        for rec in self:
+            cs_line = self.env['cs.quotation.line'].search([('qo_line', '=', rec.id), ('cs_id.state', '!=', 'cancel')])
+            if cs_line:
+                rec.status = cs_line.vendor_status
+            else:
+                rec.status = None
 
     def _compute_display_name(self):
         for rec in self:

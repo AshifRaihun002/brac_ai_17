@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from datetime import datetime
 
 
@@ -15,11 +15,35 @@ class ProcurementPlanLine(models.Model):
     product_uom_qty = fields.Float(string='Quantity', required=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+    uom_category_id = fields.Many2one(
+        comodel_name='uom.category',
+        string='UoM Category',
+        related='product_id.uom_id.category_id',
+        store=True,
+        readonly=True
+    )
+
+    uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Unit of Measure',
+        required=True,  # Only show UoMs under the product's UoM category
+    )
 
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
         for line in self:
             line.subtotal = line.product_uom_qty * line.price_unit
+
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        """Update the UoM field based on the selected product."""
+        for record in self:
+            if record.product_id:
+                record.uom_id = record.product_id.uom_id.id  # Set UoM to the product's UoM
+                record.uom_category_id = record.product_id.uom_id.category_id  # Update UoM category
+            else:
+                record.uom_id = False
+                record.uom_category_id = False
 
 
 class ProcurementPlan(models.Model):
@@ -28,7 +52,8 @@ class ProcurementPlan(models.Model):
     _description = 'Procurement Plan'
 
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, tracking=True, default='/')
-    initiator = fields.Many2one('res.users', string='Initiator', auto_join=True)
+    initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,
+                                readonly=True)
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year')
     date_from = fields.Date(string='Start Date', required=True, help='Start Date, included in the fiscal year.')
     date_to = fields.Date(string='End Date', required=True, help='End Date, included in the fiscal year.')
@@ -63,6 +88,10 @@ class ProcurementPlan(models.Model):
             limit=1,
         ),
     )
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
 
     @api.model
     def create(self, vals):
@@ -82,6 +111,18 @@ class ProcurementPlan(models.Model):
                 record.message_post(body="Confirm the requisition.")
                 self.write({'state': 'confirm'})
 
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def action_approval_cancel(self):
         for records in self:
@@ -96,6 +137,13 @@ class ProcurementPlan(models.Model):
             'product_uom_qty': 0,
             'price_unit': 0,
         })
+
+    @api.onchange('fiscal_year')
+    def _onchange_fiscal_year(self):
+        if self.fiscal_year:
+            # Automatically set the date_from and date_to based on the selected fiscal_year
+            self.date_from = self.fiscal_year.date_from
+            self.date_to = self.fiscal_year.date_to
 
     @api.model
     def _default_product_id(self):
@@ -134,7 +182,7 @@ class ProcurementPlan(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -146,6 +194,8 @@ class ProcurementPlan(models.Model):
 
                 # Create the approval history record
                 self.env['proplan.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state

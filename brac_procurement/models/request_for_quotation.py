@@ -1,6 +1,6 @@
 import re
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from datetime import datetime
 from markupsafe import Markup
 
@@ -85,24 +85,14 @@ class RequestForQuotationLine(models.Model):
         string='Requisition Lines'
     )
 
-    state = fields.Selection([
-        ('draft', "Draft"),
-        ('confirm', "Confirm"),
-        ('approval_pending', "Approval Pending"),
-        ('receive', "Received"),
-        ('done', "Approved"),
-        ('cancel', "Cancel"),
-    ],
-        default='draft', string="State",
-        tracking=True, required=True, readonly=True
-    )
+    state = fields.Selection(related='rfq_id.state', string='State')
     deliver_schedule_ids = fields.One2many(
         comodel_name='request.for.quotation.delivery.schedule',
         inverse_name='rfq_line_id',
         string='Delivery schedule'
     )
 
-    @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty')
+    @api.depends('deliver_schedule_ids', 'deliver_schedule_ids.delivery_qty', 'rfq_id.copy_from_requisition')
     def compute_selected_qty(self):
         for rec in self:
             rec.selected_qty = sum(line.delivery_qty for line in rec.deliver_schedule_ids)
@@ -214,8 +204,8 @@ class RequestForQuotation(models.Model):
     )
     purchase_type = fields.Selection(
         [
-            ('local', 'Local'),
-            ('central', 'Central')
+            ('local', 'BS Own Purchase'),
+            ('central', 'Via Supply Chain')
         ],
         string='Purchase Type',
         default='local',
@@ -240,10 +230,9 @@ class RequestForQuotation(models.Model):
     state = fields.Selection(
         [
             ('draft', "Draft"),
-            ('confirm', "Confirm"),
             ('approval_pending', "Approval Pending"),
-            ('receive', "Received"),
             ('done', "Approved"),
+            ('closed', 'Closed'),
             ('cancel', "Cancel"),
         ],
         default='draft',
@@ -263,7 +252,7 @@ class RequestForQuotation(models.Model):
     ],
         string='Procurement Method',
         tracking=True,
-        required=True,  default='quotation_method'
+        required=True, default='quotation_method'
     )
     remarks = fields.Text(translate=True)
 
@@ -297,15 +286,16 @@ class RequestForQuotation(models.Model):
         string="Approval History",
         copy=True, auto_join=True)
 
-    brac_evaluation_id = fields.One2many(
-        comodel_name='brac.rfq.evaluation.criteria',
-        inverse_name='rfq_id',
-        string="Evaluation Criteria",
-        copy=True,
-        auto_join=True
+    additional_evaluation_criteria_ids = fields.One2many(
+        'rfq.additional.evaluation.criteria',
+        'rfq_id', string='Additional Evaluation Criteria'
+    )
+    default_tender_criteria_ids = fields.Many2many(
+        'brac.tender.submission.criteria',
+        string='Default submission Criteria'
     )
     brac_tender_submission_id = fields.One2many(
-        comodel_name='brac.tender.submission.criteria',
+        comodel_name='rfq.additional.tender.submission.criteria',
         inverse_name='rfq_id',
         string="Tender Submission Criteria",
         copy=True,
@@ -315,18 +305,18 @@ class RequestForQuotation(models.Model):
     brac_tender_template_id = fields.Many2one(
         comodel_name='brac.tender.template',
         string="Tender Template",
-        copy=True, ondelete='set null')
+        copy=True, ondelete='set null'
+    )
 
     tender_type = fields.Selection([
-        ('qm', "QM"),
+        ('quotation_method', "QM"),
         ('ltm', "LTM"),
-        ('dd', "DD"),
-        ('dp', "DP"),
-        ('fp', "FP"),
+        ('dp-ss', "DP-SS"),
+        ('direct_purchase', "DP"),
+        ('framework_purchase', "FP"),
+        ('otm', 'OTM'),
     ],
-        default='ltm',
-        string="Template Type",
-        required=True
+        string="Template Type"
     )
 
     tender_doc = fields.Html(string='Tender Template', store=True)
@@ -401,10 +391,7 @@ class RequestForQuotation(models.Model):
     default_evaluation_criteria_ids = fields.Many2many(
         'brac.evaluation.criteria', string='Default Evaluation Criteria'
     )
-    default_tender_criteria_ids = fields.Many2many(
-        'brac.tender.submission.criteria',
-        string='Default submission Criteria'
-    )
+
     period_type = fields.Selection(
         [
             ('days', "Days"),
@@ -429,6 +416,7 @@ class RequestForQuotation(models.Model):
 
     copy_from_requisition = fields.Boolean(string="Delivery Schedule same as Requisition", default=False, tracking=True)
     subject = fields.Char(string="Report Subject")
+    body = fields.Text(string='Report body')
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):
@@ -458,6 +446,7 @@ class RequestForQuotation(models.Model):
                 # Directly access the related terms and conditions text
                 record.description = record.terms_condition_id.brac_terms_condition or ""
                 record.subject = record.terms_condition_id.subject or ""
+                record.body = record.terms_condition_id.body or ""
             else:
                 record.description = ""
                 record.subject = ""
@@ -495,14 +484,15 @@ class RequestForQuotation(models.Model):
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
         for rec in self:
-            is_administration = False
+            is_erp_manager = False
             has_approval_access = self.env.user in rec.stage_id.user_ids
 
-            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
-                if self.env.user in group.users:
-                    is_administration = True
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
 
-            rec.is_user_approver = has_approval_access or is_administration
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     @api.onchange('copy_from_requisition')
     def onchange_copy_from_requisition(self):
@@ -510,7 +500,7 @@ class RequestForQuotation(models.Model):
             if rec.copy_from_requisition:
                 rec.action_copy_from_requisition()
             else:
-                rec.delivery_schedule_ids.unlink()
+                rec.delivery_schedule_ids = [[6, 0, []]]
 
     @api.model
     def create(self, vals):
@@ -555,14 +545,16 @@ class RequestForQuotation(models.Model):
 
     def action_approval_cancel(self):
         for records in self:
-            if records.state == 'done':
-                raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
+            if records.state in ('done', 'cancel'):
+                raise ValidationError("You cannot cancel Approval Data in Done or Draft stage")
             records.state = 'cancel'
+            for pp in records.procurement_id:
+                pp.reset_lot()
 
     def confirm(self):
         for record in self:
             if record:
-                record.sudo().write({"state": "confirm"})
+                record.sudo().write({"state": "approval_pending"})
             else:
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
@@ -612,7 +604,7 @@ class RequestForQuotation(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -622,6 +614,8 @@ class RequestForQuotation(models.Model):
 
                 # Create the approval history record
                 self.env['rfq.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 record.line_ids.state = 'done'
@@ -675,6 +669,7 @@ class RequestForQuotation(models.Model):
         }
 
     """HTML template replace with dynamic value and make table"""
+
     @staticmethod
     def _render_delivery_date_and_location_table(record):
         """Generate the HTML table from the line_ids records."""
@@ -731,7 +726,9 @@ class RequestForQuotation(models.Model):
                         if len(next_value) > 0 and isinstance(next_value[0], models.Model):
                             # If the field is a One2many or Many2many relation, recursively get the value
                             current_value = ', '.join([
-                                str(self._get_field_value(record, '.'.join(fields_chain[fields_chain.index(field_name) + 1:]))) for record in next_value
+                                str(self._get_field_value(record,
+                                                          '.'.join(fields_chain[fields_chain.index(field_name) + 1:])))
+                                for record in next_value
                             ])
                             break
                         else:
@@ -804,13 +801,13 @@ class RequestForQuotation(models.Model):
 
     """HTML template replace with dynamic value"""
 
-    @api.onchange('brac_tender_template_id')
-    def update_tender_type(self):
-        for record in self:
-            if record.brac_tender_template_id:
-                record.tender_type = record.brac_tender_template_id.tender_template_type or ""
-            else:
-                record.tender_type = ""
+    # @api.onchange('brac_tender_template_id')
+    # def update_tender_type(self):
+    #     for record in self:
+    #         if record.brac_tender_template_id:
+    #             record.tender_type = record.brac_tender_template_id.tender_template_type or ""
+    #         else:
+    #             record.tender_type = ""
 
 
 class TenderCommitteeFormation(models.Model):
@@ -841,24 +838,46 @@ class TenderCommitteeFormation(models.Model):
         ('opening_committee', "Opening Committee"),
     ], default='opening_committee', string="Committee Type", required=False)
 
-    recommender = fields.Many2one(string='Recommender', comodel_name='res.users', store=True)
-    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    employee_id = fields.Many2one(string='Recommender/Approver', comodel_name='hr.employee', store=True)
+    # approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
     com_email = fields.Char(string='Email')
     com_contract = fields.Char(string='Phone')
 
+    @api.onchange('employee_id')
+    def _onchange_employee_id(self):
+        if self.employee_id:
+            self.com_email = self.employee_id.work_email  # Assuming the field in hr.employee is 'work_email'
+            self.com_contract = self.employee_id.mobile_phone  # Assuming the field in hr.employee is 'mobile_phone'
+        else:
+            self.com_email = ''
+            self.com_contract = ''
 
-class RFQEvaluationCriteria(models.Model):
-    _name = 'brac.rfq.evaluation.criteria'
-    _description = 'RFQ Evaluation Criteria'
 
-    name = fields.Char(string='Reference', required=True, copy=False)
-    brac_evaluation_type = fields.Selection([
+class RfqAdditionalEvaluationCriteria(models.Model):
+    _name = 'rfq.additional.evaluation.criteria'
+
+    name = fields.Char(string='Criteria name', required=True, copy=False)
+    rfq_id = fields.Many2one('request.for.quotation', string='RFQ')
+    evaluation_type = fields.Selection([
         ('financial', "Financial"),
         ('technical', "Technical"),
         ('legal', "Legal"),
     ], default='financial', string="Type", required=True)
-    select = fields.Boolean('Select', default=False)
 
+
+class RfqAdditionalTenderSubmissionCriteria(models.Model):
+    _name = 'rfq.additional.tender.submission.criteria'
+    _description = 'Additional Tender Evaluation Criteria'
+
+    name = fields.Char(string='Tender Criteria', required=True, copy=False)
+    tender_submission_type = fields.Selection(
+        [
+            ('both', "Both"),
+            ('farm', "Farm"),
+            ('individual', "Individual"),
+        ],
+        default='farm', string="Type", required=True
+    )
     rfq_id = fields.Many2one(
         comodel_name='request.for.quotation',
         string="RFQ Reference",
@@ -866,4 +885,3 @@ class RFQEvaluationCriteria(models.Model):
         index=True,
         copy=False
     )
-    qo_ids = fields.Many2one('cs.quotation.order')

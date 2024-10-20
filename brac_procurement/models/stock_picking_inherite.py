@@ -4,7 +4,6 @@ from odoo.exceptions import UserError
 from datetime import datetime
 
 
-
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
@@ -38,7 +37,11 @@ class StockPicking(models.Model):
         ('qc_failed', 'QC Failed'),
     ], string="QC State", default='qc_pending', store=True)
 
-
+    @api.onchange('is_qc_process')
+    def _onchange_is_qc_process(self):
+        """Set product_uom_qty to quantity if is_qc_process is True."""
+        if self.is_qc_process:
+            self.product_uom_qty = self.quantity
 
     def approve_grn(self):
         for record in self:
@@ -73,7 +76,7 @@ class StockPicking(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in next_stage.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -83,9 +86,10 @@ class StockPicking(models.Model):
                 # if next_stage == final_stage:
                 #     record.action_open_qc_wizard()  # Call the parent class method for final approval
 
-
                 # Create the approval history record
                 self.env['grn.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'assigned':
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
                 record.action_open_qc_wizard()
@@ -95,8 +99,6 @@ class StockPicking(models.Model):
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
-
-
 
     def action_open_qc_wizard(self):
         self.ensure_one()
@@ -141,6 +143,7 @@ class ApprovalLine(models.Model):
     _inherit = 'approval.config'
 
     approval_type = fields.Selection(selection_add=[('grn', 'GRN')], ondelete={'grn': 'set default'})
+
 
 class StockPickingQCProductLine(models.Model):
     _name = 'stock.picking.qc.product.line'

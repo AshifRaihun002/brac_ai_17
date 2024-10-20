@@ -1,6 +1,7 @@
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
 from num2words import num2words
+
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
 
 
 class ComparativeStatement(models.Model):
@@ -29,9 +30,7 @@ class ComparativeStatement(models.Model):
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
     state = fields.Selection([
         ('draft', "Draft"),
-        ('confirm', "Confirm"),
         ('approval_pending', "Approval Pending"),
-        ('receive', "Received"),
         ('done', "Approved"),
         ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
@@ -63,25 +62,40 @@ class ComparativeStatement(models.Model):
     )
     approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
 
+    def update_position(self):
+        # Sort the quotation lines by subtotal in ascending order
+        if quotation_lines := self.quotation_ids:
+            # quotation_lines = vals['quotation_ids']
+            quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line.price_subtotal)
+
+            # Assign position based on sorted order
+            for index, line in enumerate(quotation_lines_sorted):
+                line.position = num2words(index + 1, to='ordinal_num')
+
+            # Set the lowest price and bidder from the first line
+            lowest_line = quotation_lines_sorted[0]  # First line after sorting
+            self.lowest_price = lowest_line.price_subtotal
+            self.lowest_bidder = lowest_line.vendor_id  # Assuming vendor_id is used
+
     @api.model
     def create(self, vals):
         """ Create a sequence for the student model """
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
 
-        # Sort the quotation lines by subtotal in ascending order
-        if 'quotation_ids' in vals:
-            quotation_lines = vals['quotation_ids']
-            quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
-
-            # Assign position based on sorted order
-            for index, line in enumerate(quotation_lines_sorted):
-                line[2]['position'] = num2words(index + 1, to='ordinal_num')
-
-            # Set the lowest price and bidder from the first line
-            lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
-            vals['lowest_price'] = lowest_line['price_subtotal']
-            vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
+        # # Sort the quotation lines by subtotal in ascending order
+        # if 'quotation_ids' in vals:
+        #     quotation_lines = vals['quotation_ids']
+        #     quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
+        #
+        #     # Assign position based on sorted order
+        #     for index, line in enumerate(quotation_lines_sorted):
+        #         line[2]['position'] = num2words(index + 1, to='ordinal_num')
+        #
+        #     # Set the lowest price and bidder from the first line
+        #     lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
+        #     vals['lowest_price'] = lowest_line['price_subtotal']
+        #     vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
 
         return super(ComparativeStatement, self).create(vals)
 
@@ -92,8 +106,8 @@ class ComparativeStatement(models.Model):
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "confirm"})
+            if record.state == 'draft':
+                record.sudo().write({"state": "approval_pending"})
             else:
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")
@@ -136,12 +150,14 @@ class ComparativeStatement(models.Model):
                 'user_id': self.env.user.id
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
 
                 # Create the approval history record
                 self.env['cs.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # record.line_ids.state = 'done'
@@ -174,14 +190,15 @@ class ComparativeStatement(models.Model):
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
         for rec in self:
-            is_administration = False
+            is_erp_manager = False
             has_approval_access = self.env.user in rec.stage_id.user_ids
 
-            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
-                if self.env.user in group.users:
-                    is_administration = True
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
 
-            rec.is_user_approver = has_approval_access or is_administration
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def send_back_note(self):
         return {

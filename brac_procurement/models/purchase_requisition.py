@@ -13,7 +13,7 @@ class PurchaseRequisitionLine(models.Model):
         comodel_name='brac.purchase.requisition',
         string="Order Reference",
         required=True,
-        ondelete='cascade',
+        ondelete='restrict',
         index=True,
         copy=False
     )
@@ -31,7 +31,7 @@ class PurchaseRequisitionLine(models.Model):
         ondelete='restrict'
     )
     specification = fields.Text(
-        string='Specification'
+        string='Specification', required=True
     )
     product_uom_qty = fields.Float(
         string='Quantity',
@@ -52,11 +52,18 @@ class PurchaseRequisitionLine(models.Model):
         string='Unit Price',
         readonly=False
     )
+    uom_category_id = fields.Many2one(
+        comodel_name='uom.category',
+        string='UoM Category',
+        related='product_id.uom_id.category_id',
+        store=True,
+        readonly=True
+    )
+
     uom_id = fields.Many2one(
         comodel_name='uom.uom',
         string='Unit of Measure',
-        compute='_compute_uom_id',
-        store=True
+        required=True,  # Only show UoMs under the product's UoM category
     )
     subtotal = fields.Float(
         string='Approximate Cost',
@@ -72,10 +79,10 @@ class PurchaseRequisitionLine(models.Model):
         string='Remarks',
         translate=True
     )
-    process_id = fields.Many2one(
-        comodel_name='procurement.process',
-        string='Procurement Process'
-    )
+    # process_id = fields.Many2one(
+    #     comodel_name='procurement.process',
+    #     string='Procurement Process'
+    # )
     state = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
@@ -93,9 +100,9 @@ class PurchaseRequisitionLine(models.Model):
         inverse_name='requisition_line_id',
         string='Purchase Order Line'
     )
-    po_product_qty = fields.Float(
-        string='PO Qty', default=0.0
-    )
+    # po_product_qty = fields.Float(
+    #     string='PO Qty', default=0.0
+    # )
     po_rec_qty = fields.Float(
         string='PO Received Qty',
         compute='compute_po_line_product_qty',
@@ -120,6 +127,46 @@ class PurchaseRequisitionLine(models.Model):
         compute='_compute_total_po_quantity',
         store=True,
     )
+    procurement_process_line_ids = fields.One2many('procurement.process.line', 'requisition_line_id', string='Procurement Process Lines')
+
+    @api.model
+    def create(self, vals):
+        create_note = ''
+        if vals.get('product_id'):
+            product_name = self.env['product.product'].browse(vals['product_id']).name
+            create_note = u'\u2022' + " Product Added. Name: {}, Requesting Qty: {}, Unit Price: {} ".format(product_name,
+                                                                                             str(vals.get('product_uom_qty',
+                                                                                                          0)), str(vals.get('price_unit',
+                                                                                                          0)))
+        result = super(PurchaseRequisitionLine, self).create(vals)
+        if len(create_note) > 0:
+            result.requisition_id.message_post(body=create_note)
+
+        return result
+
+    def write(self, vals):
+        tracking_notes = []
+        if vals.get('product_uom_qty'):
+            qty_notes = "\t\t" + u'\u2022' + " Requested Quantity Updated for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.product_uom_qty) + u'\u2192' + str(vals['product_uom_qty'])
+            tracking_notes += [qty_notes]
+        if vals.get('product_id'):
+            product_change_notes = "\t\t" + u'\u2022' + " Product Changed" + "\n" + str(
+                self.product_id.name) + u'\u2192' + self.env['product.product'].browse(vals['product_id']).name
+            tracking_notes += [product_change_notes]
+
+        if vals.get('price_unit'):
+            qty_notes = "\t\t" + u'\u2022' + " Price Unit Updated for Product {}".format(
+                self.product_id.display_name) + "\n" + str(self.price_unit) + u'\u2192' + str(
+                vals['price_unit'])
+            tracking_notes += [qty_notes]
+
+        result = super(PurchaseRequisitionLine, self).write(vals)
+        for note in tracking_notes:
+            self.requisition_id.message_post(body=note)
+
+        return result
+
 
     @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.state')
     def _compute_total_po_quantity(self):
@@ -128,8 +175,15 @@ class PurchaseRequisitionLine(models.Model):
         """
         for line in self:
             total_qty = sum(
-                order_line.product_qty for order_line in line.purchase_order_line_ids if order_line.state != 'cancel')
+                order_line.product_qty for order_line in line.purchase_order_line_ids if
+                order_line.state != 'cancel' and order_line.product_id.id == line.product_id.id)
             line.po_quantity = total_qty
+
+    @api.constrains('price_unit')
+    def _check_price_unit(self):
+        for rec in self:
+            if rec.price_unit <= 0:
+                raise ValidationError(_('Unit Price must be greater than 0. product: {}'.format(rec.product_id.name)))
 
     @api.depends('rfq_line_ids.selected_qty')
     def compute_rfq_product_qty(self):
@@ -141,15 +195,26 @@ class PurchaseRequisitionLine(models.Model):
                 line.product_uom_qty for line in rec.rfq_line_ids if line.product_id.id == rec.product_id.id
             )
 
+    @api.onchange('product_id')
+    def _onchange_product_id(self):
+        """Update the UoM field based on the selected product."""
+        for record in self:
+            if record.product_id:
+                record.uom_id = record.product_id.uom_id.id  # Set UoM to the product's UoM
+                record.uom_category_id = record.product_id.uom_id.category_id  # Update UoM category
+            else:
+                record.uom_id = False
+                record.uom_category_id = False
+
     @api.depends('purchase_order_line_ids.qty_received', 'purchase_order_line_ids.product_qty')
     def compute_po_line_product_qty(self):
         for rec in self:
             rec.po_rec_qty = sum(
                 line.qty_received for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
             )
-            rec.po_product_qty = sum(
-                line.product_qty for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
-            )
+            # rec.po_product_qty = sum(
+            #     line.product_qty for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
+            # )
 
     def _compute_display_name(self):
         for rec in self:
@@ -208,7 +273,7 @@ class PurchaseRequisitionLine(models.Model):
                 raise ValidationError("No lines selected in the purchase requisition.")
             for line in selected_lines:
                 self.env['procurement.process.line'].create({
-                    'pp_id': requisition_line.process_id.id,  # Assuming the process ID is already linked
+                    # 'pp_id': requisition_line.process_id.id,  # Assuming the process ID is already linked
                     'lot_number': lot_number,
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.product_uom_qty,
@@ -251,7 +316,7 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
         comodel_name='brac.purchase.requisition',
         string="Requisition Reference",
         required=True,
-        ondelete='cascade',
+        ondelete='restrict',
         index=True,
         copy=False)
 
@@ -268,7 +333,7 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
     assigned_date = fields.Datetime(string='Assigned Date')
     accepted_date = fields.Datetime(string='Accepted Date')
-    receive_date = fields.Datetime(string='Receive Date', required=True)
+    receive_date = fields.Date(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
@@ -313,11 +378,11 @@ class PurchaseRequisition(models.Model):
             ('central', 'Via Supply Chain')
         ],
         string='Purchase Type',
-        default='local',
+        default='central',
         required=True
     )
     department_name = fields.Many2one('hr.department', string='Department',
-                                      default=lambda self: self.env.user.department_id.id, readonly=True)
+                                      default=lambda self: self.env.user.department_id.id, readonly=False)
     requisition_date = fields.Date(
         string='Requisition Date ',
         required=True, help='requisition Date.',
@@ -361,16 +426,16 @@ class PurchaseRequisition(models.Model):
         copy=True, auto_join=True
     )
 
-    stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
+    # stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
 
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
-        domain="[('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', stage_domain)]",
+        domain="[('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', purchase_type)]",
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', self.stage_domain)],
+            [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', 'central')],
             order="sequence asc",
             limit=1,
         ),
@@ -393,12 +458,67 @@ class PurchaseRequisition(models.Model):
         default=lambda self: self.env.user.company_id
     )
 
+    rfq_ids = fields.Many2many('request.for.quotation', compute='compute_rfq_ids')
+    rfq_count = fields.Integer(compute='compute_rfq_ids')
+
+    process_ids = fields.Many2many('procurement.process', compute='compute_process_ids')
+    process_count = fields.Integer(compute='compute_process_ids')
+
+    processing_status = fields.Selection([('pending', 'Pending'),
+                                          ('partial', 'Partial'),
+                                          ('done', 'Done')], compute='compute_process_ids')
+
     @api.onchange('purchase_type')
-    def _onchange_purchase_type(self):
-        if self.purchase_type == 'local':
-            self.stage_domain = 'local'
-        if self.purchase_type == 'central':
-            self.stage_domain = 'central'
+    def onchange_type_id(self):
+        for rec in self:
+            domain_approval_conf = [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', rec.purchase_type)]
+            rec.stage_id = (
+                self.env["approval.line"].search(domain_approval_conf, limit=1).id
+            )
+
+    def compute_rfq_ids(self):
+        for rec in self:
+            rec.rfq_ids = self.line_ids.rfq_line_ids.mapped('rfq_id')
+            rec.rfq_count = len(self.line_ids.rfq_line_ids.mapped('rfq_id'))
+
+    def compute_process_ids(self):
+        for rec in self:
+            process_ids = self.line_ids.procurement_process_line_ids.mapped('pp_id') + self.env['procurement.process'].search([('requisition_ids', '=', rec.id)])
+            rec.process_ids = process_ids
+            rec.process_count = len(set(process_ids))
+            if all(not line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
+                rec.processing_status = 'pending'
+            elif all(line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
+                rec.processing_status = 'done'
+            elif any(line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
+                rec.processing_status = 'partial'
+
+    def get_rfq_action(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Request For Quotation',
+            'res_model': 'request.for.quotation',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', self.rfq_ids.ids)],
+            'context': "{'create': False}"
+        }
+
+    def get_pp_action(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Procurement Process',
+            'res_model': 'procurement.process',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', self.process_ids.ids)],
+            'context': "{'create': False}"
+        }
+
+    # @api.onchange('purchase_type')
+    # def _onchange_purchase_type(self):
+    #     if self.purchase_type == 'local':
+    #         self.stage_domain = 'local'
+    #     if self.purchase_type == 'central':
+    #         self.stage_domain = 'central'
 
     @api.model
     def create(self, vals):
@@ -453,9 +573,20 @@ class PurchaseRequisition(models.Model):
             self.env['req.approval.history'].create(history_data)
 
     def generate_procurement_process(self):
+        # Check that all selected requisitions are in the "done" state
+        if any(req.state != 'done' for req in self):
+            raise ValidationError(
+                _('You cannot create a Procurement Process for a requisition that is not in the "Done" state.')
+            )
 
+        # Reference to the form view for the procurement process
         res = self.env.ref('brac_procurement.view_procurement_process_form')
 
+        # Collect remarks from all requisitions and filter out False or None values
+        valid_remarks = filter(None, self.mapped('remarks'))
+        concatenated_remarks = ', '.join(valid_remarks)
+
+        # Prepare the result dictionary
         result = {
             'name': _('Procurement Process'),
             'view_type': 'form',
@@ -465,8 +596,8 @@ class PurchaseRequisition(models.Model):
             'type': 'ir.actions.act_window',
             'target': 'current',
             'context': {
-                'default_requisition_ids': self.ids,
-                'default_remarks': self.remarks,
+                'default_requisition_ids': self.ids,  # List of selected requisition IDs
+                'default_remarks': concatenated_remarks,  # Use concatenated remarks
             },
         }
 
@@ -551,9 +682,8 @@ class PurchaseRequisition(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
-                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
@@ -561,6 +691,8 @@ class PurchaseRequisition(models.Model):
 
                 # Create the approval history record
                 self.env['req.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 record.line_ids.state = 'done'
@@ -582,17 +714,34 @@ class PurchaseRequisition(models.Model):
             },
         }
 
+    def confirm_requisition(self):
+        for rec in self:
+            rec.state = 'approval_pending'
+
+    # @api.depends('stage_id.user_ids')
+    # def _compute_is_user_approver(self):
+    #     for rec in self:
+    #         is_administration = False
+    #         has_approval_access = self.env.user in rec.stage_id.user_ids
+    #
+    #         for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
+    #             if self.env.user in group.users:
+    #                 is_administration = True
+    #
+    #         rec.is_user_approver = has_approval_access or is_administration
+
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
         for rec in self:
-            is_administration = False
+            is_erp_manager = False
             has_approval_access = self.env.user in rec.stage_id.user_ids
 
-            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
-                if self.env.user in group.users:
-                    is_administration = True
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
 
-            rec.is_user_approver = has_approval_access or is_administration
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def action_open_wizard(self):
         return {
@@ -680,7 +829,7 @@ class PurchaseRequisition(models.Model):
             'view_type': 'form',
             'context': {
                 'default_req_id': self.id,
-                'default_initiator': self.initiator.id,
+                'default_initiator': self.initiator.employee_id.id,
                 'state': 'draft',
                 'default_line_ids': [
                     (0, 0, {

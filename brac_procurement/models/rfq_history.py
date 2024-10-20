@@ -5,7 +5,6 @@ from datetime import datetime
 
 class RfqApprovalHistory(models.Model):
     _name = 'rfq.approval.history'
-    _inherit = ['mail.thread']
     _description = 'RFQ Approval History'
 
     date = fields.Datetime('Date', default=fields.Datetime.now)

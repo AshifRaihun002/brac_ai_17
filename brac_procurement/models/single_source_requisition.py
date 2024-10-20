@@ -1,7 +1,7 @@
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
-from odoo.exceptions import UserError
 from datetime import datetime
+
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
 
 
 class SingleSourceREQ(models.Model):
@@ -16,11 +16,11 @@ class SingleSourceREQ(models.Model):
         default=lambda self: self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1),
         auto_join=True, readonly=False, tracking=True
     )
-    designation = fields.Many2one('hr.job', string='Job Position')
+    job_position = fields.Char(string='Job Position', related='initiator.job_title')
     department_name = fields.Many2one(
         'hr.department',
         string='Department',
-        default=lambda self: self._get_default_department(),
+        related='initiator.department_id',
     )
     # department_name = fields.Many2one(
     #     comodel_name='hr.department',
@@ -41,14 +41,13 @@ class SingleSourceREQ(models.Model):
     )
     brand_name = fields.Char(string='Brand')
 
-    req_id = fields.Many2one(
+    req_id = fields.Many2many(
         comodel_name='brac.purchase.requisition',
         string='Purchase Requisition', readonly=False, tracking=True
     )
 
     state = fields.Selection([
         ('draft', "Draft"),
-        ('confirm', "Confirm"),
         ('approval_pending', "Approval Pending"),
         ('receive', "Received"),
         ('done', "Approved"),
@@ -66,15 +65,25 @@ class SingleSourceREQ(models.Model):
             limit=1,
         ),
     )
-
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
     ss_approval_history_ids = fields.One2many(
         comodel_name='single.source.approval.history',
         inverse_name='ss_id',
         string="Approval History",
         copy=True, auto_join=True
     )
-    basis_for_supplier_selection = fields.Html(string='Selection Basis Template', store=True)
+    basis_for_supplier_selection = fields.Html(string='Description', store=True)
+    justification_document = fields.Html(string='Commentary Justification Details', store=True)
     remarks = fields.Text(translate=True)
+
+    procurement_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Process',
+        ondelete='set null'
+    )
 
     line_ids = fields.One2many(
         comodel_name='single.source.req.line', inverse_name='ss_id',
@@ -84,6 +93,8 @@ class SingleSourceREQ(models.Model):
         comodel_name='single.source.selection.reason', inverse_name='ss_id',
         string="Single Source Justification", copy=True, auto_join=True, tracking=True
     )
+
+    single_source_template_id = fields.Many2one('ssdp.template', string="template_id", tracking=True)
 
     def _get_default_department(self):
         employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
@@ -102,16 +113,42 @@ class SingleSourceREQ(models.Model):
         # Create the ss-dp
         ss_dp = super(SingleSourceREQ, self).create(vals)
 
+        if ss_dp.procurement_id:
+            ss_dp.procurement_id.ssdp_id = ss_dp.id
+
         return ss_dp
 
-    @api.onchange('initiator')
-    def _onchange_initiator(self):
-        if self.initiator:
-            self.designation = self.initiator.job_id.id  # Auto-fill based on the employee's job position
-            self.department_name = self.initiator.department_id.id  # Auto-fill based on the employee's department
-        else:
-            self.designation = False
-            self.department_name = False
+    # @api.onchange('initiator')
+    # def _onchange_initiator(self):
+    #     if self.initiator:
+    #         self.designation = self.initiator.job_title  # Auto-fill based on the employee's job position
+    #         self.department_name = self.initiator.department_id.id  # Auto-fill based on the employee's department
+    #     else:
+    #         self.designation = False
+    #         self.department_name = False
+
+    @api.onchange('single_source_template_id')
+    def update_description(self):
+        """Method to extract placeholders, find corresponding field values, and replace them."""
+        for record in self:
+            template_string = record.single_source_template_id.single_source_template or ""
+            template_data = record.single_source_template_id.justification_document or ""
+
+            record.basis_for_supplier_selection = template_string
+            record.justification_document = template_data
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def action_approval_cancel(self):
         for records in self:
@@ -121,11 +158,14 @@ class SingleSourceREQ(models.Model):
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "confirm"})
-            else:
-                raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
+            for line in record.line_ids:
+                if line.price_unit <= 0:
+                    raise ValidationError(
+                        _("The product '%s' has a Price Unit less than or equal to zero. Please correct it.")
+                        % line.product_id.display_name
+                    )
+            # If all price units are valid, change the state
+            record.sudo().write({"state": "approval_pending"})
 
     def approve_ss(self):
         for record in self:
@@ -133,6 +173,14 @@ class SingleSourceREQ(models.Model):
             if not record.line_ids:
                 raise ValidationError(
                     _("No products added to the Single Source Selection. Please add products to proceed."))
+
+            # **New Price Validation**: Check if any product line has price_unit <= 0
+            for line in record.line_ids:
+                if line.price_unit <= 0:
+                    raise ValidationError(
+                        _("The product '%s' has a Price Unit less than or equal to zero. Please correct it.")
+                        % line.product_id.display_name
+                    )
 
             # Validation: Check if the approval config exists
             approval_config = self.env["approval.config"].search([("approval_type", "=", 'ss-dp')], limit=1)
@@ -160,7 +208,7 @@ class SingleSourceREQ(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -170,6 +218,8 @@ class SingleSourceREQ(models.Model):
 
                 # Create the approval history record
                 self.env['single.source.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # record.line_ids.state = 'done'
@@ -184,24 +234,25 @@ class SingleSourceREQ(models.Model):
             # Clear the existing line_ids
             self.line_ids = [(5, 0, 0)]
 
-            # Fetch the products from the selected Purchase Requisition (req_id)
-            requisition_lines = self.req_id.line_ids  # Assuming line_ids in 'brac.purchase.requisition'
-
             new_lines = []
-            for line in requisition_lines:
-                # Create new line_ids based on the purchase requisition's line products
-                new_line = {
-                    'product_id': line.product_id.id,
-                    'product_uom_qty': line.product_uom_qty,
-                    'requisition_line_id' : line.id,
-                    'requisition_id' : self.req_id.id,
-                    'specification': line.specification,
-                    'price_unit': line.price_unit,
-                    # You can add other fields here based on the fields you need to copy
-                }
-                new_lines.append((0, 0, new_line))
 
-            # Update the line_ids with the new lines
+            # Iterate over each selected requisition in req_id
+            for requisition in self.req_id:
+                # Fetch the products from each Purchase Requisition (requisition.line_ids)
+                for line in requisition.line_ids:
+                    # Create new line_ids based on the purchase requisition's line products
+                    new_line = {
+                        'product_id': line.product_id.id,
+                        'product_uom_qty': line.product_uom_qty,
+                        'requisition_line_id': line.id,
+                        'requisition_id': requisition.id,  # Use the current requisition's ID
+                        'specification': line.specification,
+                        'price_unit': line.price_unit,
+                        # Add other fields if needed
+                    }
+                    new_lines.append((0, 0, new_line))
+
+            # Update the line_ids with the accumulated new lines
             self.line_ids = new_lines
 
     def send_back_note(self):

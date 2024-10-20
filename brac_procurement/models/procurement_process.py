@@ -4,6 +4,44 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
 
+class ProcurementProcessRequisitionLine(models.Model):
+    _name = 'procurement.process.requisition.line'
+
+    requisition_line_id = fields.Many2one('brac.purchase.requisition.line', string='Requisition Line')
+    product_uom_qty = fields.Float(string='Quantity', related='requisition_line_id.product_uom_qty')
+    product_id = fields.Many2one('product.product', string='Product', related='requisition_line_id.product_id')
+    price_unit = fields.Float(string='Unit Price', related='requisition_line_id.price_unit')
+    selected = fields.Boolean(
+        string='Selected'
+    )
+    specification = fields.Text(
+        string='Specification', related='requisition_line_id.specification'
+    )
+    uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Unit of Measure',
+        related='requisition_line_id.uom_id',  # Only show UoMs under the product's UoM category
+    )
+    subtotal = fields.Float(
+        string='Approximate Cost',
+        related='requisition_line_id.subtotal',
+        store=True
+    )
+    process_id = fields.Many2one('procurement.process', string='Process')
+    is_processed = fields.Boolean(string='Processed', default=False)
+    remarks = fields.Text(
+        string='Remarks',
+        translate=True, related='requisition_line_id.remarks'
+    )
+
+    def unlink(self):
+        for rec in self:
+            if rec.is_processed:
+                raise ValidationError(_('This line is already processed.'))
+
+        return super().unlink()
+
+
 class ProcurementProcessLine(models.Model):
     _name = 'procurement.process.line'
     _description = 'Procurement process Line'
@@ -103,6 +141,7 @@ class ProcurementProcess(models.Model):
     _name = 'procurement.process'
     _inherit = ['mail.thread']
     _description = 'Procurement Process'
+    _order = 'id desc'
 
     name = fields.Char(
         string='Reference',
@@ -118,10 +157,9 @@ class ProcurementProcess(models.Model):
         default=lambda self: self.env.context.get('requisition_ids')
     )
     requisition_line_ids = fields.One2many(
-        comodel_name='brac.purchase.requisition.line',
+        comodel_name='procurement.process.requisition.line',
         inverse_name='process_id',
         string='Requisition Lines',
-        domain="""[('requisition_id', 'in', requisition_ids)]"""
     )
     lot_number = fields.Char(string='Lot Number')
     initiator = fields.Many2one(
@@ -141,9 +179,8 @@ class ProcurementProcess(models.Model):
     state = fields.Selection(
         [
             ('draft', "Draft"),
-            ('confirm', "Confirm"),
-            ('in_progress', "In Process"),
             ('lot_generated', "Lot Generated"),
+            ('confirm', "Confirm"),
             ('done', "Done"),
             ('cancel', "Cancel"),
         ],
@@ -194,17 +231,19 @@ class ProcurementProcess(models.Model):
         string='Last Lot Number',
         default=0
     )
-    is_generate_lot = fields.Boolean(
-        string='Is Generate Lot',
-        compute='_compute_is_generate_lot',
-        store=True
-    )
+    # is_generate_lot = fields.Boolean(
+    #     string='Is Generate Lot',
+    #     compute='_compute_is_generate_lot',
+    #     store=True
+    # )
     rfq_count = fields.Integer(
         string='Is Generate RFQ',
         default=0,
         compute='compute_rfq_line_ids',
         store=True
     )
+
+    ssdp_id = fields.Many2one('single.source.req', string='Single Source Id', tracking=True)
 
     # @api.depends('state')
     # def compute_rfq_line_ids(self):
@@ -231,24 +270,35 @@ class ProcurementProcess(models.Model):
             'context': "{'create': False}"
         }
 
-    @api.depends('requisition_line_ids', 'line_ids')
-    def _compute_is_generate_lot(self):
-        for rec in self:
-            for req_line in rec.requisition_line_ids:
-                processed = any([line.is_processed for line in req_line])
-                if processed:
-                    rec.is_generate_lot = True
-                else:
-                    rec.is_generate_lot = False
-            if rec.line_ids:
-                rec.is_generate_lot = True
+    def action_get_ssdp_lines(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Single Source Direct Purchase',
+            'view_mode': 'tree,form',
+            'res_model': 'single.source.req',
+            'domain': [('id', '=', self.ssdp_id.id)],
+            'context': "{'create': False}"
+        }
+
+    # @api.depends('requisition_line_ids', 'line_ids')
+    # def _compute_is_generate_lot(self):
+    #     for rec in self:
+    #         for req_line in rec.requisition_line_ids:
+    #             processed = any([line.is_processed for line in req_line])
+    #             if processed:
+    #                 rec.is_generate_lot = True
+    #             else:
+    #                 rec.is_generate_lot = False
+    #         if rec.line_ids:
+    #             rec.is_generate_lot = True
 
     @api.onchange('requisition_ids')
     def onchange_requisition_ids(self):
         self.ensure_one()
         if self.requisition_ids:
-            requisition_line_ids = self.requisition_ids.line_ids.ids
-            self.requisition_line_ids = [[6, 0, requisition_line_ids]]
+            requisition_line_ids = self.requisition_ids.line_ids
+            self.requisition_line_ids = [[0, 0, {'requisition_line_id': line.id}] for line in requisition_line_ids.filtered(lambda line: not line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel'))]
 
         else:
             self.requisition_line_ids = [[6, 0, []]]
@@ -362,11 +412,10 @@ class ProcurementProcess(models.Model):
                 'price_unit': line.price_unit,
                 'uom_id': line.uom_id.id,
                 'specification': line.specification,
-                'budget_code': line.budget_code.id,
                 'subtotal': line.subtotal,
                 'remarks': line.remarks,
-                'requisition_id': line.requisition_id.id,
-                'requisition_line_id': line.id,
+                'requisition_id': line.requisition_line_id.requisition_id.id,
+                'requisition_line_id': line.requisition_line_id.id,
             })]
 
             # Mark the line as processed
@@ -393,7 +442,7 @@ class ProcurementProcess(models.Model):
 
             # Optionally, you can also reset the last_lot_sequence if needed
             rec.last_lot_sequence = 0
-        self.update({'state': 'confirm'})
+        self.update({'state': 'draft'})
 
     def action_generate_rfq(self):
         """Note:: Need to implemented target current view redirect rfq"""
@@ -437,6 +486,41 @@ class ProcurementProcess(models.Model):
 
             # Optionally, log or return the RFQ
         return rfq
+
+    def create_ssdp(self):
+        """Generate Single Source Direct Purchase (SSDP) with context for multiple requisitions"""
+        # Collect all the line items from all selected requisitions
+        line_items = []
+        for requisition in self.requisition_ids:  # Loop through the Many2many field (multiple requisitions)
+            for line in requisition.line_ids:  # Loop through the lines of each requisition
+                # Create a dictionary for each line and append it to the line_items list
+                line_items.append((0, 0, {
+                    'product_id': line.product_id.id,
+                    'specification': line.specification,
+                    'product_uom_qty': line.product_uom_qty,
+                    'requisition_line_id': line.id,
+                    'requisition_id': requisition.id,  # Use the current requisition's ID
+                    'price_unit': line.price_unit,
+                    'uom_id': line.uom_id.id
+                }))
+        # Return the action to open the form view with the default context values prefilled
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Single Source Direct Purchase'),
+            'res_model': 'single.source.req',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_req_id': [(6, 0, self.requisition_ids.ids)],  # Pass multiple requisitions in Many2many format
+                'default_initiator': self.initiator.employee_id.id,  # Use the initiator of the process
+                'state': 'draft',  # Default state for the SSDP
+                'default_line_ids': line_items, # Prefill the line items with all the requisition lines
+                'default_procurement_id': self.id
+            }
+        }
+
+
 
 
 class PurchaseRequisitionLine(models.Model):

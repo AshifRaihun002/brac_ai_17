@@ -17,3 +17,6 @@ class ApprovalConfig(models.Model):
                                                'damage_replacement_request': 'set default',
                                                'market_return': 'set default',
                                                })
+
+    material_non_salable_subtype = fields.Selection([('lab', 'LAB'), ('asc', 'ASC')],
+                                                    string='Material Requisition Approval Subtype')

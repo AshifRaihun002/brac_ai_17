@@ -4,15 +4,25 @@ from odoo import models, fields, api
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', help="Area Sales Center")
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', compute='_compute_asc',
+                             help="Area Sales Center", readonly=False, store=True)
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
-    zone_id = fields.Many2one('misl.zone', string='Zone',related='region_id.zone_id', store=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
 
-    @api.onchange('partner_id')
     def _compute_asc(self):
-        for rec in self:
-            if rec.partner_id.is_aisp:
-                rec.asc_id = rec.partner_id.asc_id
+        user = self.env.user
+        # Assuming 'employee_id' field links res.users to hr.employee
+        asm_id = user.employee_id.id if user.employee_id else False
+        # Fetching ASCs where the current user is the ASM
+        user_asc_ids = self.env['misl.area.sales.center'].search(
+            ['|', '|', ('asm_id', '=', asm_id), ('zsm_id', '=', asm_id), ('rsm_id', '=', asm_id)])
+        self.asc_id = user_asc_ids[0] if user_asc_ids else False
+        # for rec in self:
+        #     pass
+
+        # for rec in self:
+        #     if rec.partner_id.is_aisp:
+        #         rec.asc_id = rec.partner_id.asc_id
 
     @api.onchange('asc_id')
     def _onchange_asc_id(self):

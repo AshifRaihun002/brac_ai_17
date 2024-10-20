@@ -1,7 +1,7 @@
 import re
 
 from odoo import api, fields, models, SUPERUSER_ID, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class PurchaseOrder(models.Model):
@@ -20,10 +20,10 @@ class PurchaseOrder(models.Model):
     )
 
     purchase_type = fields.Selection(
-        [('local', 'Local'),
-         ('central', 'Central')],
+        [('local', 'BS Own Purchase'),
+         ('central', 'Via Supply Chain')],
         string='Purchase Type',
-        default='local',
+        default='central',
         required=True
     )
 
@@ -74,9 +74,13 @@ class PurchaseOrder(models.Model):
         ),
     )
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
 
-    title = fields.Text(string="Title")
-    body = fields.Text(string="Message body")
+    title = fields.Text(string="Title", help="Report Subject")
+    body = fields.Text(string="Message body", help="Report body")
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
@@ -87,6 +91,19 @@ class PurchaseOrder(models.Model):
                 rec.action_copy_from_rfq()
             else:
                 rec.delivery_schedule_ids.unlink()
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     # @api.model
     # def create(self, vals):
@@ -208,7 +225,7 @@ class PurchaseOrder(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -218,7 +235,9 @@ class PurchaseOrder(models.Model):
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
-            elif record.state == 'draft':
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            elif record.state in ('draft', 'sent'):
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
                 record.button_confirm()
 
@@ -462,13 +481,13 @@ class PurchaseOrderLine(models.Model):
                         % po_line.product_id.display_name
                     )
 
-    def _compute_display_name(self):
-        for rec in self:
-            if rec.lot_id and rec.lot_id.lot_number:
-                rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
-            else:
-                rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
-            # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
+    # def _compute_display_name(self):
+    #     for rec in self:
+    #         if rec.lot_id and rec.lot_id.lot_number:
+    #             rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
+    #         else:
+    #             rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
+    #         # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
 
     @api.depends('order_id.rfq_id')
     def compute_rfq_lines(self):
