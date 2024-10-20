@@ -50,12 +50,12 @@
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <button string="RFQ" class="oe_stat_button" type="object" name="action_get_rfq_lines"
-                                    icon="fa-list-ul">
+                                    icon="fa-list-ul" invisible="rfq_count == 0">
                                 <field string="RFQ" name="rfq_count" widget="statinfo"/>
                             </button>
 
                             <button string="SSDP" class="oe_stat_button" type="object" name="action_get_ssdp_lines"
-                                    icon="fa-list-ul">
+                                    icon="fa-list-ul" invisible="procurement_method != 'dp-ss' or not ssdp_id">
                             </button>
                         </div>
 
