@@ -5,29 +5,44 @@ from odoo.exceptions import UserError
 
 
 class StockReportWizard(models.TransientModel):
-    _name = 'stock.report.wizard'
-    _description = 'Stock Report Wizard'
+    _name = 'stock.balance.report.wizard'
+    _description = 'Stock balance Report Wizard'
 
     from_date = fields.Date(string='Date From', required=True)
     to_date = fields.Date(string="To Date", required=True)
-    product_ids = fields.Many2many('product.product', string="Products", required=True)
+    # product_ids = fields.Many2many('product.product', string="Products", required=True)
     warehouse_ids = fields.Many2many("stock.warehouse", string="Warehouses", required=True)
+    product_category_ids = fields.Many2many(
+        'product.category', string='Product Categories',
+        help="Select product categories to apply this report."
+    )
+    product_ids = fields.Many2many(
+        'product.product', string='Products',
+        help="Select specific products to apply this incentive rule.",
+        domain="[('categ_id', 'in', product_category_ids)]"
+    )
 
     def get_detailed_report_data(self):
         date_from = datetime.combine(self.from_date, datetime.min.time()) - timedelta(hours=6)
         date_to = datetime.combine(self.to_date, datetime.max.time()) - timedelta(hours=6)
         report_wa_dict = {}
-
+        product_sudo = self.env['product.product'].sudo()
+        product_domain = []
+        if self.product_category_ids:
+            product_domain.append(('categ_id', 'in', self.product_category_ids.ids))
+        if self.product_ids:
+            product_domain.append(('id', 'in', self.product_ids.ids))
+        products = product_sudo.search(product_domain)
         for warehouse in self.warehouse_ids:
             if warehouse.name not in report_wa_dict:
                 report_wa_dict[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
 
-        for product in self.product_ids:
+        for product in products:
             opening_stock = product.with_context({"to_date": date_from, 'warehouse': warehouse.id}, ).qty_available
             closing_stock = product.with_context({"to_date": date_to, 'warehouse': warehouse.id}, ).qty_available
             # opening_price = self.env['stock.valuation.layer'].sudo().search([('')])
             rate = product.lst_price
-            vr_location = self.env['stock.move.line'].sudo().search([('usage', '=', 'production')], limit=1)
+            vr_location = self.env['stock.location'].sudo().search([('usage', '=', 'production')], limit=1)
             consumed_lines = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
                                                                         ('date', '>=', date_from),
                                                                         ('date', '<=', date_to),

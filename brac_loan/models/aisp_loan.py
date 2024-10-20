@@ -186,8 +186,8 @@ class AispLoan(models.Model):
             'type': 'ir.actions.act_window',
             'view_type': 'form',
             'view_mode': 'form',
-            'res_model': 'approval.send.back.wizard',
-            'view_id': self.env.ref('approval_send_back.send_back_wizard_form').id,
+            'res_model': 'loan.send.back.wizard',
+            'view_id': self.env.ref('brac_loan.send_back_wizard_form_loan').id,
             'target': 'new',
         }
 
