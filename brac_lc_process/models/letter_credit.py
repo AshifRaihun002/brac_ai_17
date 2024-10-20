@@ -61,7 +61,7 @@ class LetterOfCredit(models.Model):
     partner_id = fields.Many2one(
         "res.partner",
         string="Vendor",
-        tracking=True,
+        tracking=True,domain="[('is_vendor', '=', True)]"
     )
     ordering_date = fields.Date(
         string="Ordering Date",

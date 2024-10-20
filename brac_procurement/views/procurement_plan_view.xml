@@ -26,7 +26,7 @@
                 <form string="Procurement Plan">
                     <header>
                         <button name="confirm" type="object" string="Confirm"
-                            class="oe_hightlight btn btn-success" state="draft" invisible="state in ('done','confirm','approval_pending', 'cancel')"/>
+                            class="oe_hightlight btn btn-success" state="draft" invisible="state in ('done','approval_pending', 'cancel')"/>
                         <field name="stage_id"
                                domain="[('config_id.approval_type','=','pplan')]"
                                widget="statusbar"/>
@@ -42,7 +42,7 @@
                             invisible="state in ('cancel','done')"/>
 
 
-                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,done"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,done"/>
                     </header>
                     <sheet>
                         <group readonly="state == 'done'">
