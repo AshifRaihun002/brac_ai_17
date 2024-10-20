@@ -447,9 +447,16 @@ class ProcurementProcess(models.Model):
     def action_generate_rfq(self):
         """Note:: Need to implemented target current view redirect rfq"""
 
+
         # Loop through each procurement process
         for procurement in self:
+
+            purchase_types = procurement.requisition_ids.mapped('purchase_type')
+            if len(set(purchase_types)) > 1:
+                raise ValidationError(_("Multiple requisitions have different purchase types."))
+
             # Create the RFQ record
+
             rfq_name = self.env['ir.sequence'].next_by_code('request.for.quotation', datetime.today()) or '/'
             rfq = self.env['request.for.quotation'].create({
                 'name': rfq_name,  # Set the name of the RFQ
@@ -457,6 +464,8 @@ class ProcurementProcess(models.Model):
                 'initiator': procurement.initiator.id,  # Set the initiator
                 'requisition_date': fields.Date.today(),  # Set the requisition date
                 'req_ids': procurement.requisition_ids,
+                # 'purchase_type': procurement.requisition_ids.purchase_type ,
+                'purchase_type': purchase_types[0] if purchase_types else False,
                 'state': 'draft',  # Initial state of the RFQ
                 'procurement_method': procurement.procurement_method,  # Set the procurement method
                 'procurement_id': procurement.id,  # Link to procurement process if necessary
