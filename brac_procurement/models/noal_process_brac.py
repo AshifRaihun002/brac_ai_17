@@ -61,6 +61,8 @@ class NotificationAwardLetter(models.Model):
         ('reject', "Rejected"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
+    template_doc = fields.Html('NOAL Dcoument', help="This field is used to set NOAL Template", store=True)
+
     # def create(self, vals):
     #     # Generate the sequence number
     #     if vals.get('name', '/') == '/':
@@ -171,6 +173,9 @@ class NotificationAwardLetterLine(models.Model):
     # )
 
     lot_number = fields.Char(string='Lot Number')
+    lot_id = fields.Many2one('request.for.quotation.line', string='LOT', domain="""[('id', 'in', rfq_line_ids)]""")
+    rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
+    rfq_id = fields.Many2one('request.for.quotation', related='notification_aw_id.rfq_id')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='UOM', compute='_compute_uom_id', store=True)
@@ -184,6 +189,27 @@ class NotificationAwardLetterLine(models.Model):
     grand_total = fields.Float(string="Grand Total(subtotal+other cost)", compute='_compute_grand_total', tracking=True)
     remarks = fields.Text(translate=True)
 
+
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.lot_id.lot_number} - {rec.product_id.name}"
+
+    @api.depends('rfq_id')
+    def compute_rfq_lines(self):
+        for rec in self:
+            rec.rfq_line_ids = list(
+                set(rec.rfq_id.line_ids.mapped('id')) -
+                set(rec.notification_aw_id.line_ids.filtered(
+                    lambda line: line.id != rec.id).mapped('lot_id.id'))
+            )
+
+    # @api.depends('order_id.rfq_id')
+    # def compute_rfq_lines(self):
+    #     for rec in self:
+    #         rec.rfq_line_ids = list(
+    #             set(rec.order_id.rfq_id.line_ids.mapped('id')) -
+    #             set(rec.order_id.order_line.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
+    #         )
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
         for line in self:
