@@ -9,7 +9,7 @@ class NCP(models.Model):
 
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
     ncp_type = fields.Selection([('frozen_straw', 'Frozen Straw'), ('others', 'Others')], string="NCP Type",
-                                required=True, tracking=True, help="Type of NCP")
+                                tracking=True, help="Type of NCP")
     date = fields.Date(string="Date", required=True, tracking=True)
     animal_id = fields.Many2one('animal.profile', string="Animal", help="Bull of the NCP", tracking=True)
     animal_name = fields.Char(related="animal_id.animal_name", string="Animal Name")
@@ -27,6 +27,7 @@ class NCP(models.Model):
                              string='State', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'ncp_id', string="Approval History")
     is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
+    picking_id = fields.Many2one('stock.picking', string='Picking Ref')
 
     @api.model
     def create(self, vals):
@@ -134,6 +135,8 @@ class NCP(models.Model):
 
                 picking = self.env['stock.picking'].sudo().create(picking_vals)
                 picking.sudo().button_validate()
+                picking.ncp_id = self.id
+                self.picking_id = picking.id
                 move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
                 for move_line in move_lines:
                     move_line.is_ncp_move = True
@@ -161,11 +164,25 @@ class NCP(models.Model):
 
                 picking = self.env['stock.picking'].sudo().create(picking_vals)
                 picking.sudo().button_validate()
+                picking.ncp_id = self.id
+                self.picking_id = picking.id
                 move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
                 for move_line in move_lines:
                     move_line.is_ncp_move = True
 
         self.is_adjusted = True
+
+    def action_view_ncp_picking(self):
+        self.ensure_one()
+        action = {
+            'name': _('Stock Picking'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'view_mode': 'tree,form',
+            'domain': [('ncp_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
 
 
 class NCPLine(models.Model):
@@ -174,9 +191,33 @@ class NCPLine(models.Model):
 
     name = fields.Char(string="Reference", readonly=True, copy=False)
     ncp_id = fields.Many2one('ncp.ncp', string="NCP")
-    product_id = fields.Many2one('product.product', string="Product", help="Product of the NCP")
+    product_id = fields.Many2one('product.product', string="Product", help="Product of the NCP",
+                                 domain="[('id', 'in', product_domain_ids)]")
     lot_id = fields.Many2one('stock.lot', string='Lot', domain="[('product_id', '=', product_id)]",
                              help='Lot of the straw you want to select for NCP')
     quantity = fields.Integer(string="Quantity", help="Quantity of the NCP")
     uom_id = fields.Many2one('uom.uom', string="UoM", related="product_id.uom_id", help="UoM of the NCP")
     remarks = fields.Text(string="Cause of NCP", help="Cause of the NCP")
+    product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
+
+    @api.depends('ncp_id.ncp_type')
+    def _compute_product_domain_ids(self):
+        for rec in self:
+            ncp_id = rec.ncp_id or self.env.context.get('default_ncp_id')
+
+            if ncp_id and ncp_id.ncp_type:
+                if ncp_id.ncp_type == 'frozen_straw':
+                    rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
+                elif ncp_id.ncp_type == 'others':
+                    rec.product_domain_ids = self.env['product.product'].sudo().search(
+                        [('is_eligible_jss', '=', False)])
+                else:
+                    rec.product_domain_ids = self.env['product.product'].sudo().search([])
+            else:
+                rec.product_domain_ids = self.env['product.product'].sudo().search([])
+
+
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    ncp_id = fields.Many2one('ncp.ncp', string="NCP")
