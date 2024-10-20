@@ -243,6 +243,8 @@ class ProcurementProcess(models.Model):
         store=True
     )
 
+    ssdp_id = fields.Many2one('single.source.req', string='Single Source Id', tracking=True)
+
     # @api.depends('state')
     # def compute_rfq_line_ids(self):
     #     for record in self:
@@ -265,6 +267,17 @@ class ProcurementProcess(models.Model):
             'view_mode': 'tree,form',
             'res_model': 'request.for.quotation',
             'domain': [('procurement_id.id', '=', self.id)],
+            'context': "{'create': False}"
+        }
+
+    def action_get_ssdp_lines(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Single Source Direct Purchase',
+            'view_mode': 'tree,form',
+            'res_model': 'single.source.req',
+            'domain': [('id', '=', self.ssdp_id.id)],
             'context': "{'create': False}"
         }
 
@@ -490,7 +503,6 @@ class ProcurementProcess(models.Model):
                     'price_unit': line.price_unit,
                     'uom_id': line.uom_id.id
                 }))
-
         # Return the action to open the form view with the default context values prefilled
         return {
             'type': 'ir.actions.act_window',
@@ -503,9 +515,12 @@ class ProcurementProcess(models.Model):
                 'default_req_id': [(6, 0, self.requisition_ids.ids)],  # Pass multiple requisitions in Many2many format
                 'default_initiator': self.initiator.employee_id.id,  # Use the initiator of the process
                 'state': 'draft',  # Default state for the SSDP
-                'default_line_ids': line_items  # Prefill the line items with all the requisition lines
+                'default_line_ids': line_items, # Prefill the line items with all the requisition lines
+                'default_procurement_id': self.id
             }
         }
+
+
 
 
 class PurchaseRequisitionLine(models.Model):

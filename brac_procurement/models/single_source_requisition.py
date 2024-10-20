@@ -66,15 +66,25 @@ class SingleSourceREQ(models.Model):
             limit=1,
         ),
     )
-
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
     ss_approval_history_ids = fields.One2many(
         comodel_name='single.source.approval.history',
         inverse_name='ss_id',
         string="Approval History",
         copy=True, auto_join=True
     )
-    basis_for_supplier_selection = fields.Html(string='Selection Basis Template', store=True)
+    basis_for_supplier_selection = fields.Html(string='Description', store=True)
+    justification_document = fields.Html(string='Commentary Justification Details', store=True)
     remarks = fields.Text(translate=True)
+
+    procurement_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Process',
+        ondelete='set null'
+    )
 
     line_ids = fields.One2many(
         comodel_name='single.source.req.line', inverse_name='ss_id',
@@ -84,6 +94,8 @@ class SingleSourceREQ(models.Model):
         comodel_name='single.source.selection.reason', inverse_name='ss_id',
         string="Single Source Justification", copy=True, auto_join=True, tracking=True
     )
+
+    single_source_template_id = fields.Many2one('ssdp.template', string="template_id", tracking=True)
 
     def _get_default_department(self):
         employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
@@ -102,6 +114,9 @@ class SingleSourceREQ(models.Model):
         # Create the ss-dp
         ss_dp = super(SingleSourceREQ, self).create(vals)
 
+        if ss_dp.procurement_id:
+            ss_dp.procurement_id.ssdp_id = ss_dp.id
+
         return ss_dp
 
     @api.onchange('initiator')
@@ -112,6 +127,29 @@ class SingleSourceREQ(models.Model):
         else:
             self.designation = False
             self.department_name = False
+
+    @api.onchange('single_source_template_id')
+    def update_description(self):
+        """Method to extract placeholders, find corresponding field values, and replace them."""
+        for record in self:
+            template_string = record.single_source_template_id.single_source_template or ""
+            template_data = record.single_source_template_id.justification_document or ""
+
+            record.basis_for_supplier_selection = template_string
+            record.justification_document = template_data
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def action_approval_cancel(self):
         for records in self:
@@ -160,7 +198,7 @@ class SingleSourceREQ(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage and self.env.user in next_stage.user_ids:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -179,33 +217,6 @@ class SingleSourceREQ(models.Model):
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
-
-    # @api.onchange('req_id')
-    # def _onchange_req_id(self):
-    #     if self.req_id:
-    #         # Clear the existing line_ids
-    #         self.line_ids = [(5, 0, 0)]
-    #
-    #         # Fetch the products from the selected Purchase Requisition (req_id)
-    #         requisition_lines = self.req_id.line_ids  # Remove the comma to avoid creating a tuple
-    #         requisition_id = self.req_id  # Assuming line_ids is in 'brac.purchase.requisition'
-    #
-    #         new_lines = []
-    #         for line in requisition_lines:
-    #             # Check if `line` is a singleton (i.e., one record) and access its fields correctly
-    #             new_line = {
-    #                 'product_id': line.product_id.id,
-    #                 'product_uom_qty': line.product_uom_qty,
-    #                 'requisition_line_id': line.id,
-    #                 'requisition_id': self.req_id.id,
-    #                 'specification': line.specification,
-    #                 'price_unit': line.price_unit,
-    #                 # You can add other fields here based on the fields you need to copy
-    #             }
-    #             new_lines.append((0, 0, new_line))
-    #
-    #         # Update the line_ids with the new lines
-    #         self.line_ids = new_lines
 
     @api.onchange('req_id')
     def _onchange_req_id(self):

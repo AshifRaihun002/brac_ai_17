@@ -22,7 +22,7 @@
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight btn btn-warning"
                             invisible="state in ('confirm','done')"/>
                     <button string="Cancel"
-                            invisible="state not in ('confirm','approval_pending','done') or not is_user_approver"
+                            invisible="state in ('confirm','approval_pending','done') or not is_user_approver"
                             name="action_approval_cancel"
                             type="object"
                             class="oe_highlight btn-warning" status="confirm"/>
@@ -30,7 +30,7 @@
                             invisible="state in ('confirm','approval_pending','draft') or not is_user_approver"
                             name="review"
                             type="object"
-                            class="oe_highlight btn-warning" status="done"/>
+                            class="oe_highlight btn-warning" status="done" groups="brac_procurement.group_framework_agreement_manager"/>
                     <button string="PO Generate" name="po_generate" type="object" class="oe_highlight" invisible="state not in ('done')"/>
                 </header>
                 <sheet>
@@ -71,7 +71,7 @@
                             <field name="contract_date" readonly="state=='done'" widget="date"/>
                             <field name="end_date" readonly="state=='done'" widget="date"/>
                             <field name="vendor_name" options="{'no_create': True}" widget="vendor"
-                                   readonly="state=='done'"/>
+                                   readonly="state=='done'" domain="[('is_vendor', '=', 1)]"/>
                             <field name="vendor_address" readonly="1" force_save="1"/>
                             <field name="vendor_contract_person" options="{'no_create': True}"
                                    domain="[('parent_id', '=', vendor_name)]" widget="many2one_avatar_user"
