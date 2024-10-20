@@ -1,8 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
-# from odoo.odoo.conf import server_wide_modules
-
 
 class QuotationEvaluationCriteria(models.Model):
     _name = 'quotation.evaluation.criteria'
