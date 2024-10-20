@@ -82,3 +82,4 @@ class QOVendor(models.Model):
     def onchange_price_subtotal(self):
         for line in self:
             line.price_subtotal = line.product_qty * line.price_unit
+
