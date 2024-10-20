@@ -115,8 +115,8 @@
 
                     <group>
                         <group readonly="state!='draft'">
-                            <field name="requisition_id" options="{'no_create': True}" readonly="state!='done'"/>
-                            <field name="lc_number" readonly="state!= 'done'" />
+                            <field name="requisition_id" options="{'no_create': True}" readonly="state=='done'"/>
+                            <field name="lc_number" readonly="state in ('draft','confirm','done')" />
                             <field name="advise_bank"/>
                             <field name="company_id" readonly="state!='draft'"/>
                             <field name="issue_bank" readonly="state!='draft'"/>
