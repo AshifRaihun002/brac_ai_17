@@ -29,7 +29,6 @@
             <tree string="Brac Tender Template">
                 <field name="name"/>
                 <field name="tender_template_type"/>
-                <field name="brac_template"/>
             </tree>
         </field>
     </record>
