@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
                 <button name="button_semen_collection" type="object" string="Semen Collection Done" class="btn-info"
-                        invisible="production_type == 'semen_straw' and state != 'confirmed' or production_type == 'other'" groups="brac_production.group_brac_production_user" />
+                        invisible="production_type == 'semen_straw' and state != 'confirmed' or production_type == 'other'" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"/>
 
                 <button name="button_processing_unit" type="object" string="Processing Unit Done" class="btn-primary"
                         invisible="production_type == 'semen_straw' and state != 'semen_collection' or production_type == 'other'" groups="brac_production.group_processing_unit_user"/>
@@ -21,6 +21,8 @@
             </xpath>
 
             <xpath expr="//sheet/group[1]/group[1]/field[@name='product_id']" position="before">
+                <field name="breed_domain_ids" invisible="1"/>
+                <field name="animal_domain_ids" invisible="1"/>
                 <field name="production_type" readonly="state == 'done'" widget="radio"/>
                 <field name="bull_station_id" options="{'no_create': True}" readonly="state == 'done'"/>
                 <field name="planning_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"
@@ -52,10 +54,10 @@
             </xpath>
 
             <xpath expr="//sheet/group[1]/group[2]/field[@name='user_id']" position="after">
-                <field name="first_ejaculation_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
-                <field name="second_ejaculation_qty" groups="brac_production.group_brac_production_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
-                <field name="total_ejaculation_qty" groups="brac_production.group_brac_production_user" invisible="production_type != 'semen_straw'"/>
-                <field name="processing_unit_qty" groups="brac_production.group_brac_production_user" invisible="production_type != 'semen_straw'" readonly="True" force_save="1"/>
+                <field name="first_ejaculation_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
+                <field name="second_ejaculation_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
+                <field name="total_ejaculation_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" invisible="production_type != 'semen_straw'"/>
+                <field name="processing_unit_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" invisible="production_type != 'semen_straw'" readonly="True" force_save="1"/>
                 <field name="filling_sealing_printing_final_qty" groups="brac_production.group_brac_production_user" readonly="True" invisible="production_type != 'semen_straw'"/>
                 <field name="final_qc_qty" groups="brac_production.group_brac_production_qc_user" readonly="True" invisible="production_type != 'semen_straw'"/>
             </xpath>
@@ -81,6 +83,8 @@
                             <field name="raw_semen_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="progressive_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                         </group>
                     </group>
                 </page>

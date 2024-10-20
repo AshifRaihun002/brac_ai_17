@@ -202,9 +202,11 @@ class PurchaseRequisitionLine(models.Model):
             if record.product_id:
                 record.uom_id = record.product_id.uom_id.id  # Set UoM to the product's UoM
                 record.uom_category_id = record.product_id.uom_id.category_id  # Update UoM category
+                record.specification = record.product_id.description_purchase
             else:
                 record.uom_id = False
                 record.uom_category_id = False
+                record.specification = False
 
     @api.depends('purchase_order_line_ids.qty_received', 'purchase_order_line_ids.product_qty')
     def compute_po_line_product_qty(self):
