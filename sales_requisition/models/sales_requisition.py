@@ -78,19 +78,21 @@ class SalesRequisition(models.Model):
                              ('material_non_saleable', 'Material Non Saleable')],
                             string="Type", required=True, default='material_saleable', readonly=True)
 
+    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
+                                              tracking=True)
+
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
                                     default='cash')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
-                              ('canceled', 'Canceled')],
-                             string='Status', readonly=True, default='draft', tracking=True)
+                              ('canceled', 'Canceled')], string='Status', readonly=True, default='draft', tracking=True)
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
-                                        readonly=True, default=lambda self: self.env['approval.line'].search([
-            ('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type)
-        ], order='sequence', limit=1).id,
-                                        help="Current approval stage.")
+                                        readonly=True, default=lambda self: self.env['approval.line'].search(
+                [('config_id.approval_type', '=', type),
+                ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type)],
+                order='sequence', limit=1).id, help="Current approval stage.")
 
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
@@ -115,12 +117,13 @@ class SalesRequisition(models.Model):
     ], string="Month", required=True, default=str(fields.Date.today().month))
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
-
-    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
-                                              tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+
+    def button_cancel(self):
+        for rec in self:
+            rec.state = 'canceled'
 
     @api.depends('picking_id')
     def _compute_picking_count(self):
@@ -219,6 +222,7 @@ class SalesRequisition(models.Model):
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', self.type),
+            ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
         if not self.requisition_line_ids.ids:
@@ -264,6 +268,7 @@ class SalesRequisition(models.Model):
         current_stage = self.approval_stage_id
         previous_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', self.type),
+            ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
         if not previous_stage:

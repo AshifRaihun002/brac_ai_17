@@ -31,6 +31,7 @@ class StockPicking(models.Model):
         ),
     )
     qc_state = fields.Selection([
+        ('store_confirm', 'Store Confirm'),
         ('qc_pending', 'QC Pending'),
         ('qc_passed', 'QC Passed'),
         ('qc_partial', 'QC Partial'),
@@ -111,6 +112,15 @@ class StockPicking(models.Model):
             'target': 'new',
             'context': {'default_picking_id': self.id}
         }
+
+    def stoer_confirm(self):
+        for record in self:
+            # Validation: Check if there are any product lines in the requisition
+            if not record.move_ids:
+                raise ValidationError(
+                    _("No products added to the Single Source Selection. Please add products to proceed."))
+            else:
+                self.qc_state = 'store_confirm'
 
 
 class PurchaseGRNApproval(models.Model):
