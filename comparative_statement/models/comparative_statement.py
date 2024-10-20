@@ -243,3 +243,13 @@ class CSQuotationLine(models.Model):
         default='responsive',
         string='Vendor Status'
     )
+
+    def view_quotation(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Quotation Order',
+            'view_mode': 'form',
+            'res_model': 'cs.quotation.order',
+            'res_id': self.qo_line.cs_quotation_order_ids.id,
+            'context': "{'create': False}"
+        }

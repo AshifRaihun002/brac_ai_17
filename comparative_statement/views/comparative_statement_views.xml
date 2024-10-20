@@ -67,6 +67,7 @@
                                     <field name="price_subtotal" readonly="1"/>
                                     <field name="position" readonly="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
+                                    <button name="view_quotation" type="object" class="oe_highlight" string="View Quotation"/>
                                 </tree>
                             </field>
                         </page>

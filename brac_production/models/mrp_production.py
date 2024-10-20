@@ -13,10 +13,9 @@ class MrpProductionStraw(models.Model):
     group_id = fields.Many2one('production.grouping', string='Group', help='Select Group for the Production',
                                tracking=True)
     breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
-                               tracking=True)
+                               tracking=True, domain="[('id', 'in', breed_domain_ids)]")
     animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
-                                tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production'), "
-                                                      "('bull_station_id', '=', bull_station_id)]")
+                                tracking=True, domain="[('id', 'in', animal_domain_ids)]")
     state = fields.Selection(
         selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
                        ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
@@ -26,11 +25,11 @@ class MrpProductionStraw(models.Model):
                   'filling_sealing_qc': 'cascade', 'filling_sealing_qc_fail': 'cascade', 'freezing_zone': 'cascade',
                   'processing_unit_mi': 'cascade'})
 
-    first_ejaculation_qty = fields.Float(string='First Ejaculation Qty', tracking=True,
+    first_ejaculation_qty = fields.Float(string='First Ejaculation Qty (ml)', tracking=True,
                                          help='First Ejaculation quantity')
-    second_ejaculation_qty = fields.Float(string='Second Ejaculation Qty', tracking=True,
+    second_ejaculation_qty = fields.Float(string='Second Ejaculation Qty (ml)', tracking=True,
                                           help='Second Ejaculation quantity')
-    total_ejaculation_qty = fields.Float(string='Total Ejaculation Qty', tracking=True,
+    total_ejaculation_qty = fields.Float(string='Total Ejaculation Qty (ml)', tracking=True,
                                          compute='_compute_total_ejaculation_qty',
                                          help='Total Ejaculation quantity')
     final_qc_qty = fields.Float(string='Final QC Qty', tracking=True, help='Final quantity of QC')
@@ -52,6 +51,34 @@ class MrpProductionStraw(models.Model):
                                        tracking=True, help='Type of the Production')
     straw_product_domain_ids = fields.Many2many('product.product', compute='_compute_straw_product_domain_ids',
                                                 store=True)
+    breed_domain_ids = fields.Many2many('animal.breed', compute='_compute_breed_domain_ids')
+    animal_domain_ids = fields.Many2many('animal.profile', compute='_compute_animal_domain_ids')
+    concentration_raw_semen = fields.Float(string='Concentration Raw Semen (Million/ml)')
+    progressive_motility = fields.Float(string='Progressive Motility(%)')
+
+    @api.depends('group_id', 'breed_id')
+    def _compute_animal_domain_ids(self):
+        for production in self:
+            if production.group_id and production.breed_id:
+                # Filter animals based on the group and breed
+                animals = production.group_id.animal_ids.filtered(lambda a: a.breed_id == production.breed_id)
+                production.animal_domain_ids = animals
+            else:
+                # If either group_id or breed_id is not set, clear the animal domain
+                production.animal_domain_ids = False
+
+    @api.depends('group_id')
+    def _compute_breed_domain_ids(self):
+        for production in self:
+            # If a group is selected
+            if production.group_id:
+                # Get the breeds from the animals in the group
+                breeds = production.group_id.animal_ids.mapped('breed_id')
+                # Set the domain based on these breeds
+                production.breed_domain_ids = breeds
+            else:
+                # If no group is selected, clear the breed domain
+                production.breed_domain_ids = False
 
     @api.depends('company_id', 'bom_id', 'bull_station_id')
     def _compute_picking_type_id(self):

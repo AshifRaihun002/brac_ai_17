@@ -13,9 +13,10 @@ class QualityCheck(models.Model):
     planning_qc_result = fields.Text(string='Result of Planning QC', tracking=True, help='Result of the Planning QC')
     animal_id = fields.Many2one('animal.profile', string='Bull ID', tracking=True, help='Select the Bull')
     animal_name = fields.Char(related='animal_id.animal_name', string='Bull Name')
-    bull_station_id = fields.Many2one('bull.station', related='animal_id.bull_station_id', string='Bull Station', tracking=True)
+    bull_station_id = fields.Many2one('bull.station', related='animal_id.bull_station_id', string='Bull Station',
+                                      tracking=True)
     date_of_filling_sealing_qc = fields.Date(string='Date', tracking=True)
-    processing_unit_expected_qty = fields.Float(string='Processing Unit Expected Qty',)
+    processing_unit_expected_qty = fields.Float(string='Processing Unit Expected Qty', )
     filling_qty = fields.Float(string='Filling Loss', tracking=True)
     sealing_qty = fields.Float(string='Sealing Loss', tracking=True)
     printing_qty = fields.Float(string='Printing Loss', tracking=True)
@@ -40,7 +41,8 @@ class QualityCheck(models.Model):
     post_thaw_user_id = fields.Many2one('res.users', string='Post Thaw Test By', tracking=True)
     post_thaw_remarks = fields.Text(string='Remarks')
     freezing_zone_damage_straw = fields.Float(string='Freezing Zone Damage Straw', tracking=True)
-    qc_related_straw_loss = fields.Float(string='QC Related Damage Straw', tracking=True)
+    qc_related_straw_loss = fields.Float(string='QC Related Loss', tracking=True)
+    other_freezing_straw_loss = fields.Float(string='Other Loss', tracking=True)
 
     def do_pass(self):
         res = super().do_pass()
@@ -98,8 +100,8 @@ class QualityCheck(models.Model):
         for rec in self:
             rec.straw_stored_qty = rec.filling_sealing_qty_for_motility - rec.straw_loss_qty
 
-    @api.depends('freezing_zone_damage_straw', 'qc_related_straw_loss')
+    @api.depends('freezing_zone_damage_straw', 'qc_related_straw_loss', 'other_freezing_straw_loss')
     def _compute_straw_loss_qty(self):
         for rec in self:
-            if rec.freezing_zone_damage_straw or rec.qc_related_straw_loss:
-                rec.straw_loss_qty = rec.freezing_zone_damage_straw + rec.qc_related_straw_loss
+            if rec.freezing_zone_damage_straw or rec.qc_related_straw_loss or rec.other_freezing_straw_loss:
+                rec.straw_loss_qty = rec.freezing_zone_damage_straw + rec.qc_related_straw_loss + rec.other_freezing_straw_loss

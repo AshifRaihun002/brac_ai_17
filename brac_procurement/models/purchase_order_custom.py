@@ -65,14 +65,16 @@ class PurchaseOrder(models.Model):
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
+        domain="[('config_id.approval_type', '=', 'po'),('config_id.approval_subtype','=', purchase_type)]",
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'po')],
+            [('config_id.approval_type', '=', 'po'), ('config_id.approval_subtype', '=', 'central')],
             order="sequence asc",
             limit=1,
         ),
     )
+
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
     is_user_approver = fields.Boolean(
         string='Is User Approver',
@@ -192,6 +194,15 @@ class PurchaseOrder(models.Model):
     #             self.delivery_schedule_ids.unlink()
     #     return result
 
+    @api.onchange('purchase_type')
+    def onchange_type_id(self):
+        for rec in self:
+            domain_approval_conf = [('config_id.approval_type', '=', 'po'),
+                                    ('config_id.approval_subtype', '=', rec.purchase_type)]
+            rec.stage_id = (
+                self.env["approval.line"].search(domain_approval_conf, limit=1).id
+            )
+
     def approve_po(self):
         for record in self:
             # Validation: Check if there are any product lines in the requisition
@@ -200,7 +211,9 @@ class PurchaseOrder(models.Model):
                     _("No products added to the Framework Agreement. Please add products to proceed."))
 
             # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'po')], limit=1)
+            approval_config = (self.env["approval.config"].search
+                               ([("approval_type", "=", 'po'),
+                                ("approval_subtype", "=", record.purchase_type)], limit=1))
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 

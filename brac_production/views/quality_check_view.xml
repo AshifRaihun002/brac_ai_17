@@ -43,6 +43,7 @@
                 <field name="filling_sealing_qty_for_motility" invisible="qc_type != 'motility_qc'" readonly="True"/>
                 <field name="freezing_zone_damage_straw" invisible="qc_type != 'motility_qc'"/>
                 <field name="qc_related_straw_loss" invisible="qc_type != 'motility_qc'"/>
+                <field name="other_freezing_straw_loss" invisible="qc_type != 'motility_qc'"/>
 
                 <field name="straw_loss_qty" invisible="qc_type != 'motility_qc'"/>
                 <field name="straw_stored_qty" invisible="qc_type != 'motility_qc'"/>
