@@ -99,7 +99,7 @@ class EmbryoTransfer(models.Model):
             random_sequence = self.env['ir.sequence'].next_by_code('animal.profile.calf') or '000'
 
             # Construct the calf sequence name
-            calf_sequence = f"B{current_year}{breed_name}{random_sequence}"
+            calf_sequence = f"B{current_year}-{breed_name}-{random_sequence}-ET"
 
             # Create a new animal profile for the calf
             calf_values = {
