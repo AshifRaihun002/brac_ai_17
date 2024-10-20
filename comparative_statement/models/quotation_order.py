@@ -252,6 +252,7 @@ class QuotationOrder(models.Model):
                 'default_vendor_name': self.vendor_id.id,
                 'default_line_ids': [
                     (0, 0, {
+                        'lot_id':line.lot_id.id,
                         'product_id': line.product_id.id,
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
