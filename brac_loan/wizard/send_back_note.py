@@ -3,7 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 
 
 class SendBackWizard(models.TransientModel):
-    _name = 'requisition.send.back.wizard'
+    _name = 'loan.send.back.wizard'
 
     notes = fields.Text(string="Send Back Notes")
 

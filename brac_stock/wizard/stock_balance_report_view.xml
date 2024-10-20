@@ -33,7 +33,7 @@
     </record>
 
     <menuitem id="menu_stock_balance_report_wizard"
-              name="Stock balance Report"
+              name="Stock Balance Report"
               action="action_stock_balance_report_wizard"
               parent="stock.menu_warehouse_report"/>
 </odoo>
