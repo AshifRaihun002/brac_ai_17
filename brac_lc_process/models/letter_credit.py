@@ -37,8 +37,8 @@ class LetterOfCredit(models.Model):
         string="Requisition",
         copy=True,
         index=True,
-        readonly=True,
-        domain="[('requisition_type', '=', 'purchase'), ('state', '=', 'approved'), ('company_id', '=?', company_id)]",
+        readonly=False,
+        domain="[('state', '=', 'done'), ('company_id', '=', company_id)]",  # Corrected domain
     )
     user_id = fields.Many2one(
         "res.users",
@@ -204,6 +204,14 @@ class LetterOfCredit(models.Model):
         ("name", "unique (name)", "The name of the Consumption Order must be unique!"),
         ("lc_number", "unique (lc_number)", "The LC Number must be unique!"),
     ]
+
+    @api.constrains('requisition_id')
+    def _check_requisition_id_state(self):
+        for record in self:
+            if record.requisition_id and record.requisition_id.state != 'done':
+                raise ValidationError(
+                    _("You can only associate a requisition that is in the 'Done' state.")
+                )
 
     @api.constrains("requisition_id", "lc_lines")
     def _check_requisition_line(self):
