@@ -11,12 +11,18 @@
                         <field name="distribution_id" invisible="1"/>
 
                         <button name="action_approve_stage" type="object" string="Approve"
-                                class="btn-success" invisible="is_approved == True"/>
+                                class="btn-success" invisible="is_approved == True or state == 'canceled'"/>
+
                         <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
-                                invisible="is_approved == True or state in ('draft','cancel')"/>
+                                invisible="is_approved == True or state in ('draft','canceled')"/>
+
                         <button name="action_generate_transfer" type="object" string="Create Transfer"
                                 class="btn-info"
-                                invisible="state != 'approved' or distribution_id != False or picking_count != 0"/>
+                                invisible="state != 'approved' or distribution_id != False or picking_count != 0 or state == 'canceled'"/>
+
+                        <button name="button_cancel" type="object" string="Cancel"
+                                invisible="state in ('approved', 'canceled')" class="btn-danger"/>
+
                         <field name="state" widget="statusbar"/>
                         <field name="approval_stage_id" widget="statusbar"/>
                     </header>
@@ -49,11 +55,11 @@
                                 <field name="requisition_number" string="Requisition Number" required="1"/>
                                 <field name="aisp_id" string="AISP" domain="[('is_aisp', '=', True)]"
                                        invisible="type in ('semen_requisition', 'material_non_saleable')"
-                                       readonly="is_approved==True"/>
+                                       readonly="is_approved == True or state == 'canceled'"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
-                                       widget="selection_badge" required="1" readonly="1 "/>
+                                       widget="selection_badge" required="1" readonly="1"/>
                                 <field name="asc_id" required="sales_requisition_type == 'asc'"
-                                       readonly="is_approved==True"
+                                       readonly="is_approved == True or state == 'canceled'"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        options="{'no_create_edit': True, 'no_create':True}}"/>
                                 <!--                                <field name="aisp_id" domain="[('is_aisp', '=', True)]"-->
@@ -71,16 +77,17 @@
                                 <field name="remaining_amount" readonly="1" invisible="type != 'material_saleable'"/>
                                 <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
                                        required="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
-                                       invisible="type == 'semen_requisition' or type == 'material_non_saleable' and sales_requisition_type == 'asc' and state != 'approved'"/>
+                                       invisible="type == 'semen_requisition' or type == 'material_non_saleable' and sales_requisition_type == 'asc' and state != 'approved'"
+                                       readonly="state == 'canceled'"/>
                             </group>
                             <group>
                                 <field name="is_approved" invisible="1"/>
                                 <field name="type" invisible="1"/>
                                 <!--                                <field name="material_type" required="1" readonly="1"/>-->
                                 <field name="payment_type"
-                                       readonly="type != 'material_saleable' or is_approved == True"
-                                       invisible="type == 'material_non_saleable'"/>
-                                <field name="requisition_date" required="1" readonly="is_approved==True"/>
+                                       readonly="type != 'material_saleable' or is_approved == True or state == 'canceled'"
+                                       invisible="1"/>
+                                <field name="requisition_date" required="1" readonly="is_approved==True or state == 'canceled'"/>
                                 <field name="requisition_month" invisible="type != 'semen_requisition'"/>
 
                             </group>
@@ -88,7 +95,7 @@
                         <notebook>
                             <page string="Requisition Lines">
                                 <field name="type" invisible="1"/>
-                                <field name="requisition_line_ids" readonly="is_approved == True">
+                                <field name="requisition_line_ids" readonly="is_approved == True or state == 'canceled'">
                                     <tree editable="bottom">
                                         <!--                                        <field name="product_domain_ids" column_invisible="1"/>-->
                                         <!--                                        <field name="product_id" string="Product" required="1"/>-->
@@ -134,10 +141,12 @@
             <field name="model">sales.requisition</field>
             <field name="arch" type="xml">
                 <tree string="Sales Requisitions" decoration-success="state == 'approved'"
-                      decoration-info="state == 'approval_pending'">
+                      decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'">
                     <field name="requisition_number"/>
                     <field name="asc_id"/>
-                    <field name="state"/>
+                    <field name="bull_station_id" optional="hide"/>
+                    <field name="state" widget="badge" decoration-success="state == 'approved'"
+                           decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
                     <field name="approval_stage_id"/>
                 </tree>
             </field>
