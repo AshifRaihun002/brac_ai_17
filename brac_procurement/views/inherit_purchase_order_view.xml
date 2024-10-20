@@ -6,6 +6,10 @@
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
 
+            <xpath expr="//span[hasclass('o_form_label')][1]" position="replace">
+                <span class="o_form_label" invisible="state not in ('draft', 'sent')">Purchase Order </span>
+            </xpath>
+
             <xpath expr="//button[@name='button_confirm'][1]" position="attributes">
                 <attribute name="invisible">state in ('draft','purchase','done','sent')</attribute>
             </xpath>
@@ -50,7 +54,7 @@
 <!--                readonly="quotation_order_id != 0"-->
                 <field name="rfq_id" widget="many2one" readonly="state in('purchase','cancel')"/>
                 <field name="framework_agreement_id" invisible="1"/>
-                <field name="copy_from_rfq" options="{'no_create': False, 'no_open': False}"/>
+                <field name="copy_from_rfq" string="Delivery Schedule Same as RFQ"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
@@ -154,15 +158,15 @@
 
                 <page string="Delivery Schedule">
                     <field name="delivery_schedule_ids" readonly="state=='purchase'">
-                        <tree string="Delivery Schedule">
-                            <field name="purchase_id"/>
-                            <field name="purchase_order_line"/>
-                            <field name="product_id"/>
-                            <field name="assign_person"/>
-                            <field name="date"/>
-                            <field name="quantity"/>
-                            <field name="uom_id"/>
-                            <field name="delivery_place"/>
+                        <tree string="Delivery Schedule" editable="bottom">
+                            <field name="purchase_id" column_invisible="1"/>
+                            <field name="purchase_order_line" column_invisible="1"/>
+                            <field name="product_id" readonly="1" force_save="1"/>
+                            <field name="assign_person" readonly="1" force_save="1"/>
+                            <field name="date" readonly="1" force_save="1"/>
+                            <field name="quantity" readonly="1" force_save="1"/>
+                            <field name="uom_id" readonly="1" force_save="1"/>
+                            <field name="delivery_place" readonly="1" force_save="1"/>
                         </tree>
                     </field>
                 </page>
@@ -200,8 +204,8 @@
     <!--    <menuitem id="menu_po_approval_config" name="PO Approval Config" parent="purchase.menu_purchase_config"-->
     <!--              action="action_po_approval" sequence="20"/>-->
 
-    <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"
-              action="action_po_approval" sequence="16"/>
+<!--    <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"-->
+<!--              action="action_po_approval" sequence="16"/>-->
 
     <!--    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="purchase.menu_purchase_config"-->
     <!--              action="brac_procurement.action_invoice_approval" sequence="17"/>-->

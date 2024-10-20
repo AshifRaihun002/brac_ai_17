@@ -13,26 +13,25 @@
                             name="approve_cs"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done')" groups="comparative_statement.group_cs_manager"/>
+                            invisible="state in ('done','cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
                     <button string="Send Back"
                             name="send_back_note"
                             type="object"
                             class="oe_highlight btn btn-info"
-                            invisible="state in ('confirm','done')" groups="comparative_statement.group_cs_manager"/>
+                            invisible="state in ('draft','done', 'cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
                     <button string="Confirm"
                             name="confirm"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('confirm','approval_pending','done')"/>
+                            invisible="state in ('approval_pending','done', 'cancel')"/>
                     <button string="Cancel"
-                            invisible="state not in ('confirm','in_process')"
+                            invisible="state not in ('draft', 'approval_pending', 'cancel')"
                             name="action_approval_cancel"
                             type="object"
-                            class="oe_highlight btn-warning"
-                            status="confirm"/>
+                            class="oe_highlight btn-warning"/>
                     <field name="state"
                            widget="statusbar"
-                           statusbar_visible="draft,confirm,approval_pending,receive,done"
+                           statusbar_visible="draft,approval_pending,done"
                            readonly="1"/>
                 </header>
                 <sheet>
@@ -42,6 +41,7 @@
                             <field name="request_by_id" widget="many2one_avatar_user" readonly="1"/>
                             <field name="date" readonly="1"/>
                             <field name="product_id" readonly="1"/>
+                            <field name="is_user_approver" invisible="1"/>
                             <field name="rfq_id" readonly="1"/>
                             <field name="rfq_line_id" readonly="1"/>
                         </group>
@@ -66,7 +66,7 @@
                                     <field name="price_unit" readonly="1"/>
                                     <field name="price_subtotal" readonly="1"/>
                                     <field name="position" readonly="1"/>
-                                    <field name="vendor_status"/>
+                                    <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
                                 </tree>
                             </field>
                         </page>
@@ -101,6 +101,7 @@
                 <field name="request_by_id"/>
                 <field name="date"/>
                 <field name="quotation_ids"/>
+                <field name="state"/>
             </tree>
         </field>
     </record>

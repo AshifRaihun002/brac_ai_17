@@ -9,8 +9,8 @@
                     <sheet>
                         <group>
                             <field name="rfq_id" invisible="1"/>
-                            <field name="submission_date" widget="date"/>
-                            <field name="opening_date" widget="date"/>
+                            <field name="submission_date" widget="date" readonly="1" force_save="1" string="Previous Submission Date"/>
+                            <field name="opening_date" widget="date" readonly="1" force_save="1" string="Previous Opening Date"/>
                             <field name="proposal_submission_date" widget="date"/>
                             <field name="proposal_opening_date" widget="date"/>
                         </group>

@@ -47,8 +47,8 @@
                 <form string="Delivery Schedule">
                     <sheet>
                         <group>
-                            <field name="purchase_id" invisible="0"/>
-                            <field name="order_line" invisible="0"/>
+                            <field name="purchase_id" invisible="1"/>
+                            <field name="order_line" invisible="1"/>
                             <field name="product_id" readonly="1" force_save="1"/>
                             <!--                            <field name="uom_id"/>-->
                             <field name="assign_person"/>

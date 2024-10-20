@@ -63,8 +63,8 @@
                                 name="action_approval_cancel"
                                 type="object"
                                 class="oe_highlight btn btn-danger" status="confirm" groups="brac_procurement.group_purchase_requisition_manager"/>
-                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"
-                                class="oe_highlight btn btn-danger"/>
+<!--                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"-->
+<!--                                class="oe_highlight btn btn-danger"/>-->
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
@@ -244,7 +244,7 @@
                   sequence="10"/>
 
         <!--        Submenu for REQ Approval Config under Configuration-->
-        <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"
-                  action="action_req_approval" sequence="11"/>
+<!--        <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"-->
+<!--                  action="action_req_approval" sequence="11"/>-->
     </data>
 </odoo>
