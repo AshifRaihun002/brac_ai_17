@@ -15,7 +15,7 @@ access_purchase_requisition_line_request,access_purchase_requisition_line_reques
 
 access_purchase_requisition_line_user,brac.purchase.requisition.line user,model_brac_purchase_requisition_line,group_purchase_requisition_user,1,0,0,0
 access_purchase_requisition_delivery_schedule_user,brac.purchase.requisition.delivery.schedule.user,model_purchase_requisition_delivery_schedule,group_purchase_requisition_user,1,0,0,0
-access_purchase_requisition_delivery_schedule_manager,brac.purchase.requisition.delivery.schedule.manager,model_purchase_requisition_delivery_schedule,group_purchase_requisition_request,1,1,1,1
+access_purchase_requisition_delivery_schedule_request,brac.purchase.requisition.delivery.schedule.manager,model_purchase_requisition_delivery_schedule,group_purchase_requisition_request,1,1,1,1
 access_purchase_requisition_approval_history_manager,brac.purchase.requisition.approval.history.manager,model_req_approval_history,base.group_user,1,1,1,0
 access_purchase_requisition_wizard,access_purchase_requisition_wizard,model_purchase_requisition_wizard,base.group_user,1,1,1,1
 access_req_order_line_wizard,req.order.line.wizard,model_req_order_line_wizard,base.group_user,1,1,1,1
@@ -54,9 +54,7 @@ access_procurement_approval_history_manager,procurement.approval.history manager
 
 
 
-access_rfq_manager,request.for.quotation manager,model_request_for_quotation,group_rfq_manager,1,1,1,1
 access_rfq_user,request.for.quotation user,model_request_for_quotation,group_rfq_user,1,0,0,0
-access_rfq_line_manager,request.for.quotation.line manager,model_request_for_quotation_line,group_rfq_manager,1,1,1,1
 access_brac_evaluation_criteria_manager,brac.evaluation.criteria manager,model_brac_evaluation_criteria,brac_procurement.group_rfq_request,1,1,1,1
 access_brac_tender_submission_criteria_manager,brac.tender.submission.criteria manager,model_brac_tender_submission_criteria,group_rfq_request,1,1,1,1
 access_brac_tender_template_manager,brac.tender.template manager,model_brac_tender_template,group_rfq_manager,1,1,1,1
@@ -88,7 +86,6 @@ access_rfq_line_user,request.for.quotation.line user,model_request_for_quotation
 access_rfq_delivery_schedule_user,request.for.quotation.delivery.schedule user,model_request_for_quotation_delivery_schedule,brac_procurement.group_rfq_user,1,0,0,0
 access_rfq_delivery_schedule_requester,request.for.quotation.delivery.schedule user,model_request_for_quotation_delivery_schedule,brac_procurement.group_rfq_request,1,1,1,1
 
-access_rfq_delivery_schedule_manager,request.for.quotation.delivery.schedule manager,model_request_for_quotation_delivery_schedule,base.group_erp_manager,1,1,1,1
 access_rfq_approval_history_manager,request.for.quotation.approval.history manager,model_rfq_approval_history,base.group_erp_manager,1,1,1,1
 brac_procurement.access_sent_back_wizard_rfq,access_sent_back_wizard_rfq,brac_procurement.model_sent_back_wizard_rfq,base.group_user,1,1,1,1
 
