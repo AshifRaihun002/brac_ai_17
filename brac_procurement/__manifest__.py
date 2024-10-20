@@ -5,7 +5,7 @@
 {
     'name': 'Brac Purchase Requisition',
 
-    'version': '17.0.5.3',
+    'version': '17.0.5.4',
 
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
@@ -64,7 +64,6 @@
         'report/brac_framework_agreement_report.xml',
         'report/report_purchase_order.xml',
         'report/purchase_register_report.xml',
-        'views/product_template.xml'
 
     ],
 
