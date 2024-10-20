@@ -208,7 +208,7 @@
                             <thead>
                                 <tr>
                                     <th rowspan="2" t-attf-class="b-rm-r">Item/Service</th>
-                                    <th rowspan="2" colspan="5" t-attf-class="b-rm-l">Air Conditioner (Split Type)</th>
+                                    <th rowspan="2" colspan="5" t-attf-class="b-rm-l"><span t-esc="schedule_line.product_id.name"/> </th>
                                     <th colspan="5" t-attf-class="b-rm-r b-rm-b">Assigned Person:
                                         <span t-field="schedule_line.assign_person.name"/>
                                     </th>

@@ -200,7 +200,7 @@ class ProcurementProcess(models.Model):
         ('otm', 'OTM'),
     ],
         string='Procurement Method',
-        required=True, default='quotation_method'
+        required=True,
     )
     remarks = fields.Text(translate=True)
 
@@ -280,6 +280,13 @@ class ProcurementProcess(models.Model):
             'domain': [('id', '=', self.ssdp_id.id)],
             'context': "{'create': False}"
         }
+
+    def unlink(self):
+        for rec in self:
+            if rec.state not in ('draft', 'cancel'):
+                raise ValidationError(_('Procurement Process can only be deleted in draft and cancel state'))
+
+        return super().unlink()
 
     # @api.depends('requisition_line_ids', 'line_ids')
     # def _compute_is_generate_lot(self):
@@ -447,9 +454,16 @@ class ProcurementProcess(models.Model):
     def action_generate_rfq(self):
         """Note:: Need to implemented target current view redirect rfq"""
 
+
         # Loop through each procurement process
         for procurement in self:
+
+            purchase_types = procurement.requisition_ids.mapped('purchase_type')
+            if len(set(purchase_types)) > 1:
+                raise ValidationError(_("Multiple requisitions have different purchase types."))
+
             # Create the RFQ record
+
             rfq_name = self.env['ir.sequence'].next_by_code('request.for.quotation', datetime.today()) or '/'
             rfq = self.env['request.for.quotation'].create({
                 'name': rfq_name,  # Set the name of the RFQ
@@ -457,6 +471,8 @@ class ProcurementProcess(models.Model):
                 'initiator': procurement.initiator.id,  # Set the initiator
                 'requisition_date': fields.Date.today(),  # Set the requisition date
                 'req_ids': procurement.requisition_ids,
+                # 'purchase_type': procurement.requisition_ids.purchase_type ,
+                'purchase_type': purchase_types[0] if purchase_types else False,
                 'state': 'draft',  # Initial state of the RFQ
                 'procurement_method': procurement.procurement_method,  # Set the procurement method
                 'procurement_id': procurement.id,  # Link to procurement process if necessary

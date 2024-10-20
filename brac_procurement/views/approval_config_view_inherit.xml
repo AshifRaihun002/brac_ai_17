@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="brac_approval.view_approval_config_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/group[1]/group[1]/field[@name='approval_type']" position="after">
-                <field name="approval_subtype" invisible="approval_type != 'requisition'"/>
+                <field name="approval_subtype" invisible="approval_type not in ('requisition','po')"/>
             </xpath>
         </field>
     </record>
