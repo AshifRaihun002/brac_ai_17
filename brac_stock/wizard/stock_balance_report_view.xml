@@ -18,6 +18,8 @@
                 </group>
                 <footer>
                     <button string="Generate Report" type="object" name="get_detailed_report_data" class="oe_highlight"/>
+                    <button string="Preview Report" type="object" name="preview_stock_balace_pdf" class="oe_highlight btn-outline-warning"/>
+                    <button string="Print Report" type="object" name="print_stock_balace_pdf" class="oe_highlight btn-outline-success"/>
                     <button string="Cancel" class="oe_link" special="cancel"/>
                 </footer>
             </form>
