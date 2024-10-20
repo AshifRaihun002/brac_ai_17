@@ -16,8 +16,8 @@ class RFQTimeExtensionWizard(models.TransientModel):
 
     submission_date = fields.Datetime(string='submission Date')
     opening_date = fields.Datetime(string='Opening Date')
-    proposal_submission_date = fields.Datetime(string='Proposal Submission Date')
-    proposal_opening_date = fields.Datetime(string='Proposal Opening Date')
+    proposal_submission_date = fields.Datetime(string='Proposed Submission Date')
+    proposal_opening_date = fields.Datetime(string='Proposed Opening Date')
 
     # def action_time_extension(self):
     #     self.ensure_one()
@@ -46,12 +46,12 @@ class RFQTimeExtensionWizard(models.TransientModel):
             values_to_update = {}
 
             # Check if submission_date is provided (not blank)
-            if self.submission_date:
-                values_to_update['tender_submission_date'] = self.submission_date
+            if self.proposal_submission_date:
+                values_to_update['tender_submission_date'] = self.proposal_submission_date
 
             # Check if opening_date is provided (not blank)
-            if self.opening_date:
-                values_to_update['tender_opening_date'] = self.opening_date
+            if self.proposal_opening_date:
+                values_to_update['tender_opening_date'] = self.proposal_opening_date
 
             # Update only if there's something to update
             if values_to_update:

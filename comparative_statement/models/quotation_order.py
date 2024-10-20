@@ -1,6 +1,8 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
+from odoo.odoo.conf import server_wide_modules
+
 
 class QuotationEvaluationCriteria(models.Model):
     _name = 'quotation.evaluation.criteria'
@@ -82,11 +84,14 @@ class QuotationOrder(models.Model):
         'price.history', 'qo_id',
         string='Price History'
     )
-
-    evaluation_criteria_ids = fields.One2many('quotation.evaluation.criteria', 'quotation_id')
-
-    tender_submission_criteria_ids = fields.One2many('quotation.tender.submission.criteria', 'quotation_id')
-
+    evaluation_criteria_ids = fields.One2many(
+        'quotation.evaluation.criteria',
+        'quotation_id'
+    )
+    tender_submission_criteria_ids = fields.One2many(
+        'quotation.tender.submission.criteria',
+        'quotation_id'
+    )
     po_count = fields.Integer(
         string='Purchase Order count',
         default=0,
@@ -94,6 +99,7 @@ class QuotationOrder(models.Model):
         store=True
     )
     is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
+    need_update = fields.Boolean(string='Need update', default=True)
 
     def count_po_by_qo_id(self, qo_id) -> int:
         """Count purchase order based on quotation order `ID`"""
@@ -262,9 +268,12 @@ class QuotationOrder(models.Model):
         """Generate Purchase Order with send context
         """
         # Check framework agreement before create purchase order
-        fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
-        if not fa_obj and self.procurement_method == 'framework_purchase':
+        # fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
+        if self.procurement_method == 'framework_purchase':
             raise ValidationError("Create Framework Agreement First.")
+
+        if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+            raise ValidationError("CS is not Approved for all products")
 
         # Check purchase order and update in Quotation order po count
         for rec in self:
@@ -284,6 +293,7 @@ class QuotationOrder(models.Model):
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
                 'default_quotation_order_id': self.id,
+                'default_purchase_type': self.qo_vender_ids.requisition_line_id.mapped('requisition_id')[0].purchase_type,
                 'default_order_line': [(0, 0, {
                     'lot_id': line.lot_id.id,
                     'requisition_line_id': line.requisition_line_id.id,
@@ -297,6 +307,73 @@ class QuotationOrder(models.Model):
                 }) for line in self.qo_vender_ids],
             }
         }
+
+    def update_cs(self):
+        for qo_line in self.qo_vender_ids:
+            cs = self.env['comparative.statement'].search([('rfq_line_id', '=', qo_line.lot_id.id), ('state', '!=', 'cancel')])
+            if cs:
+                if cs.state == 'done':
+                    raise ValidationError(
+                        _('Cs is already approved for the product {}'.format(qo_line.product_id.name))
+                    )
+                existing_cs_line = self.env['cs.quotation.line'].search(
+                    [('vendor_id', '=', self.vendor_id.id), ('cs_id', '=', cs.id)]
+                )
+                if existing_cs_line:
+                    existing_cs_line.write(
+                        {
+                            'partner_ref': self.partner_ref,
+                            'expected_delivery_date': self.expected_delivery_date,
+                            'payment_terms': self.payment_terms,
+                            'vat_and_ait': qo_line.vat_and_ait,
+                            'price_unit': qo_line.price_unit,
+                            'price_subtotal': qo_line.price_subtotal,
+                            'product_qty': qo_line.product_qty,
+                            'qo_line': qo_line.id
+                        }
+                    )
+
+                else:
+                    cs.quotation_ids = [
+                        (0, 0, {
+                            'vendor_id': self.vendor_id.id,
+                            'partner_ref': self.partner_ref,
+                            'expected_delivery_date': self.expected_delivery_date,
+                            'payment_terms': self.payment_terms,
+                            'vat_and_ait': qo_line.vat_and_ait,
+                            'price_unit': qo_line.price_unit,
+                            'price_subtotal': qo_line.price_subtotal,
+                            'product_qty': qo_line.product_qty,
+                            'qo_line': qo_line.id
+                        })]
+                cs.update_position()
+            else:
+                quotation_lines = [
+                    (0, 0, {
+                        'vendor_id': self.vendor_id.id,
+                        'partner_ref': self.partner_ref,
+                        'expected_delivery_date': self.expected_delivery_date,
+                        'payment_terms': self.payment_terms,
+                        'vat_and_ait': qo_line.vat_and_ait,
+                        'price_unit': qo_line.price_unit,
+                        'price_subtotal': qo_line.price_subtotal,
+                        'product_qty': qo_line.product_qty,
+                        'qo_line': qo_line.id
+                    })
+                ]
+                cs_vals = {
+                    'request_by_id': self.env.user.id,
+                    'product_id': qo_line.product_id.id,
+                    'specification': qo_line.specification,
+                    'product_qty': qo_line.product_qty,
+                    'quotation_ids': quotation_lines,
+                    'rfq_id': qo_line.rfq_id.id,
+                    'rfq_line_id': qo_line.lot_id.id,
+                }
+                new_cs = self.env['comparative.statement'].create(cs_vals)
+                new_cs.update_position()
+
+        self.need_update = False
 
 
 class FrameworkAgreementExt(models.Model):

@@ -31,7 +31,7 @@
                     </h1>
 
 
-                    <field name="company_id" invisible="1"/>
+                    <field name="company_id"/>
                     <group>
                         <group name="lc_info">
                             <field name="product_id"/>
@@ -77,11 +77,11 @@
                         </page>
                     </notebook>
                 </sheet>
-                <div class="o_chatter">
-                    <field name="message_follower_ids" widget="mail_followers"/>
-                    <field name="activity_ids"/>
-                    <field name="message_ids"/>
-                </div>
+<!--                <div class="o_chatter">-->
+<!--                    <field name="message_follower_ids" widget="mail_followers"/>-->
+<!--                    <field name="activity_ids"/>-->
+<!--                    <field name="message_ids"/>-->
+<!--                </div>-->
             </form>
         </field>
     </record>

@@ -19,12 +19,10 @@
                                     <t t-esc="env.user.name"/>
                                 </td>
                                 <td>Printing Date &amp; Time:
-                                    <t t-esc="current_time"/>
+                                    <t t-esc="current_time.strftime('%b %d, %Y %X')"/>
                                 </td>
-                                <td>Page:
-                                    <span class="page"/>
-                                    of
-                                    <span class="topage"/>
+                                <td>
+                                    Page: <span class="page"/> of <span class="topage"/>
                                 </td>
                             </tr>
                         </tbody>
@@ -71,19 +69,13 @@
                                          t-attf-src="/brac_procurement/static/src/brac_logo.png"
                                          alt="Logo"/>
                                 </div>
-                                <div class="col-6 text-center" style="display:flex; align-items:center;">
-                                    <p>FROM</p>
-                                    <p>BRAC Center</p>
-                                    <br/>
-                                    <h4>Purchase Order</h4>
-                                </div>
                             </div>
+                            <p>
+                                <t t-esc="doc.create_date.strftime('%b %d, %Y')"/>
+                            </p>
                             <p>
                                 <strong>Reference:</strong>
                                 <t t-esc="doc.name"/>
-                            </p>
-                            <p>
-                                <t t-esc="doc.create_date"/>
                             </p>
                             <span>Requester Detailes</span>
                             <p>
@@ -101,10 +93,8 @@
                                 <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].name"/>
                                 ,
                                 <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].function"/>
-                                ,
+                                , Cell:
                                 <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].phone"/>
-                                ,
-                                <t t-if="doc.partner_id.child_ids" t-esc="doc.partner_id.child_ids[0].email"/>
                             </p>
                             <p>
                                 <strong>Subject:</strong>
@@ -196,7 +186,7 @@
                         <div class="call-12">
                             <div>
                                 <h5>
-                                    PO Terms And Condition
+                                    Terms &amp; Condition
                                 </h5>
                                 <t t-esc="doc.description"/>
                             </div>
