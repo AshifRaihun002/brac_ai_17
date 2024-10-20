@@ -23,7 +23,7 @@ class PurchaseOrder(models.Model):
         [('local', 'BS Own Purchase'),
          ('central', 'Via Supply Chain')],
         string='Purchase Type',
-        default='local',
+        default='central',
         required=True
     )
 
@@ -481,13 +481,13 @@ class PurchaseOrderLine(models.Model):
                         % po_line.product_id.display_name
                     )
 
-    def _compute_display_name(self):
-        for rec in self:
-            if rec.lot_id and rec.lot_id.lot_number:
-                rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
-            else:
-                rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
-            # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
+    # def _compute_display_name(self):
+    #     for rec in self:
+    #         if rec.lot_id and rec.lot_id.lot_number:
+    #             rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
+    #         else:
+    #             rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
+    #         # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
 
     @api.depends('order_id.rfq_id')
     def compute_rfq_lines(self):

@@ -38,7 +38,7 @@ class PurchaseOrderLine(models.Model):
         for rec in self:
             if not rec.quotation_line_id:
                 continue
-            if rec.price_unit != rec.quotation_line_id.price_unit:
+            if rec.price_unit > rec.quotation_line_id.price_unit:
                 raise ValidationError(_(
                     'Po Unit price can not be bigger than Quotation Order unit price. Reference: {}'.format(
                         rec.product_id.display_name)

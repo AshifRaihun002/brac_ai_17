@@ -30,9 +30,7 @@ class ComparativeStatement(models.Model):
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
     state = fields.Selection([
         ('draft', "Draft"),
-        ('confirm', "Confirm"),
         ('approval_pending', "Approval Pending"),
-        ('receive', "Received"),
         ('done', "Approved"),
         ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
@@ -108,8 +106,8 @@ class ComparativeStatement(models.Model):
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "confirm"})
+            if record.state == 'draft':
+                record.sudo().write({"state": "approval_pending"})
             else:
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")

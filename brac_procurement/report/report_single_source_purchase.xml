@@ -103,7 +103,7 @@
                             </p>
                             <p>
                                 <strong>Designation:</strong>
-                                <t t-esc="doc.designation.name"/>
+                                <t t-esc="doc.job_position"/>
                             </p>
                             <!--                            <p>-->
                             <!--                                <strong>Purcahse Type:</strong>-->

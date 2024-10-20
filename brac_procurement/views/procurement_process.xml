@@ -42,7 +42,7 @@
                                 invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'dp-ss' or ssdp_id != False"
                                 name="create_ssdp"
                                 type="object"
-                                class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
+                                class="oe_highlight" groups="brac_procurement.group_single_source_request"/>
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,lot_generated,confirm,done" readonly="1"/>

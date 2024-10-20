@@ -31,7 +31,7 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button string="Purchase Order" class="oe_stat_button" type="object" icon="fa-file-text"
-                                name="action_get_po">
+                                name="action_get_po" invisible="po_count==0">
                             <field string="Purchase Order" name="po_count" widget="statinfo"/>
                         </button>
                         <button string="Framework Agreement" class="oe_stat_button" type="object" icon="fa-list"
@@ -42,10 +42,10 @@
                     <group>
                         <field name="name"/>
                         <field name="rfq_id" readonly="1" force_save="1"/>
-                        <field name="vendor_id" widget="many2one_avatar_user" domain="[('is_vendor', '=', True)]"/>
-                        <field name="partner_ref"/>
-                        <field name="expected_delivery_date"/>
-                        <field name="payment_terms"/>
+                        <field name="vendor_id" widget="many2one_avatar_user" domain="[('is_vendor', '=', True)]" readonly="state in ('done', 'cancel')"/>
+                        <field name="partner_ref" readonly="state in ('done', 'cancel')"/>
+                        <field name="expected_delivery_date" readonly="state in ('done', 'cancel')"/>
+                        <field name="payment_terms" readonly="state in ('done', 'cancel')"/>
                         <field name="position" invisible="1"/>
                         <field name="po_count" invisible="1"/>
                         <field name="is_create_po" invisible="1"/>
@@ -65,6 +65,8 @@
                                     <field name="price_unit"/>
                                     <field name="vat_and_ait"/>
                                     <field name="price_subtotal" readonly="1" force_save="1"/>
+                                    <field name="status"/>
+                                    <field name="cs_status"/>
                                 </tree>
                             </field>
                         </page>

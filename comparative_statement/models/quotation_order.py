@@ -1,6 +1,8 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 
+from odoo.odoo.conf import server_wide_modules
+
 
 class QuotationEvaluationCriteria(models.Model):
     _name = 'quotation.evaluation.criteria'
@@ -266,9 +268,12 @@ class QuotationOrder(models.Model):
         """Generate Purchase Order with send context
         """
         # Check framework agreement before create purchase order
-        fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
-        if not fa_obj and self.procurement_method == 'framework_purchase':
+        # fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
+        if self.procurement_method == 'framework_purchase':
             raise ValidationError("Create Framework Agreement First.")
+
+        if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+            raise ValidationError("CS is not Approved for all products")
 
         # Check purchase order and update in Quotation order po count
         for rec in self:
@@ -288,6 +293,7 @@ class QuotationOrder(models.Model):
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
                 'default_quotation_order_id': self.id,
+                'default_purchase_type': self.qo_vender_ids.requisition_line_id.mapped('requisition_id')[0].purchase_type,
                 'default_order_line': [(0, 0, {
                     'lot_id': line.lot_id.id,
                     'requisition_line_id': line.requisition_line_id.id,
@@ -304,7 +310,7 @@ class QuotationOrder(models.Model):
 
     def update_cs(self):
         for qo_line in self.qo_vender_ids:
-            cs = self.env['comparative.statement'].search([('rfq_line_id', '=', qo_line.lot_id.id)])
+            cs = self.env['comparative.statement'].search([('rfq_line_id', '=', qo_line.lot_id.id), ('state', '!=', 'cancel')])
             if cs:
                 if cs.state == 'done':
                     raise ValidationError(
