@@ -240,6 +240,7 @@ class PurchaseOrder(models.Model):
             elif record.state in ('draft', 'sent'):
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
                 record.button_confirm()
+                self.write({'state': 'done', 'priority': '0'})
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
@@ -304,6 +305,7 @@ class PurchaseOrder(models.Model):
                             'picking_type_id': order.picking_type_id.id,
                             'location_dest_id': schedule.delivery_place.lot_stock_id.id,
                             'location_id': order.partner_id.property_stock_supplier.id,
+                            # 'state':'assigned',
                             'scheduled_date': schedule.date,
                             'origin': order.name,
                             'move_ids': [(0, 0, {
@@ -318,7 +320,9 @@ class PurchaseOrder(models.Model):
                             })]
                         }
                         # Create a picking for each delivery schedule
-                        StockPicking.create(picking_vals)
+                        created_picking = StockPicking.create(picking_vals)
+                        created_picking.action_confirm()
+                        # created_picking._action_assign()
                 else:
                     # If no delivery schedules exist, create a regular stock move for the order line
                     moves = order.order_line._create_stock_moves(picking)
@@ -339,6 +343,7 @@ class PurchaseOrder(models.Model):
                 # Get forward pickings (created by push rules) and confirm them
                 forward_pickings = self.env['stock.picking']._get_impacted_pickings(all_moves)
                 (pickings | forward_pickings).action_confirm()
+                # (pickings | forward_pickings)._action_assign()
 
                 # Log the creation of the picking
                 picking.message_post_with_source(

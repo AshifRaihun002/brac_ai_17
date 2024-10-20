@@ -28,7 +28,7 @@
             <xpath expr="//header/button[@name='button_confirm']" position="after">
                 <!-- Approve button -->
                 <button name="approve_po" type="object" string="Approve" class="oe_highlight"
-                        invisible="state in ('purchase') or not is_user_approver"/>
+                        invisible="state in ('purchase','done','cancel') or not is_user_approver"/>
                 <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
                         invisible="state in ('purchase','done') or not is_user_approver"/>
             </xpath>
