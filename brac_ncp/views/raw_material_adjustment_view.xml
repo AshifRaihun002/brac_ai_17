@@ -10,7 +10,7 @@
                     <field name="is_approved" invisible="1"/>
 
                     <button name="button_adjustment_raw_material" string="Adjust" type="object" class="btn-success"
-                            invisible="is_approved == False or is_adjusted == True"/>
+                            invisible="is_approved == False or is_adjusted == True" groups="brac_ncp.group_material_adjustment_button"/>
 
                     <button name="action_approve_stage" type="object" string="Approve"
                             class="btn-success" invisible="is_approved == True"/>
@@ -33,7 +33,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page name="raw_material_adjustment_line_tab" string="Raw Material Adjustment Lines">
+                        <page name="raw_material_adjustment_line_tab" string="Material Adjustment Lines">
                             <field name="raw_material_adjustment_line_ids" readonly="is_approved == True">
                                 <tree editable="bottom">
                                     <field name="location_id"/>
@@ -83,15 +83,16 @@
     </record>
 
     <record id="action_raw_material_adjustment" model="ir.actions.act_window">
-        <field name="name">Raw Material Adjustment</field>
+        <field name="name">Material Adjustment</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">raw.material.adjustment</field>
         <field name="view_mode">tree,form</field>
     </record>
 
     <menuitem id="raw_material_adjustment_menu"
-              name="Raw Material Adjustment"
+              name="Material Adjustment"
               parent="brac_ncp.root_ncp_menu"
               action="action_raw_material_adjustment"
+              groups="brac_ncp.group_material_adjustment_user"
               sequence="110"/>
 </odoo>
