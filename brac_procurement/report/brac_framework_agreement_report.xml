@@ -77,9 +77,9 @@
             </t>
         </t>
 
-        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
-            <t t-out="0"/>
-        </t>
+<!--                <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+<!--                    <t t-out="0"/>-->
+<!--                </t>-->
         <t t-else="else" t-call="brac_procurement.framework_agreement_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -87,237 +87,243 @@
     </template>
 
     <template id="framework_agreement">
-        <t t-call="brac_procurement.framework_agreement_external_layout">
-            <main>
-                <t t-foreach="docs" t-as="o">
-                    <div class="page">
-                        <div class="row mb-3">
-                            <div class="col-12 text-center">
-                                <p>
-                                    <b>BRAC
-                                        <br/>
-                                        BRAC Procurement Department
-                                        <br/>
-                                        75 Mohakhali, Dhaka-1212
-                                        <br/>
-                                        Contract under Framework Agreement
-                                    </b>
-                                </p>
+        <t t-call="web.html_container">
+            <t t-call="brac_procurement.framework_agreement_external_layout">
+                <main>
+                    <t t-foreach="docs" t-as="o">
+                        <div t-attf-class="page">
+                            <div class="row mb-3">
+                                <div class="col-12 text-center">
+                                    <p>
+                                        <b>BRAC
+                                            <br/>
+                                            BRAC Procurement Department
+                                            <br/>
+                                            75 Mohakhali, Dhaka-1212
+                                            <br/>
+                                            Contract under Framework Agreement
+                                        </b>
+                                    </p>
+                                </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <table class="table border table-bordered" border="1">
-                                    <thead>
-                                        <tr class="bg-secondary text-center align-middle">
-                                            <th width="50%">
-                                                <b>Contract No:</b>
-                                                <t t-esc="o.name"/>
-                                                <br/>
-                                                <b>Procurement Method:
-                                                    <t t-esc="dict(o._fields['procurement_method'].selection)[o.procurement_method]"/>
-                                                </b>
-                                            </th>
-                                            <th width="50%">
-                                                <b>Contract Date :
-                                                    <t t-esc="o.contract_date"/>
-                                                </b>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td>
-                                                <b>Purchaser</b>
-                                            </td>
-                                            <td>
-                                                <b>Contact Person</b>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <t t-esc="o.purchaser_name"/>
-                                                <br/>
-                                                <t t-esc="o.company_name.name"/>
-                                                <br/>
-                                                <t t-esc="o.company_address"/>
-                                                <br/>
-                                                <t t-esc="o.contract_person_name.company_id.state_id.name"/>-
-                                                <t t-esc="o.contract_person_name.company_id.zip"/>,
-                                                <t t-esc="o.contract_person_name.company_id.country_id.name"/>
-                                                <br/>
-                                            </td>
-                                            <td>
-                                                <t t-esc="o.contract_person_name.name"/>
-                                                <br/>
-                                                <t t-esc="o.designation.name"/>,
-                                                <t t-esc="o.department_name.name"/>
-                                                <br/>
-                                                Ph:
-                                                <t t-esc="o.contract_person_name.work_phone"/>
-                                                <br/>
-                                                Ext:
-                                                <t t-esc="o.extension"/>
-                                                <br/>
-                                                E-mail:
-                                                <t t-esc="o.contract_person_name.work_email"/>
-                                            </td>
-                                        </tr>
-                                        <tr class="p-2">
-                                            <td></td>
-                                            <td></td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <b>Vendor</b>
-                                            </td>
-                                            <td>
-                                                <b>Contact Person</b>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <t t-esc="o.vendor_name.name"/>
-                                                <br/>
-                                                <t t-esc="o.vendor_address"/>
-                                                <br/>
-                                                <t t-esc="o.vendor_name.country_id.name"/>
-                                            </td>
-                                            <td>
-                                                <t t-esc="o.vendor_contract_person.name"/>
-                                                <br/>
-                                                Ph:
-                                                <t t-esc="o.vendor_contract_person.phone"/>
-                                                <br/>
-                                                E-mail:
-                                                <t t-esc="o.vendor_contract_person.email"/>
-                                            </td>
-                                        </tr>
-                                        <tr class="p-2">
-                                            <td></td>
-                                            <td></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                                <p class="pt-2">THIS AGREEMENT is executed at
-                                    <t t-esc="o.contract_person_name.company_id.state_id.name"/>,
-                                    <t t-esc="o.contract_person_name.company_id.country_id.name"/>
-                                </p>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <t t-raw="o.fp_template"/>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12">
-                                <table class="table border table-bordered" border="1">
-                                    <tr style="border-style:none;">
-                                        <th class="p-3" style="border-bottom-style:none; text-align:center;">
-                                            Duly Authorised Representative for the Purchaser
-                                        </th>
-                                        <th class="p-3" style="border-bottom-style:none; text-align:center;">
-                                            Duly Authorised Representative for the Vendor
-                                        </th>
-                                    </tr>
-                                    <tr style="border-style:none;">
-                                        <td class="p-3"
-                                            style="border-top-style:none; vertical-align:bottom; height:100px; padding:10px;">
-                                            Signature :
-                                        </td>
-                                        <td class="p-3"
-                                            style="border-top-style:none; vertical-align:bottom; height:100px; padding:10px;">
-                                            Signature :
-                                        </td>
-                                    </tr>
-                                    <tbody>
-                                        <tr>
-                                            <td class="p-3">
-                                                Name : <t t-esc="o.representative_id.name"/>
-                                                <br/>
-                                                Designation: <t t-esc="o.representative_designation_id.name"/>,<br/>
-                                                <t t-esc="o.representative_id.company_id.name"/>
-                                            </td>
-                                            <td class="p-3">
-                                                Name :<t t-esc="o.v_representative"/>
-                                                <br/>
-                                                Designation:<t t-esc="o.v_designation"/>
-                                                <br/>
-                                                <t t-esc="o.vendor_company"/>
-                                            </td>
-                                        </tr>
-
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <div class="row mt-4">
-                            <div class="col-6">
-                                <table class="table border table-bordered" border="1">
-                                    <thead>
-                                        <tr>
-                                            <th>SL</th>
-                                            <th>Witness (BRAC)</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <t t-set="si" t-value="1"/>
-                                        <tr t-foreach="o.witness_ids" t-as="witness">
-                                            <t t-if="witness.witness_type=='self'">
+                            <div class="row">
+                                <div class="col-12">
+                                    <table class="table border table-bordered" border="1">
+                                        <thead>
+                                            <tr class="bg-secondary text-center align-middle">
+                                                <th width="50%">
+                                                    <b>Contract No:</b>
+                                                    <t t-esc="o.name"/>
+                                                    <br/>
+                                                    <b>Procurement Method:
+                                                        <t t-esc="dict(o._fields['procurement_method'].selection)[o.procurement_method]"/>
+                                                    </b>
+                                                </th>
+                                                <th width="50%">
+                                                    <b>Contract Date :
+                                                        <t t-esc="o.contract_date"/>
+                                                    </b>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
                                                 <td>
-                                                    <t t-esc="si"/>
-                                                    <t t-set="si" t-value="si+1"/>
+                                                    <b>Purchaser</b>
                                                 </td>
                                                 <td>
-                                                    Signature:
-                                                    <t t-esc="witness.partner_id.name"/>
+                                                    <b>Contact Person</b>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="o.purchaser_name"/>
                                                     <br/>
-                                                    Name:
-                                                    <t t-esc="witness.partner_id.name"/>
+                                                    <t t-esc="o.company_name.name"/>
+                                                    <br/>
+                                                    <t t-esc="o.company_address"/>
+                                                    <br/>
+                                                    <t t-esc="o.contract_person_name.company_id.state_id.name"/>-
+                                                    <t t-esc="o.contract_person_name.company_id.zip"/>,
+                                                    <t t-esc="o.contract_person_name.company_id.country_id.name"/>
+                                                    <br/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="o.contract_person_name.name"/>
+                                                    <br/>
+                                                    <t t-esc="o.designation.name"/>,
+                                                    <t t-esc="o.department_name.name"/>
+                                                    <br/>
+                                                    Ph:
+                                                    <t t-esc="o.contract_person_name.work_phone"/>
+                                                    <br/>
+                                                    Ext:
+                                                    <t t-esc="o.extension"/>
+                                                    <br/>
+                                                    E-mail:
+                                                    <t t-esc="o.contract_person_name.work_email"/>
+                                                </td>
+                                            </tr>
+                                            <tr class="p-2">
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <b>Vendor</b>
+                                                </td>
+                                                <td>
+                                                    <b>Contact Person</b>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <t t-esc="o.vendor_name.name"/>
+                                                    <br/>
+                                                    <t t-esc="o.vendor_address"/>
+                                                    <br/>
+                                                    <t t-esc="o.vendor_name.country_id.name"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="o.vendor_contract_person.name"/>
+                                                    <br/>
+                                                    Ph:
+                                                    <t t-esc="o.vendor_contract_person.phone"/>
+                                                    <br/>
+                                                    E-mail:
+                                                    <t t-esc="o.vendor_contract_person.email"/>
+                                                </td>
+                                            </tr>
+                                            <tr class="p-2">
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                    <p class="pt-2">THIS AGREEMENT is executed at
+                                        <t t-esc="o.contract_person_name.company_id.state_id.name"/>,
+                                        <t t-esc="o.contract_person_name.company_id.country_id.name"/>
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <t t-raw="o.fp_template"/>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <table class="table border table-bordered" border="1">
+                                        <tr style="border-style:none;">
+                                            <th class="p-3" style="border-bottom-style:none; text-align:center;">
+                                                Duly Authorised Representative for the Purchaser
+                                            </th>
+                                            <th class="p-3" style="border-bottom-style:none; text-align:center;">
+                                                Duly Authorised Representative for the Vendor
+                                            </th>
+                                        </tr>
+                                        <tr style="border-style:none;">
+                                            <td class="p-3"
+                                                style="border-top-style:none; vertical-align:bottom; height:100px; padding:10px;">
+                                                Signature :
+                                            </td>
+                                            <td class="p-3"
+                                                style="border-top-style:none; vertical-align:bottom; height:100px; padding:10px;">
+                                                Signature :
+                                            </td>
+                                        </tr>
+                                        <tbody>
+                                            <tr>
+                                                <td class="p-3">
+                                                    Name :
+                                                    <t t-esc="o.representative_id.name"/>
+                                                    <br/>
+                                                    Designation:<t t-esc="o.representative_designation_id.name"/>,
+                                                    <br/>
+                                                    <t t-esc="o.representative_id.company_id.name"/>
+                                                </td>
+                                                <td class="p-3">
+                                                    Name :
+                                                    <t t-esc="o.v_representative"/>
                                                     <br/>
                                                     Designation:
-                                                    <t t-esc="witness.designation.name"/>
+                                                    <t t-esc="o.v_designation"/>
+                                                    <br/>
+                                                    <t t-esc="o.vendor_company"/>
                                                 </td>
-                                            </t>
-                                        </tr>
+                                            </tr>
 
-                                    </tbody>
-
-                                </table>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-                            <div class="col-6">
-                                <table class="table border table-bordered" border="1">
-                                    <thead>
-                                        <tr>
-                                            <th>Witness (Vendor)</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <t t-set="si" t-value="1"/>
-                                        <tr t-foreach="o.witness_ids" t-as="witness">
-                                            <t t-if="witness.witness_type=='vendor'">
-                                                <td>
-                                                    Signature:
-                                                    <t t-esc="witness.partner_id.name"/>
-                                                    <br/>
-                                                    Name:
-                                                    <t t-esc="witness.partner_id.name"/>
-                                                    <br/>
-                                                    Designation:
-                                                    <t t-esc="witness.designation.name"/>
-                                                </td>
-                                            </t>
-                                        </tr>
+                            <div class="row mt-4">
+                                <div class="col-6">
+                                    <table class="table border table-bordered" border="1">
+                                        <thead>
+                                            <tr>
+                                                <th>SL</th>
+                                                <th>Witness (BRAC)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-set="si" t-value="1"/>
+                                            <tr t-foreach="o.witness_ids" t-as="witness">
+                                                <t t-if="witness.witness_type=='self'">
+                                                    <td>
+                                                        <t t-esc="si"/>
+                                                        <t t-set="si" t-value="si+1"/>
+                                                    </td>
+                                                    <td>
+                                                        Signature:
+                                                        <t t-esc="witness.partner_id.name"/>
+                                                        <br/>
+                                                        Name:
+                                                        <t t-esc="witness.partner_id.name"/>
+                                                        <br/>
+                                                        Designation:
+                                                        <t t-esc="witness.designation.name"/>
+                                                    </td>
+                                                </t>
+                                            </tr>
 
-                                    </tbody>
+                                        </tbody>
 
-                                </table>
+                                    </table>
+                                </div>
+                                <div class="col-6">
+                                    <table class="table border table-bordered" border="1">
+                                        <thead>
+                                            <tr>
+                                                <th>Witness (Vendor)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-set="si" t-value="1"/>
+                                            <tr t-foreach="o.witness_ids" t-as="witness">
+                                                <t t-if="witness.witness_type=='vendor'">
+                                                    <td>
+                                                        Signature:
+                                                        <t t-esc="witness.partner_id.name"/>
+                                                        <br/>
+                                                        Name:
+                                                        <t t-esc="witness.partner_id.name"/>
+                                                        <br/>
+                                                        Designation:
+                                                        <t t-esc="witness.designation.name"/>
+                                                    </td>
+                                                </t>
+                                            </tr>
+
+                                        </tbody>
+
+                                    </table>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </t>
-            </main>
+                    </t>
+                </main>
+            </t>
         </t>
     </template>
 

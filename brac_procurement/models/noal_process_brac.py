@@ -43,7 +43,7 @@ class NotificationAwardLetter(models.Model):
     company_id = fields.Many2one(comodel_name='res.company', readonly=True,
                                  default=lambda self: self.env.user.company_id)
     date = fields.Date(string='Date:', required=True, default=datetime.today(), )
-    to = fields.Char(string='TO')
+    to = fields.Char(string='Mail TO')
 
     line_ids = fields.One2many(
         comodel_name='notification.award.letter.line',
