@@ -16,11 +16,11 @@ class SingleSourceREQ(models.Model):
         default=lambda self: self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1),
         auto_join=True, readonly=False, tracking=True
     )
-    designation = fields.Many2one('hr.job', string='Job Position')
+    job_position = fields.Char(string='Job Position', related='initiator.job_title')
     department_name = fields.Many2one(
         'hr.department',
         string='Department',
-        default=lambda self: self._get_default_department(),
+        related='initiator.department_id',
     )
     # department_name = fields.Many2one(
     #     comodel_name='hr.department',
@@ -48,7 +48,6 @@ class SingleSourceREQ(models.Model):
 
     state = fields.Selection([
         ('draft', "Draft"),
-        ('confirm', "Confirm"),
         ('approval_pending', "Approval Pending"),
         ('receive', "Received"),
         ('done', "Approved"),
@@ -119,14 +118,14 @@ class SingleSourceREQ(models.Model):
 
         return ss_dp
 
-    @api.onchange('initiator')
-    def _onchange_initiator(self):
-        if self.initiator:
-            self.designation = self.initiator.job_id.id  # Auto-fill based on the employee's job position
-            self.department_name = self.initiator.department_id.id  # Auto-fill based on the employee's department
-        else:
-            self.designation = False
-            self.department_name = False
+    # @api.onchange('initiator')
+    # def _onchange_initiator(self):
+    #     if self.initiator:
+    #         self.designation = self.initiator.job_title  # Auto-fill based on the employee's job position
+    #         self.department_name = self.initiator.department_id.id  # Auto-fill based on the employee's department
+    #     else:
+    #         self.designation = False
+    #         self.department_name = False
 
     @api.onchange('single_source_template_id')
     def update_description(self):
@@ -159,11 +158,14 @@ class SingleSourceREQ(models.Model):
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "confirm"})
-            else:
-                raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
+            for line in record.line_ids:
+                if line.price_unit <= 0:
+                    raise ValidationError(
+                        _("The product '%s' has a Price Unit less than or equal to zero. Please correct it.")
+                        % line.product_id.display_name
+                    )
+            # If all price units are valid, change the state
+            record.sudo().write({"state": "approval_pending"})
 
     def approve_ss(self):
         for record in self:
@@ -171,6 +173,14 @@ class SingleSourceREQ(models.Model):
             if not record.line_ids:
                 raise ValidationError(
                     _("No products added to the Single Source Selection. Please add products to proceed."))
+
+            # **New Price Validation**: Check if any product line has price_unit <= 0
+            for line in record.line_ids:
+                if line.price_unit <= 0:
+                    raise ValidationError(
+                        _("The product '%s' has a Price Unit less than or equal to zero. Please correct it.")
+                        % line.product_id.display_name
+                    )
 
             # Validation: Check if the approval config exists
             approval_config = self.env["approval.config"].search([("approval_type", "=", 'ss-dp')], limit=1)
