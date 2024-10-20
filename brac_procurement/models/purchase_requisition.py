@@ -485,7 +485,7 @@ class PurchaseRequisition(models.Model):
         for rec in self:
             process_ids = self.line_ids.procurement_process_line_ids.mapped('pp_id') + self.env['procurement.process'].search([('requisition_ids', '=', rec.id)])
             rec.process_ids = process_ids
-            rec.process_count = len(process_ids)
+            rec.process_count = len(set(process_ids))
             if all(not line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
                 rec.processing_status = 'pending'
             elif all(line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel') for line in rec.line_ids):
