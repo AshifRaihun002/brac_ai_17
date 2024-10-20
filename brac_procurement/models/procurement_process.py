@@ -200,7 +200,7 @@ class ProcurementProcess(models.Model):
         ('otm', 'OTM'),
     ],
         string='Procurement Method',
-        required=True, default='quotation_method'
+        required=True,
     )
     remarks = fields.Text(translate=True)
 
@@ -280,6 +280,13 @@ class ProcurementProcess(models.Model):
             'domain': [('id', '=', self.ssdp_id.id)],
             'context': "{'create': False}"
         }
+
+    def unlink(self):
+        for rec in self:
+            if rec.state not in ('draft', 'cancel'):
+                raise ValidationError(_('Procurement Process can only be deleted in draft and cancel state'))
+
+        return super().unlink()
 
     # @api.depends('requisition_line_ids', 'line_ids')
     # def _compute_is_generate_lot(self):

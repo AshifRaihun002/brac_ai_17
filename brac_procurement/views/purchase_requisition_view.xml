@@ -13,6 +13,8 @@
                     <field name="department_name"/>
                     <field name="requisition_date"/>
                     <field name="state"/>
+                    <field name="stage_id"/>
+                    <field name="processing_status"/>
                 </tree>
             </field>
         </record>
@@ -87,7 +89,7 @@
                         <group>
                             <field name="name"/>
                             <field name="initiator" readonly="1" force_save="1"/>
-                            <field name="purchase_type" widget="radio" readonly="state in ('done','cancel','in_progress')" force_save="1"/>
+                            <field name="purchase_type" widget="radio" readonly="state in ('approval_pending', 'done','cancel','in_progress')" force_save="1"/>
                             <field name="department_name" readonly="1" force_save="1"/>
                             <field name="company_id" readonly="1" force_save="1"/>
                         </group>
@@ -105,7 +107,7 @@
                                        readonly="state in ('done', 'cancel') or (state == 'approval_pending' and not is_user_approver)">
                                     <tree editable="bottom" create="true" edit="true"
                                           readonly="state == 'done'">
-                                        <field name="budget_code"/>
+                                        <field name="budget_code" column_invisible="1"/>
                                         <field name="product_id"/>
                                         <field name="specification" readonly="state == 'done'"/>
                                         <field name="uom_category_id" column_invisible="1"/>
@@ -198,6 +200,7 @@
                     <field name="requisition_date"/>
                     <field name="budget_code"/>
                     <field name="state"/>
+                    <field name="stage_id"/>
                     <!-- <field name="procurement_mathod"/>-->
                 </search>
             </field>
