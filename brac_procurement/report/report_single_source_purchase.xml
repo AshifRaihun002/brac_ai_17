@@ -50,9 +50,9 @@
             </t>
         </t>
 
-        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
-            <t t-out="0"/>
-        </t>
+<!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+<!--            <t t-out="0"/>-->
+<!--        </t>-->
         <t t-else="else" t-call="brac_procurement.single_source_purchase_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -77,7 +77,7 @@
                                     <br/>
                                     <h4>Single Source Selection Request Form</h4>
                                 </div>
-                                <div class="col-4 text-right" style="font-size: 12px;">
+                                <div class="col-3" style="font-size: 12px;text-align: center;">
                                     <img t-if="doc.name" class="float-right"
                                          style="width:300px;height:40px;"
                                          t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
