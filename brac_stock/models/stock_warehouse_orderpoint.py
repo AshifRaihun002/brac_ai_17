@@ -18,5 +18,8 @@ class StockWarehouseOrderpoint(models.Model):
             # Check if the stock is below the minimum quantity set in the reordering rule
             if stock_quantity < orderpoint.product_min_qty:
                 mail_template = self.env.ref('brac_stock.brac_reordering_rule_email_template')
-                if mail_template:
-                    mail_template.send_mail(orderpoint.id, force_send=True)
+                if mail_template and warehouse:
+                    for user in warehouse.responsible_user_ids:
+                        mail_template.send_mail(orderpoint.id,
+                                                email_values={'email_to': user.partner_id.email},
+                                                force_send=True)
