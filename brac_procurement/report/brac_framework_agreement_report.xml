@@ -6,8 +6,8 @@
         <!--(A0 to A9, B0 to B10, Legal, Letter, Tabloid or custom), in default A4 format. -->
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">10</field>
-        <field name="margin_bottom">10</field>
+        <field name="margin_top">15</field>
+        <field name="margin_bottom">15</field>
         <field name="margin_left">7</field>
         <field name="margin_right">7</field>
         <field name="header_line" eval="False"/>
@@ -51,11 +51,26 @@
         </div>
 
         <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
-            <div class="row">
-                <div class="col-12 text-center">
-                    <div t-if="report_type == 'pdf'">
-                        <span class="page"/>
-                    </div>
+            <div class="row border">
+                <div class="col-12">
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td>Developed By. MISL</td>
+                                <td>User:
+                                    <t t-esc="env.user.name"/>
+                                </td>
+                                <td>Printing Date &amp; Time:
+                                    <t t-esc="current_time.strftime('%m-%d-%Y %I:%M %p')"/>
+                                </td>
+                                <td>Page:
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -77,9 +92,9 @@
             </t>
         </t>
 
-<!--                <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
-<!--                    <t t-out="0"/>-->
-<!--                </t>-->
+        <!-- <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+        <!--  <t t-out="0"/>-->
+        <!-- </t>-->
         <t t-else="else" t-call="brac_procurement.framework_agreement_external_layout_standard">
             <t t-out="0"/>
         </t>
