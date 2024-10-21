@@ -43,6 +43,11 @@
             <field name="comment">the user will have only read access to the sales requisition application.</field>
         </record>
 
+        <record id="generate_transfer_group" model="res.groups">
+            <field name="name">Generate Transfer</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
         <record id="group_requisition_view_edit" model="res.groups">
             <field name="name"> View and Edit </field>
             <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>

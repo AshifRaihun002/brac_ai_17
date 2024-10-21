@@ -17,7 +17,7 @@
                                 invisible="is_approved == True or state in ('draft','canceled')"/>
 
                         <button name="action_generate_transfer" type="object" string="Create Transfer"
-                                class="btn-info"
+                                class="btn-info" groups="sales_requisition.generate_transfer_group"
                                 invisible="state != 'approved' or distribution_id != False or picking_count != 0 or state == 'canceled'"/>
 
                         <button name="button_cancel" type="object" string="Cancel"
