@@ -36,7 +36,7 @@ class StockPicking(models.Model):
         ('qc_passed', 'QC Passed'),
         ('qc_partial', 'QC Partial'),
         ('qc_failed', 'QC Failed'),
-    ], string="QC State", default='qc_pending', store=True)
+    ], string="Receive status State", default='store_confirm', store=True)
 
     @api.onchange('is_qc_process')
     def _onchange_is_qc_process(self):
@@ -120,7 +120,7 @@ class StockPicking(models.Model):
                 raise ValidationError(
                     _("No products added to the Single Source Selection. Please add products to proceed."))
             else:
-                self.qc_state = 'store_confirm'
+                self.qc_state = 'qc_pending'
 
 
 class PurchaseGRNApproval(models.Model):

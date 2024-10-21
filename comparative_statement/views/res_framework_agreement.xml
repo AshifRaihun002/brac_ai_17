@@ -6,7 +6,11 @@
         <field name="inherit_id" ref="brac_procurement.view_framework_agreement_form"/>
         <field name="arch" type="xml">
              <xpath expr="//field[@name='vendor_contract_person_phone']" position="after">
-                <field name="quotation_order_id" widget="many2one" invisible="1"/>
+                <field name="quotation_order_id" widget="many2one"/>
+            </xpath>
+
+            <xpath expr="//field[@name='vendor_name']" position="attributes">
+                <attribute name="readonly">quotation_order_id != False</attribute>
             </xpath>
 
             <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">

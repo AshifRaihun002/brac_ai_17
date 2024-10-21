@@ -458,6 +458,22 @@ class PurchaseOrderLine(models.Model):
         store=True
     )
 
+    @api.onchange('framework_agreement_line_id', 'product_id')
+    def _onchange_fw_line_id(self):
+        for rec in self:
+            if rec.framework_agreement_line_id:
+                rec.price_unit = rec.framework_agreement_line_id.price_unit
+
+    @api.onchange('product_id')
+    def onchange_product_id(self):
+        super(PurchaseOrderLine, self).onchange_product_id()
+        self._onchange_fw_line_id()
+
+    @api.depends('product_qty', 'product_uom', 'company_id', 'framework_agreement_line_id')
+    def _compute_price_unit_and_date_planned_and_name(self):
+        super()._compute_price_unit_and_date_planned_and_name()
+        self._onchange_fw_line_id()
+
     @api.depends('delivery_schedule_ids.quantity')
     def compute_delivery_schedule_qty(self):
         for rec in self:
@@ -476,6 +492,18 @@ class PurchaseOrderLine(models.Model):
                     raise ValidationError(_(
                         'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
                             rec.product_id.display_name)))
+
+    @api.constrains('framework_agreement_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    def _check_qo_amount(self):
+        for rec in self:
+            if not rec.framework_agreement_line_id:
+                continue
+            if rec.framework_agreement_line_id:
+                if rec.price_unit != rec.framework_agreement_line_id.price_unit:
+                    raise ValidationError(_(
+                        'Po Unit price can not be different from the Agreement unit price. Reference: {}'.format(
+                            rec.product_id.display_name)
+                    ))
 
     @api.constrains('product_qty', 'requisition_line_id', 'state')
     def _check_po_quantity(self):
@@ -571,6 +599,15 @@ class PurchaseOrderLine(models.Model):
                 'default_quantity': self.remaining_qty,  # Adjust if needed
             },
         }
+
+    @api.constrains('product_qty', 'framework_agreement_line_id')
+    def check_po_qty_fw(self):
+        for rec in self:
+            if rec.framework_agreement_line_id:
+                framework_agreement_line_qty = rec.framework_agreement_line_id.product_uom_qty
+                framework_total_po_qty = rec.framework_agreement_line_id.total_po_qty
+                if framework_total_po_qty > framework_agreement_line_qty:
+                    raise ValidationError(_('Quantity exceeding the framework agreement qty'))
 
 
 class PurchaseOrderApproval(models.Model):
