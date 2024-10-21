@@ -147,6 +147,7 @@
                     <field name="bull_station_id" optional="hide"/>
                     <field name="state" widget="badge" decoration-success="state == 'approved'"
                            decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
+                    <field name="transfer_status" optional="hide"/>
                     <field name="approval_stage_id"/>
                 </tree>
             </field>
