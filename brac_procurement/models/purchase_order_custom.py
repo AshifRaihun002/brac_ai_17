@@ -37,6 +37,11 @@ class PurchaseOrder(models.Model):
         'po_id',
         string='Price History'
     )
+    procurement_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Process',
+        ondelete='set null'
+    )
 
     period_type = fields.Selection([
         ('days', "Days"),
@@ -119,6 +124,19 @@ class PurchaseOrder(models.Model):
     #         res.delivery_schedule_ids.unlink()
     #
     #     return res
+
+    @api.model
+    def create(self, vals):
+        # Call the original create function from purchase.order
+        po = super(PurchaseOrder, self).create(vals)
+
+        # Add your custom logic after creating the Purchase Order
+        # Check if there is a procurement_id and add your SSDP logic
+        if po.procurement_id:
+            po.procurement_id.po_id = po.id  # Link the SSDP ID to the procurement
+
+        return po
+
 
     """HTML template replace with dynamic value and make table"""
 

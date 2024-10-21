@@ -31,9 +31,9 @@
                         <button string="LOT-Reset" name="reset_lot" type="object" class="oe_highlight"
                                 invisible="state in ('draft', 'done', 'confirm', 'cancel')"/>
                         <button string="RFQ-Generate" name="action_generate_rfq" type="object" class="oe_highlight"
-                                invisible="state != 'confirm' or (procurement_method == 'dp-ss' and not ssdp_id)" groups="brac_procurement.group_rfq_request"/>
+                                invisible="state != 'confirm' or (procurement_method == 'dp-ss' and not ssdp_id) or procurement_method == 'direct_purchase'" groups="brac_procurement.group_rfq_request"/>
                         <button string="Cancel"
-                                invisible="state in ('done', 'cancel')"
+                                invisible="state in ('done', 'cancel') or po_id !=False"
                                 name="action_approval_cancel"
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
@@ -41,6 +41,11 @@
                         <button string="Single Source Selection Form"
                                 invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'dp-ss' or ssdp_id != False"
                                 name="create_ssdp"
+                                type="object"
+                                class="oe_highlight" groups="brac_procurement.group_single_source_request"/>
+                        <button string="Direct Purchase"
+                                invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'direct_purchase' or po_id !=False"
+                                name="po_generate"
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_single_source_request"/>
 
@@ -57,6 +62,9 @@
                             <button string="SSDP" class="oe_stat_button" type="object" name="action_get_ssdp_lines"
                                     icon="fa-list-ul" invisible="procurement_method != 'dp-ss' or not ssdp_id">
                             </button>
+                            <button string="PO" class="oe_stat_button" type="object" name="action_get_po_lines"
+                                    icon="fa-list-ul" invisible="procurement_method != 'direct_purchase' or not po_id">
+                            </button>
                         </div>
 
 
@@ -65,6 +73,7 @@
                             <field name="initiator"/>
                             <field name="requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                             <field name="ssdp_id" invisible="1"/>
+                            <field name="po_id" invisible="1"/>
                             <field name="requisition_line_ids" readonly="state in ('confirm', 'done', 'cancel')">
                                 <tree editable="bottom" edit="1" create="0" delete="1">
                                     <field name="requisition_line_id" force_save="1" readonly="1" column_invisible="1" />
