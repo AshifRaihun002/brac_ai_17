@@ -437,7 +437,7 @@ class RequestForQuotation(models.Model):
                 )
                 # Set the terms_condition_id if a matching record is found
                 record.terms_condition_id = terms_condition.id if terms_condition else False
-                record.description = terms_condition.description if terms_condition else False
+                # record.description = terms_condition.description if terms_condition else False
             else:
                 record.terms_condition_id = False
 
