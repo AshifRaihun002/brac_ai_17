@@ -35,3 +35,15 @@ class StrawLossReport(models.Model):
             report_data.append(report_row)
 
         return report_data
+
+    def preview_straw_loss_report(self, report_type: str = "qweb-html"):
+        report = self.env.ref("brac_production.action_straw_loss")
+        report.sudo().write({"report_type": report_type})
+        return report.report_action(self)
+
+    def print_straw_loss_report(self):
+        report = self.env.ref("brac_production.action_straw_loss")
+        report.sudo().write({"report_type": "qweb-pdf"})
+        data = self.action_fetch_data()
+        return report.report_action(self, data=data)
+

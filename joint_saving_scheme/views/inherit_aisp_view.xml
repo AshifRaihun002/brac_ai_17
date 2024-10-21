@@ -33,13 +33,17 @@
         <field eval="5" name="priority"/>
         <field name="arch" type="xml">
             <data>
-                <div name="button_box" position="inside">
+                <xpath expr="//div[@name='button_box']" position="inside">
                     <button name="%(action_view_aisp_sales_orders)d" type="action"
                             class="oe_stat_button" icon="fa-money" invisible="is_aisp != True">
-                        <span class="o_stat_text">JSS</span>
-                        <field string="Total JSS" name="total_jss_amount" widget="monetary"/>
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value">
+                                <field string="Total JSS" name="total_jss_amount" widget="monetary"/>
+                            </span>
+                            <span class="o_stat_text">JSS</span>
+                        </div>
                     </button>
-                </div>
+                </xpath>
             </data>
         </field>
     </record>

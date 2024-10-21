@@ -45,149 +45,170 @@ class StockReportWizard(models.TransientModel):
             else:
                 raise UserError('Please Select Location Type!')
 
-        # Add warehouse to the report dictionary if it doesn't exist
-        if warehouse.name not in report_wa_dict:
-            report_wa_dict[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
+            # Add warehouse to the report dictionary if it doesn't exist
+            if warehouse.name not in report_wa_dict:
+                report_wa_dict[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
 
-        # Loop over products
-        final_report[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
-        for product in self.product_ids:
-            if self.location_type == 'final':
-                opening_da_stock = product.with_context({"to_date": date_from}, location=da_location.id).qty_available
-                # opening_lab_stock = product.with_context({"to_date": date_from}, location=lab_location.id).qty_available
-                # opening_dispatch_stock = product.with_context({"to_date": date_from}, location=dispatch_location.id).qty_available
-                opening_damage_stock = product.with_context({"to_date": date_from},
-                                                            location=damage_location.id).qty_available
-                total_stock = opening_da_stock + opening_damage_stock
-                from_lab_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
-                                                                            ('date', '>=', date_from),
-                                                                            ('date', '<=', date_to),
-                                                                            ('location_dest_id', '=',
-                                                                             dispatch_location.id),
-                                                                            ('location_id', '=', lab_location.id),
-                                                                            ('state', '=', 'done'),
-                                                                            ('picking_type_id.code', '=', 'internal')])
-                from_lab_qty = sum(from_lab_moves.mapped('quantity'))
-                distribution_to_asc_moves = self.env['stock.move.line'].sudo().search(
-                    [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
-                     ('location_id', '=', da_location.id), ('state', '=', 'done'),
-                     ('picking_type_id.code', '=', 'internal'), ('picking_id.is_semen_distribution_to_asc', '=', True)])
+            # Loop over products
+            final_report[warehouse.name] = {'warehouse': warehouse.name, 'products': []}
+            for product in self.product_ids:
+                if self.location_type == 'final':
+                    opening_da_stock = product.with_context({"to_date": date_from},
+                                                            location=da_location.id).qty_available
+                    # opening_lab_stock = product.with_context({"to_date": date_from}, location=lab_location.id).qty_available
+                    opening_dispatch_stock = product.with_context({"to_date": date_from}, location=dispatch_location.id).qty_available
+                    opening_damage_stock = product.with_context({"to_date": date_from},
+                                                                location=damage_location.id).qty_available
+                    total_stock = opening_da_stock + opening_damage_stock+opening_dispatch_stock
+                    from_lab_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
+                                                                                ('date', '>=', date_from),
+                                                                                ('date', '<=', date_to),
+                                                                                ('location_dest_id', '=',
+                                                                                 dispatch_location.id),
+                                                                                ('location_id', '=', lab_location.id),
+                                                                                ('state', '=', 'done'),
+                                                                                ('picking_type_id.code', '=',
+                                                                                 'internal')])
+                    from_lab_qty = sum(from_lab_moves.mapped('quantity'))
+                    distribution_to_asc_moves = self.env['stock.move.line'].sudo().search(
+                        [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
+                         ('location_id', '=', da_location.id), ('state', '=', 'done'),
+                         ('picking_type_id.code', '=', 'internal'),
+                         ('picking_id.is_semen_distribution_to_asc', '=', True)])
 
-                distribution_to_asc_qty = sum(distribution_to_asc_moves.mapped('quantity'))
-                replace_from_asc_moves = self.env['stock.move.line'].sudo().search(
-                    [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
-                     ('move_id.damage_replacement_type', '=', 'replace'), ('location_id', '=', da_location.id),
-                     ('state', '=', 'done'),
-                     ('picking_type_id.code', '=', 'internal'), ('picking_id.is_semen_distribution_to_asc', '=', True)])
+                    distribution_to_asc_qty = sum(distribution_to_asc_moves.mapped('quantity'))
+                    replace_from_asc_moves = self.env['stock.move.line'].sudo().search(
+                        [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
+                         ('move_id.damage_replacement_type', '=', 'replace'), ('location_id', '=', da_location.id),
+                         ('state', '=', 'done'),
+                         ('picking_type_id.code', '=', 'internal'),
+                         ('picking_id.is_semen_distribution_to_asc', '=', True)])
 
-                replace_from_asc_qty = sum(replace_from_asc_moves.mapped('quantity'))
-                ncp_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
-                                                                       ('date', '>=', date_from),
-                                                                       ('date', '<=', date_to),
-                                                                       ('location_id', '=', location_id
-                                                                        .id), ('is_ncp_move', '=', True),
-                                                                       ('state', '=', 'done'),
-                                                                       ('picking_type_id.code', '=',
-                                                                        'internal')])
-                ncp_qty = sum(ncp_moves.mapped('quantity'))
+                    replace_from_asc_qty = sum(replace_from_asc_moves.mapped('quantity'))
+                    ncp_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
+                                                                           ('date', '>=', date_from),
+                                                                           ('date', '<=', date_to),
+                                                                           ('location_id', '=',
+                                                                            warehouse.lot_stock_id.id),
+                                                                           ('is_ncp_move', '=', True),
+                                                                           ('state', '=', 'done'),
+                                                                           ('picking_type_id.code', '=',
+                                                                            'internal')])
+                    ncp_qty = sum(ncp_moves.mapped('quantity'))
+                    transfer_to_stock_moves = self.env['stock.move.line'].sudo().search(
+                        [('product_id', '=', product.id),
+                         ('date', '>=', date_from),
+                         ('date', '<=', date_to),
+                         ('location_id', '=', warehouse.lot_stock_id.id), ('location_dest_id.usage', '!=',
+                                                                           'internal'), ('state', '=', 'done'),
+                         ('picking_type_id.code', '=',
+                          'internal')])
 
-                product_dict = {
-                    "product_id": product.id,
-                    "product_name": product.display_name,
-                    "uom_name": product.uom_id.name,
-                    "opening_da_stock": opening_da_stock,
-                    "opening_damage_stock": opening_damage_stock,
-                    "total_opening_stock": total_stock,
-                    "from_lab": from_lab_qty,
-                    "total_semen": total_stock + from_lab_qty,
-                    "transfer_to_stock": transfer_to_stock_moves_qty,
-                    "total": 0,
-                    "distribution_to_asc": distribution_to_asc_qty,
-                    "replace_from_asc": replace_from_asc_qty,
-                    "ncp": ncp_qty,
-                    "closing": distribution_to_asc_qty - replace_from_asc_qty - ncp_qty,
-                }
+                    transfer_to_stock_moves_qty = sum(transfer_to_stock_moves.mapped('quantity'))
 
-                # Append the product data to the corresponding warehouse
-                report_wa_dict[warehouse.name]['products'].append(product_dict)
-            else:
+                    product_dict = {
+                        "product_id": product.id,
+                        "product_name": product.display_name,
+                        "uom_name": product.uom_id.name,
+                        "opening_dispatch_stock": opening_dispatch_stock,
+                        "opening_da_stock": opening_da_stock,
+                        "opening_damage_stock": opening_damage_stock,
+                        "total_opening_stock": total_stock,
+                        "from_lab": from_lab_qty,
+                        "total_semen": total_stock + from_lab_qty,
+                        "transfer_to_stock": transfer_to_stock_moves_qty,
+                        "total": 0,
+                        "distribution_to_asc": distribution_to_asc_qty,
+                        "replace_from_asc": replace_from_asc_qty,
+                        "ncp": ncp_qty,
+                        "closing": distribution_to_asc_qty - replace_from_asc_qty - ncp_qty,
+                    }
 
-                opening_qty = product.with_context({"to_date": date_from}, location=location_id.id).qty_available
+                    # Append the product data to the corresponding warehouse
+                    report_wa_dict[warehouse.name]['products'].append(product_dict)
+                else:
 
-                from_lab_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
-                                                                            ('date', '>=', date_from),
-                                                                            ('date', '<=', date_to),
-                                                                            ('location_dest_id', '=', location_id.id),
-                                                                            ('location_id', '=', lab_location.id),
-                                                                            ('state', '=', 'done'),
-                                                                            ('picking_type_id.code', '=', 'internal')])
-                from_lab_qty = sum(from_lab_moves.mapped('quantity'))
+                    opening_qty = product.with_context({"to_date": date_from}, location=location_id.id).qty_available
 
-                transfer_to_da_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
-                                                                                  ('date', '>=', date_from),
-                                                                                  ('date', '<=', date_to),
-                                                                                  ('location_dest_id', '=',
-                                                                                   da_location.id),
-                                                                                  ('location_id', '=', location_id.id),
-                                                                                  ('state', '=', 'done'),
-                                                                                  ('picking_type_id.code', '=',
-                                                                                   'internal')])
-                da_qty = sum(transfer_to_da_moves.mapped('quantity'))
+                    from_lab_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
+                                                                                ('date', '>=', date_from),
+                                                                                ('date', '<=', date_to),
+                                                                                ('location_dest_id', '=',
+                                                                                 location_id.id),
+                                                                                ('location_id', '=', lab_location.id),
+                                                                                ('state', '=', 'done'),
+                                                                                ('picking_type_id.code', '=',
+                                                                                 'internal')])
+                    from_lab_qty = sum(from_lab_moves.mapped('quantity'))
 
-                transfer_to_stock_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
-                                                                                     ('date', '>=', date_from),
-                                                                                     ('date', '<=', date_to),
-                                                                                     ('location_id', '=', location_id
-                                                                                      .id), ('state', '=', 'done'),
-                                                                                     ('picking_type_id.code', '=',
-                                                                                      'internal')])
+                    transfer_to_da_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
+                                                                                      ('date', '>=', date_from),
+                                                                                      ('date', '<=', date_to),
+                                                                                      ('location_dest_id', '=',
+                                                                                       da_location.id),
+                                                                                      ('location_id', '=',
+                                                                                       location_id.id),
+                                                                                      ('state', '=', 'done'),
+                                                                                      ('picking_type_id.code', '=',
+                                                                                       'internal')])
+                    da_qty = sum(transfer_to_da_moves.mapped('quantity'))
 
-                transfer_to_stock_moves_qty = sum(transfer_to_stock_moves.mapped('quantity'))
+                    transfer_to_stock_moves = self.env['stock.move.line'].sudo().search(
+                        [('product_id', '=', product.id),
+                         ('date', '>=', date_from),
+                         ('date', '<=', date_to),
+                         ('location_id', '=', location_id
+                          .id), ('state', '=', 'done'),
+                         ('picking_type_id.code', '=',
+                          'internal')])
 
-                ncp_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
-                                                                       ('date', '>=', date_from),
-                                                                       ('date', '<=', date_to),
-                                                                       ('location_id', '=', location_id
-                                                                        .id), ('is_ncp_move', '=', True),
-                                                                       ('state', '=', 'done'),
-                                                                       ('picking_type_id.code', '=',
-                                                                        'internal')])
-                ncp_qty = sum(ncp_moves.mapped('quantity'))
+                    transfer_to_stock_moves_qty = sum(transfer_to_stock_moves.mapped('quantity'))
 
-                receive_from_dispatch_moves = self.env['stock.move.line'].sudo().search(
-                    [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
-                     ('location_dest_id', '=', location_id.id), ('location_id', '=', dispatch_location.id),
-                     ('state', '=', 'done'), ('picking_type_id.code', '=', 'internal')])
+                    ncp_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
+                                                                           ('date', '>=', date_from),
+                                                                           ('date', '<=', date_to),
+                                                                           ('location_id', '=', location_id
+                                                                            .id), ('is_ncp_move', '=', True),
+                                                                           ('state', '=', 'done'),
+                                                                           ('picking_type_id.code', '=',
+                                                                            'internal')])
+                    ncp_qty = sum(ncp_moves.mapped('quantity'))
 
-                receive_from_dispatch_qty = sum(receive_from_dispatch_moves.mapped('quantity'))
+                    receive_from_dispatch_moves = self.env['stock.move.line'].sudo().search(
+                        [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
+                         ('location_dest_id', '=', location_id.id), ('location_id', '=', dispatch_location.id),
+                         ('state', '=', 'done'), ('picking_type_id.code', '=', 'internal')])
 
-                distribution_to_asc_moves = self.env['stock.move.line'].sudo().search(
-                    [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
-                     ('location_id', '=', location_id.id), ('state', '=', 'done'),
-                     ('picking_type_id.code', '=', 'internal'), ('picking_id.is_semen_distribution_to_asc', '=', True)])
+                    receive_from_dispatch_qty = sum(receive_from_dispatch_moves.mapped('quantity'))
 
-                distribution_to_asc_qty = sum(distribution_to_asc_moves.mapped('quantity'))
+                    distribution_to_asc_moves = self.env['stock.move.line'].sudo().search(
+                        [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
+                         ('location_id', '=', location_id.id), ('state', '=', 'done'),
+                         ('picking_type_id.code', '=', 'internal'),
+                         ('picking_id.is_semen_distribution_to_asc', '=', True)])
 
-                # Build product data
-                product_dict = {
-                    "product_id": product.id,
-                    "product_name": product.display_name,
-                    "uom_name": product.uom_id.name,
-                    "opening_stock": opening_qty,
-                    'from_dispatch': receive_from_dispatch_qty,
-                    "from_lab": from_lab_qty,
-                    "transfer_to_stock": transfer_to_stock_moves_qty,
-                    "total": 0,
-                    "transfer_to_da": da_qty,
-                    "distribution_to_asc": distribution_to_asc_qty,
-                    "ncp": ncp_qty,
-                    "closing": 0,
-                }
+                    distribution_to_asc_qty = sum(distribution_to_asc_moves.mapped('quantity'))
 
-                # Append the product data to the corresponding warehouse
-                report_wa_dict[warehouse.name]['products'].append(product_dict)
+                    # Build product data
+                    product_dict = {
+                        "product_id": product.id,
+                        "product_name": product.display_name,
+                        "uom_name": product.uom_id.name,
+                        "opening_stock": opening_qty,
+                        'from_dispatch': receive_from_dispatch_qty,
+                        "from_lab": from_lab_qty,
+                        "transfer_to_stock": transfer_to_stock_moves_qty,
+                        "total": 0,
+                        "transfer_to_da": da_qty,
+                        "distribution_to_asc": distribution_to_asc_qty,
+                        "ncp": ncp_qty,
+                        "closing": 0,
+                    }
 
-        # Convert dictionary to list of dictionaries for easier handling in the XML template
+                    # Append the product data to the corresponding warehouse
+                    report_wa_dict[warehouse.name]['products'].append(product_dict)
+
+            # Convert dictionary to list of dictionaries for easier handling in the XML template
         response_list = list(report_wa_dict.values())
 
         return response_list

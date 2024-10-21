@@ -11,6 +11,7 @@ class SaleOrder(models.Model):
                                          readonly=True)
     brac_insurance_amount = fields.Float(string='Insurance Amount (BRAC)', help='Insurance Amount paid by BRAC',
                                          readonly=True)
+    is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
 
     def get_fiscal_year_start(self):
         today = fields.Date.today()
