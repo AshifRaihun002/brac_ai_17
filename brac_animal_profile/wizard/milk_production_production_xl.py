@@ -33,7 +33,7 @@ class CowMilkProductionXlsx(models.AbstractModel):
             # Set column widths
             worksheet.set_column(0, 0, 15)  # Cow ID
             col = 1
-            for period in milk_production_lines['date_range']:
+            for period in milk_production_lines.get('date_range', []):
                 if report_type == 'monthly':
                     worksheet.set_column(col, col, 20)  # Month column
                     col += 1
@@ -45,7 +45,7 @@ class CowMilkProductionXlsx(models.AbstractModel):
             # Write the header row
             worksheet.write(0, 0, 'Cow ID', bold_format)
             col = 1
-            for period in milk_production_lines['date_range']:
+            for period in milk_production_lines.get('date_range', []):
                 if report_type == 'monthly':
                     worksheet.write(0, col, period, bold_format)  # Write each month as header
                     col += 1
@@ -59,12 +59,12 @@ class CowMilkProductionXlsx(models.AbstractModel):
 
             # Write data rows
             row = 1
-            for cow_id, day_data in milk_production_lines['data'].items():
+            for cow_id, day_data in milk_production_lines.get('data', {}).items():
                 worksheet.write(row, 0, cow_id, center_format)  # Write Cow ID in the first column
                 col = 1
                 cow_total = 0  # Track total milk production per cow
 
-                for period in milk_production_lines['date_range']:
+                for period in milk_production_lines.get('date_range', []):
                     if report_type == 'monthly':
                         # Write monthly data
                         monthly_qty = day_data.get(period, 0)
