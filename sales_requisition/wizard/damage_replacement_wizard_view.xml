@@ -40,7 +40,8 @@
 
     <menuitem id="menu_damage_replacement_report_wizard"
               name="Damage Replacement Report"
-              parent="menu_damage_management"
+              parent="sale.menu_sale_report"
               action="action_damage_replacement_report_wizard"
+              groups="sales_team.group_sale_salesman_all_leads"
               sequence="20"/>
 </odoo>

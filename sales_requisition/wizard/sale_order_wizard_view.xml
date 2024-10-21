@@ -48,7 +48,8 @@
 
     <menuitem id="menu_sales_report_wizard"
               name="Generate Sales Report"
-              parent="sales_requisition.menu_sales_requisition"
+              parent="sale.menu_sale_report"
               action="action_sales_report_wizard"
+              groups="sales_team.group_sale_salesman_all_leads"
               sequence="6"/>
 </odoo>

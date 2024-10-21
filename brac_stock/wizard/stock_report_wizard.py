@@ -56,10 +56,11 @@ class StockReportWizard(models.TransientModel):
                     opening_da_stock = product.with_context({"to_date": date_from},
                                                             location=da_location.id).qty_available
                     # opening_lab_stock = product.with_context({"to_date": date_from}, location=lab_location.id).qty_available
-                    opening_dispatch_stock = product.with_context({"to_date": date_from}, location=dispatch_location.id).qty_available
+                    opening_dispatch_stock = product.with_context({"to_date": date_from},
+                                                                  location=dispatch_location.id).qty_available
                     opening_damage_stock = product.with_context({"to_date": date_from},
                                                                 location=damage_location.id).qty_available
-                    total_stock = opening_da_stock + opening_damage_stock+opening_dispatch_stock
+                    total_stock = opening_da_stock + opening_damage_stock + opening_dispatch_stock
                     from_lab_moves = self.env['stock.move.line'].sudo().search([('product_id', '=', product.id),
                                                                                 ('date', '>=', date_from),
                                                                                 ('date', '<=', date_to),
@@ -198,7 +199,7 @@ class StockReportWizard(models.TransientModel):
                         'from_dispatch': receive_from_dispatch_qty,
                         "from_lab": from_lab_qty,
                         "transfer_to_stock": transfer_to_stock_moves_qty,
-                        "total": 0,
+                        "total": receive_from_dispatch_qty + from_lab_qty - transfer_to_stock_moves_qty,
                         "transfer_to_da": da_qty,
                         "distribution_to_asc": distribution_to_asc_qty,
                         "ncp": ncp_qty,
