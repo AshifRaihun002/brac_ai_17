@@ -37,10 +37,17 @@
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
                                         <t t-if="docs[0].sales_requisition_type == 'lab'">
-                                            <span>Material Requisition (Non-Saleable)</span>
+                                            <span>Material Requisition (Lab)</span>
                                         </t>
                                         <t t-if="docs[0].sales_requisition_type == 'asc'">
-                                            <span>Material Requisition (Lab)</span>
+                                            <span>Material Requisition (ASC)</span>
+                                        </t>
+
+                                        <t t-if="docs[0].type == 'semen_requisition'">
+                                            <span>Semen Requisition</span>
+                                        </t>
+                                        <t t-if="docs[0].type == 'material_saleable'">
+                                            <span>Material Saleable</span>
                                         </t>
                                         <!--                                        <span t-field="docs[0].name"/>-->
                                     </h5>
