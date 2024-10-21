@@ -31,6 +31,7 @@ class StockPicking(models.Model):
             'picking_id': self.id,  # Link to this picking id
             'measure_on': 'operation',  # Assuming 'operation' is the correct measure_on value
             'team_id': team_id,
+            'post_thaw_initial_qty': self.move_ids_without_package.quantity,
             'test_type_id': test_type,
         })
 
