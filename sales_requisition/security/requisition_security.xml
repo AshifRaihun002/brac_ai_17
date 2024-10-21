@@ -4,8 +4,8 @@
     <record model="ir.rule" id="requisition_own_document">
         <field name="name">sales.requisition.own.document</field>
         <field name="model_id" ref="sales_requisition.model_sales_requisition"/>
-        <field name="domain_force">['|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
-            user.id), ('asc_id.asm_id.user_id','=', user.id)]
+        <field name="domain_force">['|','|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
+            user.id), ('asc_id.asm_id.user_id','=', user.id), ('asc_id', '=', False)]
         </field>
         <field name="groups"
                eval="[(4, ref('sales_requisition.group_requisition_own_document')),(4, ref('base.group_user'))]"/>
@@ -50,6 +50,22 @@
         <field name="model_id" ref="sales_requisition.model_damage_replacement_request"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('sales_requisition.damage_replacement_all_document'))]"/>
+    </record>
+    <record model="ir.rule" id="market_return_own_document_security">
+        <field name="name">market.return.own.document</field>
+        <field name="model_id" ref="sales_requisition.model_market_return"/>
+        <field name="domain_force">['|','|', ('asc_id.zsm_id.user_id','=', user.id), ('asc_id.rsm_id.user_id','=',
+            user.id), ('asc_id.asm_id.user_id','=', user.id)]
+        </field>
+        <field name="groups"
+               eval="[(4, ref('sales_requisition.market_return_own_document')),(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record model="ir.rule" id="market_return_all_document_security">
+        <field name="name">market.return.all.document</field>
+        <field name="model_id" ref="sales_requisition.model_market_return"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('sales_requisition.market_return_all_document'))]"/>
     </record>
 
 </odoo>

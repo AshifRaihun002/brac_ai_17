@@ -16,11 +16,11 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.11',
+    'version': '17.0.0.12',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'hr', 'area_sales_center', 'sale', 'aisp_profile', 'digest', 'account_accountant',
-                'brac_approval', 'stock', 'report_xlsx'],
+                'brac_approval', 'stock', 'report_xlsx', 'sales_team'],
 
     # always loaded
     'data': [
