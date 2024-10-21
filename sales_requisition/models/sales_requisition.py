@@ -118,6 +118,7 @@ class SalesRequisition(models.Model):
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+    transfer_status = fields.Selection(related='picking_id.state', string='Transfer Status')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
 
