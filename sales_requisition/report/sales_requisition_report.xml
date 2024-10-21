@@ -47,7 +47,7 @@
                                             <span>Semen Requisition</span>
                                         </t>
                                         <t t-if="docs[0].type == 'material_saleable'">
-                                            <span>Material Saleable</span>
+                                            <span>Material Requisition(Saleable)</span>
                                         </t>
                                         <!--                                        <span t-field="docs[0].name"/>-->
                                     </h5>

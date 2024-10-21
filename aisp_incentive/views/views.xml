@@ -90,7 +90,7 @@
         </record>
 
         <!-- Menu item for aisp.incentive -->
-        <menuitem id="menu_aisp_incentive" name="AISP Incentives" parent="sale.sale_menu_root"
+        <menuitem id="menu_aisp_incentive" name="AISP Incentives" parent="aisp_profile.root_aisp_profile_menu"
                   sequence="10"/>
         <menuitem id="submenu_aisp_incentive" name="AISP Incentives" parent="menu_aisp_incentive"
                   action="action_aisp_incentive" sequence="1"/>
