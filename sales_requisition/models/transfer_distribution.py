@@ -36,6 +36,10 @@ class TransferDistributionLine(models.Model):
                                            string="Destination Location")
     sales_price = fields.Float(related='product_id.lst_price')
     total_price = fields.Float(string='Total Price', compute='_compute_total_cost')
+    asc_id = fields.Many2one('misl.area.sales.center', related='transfer_id.asc_id', string='ASC')
+    zone_id = fields.Many2one('misl.zone', related='transfer_id.asc_id.zone_id', string='Zone')
+    region_id = fields.Many2one('misl.region', related='transfer_id.asc_id.region_id', string='Region')
+    transfer_date = fields.Date(related='transfer_id.transfer_date', string='Transfer Date')
 
     @api.depends('demand_quantity', 'sales_price')
     def _compute_total_cost(self):
