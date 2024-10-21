@@ -59,7 +59,6 @@ class ProcurementPlan(models.Model):
     date_to = fields.Date(string='End Date', required=True, help='End Date, included in the fiscal year.')
     state = fields.Selection([
         ('draft', "Draft"),
-        ('confirm', "Confirm"),
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('cancel', "Cancel"),
@@ -109,7 +108,7 @@ class ProcurementPlan(models.Model):
                 raise ValidationError("You cannot confirm Approval Data in 'cancel' stage")
             else:
                 record.message_post(body="Confirm the requisition.")
-                self.write({'state': 'confirm'})
+                self.write({'state': 'approval_pending'})
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):

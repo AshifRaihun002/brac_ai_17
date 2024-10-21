@@ -56,7 +56,7 @@ class PurchaseOrderLine(models.Model):
         super(PurchaseOrderLine, self).onchange_product_id()
         self._onchange_quotation_line_id()
 
-    @api.depends('product_qty', 'product_uom', 'company_id', 'quotation_line_id')
+    @api.depends('product_qty', 'product_uom', 'company_id', 'quotation_line_id', 'framework_agreement_line_id')
     def _compute_price_unit_and_date_planned_and_name(self):
         super()._compute_price_unit_and_date_planned_and_name()
         self._onchange_quotation_line_id()

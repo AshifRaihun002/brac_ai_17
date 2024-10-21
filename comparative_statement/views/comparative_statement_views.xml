@@ -13,7 +13,7 @@
                             name="approve_cs"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done','cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
+                            invisible="state in ('draft', 'done','cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
                     <button string="Send Back"
                             name="send_back_note"
                             type="object"
