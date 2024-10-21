@@ -71,7 +71,7 @@
 
                                             <!--  <t t-set="total_day_qty" t-value="0"/>-->
                                             <!--   test:<t t-esc="m_line[1].values()"/>-->
-                                            
+
                                             <t t-foreach="m_line[1].values()" t-as="day_data">
                                                 <td class="text-center text-wrap">
                                                     <t t-esc="day_data"/>
@@ -87,12 +87,40 @@
             </t>
         </template>
 
+        <record id="paperformat_milk_production_report" model="report.paperformat">
+            <field name="name">Cow Daily Milk Production Report-PPF</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">30</field>
+            <field name="margin_bottom">30</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">26</field>
+            <field name="dpi">90</field>
+        </record>
+
         <record id="action_report_milk_production" model="ir.actions.report">
             <field name="name">Cow Daily Milk Production Report</field>
             <field name="model">milk.production.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">brac_animal_profile.report_cow_daily_production_report</field>
             <field name="report_file">brac_animal_profile.report_cow_daily_production_report</field>
+            <field name="binding_model_id" ref="brac_animal_profile.model_milk_production_report_wizard"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="brac_animal_profile.paperformat_milk_production_report"/>
+        </record>
+
+        <!--        milk production : xl report action-->
+         <record id="action_xl_report_milk_production" model="ir.actions.report">
+            <field name="name">Cow Milk Production XL-Report</field>
+            <field name="model">breed.wise.production.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">brac_animal_profile.milk_production_xlsx</field>
+            <field name="report_file">brac_animal_profile.milk_production_xlsx</field>
             <field name="binding_model_id" ref="brac_animal_profile.model_milk_production_report_wizard"/>
             <field name="binding_type">report</field>
         </record>
