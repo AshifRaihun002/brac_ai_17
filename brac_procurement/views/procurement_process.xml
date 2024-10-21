@@ -83,7 +83,7 @@
                         </group>
 
                         <group>
-                            <field name="procurement_method" readonly="state=='done'"/>
+                            <field name="procurement_method" readonly="state in ('done', 'confirm')"/>
                         </group>
                         <group>
                             <field name="remarks" readonly="state=='done'"/>

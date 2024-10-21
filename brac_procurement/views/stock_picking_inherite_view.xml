@@ -11,16 +11,16 @@
             </xpath>
 
             <xpath expr="//button[@name='button_validate'][2]" position="attributes">
-                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or (qc_state in ('store_confirm','qc_failed','qc_pending') and picking_type_code == 'incoming')
+                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or (qc_state in ('qc_pending','qc_failed','qc_pending') and picking_type_code == 'incoming')
                 </attribute>
             </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_open_qc_wizard" type="object" string="Quality Control" class="btn-primary"
-                        invisible="state in ('done','cancel') or picking_type_code != 'incoming' or qc_state in ('qc_passed','qc_pending') or is_qc_process == 1"
+                        invisible="state in ('done','cancel') or picking_type_code != 'incoming' or qc_state in ('store_confirm') or is_qc_process == 1"
                 />
 
                 <button name="stoer_confirm" type="object" string="Store Confirm" class="btn-primary"
-                        invisible="state in ('done','cancel') or picking_type_code != 'incoming' or qc_state in ('store_confirm','qc_passed','qc_failed','qc_partial') or is_qc_process == 1"
+                        invisible="state in ('done','cancel') or picking_type_code != 'incoming' or qc_state in ('qc_pending','qc_passed','qc_failed','qc_partial') or is_qc_process == 1"
                 />
 
                 <!--                <field name="qc_state" widget="statusbar" statusbar_visible="qc_pending,qc_passed,qc_partial,qc_failed" readonly="1"/>-->
@@ -28,7 +28,7 @@
             </xpath>
 
             <xpath expr="//field[@name='state']" position="before">
-                <field name="qc_state" widget="statusbar" statusbar_visible="store_confirm,qc_pending,qc_partial,qc_passed,qc_failed"
+                <field name="qc_state" widget="statusbar" statusbar_visible="store_confirm,qc_pending,qc_passed"
                        readonly="1" invisible="picking_type_code != 'incoming'"/>
             </xpath>
             <xpath expr="//notebook" position="inside">

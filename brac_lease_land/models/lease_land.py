@@ -37,7 +37,8 @@ class LeaseLand(models.Model):
                                             order="sequence asc", limit=1))
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the ncp process is fully approved.")
-    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
+    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
+                              ('cancel', 'Cancelled')],
                              string='Status', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'lease_land_id', string="Approval History")
 
@@ -168,6 +169,10 @@ class LeaseLand(models.Model):
             'context': dict(self._context, create=False),
         }
         return action
+
+    def button_cancel(self):
+        for rec in self:
+            rec.state = 'cancel'
 
 
 class PaymentScheduleLine(models.Model):

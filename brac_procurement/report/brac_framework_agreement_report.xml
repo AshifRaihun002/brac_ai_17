@@ -166,7 +166,7 @@
                                                 <td>
                                                     <t t-esc="o.contract_person_name.name"/>
                                                     <br/>
-                                                    <t t-esc="o.designation.name"/>,
+                                                    <t t-esc="o.sudo().designation.name"/>,
                                                     <t t-esc="o.department_name.name"/>
                                                     <br/>
                                                     Ph:

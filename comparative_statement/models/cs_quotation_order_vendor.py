@@ -1,4 +1,5 @@
 from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class QOVendor(models.Model):
@@ -29,6 +30,12 @@ class QOVendor(models.Model):
         ('done', "Approved"),
         ('cancel', "Cancel"),
     ], sring='CS Status', compute='_compute_cs_status')
+
+    @api.constrains('price_unit')
+    def _check_price(self):
+        for rec in self:
+            if rec.price_unit <= 0:
+                raise ValidationError(_('Price must be greater than 0.'))
 
     def _compute_cs_status(self):
         for rec in self:
@@ -75,3 +82,4 @@ class QOVendor(models.Model):
     def onchange_price_subtotal(self):
         for line in self:
             line.price_subtotal = line.product_qty * line.price_unit
+

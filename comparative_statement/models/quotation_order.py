@@ -207,6 +207,8 @@ class QuotationOrder(models.Model):
         """
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
+        if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+            raise ValidationError("CS is not Approved for all products")
         return {
             'type': 'ir.actions.act_window',
             'name': _('Framework Agreement'),
@@ -218,6 +220,7 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
                 'default_vendor_name': self.vendor_id.id,
+                'default_quotation_order_id': self.id,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,
@@ -252,6 +255,7 @@ class QuotationOrder(models.Model):
                 'default_vendor_name': self.vendor_id.id,
                 'default_line_ids': [
                     (0, 0, {
+                        'lot_id':line.lot_id.id,
                         'product_id': line.product_id.id,
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,

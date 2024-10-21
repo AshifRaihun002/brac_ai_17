@@ -147,4 +147,4 @@ class PurchaseinvoiceApproval(models.Model):
 class ApprovalLine(models.Model):
     _inherit = 'approval.config'
 
-    approval_type = fields.Selection(selection_add=[('invoice', 'Invoice')], ondelete={'invoice': 'set default'})
+    approval_type = fields.Selection(selection_add=[('invoice', 'Bill')], ondelete={'invoice': 'set default'})

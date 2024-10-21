@@ -18,10 +18,11 @@ Long description of module's purpose
     'version': '17.0.0.8',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'portal', 'stock', 'brac_animal_profile'],
+    'depends': ['base', 'portal', 'stock', 'brac_animal_profile', 'joint_saving_scheme'],
 
     # always loaded
     'data': [
+        'security/ncp_groups.xml',
         'security/ir.model.access.csv',
         'data/ncp_sequence.xml',
         'views/ncp_view.xml',

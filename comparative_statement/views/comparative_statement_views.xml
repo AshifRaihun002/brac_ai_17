@@ -13,7 +13,7 @@
                             name="approve_cs"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done','cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
+                            invisible="state in ('draft', 'done','cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
                     <button string="Send Back"
                             name="send_back_note"
                             type="object"
@@ -67,6 +67,7 @@
                                     <field name="price_subtotal" readonly="1"/>
                                     <field name="position" readonly="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
+                                    <button name="view_quotation" type="object" class="oe_highlight" string="View Quotation"/>
                                 </tree>
                             </field>
                         </page>

@@ -263,14 +263,14 @@
                         </div>
                         <div class="row">
                             <div class="col-12 pt-5">
-                                Thaning You
+                                Thanking You,
                                 <br/>
-                                For BRAC
+                                From BRAC
                             </div>
                         </div>
                         <div class="row pt-1">
                             <div class="col-12 pt-5">
-                                <t t-if="o.terms_condition_id.assign_user_id.digitized_signature">
+                                <t t-if="o.terms_condition_id.assign_user_id.sudo().digitized_signature">
                                     <img t-att-src="image_data_uri(o.terms_condition_id.assign_user_id.digitized_signature)"
                                          style="max-height: 2cm; max-width: 6cm"/>
                                 </t>
@@ -280,7 +280,7 @@
                                         <t t-esc="o.terms_condition_id.assign_user_id.name" class="text-uppercase"/>
                                     </h6>
                                 </u>
-                                <t t-esc="o.terms_condition_id.assign_user_id.job_id.name"/>
+                                <t t-esc="o.terms_condition_id.assign_user_id.sudo().job_id.name"/>
                             </div>
                         </div>
                     </div>

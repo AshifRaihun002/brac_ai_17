@@ -36,7 +36,7 @@
 
     <!-- Action to open the views -->
     <record id="action_brac_noal_template" model="ir.actions.act_window">
-        <field name="name">Brac Tender Template</field>
+        <field name="name">NOAL Template</field>
         <field name="res_model">noal.template</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_brac_noal_template_tree"/>

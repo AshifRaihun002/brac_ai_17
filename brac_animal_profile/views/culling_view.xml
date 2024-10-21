@@ -93,6 +93,11 @@
                         </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -108,6 +113,7 @@
                 <field name="culling_type"/>
                 <field name="approval_type" string="Approval Stage"/>
                 <field name="state" string="Status" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
+                <field name="approval_stage_id"/>
             </tree>
         </field>
     </record>

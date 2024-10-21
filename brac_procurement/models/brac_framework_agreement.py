@@ -514,6 +514,13 @@ class FrameworkAgreementLine(models.Model):
         index=True,
         copy=False
     )
+    purchase_order_line_ids = fields.One2many('purchase.order.line', 'framework_agreement_line_id')
+    total_po_qty = fields.Float(string='PO Quantity', compute='compute_total_po_qty', store=True)
+
+    @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.order_id.state')
+    def compute_total_po_qty(self):
+        for rec in self:
+            rec.total_po_qty  = sum(line.product_qty for line in rec.purchase_order_line_ids if line.order_id.state != 'cancel')
 
     @api.depends('product_id')
     def _compute_uom_id(self):

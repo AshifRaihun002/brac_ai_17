@@ -230,7 +230,7 @@
                                 </group>
                             </page>
 
-                            <page string="Award Notification Template">
+                            <page string="Award Notification Template" invisible="procurement_method not in ('ltm', 'otm')">
                                 <group>
                                     <field name="is_noal" readonly="state in ('done', 'cancel', 'closed')"
                                            widget="boolean_toggle"/>
@@ -239,7 +239,7 @@
                                 </group>
                             </page>
 
-                            <page string="Performance Security">
+                            <page string="Performance Security" invisible="procurement_method not in ('ltm', 'otm')">
                                 <group>
                                     <field name="performance_template_id" widget="many2one" readonly="state in ('done', 'cancel', 'closed')"/>
                                     <field name="security_description" widget="html" readonly="state in ('done', 'cancel', 'closed')"/>
