@@ -27,6 +27,7 @@ Long description of module's purpose
         'data/mail_template.xml',
         'data/ir_cron_data.xml',
         'report/stock_report.xml',
+        'report/brac_stock_balance_report.xml',
         'views/stock_location_view.xml',
         'views/res_config_settings_view.xml',
         'views/product_template_view.xml',

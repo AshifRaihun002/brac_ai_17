@@ -10,6 +10,7 @@ class StockReportWizard(models.TransientModel):
 
     from_date = fields.Date(string='Date From', required=True)
     to_date = fields.Date(string="To Date", required=True)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     # product_ids = fields.Many2many('product.product', string="Products", required=True)
     warehouse_ids = fields.Many2many("stock.warehouse", string="Warehouses", required=True)
     product_category_ids = fields.Many2many(
@@ -82,4 +83,17 @@ class StockReportWizard(models.TransientModel):
             report_wa_dict[warehouse.name]['products'].append(product_dict)
         response_list = list(report_wa_dict.values())
 
-        return response_list
+        return {
+            'response_list': response_list
+        }
+
+    def preview_stock_balace_pdf(self, report_type: str = "qweb-html"):
+        report = self.env.ref("brac_stock.action_brac_stock_balance_report")
+        report.sudo().write({"report_type": report_type})
+        return report.report_action(self)
+
+    def print_stock_balace_pdf(self):
+        report = self.env.ref("brac_stock.action_brac_stock_balance_report")
+        report.sudo().write({"report_type": "qweb-pdf"})
+        data = self.get_detailed_report_data()
+        return report.report_action(self, data)
