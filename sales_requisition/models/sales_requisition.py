@@ -79,7 +79,7 @@ class SalesRequisition(models.Model):
                             string="Type", required=True, default='material_saleable', readonly=True)
 
     sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
-                                              tracking=True)
+                                              tracking=True,required=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
@@ -90,7 +90,7 @@ class SalesRequisition(models.Model):
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search(
-                [('config_id.approval_type', '=', type),
+                [('config_id.approval_type', '=', self.type),
                 ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type)],
                 order='sequence', limit=1).id, help="Current approval stage.")
 
