@@ -90,6 +90,7 @@
                                     <field name="product_id"/>
                                     <field name="specification"/>
                                     <field name="product_uom_qty"/>
+                                    <field name="total_po_qty"/>
                                     <field name="uom_id"/>
                                     <field name="price_unit"/>
 <!--                                    <field name="qo_id" column_invisible="1"/>-->

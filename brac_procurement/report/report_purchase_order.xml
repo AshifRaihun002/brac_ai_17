@@ -195,8 +195,8 @@
                     <div class="row pb-2">
                         <div class="col-7">
                             <h5>
-                                <t t-if="doc.company_person_id.digitized_signature">
-                                    <img t-att-src="image_data_uri(doc.company_person_id.digitized_signature)"
+                                <t t-if="doc.company_person_id.sudo().digitized_signature">
+                                    <img t-att-src="image_data_uri(doc.company_person_id.sudo().digitized_signature)"
                                          style="max-height: 2cm; max-width: 6cm"/>
                                 </t>
                             </h5>
