@@ -15,7 +15,7 @@
         <record id="group_sale_target_view" model="res.groups">
             <field name="name"> Only View</field>
             <field name="category_id" ref="sales_target.module_category_sales_target"/>
-            <field name="implied_ids" eval="[(4, ref('base.group_erp_manager'))]"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="comment">the user will have only read access to the sales target application.</field>
         </record>
 
