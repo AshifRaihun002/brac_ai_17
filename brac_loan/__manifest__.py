@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.4',
+    'version': '17.0.0.5',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'sale', 'account', 'aisp_profile',
@@ -31,7 +31,8 @@ Long description of module's purpose
         'views/inherit_sales_requisition.xml',
         'views/account_move.xml',
         'views/sale_order.xml',
-        'wizard/register_payment.xml'
+        'wizard/register_payment.xml',
+        'wizard/send_back_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [

@@ -38,11 +38,32 @@ class QualityCheck(models.Model):
     production_date = fields.Date(string='Production Date', tracking=True)
     post_thaw_percentage = fields.Float(string='Post Thaw Motility (%)', tracking=True)
     post_thaw_intensity = fields.Float(string='Intensity', tracking=True)
-    post_thaw_user_id = fields.Many2one('res.users', string='Post Thaw Test By', tracking=True)
+    post_thaw_user_id = fields.Many2one('res.users', string='Post Thaw Test By', tracking=True,
+                                        default=lambda self: self.env.user)
     post_thaw_remarks = fields.Text(string='Remarks')
     freezing_zone_damage_straw = fields.Float(string='Freezing Zone Damage Straw', tracking=True)
     qc_related_straw_loss = fields.Float(string='QC Related Loss', tracking=True)
     other_freezing_straw_loss = fields.Float(string='Other Loss', tracking=True)
+
+    post_thaw_initial_qty = fields.Float(string='Post Thaw Initial Qty')
+    post_thaw_qc_loss = fields.Float(string='Post Thaw QC Related Loss', tracking=True)
+    post_thaw_other_loss = fields.Float(string='Post Thaw Other Loss', tracking=True)
+    post_thaw_total_loss = fields.Float(string='Total Loss of Post Thaw Motility', tracking=True,
+                                        compute='_compute_post_thaw_total_loss', store=True)
+    post_thaw_total_stored = fields.Float(string='Total Stored', tracking=True,
+                                          compute='_compute_post_thaw_total_stored')
+
+    @api.depends('post_thaw_qc_loss', 'post_thaw_other_loss')
+    def _compute_post_thaw_total_loss(self):
+        for rec in self:
+            if rec.post_thaw_qc_loss or rec.post_thaw_other_loss:
+                rec.post_thaw_total_loss = (rec.post_thaw_qc_loss + rec.post_thaw_other_loss)
+
+    @api.depends('post_thaw_total_loss', 'post_thaw_initial_qty')
+    def _compute_post_thaw_total_stored(self):
+        for rec in self:
+            if rec.post_thaw_total_loss or rec.post_thaw_initial_qty:
+                rec.post_thaw_total_stored = (rec.post_thaw_initial_qty - rec.post_thaw_total_loss)
 
     def do_pass(self):
         res = super().do_pass()
@@ -61,6 +82,7 @@ class QualityCheck(models.Model):
             })
         if self.qc_type == 'post_thaw_motility':
             if self.picking_id:
+                self.picking_id.move_ids_without_package.quantity = self.post_thaw_total_stored
                 self.picking_id.sudo().write({
                     'state': 'qc_passed',
                 })

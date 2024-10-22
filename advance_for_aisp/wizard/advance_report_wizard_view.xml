@@ -29,7 +29,7 @@
                 </group>
 
                 <footer>
-                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>
+<!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                     <button name="preview_advance_report" string="Preview Advance Report" type="object"
                             class="btn-secondary"/>
                     <button name="print_advance_report" string="Print Advance Report" type="object"
