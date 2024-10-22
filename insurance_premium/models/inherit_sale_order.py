@@ -44,7 +44,8 @@ class SaleOrder(models.Model):
         existing_insurance = self.env['sale.order.line'].search([
             ('order_id.partner_id', '=', self.partner_id.id),
             ('product_id', '=', insurance_product_variant.id),
-            ('create_date', '>=', fiscal_year_start)
+            ('create_date', '>=', fiscal_year_start),
+            ('state', 'not in', ['cancel', 'done'])
         ])
         if existing_insurance:
             raise ValidationError(_("Insurance has already been applied for this fiscal year."))
