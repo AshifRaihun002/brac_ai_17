@@ -5,6 +5,10 @@
             <field name="model">res.partner</field>
             <field name="inherit_id" ref="base.view_partner_form"/>
             <field name="arch" type="xml">
+<!--                <xpath expr="//header" position="inside" >-->
+<!--                     <field name="is_aisp" invisible="1"/>-->
+<!--                    <field name="aisp_status" widget="statusbar" invisible="not is_aisp"/>-->
+<!--                </xpath>-->
                 <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->

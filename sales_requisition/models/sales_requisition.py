@@ -79,7 +79,7 @@ class SalesRequisition(models.Model):
                             string="Type", required=True, default='material_saleable', readonly=True)
 
     sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
-                                              tracking=True)
+                                              tracking=True,required=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
@@ -90,7 +90,7 @@ class SalesRequisition(models.Model):
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search(
-                [('config_id.approval_type', '=', type),
+                [('config_id.approval_type', '=', self.type),
                 ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type)],
                 order='sequence', limit=1).id, help="Current approval stage.")
 
@@ -118,6 +118,7 @@ class SalesRequisition(models.Model):
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+    transfer_status = fields.Selection(related='picking_id.state', string='Transfer Status')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
 

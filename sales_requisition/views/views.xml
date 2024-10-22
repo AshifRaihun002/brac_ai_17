@@ -17,7 +17,7 @@
                                 invisible="is_approved == True or state in ('draft','canceled')"/>
 
                         <button name="action_generate_transfer" type="object" string="Create Transfer"
-                                class="btn-info"
+                                class="btn-info" groups="sales_requisition.generate_transfer_group"
                                 invisible="state != 'approved' or distribution_id != False or picking_count != 0 or state == 'canceled'"/>
 
                         <button name="button_cancel" type="object" string="Cancel"
@@ -147,6 +147,7 @@
                     <field name="bull_station_id" optional="hide"/>
                     <field name="state" widget="badge" decoration-success="state == 'approved'"
                            decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
+                    <field name="transfer_status" optional="hide"/>
                     <field name="approval_stage_id"/>
                 </tree>
             </field>

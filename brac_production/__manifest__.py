@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.9',
+    'version': '17.0.0.11',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'mrp', 'brac_animal_profile', 'quality_control', 'quality_mrp', 'report_xlsx'],
@@ -31,6 +31,7 @@ Long description of module's purpose
         'report/bull_wise_monthly_production_report.xml',
         'report/production_budget_monthly_report.xml',
         'report/breed_wise_monthly_production_report.xml',
+        'report/straw_loss_report.xml',
 
         'views/production_grouping.xml',
         'views/production_planning.xml',

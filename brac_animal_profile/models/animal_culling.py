@@ -72,11 +72,11 @@ class AnimalCulling(models.Model):
         #         'is_approved': True,
         #         'state': 'approved'
         #     })
-        if next_stage and self.env.user in next_stage.user_ids:
+        if next_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
-        elif next_stage and not self.env.user in next_stage.user_ids:
+        elif next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             self.write({
@@ -98,7 +98,7 @@ class AnimalCulling(models.Model):
             raise UserError(_("This is the first stage, you cannot send it back further."))
 
         # Check if the user is allowed to send back to the previous stage
-        if previous_stage and self.env.user in previous_stage.user_ids:
+        if previous_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, previous_stage, notes=notes)
             self.approval_stage_id = previous_stage.id
             self.is_approved = False

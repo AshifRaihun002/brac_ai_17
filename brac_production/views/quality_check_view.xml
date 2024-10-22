@@ -53,6 +53,13 @@
                 <field name="production_date" invisible="qc_type != 'post_thaw_motility'"/>
                 <field name="post_thaw_percentage" invisible="qc_type != 'post_thaw_motility'"/>
                 <field name="post_thaw_intensity" invisible="qc_type != 'post_thaw_motility'"/>
+
+                <field name="post_thaw_initial_qty" invisible="qc_type != 'post_thaw_motility'" readonly="True"/>
+                <field name="post_thaw_qc_loss" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_other_loss" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_total_loss" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_total_stored" invisible="qc_type != 'post_thaw_motility'"/>
+
                 <field name="post_thaw_user_id" invisible="qc_type != 'post_thaw_motility'"/>
                 <field name="post_thaw_remarks" invisible="qc_type != 'post_thaw_motility'"/>
             </xpath>

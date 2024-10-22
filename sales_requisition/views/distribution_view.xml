@@ -48,7 +48,7 @@
                                 <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True} "
                                        invisible="type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
                                 <field name="bull_warehouse_id" options="{'no_create_edit': True, 'no_create':True} "
-                                       readonly="is_warehouse_readonly == True"/>
+                                       readonly="is_warehouse_readonly == True" force_save="1"/>
                                 <field name="asc_id"
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
