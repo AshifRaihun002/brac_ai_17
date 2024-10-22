@@ -66,11 +66,13 @@
     <menuitem id="menu_distribution_lines"
               name="Semen Distribution Report"
               parent="sales_requisition.menu_distribution"
+              groups="sales_requisition.group_distribution_report_semen"
               sequence="40"/>
 
     <menuitem id="menu_ln2_distribution_lines"
               name="LN2 Distribution Report"
               parent="sales_requisition.menu_distribution"
+              groups="sales_requisition.group_distribution_report_ln2"
               sequence="50"/>
 
     <menuitem id="menu_distribution_line_to_da"
