@@ -143,7 +143,7 @@ class BracOrder(models.Model):
             if existing_order_line:
                 # Update the existing line's quantity by adding the new quantity
                 existing_order_line.write({
-                    'product_uom_qty':  round(need_to_move, 2),
+                    'product_uom_qty':  round(need_to_move),
                     # You can update other fields like price, discount, etc. if needed
                     # 'price_unit': self.price_unit,  # For example, if you want to update the price
                     "is_ratio_done":True
@@ -153,7 +153,7 @@ class BracOrder(models.Model):
                 order_line_vals = {
                     'order_id': self.id,
                     'product_id': first_quant.lot_id.product_id.id,  # Access product_id from the first quant's lot
-                    'product_uom_qty': round(need_to_move, 2),  # Set the allocated quantity
+                    'product_uom_qty': round(need_to_move),  # Set the allocated quantity
                     'product_uom': line_id.product_uom.id,
                     'is_ratio_done':True
                      # Keep the price the same for simplicity, adjust if needed
