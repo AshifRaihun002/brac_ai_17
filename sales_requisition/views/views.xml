@@ -77,6 +77,7 @@
                                 <field name="remaining_amount" readonly="1" invisible="type != 'material_saleable'"/>
                                 <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
                                        required="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
+                                       groups="sales_requisition.generate_transfer_group"
                                        invisible="type == 'semen_requisition' or type == 'material_non_saleable' and sales_requisition_type == 'asc' and state != 'approved'"
                                        readonly="state == 'canceled'"/>
                             </group>
@@ -167,8 +168,7 @@
 
         <menuitem id="menu_sales_requisition"
                   name="Sales"
-                  parent="brac_requisition.brac_requisition_root_menu"
-                  action="action_sale_requisition"/>
+                  parent="brac_requisition.brac_requisition_root_menu"/>
 
         <record id="action_semen_requisition" model="ir.actions.act_window">
             <field name="name">Semen Requisition</field>
