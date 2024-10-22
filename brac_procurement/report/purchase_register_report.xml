@@ -88,10 +88,15 @@
                 <div class="page">
                     <div class="row">
                         <div class="col-12 text-center">
+                            <div class="col-3">
+                                <img width="120px" height="60px"
+                                     t-attf-src="/brac_procurement/static/src/logo.png"
+                                     alt="Logo"/>
+                            </div>
                             <p>
-                                <b>BRAC
+                                <b>
                                     <br/>
-                                    BRAC Procurement Department
+                                    BRAC AI Enterprise
                                     <br/>
                                     75 Mohakhali, Dhaka-1212
                                     <br/>

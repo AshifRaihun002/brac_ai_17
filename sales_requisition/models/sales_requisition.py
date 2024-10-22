@@ -79,7 +79,7 @@ class SalesRequisition(models.Model):
                             string="Type", required=True, default='material_saleable', readonly=True)
 
     sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
-                                              tracking=True)
+                                              tracking=True,required=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
@@ -90,7 +90,7 @@ class SalesRequisition(models.Model):
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search(
-                [('config_id.approval_type', '=', type),
+                [('config_id.approval_type', '=', self.type),
                 ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type)],
                 order='sequence', limit=1).id, help="Current approval stage.")
 
@@ -228,11 +228,11 @@ class SalesRequisition(models.Model):
         ], order='sequence', limit=1)
         if not self.requisition_line_ids.ids:
             raise ValidationError("You can't Approve an empty requisition line")
-        if next_stage and self.env.user in current_stage.user_ids:
+        if next_stage and self.env.user in next_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
-        elif next_stage and not self.env.user in current_stage.user_ids:
+        elif next_stage and not self.env.user in next_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             self._log_approval_history(current_stage, next_stage)
@@ -274,7 +274,7 @@ class SalesRequisition(models.Model):
         ], order='sequence DESC', limit=1)
         if not previous_stage:
             raise UserError(_("This is the first stage, you cannot send it back further."))
-        if previous_stage and self.env.user in current_stage.user_ids:
+        if previous_stage and self.env.user in previous_stage.user_ids:
             self._log_approval_history(current_stage, previous_stage, notes=notes)
             self.approval_stage_id = previous_stage.id
             self.is_approved = False

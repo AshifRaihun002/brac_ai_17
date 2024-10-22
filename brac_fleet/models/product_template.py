@@ -36,3 +36,11 @@ class ProductTemplate(models.Model):
 
     is_driver_salary = fields.Boolean(string="Is Driver's Salary?", default=False, tracking=True,
                                       help="Is this product an driver's Salary?")
+
+    @api.onchange('is_driver_cost', 'is_vehicle_cost')
+    def _onchange_is_driver_cost(self):
+        for rec in self:
+            if rec.is_driver_cost or rec.is_vehicle_cost:
+                rec.detailed_type = 'service'
+            else:
+                rec.detailed_type = 'product'
