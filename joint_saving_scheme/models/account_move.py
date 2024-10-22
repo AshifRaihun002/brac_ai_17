@@ -43,7 +43,7 @@ class InheritAccountMove(models.Model):
                             })],
                         })
                         record.jss_move_id = jss_move.id
-                    # journal_entry.action_post()
+                        jss_move.action_post()
 
     def action_post(self):
         res = super().action_post()
