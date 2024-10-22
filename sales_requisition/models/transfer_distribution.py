@@ -59,6 +59,12 @@ class TransferDistributionLine(models.Model):
             else:
                 rec.transfer_quantity = 0.0
 
+    @api.constrains('demand_quantity')
+    def _check_demand_quantity(self):
+        for rec in self:
+            if rec.demand_quantity <= 0:
+                raise UserError('Quantity must be greater than 0!')
+
     # @api.onchange('product_id')
     # def _onchange_product_id(self):
     #     if self.transfer_id.type == 'ln2_distribution' and self.product_id:
@@ -218,6 +224,10 @@ class TransferDistribution(models.Model):
         self.ensure_one()
         if self.state != 'draft':
             raise UserError(_("You can only approve an draft distribution."))
+
+        if not self.distribution_line_ids:
+            raise UserError(_("Please add distribution lines to confirm!"))
+
         self.write({'state': 'confirm'})
 
     def action_generate_picking(self):
