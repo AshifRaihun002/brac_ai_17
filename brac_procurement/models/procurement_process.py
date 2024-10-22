@@ -244,6 +244,7 @@ class ProcurementProcess(models.Model):
     )
 
     ssdp_id = fields.Many2one('single.source.req', string='Single Source Id', tracking=True)
+    po_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
 
     # @api.depends('state')
     # def compute_rfq_line_ids(self):
@@ -278,6 +279,17 @@ class ProcurementProcess(models.Model):
             'view_mode': 'tree,form',
             'res_model': 'single.source.req',
             'domain': [('id', '=', self.ssdp_id.id)],
+            'context': "{'create': False}"
+        }
+
+    def action_get_po_lines(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Purchase Order',
+            'view_mode': 'tree,form',
+            'res_model': 'purchase.order',
+            'domain': [('id', '=', self.po_id.id)],
             'context': "{'create': False}"
         }
 
@@ -533,6 +545,44 @@ class ProcurementProcess(models.Model):
                 'state': 'draft',  # Default state for the SSDP
                 'default_line_ids': line_items, # Prefill the line items with all the requisition lines
                 'default_procurement_id': self.id
+            }
+        }
+
+    def po_generate(self):
+        """Generate Purchase Order with send context
+        Note:: Need to modify this function after understand this functionality
+
+        """
+        for procurement in self:
+
+            purchase_types = procurement.requisition_ids.mapped('purchase_type')
+            if len(set(purchase_types)) > 1:
+                raise ValidationError(_("Multiple requisitions have different purchase types."))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Generate Purchase Order'),
+            'res_model': 'purchase.order',
+            'target': 'current',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+
+                'default_procurement_method': 'direct_purchase',
+                'default_procurement_id': self.id,
+                'purchase_type': purchase_types[0] if purchase_types else False,
+                # 'default_requisition_id': self.req_id.id,
+                'default_order_line': [(0, 0, {
+                    # 'lot_id': line.lot_id.id,
+                    'lot_id':self.lot_number,
+                    'requisition_id': line.requisition_id.id,
+                    'requisition_line_id': line.requisition_line_id.id,
+                    'product_id': line.product_id.id,
+                    # 'specification': line.specification,
+                    'product_qty': line.product_uom_qty,
+                    'product_uom': line.uom_id.id,
+                    'price_unit': line.price_unit,
+                    'name': line.specification,
+                }) for line in self.line_ids],
             }
         }
 
