@@ -46,6 +46,7 @@ class BracOrder(models.Model):
 
     def get_mother_warhouse_info(self,quants):
         mother_warehouse = {}
+        quants = quants.sudo()
 
         for quant in quants:
             warehouse_id = quant.lot_id.animal_id.bull_station_id.warehouse_id.id

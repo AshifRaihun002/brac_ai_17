@@ -98,7 +98,7 @@
                   web_icon="aisp_profile,static/img/aisp_icon.png"
                   sequence="30"/>
         <menuitem id="aisp_profile"
-                  name="AISP Profile"
+                  name="AISP"
                   parent="root_aisp_profile_menu"
                   action="aisp_profile_menu"
                   sequence="5"/>
