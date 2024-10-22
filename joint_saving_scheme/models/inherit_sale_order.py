@@ -57,6 +57,7 @@ class SaleOrder(models.Model):
             # Calculate the quantity or any other attributes needed for the new line
             # Assuming the quantity and other attributes are predefined or calculated somehow:
             # quantity = 10  # Placeholder for actual calculation logic
+            order.partner_id._compute_eligible_for_jss()
             if order.partner_id.eligible_for_jss:
                 total_jss_quantity = sum(line.product_uom_qty for line in order.order_line if line.is_eligible_jss)
                 if total_jss_quantity > 0:
