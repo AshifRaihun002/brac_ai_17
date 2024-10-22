@@ -36,10 +36,12 @@ class BracOrder(models.Model):
         scaled_args = [int(arg * factor) for arg in args]
 
         # Use reduce to apply gcd across all the scaled numbers
+        if not scaled_args:
+            scaled_args =[0]
         common_divisor = reduce(gcd, scaled_args)
 
         # Divide all the arguments by the common divisor to simplify the ratio
-        return tuple(x // common_divisor for x in scaled_args)
+        return tuple(x // common_divisor if common_divisor !=0 else 0 for x in scaled_args)
 
 
     def get_mother_warhouse_info(self,quants):
@@ -113,11 +115,13 @@ class BracOrder(models.Model):
 
         # If no stock found, raise an error
         if not mother_warehouse:
-            raise UserError(_("No available stock for the product variants in the source warehouse."))
+            raise UserError(_(f"No available stock for the product({line_id.product_id.product_tmpl_id.name}) variants in the source warehouse."))
 
         # Step 4: Calculate final_ration_move and distribute the quantity accordingly
         ratio_sum = sum(warehouse['total'] for warehouse in mother_warehouse.values())
         total_product_qty = line_id.product_uom_qty
+        if ratio_sum < total_product_qty:
+            raise UserError(_(f"No available stock for the product({line_id.product_id.product_tmpl_id.name}) variants in the source warehouse."))
         for warehouse_id, warehouse in mother_warehouse.items():
             # Calculate the quantity to allocate for this warehouse based on stock ratio
 
@@ -158,6 +162,8 @@ class BracOrder(models.Model):
                     'is_ratio_done':True
                      # Keep the price the same for simplicity, adjust if needed
                 }
+                if len(mother_warehouse) <=1:
+                    line_id.unlink()
                 vals_list.append(order_line_vals)
 
         # After looping through the quants, create new sale order lines if any exist in vals_list
@@ -173,4 +179,4 @@ class BracOrder(models.Model):
                     rec._create_sale_order_lines(sol_id)
 
 
-        return super().action_confirm()
+        # return super().action_confirm()
