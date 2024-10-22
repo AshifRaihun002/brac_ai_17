@@ -28,6 +28,8 @@ Maintain BRAC's AISP Insurance Premium
         'views/inherit_sale_order.xml',
         'views/inherit_sale_setting.xml',
         'views/inherit_account_move.xml',
+        'views/inherit_aisp_view.xml',
+
     ],
     # only loaded in demonstration mode
     'demo': [

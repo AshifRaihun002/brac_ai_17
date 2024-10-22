@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <data>
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
-                    <page string="Insurance Premium">
+                    <page string="Insurance Premium" invisible="is_aisp != True">
                         <group>
                             <field name="total_insurance_amount"/>
                         </group>
@@ -32,11 +32,13 @@
             <data>
                 <div name="button_box" position="inside">
                     <button name="%(action_view_aisp_sales_orders_insurance)d" type="action"
-                            class="oe_stat_button" icon="fa-money">
-                        <span class="o_stat_text">Insurance Amount</span>
-                        <span>
-                            <field string="Total JSS" name="total_jss_amount" widget="monetary"/>
-                        </span>
+                            class="oe_stat_button" icon="fa-money" invisible="is_aisp != True">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value">
+                                <field string="Total JSS" name="total_insurance_amount" widget="monetary"/>
+                            </span>
+                            <span class="o_stat_text">Insurance Amount</span>
+                        </div>
                     </button>
                 </div>
             </data>
