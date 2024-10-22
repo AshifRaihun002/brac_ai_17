@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="module_category_fleet_cost_maintenance" model="ir.module.category">
+        <field name="name">Fleet Cost Maintenance</field>
+        <field name="description">Helps you handle your Fleet Cost Maintenance menu.</field>
+    </record>
+
+    <record id="group_fleet_cost_maintenance_user" model="res.groups">
+        <field name="name">Cost Maintenance User</field>
+        <field name="category_id" ref="brac_fleet.module_category_fleet_cost_maintenance"/>
+    </record>
+</odoo>

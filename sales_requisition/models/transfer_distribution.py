@@ -30,7 +30,7 @@ class TransferDistributionLine(models.Model):
                                    required=True)
     demand_quantity = fields.Float(string="Quantity", required=True)
     transfer_quantity = fields.Float(string="Transferred Quantity", compute='_compute_transfer_quantity')
-    product_uom_id = fields.Many2one('uom.uom', 'UoM', related='product_id.uom_id', store=True, readonly=False)
+    product_uom_id = fields.Many2one('uom.uom', 'UoM', related='product_id.uom_id', store=True, readonly=True)
     source_location = fields.Many2one('stock.location', related='transfer_id.source_location', string="Source Location")
     destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
                                            string="Destination Location")
@@ -58,6 +58,12 @@ class TransferDistributionLine(models.Model):
                 rec.transfer_quantity = sum(rec.transfer_id.picking_id.move_line_ids.mapped('quantity'))
             else:
                 rec.transfer_quantity = 0.0
+
+    @api.constrains('demand_quantity')
+    def _check_demand_quantity(self):
+        for rec in self:
+            if rec.demand_quantity <= 0:
+                raise UserError('Quantity must be greater than 0!')
 
     # @api.onchange('product_id')
     # def _onchange_product_id(self):
@@ -218,6 +224,10 @@ class TransferDistribution(models.Model):
         self.ensure_one()
         if self.state != 'draft':
             raise UserError(_("You can only approve an draft distribution."))
+
+        if not self.distribution_line_ids:
+            raise UserError(_("Please add distribution lines to confirm!"))
+
         self.write({'state': 'confirm'})
 
     def action_generate_picking(self):

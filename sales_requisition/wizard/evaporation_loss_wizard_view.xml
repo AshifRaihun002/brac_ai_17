@@ -34,7 +34,7 @@
                   name="Evaporation Loss Report"
                   parent="sales_requisition.menu_distribution"
                   sequence="60"
-                  groups="sales_team.group_sale_salesman_all_leads"
+                  groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
                   action="action_evaporation_loss_report_wizard"/>
     </data>
 </odoo>
