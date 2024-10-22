@@ -201,8 +201,19 @@ class SalesRequisition(models.Model):
 
     @api.model
     def create(self, vals):
-        vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
-        vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+        if self.env.context.get('default_type') == 'semen_requisition':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+        elif self.env.context.get('default_type') == 'material_non_saleable':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number.mns') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name.mns') or 'New'
+        elif self.env.context.get('default_type') == 'material_saleable':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number.ms') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name.ms') or 'New'
+        else:
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+
         return super(SalesRequisition, self).create(vals)
 
     @api.onchange('type')

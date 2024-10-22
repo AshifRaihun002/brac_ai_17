@@ -1,4 +1,4 @@
 # -*- coding: utf-8 -*-
 
 from . import models
-from . import inherit_res_partner
+from . import inherit_res_partner, inherit_sale_order
