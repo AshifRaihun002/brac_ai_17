@@ -37,33 +37,33 @@
                                     <t t-foreach="o.action_fetch_data()" t-as="row">
                                         <tr>
                                             <td>
-                                                <t t-esc="row.date.strftime('%Y-%m-%d')"/>
+                                                <t t-esc="row['date'].strftime('%Y-%m-%d')"/>
                                             </td>
                                             <td>
-                                                <t t-esc="row.use_of_straws"/>
+                                                <t t-esc="row['use_of_straws']"/>
                                             </td>
                                             <td>
-                                                <t t-esc="row.machine_related_loss"/>
+                                                <t t-esc="row['machine_related_loss']"/>
                                             </td>
                                             <td>
-                                                <t t-esc="row.freezing_loss"/>
+                                                <t t-esc="row['freezing_loss']"/>
                                             </td>
                                             <td>
-                                                <t t-esc="row.final_evaluation_loss"/>
+                                                <t t-esc="row['final_evaluation_loss']"/>
                                             </td>
                                             <td>
-                                                <t t-esc="row.other_loss"/>
+                                                <t t-esc="row['other_loss']"/>
                                             </td>
                                             <td>
-                                                <t t-esc="row.total_loss"/>
+                                                <t t-esc="row['total_loss']"/>
                                             </td>
-                                            <td><t t-esc="row.straw_loss_percent"/>%
-                                            </td>
-                                            <td>
-                                                <t t-esc="row.actual_stored"/>
+                                            <td><t t-esc="row['straw_loss_percent']"/>%
                                             </td>
                                             <td>
-                                                <t t-esc="row.remarks"/>
+                                                <t t-esc="row['actual_stored']"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="row['remarks']"/>
                                             </td>
                                         </tr>
                                     </t>

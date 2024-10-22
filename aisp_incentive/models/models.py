@@ -32,8 +32,8 @@ class IncentiveSlab(models.Model):
     _description = 'Incentive Slab'
 
     incentive_rule_id = fields.Many2one('aisp.incentive.rule', string='Incentive Rule')
-    from_amount = fields.Float(string='From Amount')
-    to_amount = fields.Float(string='To Amount')
+    from_amount = fields.Float(string='From Quantity')
+    to_amount = fields.Float(string='To Quantity')
     incentive_amount = fields.Float(string='Incentive Amount per Unit')
 
 

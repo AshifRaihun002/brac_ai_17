@@ -50,7 +50,7 @@ class QualityCheck(models.Model):
     post_thaw_other_loss = fields.Float(string='Post Thaw Other Loss', tracking=True)
     post_thaw_total_loss = fields.Float(string='Total Loss of Post Thaw Motility', tracking=True,
                                         compute='_compute_post_thaw_total_loss', store=True)
-    post_thaw_total_stored = fields.Float(string='Total Stored', tracking=True,
+    post_thaw_total_stored = fields.Float(string='Total Stored', tracking=True, store=True,
                                           compute='_compute_post_thaw_total_stored')
 
     @api.depends('post_thaw_qc_loss', 'post_thaw_other_loss')

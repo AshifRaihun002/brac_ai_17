@@ -30,7 +30,7 @@ class TransferDistributionLine(models.Model):
                                    required=True)
     demand_quantity = fields.Float(string="Quantity", required=True)
     transfer_quantity = fields.Float(string="Transferred Quantity", compute='_compute_transfer_quantity')
-    product_uom_id = fields.Many2one('uom.uom', 'UoM', related='product_id.uom_id', store=True, readonly=False)
+    product_uom_id = fields.Many2one('uom.uom', 'UoM', related='product_id.uom_id', store=True, readonly=True)
     source_location = fields.Many2one('stock.location', related='transfer_id.source_location', string="Source Location")
     destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
                                            string="Destination Location")

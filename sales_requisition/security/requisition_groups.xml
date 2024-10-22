@@ -7,7 +7,7 @@
         </record>
 
         <record model="ir.module.category" id="module_category_sales_requisition">
-            <field name="name">Sales Requisition</field>
+            <field name="name">Material Requisition</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
