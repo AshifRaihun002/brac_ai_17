@@ -32,5 +32,6 @@
     <menuitem id="cost_maintenance_report_wizard"
               name="Vehicle Costing Report"
               action="action_cost_maintenance_report_wizard"
+              groups="brac_fleet.group_fleet_cost_maintenance_user"
               parent="fleet.menu_fleet_reporting"/>
 </odoo>
