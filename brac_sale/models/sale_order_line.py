@@ -179,4 +179,4 @@ class BracOrder(models.Model):
                     rec._create_sale_order_lines(sol_id)
 
 
-        # return super().action_confirm()
+        return super().action_confirm()
