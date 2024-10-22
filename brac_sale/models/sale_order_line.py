@@ -3,12 +3,174 @@
 
 from datetime import timedelta
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from odoo.tools.misc import groupby as tools_groupby
+from math import gcd
+from functools import reduce
 
 
-class RentalOrderLine(models.Model):
+class BracOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
 
-    delivered_lot_ids =  fields.Many2many('stock.lot', 'brac_sale_reserved_lot_rel', domain="[('product_id','=',product_id)]", copy=False)
+    # delivered_lot_ids =  fields.Many2many('stock.lot', 'brac_sale_reserved_lot_rel', domain="[('product_id','=',product_id)]", copy=False)
+    is_ratio_done = fields.Boolean(string="Is ratio done",default=False)
+
+
+class BracOrder(models.Model):
+    _inherit = 'sale.order'
+
+
+
+    def simplify_ratio(self,*args):
+        """Simplify the ratio for any number of input values, including floats."""
+        # Convert floats to a common integer representation
+        # Multiply by a factor to eliminate decimal points
+        factor = 1
+        for arg in args:
+            if isinstance(arg, float):
+                decimal_places = str(arg).split(".")[1]
+                factor *= 10 ** len(decimal_places)
+
+        # Scale the arguments to integer
+        scaled_args = [int(arg * factor) for arg in args]
+
+        # Use reduce to apply gcd across all the scaled numbers
+        common_divisor = reduce(gcd, scaled_args)
+
+        # Divide all the arguments by the common divisor to simplify the ratio
+        return tuple(x // common_divisor for x in scaled_args)
+
+
+    def get_mother_warhouse_info(self,quants):
+        mother_warehouse = {}
+
+        for quant in quants:
+            warehouse_id = quant.lot_id.animal_id.bull_station_id.warehouse_id.id
+            available_qty = quant.quantity - quant.reserved_quantity
+            if available_qty <= 0:
+                continue
+            if warehouse_id not in mother_warehouse:
+                # Initialize with available quantity and list of quant_ids
+                mother_warehouse[warehouse_id] = {
+                    'total': available_qty,
+                    'quant_id': [quant.id],  # Store as a list
+                    'ration_move': 0,  # Initialize ration_move
+                    'final_move': 0  # Initialize final_move
+                }
+            else:
+                # Update the total available quantity and append to the quant_id list
+                mother_warehouse[warehouse_id]['total'] += available_qty
+                mother_warehouse[warehouse_id]['quant_id'].append(quant.id)
+
+        # Step 2: Calculate total available quantity
+        total_available_quantity = sum(data['total'] for data in mother_warehouse.values())
+
+        # Step 3: Calculate ration_move for each warehouse and assign to mother_warehouse
+        # T = self.product_uom_qty  # Total quantity you want to distribute
+
+        ratios = [data['total'] for data in mother_warehouse.values()]
+        final_ratio = self.simplify_ratio(*ratios)
+
+        for idx, (warehouse_id, data) in enumerate(mother_warehouse.items()):
+            # Calculate P_i based on the formula
+            mother_warehouse[warehouse_id]['final_move'] = final_ratio[idx]
+
+        return mother_warehouse
+
+    def _create_sale_order_lines(self,line_id):
+        """Distribute the sale order line quantity between product variants based on stock ratio."""
+        vals_list = []
+
+        # Search for product variants associated with the product template
+        product_variants = self.env['product.product'].search([
+            ('product_tmpl_id', '=', line_id.product_id.product_tmpl_id.id)
+        ])
+
+        mother_warehouse = {}
+
+        for variant in product_variants:
+            # Gather stock for each variant separately
+            quants = self.env['stock.quant']._gather(
+                variant,  # Only gather stock for the current variant
+                self.warehouse_id.lot_stock_id,
+                strict=False
+            ).filtered(lambda q: q.quantity- q.reserved_quantity > 0)
+
+            if not quants:
+                continue  # If no available stock for this variant, skip
+
+            # Process stock for this variant using the same logic
+            variant_mother_warehouse = self.get_mother_warhouse_info(quants)
+
+            # Merge the mother_warehouse data
+            for warehouse_id, data in variant_mother_warehouse.items():
+                if warehouse_id not in mother_warehouse:
+                    mother_warehouse[warehouse_id] = data
+                else:
+                    mother_warehouse[warehouse_id]['total'] += data['total']
+                    mother_warehouse[warehouse_id]['quant_id'].extend(data['quant_id'])
+
+        # If no stock found, raise an error
+        if not mother_warehouse:
+            raise UserError(_("No available stock for the product variants in the source warehouse."))
+
+        # Step 4: Calculate final_ration_move and distribute the quantity accordingly
+        ratio_sum = sum(warehouse['total'] for warehouse in mother_warehouse.values())
+        total_product_qty = line_id.product_uom_qty
+        for warehouse_id, warehouse in mother_warehouse.items():
+            # Calculate the quantity to allocate for this warehouse based on stock ratio
+
+            need_to_move = (warehouse['total'] * total_product_qty) / ratio_sum
+
+            if need_to_move <= 0:
+                continue
+
+            # Get the first quant in the list (ensure the list isn't empty)
+            first_quant = self.env['stock.quant'].browse(warehouse['quant_id'][0]) if warehouse['quant_id'] else None
+
+            if not first_quant or not first_quant.lot_id:
+                raise UserError(_("No valid quant or lot found for the selected warehouse."))
+
+            # Search for an existing sale order line for this product, order, and warehouse
+            existing_order_line = self.env['sale.order.line'].search([
+                ('order_id', '=', self.id),
+                ('product_id', '=', first_quant.lot_id.product_id.id),
+                # Add other conditions if necessary, e.g., lot_id if you're dealing with lots:
+                # ('lot_id', '=', first_quant.lot_id.id)
+            ], limit=1)
+
+            if existing_order_line:
+                # Update the existing line's quantity by adding the new quantity
+                existing_order_line.write({
+                    'product_uom_qty':  round(need_to_move, 2),
+                    # You can update other fields like price, discount, etc. if needed
+                    # 'price_unit': self.price_unit,  # For example, if you want to update the price
+                    "is_ratio_done":True
+                })
+            else:
+                # Create a new sales order line
+                order_line_vals = {
+                    'order_id': self.id,
+                    'product_id': first_quant.lot_id.product_id.id,  # Access product_id from the first quant's lot
+                    'product_uom_qty': round(need_to_move, 2),  # Set the allocated quantity
+                    'product_uom': line_id.product_uom.id,
+                    'is_ratio_done':True
+                     # Keep the price the same for simplicity, adjust if needed
+                }
+                vals_list.append(order_line_vals)
+
+        # After looping through the quants, create new sale order lines if any exist in vals_list
+        if vals_list:
+            self.env['sale.order.line'].create(vals_list)
+
+
+    def action_confirm(self):
+        for rec in self:
+            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss)
+            for sol_id in sol_ids:
+                if not sol_id.is_ratio_done:
+                    rec._create_sale_order_lines(sol_id)
+
+
+        return super().action_confirm()
