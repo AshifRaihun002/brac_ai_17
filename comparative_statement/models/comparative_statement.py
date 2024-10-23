@@ -67,7 +67,7 @@ class ComparativeStatement(models.Model):
         if quotation_lines := self.quotation_ids:
 
             # first set position None to regenerate position
-            quotation_lines.write({'position': None})
+            quotation_lines.write({'position': 'Non Responsive'})
             # Filter out lines where vendor_status is 'non_responsive'
             filtered_quotation_lines = quotation_lines.filtered(lambda line: line.vendor_status == 'responsive')
 
@@ -239,7 +239,7 @@ class CSQuotationLine(models.Model):
     def update_positions(self):
         # cs_line_ids = rec.cs_id.update_position()
         cs_line_ids = self.cs_id.quotation_ids
-        cs_line_ids.write({'position': None})
+        cs_line_ids.write({'position': 'Non Responsive'})
 
         filtered_quotation_lines = cs_line_ids.filtered(lambda line: line.vendor_status == 'responsive')
 
