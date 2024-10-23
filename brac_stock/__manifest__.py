@@ -17,7 +17,7 @@ Long description of module's purpose
     'category': 'Uncategorized',
     'version': '17.0.0.9',
     # any module necessary for this one to work correctly
-    'depends': ['base', 'stock', 'sale_stock', 'account'],
+    'depends': ['base', 'stock', 'sale_stock', 'account', 'web'],
 
     # always loaded
     'data': [
@@ -26,12 +26,14 @@ Long description of module's purpose
         'data/mail_template.xml',
         'data/ir_cron_data.xml',
         'report/stock_report.xml',
+        'report/brac_stock_balance_report.xml',
         'views/stock_location_view.xml',
         'views/res_config_settings_view.xml',
         'views/product_template_view.xml',
         'views/res_users_view.xml',
         'views/stock_warehouse.xml',
         'wizard/stock_report_wizard_view.xml',
+        'wizard/stock_balance_report_view.xml',
     ],
     # only loaded in demonstration mode
     # 'demo': [
