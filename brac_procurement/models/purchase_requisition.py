@@ -129,6 +129,12 @@ class PurchaseRequisitionLine(models.Model):
     )
     procurement_process_line_ids = fields.One2many('procurement.process.line', 'requisition_line_id', string='Procurement Process Lines')
 
+    def unlink(self):
+        for record in self:
+            if record.requisition_id.is_review:
+                raise UserError("You cannot delete this record as it is under review.")
+        return super(PurchaseRequisitionLine, self).unlink()
+
     @api.model
     def create(self, vals):
         create_note = ''
@@ -166,7 +172,6 @@ class PurchaseRequisitionLine(models.Model):
             self.requisition_id.message_post(body=note)
 
         return result
-
 
     @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.state')
     def _compute_total_po_quantity(self):
@@ -469,6 +474,7 @@ class PurchaseRequisition(models.Model):
     processing_status = fields.Selection([('pending', 'Pending'),
                                           ('partial', 'Partial'),
                                           ('done', 'Done')], compute='compute_process_ids')
+    is_review = fields.Boolean(string='Is Review', default=False)
 
     @api.onchange('purchase_type')
     def onchange_type_id(self):
@@ -537,42 +543,54 @@ class PurchaseRequisition(models.Model):
         return requisition
 
     def review_requisition(self):
-        for requisition in self:
-            # Validation: Check if the requisition is already in 'done' state
-            if requisition.state != 'done':
-                raise UserError(_('Only completed requisitions can be reviewed and reset.'))
-
-            # Find the first stage in the approval workflow
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
-            if not approval_config:
-                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-
-            # Fetch the first stage by finding the minimum sequence stage
-            first_stage = self.env['approval.line'].sudo().search(
-                [('config_id', '=', approval_config.id)],
-                order='sequence asc',
-                limit=1
-            )
-
-            if not first_stage:
-                raise UserError(_('No stages are defined for the requisition workflow.'))
-
-            # Reset the requisition to the first stage and back to draft
-            requisition.write({
-                'stage_id': first_stage.id,
-                'state': 'draft'
-            })
-            requisition.line_ids.write({'state': 'draft'})
-
-            # Prepare history data for the reset
-            history_data = {
-                'action_type': 'reset_to_draft',
-                'requisition_id': requisition.id,
-                'stage_id': first_stage.id,
-                'user_id': self.env.user.id,
-                'date': fields.Datetime.now()
-            }
-            self.env['req.approval.history'].create(history_data)
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('REQ Review'),
+            'res_model': 'req.review.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'requisition_id': self.id,
+            },
+        }
+        #
+        # for requisition in self:
+        #     # Validation: Check if the requisition is already in 'done' state
+        #     if requisition.state != 'done':
+        #         raise UserError(_('Only completed requisitions can be reviewed and reset.'))
+        #
+        #     # Find the first stage in the approval workflow
+        #     approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
+        #     if not approval_config:
+        #         raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+        #
+        #     # Fetch the first stage by finding the minimum sequence stage
+        #     first_stage = self.env['approval.line'].sudo().search(
+        #         [('config_id', '=', approval_config.id)],
+        #         order='sequence asc',
+        #         limit=1
+        #     )
+        #
+        #     if not first_stage:
+        #         raise UserError(_('No stages are defined for the requisition workflow.'))
+        #
+        #     # Reset the requisition to the first stage and back to draft
+        #     requisition.write({
+        #         'stage_id': first_stage.id,
+        #         'state': 'draft'
+        #     })
+        #     requisition.line_ids.write({'state': 'draft'})
+        #
+        #     # Prepare history data for the reset
+        #     history_data = {
+        #         'action_type': 'reset_to_draft',
+        #         'requisition_id': requisition.id,
+        #         'stage_id': first_stage.id,
+        #         'user_id': self.env.user.id,
+        #         'date': fields.Datetime.now()
+        #     }
+        #     self.env['req.approval.history'].create(history_data)
 
     def generate_procurement_process(self):
         # Check that all selected requisitions are in the "done" state
