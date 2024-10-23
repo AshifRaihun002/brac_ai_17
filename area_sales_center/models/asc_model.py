@@ -36,7 +36,7 @@ class AreaSalesCenter(models.Model):
     zone_id = fields.Many2one('misl.zone', related='region_id.zone_id', string='Zone', readonly=True,
                               store=True)
     region_id = fields.Many2one('misl.region', string='Region', required=True)
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', required=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', required=True, related='region_id.roadmap_id', store=True)
     district_id = fields.Many2one('misl.district', string='District')
     division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
                                   store=True)

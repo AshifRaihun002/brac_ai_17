@@ -64,12 +64,14 @@ class AISP(models.Model):
     nominee_relation = fields.Char(string='Nominee relation')
     nominee_pic = fields.Binary(string='Nominee Picture')
     aisp_status = fields.Selection([
+        ('selection', 'Selection'),
+        ('training', 'Training'),
+        ('intern', 'Internship'),
         ('active', 'Active'),
         ('inactive', 'Inactive'),
         ('drop_out', 'Drop Out'),
         ('terminated', 'Terminated'),
-        ('sickness', 'Sickness/Accident')
-    ], string='Status', default='active')
+    ], string='Status', default='active', tracking=True)
     aisp_dls_id = fields.Char(string='AISP DLS ID')
     date_of_joining = fields.Datetime(string='Date of Joining')
     date_of_joining_aie = fields.Datetime(string='Date of Joining with AIE')

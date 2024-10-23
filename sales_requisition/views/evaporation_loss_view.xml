@@ -80,5 +80,6 @@
               name="Evaporation Loss"
               parent="sales_requisition.menu_distribution"
               sequence="30"
+              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
               action="action_evaporation_loss"/>
 </odoo>

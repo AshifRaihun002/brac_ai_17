@@ -57,16 +57,18 @@ class SaleOrder(models.Model):
             # Calculate the quantity or any other attributes needed for the new line
             # Assuming the quantity and other attributes are predefined or calculated somehow:
             # quantity = 10  # Placeholder for actual calculation logic
-            total_jss_quantity = sum(line.product_uom_qty for line in order.order_line if line.is_eligible_jss)
-            if total_jss_quantity > 0:
-                self.env['sale.order.line'].create({
-                    'order_id': order.id,
-                    'product_id': product.id,
-                    'product_uom_qty': total_jss_quantity,
-                    'price_unit': float(aisp_contributed_jss),
-                    'tax_id': [(6, 0, [])],
-                    'is_jss_line': True
-                })
+            order.partner_id._compute_eligible_for_jss()
+            if order.partner_id.eligible_for_jss:
+                total_jss_quantity = sum(line.product_uom_qty for line in order.order_line if line.is_eligible_jss)
+                if total_jss_quantity > 0:
+                    self.env['sale.order.line'].create({
+                        'order_id': order.id,
+                        'product_id': product.id,
+                        'product_uom_qty': total_jss_quantity,
+                        'price_unit': float(aisp_contributed_jss),
+                        'tax_id': [(6, 0, [])],
+                        'is_jss_line': True
+                    })
 
         return res
 

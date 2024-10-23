@@ -63,7 +63,7 @@ class MarketReturn(models.Model):
         """
         # Find ASCs where the current user is the ASM
         permitted_dists = self.env['transfer.distribution'].search(
-            [('asc_id.asm_id.user_id.id', '=', self.env.user.id)])
+            ['|','|',('asc_id.asm_id.user_id.id', '=', self.env.user.id),('asc_id.rsm_id.user_id.id', '=', self.env.user.id),('asc_id.zsm_id.user_id.id', '=', self.env.user.id)])
         # Return domain that filters distributions related to those ASCs
         return [('id', 'in', permitted_dists.ids)]
 
@@ -128,6 +128,8 @@ class MarketReturn(models.Model):
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
         elif next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             if not self.market_return_lines:

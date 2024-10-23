@@ -12,7 +12,7 @@
                             <field name="eligible_for_jss" options="{'horizontal': true}"/>
                             <field name="opening_jss_amount" readonly="1"/>
                             <field name="jss_start_date"/>
-                            <field name="total_jss_amount"/>
+                            <field name="total_jss_amount" readonly="1"/>
                         </group>
                     </page>
                 </xpath>
