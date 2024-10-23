@@ -13,10 +13,10 @@
                         <field name="to_date" required="1"/>
                     </group>
                     <footer>
-                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-outline-success"/>
-<!--                        <button name="preview_pdf_report" string="Preview Report" type="object"-->
-<!--                                class="btn-outline-warning"/>-->
-<!--                        <button name="print_pdf_report" string="Print Report" type="object" class="btn-outline-info"/>-->
+<!--                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-outline-success"/>-->
+                        <button name="preview_straw_loss_report" string="Preview Pdf-Report" type="object"
+                                class="btn-outline-warning"/>
+                        <button name="print_straw_loss_report" string="Print Pdf-Report" type="object" class="btn-outline-info"/>
                     </footer>
                 </form>
             </field>

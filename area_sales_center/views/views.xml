@@ -67,5 +67,5 @@
         <field name="view_id" ref="view_area_sales_center_tree"/>
     </record>
     <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="roadmap_conf.menu_roadmap_conf"
-              sequence="14" action="action_area_sales_center" groups="base.group_erp_manager"/>
+              sequence="14" action="action_area_sales_center"/>
 </odoo>

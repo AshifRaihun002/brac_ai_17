@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_detailed_brac_stock_balance_report_wizard">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="brac_stock.brac_stock_balance_external_layout">
+                        <style>
+                            .page {
+                            font-family: Arial;
+                            }
+                            th,tr,td{
+                            padding: 2px 4px 2px 4px !important;
+                            white-space: nowrap;
+                            }
+                            tr td:last-child {
+                            width: 1%;
+                            white-space: nowrap;
+                            }
+                            table{
+                            margin-left: auto;
+                            margin-right: auto;
+                            font-size: 10px;
+                            width: 100%;
+                            white-space: nowrap;
+                            }
+                            thead, tbody {
+                            border: 1px solid black !important;
+                            }
+                            thead{
+                            font-weight: bold;
+                            }
+                        </style>
+                        <div class="page">
+                            <div class="row mb-3">
+                                <div class="col-12 text-center">
+                                    <h2 style="font-weight: bold !important; color: #cf3ca5;">Stock Balance Report</h2>
+                                    <h3 style="font-weight: bold !important;">
+                                        From
+                                        <t t-esc="doc.from_date.strftime('%B %d, %Y')"/>
+                                        to
+                                        <t t-esc="doc.to_date.strftime('%B %d, %Y')"/>
+                                    </h3>
+                                </div>
+                            </div>
+
+                            <!-- Fetching the warehouse data -->
+                            <t t-set="warehouse_data_list"
+                               t-value="doc.get_detailed_report_data().get('response_list')"/>
+
+                            <!-- Loop through each warehouse -->
+                            <t t-foreach="warehouse_data_list" t-as="warehouse_data">
+                                <div class="row">
+                                    <table class="table table-bordered" style="width: 100%; font-size: 11px;">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="8"
+                                                    style="background-color: #9ee8b2; text-align: center; font-weight: bold;">
+                                                    <t t-esc="warehouse_data['warehouse']"/>
+                                                    Warehouse
+                                                </th>
+                                            </tr>
+                                            <tr style="background-color: #b1d4e3; text-align:center;">
+                                                <th>Product Name</th>
+                                                <th>Opening Quantity</th>
+                                                <th>Consumed Quantity</th>
+                                                <th>Received Quantity</th>
+                                                <th>Closing Quantity</th>
+                                                <th>Opening Amount</th>
+                                                <th>Consumed Amount</th>
+                                                <th>Received Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Loop through each product -->
+                                            <t t-foreach="warehouse_data['products']" t-as="product">
+                                                <tr>
+                                                    <td>
+                                                        <t t-esc="product['product_name']"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="'{:,.2f}'.format(product['opening_quantity'])"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="'{:,.2f}'.format(product['consumed_quantity'])"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="'{:,.2f}'.format(product['received_quantity'])"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="'{:,.2f}'.format(product['closing_quantity'])"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="'{:,.2f}'.format(product['opening_amount'])"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="'{:,.2f}'.format(product['consumed_amount'])"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-esc="'{:,.2f}'.format(product['received_amount'])"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </div>
+                        <!-- bsbr-->
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="brac_detailed_monthly_sales_report_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+
+                <div class="row">
+                    <div class="col-6" name="company_address">
+                        <ul class="list-unstyled" name="company_address_list">
+                            <li t-if="company.is_company_details_empty">
+                                <span t-field="company.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company address block</strong>
+                                        <div>Contains the company address.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-else="">
+                                <span t-field="company.company_details">
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company details block</strong>
+                                        <div>Contains the company details.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-if="not forced_vat"/>
+                            <li t-else="">
+                                <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                                <span t-esc="forced_vat">US12345671</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-3 mb4">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                             alt="Logo"/>
+                    </div>
+                    <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                         t-field="company.report_header" name="moto">Company tagline
+                    </div>
+                </div>
+                <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-5">
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div class="text-center" style="border-top: 1px solid black;">
+                    <ul class="list-inline mb4">
+                        <div t-field="company.report_footer"/>
+                    </ul>
+
+                    <div t-if="report_type == 'pdf'" class="text-muted">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+                    <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                        <span t-out="o.name">(document name)</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Public api: layout to t-call from reports -->
+
+        <template id="brac_stock_balance_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+                <t t-out="0"/>
+            </t>
+            <t t-else="else" t-call="brac_stock.brac_detailed_monthly_sales_report_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+        </template>
+
+
+        <record id="paperformat_brac_stock_balance_report_wizard" model="report.paperformat">
+            <field name="name">Brac Stock Balance Report Paper format</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">15</field>
+            <field name="margin_bottom">18</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+
+        <record id="action_brac_stock_balance_report" model="ir.actions.report">
+            <field name="name">Brac Stock Balance Report</field>
+            <field name="model">stock.balance.report.wizard</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">brac_stock.report_detailed_brac_stock_balance_report_wizard</field>
+            <field name="report_file">brac_stock.report_detailed_brac_stock_balance_report_wizard</field>
+
+            <field name="binding_model_id" ref="brac_stock.model_stock_balance_report_wizard"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="brac_stock.paperformat_brac_stock_balance_report_wizard"/>
+        </record>
+    </data>
+    <!--    for excel:-->
+</odoo>

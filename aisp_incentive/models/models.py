@@ -261,8 +261,8 @@ class AISPIncentive(models.Model):
             'type': 'ir.actions.act_window',
             'view_type': 'form',
             'view_mode': 'form',
-            'res_model': 'requisition.send.back.wizard',
-            'view_id': self.env.ref('sales_requisition.send_back_wizard_form_requisition').id,
+            'res_model': 'incentive.send.back.wizard',
+            'view_id': self.env.ref('aisp_incentive.send_back_wizard_form_incentive').id,
             'target': 'new',
         }
 

@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="view_incentive_report_wizard_form" model="ir.ui.view">
         <field name="name">aisp.incentive.wizard.form</field>
@@ -23,9 +24,12 @@
                 </group>
                 <footer>
                     <button name="action_fetch_data" string="Generate Report" type="object" class="btn-primary"/>
-                    <button name="preview_pdf_aisp_incentive" string="Preview Report" type="object" class="btn-info"/>
-                    <button name="print_pdf_aisp_incentive" string="Print Report" type="object" class="btn-secondary"/>
-                    <button name="print_excel_aisp_incentive" string="Print Excel Report" type="object" class="btn-warning"/>
+                    <button name="preview_pdf_aisp_incentive" string="Preview Report" type="object"
+                            class="btn-info"/>
+                    <button name="print_pdf_aisp_incentive" string="Print Report" type="object"
+                            class="btn-secondary"/>
+                    <button name="print_excel_aisp_incentive" string="Print Excel Report" type="object"
+                            class="btn-warning"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -44,5 +48,6 @@
               name="Incentive Report"
               action="action_sales_order_report_wizard"
               parent="menu_aisp_incentive"
+              groups="sales_team.group_sale_salesman_all_leads"
               sequence="20"/>
 </odoo>
