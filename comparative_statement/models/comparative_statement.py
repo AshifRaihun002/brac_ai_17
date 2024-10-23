@@ -60,7 +60,8 @@ class ComparativeStatement(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    approver = fields.Many2one(string='Approver', comodel_name='res.usrs', store=True)
+    awarded_partner_ids = fields.Many2many('res.partner', string='Awarded Vendor', treacking=True)
 
     def update_position(self):
         # Sort the quotation lines by subtotal in ascending order
@@ -91,7 +92,8 @@ class ComparativeStatement(models.Model):
         return super(ComparativeStatement, self).create(vals)
 
     def write(self, vals):
-        if self.state == 'done':
+        awarded_lines = [line for line in self.quotation_ids if line.award_status == 'is_awarded']
+        if self.state == 'done' and awarded_lines is True:
             raise ValidationError("You can't delete Comparative Statement")
         return super(ComparativeStatement, self).write(vals)
 
@@ -104,6 +106,35 @@ class ComparativeStatement(models.Model):
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")
                 )
 
+    @api.depends('quotation_ids.price_unit', 'quotation_ids.vendor_status')
+    def _check_price_v_status(self):
+        """
+        This method checks if the price_unit of the quotation is greater than the price_unit of
+        the requisition line. If it is greater, it automatically sets the vendor_status to 'non_responsive'.
+        If someone tries to manually set it to 'responsive', it raises a ValidationError.
+        """
+        for rec in self:
+            if rec.rfq_line_id and rec.quotation_ids:
+                product_name = rec.product_id.display_name
+                for quotation in rec.quotation_ids:
+                    vendor_name = quotation.vendor_id.display_name
+                    if quotation.price_unit > rec.rfq_line_id.price_unit:
+                        # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
+                        if quotation.vendor_status != 'non_responsive':
+                            # quotation.sudo().write({'vendor_status': 'non_responsive'})
+                            if quotation.vendor_status != 'non_responsive':
+                                raise ValidationError(
+                                    _("The product unit price for '%s' is greater than the requisition unit price. "
+                                      "Please manually set the vendor status to 'non_responsive' to proceed.") % vendor_name
+                                )
+
+
+                    elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
+                        raise ValidationError(
+                            _("The product unit price is greater than the requisition unit price. "
+                              "Please make the vendor non-responsive to proceed.")
+                        )
+
     def action_approval_cancel(self):
         for records in self:
             if records.state == 'done':
@@ -114,6 +145,7 @@ class ComparativeStatement(models.Model):
 
     def approve_cs(self):
         for record in self:
+            self._check_price_v_status()
             # Validation: Check if the approval config exists
             approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
             if not approval_config:
@@ -234,6 +266,11 @@ class CSQuotationLine(models.Model):
         default='responsive',
         string='Vendor Status'
     )
+    award_status = fields.Selection(
+        selection=[('is_awarded', 'Awarded'), ('not_awarded', "Nullified")],
+        default='not_awarded',
+        string='Award Status'
+    )
 
     @api.depends('vendor_status')
     def update_positions(self):
@@ -264,3 +301,20 @@ class CSQuotationLine(models.Model):
             'res_id': self.qo_line.cs_quotation_order_ids.id,
             'context': "{'create': False}"
         }
+
+    def is_awarded(self):
+        # Check if the vendor's status is 'non_responsive'
+        if self.vendor_status == 'non_responsive':
+            raise ValidationError(
+                _("The vendor cannot be awarded because their status is 'non_responsive'.")
+            )
+
+        # Proceed with awarding the vendor if they are responsive
+        self.write({'award_status': 'is_awarded'})
+        self.qo_line.is_award = True
+
+        if self.cs_id and self.vendor_id:
+            # Assuming 'awarded_partner_ids' is a Many2many field, add the vendor to the awarded list
+            self.cs_id.write({
+                'awarded_partner_ids': [(4, self.vendor_id.id)]  # Add vendor to awarded list
+            })

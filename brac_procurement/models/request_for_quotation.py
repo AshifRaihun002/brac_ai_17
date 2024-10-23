@@ -326,17 +326,28 @@ class RequestForQuotation(models.Model):
         string='Procurement Process',
         ondelete='set null'
     )
+    approval_config_id = fields.Many2one('approval.config', string='Approval TOA',
+                                         domain="[('approval_type', '=', 'rfq')]")
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
         copy=False,
         tracking=True,
-        default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'rfq')],
-            order="sequence asc",
-            limit=1,
-        ),
     )
+
+    # stage_id = fields.Many2one(
+    #     "approval.line",
+    #     "Approval Stage",
+    #     copy=False,
+    #     tracking=True,
+    #     default=lambda self: self.env["approval.line"].search(
+    #         [('config_id.approval_type', '=', 'rfq')],
+    #         order="sequence asc",
+    #         limit=1,
+    #     ),
+    # )
 
     user_can_approve = fields.Boolean(
         "Can Approve",
@@ -440,6 +451,13 @@ class RequestForQuotation(models.Model):
                 # record.description = terms_condition.description if terms_condition else False
             else:
                 record.terms_condition_id = False
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
+                                                                limit=1).id
 
     @api.onchange('terms_condition_id')
     def update_description(self):
@@ -581,7 +599,8 @@ class RequestForQuotation(models.Model):
                 raise ValidationError(_("No products added to the requisition. Please add products to proceed."))
 
             # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'rfq')], limit=1)
+            # approval_config = self.env["approval.config"].search([("approval_type", "=", 'rfq')], limit=1)
+            approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 

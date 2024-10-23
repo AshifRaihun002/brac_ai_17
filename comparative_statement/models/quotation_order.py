@@ -109,27 +109,15 @@ class QuotationOrder(models.Model):
     def onchange_rfq_id(self):
         for rec in self:
             if rec.rfq_id:
-                rec.evaluation_criteria_ids = [
-                    [
-                        0, 0, {'name': a.name, 'evaluation_type': a.brac_evaluation_type}
-                     ] for a in rec.rfq_id.default_evaluation_criteria_ids
-                ]
-                rec.evaluation_criteria_ids = [
-                    [
-                        0, 0, {'name': a.name, 'evaluation_type': a.evaluation_type}
-                    ] for a in rec.rfq_id.additional_evaluation_criteria_ids
-                ]
+                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'evaluation_type': a.brac_evaluation_type,}] for a in rec.rfq_id.default_evaluation_criteria_ids]
+                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'evaluation_type': a.evaluation_type,}] for a in rec.rfq_id.additional_evaluation_criteria_ids]
 
-                rec.tender_submission_criteria_ids = [
-                    [
-                        0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
-                    ] for a in rec.rfq_id.default_tender_criteria_ids
-                ]
-                rec.tender_submission_criteria_ids = [
-                    [
-                        0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
-                    ] for a in rec.rfq_id.brac_tender_submission_id
-                ]
+                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.default_tender_criteria_ids]
+                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
+                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.brac_tender_submission_id]
 
     @api.depends('is_create_po')
     def compute_po_count(self):
@@ -148,6 +136,15 @@ class QuotationOrder(models.Model):
             'domain': [('quotation_order_id', '=', self.id)],
             'context': "{'create': False}"
         }
+
+    # @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    # def _check_requisition_amount(self):
+    #     for rec in self:
+    #         if rec.requisition_line_id:
+    #             if rec.price_unit > rec.requisition_line_id.price_unit:
+    #                 raise ValidationError(_(
+    #                     'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+    #                         rec.product_id.display_name)))
 
     @api.depends('rfq_id')
     def _compute_default_evaluation_criteria(self):
@@ -173,6 +170,11 @@ class QuotationOrder(models.Model):
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
         return super(QuotationOrder, self).create(vals)
+
+    # def write(self, vals):
+    #     if self.state == 'done':
+    #         raise ValidationError("You can't delete Approved Quotation order")
+    #     return super(QuotationOrder, self).write(vals)
 
     def confirm(self):
         for record in self:
@@ -227,6 +229,7 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
                 'default_vendor_name': self.vendor_id.id,
+                'default_quotation_order_id': self.id,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,
@@ -266,7 +269,7 @@ class QuotationOrder(models.Model):
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
                         'price_unit': line.price_unit,
-                    }) for line in self.qo_vender_ids
+                    }) for line in self.qo_vender_ids if line.is_award is True
                 ]
 
             }
@@ -281,6 +284,10 @@ class QuotationOrder(models.Model):
 
         if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
             raise ValidationError("CS is not Approved for all products")
+
+        awarded_lines = self.qo_vender_ids.filtered(lambda line: line.is_award)
+        if not awarded_lines:
+            raise ValidationError("No awarded lines available to create a Purchase Order.")
 
         # Check purchase order and update in Quotation order po count
         for rec in self:
@@ -311,7 +318,8 @@ class QuotationOrder(models.Model):
                     'price_unit': line.price_unit,
                     'name': line.specification,
                     'quotation_line_id': line.id,
-                }) for line in self.qo_vender_ids],
+
+                }) for line in self.qo_vender_ids if line.is_award is True],
             }
         }
 

@@ -67,6 +67,7 @@
                                     <field name="price_subtotal" readonly="1" force_save="1"/>
                                     <field name="status"/>
                                     <field name="cs_status"/>
+                                    <field name="is_award" readonly="1" force_save="1"/>
                                 </tree>
                             </field>
                         </page>

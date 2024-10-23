@@ -87,21 +87,24 @@
 
                     </div>
                         <group>
-                            <field name="name"/>
-                            <field name="initiator" readonly="1" force_save="1"/>
-                            <field name="purchase_type" widget="radio" readonly="state in ('approval_pending', 'done','cancel','in_progress')" force_save="1"/>
-                            <field name="department_name" readonly="1" force_save="1"/>
-                            <field name="company_id" readonly="1" force_save="1"/>
+                            <group>
+                                <field name="name"/>
+                                <field name="initiator" readonly="1" force_save="1"/>
+                                <field name="purchase_type" widget="radio"
+                                       readonly="state in ('approval_pending', 'done','cancel','in_progress')"
+                                       force_save="1"/>
+                                <field name="department_name" readonly="1" force_save="1"/>
+                                <field name="company_id" readonly="1" force_save="1"/>
+                            </group>
+                            <group>
+                                <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
+                                <field name="requisition_date"/>
+                                <field name="is_review" invisible="1"/>
+                                <field name="remarks" readonly="state in ('done', 'cancel')"/>
+                                <field name="processing_status"/>
+                            </group>
                         </group>
 
-                        <group>
-                            <field name="requisition_date"/>
-                            <field name="is_review" invisible="1"/>
-                        </group>
-                        <group>
-                            <field name="remarks" readonly="state in ('done', 'cancel') or is_review == True" force_save="1"/>
-                            <field name="processing_status"/>
-                        </group>
                         <notebook>
                             <page string="Purchase Requisition Lines">
                                 <field name="line_ids" widget="section_and_note_one2many"
