@@ -170,7 +170,8 @@ class IncentiveReportWizard(models.TransientModel):
         report = self.env.ref("aisp_incentive.action_brac_aisp_incentive_report_wizard")
         report.sudo().write({"report_type": "qweb-pdf"})
         data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        # return report.report_action(self, data=data)
+        return report.report_action(self)
 
     def print_excel_aisp_incentive(self):
         report = self.env.ref("aisp_incentive.aisp_incentive_report_xl_action")
@@ -178,24 +179,6 @@ class IncentiveReportWizard(models.TransientModel):
         action = report.report_action(self, data)
         action.update({'close_on_report_download': True})
         return action
-
-    # def print_excel_aisp_incentive(self):
-    #     file_name = self.name
-    #     workbook = xlwt.Workbook(encoding="utf8")
-    #     sheet1 = workbook.add_sheet('incentive_sheet',cell_overwrite_ok=True)
-    #     format1 = xlwt.easyxf('align:horiz center;font:color black,bold true;borders:top_color black,bottom_color black,right_color black,left_color black,left thin,right thin,top thin,bottom thin;pattern:pattern solid fore_color aqua')
-    #
-    #     # sheet1.col(0).width = 7000
-    #     sheet1.write(0,0,self.sl_no,format1)
-    #
-    #     data_stream = BytesIO()
-    #     workbook.save(data_stream)
-    #     data_out = base64.encodebytes(data_stream.getvalue())
-
-    #     report = self.env.ref("aisp_incentive.action_brac_aisp_incentive_report_wizard")
-    #     report.sudo().write({"report_type": "qweb-pdf"})
-    #     data = self.action_fetch_data()
-    #     return report.report_action(self, data=data)
 
     # @api.model
     # def _get_month_selection(self):
