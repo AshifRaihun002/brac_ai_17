@@ -60,14 +60,14 @@ class QOVendor(models.Model):
             else:
                 rec.status = None
 
-    @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
-    def _check_requisition_amount(self):
-        for rec in self:
-            if rec.requisition_line_id:
-                if rec.price_unit > rec.requisition_line_id.price_unit:
-                    raise ValidationError(_(
-                        'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
-                            rec.product_id.display_name)))
+    # @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    # def _check_requisition_amount(self):
+    #     for rec in self:
+    #         if rec.requisition_line_id:
+    #             if rec.price_unit > rec.requisition_line_id.price_unit:
+    #                 raise ValidationError(_(
+    #                     'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+    #                         rec.product_id.display_name)))
 
     def _compute_display_name(self):
         for rec in self:

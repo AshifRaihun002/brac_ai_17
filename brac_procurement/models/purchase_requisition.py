@@ -430,24 +430,22 @@ class PurchaseRequisition(models.Model):
 
     # stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
 
+    approval_config_id = fields.Many2one('approval.config', string='Approval TOA',
+                                         domain="[('approval_type', '=', 'requisition'), ('approval_subtype', '=', purchase_type)]")
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
-        domain="[('config_id.approval_type', '=', 'requisition'),('config_id.approval_subtype','=', purchase_type)]",
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
         copy=False,
         tracking=True,
-        default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', 'central')],
-            order="sequence asc",
-            limit=1,
-        ),
     )
 
-    user_can_approve = fields.Boolean(
-        "Can Approve",
-        default=False,
-        compute="_compute_user_requisition_can_approve",
-    )
+    # user_can_approve = fields.Boolean(
+    #     "Can Approve",
+    #     default=False,
+    #     compute="_compute_user_requisition_can_approve",
+    # )
 
     is_user_approver = fields.Boolean(
         string='Is User Approver',
@@ -470,13 +468,19 @@ class PurchaseRequisition(models.Model):
                                           ('partial', 'Partial'),
                                           ('done', 'Done')], compute='compute_process_ids')
 
-    @api.onchange('purchase_type')
-    def onchange_type_id(self):
+    # @api.onchange('purchase_type')
+    # def onchange_type_id(self):
+    #     for rec in self:
+    #         domain_approval_conf = [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', rec.purchase_type)]
+    #         rec.stage_id = (
+    #             self.env["approval.line"].search(domain_approval_conf, limit=1).id
+    #         )
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
         for rec in self:
-            domain_approval_conf = [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', rec.purchase_type)]
-            rec.stage_id = (
-                self.env["approval.line"].search(domain_approval_conf, limit=1).id
-            )
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)], limit=1).id
 
     def compute_rfq_ids(self):
         for rec in self:
@@ -625,26 +629,27 @@ class PurchaseRequisition(models.Model):
                 raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
             records.state = 'cancel'
 
-    def _compute_user_requisition_can_approve(self):
-        for records in self:
-            if records.sudo().stage_id.self_approval:
-                if self.env.user in records.stage_id.initiator_id:
-                    records.sudo().user_can_approve = True
-                    return
-            else:
-                current_sequence = records.stage_id.sequence
-                next_stage = self.env['approval.config'].sudo().search(
-                    [
-                        ("sequence", ">", current_sequence),
-                        ("config_id.approval_type", "=", 'requisition')
-                    ],
-                    limit=1,
-                )
-                records.sudo().user_can_approve = (
-                        self.env.user
-                        in next_stage.approval_template_ids.mapped("user_ids")
-                        + next_stage.approval_template_ids.mapped("group_ids.users")
-                )
+    # def _compute_user_requisition_can_approve(self):
+    #     for records in self:
+    #         if records.sudo().stage_id.self_approval:
+    #             if self.env.user in records.stage_id.initiator_id:
+    #                 records.sudo().user_can_approve = True
+    #                 return
+    #         else:
+    #             current_sequence = records.stage_id.sequence
+    #             approval_config = records.approval_config_id
+    #             next_stage = self.env['approval.config'].sudo().search(
+    #                 [
+    #                     ("sequence", ">", current_sequence),
+    #                     ("config_id", "=", approval_config.id)
+    #                 ],
+    #                 limit=1,
+    #             )
+    #             records.sudo().user_can_approve = (
+    #                     self.env.user
+    #                     in next_stage.approval_template_ids.mapped("user_ids")
+    #                     + next_stage.approval_template_ids.mapped("group_ids.users")
+    #             )
 
     def approve_requisition(self):
         for record in self:
@@ -653,13 +658,7 @@ class PurchaseRequisition(models.Model):
                 raise ValidationError(_("No products added to the requisition. Please add products to proceed."))
 
             # Validation: Check if the approval config exists based on approval_type and approval_subtype
-            approval_config = self.env["approval.config"].search(
-                [
-                    ("approval_type", "=", 'requisition'),
-                    ("approval_subtype", "=", record.purchase_type)  # Use record's approval_subtype
-                ],
-                limit=1
-            )
+            approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 

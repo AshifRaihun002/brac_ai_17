@@ -27,29 +27,34 @@
                 <form string="Request for Quotation" readonly="state in ('done', 'cancel', 'closed')">
                     <header>
                         <field name="stage_id"
-                               domain="[('config_id.approval_type','=','rfq')]"
                                widget="statusbar"/>
                         <button string="Approve"
                                 name="approve_rfq"
                                 type="object"
-                                class="oe_highlight" invisible="state in ('draft', 'done','cancel', 'closed') or not is_user_approver" groups="brac_procurement.group_rfq_manager"/>
+                                class="oe_highlight"
+                                invisible="state in ('draft', 'done','cancel', 'closed') or not is_user_approver"
+                                groups="brac_procurement.group_rfq_manager"/>
 
                         <button string="Confirm" name="confirm" type="object" class="oe_highlight"
-                                invisible="state in ('approval_pending','done', 'cancel', 'closed')" groups="brac_procurement.group_rfq_request"
+                                invisible="state in ('approval_pending','done', 'cancel', 'closed')"
+                                groups="brac_procurement.group_rfq_request"
                                 confirm="Are you sure you want to confirm this RFQ?"/>
                         <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                                invisible="state in ('draft', 'done', 'cancel', 'closed') or not is_user_approver" groups="brac_procurement.group_rfq_manager"/>
+                                invisible="state in ('draft', 'done', 'cancel', 'closed') or not is_user_approver"
+                                groups="brac_procurement.group_rfq_manager"/>
 
                         <button string="Cancel"
                                 invisible="state in ('done','cancel', 'closed') or not is_user_approver"
                                 name="action_approval_cancel"
                                 type="object"
-                                class="oe_highlight btn-warning" groups="brac_procurement.group_rfq_manager" confirm="Are you sure you want to cancel this RFQ?"/>
+                                class="oe_highlight btn-warning" groups="brac_procurement.group_rfq_manager"
+                                confirm="Are you sure you want to cancel this RFQ?"/>
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,approval_pending,receive,done" readonly="1"/>
                         <button string="Time Extention" name="time_extension_wizard" type="object" class="oe_highlight"
-                                invisible="state in ('cancel','draft','approval_pending', 'closed')" groups="brac_procurement.group_rfq_manager"/>
+                                invisible="state in ('cancel','draft','approval_pending', 'closed')"
+                                groups="brac_procurement.group_rfq_manager"/>
                     </header>
                     <sheet readonly="state == 'done'">
                         <group readonly="state in ('done', 'cancel', 'closed')">
@@ -59,6 +64,7 @@
                             <field name="is_user_approver" invisible="1"/>
                             <field name="department_name" readonly="true" force_save="1"/>
                             <field name="procurement_id" readonly="1"/>
+                            <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
                         </group>
                         <group>
                             <field name="req_ids" widget="many2many_tags"/>
@@ -96,7 +102,8 @@
                                         <field name="requisition_line_id" column_invisible="1"/>
                                         <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
-                                                icon="fa-building" invisible="parent.copy_from_requisition != False or (parent.state =='approval_pending' and not parent.is_user_approver)"/>
+                                                icon="fa-building"
+                                                invisible="parent.copy_from_requisition != False or (parent.state =='approval_pending' and not parent.is_user_approver)"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -121,7 +128,9 @@
 
                             </page>
                             <page string="Delivery Schedule">
-                                <field name="delivery_schedule_ids" readonly="state in ('done', 'cancel', 'closed') or (state =='approval_pending' and not is_user_approver)" force_save="1">
+                                <field name="delivery_schedule_ids"
+                                       readonly="state in ('done', 'cancel', 'closed') or (state =='approval_pending' and not is_user_approver)"
+                                       force_save="1">
                                     <tree create="false">
                                         <field name="product_id"/>
                                         <field name="rfq_line_id" column_invisible="1"/>
@@ -151,8 +160,10 @@
                                 <!--                                <label for="default_evaluation_criteria_ids"/>-->
                                 <group>
                                     <field name="default_evaluation_criteria_ids" widget="many2many_checkboxes"
-                                           string="Default Evaluation Criteria" readonly="state in ('done', 'cancel', 'closed')"/>
-                                    <field name="additional_evaluation_criteria_ids" readonly="state in ('done', 'cancel', 'closed')">
+                                           string="Default Evaluation Criteria"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="additional_evaluation_criteria_ids"
+                                           readonly="state in ('done', 'cancel', 'closed')">
                                         <tree string="Evaluation Criteria" editable="bottom">
                                             <field name="name"/>
                                             <field name="evaluation_type"/>
@@ -164,8 +175,10 @@
                             <page string="Tender Submission Criteria">
                                 <group>
                                     <field name="default_tender_criteria_ids"
-                                           widget="many2many_checkboxes" string="Default Tender Submission Criteria" readonly="state in ('done', 'cancel', 'closed')"/>
-                                    <field name="brac_tender_submission_id" readonly="state in ('done', 'cancel', 'closed')">
+                                           widget="many2many_checkboxes" string="Default Tender Submission Criteria"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="brac_tender_submission_id"
+                                           readonly="state in ('done', 'cancel', 'closed')">
                                         <tree string="Tender Submission Criteria" editable="bottom">
                                             <field name="name"/>
                                             <field name="tender_submission_type"/>
@@ -181,7 +194,8 @@
                                            domain="[('tender_template_type', '=', procurement_method)]"
                                            readonly="state in ('done', 'cancel', 'closed')"
                                     />
-                                    <field name="tender_type" invisible="1" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="tender_type" invisible="1"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
                                     <field name="tender_doc" readonly="state in ('done', 'cancel', 'closed')"/>
                                 </group>
 
@@ -189,7 +203,7 @@
 
                             <page string="Tender Submission Dates">
 
-                                <group >
+                                <group>
                                     <field name="tender_submission_date" widget="date"
                                            readonly="state in ('done', 'cancel', 'closed')"/>
                                     <field name="tender_opening_date" options="{'no_create': False, 'no_open': False}"
@@ -212,37 +226,48 @@
                             </page>
                             <page string="Tender Documents Fees and Security Money">
 
-                                <group >
-                                    <field name="tender_doc_fees_money" readonly="state in ('done', 'cancel', 'closed')"/>
-                                    <field name="tender_security_amount" readonly="state in ('done', 'cancel', 'closed')"/>
+                                <group>
+                                    <field name="tender_doc_fees_money"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="tender_security_amount"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
                                     <field name="advance_amount" readonly="state in ('done', 'cancel', 'closed')"/>
                                     <field name="tender_see_amount"
-                                           class="oe_inline" widget="percentage" readonly="state in ('done', 'cancel', 'closed')"/>
+                                           class="oe_inline" widget="percentage"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
                                     <!--<field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
                                 </group>
 
                             </page>
                             <page string="Terms And Condition">
                                 <group>
-                                    <field name="terms_condition_id" widget="many2one" readonly="state in ('done', 'cancel', 'closed')"/>
-                                    <field name="company_id" widget="many2one" readonly="state in ('done', 'cancel', 'closed')"/>
-                                    <field name="description" widget="html" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="terms_condition_id" widget="many2one"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="company_id" widget="many2one"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="description" widget="html"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
                                 </group>
                             </page>
 
-                            <page string="Award Notification Template" invisible="procurement_method not in ('ltm', 'otm')">
+                            <page string="Award Notification Template"
+                                  invisible="procurement_method not in ('ltm', 'otm')">
                                 <group>
                                     <field name="is_noal" readonly="state in ('done', 'cancel', 'closed')"
                                            widget="boolean_toggle"/>
-                                    <field name="noal_template_id" widget="many2one" invisible="is_noal == 0" readonly="state in ('done', 'cancel', 'closed')"/>
-                                    <field name="noal_template" widget="html" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="noal_template_id" widget="many2one" invisible="is_noal == 0"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="noal_template" widget="html"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
                                 </group>
                             </page>
 
                             <page string="Performance Security" invisible="procurement_method not in ('ltm', 'otm')">
                                 <group>
-                                    <field name="performance_template_id" widget="many2one" readonly="state in ('done', 'cancel', 'closed')"/>
-                                    <field name="security_description" widget="html" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="performance_template_id" widget="many2one"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="security_description" widget="html"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
                                 </group>
                             </page>
                             <page string="Tender Committee Formation Information">
@@ -252,7 +277,7 @@
                                         <field name="request_type"/>
                                         <field name="committee_type"/>
                                         <field name="employee_id" widget="many2one"/>
-<!--                                        <field name="approver" widget="many2one"/>-->
+                                        <!--                                        <field name="approver" widget="many2one"/>-->
                                         <field name="com_email" widget="email"/>
                                         refq_time_ext_id
                                         <field name="com_contract" widget="phone"/>
@@ -311,7 +336,7 @@
         <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
 
         <!-- Submenu for RFQ Approval Config under Configuration -->
-<!--        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config"-->
-<!--                  action="action_rfq_approval" sequence="13"/>-->
+        <!--        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config"-->
+        <!--                  action="action_rfq_approval" sequence="13"/>-->
     </data>
 </odoo>

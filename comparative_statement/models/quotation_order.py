@@ -137,14 +137,14 @@ class QuotationOrder(models.Model):
             'context': "{'create': False}"
         }
 
-    @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
-    def _check_requisition_amount(self):
-        for rec in self:
-            if rec.requisition_line_id:
-                if rec.price_unit > rec.requisition_line_id.price_unit:
-                    raise ValidationError(_(
-                        'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
-                            rec.product_id.display_name)))
+    # @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    # def _check_requisition_amount(self):
+    #     for rec in self:
+    #         if rec.requisition_line_id:
+    #             if rec.price_unit > rec.requisition_line_id.price_unit:
+    #                 raise ValidationError(_(
+    #                     'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+    #                         rec.product_id.display_name)))
 
     @api.depends('rfq_id')
     def _compute_default_evaluation_criteria(self):
@@ -246,6 +246,7 @@ class QuotationOrder(models.Model):
             }
         }
 
+
     def create_noal(self):
         """Generate NOAL with send context
         """
@@ -269,7 +270,7 @@ class QuotationOrder(models.Model):
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
                         'price_unit': line.price_unit,
-                    }) for line in self.qo_vender_ids
+                    }) for line in self.qo_vender_ids if line.is_award is True
                 ]
 
             }
@@ -286,6 +287,10 @@ class QuotationOrder(models.Model):
 
         if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
             raise ValidationError("CS is not Approved for all products")
+
+        awarded_lines = self.qo_vender_ids.filtered(lambda line: line.is_award)
+        if not awarded_lines:
+            raise ValidationError("No awarded lines available to create a Purchase Order.")
 
         # Check purchase order and update in Quotation order po count
         for rec in self:

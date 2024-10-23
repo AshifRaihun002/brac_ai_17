@@ -68,10 +68,10 @@
                                     <field name="price_subtotal" readonly="1"/>
                                     <field name="position" readonly="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
-                                    <field name="award_status" column_invisible="0"/>
+                                    <field name="award_status" column_invisible="0" readonly="1" force_save="1"/>
                                     <button name="view_quotation" type="object" class="oe_highlight" string="View Quotation"/>
                                     <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"
-                                            invisible="award_status == 'is_awarded' or parent.state == 'cancel'"/>
+                                            invisible="award_status == 'is_awarded' or parent.state != 'done'"/>
                                 </tree>
                             </field>
                         </page>
