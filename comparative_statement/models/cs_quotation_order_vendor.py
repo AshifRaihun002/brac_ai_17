@@ -23,13 +23,20 @@ class QOVendor(models.Model):
     cs_quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
     rfq_id = fields.Many2one('request.for.quotation', related='cs_quotation_order_ids.rfq_id')
     requisition_line_id = fields.Many2one('brac.purchase.requisition.line')
-    status = fields.Selection([('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")], compute='_compute_status', string='Status')
+    status = fields.Selection([('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")],
+                              compute='_compute_status', string='Status')
     cs_status = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('cancel', "Cancel"),
     ], sring='CS Status', compute='_compute_cs_status')
+
+    is_award = fields.Boolean(
+        string="Awarded",
+        default=False
+    )
+
 
     @api.constrains('price_unit')
     def _check_price(self):
@@ -52,6 +59,15 @@ class QOVendor(models.Model):
                 rec.status = cs_line.vendor_status
             else:
                 rec.status = None
+
+    @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    def _check_requisition_amount(self):
+        for rec in self:
+            if rec.requisition_line_id:
+                if rec.price_unit > rec.requisition_line_id.price_unit:
+                    raise ValidationError(_(
+                        'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+                            rec.product_id.display_name)))
 
     def _compute_display_name(self):
         for rec in self:
@@ -82,4 +98,3 @@ class QOVendor(models.Model):
     def onchange_price_subtotal(self):
         for line in self:
             line.price_subtotal = line.product_qty * line.price_unit
-

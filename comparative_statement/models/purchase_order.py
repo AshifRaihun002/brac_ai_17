@@ -25,7 +25,7 @@ class PurchaseOrder(models.Model):
                     'price_unit': line.price_unit,
                     'name': line.specification,
                     'quotation_line_id': line.id
-                }) for line in rec.quotation_order_id.qo_vender_ids]
+                }) for line in rec.quotation_order_id.qo_vender_ids if line.is_award is True]
 
 
 class PurchaseOrderLine(models.Model):

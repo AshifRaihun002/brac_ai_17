@@ -137,6 +137,15 @@ class QuotationOrder(models.Model):
             'context': "{'create': False}"
         }
 
+    @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    def _check_requisition_amount(self):
+        for rec in self:
+            if rec.requisition_line_id:
+                if rec.price_unit > rec.requisition_line_id.price_unit:
+                    raise ValidationError(_(
+                        'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+                            rec.product_id.display_name)))
+
     @api.depends('rfq_id')
     def _compute_default_evaluation_criteria(self):
         for rec in self:
@@ -267,6 +276,7 @@ class QuotationOrder(models.Model):
         }
 
     def po_generate(self):
+
         """Generate Purchase Order with send context
         """
         # Check framework agreement before create purchase order
@@ -306,7 +316,8 @@ class QuotationOrder(models.Model):
                     'price_unit': line.price_unit,
                     'name': line.specification,
                     'quotation_line_id': line.id,
-                }) for line in self.qo_vender_ids],
+
+                }) for line in self.qo_vender_ids if line.is_award is True],
             }
         }
 

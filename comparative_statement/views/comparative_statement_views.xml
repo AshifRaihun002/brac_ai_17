@@ -48,6 +48,7 @@
                         <group>
                             <field name="lowest_price" readonly="1"/>
                             <field name="lowest_bidder" readonly="1"/>
+                            <field name="awarded_partner_ids" readonly="1" force_save="1" widget="many2many_tags"/>
                             <field name="product_qty" readonly="1"/>
                             <field name="specification" readonly="1"/>
                         </group>
@@ -67,7 +68,10 @@
                                     <field name="price_subtotal" readonly="1"/>
                                     <field name="position" readonly="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
+                                    <field name="award_status" column_invisible="0"/>
                                     <button name="view_quotation" type="object" class="oe_highlight" string="View Quotation"/>
+                                    <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"
+                                            invisible="award_status == 'is_awarded' or parent.state == 'cancel'"/>
                                 </tree>
                             </field>
                         </page>

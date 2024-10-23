@@ -4,6 +4,7 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
 
+
 class ComparativeStatement(models.Model):
     _name = 'comparative.statement'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
@@ -60,7 +61,8 @@ class ComparativeStatement(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    approver = fields.Many2one(string='Approver', comodel_name='res.usrs', store=True)
+    awarded_partner_ids = fields.Many2many('res.partner', string='Awarded Vendor', treacking=True)
 
     def update_position(self):
         # Sort the quotation lines by subtotal in ascending order
@@ -243,6 +245,13 @@ class CSQuotationLine(models.Model):
         default='responsive',
         string='Vendor Status'
     )
+    award_status = fields.Selection(
+        selection=[('is_awarded', 'Awarded'), ('not_awarded', "Nullified")],
+        default='not_awarded',
+        string='Award Status'
+    )
+
+
 
     def view_quotation(self):
         return {
@@ -253,3 +262,13 @@ class CSQuotationLine(models.Model):
             'res_id': self.qo_line.cs_quotation_order_ids.id,
             'context': "{'create': False}"
         }
+    def is_awarded(self):
+       self.write({'award_status': 'is_awarded'})
+       self.qo_line.is_award = True
+       if self.cs_id and self.vendor_id:
+           # Assuming 'awarded_partner_ids' is a Many2many field
+           self.cs_id.write({
+               'awarded_partner_ids': [(4, self.vendor_id.id)]  # Add vendor to awarded list
+           })
+
+
