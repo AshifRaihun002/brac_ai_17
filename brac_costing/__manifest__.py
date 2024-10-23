@@ -24,8 +24,11 @@ Long description of module's purpose
     # always loaded
     'data': [
         'security/ir.model.access.csv',
+
+        'data/landed_cost_diff_data.xml',
          'views/mrp_bom_views.xml',
-        'views/landed_cost_difference.xml'
+        'views/landed_cost_difference.xml',
+        'views/mrp_production_views.xml'
 
 
     ],
