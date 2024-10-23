@@ -4,7 +4,8 @@
         <template id="report_brac_evaporation_loss_wizard">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="doc">
-                    <t t-call="sales_requisition.brac_sales_req_el_layout">
+<!--                    <t t-call="sales_requisition.brac_sales_req_el_layout">-->
+                    <t t-call="web.external_layout">
                         <style>
                             .page {
                             font-family: Arial;
