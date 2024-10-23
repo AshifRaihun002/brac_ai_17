@@ -12,7 +12,23 @@
         <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
             <div class="row border">
                 <div class="col-12">
-
+                    <table class="table table-bordered">
+                        <tbody>
+                            <tr>
+                                <td>User:
+                                    <t t-esc="env.user.name"/>
+                                </td>
+                                <td>Printing Date &amp; Time:
+                                    <t t-esc="current_time.strftime('%m-%d-%Y %I:%M %p')"/>
+                                </td>
+                                <td>Page:
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -53,7 +69,7 @@
                             <div class="row">
                                 <div class="col text-center">
                                     <h6>BRAC AI Enterprise</h6>
-                                    <p>JA-28/8, 12th Floor, Kaderia, Towser, Mohakhali, Dhaka-1212</p>
+                                    <p>Brac at 66</p>
                                     <p>Comparative Statement</p>
                                 </div>
                             </div>

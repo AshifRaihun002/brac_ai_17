@@ -109,15 +109,27 @@ class QuotationOrder(models.Model):
     def onchange_rfq_id(self):
         for rec in self:
             if rec.rfq_id:
-                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'evaluation_type': a.brac_evaluation_type,}] for a in rec.rfq_id.default_evaluation_criteria_ids]
-                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'evaluation_type': a.evaluation_type,}] for a in rec.rfq_id.additional_evaluation_criteria_ids]
+                rec.evaluation_criteria_ids = [
+                    [
+                        0, 0, {'name': a.name, 'evaluation_type': a.brac_evaluation_type}
+                     ] for a in rec.rfq_id.default_evaluation_criteria_ids
+                ]
+                rec.evaluation_criteria_ids = [
+                    [
+                        0, 0, {'name': a.name, 'evaluation_type': a.evaluation_type}
+                    ] for a in rec.rfq_id.additional_evaluation_criteria_ids
+                ]
 
-                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.default_tender_criteria_ids]
-                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.brac_tender_submission_id]
+                rec.tender_submission_criteria_ids = [
+                    [
+                        0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
+                    ] for a in rec.rfq_id.default_tender_criteria_ids
+                ]
+                rec.tender_submission_criteria_ids = [
+                    [
+                        0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
+                    ] for a in rec.rfq_id.brac_tender_submission_id
+                ]
 
     @api.depends('is_create_po')
     def compute_po_count(self):
@@ -161,11 +173,6 @@ class QuotationOrder(models.Model):
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
         return super(QuotationOrder, self).create(vals)
-
-    # def write(self, vals):
-    #     if self.state == 'done':
-    #         raise ValidationError("You can't delete Approved Quotation order")
-    #     return super(QuotationOrder, self).write(vals)
 
     def confirm(self):
         for record in self:
@@ -220,7 +227,6 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
                 'default_vendor_name': self.vendor_id.id,
-                'default_quotation_order_id': self.id,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,
@@ -255,7 +261,7 @@ class QuotationOrder(models.Model):
                 'default_vendor_name': self.vendor_id.id,
                 'default_line_ids': [
                     (0, 0, {
-                        'lot_id':line.lot_id.id,
+                        'lot_id': line.lot_id.id,
                         'product_id': line.product_id.id,
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
@@ -267,8 +273,7 @@ class QuotationOrder(models.Model):
         }
 
     def po_generate(self):
-        """Generate Purchase Order with send context
-        """
+        """Generate Purchase Order with send context """
         # Check framework agreement before create purchase order
         # fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
         if self.procurement_method == 'framework_purchase':

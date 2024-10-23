@@ -76,7 +76,6 @@
                     <table class="table table-bordered">
                         <tbody>
                             <tr>
-                                <td>Developed By. MISL</td>
                                 <td>User:
                                     <t t-esc="env.user.name"/>
                                 </td>
@@ -129,12 +128,12 @@
                         <div class="row">
                             <div class="col-3">
                                 <img width="120px" height="60px"
-                                     t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                     t-attf-src="/brac_procurement/static/src/logo.png"
                                      alt="Logo"/>
                             </div>
                             <div class="col-6 text-center" style="display:flex; align-items:center;">
-                                <p>BRAC Procurement Department</p>
-                                <p>BRAC Center</p>
+                                <p>Brac Ai Enterprice</p>
+                                <p>Brac at 66</p>
                                 <br/>
                                 <h4>Request For Quotation</h4>
                             </div>

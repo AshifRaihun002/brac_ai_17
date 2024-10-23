@@ -37,7 +37,6 @@
                     <table class="table table-bordered">
                         <tbody>
                             <tr>
-                                <td>Developed By. MISL</td>
                                 <td>User:
                                     <t t-esc="env.user.name"/>
                                 </td>
@@ -85,24 +84,18 @@
     <template id="report_purchase_order_template">
         <t t-call="brac_procurement.purchase_order_external_layout">
             <main>
-                <div class="page">
-                    <div class="row">
-                        <div class="col-12 text-center">
-                            <div class="col-3">
-                                <img width="120px" height="60px"
-                                     t-attf-src="/brac_procurement/static/src/logo.png"
-                                     alt="Logo"/>
-                            </div>
-                            <p>
-                                <b>
-                                    <br/>
-                                    BRAC AI Enterprise
-                                    <br/>
-                                    75 Mohakhali, Dhaka-1212
-                                    <br/>
-                                    <h2>Purchase Register Report</h2>
-                                </b>
-                            </p>
+                <div class="page o_content_pdf">
+                    <div class="row d-flex justify-content-between align-items-center">
+                        <div class="col-3">
+                            <img width="120px" height="60px" t-attf-src="/brac_procurement/static/src/logo.png"
+                                 alt="Logo"/>
+                        </div>
+                        <div class="col-5 text-center" style="display:flex; align-items:center;">
+                            <p>Brac Ai Enterprice</p>
+                            <p>Brac at 66</p>
+                            <h4>Purchase Register Report</h4>
+                        </div>
+                        <div class="col-4 text-right">
                         </div>
                     </div>
                     <div class="row">

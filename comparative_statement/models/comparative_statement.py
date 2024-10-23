@@ -65,38 +65,29 @@ class ComparativeStatement(models.Model):
     def update_position(self):
         # Sort the quotation lines by subtotal in ascending order
         if quotation_lines := self.quotation_ids:
-            # quotation_lines = vals['quotation_ids']
-            quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line.price_subtotal)
+
+            # first set position None to regenerate position
+            quotation_lines.write({'position': None})
+            # Filter out lines where vendor_status is 'non_responsive'
+            filtered_quotation_lines = quotation_lines.filtered(lambda line: line.vendor_status == 'responsive')
+
+            # Sort the filtered lines by price_subtotal
+            quotation_lines_sorted = sorted(filtered_quotation_lines, key=lambda line: line.price_subtotal)
 
             # Assign position based on sorted order
             for index, line in enumerate(quotation_lines_sorted):
                 line.position = num2words(index + 1, to='ordinal_num')
 
             # Set the lowest price and bidder from the first line
-            lowest_line = quotation_lines_sorted[0]  # First line after sorting
-            self.lowest_price = lowest_line.price_subtotal
-            self.lowest_bidder = lowest_line.vendor_id  # Assuming vendor_id is used
+            lowest_line = quotation_lines_sorted[0] if quotation_lines_sorted else None # First line after sorting
+            self.lowest_price = lowest_line.price_subtotal if lowest_line else 0.0
+            self.lowest_bidder = lowest_line.vendor_id if lowest_line else None # Assuming vendor_id is used
 
     @api.model
     def create(self, vals):
         """ Create a sequence for the student model """
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
-
-        # # Sort the quotation lines by subtotal in ascending order
-        # if 'quotation_ids' in vals:
-        #     quotation_lines = vals['quotation_ids']
-        #     quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
-        #
-        #     # Assign position based on sorted order
-        #     for index, line in enumerate(quotation_lines_sorted):
-        #         line[2]['position'] = num2words(index + 1, to='ordinal_num')
-        #
-        #     # Set the lowest price and bidder from the first line
-        #     lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
-        #     vals['lowest_price'] = lowest_line['price_subtotal']
-        #     vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
-
         return super(ComparativeStatement, self).create(vals)
 
     def write(self, vals):
@@ -230,7 +221,7 @@ class CSQuotationLine(models.Model):
     vat_and_ait = fields.Selection(
         [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
     )
-    position = fields.Char(string='Position', tracking=True)
+    position = fields.Char(string='Position', tracking=True, compute='update_positions', store=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     price_subtotal = fields.Float(string='Subtotal')
     cs_id = fields.Many2one('comparative.statement', string='CS')
@@ -243,6 +234,26 @@ class CSQuotationLine(models.Model):
         default='responsive',
         string='Vendor Status'
     )
+
+    @api.depends('vendor_status')
+    def update_positions(self):
+        # cs_line_ids = rec.cs_id.update_position()
+        cs_line_ids = self.cs_id.quotation_ids
+        cs_line_ids.write({'position': None})
+
+        filtered_quotation_lines = cs_line_ids.filtered(lambda line: line.vendor_status == 'responsive')
+
+        # Sort the filtered lines by price_subtotal
+        quotation_lines_sorted = sorted(filtered_quotation_lines, key=lambda line: line.price_subtotal)
+
+        # Assign position based on sorted order
+        for index, line in enumerate(quotation_lines_sorted):
+            line.write({'position': num2words(index + 1, to='ordinal_num')})
+
+        # Set the lowest price and bidder from the first line
+        lowest_line = quotation_lines_sorted[0] if quotation_lines_sorted else None  # First line after sorting
+        self.cs_id.lowest_price = lowest_line.price_subtotal if lowest_line else 0.0
+        self.cs_id.lowest_bidder = lowest_line.vendor_id if lowest_line else None  # Assuming vendor_id is used
 
     def view_quotation(self):
         return {
