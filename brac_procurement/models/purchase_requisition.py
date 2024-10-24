@@ -127,7 +127,11 @@ class PurchaseRequisitionLine(models.Model):
         compute='_compute_total_po_quantity',
         store=True,
     )
-    procurement_process_line_ids = fields.One2many('procurement.process.line', 'requisition_line_id', string='Procurement Process Lines')
+    procurement_process_line_ids = fields.One2many(
+        'procurement.process.line',
+        'requisition_line_id',
+        string='Procurement Process Lines'
+    )
 
     def unlink(self):
         for record in self:
@@ -469,9 +473,13 @@ class PurchaseRequisition(models.Model):
     process_ids = fields.Many2many('procurement.process', compute='compute_process_ids')
     process_count = fields.Integer(compute='compute_process_ids')
 
-    processing_status = fields.Selection([('pending', 'Pending'),
-                                          ('partial', 'Partial'),
-                                          ('done', 'Done')], compute='compute_process_ids')
+    processing_status = fields.Selection(
+        [
+            ('pending', 'Pending'),
+            ('partial', 'Partial'),
+            ('done', 'Done')
+        ], compute='compute_process_ids'
+    )
     is_review = fields.Boolean(string='Is Review', default=False)
 
     # @api.onchange('purchase_type')

@@ -41,7 +41,7 @@
                                     <t t-esc="env.user.name"/>
                                 </td>
                                 <td>Printing Date &amp; Time:
-                                    <t t-esc="current_time.strftime('%m-%d-%Y %I:%M %p')"/>
+                                    <t t-esc="current_time.strftime('%d/%m/%Y %I:%M %p')"/>
                                 </td>
                                 <td>Page:
                                     <span class="page"/>

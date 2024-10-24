@@ -609,8 +609,11 @@ class WitnessPerson(models.Model):
 
     partner_id = fields.Many2one('hr.employee', string='Witness Person')
     designation = fields.Many2one('hr.job', string='Job Position')
-    witness_type = fields.Selection([('self', 'Self'), ('vendor', 'Vendor'), ], string='Procurement Method',
-                                    tracking=True, default='self', required=True)
+    witness_type = fields.Selection(
+        [('self', 'Self'), ('vendor', 'Vendor'), ],
+        string='Procurement Method',
+        tracking=True, default='self', required=True
+    )
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
         string="Framework Agreement",
