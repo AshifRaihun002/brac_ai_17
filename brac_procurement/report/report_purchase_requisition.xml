@@ -172,6 +172,7 @@
                                     </td>
                                     <td>
 
+                                        <span t-field="line.stock_qty"/>
                                     </td>
                                     <td>
                                         <span t-field="line.remarks"/>
