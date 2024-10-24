@@ -330,11 +330,13 @@ class SalesRequisitionReportWizard(models.TransientModel):
             report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
         elif self.report_type == 'weekly':
         # elif self.report_type == 'weekly' and self.requisition_type:
             report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)

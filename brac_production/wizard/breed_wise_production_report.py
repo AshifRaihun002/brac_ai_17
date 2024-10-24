@@ -147,7 +147,8 @@ class BreedwiseProductionReportWizard(models.TransientModel):
             report = self.env.ref("brac_production.action_report_bull_production")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
     # xl-report : breed wise(monthly+daily)
     def print_xl_breed_report(self):
