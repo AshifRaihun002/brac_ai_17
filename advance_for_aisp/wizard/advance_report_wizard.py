@@ -134,4 +134,5 @@ class AdvanceWizard(models.TransientModel):
         report.sudo().write({"report_type": "qweb-pdf"})
 
         data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        # return report.report_action(self, data=data)
+        return report.report_action(self)
