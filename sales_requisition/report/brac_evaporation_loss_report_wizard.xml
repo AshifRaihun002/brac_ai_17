@@ -4,7 +4,9 @@
         <template id="report_brac_evaporation_loss_wizard">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="doc">
-                    <t t-call="sales_requisition.brac_sales_req_el_layout">
+                    <!--                    <t t-call="sales_requisition.brac_sales_req_el_layout">-->
+
+                    <t t-call="web.external_layout">
                         <style>
                             .page {
                             font-family: Arial;
@@ -51,10 +53,6 @@
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
                                         Evaporation Loss Report
                                     </h5>
-<!--                                    <p>-->
-<!--                                        <strong>Company:</strong>-->
-<!--                                        <t t-esc="doc.company_id.name"/>-->
-<!--                                    </p>-->
                                     <p>
                                         <strong>From:</strong>
                                         <t t-esc="doc.from_date"/>
@@ -65,124 +63,128 @@
                             </div>
 
 
-                            <div class="row mt-4">
-                                <t t-if="doc.is_monthly">
-<!--                                    <h3>Monthly Evaporation Loss Report</h3>-->
-                                    <t t-foreach="line['data'].items()" t-as="month_data">
-                                        <div>
-                                            <h4>
-                                                <t t-esc="month_data[0].capitalize()"/>
-                                            </h4>
-                                            <t t-foreach="month_data[1].items()" t-as="warehouse_data">
-                                                <h5>
-                                                    <t t-esc="warehouse_data[0]"/>
-                                                </h5>
-                                                <table class="table table-condensed">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Opening Stock</th>
-                                                            <th>Received LN2</th>
-                                                            <th>Total</th>
-                                                            <th>Distribution (Bull-Station)</th>
-                                                            <th>Distribution (ASC)</th>
-                                                            <th>Total Distribution</th>
-                                                            <th>Balance</th>
-                                                            <th>Evaporation Loss</th>
-                                                            <th>Evaporation Loss (%)</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('opening_stock', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('received_ln2', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('total', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('Distribution_Bull-station', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('Distribution_ASC', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('Distribution_Total', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('Balance', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('Evaporation_Loss', 0)"/>
-                                                            </td>
-                                                            <td>
-                                                                <t t-esc="warehouse_data[1].get('Evaporation_Loss_percentage', 0)"/>
-                                                                %
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </t>
-                                        </div>
+                            <div class="row mt-4" style="margin-left: auto; margin-right: auto;">
+                                <div class="col-12 text-center">
+                                    <t t-if="doc.is_monthly">
+                                        <h3 class="text-center">Monthly Evaporation Loss Report</h3>
+                                        <t t-foreach="line['data'].items()" t-as="month_data">
+                                            <div class="mx-auto">
+                                                <h4 clss="text-primary">
+                                                    <t t-esc="month_data[0].capitalize()"/>
+                                                </h4>
+                                                <t t-foreach="month_data[1].items()" t-as="warehouse_data">
+                                                    <h5>
+                                                        <t t-esc="warehouse_data[0]"/>
+                                                    </h5>
+                                                    <table class="table table-bordered">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Opening Stock</th>
+                                                                <th>Received LN2</th>
+                                                                <th>Total</th>
+                                                                <th>Distribution (Bull-Station)</th>
+                                                                <th>Distribution (ASC)</th>
+                                                                <th>Total Distribution</th>
+                                                                <th>Balance</th>
+                                                                <th>Evaporation Loss</th>
+                                                                <th>Evaporation Loss (%)</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('opening_stock', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('received_ln2', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('total', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('Distribution_Bull-station', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('Distribution_ASC', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('Distribution_Total', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('Balance', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('Evaporation_Loss', 0)"/>
+                                                                </td>
+                                                                <td>
+                                                                    <t t-esc="warehouse_data[1].get('Evaporation_Loss_percentage', 0)"/>
+                                                                    %
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </t>
+                                            </div>
+                                        </t>
                                     </t>
-                                </t>
 
 
-                                <t t-if="not doc.is_monthly">
-                                    <h3 class="text-center">Evaporation Loss Report (Overall)</h3>
-                                    <t t-foreach="line['data'].items()" t-as="warehouse_data">
-                                        <h5>
-                                            <t t-esc="warehouse_data[0]"/>
-                                        </h5>
-                                        <table class="table table-condensed">
-                                            <thead>
-                                                <tr>
-                                                    <th>Opening Stock</th>
-                                                    <th>Received LN2</th>
-                                                    <th>Total</th>
-                                                    <th>Distribution (Bull-Station)</th>
-                                                    <th>Distribution (ASC)</th>
-                                                    <th>Total Distribution</th>
-                                                    <th>Balance</th>
-                                                    <th>Evaporation Loss</th>
-                                                    <th>Evaporation Loss (%)</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1].get('opening_stock', 0)"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1].get('received_ln2', 0)"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1].get('total', 0)"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1]['Distribution_Bull-station']"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1]['Distribution_ASC']"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1]['Distribution_Total']"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1]['Balance']"/>
-                                                    </td>
-                                                    <td>
-                                                        <t t-esc="warehouse_data[1]['Evaporation_Loss']"/>
-                                                    </td>
-                                                    <td><t t-esc="warehouse_data[1]['Evaporation_Loss_percentage']"/>%
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
+                                    <t t-if="not doc.is_monthly">
+                                        <h3 class="text-center">Evaporation Loss Report (Overall)</h3>
+                                        <t t-foreach="line['data'].items()" t-as="warehouse_data">
+                                            <h5>
+                                                <t t-esc="warehouse_data[0]"/>
+                                            </h5>
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Opening Stock</th>
+                                                        <th>Received LN2</th>
+                                                        <th>Total</th>
+                                                        <th>Distribution (Bull-Station)</th>
+                                                        <th>Distribution (ASC)</th>
+                                                        <th>Total Distribution</th>
+                                                        <th>Balance</th>
+                                                        <th>Evaporation Loss</th>
+                                                        <th>Evaporation Loss (%)</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1].get('opening_stock', 0)"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1].get('received_ln2', 0)"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1].get('total', 0)"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1]['Distribution_Bull-station']"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1]['Distribution_ASC']"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1]['Distribution_Total']"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1]['Balance']"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1]['Evaporation_Loss']"/>
+                                                        </td>
+                                                        <td>
+                                                            <t t-esc="warehouse_data[1]['Evaporation_Loss_percentage']"/>
+                                                            %
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </t>
                                     </t>
-                                </t>
+                                </div>
                             </div>
                         </div>
                     </t>
@@ -268,9 +270,6 @@
                 </div>
             </div>
         </template>
-
-        <!-- Public api: layout to t-call from reports -->
-
         <template id="brac_sales_req_el_layout">
             <t t-if="not o" t-set="o" t-value="doc"/>
 
@@ -295,23 +294,21 @@
             </t>
         </template>
 
-
-        <record id="paperformat_brac_evaporation_loss_wizard" model="report.paperformat">
-            <field name="name">Evaporation Loss Wizard Report-PPF</field>
-            <field name="default" eval="True"/>
-            <field name="format">A4</field>
-            <field name="page_height">0</field>
-            <field name="page_width">0</field>
-            <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
-            <field name="margin_bottom">18</field>
-            <field name="margin_left">5</field>
-            <field name="margin_right">5</field>
-            <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
-            <field name="dpi">90</field>
-        </record>
-
+        <!--        <record id="paperformat_brac_evaporation_loss_wizard" model="report.paperformat">-->
+        <!--            <field name="name">Evaporation Loss Wizard Report-PPF</field>-->
+        <!--            <field name="default" eval="True"/>-->
+        <!--            <field name="format">A4</field>-->
+        <!--            <field name="page_height">0</field>-->
+        <!--            <field name="page_width">0</field>-->
+        <!--            <field name="orientation">Portrait</field>-->
+        <!--            <field name="margin_top">15</field>-->
+        <!--            <field name="margin_bottom">18</field>-->
+        <!--            <field name="margin_left">5</field>-->
+        <!--            <field name="margin_right">5</field>-->
+        <!--            <field name="header_line" eval="False"/>-->
+        <!--            <field name="header_spacing">0</field>-->
+        <!--            <field name="dpi">90</field>-->
+        <!--        </record>-->
 
         <record id="action_report_brac_evaporation_loss_wizard" model="ir.actions.report">
             <field name="name">Evaporation Loss Wizard Report</field>
@@ -319,10 +316,9 @@
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_brac_evaporation_loss_wizard</field>
             <field name="report_file">sales_requisition.report_brac_evaporation_loss_wizard</field>
-
             <field name="binding_model_id" ref="sales_requisition.model_evaporation_loss_report_wizard"/>
             <field name="binding_type">report</field>
-            <field name="paperformat_id" ref="sales_requisition.paperformat_brac_evaporation_loss_wizard"/>
+            <!--            <field name="paperformat_id" ref="sales_requisition.paperformat_brac_evaporation_loss_wizard"/>-->
         </record>
 
         <!--    for excel(update able): EL-Report-->

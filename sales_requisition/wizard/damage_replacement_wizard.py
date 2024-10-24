@@ -107,4 +107,5 @@ class DamageReplacementReportWizard(models.TransientModel):
         report = self.env.ref('sales_requisition.action_damage_replacement_report')
         report.sudo().write({"report_type": "qweb-pdf"})
         data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        # return report.report_action(self, data=data)
+        return report.report_action(self)

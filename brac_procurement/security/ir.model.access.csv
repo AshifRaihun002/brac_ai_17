@@ -197,4 +197,4 @@ access_req_delivery_manager,access_req_delivery_manager,brac_procurement.model_p
 access_single_source_template_manager,access_single_source_template_manager,brac_procurement.model_ssdp_template,base.group_user,1,0,0,0
 access_single_source_template_erp_manager,access_single_source_template_erp_manager,brac_procurement.model_ssdp_template,base.group_erp_manager,1,1,1,1
 
-
+access_req_review_wizard,access_req_review_wizard,brac_procurement.model_req_review_wizard,base.group_user,1,1,1,1

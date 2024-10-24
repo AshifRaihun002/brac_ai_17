@@ -14,7 +14,6 @@
                     <table class="table table-bordered">
                         <tbody>
                             <tr>
-                                <td>Developed By. MISL</td>
                                 <td>User:
                                     <t t-esc="env.user.name"/>
                                 </td>
@@ -72,8 +71,7 @@
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-6 text-center" style="display:flex; align-items:center;">
-                                    <p>FROM BPD-SSS</p>
-                                    <p>BRAC Center</p>
+                                    <p>Brac Ai Enterprice</p>
                                     <br/>
                                     <h4>Single Source Selection Request Form</h4>
                                 </div>

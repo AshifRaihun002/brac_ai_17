@@ -43,7 +43,7 @@
                                 name="create_ssdp"
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_single_source_request"/>
-                        <button string="Direct Purchase"
+                        <button string="PO Generate"
                                 invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'direct_purchase' or po_id !=False"
                                 name="po_generate"
                                 type="object"

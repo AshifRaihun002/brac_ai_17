@@ -63,7 +63,7 @@ class MarketReturn(models.Model):
         """
         # Find ASCs where the current user is the ASM
         permitted_dists = self.env['transfer.distribution'].search(
-            [('asc_id.asm_id.user_id.id', '=', self.env.user.id)])
+            ['|','|',('asc_id.asm_id.user_id.id', '=', self.env.user.id),('asc_id.rsm_id.user_id.id', '=', self.env.user.id),('asc_id.zsm_id.user_id.id', '=', self.env.user.id)])
         # Return domain that filters distributions related to those ASCs
         return [('id', 'in', permitted_dists.ids)]
 

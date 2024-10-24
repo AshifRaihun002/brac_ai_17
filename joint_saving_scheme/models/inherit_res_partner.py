@@ -51,7 +51,7 @@ class JSSInheritAISP(models.Model):
     def _compute_total_jss_amount(self):
         sale_order = self.env['sale.order'].sudo()
         for record in self:
-            sale_orders = sale_order.search([('partner_id', '=', record.id)])
+            sale_orders = sale_order.search([('partner_id', '=', record.id),('state', 'not in', ['cancel', 'draft'])])
             total_brac_contribution = sum(sale_orders.mapped('brac_contribution_jss'))
             total_aisp_contribution = sum(sale_orders.mapped('aisp_contribution_jss'))
             record.total_jss_amount = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
