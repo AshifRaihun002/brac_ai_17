@@ -96,6 +96,11 @@
                                 </tree>
                             </field>
                         </page>
+                        <page string="Single Source Justification">
+                            <group>
+                                <field name="ss_justification_ids" widget="many2many_checkboxes" string="Default Single Source Justifications"/>
+                            </group>
+                        </page>
                     </notebook>
                 </sheet>
                 <div class="oe_chatter">
