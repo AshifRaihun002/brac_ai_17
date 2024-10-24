@@ -25,7 +25,28 @@ class PurchaseOrder(models.Model):
                     'price_unit': line.price_unit,
                     'name': line.specification,
                     'quotation_line_id': line.id
-                }) for line in rec.quotation_order_id.qo_vender_ids]
+                }) for line in rec.quotation_order_id.qo_vender_ids if line.is_award is True]
+
+    def _check_quotation_award_status(self):
+        """Check if any purchase order line is linked to a non-awarded quotation line,
+        and ensure the procurement method is 'quotation_method'."""
+
+        for rec in self:
+            # Check if the procurement method is 'quotation_method'
+            if rec.quotation_order_id and rec.quotation_order_id.procurement_method == 'quotation_method':
+                for line in rec.order_line:
+                    # Check if the line is linked to a quotation and if it's not awarded
+                    if line.quotation_line_id.is_award is False:
+                        raise ValidationError(
+                            _("The line for the product '%s' is not awarded in the quotation order and cannot be added to the purchase order.") % line.product_id.display_name
+                        )
+
+
+    def write(self, vals):
+        """Override the write method to add validation."""
+        res = super(PurchaseOrder, self).write(vals)
+        self._check_quotation_award_status()  # Check award status before saving
+        return res
 
 
 class PurchaseOrderLine(models.Model):
