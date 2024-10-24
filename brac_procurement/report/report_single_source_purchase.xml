@@ -78,8 +78,7 @@
                                 <div class="col-3" style="font-size: 12px;text-align: center;">
                                     <img t-if="doc.name" class="float-right"
                                          style="width:300px;height:40px;"
-                                         t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
-                                                                width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
+                                         t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s'%('EAN13',doc.name,265,80)"/>
                                     <br/>
                                     <span t-field="doc.name"/>
                                     <br/>
