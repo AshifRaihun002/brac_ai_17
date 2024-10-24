@@ -37,6 +37,7 @@ class FrameworkAgreement(models.Model):
         string='Procurement Method', tracking=True, default='framework_purchase', required=True
     )
     contract_date = fields.Date(string='Contract Date', required=True, help='Contract Date.')
+    start_date = fields.Date(string='Agreement Start Date', required=True, help='Agreement Start Date.')
     end_date = fields.Date(string='Agreement End Date', required=True, help='Agreement End Date.')
     delivery_validity_period = fields.Integer(
         string='Delivery Validity Purchase Order', required=False,

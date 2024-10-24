@@ -79,6 +79,7 @@
                                    force_save="1"/>
                             <field name="contract_date" readonly="state=='done' or is_review==True" force_save="1"
                                    widget="date"/>
+                            <field name="start_date" readonly="state=='done'" force_save="1" widget="date"/>
                             <field name="end_date" readonly="state=='done'" force_save="1" widget="date"/>
                             <field name="vendor_name" options="{'no_create': True}" widget="vendor"
                                    readonly="state=='done' or is_review==True" force_save="1"

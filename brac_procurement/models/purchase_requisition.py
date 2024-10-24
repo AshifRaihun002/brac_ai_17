@@ -132,6 +132,18 @@ class PurchaseRequisitionLine(models.Model):
         'requisition_line_id',
         string='Procurement Process Lines'
     )
+    stock_qty = fields.Float(string='Stock Quantity', compute='get_sock_qty', store=True)
+
+    @api.depends('product_id', 'product_uom_qty')
+    def get_sock_qty(self):
+        """Get Product and Warehouse wise stock hand qty and store on REQ_lines"""
+        for rec in self:
+            warehouse_id = rec.requisition_id.warehouse_id.id
+            stock_quant_obj = rec.env['stock.quant'].sudo().search(
+                ['&', ('warehouse_id.id', '=', warehouse_id), ('product_id.id', '=', rec.product_id.id)]
+            )
+            if stock_quant_obj:
+                rec.stock_qty = stock_quant_obj.quantity
 
     def unlink(self):
         for record in self:
