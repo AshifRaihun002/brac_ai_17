@@ -15,10 +15,42 @@ class BracOrderLine(models.Model):
 
     # delivered_lot_ids =  fields.Many2many('stock.lot', 'brac_sale_reserved_lot_rel', domain="[('product_id','=',product_id)]", copy=False)
     is_ratio_done = fields.Boolean(string="Is ratio done",default=False)
+    is_free_product = fields.Boolean(string='Is Free Product', default=False)
+
 
 
 class BracOrder(models.Model):
     _inherit = 'sale.order'
+
+    def _apply_promotion(self):
+        # Iterate through promotions to check the conditions
+        promotions = self.env['product.promotion'].search([])
+
+        for order in self:
+            for promotion in promotions:
+                # Check if the main product is in the order with the required quantity
+                for line in order.order_line:
+                    if line.product_id.id == promotion.main_product_id.id and line.product_uom_qty >= promotion.required_quantity:
+                        # Apply all free products defined in the promotion
+                        for promo_line in promotion.promotion_products:
+                            # Check if the free product is already added to avoid duplication
+                            existing_free_line = order.order_line.filtered(
+                                lambda l: l.product_id.id == promo_line.product_id.id and l.is_free_product)
+                            if not existing_free_line:
+                                # Add the free product to the order
+                                self.env['sale.order.line'].create({
+                                    'order_id': order.id,
+                                    'product_id': promo_line.product_id.id,
+                                    'product_uom_qty': promo_line.free_quantity,
+                                    'price_unit': 0.0,
+                                    'is_free_product': True,
+                                })
+                            else:
+                                existing_free_line.write({
+                                    'product_uom_qty': promo_line.free_quantity+existing_free_line.product_uom_qty,
+
+                                })
+
 
 
 
@@ -127,7 +159,7 @@ class BracOrder(models.Model):
 
             need_to_move = (warehouse['total'] * total_product_qty) / ratio_sum
 
-            if need_to_move <= 0:
+            if need_to_move <= 1:
                 continue
 
             # Get the first quant in the list (ensure the list isn't empty)
@@ -173,10 +205,10 @@ class BracOrder(models.Model):
 
     def action_confirm(self):
         for rec in self:
-            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss)
+            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and  len(l.product_template_id.product_variant_ids))
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
-
+            rec._apply_promotion()
 
         return super().action_confirm()
