@@ -274,7 +274,7 @@
                                 <field name="quarantine_end_date"/>
                                 <field name="quarantine_shed_id" options="{'no_create_edit': True, 'no_create':True}}"
                                        domain="[('bull_station_id', '=', bull_station_id)]"/>
-                                <field name="quarantine_height"/>
+<!--                                <field name="quarantine_height"/>-->
                                 <field name="quarantine_bcs_score"/>
                                 <field name="transfer_regular_shed_id"
                                        options="{'no_create_edit': True, 'no_create':True}}"
@@ -376,6 +376,7 @@
                                     <field name="name"/>
                                     <field name="date_start"/>
                                     <field name="date_end"/>
+                                    <field name="day_count"/>
                                 </tree>
                             </field>
                         </page>
