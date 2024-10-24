@@ -328,7 +328,7 @@
 
 
         <record id="action_weekly_sales_order_report" model="ir.actions.report">
-            <field name="name">Brac Monthly Sales Report</field>
+            <field name="name">Brac Month-wise Weekly Sales Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_brac_weekly_sales_report_wizard</field>
