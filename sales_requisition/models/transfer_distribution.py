@@ -34,12 +34,15 @@ class TransferDistributionLine(models.Model):
     source_location = fields.Many2one('stock.location', related='transfer_id.source_location', string="Source Location")
     destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
                                            string="Destination Location")
-    sales_price = fields.Float(related='product_id.lst_price')
-    total_price = fields.Float(string='Total Price', compute='_compute_total_cost')
-    asc_id = fields.Many2one('misl.area.sales.center', related='transfer_id.asc_id', string='ASC')
-    zone_id = fields.Many2one('misl.zone', related='transfer_id.asc_id.zone_id', string='Zone')
-    region_id = fields.Many2one('misl.region', related='transfer_id.asc_id.region_id', string='Region')
+    sales_price = fields.Float(related='product_id.lst_price', readonly=False)
+    total_price = fields.Float(string='Total Price')
+    asc_id = fields.Many2one('misl.area.sales.center', string='ASC')
+    zone_id = fields.Many2one('misl.zone', string='Zone', related='asc_id.zone_id', store=True)
+    region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='asc_id.roadmap_id', store=True)
     transfer_date = fields.Date(related='transfer_id.transfer_date', string='Transfer Date')
+    semen_requisition_id = fields.Many2one('sales.requisition', string='Semen Requisition')
+    semen_requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line')
 
     @api.depends('demand_quantity', 'sales_price')
     def _compute_total_cost(self):

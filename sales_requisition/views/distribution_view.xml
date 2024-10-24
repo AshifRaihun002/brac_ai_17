@@ -80,6 +80,12 @@
                                         <field name="product_uom_id"/>
                                         <field name="sales_price" column_invisible="parent.type != 'semen_distribution'"/>
                                         <field name="total_price" column_invisible="parent.type != 'semen_distribution'"/>
+                                        <field name="asc_id" options="{'no_create': True}"/>
+                                        <field name="zone_id" options="{'no_create': True}"/>
+                                        <field name="region_id" options="{'no_create': True}"/>
+                                        <field name="roadmap_id" options="{'no_create': True}"/>
+                                        <field name="semen_requisition_id" readonly="1"/>
+                                        <field name="semen_requisition_line_id" readonly="1"/>
                                         <!--                                        <field name="source_location" invisible="1"/>-->
                                         <!--                                        <field name="destination_location" invisible="1"/>-->
                                     </tree>

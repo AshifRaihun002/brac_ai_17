@@ -67,6 +67,7 @@ class SalesRequisition(models.Model):
     aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='restrict', tracking=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", ondelete='restrict', tracking=True)
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True, store=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='asc_id.roadmap_id', store=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True, readonly=True)
     requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True, tracking=True)
     received_amount = fields.Float(string="Received Amount", tracking=True)
@@ -417,4 +418,20 @@ class SalesRequisition(models.Model):
             'res_model': 'stock.picking',
             'type': 'ir.actions.act_window',
             'res_id': transfer.id,
+        }
+
+    def generate_da_distribution(self):
+        if any(requisition.state != 'approved' for requisition in self):
+            raise UserError(_("You can only generate a distribution for approved requisitions!"))
+
+        return {
+            'name': _('Distribution Wizard'),
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'distribution.wizard',
+            'target': 'new',  # Opens in a modal popup
+            'context': {
+                'default_semen_requisition_ids': [(6, 0, self.ids)],
+                'active_ids': self.ids,
+            },
         }
