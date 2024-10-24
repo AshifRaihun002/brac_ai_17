@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.12',
+    'version': '17.0.0.13',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'mrp', 'brac_animal_profile', 'quality_control', 'quality_mrp', 'report_xlsx'],
@@ -39,6 +39,7 @@ Long description of module's purpose
         'views/quality_check_view.xml',
         'views/production_budget.xml',
         'views/brac_qc_view.xml',
+        'views/animal_profile_view.xml',
         'wizard/breed_wise_wizard_view.xml',
         'wizard/send_back_view.xml',
         'wizard/production_budget_wizard_view.xml',
