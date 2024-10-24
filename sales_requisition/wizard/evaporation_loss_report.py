@@ -77,11 +77,11 @@ class EvaporationLossReportWizard(models.TransientModel):
                               ('transfer_date', '<=', self.to_date)]
                     to_da = dist_sudo.search(domain + [('ln2_distribution_type', '=', 'to_da')])
                     to_da_ln2 = sum(to_da.mapped('distribution_line_ids').filtered(
-                        lambda x: x.product_id.is_ln2
+                        lambda x: x.product_id.is_ln2_product
                     ).mapped('transfer_quantity'))
                     to_asc = dist_sudo.search(domain + [('ln2_distribution_type', '=', 'to_asc')])
                     to_asc_ln2 = sum(to_asc.mapped('distribution_line_ids').filtered(
-                        lambda x: x.product_id.is_ln2
+                        lambda x: x.product_id.is_ln2_product
                     ).mapped('transfer_quantity'))
                     result[month_name][warehouse.name] = {
                         'Distribution_Bull-station': to_da_ln2,
@@ -120,11 +120,11 @@ class EvaporationLossReportWizard(models.TransientModel):
                           ('transfer_date', '<=', self.to_date)]
                 to_da = dist_sudo.search(domain + [('ln2_distribution_type', '=', 'to_da')])
                 to_da_ln2 = sum(to_da.mapped('distribution_line_ids').filtered(
-                    lambda x: x.product_id.is_ln2
+                    lambda x: x.product_id.is_ln2_product
                 ).mapped('transfer_quantity'))
                 to_asc = dist_sudo.search(domain + [('ln2_distribution_type', '=', 'to_asc')])
                 to_asc_ln2 = sum(to_asc.mapped('distribution_line_ids').filtered(
-                    lambda x: x.product_id.is_ln2
+                    lambda x: x.product_id.is_ln2_product
                 ).mapped('transfer_quantity'))
                 result[warehouse.name]['Distribution_Bull-station'] = to_da_ln2
                 result[warehouse.name]['Distribution_ASC'] = to_asc_ln2
