@@ -131,6 +131,7 @@ class FrameworkAgreement(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
+    is_review = fields.Boolean(string='Is Review', default=False)
     # quotation_order_id = fields.Many2one('cs.quotation.order')
 
     def action_get_po(self):
@@ -156,6 +157,7 @@ class FrameworkAgreement(models.Model):
                 is_erp_manager = True
 
             rec.is_user_approver = has_approval_access or is_erp_manager
+
     def po_generate(self):
         """Generate Purchase Order with send context
         """
@@ -397,23 +399,34 @@ class FrameworkAgreement(models.Model):
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
 
     def review(self):
-        for record in self:
-            if record.state == 'approval_pending':
-                raise ValidationError("You cannot take action Approval Data in 'approval_pending' stage")
-            elif record.state == 'done':
-                record.sudo().write({"state": "approval_pending"})
-                self.env['fp.approval.history'].create({
-                    'fp_id': record.id,
-                    'stage_id': record.stage_id.id,
-                    'user_id': self.env.user.id,
-                    'date': fields.Datetime.now(),
-                    'action_type': 'review',  # This could vary depending on your workflow
-                    'note': _("Record sent back for review.")
-                })
-
-            else:
-                raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Framework Agreement Review'),
+            'res_model': 'fa.review.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'requisition_id': self.id,
+            },
+        }
+        # for record in self:
+        #     if record.state == 'approval_pending':
+        #         raise ValidationError("You cannot take action Approval Data in 'approval_pending' stage")
+        #     elif record.state == 'done':
+        #         record.sudo().write({"state": "approval_pending"})
+        #         self.env['fp.approval.history'].create({
+        #             'fp_id': record.id,
+        #             'stage_id': record.stage_id.id,
+        #             'user_id': self.env.user.id,
+        #             'date': fields.Datetime.now(),
+        #             'action_type': 'review',  # This could vary depending on your workflow
+        #             'note': _("Record sent back for review.")
+        #         })
+        #
+        #     else:
+        #         raise ValidationError(
+        #             _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
 
     def approve_fp(self):
         for record in self:
@@ -516,6 +529,12 @@ class FrameworkAgreementLine(models.Model):
     )
     purchase_order_line_ids = fields.One2many('purchase.order.line', 'framework_agreement_line_id')
     total_po_qty = fields.Float(string='PO Quantity', compute='compute_total_po_qty', store=True)
+
+    def unlink(self):
+        for record in self:
+            if record.fp_id.is_review:
+                raise UserError("You cannot delete this record as it is under review.")
+        return super(FrameworkAgreementLine, self).unlink()
 
     @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.order_id.state')
     def compute_total_po_qty(self):

@@ -57,3 +57,48 @@ class ReqReviewWizard(models.TransientModel):
         }
         self.env['req.approval.history'].create(history_data)
         requisition.is_review = True
+
+
+class FAReviewWizard(models.TransientModel):
+    _name = 'fa.review.wizard'
+
+    note = fields.Text(string='Note')
+
+    def fa_review_wizard(self):
+        """Review wizard for Framework Agreement.
+        It will take note and state -> `approval_pending` and stage_id -> `1st option`.
+        REQ-`is_review` -> True.
+        And only access user will be edit lines `product price` only.
+        """
+
+        fa_id = self.env.context.get('active_id')
+        fa_obj = self.env['framework.agreement'].browse(fa_id)
+
+        approval_config = self.env["approval.config"].search([("approval_type", "=", 'fp')], limit=1)
+        if not approval_config:
+            raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+        first_stage = self.env['approval.line'].sudo().search(
+            [('config_id', '=', approval_config.id)],
+            order='sequence asc',
+            limit=1
+        )
+
+        if not first_stage:
+            raise UserError(_('No stages are defined for the requisition workflow.'))
+
+        # Reset the requisition to the first stage and back to draft
+        fa_obj.write({
+            'stage_id': first_stage.id,
+            'state': 'approval_pending'
+        })
+        # update history model with review note
+        self.env['fp.approval.history'].create({
+            'fp_id': fa_obj.id,
+            'stage_id': fa_obj.stage_id.id,
+            'user_id': self.env.user.id,
+            'date': fields.Datetime.now(),
+            'action_type': 'review',  # This could vary depending on your workflow
+            'note': self.note
+        })
+        fa_obj.is_review = True
