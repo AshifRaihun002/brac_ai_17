@@ -32,6 +32,7 @@
                             <t t-set="fetch_line" t-value="o.action_fetch_data()"/>
                             <t t-set="no_of_months" t-value="fetch_line['data']['selected_months']"/>
                             <t t-set="obj_line" t-value="fetch_line['data']['data_lines']"/>
+                            <!--                            <t t-esc="obj_line"/>-->
 
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
@@ -76,9 +77,10 @@
                                             <th class="text-center text-wrap" rowspan="3" valign="middle">Region</th>
                                             <th class="text-center text-wrap" rowspan="3" valign="middle">ASC Name</th>
                                             <!-- Dynamic month headers with calculated colspan -->
+                                            <!--                                            test-week-length:<t t-esc="fetch_line['data']['len_of_weeks']"/>-->
                                             <t t-foreach="no_of_months" t-as="month_name">
-                                                <t t-if="fetch_line['data']['len_of_weeks'].get(month_name)">
-                                                    <th t-attf-colspan="{{ fetch_line['data']['len_of_weeks'].get(month_name) * 3 }}"
+                                                <t t-if="fetch_line['data']['len_of_weeks'].get(month_name, [])">
+                                                    <th t-attf-colspan="{{ fetch_line['data']['len_of_weeks'].get(month_name, []) * 3 }}"
                                                         class="text-center" valign="middle" style="color: green;">
                                                         <strong t-esc="month_name.title()"/>
                                                     </th>
@@ -93,14 +95,15 @@
                                         <tr>
                                             <!-- Week sub-headers under each month -->
                                             <t t-foreach="no_of_months" t-as="month_name">
-                                                <t t-if="obj_line[month_name_index].get(month_name)">
+                                                <t t-if="month_name_index &lt; len(obj_line) and month_name in obj_line[month_name_index]">
                                                     <t t-set="w_line"
-                                                       t-value="obj_line[month_name_index].get(month_name)"/>
-                                                    <!-- <t t-esc="obj_line[month_name_index].get(month_name)"/> -->
-                                                    <t t-foreach="w_line['week_names']" t-as="week_name">
-                                                        <th colspan="3" class="text-center">
-                                                            <strong t-esc="week_name"/>
-                                                        </th>
+                                                       t-value="obj_line[month_name_index].get(month_name, [])"/>
+                                                    <t t-if="w_line and 'week_names' in w_line">
+                                                        <t t-foreach="w_line['week_names']" t-as="week_name">
+                                                            <th colspan="3" class="text-center">
+                                                                <strong t-esc="week_name"/>
+                                                            </th>
+                                                        </t>
                                                     </t>
                                                 </t>
                                             </t>
@@ -109,53 +112,53 @@
 
                                             <!-- Labels for Target, Achieve, Percentage for each week -->
 
-                                            <t t-foreach="no_of_months" t-as="month_name">
-                                                <t t-if="obj_line[month_name_index].get(month_name)">
-                                                    <t t-set="w_static_line"
-                                                       t-value="obj_line[month_name_index].get(month_name)"/>
-                                                    <t t-foreach="w_static_line['week_names']" t-as="week_stat_name">
-                                                        <th class="text-center text-wrap" valign="middle">Target-
-                                                            <span t-esc="week_stat_name"/>
-                                                        </th>
-                                                        <th class="text-center text-wrap" valign="middle">Achieve-
-                                                            <span t-esc="week_stat_name"/>
-                                                        </th>
-                                                        <th class="text-center text-wrap" valign="middle">%-
-                                                            <span t-esc="week_stat_name"/>
-                                                        </th>
-                                                    </t>
-                                                </t>
-                                            </t>
+                                            <!--                                            <t t-foreach="no_of_months" t-as="month_name">-->
+                                            <!--                                                <t t-if="obj_line[month_name_index].get(month_name, [])">-->
+                                            <!--                                                    <t t-set="w_static_line"-->
+                                            <!--                                                       t-value="obj_line[month_name_index].get(month_name, [])"/>-->
+                                            <!--                                                    <t t-foreach="w_static_line['week_names']" t-as="week_stat_name">-->
+                                            <!--                                                        <th class="text-center text-wrap" valign="middle">Target- -->
+                                            <!--                                                            <span t-esc="week_stat_name"/>-->
+                                            <!--                                                        </th>-->
+                                            <!--                                                        <th class="text-center text-wrap" valign="middle">Achieve- -->
+                                            <!--                                                            <span t-esc="week_stat_name"/>-->
+                                            <!--                                                        </th>-->
+                                            <!--                                                        <th class="text-center text-wrap" valign="middle">%- -->
+                                            <!--                                                            <span t-esc="week_stat_name"/>-->
+                                            <!--                                                        </th>-->
+                                            <!--                                                    </t>-->
+                                            <!--                                                </t>-->
+                                            <!--                                            </t>-->
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        <!-- Data rows for each line -->
-                                        <t t-foreach="obj_line" t-as="line">
-                                            <tr>
-                                                <!-- Serial number and zone/region/asc names -->
-                                                <td class="text-center text-wrap" t-esc="line['sl_no']"/>
-                                                <td class="text-center text-wrap" t-esc="line['zone']"/>
-                                                <td class="text-center text-wrap" t-esc="line['region']"/>
-                                                <td class="text-center text-wrap" t-esc="line['asc_name']"/>
+                                    <!--                                    <tbody>-->
+                                    <!--                                        &lt;!&ndash; Data rows for each line &ndash;&gt;-->
+                                    <!--                                        <t t-foreach="obj_line" t-as="line">-->
+                                    <!--                                            <tr>-->
+                                    <!--                                                &lt;!&ndash; Serial number and zone/region/asc names &ndash;&gt;-->
+                                    <!--                                                <td class="text-center text-wrap" t-esc="line['sl_no']"/>-->
+                                    <!--                                                <td class="text-center text-wrap" t-esc="line['zone']"/>-->
+                                    <!--                                                <td class="text-center text-wrap" t-esc="line['region']"/>-->
+                                    <!--                                                <td class="text-center text-wrap" t-esc="line['asc_name']"/>-->
 
-                                                <!-- Data for each week -->
-                                                <t t-foreach="no_of_months" t-as="month_name">
-                                                    <t t-foreach="line[month_name]['week_names']" t-as="week_name">
-                                                        <td>
-                                                            <span t-esc="line[month_name]['week_data'][week_name + '_target'] or 0.0"/>
-                                                        </td>
-                                                        <td>
-                                                            <span t-esc="line[month_name]['week_data'][week_name + '_achieve'] or 0.0"/>
-                                                        </td>
-                                                        <td>
-                                                            <span t-esc="line[month_name]['week_data'][week_name + '_percentage'] or 0.0"/>
-                                                            %
-                                                        </td>
-                                                    </t>
-                                                </t>
-                                            </tr>
-                                        </t>
-                                    </tbody>
+                                    <!--                                                &lt;!&ndash; Data for each week &ndash;&gt;-->
+                                    <!--                                                <t t-foreach="no_of_months" t-as="month_name">-->
+                                    <!--                                                    <t t-foreach="line[month_name]['week_names']" t-as="week_name">-->
+                                    <!--                                                        <td>-->
+                                    <!--                                                            <span t-esc="line[month_name]['week_data'][week_name + '_target'] or 0.0"/>-->
+                                    <!--                                                        </td>-->
+                                    <!--                                                        <td>-->
+                                    <!--                                                            <span t-esc="line[month_name]['week_data'][week_name + '_achieve'] or 0.0"/>-->
+                                    <!--                                                        </td>-->
+                                    <!--                                                        <td>-->
+                                    <!--                                                            <span t-esc="line[month_name]['week_data'][week_name + '_percentage'] or 0.0"/>-->
+                                    <!--                                                            %-->
+                                    <!--                                                        </td>-->
+                                    <!--                                                    </t>-->
+                                    <!--                                                </t>-->
+                                    <!--                                            </tr>-->
+                                    <!--                                        </t>-->
+                                    <!--                                    </tbody>-->
                                 </table>
                             </div>
                         </div>
