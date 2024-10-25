@@ -41,13 +41,13 @@ class BracOrder(models.Model):
                                 self.env['sale.order.line'].create({
                                     'order_id': order.id,
                                     'product_id': promo_line.product_id.id,
-                                    'product_uom_qty': promo_line.free_quantity,
+                                    'product_uom_qty': promo_line.free_quantity * line.product_uom_qty,
                                     'price_unit': 0.0,
                                     'is_free_product': True,
                                 })
                             else:
                                 existing_free_line.write({
-                                    'product_uom_qty': promo_line.free_quantity+existing_free_line.product_uom_qty,
+                                    'product_uom_qty': promo_line.free_quantity * existing_free_line.product_uom_qty,
 
                                 })
 
