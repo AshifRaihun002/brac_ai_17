@@ -20,6 +20,12 @@ class ASCRoadmapConf(models.Model):
 #     _inherit = 'misl.roadmap'
 #
 #     asc_ids = fields.One2many('misl.area.sales.center', 'roadmap_id', string='Area Sales Centers', store=True)
+class UnionInherit(models.Model):
+    _inherit = 'misl.union'
+    _description = 'Union configuration in roadmap_conf'
+
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+
 
 class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
@@ -58,9 +64,15 @@ class AreaSalesCenter(models.Model):
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',
                                                readonly=True)
 
+    union_ids =fields.One2many('misl.union', 'asc_id', string='Unions')
     # Other fields
-    number_of_union = fields.Integer(string='Number of Unions')
-    number_of_union_covered = fields.Integer(string='Number of Unions Covered')
+    number_of_union = fields.Integer(string='Number of Unions',compute='_compute_union_numbers')
+
+    @api.depends('union_ids')
+    def _compute_union_numbers(self):
+        for record in self:
+            record.number_of_union = len(record.union_ids)
+
 
     number_of_cattle = fields.Integer(string='Number of Cattle')
     number_of_goat = fields.Integer(string='Number of Goats')

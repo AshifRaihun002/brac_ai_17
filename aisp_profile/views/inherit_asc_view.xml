@@ -11,6 +11,10 @@
                 <xpath expr="//field[@name='number_of_semen_container']" position="after">
                     <field name="number_of_AISP" string="Number of AISP"/>
                 </xpath>
+                <xpath expr="//field[@name='number_of_union']" position="after">
+                    <field name="number_of_union_covered" string="Number of Unions Covered"/>
+                </xpath>
+
             </field>
         </record>
     </data>

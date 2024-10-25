@@ -110,6 +110,7 @@
             <tree string="District">
                 <field name="name" string="District Name"/>
                 <field name="division_id" string="Division"/>
+                <field name="region_id" string="Region"/>
             </tree>
         </field>
     </record>
@@ -121,7 +122,7 @@
             <tree string="Thana">
                 <field name="name" string="Thana Name"/>
                 <field name="district_id" string="District"/>
-                <field name="division_id" string="Division"/>
+                <field name="region_id" string="Region"/>
             </tree>
         </field>
     </record>
@@ -164,7 +165,7 @@
         <field name="view_id" ref="view_division_tree"/>
     </record>
     <record id="action_misl_thana" model="ir.actions.act_window">
-        <field name="name">Thana</field>
+        <field name="name">Upozilla</field>
         <field name="res_model">misl.thana</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_thana_tree"/>

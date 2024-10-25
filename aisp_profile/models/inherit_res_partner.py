@@ -6,11 +6,13 @@ class InheritASC(models.Model):
 
     aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
     number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered', store=True)
-
+    number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered', store=True)
     @api.depends('aisp_ids')
     def _calculated_aisp_covered(self):
         for rec in self:
             rec.number_of_AISP = len(rec.aisp_ids)
+            unions_list = rec.aisp_ids.union_id.ids
+            rec.number_of_union_covered = len(list(set(unions_list)))
 
 
 class AISP(models.Model):
