@@ -6,15 +6,17 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/group[@name='sale_header']/group[@name='order_details']" position="after">
-                <group name="insurance_premium">
-                    <field name="aisp_insurance_amount"/>
-                    <field name="brac_insurance_amount"/>
+                <field name="is_aisp" invisible="1"/>
+                <group name="insurance_premium" invisible="not is_aisp">
+                    <field name="aisp_insurance_amount" invisible="not is_aisp"/>
+                    <field name="brac_insurance_amount" invisible="not is_aisp"/>
                 </group>
             </xpath>
             <div name="so_button_below_order_lines" position="inside">
                 <button
                         string="Add Insurance"
                         name="action_apply_insurance"
+                        invisible="not is_aisp"
                         type="object"/>
             </div>
         </field>
@@ -25,8 +27,9 @@
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//tree/field[@name='company_id'][2]" position="after">
-                <field name="aisp_insurance_amount" optional="show" invisible="aisp_insurance_amount == 0"/>
-                <field name="brac_insurance_amount" optional="show" invisible="brac_insurance_amount == 0"/>
+                <field name="is_aisp" invisible="1"/>
+                <field name="aisp_insurance_amount" optional="show" invisible="aisp_insurance_amount == 0 or not is_aisp"/>
+                <field name="brac_insurance_amount" optional="show" invisible="brac_insurance_amount == 0 or not is_aisp"/>
             </xpath>
         </field>
     </record>

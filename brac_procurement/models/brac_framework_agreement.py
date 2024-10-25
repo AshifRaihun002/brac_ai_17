@@ -1,8 +1,9 @@
 import re
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
 from datetime import datetime
 from markupsafe import Markup
+
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
 
 
 class FrameworkAgreement(models.Model):
@@ -126,7 +127,11 @@ class FrameworkAgreement(models.Model):
     v_designation = fields.Char(string='Job Position:')
     v_department = fields.Char(string='Department:')
     vendor_company = fields.Char(string='Company Name:')
-    quotation_order_id = fields.Many2one('cs.quotation.order')
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
+    # quotation_order_id = fields.Many2one('cs.quotation.order')
 
     def action_get_po(self):
         self.ensure_one()
@@ -139,6 +144,18 @@ class FrameworkAgreement(models.Model):
             'context': "{'create': False}"
         }
 
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
     def po_generate(self):
         """Generate Purchase Order with send context
         """
@@ -431,7 +448,7 @@ class FrameworkAgreement(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -441,6 +458,8 @@ class FrameworkAgreement(models.Model):
 
                 # Create the approval history record
                 self.env['fp.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # record.line_ids.state = 'done'
@@ -477,14 +496,16 @@ class FrameworkAgreementLine(models.Model):
     lot_id = fields.Many2one(
         'request.for.quotation.line', string='RFQ LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
+    rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
+
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
-    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
+    # qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    # qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
         string="Framework Agreement",
@@ -493,6 +514,13 @@ class FrameworkAgreementLine(models.Model):
         index=True,
         copy=False
     )
+    purchase_order_line_ids = fields.One2many('purchase.order.line', 'framework_agreement_line_id')
+    total_po_qty = fields.Float(string='PO Quantity', compute='compute_total_po_qty', store=True)
+
+    @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.order_id.state')
+    def compute_total_po_qty(self):
+        for rec in self:
+            rec.total_po_qty  = sum(line.product_qty for line in rec.purchase_order_line_ids if line.order_id.state != 'cancel')
 
     @api.depends('product_id')
     def _compute_uom_id(self):

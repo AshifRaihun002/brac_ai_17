@@ -99,8 +99,15 @@ class PurchaseDeliveryScheduleWizard(models.TransientModel):
 
     def action_delivery_schedule(self):
         self.ensure_one()
-        # Get the context and other required data
-        context = self.env.context
+
+        # Check if delivery_qty is within allowed limits
+        if self.quantity <= 0:
+            raise ValidationError(_("Delivery quantity must be greater than zero."))
+
+        # Ensure that delivery_qty does not exceed the remaining quantity
+        if self.quantity > self.order_line.remaining_qty:
+            raise ValidationError(_("Delivery quantity exceeds the available quantity!"))
+
         # Create delivery schedule
         self.env['purchase.delivery.schedule'].create({
             'purchase_id': self.purchase_id.id,

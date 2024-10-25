@@ -1,3 +1,5 @@
 # -*- coding: utf-8 -*-
 
-from . import account_asset, account_move
+from . import account_asset
+from . import asset_wip
+from . import account_move

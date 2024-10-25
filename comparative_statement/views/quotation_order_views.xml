@@ -6,51 +6,53 @@
         <field name="arch" type="xml">
             <form delete="false">
                 <header>
+                    <field name="procurement_method" invisible="1"/>
+                    <field name="need_update" invisible="1"/>
                     <button string="Confirm" name="confirm" type="object"
                             class="oe_hightlight btn btn-primary"
                             invisible="state not in ('draft')"/>
                     <button string="Approve" name="approved" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state not in ('confirm')"/>
+                            invisible="state not in ('confirm')" groups="comparative_statement.group_qo_manager"/>
                     <button string="Cancel" name="cancel" type="object"
-                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"/>
+                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel')" groups="comparative_statement.group_qo_manager"/>
                     <button string="Price Negotiation" name="price_negotiation" type="object"
-                            class="oe_hightlight btn btn-info" invisible="state in ('cancel')"/>
+                            class="oe_hightlight btn btn-info" invisible="state in ('draft','cancel')" groups="comparative_statement.group_qo_request"/>
                     <button string="PO Generate" name="po_generate" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0"/>
+                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') or po_count > 0 or procurement_method=='framework_purchase'" groups="comparative_statement.group_qo_manager"/>
                     <button string="Create FA" name="create_fa" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
+                            class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
-                            class="oe_hightlight btn btn-primary" invisible="state not in ('done') and rfq_id.procurement_method != 'framework_purchase'"/>
-                    <field name="state" widget="statusbar"
-                           statusbar_visible="draft,confirm,done"
-                           readonly="1"/>
+                            class="oe_hightlight btn btn-primary" invisible="state != 'done' or procurement_method not in ('ltm', 'otm')" groups="comparative_statement.group_qo_manager"/>
+                    <button string="Update CS" name="update_cs" type="object" class="oe_highlight btn-info"
+                        invisible="state not in ('done') or not need_update" groups="comparative_statement.group_cs_request"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done" readonly="1"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button string="Purchase Order" class="oe_stat_button" type="object" icon="fa-file-text"
-                                name="action_get_po">
+                                name="action_get_po" invisible="po_count==0">
                             <field string="Purchase Order" name="po_count" widget="statinfo"/>
                         </button>
                         <button string="Framework Agreement" class="oe_stat_button" type="object" icon="fa-list"
-                                name="fa_get_action">
+                                name="fa_get_action" invisible="state != 'done' or procurement_method != 'framework_purchase'">
 <!--                            <field string="PO Count" name="po_count" widget="statinfo"/>-->
                         </button>
                     </div>
                     <group>
                         <field name="name"/>
                         <field name="rfq_id" readonly="1" force_save="1"/>
-                        <field name="vendor_id" widget="many2one_avatar_user"/>
-                        <field name="partner_ref"/>
-                        <field name="expected_delivery_date"/>
-                        <field name="payment_terms"/>
+                        <field name="vendor_id" widget="many2one_avatar_user" domain="[('is_vendor', '=', True)]" readonly="state in ('done', 'cancel')"/>
+                        <field name="partner_ref" readonly="state in ('done', 'cancel')"/>
+                        <field name="expected_delivery_date" readonly="state in ('done', 'cancel')"/>
+                        <field name="payment_terms" readonly="state in ('done', 'cancel')"/>
                         <field name="position" invisible="1"/>
                         <field name="po_count" invisible="1"/>
                         <field name="is_create_po" invisible="1"/>
                     </group>
                     <notebook>
                         <page string="Quotation">
-                            <field name="qo_vender_ids">
+                            <field name="qo_vender_ids" readonly="state in ('done', 'confirm', 'cancel')">
                                 <tree editable="bottom">
                                     <field name="rfq_id" column_invisible="1"/>
                                     <field name="rfq_line_ids" column_invisible="1"/>
@@ -60,10 +62,12 @@
                                     <field name="specification" readonly="1" force_save="1"/>
                                     <field name="product_qty"/>
                                     <field name="unit_of_measure" readonly="1" force_save="1"/>
-                                    <field name="price_unit"/>
+                                    <field name="price_unit" readonly="parent.state != 'draft'"/>
                                     <field name="vat_and_ait"/>
-                                    <field name="tax_ids" widget="many2many_tags"/>
                                     <field name="price_subtotal" readonly="1" force_save="1"/>
+                                    <field name="status"/>
+                                    <field name="cs_status"/>
+                                    <field name="is_award" readonly="1" force_save="1"/>
                                 </tree>
                             </field>
                         </page>
@@ -80,20 +84,24 @@
                         </page>
                         <page string="Evaluation Criteria">
                             <group>
-                                <!-- Field for Default Submission Criteria (read-only) -->
-                                <field name="default_evaluation_criteria_ids">
-                                    <tree editable="bottom">
+                                <field name="evaluation_criteria_ids">
+                                    <tree editable="bottom" create="False">
                                         <field name="name"/>
-                                        <field name="brac_evaluation_type"/>
+                                        <field name="evaluation_type"/>
+                                        <field name="received"/>
+                                        <field name="attachment_id"/>
                                     </tree>
                                 </field>
-
-                                <!-- Field for Evaluation Criteria (read-only) -->
-                                <field name="brac_evaluation_id">
-                                    <tree editable="bottom">
+                            </group>
+                        </page>
+                        <page string="Tender Submission Criteria">
+                            <group>
+                                <field name="tender_submission_criteria_ids">
+                                    <tree editable="bottom" create="False">
                                         <field name="name"/>
-                                        <field name="brac_evaluation_type"/>
-                                        <field name="select"/>
+                                        <field name="tender_submission_type"/>
+                                        <field name="received"/>
+                                        <field name="attachment_id"/>
                                     </tree>
                                 </field>
                             </group>
@@ -127,6 +135,29 @@
         <field name="res_model">cs.quotation.order</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_quotation_order_tree"/>
+    </record>
+
+
+    <record id="framework_agreement_form_inherit" model="ir.ui.view">
+        <field name="name">Framework Agreement Line</field>
+        <field name="model">framework.agreement</field>
+        <field name="inherit_id" ref="brac_procurement.view_framework_agreement_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='vendor_contract_person_phone']" position="after">
+                <field name="quotation_order_id" widget="many2one" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='vendor_name']" position="attributes">
+                <attribute name="readonly">quotation_order_id != False</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
+                <field name="qo_id" column_invisible="1" force_save="1"/>
+                <field name="qo_line_id" column_invisible="1" force_save="1"/>
+            </xpath>
+
+        </field>
     </record>
 
 </odoo>

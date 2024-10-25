@@ -13,6 +13,8 @@
                     <field name="department_name"/>
                     <field name="requisition_date"/>
                     <field name="state"/>
+                    <field name="stage_id"/>
+                    <field name="processing_status"/>
                 </tree>
             </field>
         </record>
@@ -24,7 +26,7 @@
             <field name="arch" type="xml">
                 <form string="Purchase Requisition">
                     <header>
-                        <field name="stage_domain" invisible="1"/>
+<!--                        <field name="purchase_type" invisible="1"/>-->
                         <field name="stage_id"
                                widget="statusbar"/>
 
@@ -42,61 +44,94 @@
                         <button string="Approve"
                                 name="approve_requisition"
                                 type="object"
-                                class="oe_highlight" invisible="state in ('done', 'cancel')"/>
+                                class="oe_highlight" invisible="state in ('draft', 'done', 'cancel') or not is_user_approver" groups="brac_procurement.group_purchase_requisition_manager"/>
+                        <button string="Confirm"
+                                name="confirm_requisition"
+                                type="object"
+                                class="oe_highlight" invisible="state in ('approval_pending', 'cancel', 'done')" groups="brac_procurement.group_purchase_requisition_request"/>
                         <button name="send_back_note"
                                 string="Send Back"
                                 type="object"
                                 class="btn btn-warning"
-                                invisible="state in ('draft','done', 'cancel') or not is_user_approver"/>
+                                invisible="state in ('draft','done', 'cancel') or not is_user_approver" groups="brac_procurement.group_purchase_requisition_manager"/>
+
+                        <button name="review_requisition"
+                                string="Review"
+                                type="object"
+                                class="btn btn-warning"
+                                invisible="state not in ('done') or not is_user_approver" groups="brac_procurement.group_purchase_requisition_manager"/>
                         <button string="Cancel"
-                                invisible="state in ('confirm','in_progress','done', 'cancel')"
+                                invisible="state in ('done', 'cancel') or not is_user_approver"
                                 name="action_approval_cancel"
                                 type="object"
-                                class="oe_highlight btn btn-danger" status="confirm"/>
-                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"
-                                class="oe_highlight btn btn-danger"/>
+                                class="oe_highlight btn btn-danger" status="confirm" groups="brac_procurement.group_purchase_requisition_manager"/>
+<!--                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"-->
+<!--                                class="oe_highlight btn btn-danger"/>-->
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
                     </header>
                     <sheet readonly="state == 'done'">
+                        <div class="oe_button_box" name="button_box">
+                            <field name="rfq_count" invisible="1"/>
+                            <field name="process_count" invisible="1"/>
+                        <button string="RFQ" class="oe_stat_button" type="object" icon="fa-file-text"
+                                name="get_rfq_action" invisible="rfq_count == 0">
+                            <field name="rfq_count" widget="statinfo" string="RFQ(s)" help="RFQ"/>
+                        </button>
+
+                            <button string="Process" class="oe_stat_button" type="object" icon="fa-file-text" groups="brac_procurement.group_procurement_process_user"
+                                name="get_pp_action" invisible="process_count == 0">
+                            <field name="process_count" widget="statinfo" string="Process(s)" help="RFQ"/>
+                        </button>
+
+                    </div>
                         <group>
-                            <field name="name"/>
-                            <field name="initiator"/>
-                            <field name="purchase_type" widget="radio"/>
-                            <field name="department_name"/>
-                            <field name="company_id"/>
+                            <group>
+                                <field name="name"/>
+                                <field name="initiator" readonly="1" force_save="1"/>
+                                <field name="purchase_type" widget="radio"
+                                       readonly="state in ('approval_pending', 'done','cancel','in_progress')"
+                                       force_save="1"/>
+                                <field name="department_name" readonly="1" force_save="1"/>
+                                <field name="company_id" readonly="1" force_save="1"/>
+                            </group>
+                            <group>
+                                <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
+                                <field name="requisition_date"/>
+                                <field name="is_review" invisible="1"/>
+                                <field name="remarks" readonly="state in ('done', 'cancel')"/>
+                                <field name="processing_status"/>
+                            </group>
                         </group>
 
-                        <group>
-                            <field name="requisition_date"/>
-                        </group>
-                        <group>
-                            <field name="remarks" readonly="state == 'done'"/>
-                        </group>
                         <notebook>
                             <page string="Purchase Requisition Lines">
                                 <field name="line_ids" widget="section_and_note_one2many"
-                                       readonly="state in ('done', 'cancel')">
-                                    <tree editable="bottom" create="true" edit="true" delete="false"
+                                       readonly="state in ('done', 'cancel') or (state == 'approval_pending' and not is_user_approver)">
+                                    <tree editable="bottom" create="true" edit="true"
                                           readonly="state == 'done'">
-                                        <field name="budget_code"/>
-                                        <field name="product_id"/>
-                                        <field name="specification" readonly="state == 'done'"/>
-                                        <field name="product_uom_qty"/>
-                                        <field name="po_product_qty" readonly="1" force_save="1" optional="hide"/>
-                                        <field name="po_rec_qty" readonly="1" force_save="1" optional="hide"/>
-                                        <field name="rfq_product_qty" readonly="1" force_save="1" optional="hide"/>
+                                        <field name="budget_code" column_invisible="1"/>
+                                        <field name="product_id" readonly="parent.is_review == True" force_save="1"/>
+                                        <field name="specification" readonly="state == 'done' or parent.is_review == True" force_save="1"/>
+                                        <field name="uom_category_id" column_invisible="1" readonly="parent.is_review == True" force_save="1"/>
+                                        <field name="uom_id" domain="[('category_id', '=', uom_category_id)]" string="UOM" readonly="parent.is_review == True" force_save="1"/>
+                                        <field name="product_uom_qty" readonly="parent.is_review == True" force_save="1"/>
+                                        <field name="rfq_product_qty" readonly="1" force_save="1" optional="show" string="RFQ Qty"/>
+                                        <field name="po_quantity" string="PO Qty"/>
+                                        <field name="po_rec_qty" readonly="1" force_save="1" optional="show" string="Received Qty"/>
+<!--                                        <field name="po_product_qty" readonly="1" force_save="1" optional="hide"/>-->
+
+
                                         <field name="rfq_selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remaining_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="price_unit" readonly="state == 'done'" force_save="1"/>
-                                        <field name="uom_id"/>
-                                        <field name="remarks"/>
-                                        <field name="subtotal" readonly="1"/>
+                                        <field name="subtotal" readonly="1" force_save="1"/>
+                                        <field name="remarks" readonly="parent.is_review == True" force_save="1"/>
                                         <field name="state" column_invisible="True"/>
                                         <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
-                                                icon="fa-building"/>
+                                                icon="fa-building" invisible="parent.state in ('done', 'cancel') or (parent.state == 'approval_pending' and not parent.is_user_approver) or parent.is_review == True" groups="brac_procurement.group_purchase_requisition_request"/>
                                     </tree>
                                     <form>
                                         <group>
@@ -114,7 +149,7 @@
                             <page string="Delivery Schedule">
                                 <!-- Add fields or elements for the first extra tab here -->
 
-                                <field name="delivery_schedule_ids" readonly="state=='done'">
+                                <field name="delivery_schedule_ids" readonly="state in ('done', 'cancel') or (state == 'approval_pending' and not is_user_approver) or is_review == True">
                                     <tree create="false">
                                         <field name="product_id"/>
                                         <field name="uom_id"/>
@@ -169,6 +204,7 @@
                     <field name="requisition_date"/>
                     <field name="budget_code"/>
                     <field name="state"/>
+                    <field name="stage_id"/>
                     <!-- <field name="procurement_mathod"/>-->
                 </search>
             </field>
@@ -204,18 +240,18 @@
         <menuitem id="menu_purchase_requisition_root" name="REQ"
                   web_icon="brac_procurement,static/description/purchase.png" sequence="10"/>
         <menuitem id="menu_purchase_requisition" name="Purchase Requisitions" parent="purchase.menu_purchase_root"
-                  action="action_purchase_requisition" sequence="12"/>
+                  action="action_purchase_requisition" sequence="1"/>
 
         <menuitem id="menu_purchase_requisition_config" name="Configuration" parent="menu_purchase_requisition_root"
                   sequence="20"/>
 
-        <menuitem id="menu_purchase_requisition_all"
+        <menuitem id="menu_purchase_requisition_all" action="action_purchase_requisition"
                   name="Purchase"
                   parent="brac_requisition.brac_requisition_root_menu"
                   sequence="10"/>
 
         <!--        Submenu for REQ Approval Config under Configuration-->
-        <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"
-                  action="action_req_approval" sequence="11"/>
+<!--        <menuitem id="menu_req_approval_config" name="REQ Approval Config" parent="purchase.menu_purchase_config"-->
+<!--                  action="action_req_approval" sequence="11"/>-->
     </data>
 </odoo>

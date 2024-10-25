@@ -98,4 +98,12 @@ class MilkProductionReportWizard(models.TransientModel):
         report = self.env.ref('brac_animal_profile.action_report_milk_production')
         report.sudo().write({"report_type": "qwb-pdf"})
         data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        # return report.report_action(self, data=data)
+        return report.report_action(self)
+
+    def print_excel_milk_production_report(self):
+        report = self.env.ref('brac_animal_profile.action_xl_report_milk_production')
+        data = self.action_fetch_data()
+        action = report.report_action(self, data=data)
+        action.update({'close_on_report_download': True})
+        return action

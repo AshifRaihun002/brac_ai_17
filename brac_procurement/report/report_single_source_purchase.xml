@@ -14,12 +14,11 @@
                     <table class="table table-bordered">
                         <tbody>
                             <tr>
-                                <td>Developed By. MISL</td>
                                 <td>User:
                                     <t t-esc="env.user.name"/>
                                 </td>
                                 <td>Printing Date &amp; Time:
-                                    <t t-esc="current_time"/>
+                                    <t t-esc="current_time.strftime('%m-%d-%Y %I:%M %p')"/>
                                 </td>
                                 <td>Page:
                                     <span class="page"/>
@@ -50,9 +49,9 @@
             </t>
         </t>
 
-        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
-            <t t-out="0"/>
-        </t>
+<!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+<!--            <t t-out="0"/>-->
+<!--        </t>-->
         <t t-else="else" t-call="brac_procurement.single_source_purchase_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -72,12 +71,11 @@
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-6 text-center" style="display:flex; align-items:center;">
-                                    <p>FROM BPD-SSS</p>
-                                    <p>BRAC Center</p>
+                                    <p>Brac Ai Enterprice</p>
                                     <br/>
                                     <h4>Single Source Selection Request Form</h4>
                                 </div>
-                                <div class="col-4 text-right" style="font-size: 12px;">
+                                <div class="col-3" style="font-size: 12px;text-align: center;">
                                     <img t-if="doc.name" class="float-right"
                                          style="width:300px;height:40px;"
                                          t-att-src="'report/barcode/?barcode_type=%s&amp;value=%s&amp;
@@ -103,7 +101,7 @@
                             </p>
                             <p>
                                 <strong>Designation:</strong>
-                                <t t-esc="doc.designation.name"/>
+                                <t t-esc="doc.job_position"/>
                             </p>
                             <!--                            <p>-->
                             <!--                                <strong>Purcahse Type:</strong>-->
@@ -220,7 +218,14 @@
                                 Single Source Selection Basis Template
                             </h3>
                             <div>
-                                <t t-esc="doc.basis_for_supplier_selection"/>
+                                <span>
+                                   <strong>Please Prove below further explanation/details/commentary to justify the request:</strong>
+                                    <t t-esc="doc.justification_document"/>
+                                </span>
+                                <spa>
+                                   <strong>Basis For Supplier Selection</strong>
+                                    <t t-esc="doc.basis_for_supplier_selection"/>
+                                </spa>
                                 <br/>
 
                             </div>

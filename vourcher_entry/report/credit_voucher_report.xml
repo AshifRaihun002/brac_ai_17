@@ -1,4 +1,5 @@
 <odoo>
+
     <template id="voucher_entry_external_layout_standard">
 
         <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
@@ -50,9 +51,9 @@
             </t>
         </t>
 
-        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
-            <t t-out="0"/>
-        </t>
+<!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+<!--            <t t-out="0"/>-->
+<!--        </t>-->
         <t t-else="else" t-call="vourcher_entry.voucher_entry_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -61,7 +62,7 @@
 
 
     <template id="report_credit_voucher_entry">
-        <t t-call="vourcher_entry.voucher_entry_external_layout">
+        <t t-call="brac_procurement.purchase_requisition_external_layout">
             <t t-foreach="docs" t-as="doc">
                 <main>
                     <div class="page o_content_pdf">
@@ -69,12 +70,12 @@
                             <div class="row">
                                 <div class="col-3">
                                     <img width="120px" height="60px"
-                                         t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                         t-attf-src="/brac_procurement/static/src/logo.png"
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-6 text-center" style="display:flex; align-items:center;">
                                     <p>FROM</p>
-                                    <p>BRAC Center</p>
+                                    <p>BRAC AI Enterprise</p>
                                     <br/>
                                     <h4>Credit Voucher</h4>
                                 </div>
@@ -82,7 +83,7 @@
 
                             <!-- Reference and Date Section -->
                             <p>
-                                <strong>Reference:</strong>
+                                <strong>Voucher No:</strong>
                                 <t t-esc="doc.name"/>
                             </p>
                             <p>
@@ -92,12 +93,16 @@
 
                             <!-- Explanation Section -->
                             <div>
+
                                 <p>
-                                    <strong>Explanation:</strong>
+                                    <strong>Project: </strong>
+                                    <t t-esc="doc.company_id.name"/>
                                 </p>
                                 <p>
-                                    <t t-esc="doc.description"/>
+                                    <strong>Location:</strong>
+                                    <t t-esc="doc.company_id.street"/>
                                 </p>
+
                             </div>
 
                             <!-- Main Table: Explanation, Account, Amount -->
@@ -191,11 +196,20 @@
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
                                     </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    </tr>
                                     <br/>
                                     <br/>
                                     <!-- Total Section -->
                                     <tr style="border: 1px solid #000;">
-                                        <td colspan="4" style="text-align:right; border: 1px solid #000; padding: 8px;">
+                                        <td colspan="5" style="text-align:right; border: 1px solid #000; padding: 8px;">
                                             <strong>Total (Taka): <t t-esc="doc.amount"/></strong>
 
                                         </td>
@@ -206,7 +220,7 @@
                                         </td>
                                     </tr>
                                     <tr style="border: 1px solid #000;">
-                                        <td colspan="6">
+                                        <td colspan="7">
                                             <strong>In Words:</strong>
                                             <t t-esc="total_amount"/>
                                         </td>

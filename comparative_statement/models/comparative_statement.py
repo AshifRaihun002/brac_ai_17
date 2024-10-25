@@ -1,6 +1,7 @@
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
 from num2words import num2words
+
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
 
 
 class ComparativeStatement(models.Model):
@@ -29,9 +30,7 @@ class ComparativeStatement(models.Model):
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
     state = fields.Selection([
         ('draft', "Draft"),
-        ('confirm', "Confirm"),
         ('approval_pending', "Approval Pending"),
-        ('receive', "Received"),
         ('done', "Approved"),
         ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
@@ -61,43 +60,80 @@ class ComparativeStatement(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-    approver = fields.Many2one(string='Approver', comodel_name='res.users', store=True)
+    approver = fields.Many2one(string='Approver', comodel_name='res.usrs', store=True)
+    awarded_partner_ids = fields.Many2many('res.partner', string='Awarded Vendor', treacking=True)
+
+    def update_position(self):
+        # Sort the quotation lines by subtotal in ascending order
+        if quotation_lines := self.quotation_ids:
+
+            # first set position None to regenerate position
+            quotation_lines.write({'position': 'Non Responsive'})
+            # Filter out lines where vendor_status is 'non_responsive'
+            filtered_quotation_lines = quotation_lines.filtered(lambda line: line.vendor_status == 'responsive')
+
+            # Sort the filtered lines by price_subtotal
+            quotation_lines_sorted = sorted(filtered_quotation_lines, key=lambda line: line.price_subtotal)
+
+            # Assign position based on sorted order
+            for index, line in enumerate(quotation_lines_sorted):
+                line.position = num2words(index + 1, to='ordinal_num')
+
+            # Set the lowest price and bidder from the first line
+            lowest_line = quotation_lines_sorted[0] if quotation_lines_sorted else None # First line after sorting
+            self.lowest_price = lowest_line.price_subtotal if lowest_line else 0.0
+            self.lowest_bidder = lowest_line.vendor_id if lowest_line else None # Assuming vendor_id is used
 
     @api.model
     def create(self, vals):
         """ Create a sequence for the student model """
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('comparative.statement')
-
-        # Sort the quotation lines by subtotal in ascending order
-        if 'quotation_ids' in vals:
-            quotation_lines = vals['quotation_ids']
-            quotation_lines_sorted = sorted(quotation_lines, key=lambda line: line[2]['price_subtotal'])
-
-            # Assign position based on sorted order
-            for index, line in enumerate(quotation_lines_sorted):
-                line[2]['position'] = num2words(index + 1, to='ordinal_num')
-
-            # Set the lowest price and bidder from the first line
-            lowest_line = quotation_lines_sorted[0][2]  # First line after sorting
-            vals['lowest_price'] = lowest_line['price_subtotal']
-            vals['lowest_bidder'] = lowest_line['vendor_id']  # Assuming vendor_id is used
-
         return super(ComparativeStatement, self).create(vals)
 
     def write(self, vals):
-        if self.state == 'done':
+        awarded_lines = [line for line in self.quotation_ids if line.award_status == 'is_awarded']
+        if self.state == 'done' and awarded_lines is True:
             raise ValidationError("You can't delete Comparative Statement")
         return super(ComparativeStatement, self).write(vals)
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "confirm"})
+            if record.state == 'draft':
+                record.sudo().write({"state": "approval_pending"})
             else:
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")
                 )
+
+    @api.depends('quotation_ids.price_unit', 'quotation_ids.vendor_status')
+    def _check_price_v_status(self):
+        """
+        This method checks if the price_unit of the quotation is greater than the price_unit of
+        the requisition line. If it is greater, it automatically sets the vendor_status to 'non_responsive'.
+        If someone tries to manually set it to 'responsive', it raises a ValidationError.
+        """
+        for rec in self:
+            if rec.rfq_line_id and rec.quotation_ids:
+                product_name = rec.product_id.display_name
+                for quotation in rec.quotation_ids:
+                    vendor_name = quotation.vendor_id.display_name
+                    if quotation.price_unit > rec.rfq_line_id.price_unit:
+                        # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
+                        if quotation.vendor_status != 'non_responsive':
+                            # quotation.sudo().write({'vendor_status': 'non_responsive'})
+                            if quotation.vendor_status != 'non_responsive':
+                                raise ValidationError(
+                                    _("The product unit price for '%s' is greater than the requisition unit price. "
+                                      "Please manually set the vendor status to 'non_responsive' to proceed.") % vendor_name
+                                )
+
+
+                    elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
+                        raise ValidationError(
+                            _("The product unit price is greater than the requisition unit price. "
+                              "Please make the vendor non-responsive to proceed.")
+                        )
 
     def action_approval_cancel(self):
         for records in self:
@@ -109,6 +145,7 @@ class ComparativeStatement(models.Model):
 
     def approve_cs(self):
         for record in self:
+            self._check_price_v_status()
             # Validation: Check if the approval config exists
             approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
             if not approval_config:
@@ -136,12 +173,14 @@ class ComparativeStatement(models.Model):
                 'user_id': self.env.user.id
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
 
                 # Create the approval history record
                 self.env['cs.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # record.line_ids.state = 'done'
@@ -174,14 +213,15 @@ class ComparativeStatement(models.Model):
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
         for rec in self:
-            is_administration = False
+            is_erp_manager = False
             has_approval_access = self.env.user in rec.stage_id.user_ids
 
-            for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
-                if self.env.user in group.users:
-                    is_administration = True
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
 
-            rec.is_user_approver = has_approval_access or is_administration
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def send_back_note(self):
         return {
@@ -213,7 +253,7 @@ class CSQuotationLine(models.Model):
     vat_and_ait = fields.Selection(
         [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
     )
-    position = fields.Char(string='Position', tracking=True)
+    position = fields.Char(string='Position', tracking=True, compute='update_positions', store=True)
     price_unit = fields.Float(string='Unit Price', required=True)
     price_subtotal = fields.Float(string='Subtotal')
     cs_id = fields.Many2one('comparative.statement', string='CS')
@@ -226,3 +266,55 @@ class CSQuotationLine(models.Model):
         default='responsive',
         string='Vendor Status'
     )
+    award_status = fields.Selection(
+        selection=[('is_awarded', 'Awarded'), ('not_awarded', "Nullified")],
+        default='not_awarded',
+        string='Award Status'
+    )
+
+    @api.depends('vendor_status')
+    def update_positions(self):
+        # cs_line_ids = rec.cs_id.update_position()
+        cs_line_ids = self.cs_id.quotation_ids
+        cs_line_ids.write({'position': 'Non Responsive'})
+
+        filtered_quotation_lines = cs_line_ids.filtered(lambda line: line.vendor_status == 'responsive')
+
+        # Sort the filtered lines by price_subtotal
+        quotation_lines_sorted = sorted(filtered_quotation_lines, key=lambda line: line.price_subtotal)
+
+        # Assign position based on sorted order
+        for index, line in enumerate(quotation_lines_sorted):
+            line.write({'position': num2words(index + 1, to='ordinal_num')})
+
+        # Set the lowest price and bidder from the first line
+        lowest_line = quotation_lines_sorted[0] if quotation_lines_sorted else None  # First line after sorting
+        self.cs_id.lowest_price = lowest_line.price_subtotal if lowest_line else 0.0
+        self.cs_id.lowest_bidder = lowest_line.vendor_id if lowest_line else None  # Assuming vendor_id is used
+
+    def view_quotation(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Quotation Order',
+            'view_mode': 'form',
+            'res_model': 'cs.quotation.order',
+            'res_id': self.qo_line.cs_quotation_order_ids.id,
+            'context': "{'create': False}"
+        }
+
+    def is_awarded(self):
+        # Check if the vendor's status is 'non_responsive'
+        if self.vendor_status == 'non_responsive':
+            raise ValidationError(
+                _("The vendor cannot be awarded because their status is 'non_responsive'.")
+            )
+
+        # Proceed with awarding the vendor if they are responsive
+        self.write({'award_status': 'is_awarded'})
+        self.qo_line.is_award = True
+
+        if self.cs_id and self.vendor_id:
+            # Assuming 'awarded_partner_ids' is a Many2many field, add the vendor to the awarded list
+            self.cs_id.write({
+                'awarded_partner_ids': [(4, self.vendor_id.id)]  # Add vendor to awarded list
+            })

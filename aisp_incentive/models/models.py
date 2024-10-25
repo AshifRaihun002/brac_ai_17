@@ -32,8 +32,8 @@ class IncentiveSlab(models.Model):
     _description = 'Incentive Slab'
 
     incentive_rule_id = fields.Many2one('aisp.incentive.rule', string='Incentive Rule')
-    from_amount = fields.Float(string='From Amount')
-    to_amount = fields.Float(string='To Amount')
+    from_amount = fields.Float(string='From Quantity')
+    to_amount = fields.Float(string='To Quantity')
     incentive_amount = fields.Float(string='Incentive Amount per Unit')
 
 
@@ -91,8 +91,8 @@ class AISPIncentiveLine(models.Model):
             for sales_line in sales.mapped('order_line'):
                 if sales_line.product_id.is_incentive:
                     rec.sales_quantity += sales_line.product_uom_qty
-            if rec.sales_quantity == 0:
-                rec.unlink()
+            # if rec.sales_quantity == 0:
+            #     rec.unlink()
 
     @api.depends('sales_quantity')
     def _compute_incentive_amount(self):
@@ -111,8 +111,8 @@ class AISPIncentiveLine(models.Model):
                 if slab.from_amount <= rec.sales_quantity <= slab.to_amount:
                     rec.incentive_amount = slab.incentive_amount * rec.sales_quantity
                     break
-            if rec.incentive_amount == 0:
-                rec.unlink()
+            # if rec.incentive_amount == 0:
+            #     rec.unlink()
 
 
 class AISPIncentive(models.Model):
@@ -125,7 +125,7 @@ class AISPIncentive(models.Model):
     to_date = fields.Date(string='To Date', required=True)
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', required=True)
     incentive_lines = fields.One2many('aisp.incentive.line', 'incentive_id',
-                                      string='Incentive Lines', readonly=True)
+                                      string='Incentive Lines', readonly=False)
     total_incentive_amount = fields.Integer(string='Total Incentive Amount', compute='_compute_total_incentive_amount',
                                             readonly=True)
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
@@ -261,8 +261,8 @@ class AISPIncentive(models.Model):
             'type': 'ir.actions.act_window',
             'view_type': 'form',
             'view_mode': 'form',
-            'res_model': 'requisition.send.back.wizard',
-            'view_id': self.env.ref('sales_requisition.send_back_wizard_form_requisition').id,
+            'res_model': 'incentive.send.back.wizard',
+            'view_id': self.env.ref('aisp_incentive.send_back_wizard_form_incentive').id,
             'target': 'new',
         }
 
@@ -309,5 +309,6 @@ class AISPIncentive(models.Model):
         aisps = self.env['res.partner'].sudo().search([('asc_id', '=', self.asc_id.id), ('is_aisp', '=', True)])
         for aisp in aisps:
             # TODO PUSH in LINE NOT COMPUTE
-            self.incentive_lines.create(
+            a = self.incentive_lines.create(
                 {'name': aisp.name + ' - ' + aisp.aisp_id, 'incentive_id': self.id, 'aisp_id': aisp.id})
+            print(a)

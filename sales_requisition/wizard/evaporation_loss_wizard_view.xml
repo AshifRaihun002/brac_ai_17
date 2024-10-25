@@ -14,7 +14,9 @@
                         <field name="is_monthly"/>
                     </group>
                     <footer>
-                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>
+<!--                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
+                        <button name="action_preview_el_report" string="Preview EL-Report" type="object" class="btn-outline-warning"/>
+                        <button name="print_pdf" string="Print EL-Report" type="object" class="btn-outline-success"/>
                     </footer>
                 </form>
             </field>
@@ -32,6 +34,7 @@
                   name="Evaporation Loss Report"
                   parent="sales_requisition.menu_distribution"
                   sequence="60"
+                  groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
                   action="action_evaporation_loss_report_wizard"/>
     </data>
 </odoo>

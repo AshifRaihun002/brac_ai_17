@@ -17,10 +17,11 @@
                                options="{'no_create_edit': True, 'no_create':True}"/>
                     </group>
                     <footer>
-                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-outline-success"/>
+<!--                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-outline-success"/>-->
                         <button name="preview_pdf_report" string="Preview Report" type="object"
                                 class="btn-outline-warning"/>
                         <button name="print_pdf_report" string="Print Report" type="object" class="btn-outline-info"/>
+                        <button name="print_xl_breed_report" string="Print Xl-Report" type="object" class="btn-outline-warning"/>
                     </footer>
                 </form>
             </field>

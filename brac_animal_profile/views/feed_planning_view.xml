@@ -6,6 +6,13 @@
         <field name="model">feed.planning</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="button_confirm" type="object" string="Confirm" class="btn-success"
+                            confirm="Are you sure want to confirm?" invisible="state != 'draft'"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+
                 <sheet>
                     <div class="oe_title">
                         <h1>
@@ -25,7 +32,7 @@
                         <page string="Feeding Planning" name="feeding_planning_tab">
                             <field name="feeding_planning_line_ids">
                                 <tree string="Feeding Planning Lines" editable="bottom">
-                                    <field name="animal_id"/>
+                                    <field name="animal_id" options="{'no_create': True}"/>
                                     <field name="animal_name"/>
                                     <field name="blood_percentage_id"/>
                                     <field name="age"/>
@@ -50,11 +57,12 @@
         <field name="name">feed.planning.tree</field>
         <field name="model">feed.planning</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-success="state == 'confirm'" decoration-info="state == 'draft'">
                 <field name="name"/>
                 <field name="from_date"/>
                 <field name="to_date"/>
                 <field name="bull_station_id"/>
+                <field name="state"/>
             </tree>
         </field>
     </record>

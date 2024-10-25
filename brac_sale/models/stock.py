@@ -83,24 +83,24 @@ class BracStockMove(models.Model):
         # Step 4: Calculate final_ration_move and set the actual move quantity
         # Collect all ration_moves to simplify them together
 
-        mother_warehouse = self.get_mother_warhouse_info(quants)
+        # mother_warehouse = self.get_mother_warhouse_info(quants)
         # Calculate the total based on the final simplified ratio
-        ratio_sum = sum(warehouse['final_move'] for warehouse in mother_warehouse.values())
-
-        # Now each mother_warehouse[warehouse_id] will have 'final_move' reflecting the required quantity to move
-
-
-        for warehouse in mother_warehouse.values():
-            need_to_move = (warehouse['final_move']* self.product_uom_qty)/ratio_sum
-            warehouse.update({'need_to_move': round(need_to_move)})
-
-        # Now, you can calculate total_available_quantity
-        total_available_quantity = sum(warehouse['total'] for warehouse in mother_warehouse.values())
-
-        # total_available_quantity = sum(quant.quantity - quant.reserved_quantity  for quant in quants)
-        if total_available_quantity <= 0:
-            self.picking_id.message_post(body="No available quantity in stock for the product.")
-            return vals_list
+        # ratio_sum = sum(warehouse['final_move'] for warehouse in mother_warehouse.values())
+        #
+        # # Now each mother_warehouse[warehouse_id] will have 'final_move' reflecting the required quantity to move
+        #
+        #
+        # for warehouse in mother_warehouse.values():
+        #     need_to_move = (warehouse['final_move']* self.product_uom_qty)/ratio_sum
+        #     warehouse.update({'need_to_move': round(need_to_move)})
+        #
+        # # Now, you can calculate total_available_quantity
+        # total_available_quantity = sum(warehouse['total'] for warehouse in mother_warehouse.values())
+        #
+        # # total_available_quantity = sum(quant.quantity - quant.reserved_quantity  for quant in quants)
+        # if total_available_quantity <= 0:
+        #     self.picking_id.message_post(body="No available quantity in stock for the product.")
+        #     return vals_list
 
         # Demand (product_uom_qty) is the total quantity to move
         move_uom_qty = self.product_uom_qty
@@ -110,18 +110,18 @@ class BracStockMove(models.Model):
         for index, quant in enumerate(quants):
             available_qty = quant.quantity - quant.reserved_quantity
             quant_warehouse_id = quant.lot_id.animal_id.bull_station_id.warehouse_id.id
-            quant_mother_warehouse = mother_warehouse[quant_warehouse_id]
+            # quant_mother_warehouse = mother_warehouse[quant_warehouse_id]
 
             if available_qty <= 0:
                 continue
-            if quant_mother_warehouse['need_to_move'] <=0:
-                continue
+            # if quant_mother_warehouse['need_to_move'] <=0:
+            #     continue
             quant_move = 0
-            if available_qty < quant_mother_warehouse['need_to_move']:
-                quant_move = available_qty
-
-            else:
-                quant_move = quant_mother_warehouse['need_to_move']
+            # if available_qty < quant_mother_warehouse['need_to_move']:
+            #     quant_move = available_qty
+            #
+            # else:
+            #     quant_move = quant_mother_warehouse['need_to_move']
 
 
 
@@ -137,7 +137,7 @@ class BracStockMove(models.Model):
                 'picking_id': self.picking_id.id,
                 'quantity': quant_move,  # Set the calculated quantity
             }
-            quant_mother_warehouse['need_to_move'] -= quant_move
+            # quant_mother_warehouse['need_to_move'] -= quant_move
 
             vals_list.append(vals)
             # total_qty_moved += qty_to_move

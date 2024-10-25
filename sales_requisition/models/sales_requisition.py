@@ -22,6 +22,16 @@ class SalesRequisitionLine(models.Model):
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
 
+    # product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
+
+    # @api.depends('requisition_id.type')
+    # def _compute_product_domain_ids(self):
+    #     for rec in self:
+    #         if rec.requisition_id.type == 'semen_requisition':
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
+    #         else:
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([])
+
     @api.constrains('product_qty')
     def constraint_product(self):
         for rec in self:
@@ -45,6 +55,11 @@ class SalesRequisition(models.Model):
     _description = 'Sales Requisition'
     _order = 'id desc'
 
+    # def _get_default_type(self):
+    #     self.env.registry.clear_cache()
+    #     # Retrieve the default type from the context, or use 'material_saleable' as a fallback
+    #     return self.env.context.get('default_type')
+
     requisition_number = fields.Char(string="Requisition Number", readonly=True, default='New', required=True,
                                      copy=False)
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
@@ -62,21 +77,24 @@ class SalesRequisition(models.Model):
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),
                              ('material_saleable', 'Material Saleable'),
                              ('material_non_saleable', 'Material Non Saleable')],
-                            string="Type", required=True, default='material', readonly=True)
+                            string="Type", required=True, default='material_saleable', readonly=True)
+
+    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
+                                              tracking=True, required=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,
                                     default='cash')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
-                              ('canceled', 'Canceled')],
-                             string='State', readonly=True, default='draft', tracking=True)
+                              ('canceled', 'Canceled')], string='Status', readonly=True, default='draft', tracking=True)
 
-    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', type)]",
-                                        readonly=True, default=lambda self: self.env['approval.line'].search([
-            ('config_id.approval_type', '=', type)
-        ], order='sequence', limit=1).id,
-                                        help="Current approval stage.")
+    approval_stage_id = fields.Many2one(
+        'approval.line',
+        string="Approval Stage",
+        readonly=True,
+        domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
+        help="Current approval stage."
+    )
 
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
@@ -101,12 +119,25 @@ class SalesRequisition(models.Model):
     ], string="Month", required=True, default=str(fields.Date.today().month))
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
-
-    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
-                                              tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+    transfer_status = fields.Selection(related='picking_id.state', string='Transfer Status')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+
+    @api.model
+    def default_get(self, fields):
+        res = super().default_get(fields)
+        domain = []
+        if 'type' in res:
+            domain.append(('config_id.approval_type', '=', res['type']))
+        if res['type'] == 'material_non_saleable' and 'sales_requisition_type' in res:
+            domain.append(('config_id.material_non_salable_subtype', '=', res['sales_requisition_type']))
+        res['approval_stage_id'] = self.env['approval.line'].search(domain, order='sequence', limit=1).id
+        return res
+
+    def button_cancel(self):
+        for rec in self:
+            rec.state = 'canceled'
 
     @api.depends('picking_id')
     def _compute_picking_count(self):
@@ -170,8 +201,19 @@ class SalesRequisition(models.Model):
 
     @api.model
     def create(self, vals):
-        vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
-        vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+        if self.env.context.get('default_type') == 'semen_requisition':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+        elif self.env.context.get('default_type') == 'material_non_saleable':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number.mns') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name.mns') or 'New'
+        elif self.env.context.get('default_type') == 'material_saleable':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number.ms') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name.ms') or 'New'
+        else:
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+
         return super(SalesRequisition, self).create(vals)
 
     @api.onchange('type')
@@ -205,15 +247,18 @@ class SalesRequisition(models.Model):
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', self.type),
+            ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
         if not self.requisition_line_ids.ids:
             raise ValidationError("You can't Approve an empty requisition line")
-        if next_stage and self.env.user in next_stage.user_ids:
+        if next_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
-        elif next_stage and not self.env.user in next_stage.user_ids:
+        elif next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             self._log_approval_history(current_stage, next_stage)
@@ -250,11 +295,12 @@ class SalesRequisition(models.Model):
         current_stage = self.approval_stage_id
         previous_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', self.type),
+            ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
         if not previous_stage:
             raise UserError(_("This is the first stage, you cannot send it back further."))
-        if previous_stage and self.env.user in previous_stage.user_ids:
+        if previous_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, previous_stage, notes=notes)
             self.approval_stage_id = previous_stage.id
             self.is_approved = False

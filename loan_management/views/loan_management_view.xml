@@ -43,13 +43,13 @@
                     <button string="Approve"
                             name="approve_loan"
                             type="object"
-                            class="oe_highlight" invisible="state in ('done','disbursed','draft')"/>
+                            class="oe_highlight" invisible="state in ('done','disbursed','draft')" groups="loan_management.group_loan_manager,loan_management.group_loan_accountant"/>
 
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                            invisible="state in ('cancel','done','draft','disbursed')"/>
+                            invisible="state in ('cancel','done','draft','disbursed')" groups="loan_management.group_loan_manager,loan_management.group_loan_accountant"/>
 
                     <button string="Disbursed" name="action_create_journal_entry" type="object" class="oe_highlight"
-                            invisible="state in ('confirm','approval_pending','cancel','draft','disbursed')"/>
+                            invisible="state in ('confirm','approval_pending','cancel','draft','disbursed')" groups="loan_management.group_loan_manager,loan_management.group_loan_accountant"/>
 
                 </header>
                 <sheet>

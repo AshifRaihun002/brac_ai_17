@@ -6,25 +6,37 @@
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
 
-            <xpath expr="//button[@name='button_confirm'][1]" position="attributes">
-                <attribute name="invisible">state in ('draft','purchase','done')</attribute>
+            <xpath expr="//span[hasclass('o_form_label')][1]" position="replace">
+                <span class="o_form_label" invisible="state not in ('draft', 'sent')">Purchase Order </span>
             </xpath>
 
+            <xpath expr="//button[@name='button_confirm'][1]" position="attributes">
+                <attribute name="invisible">state in ('draft','purchase','done','sent', 'cancel')</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='print_quotation'][1]" position="attributes">
+                <attribute name="invisible">True</attribute>
+            </xpath>
+            <xpath expr="//button[@name='print_quotation'][2]" position="attributes">
+                <attribute name="invisible">True</attribute>
+            </xpath>
+
+
             <xpath expr="//button[@name='button_confirm'][2]" position="attributes">
-                <attribute name="invisible">state in ('draft','purchase','done')</attribute>
+                <attribute name="invisible">state in ('draft','purchase','done','sent', 'cancel')</attribute>
             </xpath>
 
             <xpath expr="//header/button[@name='button_confirm']" position="after">
                 <!-- Approve button -->
                 <button name="approve_po" type="object" string="Approve" class="oe_highlight"
-                        invisible="state in ('purchase')"/>
+                        invisible="state in ('purchase','done','cancel') or not is_user_approver"/>
                 <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                        invisible="state in ('purchase','done')"/>
+                        invisible="state in ('purchase','done') or not is_user_approver"/>
             </xpath>
             <header>
                 <field name="stage_id"
-                       domain="[('config_id.approval_type','=','po')]"
                        widget="statusbar"/>
+                <field name="is_user_approver" invisible="1"/>
             </header>
 
             <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="after">-->
@@ -36,15 +48,19 @@
             <!--            </xpath>-->
 
             <xpath expr="//field[@name='currency_id']" position="after">
-                <field name="procurement_method" widget="selection" required="True"/>
+                <field name="procurement_method" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
             </xpath>
+<!--            <xpath expr="//field[@name='picking_type_id']" position="attributes">-->
+<!--                <attribute name="invisible">1</attribute>-->
+<!--            </xpath>-->
             <xpath expr="//field[@name='procurement_method']" position="after">
-                <field name="rfq_id" widget="many2one"/>
+<!--                readonly="quotation_order_id != 0"-->
+                <field name="rfq_id" widget="many2one" readonly="state in('purchase','cancel')"/>
                 <field name="framework_agreement_id" invisible="1"/>
-                <field name="copy_from_rfq" options="{'no_create': False, 'no_open': False}"/>
+                <field name="copy_from_rfq" string="Delivery Schedule Same as RFQ"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="purchase_type" widget="selection" required="True"/>
+                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
             </xpath>
 
             <xpath expr="//field[@name='origin']" position="before">
@@ -87,9 +103,9 @@
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='date_planned']" position="after">
                 <field name="rfq_line_ids" column_invisible="1"/>
-                <field name="requisition_id"/>
-                <field name="selected_qty" optional="hide"/>
-                <field name="remaining_qty" optional="hide"/>
+                <field name="requisition_id"  force_save="1"/>
+                <field name="selected_qty" optional="hide" column_invisible="1"/>
+                <field name="remaining_qty" optional="hide" column_invisible="1"/>
                 <field name="requisition_line_id" column_invisible="1"/>
             </xpath>
 
@@ -105,14 +121,14 @@
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">
                 <field name="lot_id" column_invisible="not parent.rfq_id" required="parent.rfq_id != False"/>
                 <field name="rfq_id" column_invisible="1"/>
-                <field name="framework_agreement_id" column_invisible="1"/>
-                <field name="framework_agreement_line_id" column_invisible="1"/>
+                <field name="framework_agreement_id" column_invisible="1" force_save="1"/>
+                <field name="framework_agreement_line_id" column_invisible="1" force_save="1"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Terms And Condition">
                     <group>
-                        <field name="terms_and_condition_id"/>
-                        <field name="description"/>
+                        <field name="terms_and_condition_id" readonly="state in ('purchase','cancel')"/>
+                        <field name="description" readonly="state in ('purchase','cancel')"/>
                     </group>
                 </page>
 
@@ -131,7 +147,7 @@
                 </page>
 
                 <page string="Price History">
-                    <field name="price_history_ids">
+                    <field name="price_history_ids" readonly="1" force_save="1">
                         <tree string="Price History">
                             <field name="purchase_order_line_id"/>
                             <field name="product_id"/>
@@ -144,16 +160,16 @@
                 </page>
 
                 <page string="Delivery Schedule">
-                    <field name="delivery_schedule_ids">
-                        <tree string="Delivery Schedule">
-                            <field name="purchase_id"/>
-                            <field name="purchase_order_line"/>
-                            <field name="product_id"/>
-                            <field name="assign_person"/>
-                            <field name="date"/>
-                            <field name="quantity"/>
-                            <field name="uom_id"/>
-                            <field name="delivery_place"/>
+                    <field name="delivery_schedule_ids" readonly="state=='purchase'">
+                        <tree string="Delivery Schedule" editable="bottom">
+                            <field name="purchase_id" column_invisible="1"/>
+                            <field name="purchase_order_line" column_invisible="1"/>
+                            <field name="product_id" readonly="1" force_save="1"/>
+                            <field name="assign_person" readonly="1" force_save="1"/>
+                            <field name="date" readonly="1" force_save="1"/>
+                            <field name="quantity" readonly="1" force_save="1"/>
+                            <field name="uom_id" readonly="1" force_save="1"/>
+                            <field name="delivery_place" readonly="1" force_save="1"/>
                         </tree>
                     </field>
                 </page>
@@ -188,11 +204,15 @@
         <field name="domain">[('approval_type', '=', 'po')]</field>
     </record>
 
+    <record id="purchase.purchase_form_action" model="ir.actions.act_window">
+        <field name="domain">[]</field>
+    </record>
+
     <!--    <menuitem id="menu_po_approval_config" name="PO Approval Config" parent="purchase.menu_purchase_config"-->
     <!--              action="action_po_approval" sequence="20"/>-->
 
-    <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"
-              action="action_po_approval" sequence="16"/>
+<!--    <menuitem id="menu_po_approval_config" name="Purchase Approval Config" parent="purchase.menu_purchase_config"-->
+<!--              action="action_po_approval" sequence="16"/>-->
 
     <!--    <menuitem id="menu_invoice_approval_config" name="Invoice Approval Config" parent="purchase.menu_purchase_config"-->
     <!--              action="brac_procurement.action_invoice_approval" sequence="17"/>-->
@@ -204,6 +224,23 @@
     <record id="purchase.menu_purchase_rfq" model="ir.ui.menu">
         <field name="action" eval="False"/>
     </record>
+
+    <record id="purchase.menu_procurement_management" model="ir.ui.menu">
+        <field name="sequence">5</field>
+    </record>
+
+   <record id="purchase_order_view_form_custom_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.custom.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Locate the picking_type_id field and make it invisible -->
+            <xpath expr="//field[@name='picking_type_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
 
 
 </odoo>

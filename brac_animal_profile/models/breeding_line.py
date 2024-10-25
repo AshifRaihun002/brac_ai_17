@@ -15,7 +15,7 @@ class BreedingLine(models.Model):
                                    help="Result of the Check Heat")
     pregnancy_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Pregnancy Result",
                                         help="Result of the Test Pregnancy")
-    expected_delivery_date = fields.Date(string="Expected Delivery Date", compute="_compute_expected_delivery_date",
+    expected_delivery_date = fields.Date(string="Expected Delivery Date (+-)", compute="_compute_expected_delivery_date",
                                          store=True, help="Expected Delivery Date of the Animal")
     actual_delivery_date = fields.Date(string="Actual Delivery Date", help="Actual Delivery Date of the Animal")
     remarks = fields.Text(string="Remarks")
@@ -31,8 +31,7 @@ class BreedingLine(models.Model):
     calving_ease = fields.Selection([('normal', 'Normal'), ('dystocia', 'Dystocia'),
                                      ('c_section', 'C Section')], string="Calving Ease")
     picking_id = fields.Many2one('stock.picking', string="Picking")
-    dry_phase_date = fields.Date(string="Dry Phase Date", help="Dry Phase Date of the Animal",
-                                 compute="_compute_dry_phase_date", store=True)
+    dry_phase_date = fields.Date(string="Dry Phase Date", help="Dry Phase Date of the Animal")
 
     @api.onchange('pregnancy_result')
     def _onchange_pregnancy_result(self):
@@ -58,17 +57,12 @@ class BreedingLine(models.Model):
     def _compute_expected_delivery_date(self):
         for rec in self:
             if rec.pregnancy_result == 'positive' and rec.date:
-                rec.expected_delivery_date = rec.date + timedelta(days=280)
+                if rec.breeding_id.animal_id.animal_type == 'bull_mother':
+                    rec.expected_delivery_date = rec.date + timedelta(days=280)
+                elif rec.breeding_id.animal_id.animal_type == 'buck_mother':
+                    rec.expected_delivery_date = rec.date + timedelta(days=150)
             else:
                 rec.expected_delivery_date = False
-
-    @api.depends('expected_delivery_date')
-    def _compute_dry_phase_date(self):
-        for rec in self:
-            if rec.expected_delivery_date:
-                rec.dry_phase_date = rec.expected_delivery_date - timedelta(days=60)
-            else:
-                rec.dry_phase_date = False
 
     def _send_delivery_date_mail(self):
         template = self.env.ref('brac_animal_profile.breeding_email_template')

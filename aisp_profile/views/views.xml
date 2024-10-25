@@ -5,6 +5,13 @@
             <field name="model">res.partner</field>
             <field name="inherit_id" ref="base.view_partner_form"/>
             <field name="arch" type="xml">
+                <xpath expr="//div[@name='warning_tax']" position="before" >
+                    <header>
+                        <field name="is_aisp" invisible="1"/>
+                        <field name="aisp_status" widget="statusbar" invisible="not is_aisp" options="{'clickable': '1'}"/>
+                    </header>
+
+                </xpath>
                 <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->
@@ -59,7 +66,6 @@
                                 <field name="education" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="education_certificate" invisible="is_aisp != True"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
-                                <field name="aisp_status" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" invisible="is_aisp != True" required="is_aisp == True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
                                 <field name="date_of_joining_aie" invisible="is_aisp != True"/>
@@ -81,12 +87,35 @@
             </field>
         </record>
 
+        <record id="aisp_tree_view" model="ir.ui.view">
+            <field name="name">aisp.tree.view</field>
+            <field name="model">res.partner</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="aisp_id"/>
+                    <field name="asc_id"/>
+                    <field name="region_id"/>
+                    <field name="zone_id"/>
+                    <field name="division_id"/>
+                    <field name="district_id"/>
+                    <field name="thana_id"/>
+                    <field name="union_id"/>
+                    <field name="aisp_status"/>
+                </tree>
+
+            </field>
+        </record>
+
         <record id="aisp_profile_menu" model="ir.actions.act_window">
             <field name="name">Aisp Management</field>
             <field name="res_model">res.partner</field>
-            <field name="view_mode">kanban,tree,form</field>
-            <field name="domain">['|',('is_aisp', '=', True),('is_customer', '=', True)]</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('is_aisp', '=', True)]</field>
             <field name="context">{'default_is_aisp': True}</field>
+            <field name="view_ids"
+                   eval="[(5, 0, 0),
+                          (0, 0, {'view_mode': 'tree', 'view_id': ref('aisp_tree_view')})]"/>
         </record>
 
         <menuitem id="root_aisp_profile_menu"
@@ -94,7 +123,7 @@
                   web_icon="aisp_profile,static/img/aisp_icon.png"
                   sequence="30"/>
         <menuitem id="aisp_profile"
-                  name="AISP Profile"
+                  name="AISP"
                   parent="root_aisp_profile_menu"
                   action="aisp_profile_menu"
                   sequence="5"/>

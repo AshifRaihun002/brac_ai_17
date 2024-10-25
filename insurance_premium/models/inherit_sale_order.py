@@ -8,9 +8,10 @@ class SaleOrder(models.Model):
 
     # aisp_id = fields.Many2one('res.partner', string='AISP ID')
     aisp_insurance_amount = fields.Float(string='Insurance Amount (AISP)', help='Insurance Amount paid by AISP',
-                                         readonly=True)
+                                         readonly=True,store=True)
     brac_insurance_amount = fields.Float(string='Insurance Amount (BRAC)', help='Insurance Amount paid by BRAC',
-                                         readonly=True)
+                                         readonly=True,store=True)
+    is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
 
     def get_fiscal_year_start(self):
         today = fields.Date.today()
@@ -43,7 +44,8 @@ class SaleOrder(models.Model):
         existing_insurance = self.env['sale.order.line'].search([
             ('order_id.partner_id', '=', self.partner_id.id),
             ('product_id', '=', insurance_product_variant.id),
-            ('create_date', '>=', fiscal_year_start)
+            ('create_date', '>=', fiscal_year_start),
+            ('state', 'not in', ['cancel', 'draft'])
         ])
         if existing_insurance:
             raise ValidationError(_("Insurance has already been applied for this fiscal year."))

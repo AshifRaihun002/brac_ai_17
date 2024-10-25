@@ -15,13 +15,14 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.2',
+    'version': '17.0.0.5',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'fleet', 'account', 'account_accountant', 'hr', 'brac_approval', 'stock'],
 
     # always loaded
     'data': [
+        'security/cost_maintenance_groups.xml',
         'security/ir.model.access.csv',
         'data/cost_maintenance_sequence.xml',
         'views/cost_maintenance_view.xml',

@@ -44,7 +44,7 @@
                         </page>
 
                         <page name="approval_history" string="Approval History">
-                            <field name="approval_history_line_ids">
+                            <field name="approval_history_line_ids" readonly="1">
                                 <tree create="false" delete="false">
                                     <field name="date"/>
                                     <field name="from_stage_id"/>
@@ -88,6 +88,7 @@
     <menuitem id="root_name_approval_menu"
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Name Approval"
+              groups="brac_animal_profile.group_animal_name_approval_user"
               sequence="23"/>
 
     <menuitem id="name_approval_menu"

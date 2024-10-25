@@ -81,7 +81,7 @@
 
                     <notebook>
                         <page name="approval_history" string="Approval History">
-                            <field name="approval_history_line_ids">
+                            <field name="approval_history_line_ids" readonly="1">
                                 <tree create="false" delete="false">
                                     <field name="date"/>
                                     <field name="from_stage_id"/>
@@ -93,6 +93,11 @@
                         </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -108,6 +113,7 @@
                 <field name="culling_type"/>
                 <field name="approval_type" string="Approval Stage"/>
                 <field name="state" string="Status" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
+                <field name="approval_stage_id"/>
             </tree>
         </field>
     </record>

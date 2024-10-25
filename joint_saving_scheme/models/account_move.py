@@ -12,6 +12,7 @@ class InheritAccountMoveLine(models.Model):
 
 class InheritAccountMove(models.Model):
     _inherit = 'account.move'
+    jss_move_id = fields.Many2one('account.move', string='JSS Journal Entry')
 
     def _check_has_jss_line(self):
         for record in self:
@@ -25,7 +26,7 @@ class InheritAccountMove(models.Model):
                             "Please set the JSS Journal and Expense Account in the JSS Configuration.")
                     # Journal Entry for Customer's Account
                     if len(line.sale_line_ids) == 1:
-                        self.env['account.move'].sudo().create({
+                        jss_move = self.env['account.move'].sudo().create({
                             'move_type': 'entry',
                             'ref': 'JSS-' + line.move_name,
                             'journal_id': int(jss_journal),
@@ -41,7 +42,8 @@ class InheritAccountMove(models.Model):
                                 'credit': 0,
                             })],
                         })
-                    # journal_entry.action_post()
+                        record.jss_move_id = jss_move.id
+                        jss_move.action_post()
 
     def action_post(self):
         res = super().action_post()
@@ -49,14 +51,14 @@ class InheritAccountMove(models.Model):
         return res
 
     def action_view_jss_journals(self):
-        jss_journal = self.env['ir.config_parameter'].sudo().get_param('joint_saving_scheme.jss_journal')
-        journals = self.env['account.move'].search(
-            [('move_type', '=', 'entry'), ('journal_id', '=', int(jss_journal)), ('ref', '=', self.display_name)])
+        # jss_journal = self.env['ir.config_parameter'].sudo().get_param('joint_saving_scheme.jss_journal')
+        # journals = self.env['account.move'].search(
+        #     [('move_type', '=', 'entry'), ('journal_id', '=', int(jss_journal)), ('ref', '=', self.display_name)])
         return {
             'name': 'JSS Journal Entries',
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'view_mode': 'tree,form',
-            'domain': [('id', 'in', journals.ids)] if journals else ('id', 'in', []),
+            'domain': [('id', 'in', self.jss_move_id.ids)],
             'context': {'default_type': 'entry'},
         }

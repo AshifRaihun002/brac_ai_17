@@ -1,10 +1,9 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class SentBackWizardRfq(models.TransientModel):
     _name = 'sent.back.wizard.rfq'
-
 
     note = fields.Text(string='Note')
 
@@ -24,7 +23,7 @@ class SentBackWizardRfq(models.TransientModel):
             ], order = 'sequence desc', limit=1
         )
 
-        if previous_stage:
+        if previous_stage and self.env.user in previous_stage.user_ids:
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
@@ -37,6 +36,8 @@ class SentBackWizardRfq(models.TransientModel):
                 'note': self.note,
             })
             rfq.write({'stage_id': previous_stage.id})
+        elif previous_stage and self.env.user not in previous_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             raise ValidationError(_("No previous stage found to send back."))
 
@@ -108,7 +109,6 @@ class SentBackWizardRfq(models.TransientModel):
 class SentBackWizardRfq(models.TransientModel):
     _name = 'sent.back.wizard.fp'
 
-
     note = fields.Text(string='Note')
 
     def send_back_fp(self):
@@ -127,7 +127,7 @@ class SentBackWizardRfq(models.TransientModel):
             ], order = 'sequence desc', limit=1
         )
 
-        if previous_stage:
+        if previous_stage and self.env.user in previous_stage.user_ids:
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
@@ -140,6 +140,8 @@ class SentBackWizardRfq(models.TransientModel):
                 'note': self.note,
             })
             fp.write({'stage_id': previous_stage.id})
+        elif previous_stage and self.env.user not in previous_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             raise ValidationError(_("No previous stage found to send back."))
 
@@ -166,7 +168,7 @@ class SentBackWizardSingleSource(models.TransientModel):
             ], order = 'sequence desc', limit=1
         )
 
-        if previous_stage:
+        if previous_stage and self.env.user in previous_stage.user_ids:
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
@@ -179,14 +181,14 @@ class SentBackWizardSingleSource(models.TransientModel):
                 'note': self.note,
             })
             ss_dp.write({'stage_id': previous_stage.id})
+        elif previous_stage and self.env.user not in previous_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             raise ValidationError(_("No previous stage found to send back."))
 
 
-
 class SentBackWizardPurchase(models.TransientModel):
     _name = 'sent.back.wizard.po'
-
 
     note = fields.Text(string='Note')
 
@@ -206,7 +208,7 @@ class SentBackWizardPurchase(models.TransientModel):
             ], order = 'sequence desc', limit=1
         )
 
-        if previous_stage:
+        if previous_stage and self.env.user in previous_stage.user_ids:
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
@@ -219,14 +221,14 @@ class SentBackWizardPurchase(models.TransientModel):
                 'note': self.note,
             })
             po.write({'stage_id': previous_stage.id})
+        elif previous_stage and self.env.user not in previous_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             raise ValidationError(_("No previous stage found to send back."))
 
 
-
 class SentBackWizardInvoice(models.TransientModel):
     _name = 'sent.back.wizard.invoice'
-
 
     note = fields.Text(string='Note')
 
@@ -246,7 +248,7 @@ class SentBackWizardInvoice(models.TransientModel):
             ], order = 'sequence desc', limit=1
         )
 
-        if previous_stage:
+        if previous_stage and self.env.user in previous_stage.user_ids:
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
@@ -259,12 +261,14 @@ class SentBackWizardInvoice(models.TransientModel):
                 'note': self.note,
             })
             invoice.write({'stage_id': previous_stage.id})
+        elif previous_stage and self.env.user not in previous_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             raise ValidationError(_("No previous stage found to send back."))
 
+
 class SentBackWizardProcurementPlan(models.TransientModel):
     _name = 'sent.back.wizard.pplan'
-
 
     note = fields.Text(string='Note')
 

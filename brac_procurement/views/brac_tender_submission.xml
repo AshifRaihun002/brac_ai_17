@@ -10,7 +10,7 @@
                     <group>
                         <field name="name"/>
                         <field name="tender_submission_type" widget="radio"/>
-                        <field name="rfq_id"/>
+<!--                        <field name="rfq_id"/>-->
                     </group>
                 </sheet>
                 <div class="oe_chatter">
@@ -29,7 +29,7 @@
             <tree string="Brac Tender Submission Criteria">
                 <field name="name"/>
                 <field name="tender_submission_type"/>
-                <field name="rfq_id"/>
+<!--                <field name="rfq_id"/>-->
             </tree>
         </field>
     </record>

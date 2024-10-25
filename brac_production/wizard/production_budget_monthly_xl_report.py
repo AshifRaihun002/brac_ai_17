@@ -7,8 +7,8 @@ from odoo.exceptions import UserError
 import io
 import xlsxwriter
 import xlwt, base64
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Border, Side, Font
+# from openpyxl import Workbook
+# from openpyxl.styles import Alignment, Border, Side, Font
 import calendar
 
 

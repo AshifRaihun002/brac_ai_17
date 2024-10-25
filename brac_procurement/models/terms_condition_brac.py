@@ -10,6 +10,7 @@ class BracTermsCondition(models.Model):
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
     company_id = fields.Many2one('res.company', string='Select Company')
     subject = fields.Char(string='Report Subject')
+    body = fields.Text(string='Report body')
     assign_user_id = fields.Many2one('hr.employee', string='Assign Employee')
     brac_terms_condition = fields.Html(
         'Terms And Conditions',
@@ -18,11 +19,12 @@ class BracTermsCondition(models.Model):
     )
     terms_type = fields.Selection(
         [
-            ('qm', "QM"),
-            ('ltm', "LTM"),
-            ('dd', "DD"),
-            ('dp', "DP"),
-            ('fp', "FP"),
+            ('quotation_method', 'Quotation Method'),
+            ('framework_purchase', 'Framework Purchase'),
+            ('direct_purchase', 'Direct Purchase'),
+            ('ltm', 'LTM'),
+            ('dp-ss', 'DP-SS'),
+            ('otm', 'OTM'),
         ],
         default='ltm', string="Term And Condition Type", required=True
     )
@@ -66,5 +68,24 @@ class PurchaseTermstemplate(models.Model):
     purchase_terms_condition = fields.Html(
         'Purchase Terms & Condition',
         help="This field is used to set Purchase Order Template",
+        store=True
+    )
+
+
+class SingleSourcetemplate(models.Model):
+    _name = 'ssdp.template'
+    _inherit = ['mail.thread']
+    _description = 'Single Source Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    single_source_template = fields.Html(
+        'Single Source Template',
+        help="This field is used to single source Template",
+        store=True
+    )
+    justification_document = fields.Html(
+        'Single Source Justification Documents',
+        help="This field is used to Justification Template",
         store=True
     )

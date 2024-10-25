@@ -8,7 +8,7 @@
                 <header>
                     <field name="is_approved" invisible="1"/>
                     <button name="button_generate_payment_schedule" type="object" class="btn-outline-success"
-                            string="Generate Payment Schedule" invisible="is_approved == False"/>
+                            string="Generate Payment Schedule" invisible="is_approved == False or state == 'cancel'"/>
 
                     <!--                    <button name="button_register_payment" type="object" string="Register Payment" class="btn-success"-->
                     <!--                            invisible="is_approved == False"/>-->
@@ -20,6 +20,8 @@
                             class="btn-success" invisible="is_approved == True"/>
                     <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
                             invisible="is_approved == True"/>
+
+                    <button name="button_cancel" type="object" string="Cancel" class="btn-danger" invisible="state == 'cancel'"/>
 
                     <field name="state" widget="statusbar"/>
                     <field name="approval_stage_id" widget="statusbar"/>
@@ -46,28 +48,28 @@
 
                     <group>
                         <group string="General Information">
-                            <field name="land_owner_name"/>
-                            <field name="land_area"/>
-                            <field name="amount_of_land"/>
-                            <field name="uom_id"/>
-                            <field name="plot"/>
+                            <field name="land_owner_name" readonly="state == 'cancel'"/>
+                            <field name="land_area" readonly="state == 'cancel'"/>
+                            <field name="amount_of_land" readonly="state == 'cancel'"/>
+                            <field name="uom_id" readonly="state == 'cancel'"/>
+                            <field name="plot" readonly="state == 'cancel'"/>
                         </group>
                         <group string="Leasing Period and Amount">
-                            <field name="leasing_from"/>
-                            <field name="leasing_to"/>
+                            <field name="leasing_from" readonly="state == 'cancel'"/>
+                            <field name="leasing_to" readonly="state == 'cancel'"/>
                             <field name="leasing_period"/>
-                            <field name="total_price"/>
-                            <field name="advance_amount"/>
-                            <field name="advance_period"/>
+                            <field name="total_price" readonly="state == 'cancel'"/>
+                            <field name="advance_amount" readonly="state == 'cancel'"/>
+                            <field name="advance_period" readonly="state == 'cancel'"/>
                             <field name="due_amount"/>
-                            <field name="number_of_installment"/>
-                            <field name="installment_start_date"/>
+                            <field name="number_of_installment" readonly="state == 'cancel'"/>
+                            <field name="installment_start_date" readonly="state == 'cancel'"/>
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Payment Schedule" name="payment_schedule">
-                            <field name="payment_schedule_line_ids">
+                            <field name="payment_schedule_line_ids" readonly="state == 'cancel'">
                                 <tree editable="bottom" decoration-success="status == 'paid'"
                                       decoration-info="status == 'due'">
                                     <field name="name"/>
@@ -76,13 +78,13 @@
                                     <field name="next_payment_date"/>
                                     <field name="status"/>
                                     <button name="button_register_payment" string="Register Payment" type="object"
-                                            class="btn-success" invisible="status == 'paid'"/>
+                                            class="btn-success" invisible="status == 'paid' or parent.state == 'cancel'"/>
                                 </tree>
                             </field>
                         </page>
 
                         <page string="Approval History" name="approval_history">
-                            <field name="approval_history_line_ids">
+                            <field name="approval_history_line_ids" readonly="True">
                                 <tree create="false" delete="false">
                                     <field name="date"/>
                                     <field name="from_stage_id"/>
@@ -136,6 +138,7 @@
 
     <menuitem id="root_lease_land_menu"
               name="Lease Land"
+              groups="brac_lease_land.group_lease_land_user"
               web_icon="brac_lease_land,static/description/icon.png"
               sequence="60"/>
 
@@ -143,5 +146,6 @@
               name="Lease Land"
               parent="brac_lease_land.root_lease_land_menu"
               action="action_lease_land"
+              groups="brac_lease_land.group_lease_land_user"
               sequence="100"/>
 </odoo>

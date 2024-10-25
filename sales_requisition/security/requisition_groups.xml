@@ -2,30 +2,34 @@
 <odoo>
     <data>
         <record model="ir.module.category" id="module_category_sales_req_app">
-            <field name="name">Sales Requisition</field>
+            <field name="name">Material Requisition</field>
             <field name="sequence">60</field>
         </record>
 
         <record model="ir.module.category" id="module_category_sales_requisition">
-            <field name="name">Sales Requisition</field>
+            <field name="name">Material Requisition</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_sales_distribution">
             <field name="name">Distribution</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_damage_replacement">
             <field name="name">Damage Replacement</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_damage_management">
             <field name="name">Damage Management</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
             <field name="sequence">60</field>
         </record>
+
         <record model="ir.module.category" id="module_category_market_return">
             <field name="name">Market Return</field>
             <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
@@ -37,6 +41,11 @@
             <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="comment">the user will have only read access to the sales requisition application.</field>
+        </record>
+
+        <record id="generate_transfer_group" model="res.groups">
+            <field name="name">Generate Transfer</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
         </record>
 
         <record id="group_requisition_view_edit" model="res.groups">
@@ -66,6 +75,16 @@
 
         <record id="group_requisition_non_salable_to_lab" model="res.groups">
             <field name="name">Material (Non-Salable) To Lab</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_semen" model="res.groups">
+            <field name="name">Semen Requisition</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_material_salable" model="res.groups">
+            <field name="name">Material Requisition (Salable)</field>
             <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
         </record>
 
@@ -111,6 +130,17 @@
             <field name="name">DA Distribution</field>
             <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
         </record>
+
+        <record id="group_distribution_report_semen" model="res.groups">
+            <field name="name">Distribution Report Semen</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
+        <record id="group_distribution_report_ln2" model="res.groups">
+            <field name="name">Distribution Report LN2</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
         <record id="damage_replacement_only_view" model="res.groups">
             <field name="name"> Only View</field>
             <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
@@ -183,6 +213,17 @@
 
         <record id="market_return_all_document" model="res.groups">
             <field name="name">See All Document</field>
+            <field name="category_id" ref="sales_requisition.module_category_market_return"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+        <record id="market_return_only_view" model="res.groups">
+            <field name="name">Only View</field>
+            <field name="category_id" ref="sales_requisition.module_category_market_return"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="market_return_view_edit" model="res.groups">
+            <field name="name">View Edit</field>
             <field name="category_id" ref="sales_requisition.module_category_market_return"/>
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         </record>

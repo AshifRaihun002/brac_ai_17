@@ -13,17 +13,22 @@
 
     # for the full list
     'category': 'comparative_statement',
-    'version': '17.0.0.2',
+
+    'version': '17.0.4.2',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement'],
 
     # always loaded
     'data': [
+
+        'security/comparative_statement_security.xml',
+        'security/ir.model.access.csv',
         'data/cs_sequence.xml',
         'data/qo_sequence.xml',
-        'security/ir.model.access.csv',
+
         'wizard/price_negotiation.xml',
+        # 'views/res_framework_agreement.xml',
         'views/quotation_order_views.xml',
         'views/comparative_statement_views.xml',
         'views/menu_item_view.xml',

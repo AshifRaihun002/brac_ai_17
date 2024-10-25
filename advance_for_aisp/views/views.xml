@@ -57,7 +57,7 @@
                                 <field name="zone"/>
                                 <field name="region"/>
                                 <field name="asc_id"/>
-                                <field name="account_id" readonly="state in ('approved', 'cancel')"
+                                <field name="account_id" readonly="1" force_save="1"
                                        options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
                                 <field name="journal_id" readonly="state in ('approved', 'cancel')"
                                        options="{'no_create': True, 'no_edit':True}"/>
@@ -113,6 +113,6 @@
         <menuitem id="menu_advance_root" name="Advance" parent="aisp_profile.root_aisp_profile_menu"/>
 
         <menuitem id="menu_advance_management" name="Advance Receive" parent="menu_advance_root"
-                  action="action_advance_management"/>
+                  action="action_advance_management" groups="advance_for_aisp.group_advance_only_view"/>
     </data>
 </odoo>

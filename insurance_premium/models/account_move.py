@@ -12,6 +12,7 @@ class InheritAccountMoveLine(models.Model):
 
 class InheritAccountMove(models.Model):
     _inherit = 'account.move'
+    insurance_move_id = fields.Many2one('account.move', string='Insurance Journal Entry')
 
     def _check_has_insurance_line(self):
         for record in self:
@@ -25,7 +26,8 @@ class InheritAccountMove(models.Model):
                             "Please set the insurance Journal and Expense Account in the insurance Configuration.")
                     # Journal Entry for Customer's Account
                     if len(line.sale_line_ids) == 1:
-                        self.env['account.move'].sudo().create({
+
+                        move = self.env['account.move'].sudo().create({
                             # 'name': 'Insurance-'+line.move_name,
                             'move_type': 'entry',
                             'ref': 'Insurance-' + line.move_name,
@@ -42,6 +44,8 @@ class InheritAccountMove(models.Model):
                                 'credit': 0,
                             })],
                         })
+                        move.action_post()
+                        record.insurance_move_id = move.id
 
 
     def action_post(self):
@@ -50,14 +54,11 @@ class InheritAccountMove(models.Model):
         return res
 
     def action_view_insurance_journals(self):
-        insurance_journal = self.env['ir.config_parameter'].sudo().get_param('insurance_premium.insurance_journal')
-        data = self.env['account.move'].search(
-            [('move_type', '=', 'entry'), ('journal_id', '=', int(insurance_journal)), ('ref', '=', self.display_name)])
         return {
-            'name': 'JSS Journal Entries',
+            'name': 'Insurance Journal Entries',
             'type': 'ir.actions.act_window',
             'res_model': 'account.move',
             'view_mode': 'tree,form',
-            'domain': [('id', 'in', data.ids)],
-            'context': {'default_type': 'entry'},
+            'domain': [('id', 'in', self.insurance_move_id.ids)],
+            'context': {'default_type': 'entry', 'create': False},
         }

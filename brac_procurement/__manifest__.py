@@ -4,7 +4,9 @@
 
 {
     'name': 'Brac Purchase Requisition',
-    'version': '17.0.0.3',
+
+    'version': '17.0.5.6',
+
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
     'description': 'Purchase Requisition in Odoo 17',
@@ -15,7 +17,7 @@
 
     'depends': [
         'base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase',
-        'account_budget', 'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock', 'brac_requisition'
+        'account_budget', 'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock', 'brac_requisition', 'brac_stock', 'brac_employee'
     ],
 
     'data': [
@@ -31,6 +33,7 @@
         'wizard/ref_time_extension.xml',
         'wizard/stock_picking_wizard_qc_view.xml',
         'wizard/purchase_register_report_wizard.xml',
+        'wizard/review_wizard_view.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
@@ -55,7 +58,7 @@
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',
-        'data/notification_award_letter_email_template.xml',# Report action file
+        'data/notification_award_letter_email_template.xml',  # Report action file
         'report/report_notification_award_letter.xml',
         'report/report_request_for_quotation.xml',
         'report/report_single_source_purchase.xml',

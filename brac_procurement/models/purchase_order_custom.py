@@ -1,7 +1,7 @@
 import re
 
 from odoo import api, fields, models, SUPERUSER_ID, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class PurchaseOrder(models.Model):
@@ -15,15 +15,15 @@ class PurchaseOrder(models.Model):
         ('ltm', 'LTM'),
         ('dp-ss', 'DP-SS'),
         ('otm', 'OTM'),
-        ],
-        string='Procurement Method', tracking=True, required=True
+    ],
+        string='Procurement Method', tracking=True, required=True, default='quotation_method'
     )
 
     purchase_type = fields.Selection(
-        [('local', 'Local'),
-         ('central', 'Central')],
+        [('local', 'BS Own Purchase'),
+         ('central', 'Via Supply Chain')],
         string='Purchase Type',
-        default='local',
+        default='central',
         required=True
     )
 
@@ -36,6 +36,11 @@ class PurchaseOrder(models.Model):
         'purchase.order.line.price.history',
         'po_id',
         string='Price History'
+    )
+    procurement_id = fields.Many2one(
+        comodel_name='procurement.process',
+        string='Procurement Process',
+        ondelete='set null'
     )
 
     period_type = fields.Selection([
@@ -65,18 +70,24 @@ class PurchaseOrder(models.Model):
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
+        domain="[('config_id.approval_type', '=', 'po'),('config_id.approval_subtype','=', purchase_type)]",
         copy=False,
         tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'po')],
+            [('config_id.approval_type', '=', 'po'), ('config_id.approval_subtype', '=', 'central')],
             order="sequence asc",
             limit=1,
         ),
     )
-    framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
 
-    title = fields.Text(string="Title")
-    body = fields.Text(string="Message body")
+    framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
+
+    title = fields.Text(string="Title", help="Report Subject")
+    body = fields.Text(string="Message body", help="Report body")
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
@@ -87,6 +98,19 @@ class PurchaseOrder(models.Model):
                 rec.action_copy_from_rfq()
             else:
                 rec.delivery_schedule_ids.unlink()
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     # @api.model
     # def create(self, vals):
@@ -100,6 +124,30 @@ class PurchaseOrder(models.Model):
     #         res.delivery_schedule_ids.unlink()
     #
     #     return res
+
+    # @api.model
+    # def create(self, vals):
+    #     if vals.get('name', '/') == '/':
+    #         # Generate the sequence number with the custom format
+    #         vals['name'] = self.env['ir.sequence'].next_by_code('purchase.order') or '/'
+    #     return super(PurchaseOrder, self).create(vals)
+
+    @api.model
+    def create(self, vals):
+        # Call the original create function from purchase.order
+
+        if vals.get('name', '/') == '/':
+            # Generate the sequence number with the custom format
+            vals['name'] = self.env['ir.sequence'].next_by_code('purchase.order') or '/'
+        po = super(PurchaseOrder, self).create(vals)
+
+        # Add your custom logic after creating the Purchase Order
+        # Check if there is a procurement_id and add your SSDP logic
+        if po.procurement_id:
+            po.procurement_id.po_id = po.id  # Link the SSDP ID to the procurement
+
+        return po
+
 
     """HTML template replace with dynamic value and make table"""
 
@@ -175,6 +223,15 @@ class PurchaseOrder(models.Model):
     #             self.delivery_schedule_ids.unlink()
     #     return result
 
+    @api.onchange('purchase_type')
+    def onchange_type_id(self):
+        for rec in self:
+            domain_approval_conf = [('config_id.approval_type', '=', 'po'),
+                                    ('config_id.approval_subtype', '=', rec.purchase_type)]
+            rec.stage_id = (
+                self.env["approval.line"].search(domain_approval_conf, limit=1).id
+            )
+
     def approve_po(self):
         for record in self:
             # Validation: Check if there are any product lines in the requisition
@@ -183,7 +240,9 @@ class PurchaseOrder(models.Model):
                     _("No products added to the Framework Agreement. Please add products to proceed."))
 
             # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'po')], limit=1)
+            approval_config = (self.env["approval.config"].search
+                               ([("approval_type", "=", 'po'),
+                                ("approval_subtype", "=", record.purchase_type)], limit=1))
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
@@ -208,7 +267,7 @@ class PurchaseOrder(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage:
+            if next_stage and self.env.user in record.stage_id.user_ids:
                 # Check if the next stage is the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
 
@@ -218,9 +277,12 @@ class PurchaseOrder(models.Model):
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
-            elif record.state == 'draft':
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            elif record.state in ('draft', 'sent'):
                 # Call the parent class's button_confirm method if there's no next stage and it's in draft state
                 record.button_confirm()
+                self.write({'state': 'done', 'priority': '0'})
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
@@ -285,6 +347,7 @@ class PurchaseOrder(models.Model):
                             'picking_type_id': order.picking_type_id.id,
                             'location_dest_id': schedule.delivery_place.lot_stock_id.id,
                             'location_id': order.partner_id.property_stock_supplier.id,
+                            # 'state':'assigned',
                             'scheduled_date': schedule.date,
                             'origin': order.name,
                             'move_ids': [(0, 0, {
@@ -299,7 +362,9 @@ class PurchaseOrder(models.Model):
                             })]
                         }
                         # Create a picking for each delivery schedule
-                        StockPicking.create(picking_vals)
+                        created_picking = StockPicking.create(picking_vals)
+                        created_picking.action_confirm()
+                        # created_picking._action_assign()
                 else:
                     # If no delivery schedules exist, create a regular stock move for the order line
                     moves = order.order_line._create_stock_moves(picking)
@@ -320,6 +385,7 @@ class PurchaseOrder(models.Model):
                 # Get forward pickings (created by push rules) and confirm them
                 forward_pickings = self.env['stock.picking']._get_impacted_pickings(all_moves)
                 (pickings | forward_pickings).action_confirm()
+                # (pickings | forward_pickings)._action_assign()
 
                 # Log the creation of the picking
                 picking.message_post_with_source(
@@ -394,7 +460,7 @@ class PurchaseOrderLine(models.Model):
     rfq_id = fields.Many2one('request.for.quotation', string='Request for Quotation')
     requisition_id = fields.Many2one(
         comodel_name='brac.purchase.requisition',
-        string='Purchase Requisition', related='requisition_line_id.requisition_id'
+        string='Purchase Requisition', related='requisition_line_id.requisition_id', store=True
     )
     requisition_line_id = fields.Many2one(
         comodel_name='brac.purchase.requisition.line',
@@ -421,6 +487,22 @@ class PurchaseOrderLine(models.Model):
         store=True
     )
 
+    @api.onchange('framework_agreement_line_id', 'product_id')
+    def _onchange_fw_line_id(self):
+        for rec in self:
+            if rec.framework_agreement_line_id:
+                rec.price_unit = rec.framework_agreement_line_id.price_unit
+
+    @api.onchange('product_id')
+    def onchange_product_id(self):
+        super(PurchaseOrderLine, self).onchange_product_id()
+        self._onchange_fw_line_id()
+
+    @api.depends('product_qty', 'product_uom', 'company_id', 'framework_agreement_line_id')
+    def _compute_price_unit_and_date_planned_and_name(self):
+        super()._compute_price_unit_and_date_planned_and_name()
+        self._onchange_fw_line_id()
+
     @api.depends('delivery_schedule_ids.quantity')
     def compute_delivery_schedule_qty(self):
         for rec in self:
@@ -436,15 +518,51 @@ class PurchaseOrderLine(models.Model):
         for rec in self:
             if rec.requisition_line_id:
                 if rec.price_unit > rec.requisition_line_id.price_unit:
-                    raise ValidationError(_('Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(rec.product_id.display_name)))
+                    raise ValidationError(_(
+                        'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+                            rec.product_id.display_name)))
 
-    def _compute_display_name(self):
+    @api.constrains('framework_agreement_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    def _check_qo_amount(self):
         for rec in self:
-            if rec.lot_id and rec.lot_id.lot_number:
-                rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
-            else:
-                rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
-            # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
+            if not rec.framework_agreement_line_id:
+                continue
+            if rec.framework_agreement_line_id:
+                if rec.price_unit != rec.framework_agreement_line_id.price_unit:
+                    raise ValidationError(_(
+                        'Po Unit price can not be different from the Agreement unit price. Reference: {}'.format(
+                            rec.product_id.display_name)
+                    ))
+
+    @api.constrains('product_qty', 'requisition_line_id', 'state')
+    def _check_po_quantity(self):
+        """
+        Constraint to ensure that the total ordered quantity does not exceed the requisition quantity.
+        """
+        for po_line in self:
+            if po_line.requisition_line_id:
+                # Recompute the total quantity for the requisition line
+                total_ordered_qty = sum(
+                    line.product_uom_qty for line in po_line.requisition_line_id.purchase_order_line_ids
+                    if line.state != 'cancel'
+                )
+
+                requisition_qty = po_line.requisition_line_id.product_uom_qty
+
+                # Check if the total ordered quantity exceeds the requisition quantity
+                if total_ordered_qty > requisition_qty:
+                    raise ValidationError(
+                        _('The total quantity ordered for product %s exceeds the requisition quantity.')
+                        % po_line.product_id.display_name
+                    )
+
+    # def _compute_display_name(self):
+    #     for rec in self:
+    #         if rec.lot_id and rec.lot_id.lot_number:
+    #             rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
+    #         else:
+    #             rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
+    #         # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
 
     @api.depends('order_id.rfq_id')
     def compute_rfq_lines(self):
@@ -510,6 +628,15 @@ class PurchaseOrderLine(models.Model):
                 'default_quantity': self.remaining_qty,  # Adjust if needed
             },
         }
+
+    @api.constrains('product_qty', 'framework_agreement_line_id')
+    def check_po_qty_fw(self):
+        for rec in self:
+            if rec.framework_agreement_line_id:
+                framework_agreement_line_qty = rec.framework_agreement_line_id.product_uom_qty
+                framework_total_po_qty = rec.framework_agreement_line_id.total_po_qty
+                if framework_total_po_qty > framework_agreement_line_qty:
+                    raise ValidationError(_('Quantity exceeding the framework agreement qty'))
 
 
 class PurchaseOrderApproval(models.Model):

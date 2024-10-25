@@ -15,7 +15,6 @@
                     <table class="table table-bordered">
                         <tbody>
                             <tr>
-                                <td>Developed By. MISL</td>
                                 <td>User:
                                     <t t-esc="env.user.name"/>
                                 </td>
@@ -51,9 +50,9 @@
             </t>
         </t>
 
-        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
-            <t t-out="0"/>
-        </t>
+        <!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+        <!--            <t t-out="0"/>-->
+        <!--        </t>-->
         <t t-else="else" t-call="brac_procurement.purchase_requisition_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -70,12 +69,12 @@
                         <link rel="stylesheet" href="/brac_procurement/static/src/css/report_purchase_requisition.css"/>
                         <div class="row">
                             <div class="col-3">
-                                <img width="120px" height="60px" t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                <img width="120px" height="60px" t-attf-src="/brac_procurement/static/src/logo.png"
                                      alt="Logo"/>
                             </div>
                             <div class="col-5 text-center">
-                                <h5>FORM BPD-1</h5>
-                                <h4>REQUISITION FORM (RF)</h4>
+                                <p>Brac Ai Enterprice</p>
+                                <h5>REQUISITION FORM (RF)</h5>
                             </div>
                             <div class="col-4 text-center">
                                 <img t-if="doc.name" class="float-right"
@@ -86,17 +85,17 @@
                                 <span t-field="doc.name"/>
                             </div>
                         </div>
-                        <div class="row pt-3">
+                        <div class="row pt-4">
                             <div class="col-12">
                                 <strong class="text-light bg-secondary p-2">Project/Program/Dept</strong>
-                                <span t-field="doc.department_name.name"/>
+                                <span t-field="doc.company_id.name"/>
                             </div>
                         </div>
                         <div class="row pt-3">
                             <div class="col-8">
                                 <strong class="text-light bg-secondary p-2">Source of Fund</strong>
                                 <span>
-                                    <b>BRAC Fund</b>
+                                    <b>BRAC AI</b>
                                 </span>
                             </div>
                             <div class="col-4">
@@ -208,12 +207,15 @@
                             <thead>
                                 <tr>
                                     <th rowspan="2" t-attf-class="b-rm-r">Item/Service</th>
-                                    <th rowspan="2" colspan="5" t-attf-class="b-rm-l">Air Conditioner (Split Type)</th>
+                                    <th rowspan="2" colspan="5" t-attf-class="b-rm-l">
+                                        <span t-esc="schedule_line.product_id.name"/>
+                                    </th>
                                     <th colspan="5" t-attf-class="b-rm-r b-rm-b">Assigned Person:
                                         <span t-field="schedule_line.assign_person.name"/>
                                     </th>
                                     <td t-attf-class="b-rm-l b-rm-b">Assigned Date:
-                                        <span t-if="schedule_line.assigned_date" t-esc="schedule_line.assigned_date.strftime('%m-%d-%Y')"/>
+                                        <span t-if="schedule_line.assigned_date"
+                                              t-esc="schedule_line.assigned_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                 </tr>
 
@@ -222,7 +224,8 @@
                                         <span t-field="schedule_line.assign_person.mobile_phone"/>
                                     </th>
                                     <td t-attf-class="b-rm-l b-rm-t">Accepted Date:
-                                        <span t-esc="schedule_line.accepted_date.strftime('%m-%d-%Y')"/>
+                                        <span t-if="schedule_line.accepted_date"
+                                              t-esc="schedule_line.accepted_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                 </tr>
 
@@ -242,17 +245,23 @@
                                         <t t-set="si" t-value="si+1"/>
                                     </td>
                                     <td colspan="2">
-                                        <span t-field="schedule_line.delivery_qty"/>
+                                        <span t-if="schedule_line.delivery_qty" t-field="schedule_line.delivery_qty"/>
                                     </td>
                                     <td colspan="2">
-                                        <span t-esc="schedule_line.receive_date.strftime('%m-%d-%Y')"/>
+                                        <span t-if="schedule_line.receive_date"
+                                              t-esc="schedule_line.receive_date.strftime('%m-%d-%Y')"/>
                                     </td>
                                     <td colspan="7">
-                                        <span t-field="schedule_line.source_location.name"/>,
-                                        <span t-field="schedule_line.source_location.company_id.street"/>,
-                                        Mobile:
-                                        <span t-if="schedule_line.source_location.company_id.mobile"
-                                              t-field="schedule_line.source_location.company_id.mobile"/>
+                                        <span t-if="schedule_line.delivery_place.name"
+                                              t-esc="schedule_line.delivery_place.name"/>,
+                                        <span t-if="schedule_line.delivery_place.partner_id.street"
+                                              t-esc="schedule_line.delivery_place.partner_id.street"/>,
+                                        <t t-if="schedule_line.delivery_place.partner_id.child_ids">
+                                            <span t-esc="schedule_line.delivery_place.partner_id.child_ids[0].name"/>
+                                            <span>Mobile:</span>
+                                            <span t-esc="schedule_line.delivery_place.partner_id.child_ids[0].mobile or schedule_line.delivery_place.partner_id.child_ids[0].mobile"/>
+                                        </t>
+
                                     </td>
                                 </tr>
                             </tbody>
@@ -298,11 +307,11 @@
                         </table>
                     </div>
 
-<!--                    <xpath expr="//div[@class='footer o_standard_footer']" position="before">-->
-<!--                        <div class="last-page" style="position:absolute; bottom:100px;">-->
-<!--                            My content only displayed if on last page.-->
-<!--                        </div>-->
-<!--                    </xpath>-->
+                    <!--                    <xpath expr="//div[@class='footer o_standard_footer']" position="before">-->
+                    <!--                        <div class="last-page" style="position:absolute; bottom:100px;">-->
+                    <!--                            My content only displayed if on last page.-->
+                    <!--                        </div>-->
+                    <!--                    </xpath>-->
                 </t>
 
             </main>

@@ -37,7 +37,8 @@ class LeaseLand(models.Model):
                                             order="sequence asc", limit=1))
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the ncp process is fully approved.")
-    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
+    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
+                              ('cancel', 'Cancelled')],
                              string='Status', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'lease_land_id', string="Approval History")
 
@@ -68,11 +69,11 @@ class LeaseLand(models.Model):
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
 
-        if next_stage and self.env.user in next_stage.user_ids:
+        if next_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
-        elif next_stage and not self.env.user in next_stage.user_ids:
+        elif next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             self.write({
@@ -94,7 +95,7 @@ class LeaseLand(models.Model):
             raise UserError(_("This is the first stage, you cannot send it back further."))
 
         # Check if the user is allowed to send back to the previous stage
-        if previous_stage and self.env.user in previous_stage.user_ids:
+        if previous_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, previous_stage, notes=notes)
             self.approval_stage_id = previous_stage.id
             self.is_approved = False
@@ -168,6 +169,10 @@ class LeaseLand(models.Model):
             'context': dict(self._context, create=False),
         }
         return action
+
+    def button_cancel(self):
+        for rec in self:
+            rec.state = 'cancel'
 
 
 class PaymentScheduleLine(models.Model):

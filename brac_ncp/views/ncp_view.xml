@@ -11,7 +11,8 @@
                     <field name="is_adjusted" invisible="1"/>
 
                     <button name="button_adjustment" type="object" string="Adjust" class="btn-primary"
-                            confirm="Are you sure want to Adjust?" invisible="is_approved == False or is_adjusted == True"/>
+                            confirm="Are you sure want to Adjust?" invisible="is_approved == False or is_adjusted == True"
+                            groups="brac_ncp.group_ncp_adjustment"/>
 
                     <button name="action_approve_stage" type="object" string="Approve"
                             class="btn-success" invisible="is_approved == True"/>
@@ -22,6 +23,16 @@
                     <field name="approval_stage_id" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <field name="picking_id" invisible="1"/>
+                        <button name="action_view_ncp_picking" type="object" class="oe_stat_button"
+                                icon="fa-car" invisible="picking_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">View Picking</span>
+                            </div>
+                        </button>
+                    </div>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -29,7 +40,7 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="ncp_type" readonly="is_approved == True"/>
+                            <field name="ncp_type" readonly="is_approved == True" widget="selection_badge"/>
                             <field name="date" readonly="is_approved == True"/>
                             <field name="animal_id" invisible="ncp_type == 'others'" readonly="is_approved == True"/>
                             <field name="animal_name" invisible="ncp_type == 'others'" readonly="is_approved == True"/>
@@ -40,6 +51,7 @@
                         <page string="NCP Lines">
                             <field name="ncp_line_ids" readonly="is_adjusted == True">
                                 <tree string="NCP Lines" editable="bottom">
+                                    <field name="product_domain_ids" column_invisible="1"/>
                                     <field name="product_id"/>
                                     <field name="lot_id" column_invisible="parent.ncp_type == 'others'"/>
                                     <field name="quantity"/>
@@ -50,7 +62,7 @@
                         </page>
 
                         <page name="approval_history" string="Approval History">
-                            <field name="approval_history_line_ids">
+                            <field name="approval_history_line_ids" readonly="1">
                                 <tree create="false" delete="false">
                                     <field name="date"/>
                                     <field name="from_stage_id"/>
@@ -96,6 +108,7 @@
 
     <menuitem id="root_ncp_menu"
               name="NCP"
+              groups="brac_ncp.group_ncp_user,brac_ncp.group_material_adjustment_user"
               web_icon="brac_ncp,static/description/icon.png"
               sequence="40"/>
 
@@ -103,6 +116,7 @@
               name="NCP"
               parent="brac_ncp.root_ncp_menu"
               action="action_ncp"
+              groups="brac_ncp.group_ncp_user"
               sequence="100"/>
 
 </odoo>

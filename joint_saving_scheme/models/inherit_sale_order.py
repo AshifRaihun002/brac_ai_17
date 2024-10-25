@@ -15,6 +15,7 @@ class SaleOrder(models.Model):
     number_of_semen = fields.Integer(string='Number of Semen', compute='_compute_aisp_contribution_jss', store=True)
     amount_of_semen_sales = fields.Integer(string='Amount of Semen Sales', compute='_compute_aisp_contribution_jss',
                                            store=True)
+    is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
 
     @api.depends('order_line.product_id.is_eligible_jss', 'order_line.product_uom_qty')
     def _compute_aisp_contribution_jss(self):
@@ -45,8 +46,8 @@ class SaleOrder(models.Model):
             'joint_saving_scheme.jss_product_id')
         if not product_id:
             # Optionally handle the case where the product does not exist
-            raise ValidationError("please set jss contribution amount for aisp")
-            # return res
+            # raise ValidationError("please set jss contribution amount for aisp")
+            return res
         aisp_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
             'joint_saving_scheme.aisp_contributed_jss')
         product = self.env['product.product'].sudo().search([('id', '=', int(product_id))])
@@ -56,16 +57,18 @@ class SaleOrder(models.Model):
             # Calculate the quantity or any other attributes needed for the new line
             # Assuming the quantity and other attributes are predefined or calculated somehow:
             # quantity = 10  # Placeholder for actual calculation logic
-            total_jss_quantity = sum(line.product_uom_qty for line in order.order_line if line.is_eligible_jss)
-            if total_jss_quantity > 0:
-                self.env['sale.order.line'].create({
-                    'order_id': order.id,
-                    'product_id': product.id,
-                    'product_uom_qty': total_jss_quantity,
-                    'price_unit': float(aisp_contributed_jss),
-                    'tax_id': [(6, 0, [])],
-                    'is_jss_line': True
-                })
+            order.partner_id._compute_eligible_for_jss()
+            if order.partner_id.eligible_for_jss:
+                total_jss_quantity = sum(line.product_uom_qty for line in order.order_line if line.is_eligible_jss)
+                if total_jss_quantity > 0:
+                    self.env['sale.order.line'].create({
+                        'order_id': order.id,
+                        'product_id': product.id,
+                        'product_uom_qty': total_jss_quantity,
+                        'price_unit': float(aisp_contributed_jss),
+                        'tax_id': [(6, 0, [])],
+                        'is_jss_line': True
+                    })
 
         return res
 

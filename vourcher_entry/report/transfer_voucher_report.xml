@@ -61,7 +61,7 @@
 
 
     <template id="transfer_voucher_entry">
-        <t t-call="vourcher_entry.voucher_entry_external_layout">
+        <t t-call="brac_procurement.purchase_requisition_external_layout">
             <t t-foreach="docs" t-as="doc">
                 <main>
                     <div class="page o_content_pdf">
@@ -70,10 +70,12 @@
                             <div class="row">
                                 <div class="col-3">
                                     <img width="120px" height="60px"
-                                         t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                         t-attf-src="/brac_procurement/static/src/logo.png"
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-6 text-center" style="display:flex; align-items:center;">
+                                    <p>FROM</p>
+                                    <p>BRAC AI Enterprise</p>
                                     <h4>Transfer Voucher</h4>
                                 </div>
                             </div>
@@ -105,9 +107,12 @@
                                 <thead>
                                     <tr>
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">Status</th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">From Amount</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">From
+                                            Amount
+                                        </th>
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">Status</th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">TO Amount</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">TO Amount
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>

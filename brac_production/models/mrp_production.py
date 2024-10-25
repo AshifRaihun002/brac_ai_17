@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 
 class MrpProductionStraw(models.Model):
@@ -7,12 +8,14 @@ class MrpProductionStraw(models.Model):
 
     planning_id = fields.Many2one('production.planning', string='Planning', help='Select Planning for the Production',
                                   tracking=True)
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True,
+                                      help='Bull Station for the Manufacturing Order')
     group_id = fields.Many2one('production.grouping', string='Group', help='Select Group for the Production',
                                tracking=True)
     breed_id = fields.Many2one('animal.breed', string='Breed', help='Select Breed for the Production',
-                               tracking=True)
+                               tracking=True, domain="[('id', 'in', breed_domain_ids)]")
     animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
-                                tracking=True, domain="[('breed_id', '=', breed_id), ('state', '=', 'production')]")
+                                tracking=True, domain="[('id', 'in', animal_domain_ids)]")
     state = fields.Selection(
         selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
                        ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
@@ -22,16 +25,18 @@ class MrpProductionStraw(models.Model):
                   'filling_sealing_qc': 'cascade', 'filling_sealing_qc_fail': 'cascade', 'freezing_zone': 'cascade',
                   'processing_unit_mi': 'cascade'})
 
-    first_ejaculation_qty = fields.Float(string='First Ejaculation Qty', tracking=True,
+    first_ejaculation_qty = fields.Float(string='First Ejaculation Qty (ml)', tracking=True,
                                          help='First Ejaculation quantity')
-    second_ejaculation_qty = fields.Float(string='Second Ejaculation Qty', tracking=True,
+    second_ejaculation_qty = fields.Float(string='Second Ejaculation Qty (ml)', tracking=True,
                                           help='Second Ejaculation quantity')
-    total_ejaculation_qty = fields.Float(string='Total Ejaculation Qty', tracking=True,
+    total_ejaculation_qty = fields.Float(string='Total Ejaculation Qty (ml)', tracking=True,
                                          compute='_compute_total_ejaculation_qty',
                                          help='Total Ejaculation quantity')
     final_qc_qty = fields.Float(string='Final QC Qty', tracking=True, help='Final quantity of QC')
     processing_unit_expected_straw_qty = fields.Float(string='Processing Unit Expected Straw Qty', tracking=True,
                                                       help='Expected Straw quantity of Processing Unit')
+    processing_unit_qty = fields.Float(string='Processing Unit Qty', tracking=True,
+                                       help='Expected Straw quantity of Processing Unit')
     diluter_added = fields.Float(string='Diluter Added', tracking=True, help='Diluter Added')
     semen_diluter_qty = fields.Float(string='Semen + Diluter Qty', tracking=True,
                                      help='Total quantity of semen and diluter')
@@ -44,6 +49,66 @@ class MrpProductionStraw(models.Model):
 
     production_type = fields.Selection([('semen_straw', 'Straw'), ('other', 'Others')], default='semen_straw',
                                        tracking=True, help='Type of the Production')
+    straw_product_domain_ids = fields.Many2many('product.product', compute='_compute_straw_product_domain_ids',
+                                                store=True)
+    breed_domain_ids = fields.Many2many('animal.breed', compute='_compute_breed_domain_ids')
+    animal_domain_ids = fields.Many2many('animal.profile', compute='_compute_animal_domain_ids')
+    concentration_raw_semen = fields.Float(string='Concentration Raw Semen (Million/ml)')
+    progressive_motility = fields.Float(string='Progressive Motility(%)')
+
+    @api.depends('group_id', 'breed_id')
+    def _compute_animal_domain_ids(self):
+        for production in self:
+            if production.group_id and production.breed_id:
+                # Filter animals based on the group and breed
+                animals = production.group_id.animal_ids.filtered(lambda a: a.breed_id == production.breed_id)
+                production.animal_domain_ids = animals
+            else:
+                # If either group_id or breed_id is not set, clear the animal domain
+                production.animal_domain_ids = False
+
+    @api.depends('group_id')
+    def _compute_breed_domain_ids(self):
+        for production in self:
+            # If a group is selected
+            if production.group_id:
+                # Get the breeds from the animals in the group
+                breeds = production.group_id.animal_ids.mapped('breed_id')
+                # Set the domain based on these breeds
+                production.breed_domain_ids = breeds
+            else:
+                # If no group is selected, clear the breed domain
+                production.breed_domain_ids = False
+
+    @api.depends('company_id', 'bom_id', 'bull_station_id')
+    def _compute_picking_type_id(self):
+        res = super(MrpProductionStraw, self)._compute_picking_type_id()
+
+        # Add your logic for bull_station_id
+        for mo in self:
+            if mo.bull_station_id and mo.bull_station_id.warehouse_id:
+                domain = [
+                    ('code', '=', 'mrp_operation'),
+                    ('warehouse_id', '=', mo.bull_station_id.warehouse_id.id),
+                ]
+                picking_type = self.env['stock.picking.type'].search(domain, limit=1)
+
+                if picking_type:
+                    mo.picking_type_id = picking_type.id
+                else:
+                    # Fallback to existing logic if no picking type found
+                    mo.picking_type_id = False
+
+        return res
+
+    @api.depends('animal_id')
+    def _compute_straw_product_domain_ids(self):
+        for rec in self:
+            if rec.animal_id:
+                rec.straw_product_domain_ids = self.env['animal.profile'].sudo().search(
+                    [('straw_product_id', '=', rec.animal_id.straw_product_id.id)]).straw_product_id
+            else:
+                rec.straw_product_domain_ids = self.env['product.product'].sudo().search([('type', 'in', ('product', 'consu'))])
 
     @api.depends('first_ejaculation_qty', 'second_ejaculation_qty')
     def _compute_total_ejaculation_qty(self):
@@ -82,6 +147,7 @@ class MrpProductionStraw(models.Model):
             'measure_on': 'operation',  # Assuming 'operation' is the correct measure_on value
             'team_id': team_id,
             'test_type_id': test_type,
+            'date_of_filling_sealing_qc': fields.Date.context_today(self),
             'processing_unit_expected_qty': self.processing_unit_expected_straw_qty
         })
 
@@ -141,3 +207,18 @@ class MrpProductionStraw(models.Model):
         for rec in self:
             if rec.animal_id:
                 rec.lot_producing_id = rec.animal_id.production_lot_id.id
+
+    @api.onchange('processing_unit_expected_straw_qty')
+    def _onchange_processing_unit_expected_qty(self):
+        for rec in self:
+            if rec.processing_unit_expected_straw_qty:
+                rec.processing_unit_qty = rec.processing_unit_expected_straw_qty
+                self.env['change.production.qty'].sudo().with_context(skip_activity=True).create({
+                    'mo_id': rec._origin.id,
+                    'product_qty': rec.processing_unit_qty
+                }).change_prod_qty()
+
+
+
+
+

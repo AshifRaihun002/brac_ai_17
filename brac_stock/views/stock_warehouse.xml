@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="warehouse_responsible_users_from" model="ir.ui.view">
+        <field name="name">warehouse.responsible.users.form</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="responsible_user_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

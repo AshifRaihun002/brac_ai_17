@@ -11,7 +11,8 @@ class EvaporationLossReportWizard(models.TransientModel):
     to_date = fields.Date('To Date', required=True)
     warehouse_ids = fields.Many2many('stock.warehouse', string='Warehouse')
     is_monthly = fields.Boolean('Is Monthly', default=False)
-
+    company_id = fields.Many2one("res.company", string="Company", readonly=True, tracking=True,
+                                 default=lambda self: self.env.company)
     def _get_months_in_range(self, start_date, end_date):
         """Get the months between the start_date and end_date."""
         months = {}
@@ -140,4 +141,19 @@ class EvaporationLossReportWizard(models.TransientModel):
                 result[warehouse.name]['Evaporation_Loss_percentage'] = ep_loss * 100 / (
                         (warehouse_opening_stock + received_ln2) - balance) if ((
                                                                                         warehouse_opening_stock + received_ln2) - balance) > 0 else 0
-        return result
+        return  {
+            'data': result
+        }
+
+    def action_preview_el_report(self, report_type: str = "qweb-html"):
+        report = self.env.ref("sales_requisition.action_report_brac_evaporation_loss_wizard")
+        report.sudo().write({"report_type": report_type})
+        return report.report_action(self)
+
+    def print_pdf(self):
+        report = self.env.ref("sales_requisition.action_report_brac_evaporation_loss_wizard")
+        report.sudo().write({"report_type": "qweb-pdf"})
+
+        el_data = self.action_fetch_data()
+        # return report.report_action(self, data=el_data)
+        return report.report_action(self)

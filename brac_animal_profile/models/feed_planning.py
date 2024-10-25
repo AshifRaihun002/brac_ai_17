@@ -18,11 +18,18 @@ class FeedPlanning(models.Model):
     to_date = fields.Date(string="To Date", help="Date of Planning End", required=True)
     bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True)
     feeding_planning_line_ids = fields.One2many('feed.planning.line', 'feed_planning_id', string="Feed Planning Line")
+    state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm')], string='Status', readonly=True,
+                             tracking=True, default='draft')
 
     @api.model
     def create(self, vals):
         vals['name'] = self.env['ir.sequence'].next_by_code('feed.planning') or _('New')
         return super(FeedPlanning, self).create(vals)
+
+    def button_confirm(self):
+        for rec in self:
+            if rec.state == 'draft':
+                rec.state = 'confirm'
 
 
 class FeedPlanningLine(models.Model):
@@ -31,7 +38,7 @@ class FeedPlanningLine(models.Model):
 
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True,
                                 help="The Animal you want to make the plan for",
-                                domain="[('bull_station_id', '=', parent.bull_station_id)]")
+                                domain="[('bull_station_id', '=', parent.bull_station_id), ('state', '!=', 'culling')]")
     animal_name = fields.Char(related="animal_id.animal_name", string="Name", help="Name of the Animal")
     blood_percentage_id = fields.Many2one('blood.percentage', related='animal_id.blood_percentage_id',
                                           string="Blood Percentage", help="Blood Percentage of the Animal")

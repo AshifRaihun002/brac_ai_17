@@ -67,7 +67,7 @@ class EmployeeIouManagement(models.Model):
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal', required=False, store=True,
                                          tracking=True)
     disbursed_date = fields.Datetime(string='Disbursed Date', readonly=True, tracking=True)
-    adjustment_account_id = fields.Many2one('account.account', string='Iou Adjust Account', required=False, stoer=True,
+    adjustment_account_id = fields.Many2one('account.account', string='Iou Adjust Account', required=False, store=True,
                                             tracking=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', tracking=True, readonly=True)
 

@@ -8,14 +8,14 @@
 Long description of module's purpose
     """,
 
-    'author': "My Company",
-    'website': "https://www.yourcompany.com",
+    'author': "Mir Info Systems",
+    'website': "https://www.mirinfosys.com",
 
     # Categories can be used to filter modules in modules listing
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.5',
+    'version': '17.0.0.9',
 
     # any module necessary for this one to work correctly
     'depends': ['area_sales_center', 'aisp_profile', 'base', 'account', 'sale', 'sale_management', 'brac_approval',
