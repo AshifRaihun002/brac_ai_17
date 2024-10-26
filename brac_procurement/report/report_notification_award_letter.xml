@@ -14,7 +14,6 @@
                     <table class="table table-bordered">
                         <tbody>
                             <tr>
-                                <td>Developed By. MISL</td>
                                 <td>User:
                                     <t t-esc="env.user.name"/>
                                 </td>
@@ -72,13 +71,7 @@
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-5 text-center" style="display:flex; align-items:center;">
-                                    <p>BRAC Procurement Department</p>
-                                    <p>BRAC Center</p>
-                                    <p>
-                                        <strong>Address:</strong>
-                                        <t t-esc="doc.company_id.street"/>
-                                    </p>
-
+                                    <p>Brac Ai Enterprice</p>
                                     <h4>Notification of Award Letter</h4>
                                 </div>
                                 <div class="col-4 text-right" style="font-size: 12px;">

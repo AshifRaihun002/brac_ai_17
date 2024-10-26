@@ -125,9 +125,20 @@ class PurchaseOrder(models.Model):
     #
     #     return res
 
+    # @api.model
+    # def create(self, vals):
+    #     if vals.get('name', '/') == '/':
+    #         # Generate the sequence number with the custom format
+    #         vals['name'] = self.env['ir.sequence'].next_by_code('purchase.order') or '/'
+    #     return super(PurchaseOrder, self).create(vals)
+
     @api.model
     def create(self, vals):
         # Call the original create function from purchase.order
+
+        if vals.get('name', '/') == '/':
+            # Generate the sequence number with the custom format
+            vals['name'] = self.env['ir.sequence'].next_by_code('purchase.order') or '/'
         po = super(PurchaseOrder, self).create(vals)
 
         # Add your custom logic after creating the Purchase Order

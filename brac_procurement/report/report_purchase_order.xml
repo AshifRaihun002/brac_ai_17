@@ -14,7 +14,6 @@
                     <table class="table table-bordered">
                         <tbody>
                             <tr>
-                                <td>Developed By. MISL</td>
                                 <td>User:
                                     <t t-esc="env.user.name"/>
                                 </td>
@@ -64,10 +63,9 @@
                     <div class="page o_content_pdf">
                         <div class="oe_structure">
                             <div class="row">
-                                <div class="col-3">
+                                <div class="col-3 pb-2">
                                     <img width="120px" height="60px"
-                                         t-attf-src="/brac_procurement/static/src/brac_logo.png"
-                                         alt="Logo"/>
+                                         t-attf-src="/brac_procurement/static/src/logo.png" alt="Logo"/><br/>
                                 </div>
                             </div>
                             <p>
@@ -100,7 +98,7 @@
                                 <strong>Subject:</strong>
                                 <t t-esc="doc.title"/>
                             </p>
-                            <div>
+                            <div class="pb-2">
                                 <p>Dear,</p>
                                 <t t-esc="doc.body"/>
                             </div>

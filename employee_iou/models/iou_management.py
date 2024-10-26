@@ -17,6 +17,7 @@ class EmployeeIouManagement(models.Model):
         auto_join=True,
         readonly=False
     )
+    employee_identification = fields.Char(related='employee_id.employee_identification', string='Employee ID')
     department_name = fields.Many2one(
         'hr.department',
         string='Department',
@@ -38,6 +39,7 @@ class EmployeeIouManagement(models.Model):
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('disbursed', "Disbursed"),
+        ('adjusted', 'Adjusted'),
         ('cancel', "Cancel"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
@@ -66,12 +68,21 @@ class EmployeeIouManagement(models.Model):
     iou_account_id = fields.Many2one('account.account', string="Iou Account", tracking=True, store=True)
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal', required=False, store=True,
                                          tracking=True)
-    disbursed_date = fields.Datetime(string='Disbursed Date', readonly=True, tracking=True)
+    disbursed_date = fields.Datetime(string='Disbursed Date', readonly=False, tracking=True)
     adjustment_account_id = fields.Many2one('account.account', string='Iou Adjust Account', required=False, store=True,
                                             tracking=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', tracking=True, readonly=True)
 
     reason_of_iou = fields.Text(string='Iou Reason', required=True, tracking=True)
+    total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense')
+    repayment_journal_id = fields.Many2one('account.journal', string='Repayment Journal', domain="[('type', 'in', ('bank', 'cash'))]")
+    iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
+    adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
+
+    @api.depends('line_ids', 'line_ids.account_id', 'line_ids.expense_amount')
+    def _compute_total_expense(self):
+        for record in self:
+            record.total_expense = sum(record.line_ids.mapped('expense_amount'))
 
     @api.onchange('employee_id')
     def _onchange_employee_id(self):
@@ -154,6 +165,64 @@ class EmployeeIouManagement(models.Model):
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
 
+    def action_adjust(self):
+        if self.state == 'disbursed':
+            if not self.repayment_journal_id:
+                raise ValidationError(_('Input Repayment Journal First!!!'))
+            lines = []
+            for expense_line in self.line_ids:
+                lines += [(0, 0, {
+                    'name': self.name,
+                    'account_id': expense_line.account_id.id,
+                    'journal_id': self.iou_journal_id.id,
+                    'date': expense_line.expense_date,
+                    'debit': expense_line.expense_amount,
+                    'credit': 0,
+                })]
+
+            iou_credit = {
+                'name': self.name,
+                'account_id': self.iou_account_id.id,
+                'date': fields.Datetime.now(),
+                'debit': 0,
+                'credit': self.borrow_amount,
+            }
+
+            lines += [(0, 0, iou_credit)]
+
+            if self.borrow_amount < self.total_expense:
+                payment_line = {
+                'name': self.name,
+                'account_id': self.repayment_journal_id.default_account_id.id,
+                'date': fields.Date.context_today(self),
+                'debit': 0,
+                'credit': self.total_expense - self.borrow_amount,
+            }
+                lines += [(0, 0, payment_line)]
+
+            elif self.borrow_amount > self.total_expense:
+                payment_line = {
+                    'name': self.name,
+                    'account_id': self.repayment_journal_id.default_account_id.id,
+                    'date': fields.Date.context_today(self),
+                    'debit': self.borrow_amount - self.total_expense,
+                    'credit': 0,
+                }
+                lines += [(0, 0, payment_line)]
+            elif self.borrow_amount == self.total_expense:
+                pass
+
+            move = self.env['account.move'].create({
+                'narration': self.name,
+                'ref': self.name,
+                'journal_id': self.iou_journal_id.id,
+                'date': fields.Date.context_today(self),
+                'line_ids': lines
+            })
+            move.action_post()
+            self.adjustment_move_id = move.id
+            self.state = 'adjusted'
+
     def send_back_note(self):
         return {
             'type': 'ir.actions.act_window',
@@ -170,14 +239,14 @@ class EmployeeIouManagement(models.Model):
 
     def action_create_journal_entry(self):
         for iou in self:
-            if not iou.iou_account_id or not iou.payment_journal_id:
+            if not iou.iou_account_id or not iou.payment_journal_id or not iou.iou_journal_id:
                 raise UserError(_('Please select both IOU Account and Payment Journal to create journal entries.'))
 
             # Prepare the journal entry values
             move_vals = {
                 'ref': iou.name,  # Reference to the loan name
                 'date': fields.Date.context_today(self),  # Use the current date
-                'journal_id': iou.payment_journal_id.id,  # Payment journal
+                'journal_id': iou.iou_journal_id.id,  # Payment journal
                 'line_ids': [
                     # Debit entry for the Loan Account
                     (0, 0, {
@@ -217,17 +286,7 @@ class EmployeeIouManagement(models.Model):
             'target': 'new',
             'view_mode': 'form',
             'view_type': 'form',
-            'context': {
-                'default_iou_id': self.id,
-                'default_employee_id': self.employee_id.id,
-                'default_department_name': self.department_name.id,  # Adjust if needed
-                'default_designation': self.designation.id,
-                'default_iou_amount': self.borrow_amount,  # Adjust if needed
-                'default_reason_of_iou': self.reason_of_iou,
-                'default_iou_account_id': self.iou_account_id.id,
-                'default_payment_journal_id': self.payment_journal_id.id,
-                'default_adjustment_account_id': self.adjustment_account_id.id,
-            },
+            'context': {},
         }
 
 
@@ -270,19 +329,13 @@ class EmpIouLine(models.Model):
 
     _name = 'employee.iou.line'
 
-    employee_id = fields.Many2one('hr.employee', string="Employee")
-    repay_amount = fields.Float(string="Pay Amount")
-    repay_date = fields.Datetime(string='Pay Date', readonly=True, tracking=True)
+    account_id = fields.Many2one('account.account', string='Expense Account')
+    expense_date = fields.Date(string='Expense Date')
+    expense_amount = fields.Float(string='Expense Amount')
+    remarks = fields.Text(string='Remarks')
 
     # Relational fields
     iou_id = fields.Many2one(comodel_name='employee.iou.management', ondelete='cascade', required=True, index=True,
                               copy=False, tracking=True)
 
-    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', tracking=True, readonly=True)
 
-    state = fields.Selection([
-        ('draft', 'Draft'),
-        ('cancel', 'Cancelled'),
-        ('confirm', 'Confirmed'),
-        ('adjusted', "Adjusted")
-    ], string='Status', default='draft', )

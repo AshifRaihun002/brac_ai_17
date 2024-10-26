@@ -8,6 +8,9 @@
             <field name="country_of_birth" position="after">
                 <field name="digitized_signature" widget="signature" />
             </field>
+            <field name="job_id" position="after">
+                <field name="employee_identification"/>
+            </field>
         </field>
     </record>
 </odoo>

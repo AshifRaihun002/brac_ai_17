@@ -21,6 +21,7 @@
                 <attribute name="invisible">True</attribute>
             </xpath>
 
+
             <xpath expr="//button[@name='button_confirm'][2]" position="attributes">
                 <attribute name="invisible">state in ('draft','purchase','done','sent', 'cancel')</attribute>
             </xpath>
@@ -49,6 +50,9 @@
             <xpath expr="//field[@name='currency_id']" position="after">
                 <field name="procurement_method" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
             </xpath>
+<!--            <xpath expr="//field[@name='picking_type_id']" position="attributes">-->
+<!--                <attribute name="invisible">1</attribute>-->
+<!--            </xpath>-->
             <xpath expr="//field[@name='procurement_method']" position="after">
 <!--                readonly="quotation_order_id != 0"-->
                 <field name="rfq_id" widget="many2one" readonly="state in('purchase','cancel')"/>
@@ -224,6 +228,19 @@
     <record id="purchase.menu_procurement_management" model="ir.ui.menu">
         <field name="sequence">5</field>
     </record>
+
+   <record id="purchase_order_view_form_custom_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.form.custom.inherit</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Locate the picking_type_id field and make it invisible -->
+            <xpath expr="//field[@name='picking_type_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
 
 
 </odoo>

@@ -137,6 +137,15 @@ class QuotationOrder(models.Model):
             'context': "{'create': False}"
         }
 
+    # @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
+    # def _check_requisition_amount(self):
+    #     for rec in self:
+    #         if rec.requisition_line_id:
+    #             if rec.price_unit > rec.requisition_line_id.price_unit:
+    #                 raise ValidationError(_(
+    #                     'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+    #                         rec.product_id.display_name)))
+
     @api.depends('rfq_id')
     def _compute_default_evaluation_criteria(self):
         for rec in self:
@@ -255,20 +264,19 @@ class QuotationOrder(models.Model):
                 'default_vendor_name': self.vendor_id.id,
                 'default_line_ids': [
                     (0, 0, {
-                        'lot_id':line.lot_id.id,
+                        'lot_id': line.lot_id.id,
                         'product_id': line.product_id.id,
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
                         'price_unit': line.price_unit,
-                    }) for line in self.qo_vender_ids
+                    }) for line in self.qo_vender_ids if line.is_award is True
                 ]
 
             }
         }
 
     def po_generate(self):
-        """Generate Purchase Order with send context
-        """
+        """Generate Purchase Order with send context """
         # Check framework agreement before create purchase order
         # fa_obj = self.env['framework.agreement'].search([('quotation_order_id.id', '=', self.id)])
         if self.procurement_method == 'framework_purchase':
@@ -276,6 +284,10 @@ class QuotationOrder(models.Model):
 
         if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
             raise ValidationError("CS is not Approved for all products")
+
+        awarded_lines = self.qo_vender_ids.filtered(lambda line: line.is_award)
+        if not awarded_lines:
+            raise ValidationError("No awarded lines available to create a Purchase Order.")
 
         # Check purchase order and update in Quotation order po count
         for rec in self:
@@ -306,7 +318,8 @@ class QuotationOrder(models.Model):
                     'price_unit': line.price_unit,
                     'name': line.specification,
                     'quotation_line_id': line.id,
-                }) for line in self.qo_vender_ids],
+
+                }) for line in self.qo_vender_ids if line.is_award is True],
             }
         }
 

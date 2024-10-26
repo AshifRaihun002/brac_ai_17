@@ -45,38 +45,32 @@ class IouSendBclWizard(models.TransientModel):
 class IouAdjustment(models.TransientModel):
     _name = 'iou.adjustment.wizard'
 
-    employee_id = fields.Many2one(
-        'hr.employee',
-        string='Employee Name', readonly=True
-    )
-    iou_id = fields.Many2one('employee.iou.management', string="IOU Number", readonly=True)
+    account_id = fields.Many2one('account.account', string='Expense Account', required=True)
+    expense_date = fields.Date(string='Expense Date', required=True, default=fields.Datetime.now)
+    expense_amount = fields.Float(string='Expense Amount')
+    remarks = fields.Text(string='Remarks')
 
-    iou_amount = fields.Float(string='IOU Amount')
-    department_name = fields.Many2one(
-        'hr.department',
-        string='Department',
-    )
-    designation = fields.Many2one('hr.job', string='Job Position')
+    # Relational fields
+    iou_id = fields.Many2one(comodel_name='employee.iou.management', default=lambda self: self.env.context.get('active_id'))
 
-    amount_to_adjust = fields.Float(string='Adjusted Amount', compute='_compute_amount')
+    def add_expense(self):
+        self.env['employee.iou.line'].create(
+            {
+                'account_id': self.account_id.id,
+                'expense_date': self.expense_date,
+                'expense_amount': self.expense_amount,
+                'remarks': self.remarks,
+                'iou_id': self.iou_id.id,
+            }
+        )
 
-    bill_amount = fields.Float(string='Bill Amount')
-
-    reason_of_iou = fields.Text(string='Iou Reason', required=True, readonly=True)
-
-    iou_account_id = fields.Many2one('account.account', string="Iou Account", tracking=True, store=True)
-    adjustment_account_id = fields.Many2one('account.account', string='Iou Adjust Account', required=True, stoer=True,
-                                            tracking=True)
-    payment_journal_id = fields.Many2one('account.journal', string='Payment Journal', required=True, store=True,
-                                         tracking=True)
-
-    @api.depends('iou_amount', 'bill_amount')
-    def _compute_amount(self):
-        for record in self:
-            if record.bill_amount > record.iou_amount:
-                record.amount_to_adjust = record.bill_amount - record.iou_amount
-            else:
-                record.amount_to_adjust = record.iou_amount - record.bill_amount
+    # @api.depends('iou_amount', 'bill_amount')
+    # def _compute_amount(self):
+    #     for record in self:
+    #         if record.bill_amount > record.iou_amount:
+    #             record.amount_to_adjust = record.bill_amount - record.iou_amount
+    #         else:
+    #             record.amount_to_adjust = record.iou_amount - record.bill_amount
 
     # if the bill amount is less then IOU Amount
     def to_receive(self):
