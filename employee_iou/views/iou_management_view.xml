@@ -34,22 +34,23 @@
                             name="action_confirm"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done','confirm','disbursed','approval_pending')"/>
+                            invisible="state in ('done','confirm','disbursed','approval_pending', 'adjusted')"/>
 
-                    <button string="IOU Adjust"
+                    <button string="Book Expense"
                             name="adjust_amount"
                             type="object"
-                            class="oe_highlight" invisible="state in ('done','approval_pending','draft')" groups="employee_iou.group_iou_accountant,employee_iou.group_iou_manager"/>
+                            class="oe_highlight" invisible="state not in ('disbursed')" groups="employee_iou.group_iou_accountant,employee_iou.group_iou_manager"/>
                     <button string="Approve"
                             name="approve_iou"
                             type="object"
-                            class="oe_highlight" invisible="state in ('done','disbursed','draft')"/>
+                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted')"/>
 
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                            invisible="state in ('cancel','done','draft','disbursed')"/>
+                            invisible="state in ('cancel','done','draft','disbursed', 'adjusted')"/>
 
                     <button string="Disbursed" name="action_create_journal_entry" type="object" class="oe_highlight"
-                            invisible="state in ('confirm','approval_pending','cancel','draft','disbursed')"/>
+                            invisible="state in ('confirm','approval_pending','cancel','draft','disbursed', 'adjusted')"/>
+                    <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"/>
 
                 </header>
                 <sheet>
@@ -60,45 +61,28 @@
                     </div>
                     <group>
                         <group>
-                            <field name="employee_id"/>
-                            <field name="department_name"/>
-                            <field name="borrow_amount"/>
-                            <field name="designation"
-                                   />
-<!--                            <field name="rate_of_interest" options="{'no_create': False, 'no_open': False}"-->
-<!--                                   class="oe_inline" widget="percentage" invisible="apply_interest == 0"-->
-<!--                                   readonly="state in ('done','disbursed')"/>-->
+                            <field name="employee_id" readonly="state not in ('draft')"/>
+                            <field name="employee_identification"/>
+                            <field name="department_name" readonly="1"/>
+                            <field name="designation" readonly="1"/>
+                            <field name="borrow_amount" readonly="state not in ('draft')"/>
+                            <field name="total_expense"/>
 
-<!--                            <field name="repayment_date"/>-->
                         </group>
                         <group>
-<!--                            <field name="number_of_installment"/>-->
-<!--                            <label for="due_days" string="Due Days"-->
-<!--                                   readonly="state in ('done', 'cancel')"/>-->
-<!--                            <div>-->
-<!--                                <field name="due_days" style="width: 3rem;"-->
-<!--                                       readonly="state in ('done', 'cancel')"/>-->
-<!--                                <field name="period_type" class="oe_inline" readonly="state in ('done', 'cancel')"/>-->
-<!--                            </div>-->
-
-<!--                            <field name="apply_interest" widget="boolean_toggle"-->
-<!--                                   readonly="state in ('done','disbursed','approval_pending')"/>-->
-<!--                            <field name="loan_amount_with_interest" invisible="apply_interest == 0"/>-->
-                            <field name="disbursed_date" widget="datetime"/>
-                            <field name="reason_of_iou" widget="text"/>
+                            <field name="disbursed_date" widget="datetime" readonly="state in ('disbursed', 'cancel', 'adjusted')"/>
+                            <field name="reason_of_iou" widget="text" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')"/>
 
                         </group>
                     </group>
                     <notebook>
                         <page string="IOU Adjustment">
-                            <field name="line_ids" readonly="state in ('done','disbursed','approval_pending')">
-                                <tree create="true" edit="true" delete="false">
-                                    <field name="employee_id"/>
-                                    <field name="repay_amount"/>
-                                    <field name="repay_date"/>
-                                    <field name="iou_id"/>
-                                    <field name="account_move_id"/>
-                                    <field name="state"/>
+                            <field name="line_ids" readonly="state in ('adjusted', 'cancel')">
+                                <tree create="False" edit="False" delete="false">
+                                    <field name="account_id"/>
+                                    <field name="expense_date"/>
+                                    <field name="expense_amount"/>
+                                    <field name="remarks"/>
                                 </tree>
                             </field>
                         </page>
@@ -118,13 +102,16 @@
                         </page>
                         <page string="Account Info" groups="employee_iou.group_iou_accountant">
                             <group readonly="state=='disbursed'" groups="employee_iou.group_iou_accountant">
+                                <field name="iou_journal_id" readonly="state in ('disbursed', 'adjusted', 'cancel')"/>
                                 <field name="iou_account_id" widget="many2one"
-                                       readonly="state in ('disbursed','done')"/>
+                                       readonly="state in ('disbursed','cancel')"/>
                                 <field name="payment_journal_id" widget="many2one"
-                                       readonly="state in ('disbursed','done')"/>
+                                       readonly="state in ('disbursed','cancel')" domain="[('type', 'in', ('bank', 'cash'))]"/>
                                 <field name="adjustment_account_id" widget="many2one"
-                                       readonly="state in ('disbursed','done')"/>
+                                       readonly="state in ('disbursed','cancel')" invisible="1"/>
+                                <field name="repayment_journal_id" readonly="state in ('adjusted', 'cancel')"/>
                                 <field name="account_move_id" widget="many2one"/>
+                                <field name="adjustment_move_id" readonly="1" force_save="1"/>
                             </group>
                         </page>
                     </notebook>
