@@ -73,7 +73,9 @@ class PurchaseRequisitionLine(models.Model):
     budget_code = fields.Many2one(
         comodel_name='crossovered.budget',
         string='Budget Code',
-        auto_join=True
+        compute='_compute_budget_code',  # Make this field computed
+        store=True,
+        # auto_join=True
     )
     remarks = fields.Text(
         string='Remarks',
@@ -134,6 +136,11 @@ class PurchaseRequisitionLine(models.Model):
             if record.requisition_id.is_review:
                 raise UserError("You cannot delete this record as it is under review.")
         return super(PurchaseRequisitionLine, self).unlink()
+
+    @api.depends('requisition_id.budget_code')
+    def _compute_budget_code(self):
+        for line in self:
+            line.budget_code = line.requisition_id.budget_code
 
     @api.model
     def create(self, vals):
@@ -487,6 +494,8 @@ class PurchaseRequisition(models.Model):
         for rec in self:
             if rec.approval_config_id:
                 rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)], limit=1).id
+
+
 
     def compute_rfq_ids(self):
         for rec in self:

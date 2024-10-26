@@ -111,7 +111,7 @@
                                        readonly="state in ('done', 'cancel') or (state == 'approval_pending' and not is_user_approver)">
                                     <tree editable="bottom" create="true" edit="true"
                                           readonly="state == 'done'">
-                                        <field name="budget_code" column_invisible="1"/>
+                                        <field name="budget_code" column_invisible="1" readonly="state=='done'"/>
                                         <field name="product_id" readonly="parent.is_review == True" force_save="1"/>
                                         <field name="specification" readonly="state == 'done' or parent.is_review == True" force_save="1"/>
                                         <field name="uom_category_id" column_invisible="1" readonly="parent.is_review == True" force_save="1"/>

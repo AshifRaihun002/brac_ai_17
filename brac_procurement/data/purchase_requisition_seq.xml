@@ -93,7 +93,7 @@
         </function>
 
         <record id="purchase.seq_purchase_order" model="ir.sequence">
-            <field name="prefix">Brac/AI/%(year)s/PO/</field>
+            <field name="prefix">Brac/AI/%(year)s/PO-</field>
         </record>
 
     </data>
