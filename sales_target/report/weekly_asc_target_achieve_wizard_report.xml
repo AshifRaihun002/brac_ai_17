@@ -7,21 +7,21 @@
                     <t t-call="sales_target.brac_sales_external_layout">
                         <style>
                             .page {
-                            font-family: Arial;
+                                font-family: Arial;
                             }
                             th, tr, td {
-                            padding: 2px 4px !important;
-                            white-space: nowrap;
+                                padding: 2px 4px !important;
+                                white-space: nowrap;
                             }
                             table {
-                            margin-left: auto;
-                            margin-right: auto;
-                            font-size: 10px;
-                            width: 100%;
-                            white-space: nowrap;
+                                margin-left: auto;
+                                margin-right: auto;
+                                font-size: 10px;
+                                width: 100%;
+                                white-space: nowrap;
                             }
                             thead, tbody {
-                            border: 1px solid black !important;
+                                border: 1px solid black !important;
                             }
                         </style>
                         <div class="page">
@@ -31,16 +31,8 @@
 
                             <div class="row pb-3 text-center">
                                 <div class="col-12">
-                                    <h4>
-                                        <strong>
-                                            <span t-field="docs[0].company_id.name"/>
-                                        </strong>
-                                    </h4>
-                                    <h6>
-                                        <strong>
-                                            <t t-esc="docs[0].company_id.street"/>
-                                        </strong>
-                                    </h6>
+                                    <h4><strong><span t-field="docs[0].company_id.name"/></strong></h4>
+                                    <h6><strong><t t-esc="docs[0].company_id.street"/></strong></h6>
                                 </div>
                             </div>
 
@@ -77,8 +69,7 @@
                                         <tr>
                                             <t t-foreach="no_of_months" t-as="month_name">
                                                 <t t-if="fetch_line['data']['len_of_weeks'].get(month_name, [])">
-                                                    <t t-set="w_line"
-                                                       t-value="fetch_line['data']['len_of_weeks'][month_name]"/>
+                                                    <t t-set="w_line" t-value="fetch_line['data']['len_of_weeks'][month_name]"/>
                                                     <t t-foreach="w_line['week_names']" t-as="week_name">
                                                         <th class="text-center">
                                                             <strong t-esc="week_name"/>
@@ -90,18 +81,11 @@
                                         <tr>
                                             <t t-foreach="no_of_months" t-as="month_name">
                                                 <t t-if="fetch_line['data']['len_of_weeks'].get(month_name, [])">
-                                                    <t t-set="w_line"
-                                                       t-value="fetch_line['data']['len_of_weeks'][month_name]"/>
+                                                    <t t-set="w_line" t-value="fetch_line['data']['len_of_weeks'][month_name]"/>
                                                     <t t-foreach="w_line['week_names']" t-as="week_stat_name">
-                                                        <th class="text-center">Target-
-                                                            <span t-esc="week_stat_name"/>
-                                                        </th>
-                                                        <th class="text-center">Achieve-
-                                                            <span t-esc="week_stat_name"/>
-                                                        </th>
-                                                        <th class="text-center">%-
-                                                            <span t-esc="week_stat_name"/>
-                                                        </th>
+                                                        <th class="text-center">Target- <span t-esc="week_stat_name"/></th>
+                                                        <th class="text-center">Achieve- <span t-esc="week_stat_name"/></th>
+                                                        <th class="text-center">%- <span t-esc="week_stat_name"/></th>
                                                     </t>
                                                 </t>
                                             </t>
@@ -118,16 +102,9 @@
                                                     <t t-set="w_data" t-value="line[month_name]"/>
                                                     <t t-if="w_data and 'week_data' in w_data">
                                                         <t t-foreach="w_data['week_names']" t-as="week_name">
-                                                            <td>
-                                                                <span t-esc="w_data['week_data'][week_name + '_target'] or 0.0"/>
-                                                            </td>
-                                                            <td>
-                                                                <span t-esc="w_data['week_data'][week_name + '_achieve'] or 0.0"/>
-                                                            </td>
-                                                            <td><span
-                                                                    t-esc="w_data['week_data'][week_name + '_percentage'] or 0.0"/>
-                                                                %
-                                                            </td>
+                                                            <td><span t-esc="w_data['week_data'][week_name + '_target'] or 0.0"/></td>
+                                                            <td><span t-esc="w_data['week_data'][week_name + '_achieve'] or 0.0"/></td>
+                                                            <td><span t-esc="w_data['week_data'][week_name + '_percentage'] or 0.0"/>%</td>
                                                         </t>
                                                     </t>
                                                 </t>
