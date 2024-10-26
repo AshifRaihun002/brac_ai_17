@@ -143,6 +143,7 @@
                                                 <td class="text-center">
                                                     <t t-esc="incentive_line.get('amount', 0)"/>
                                                 </td>
+                                                <td> </td>
                                             </tr>
                                         </t>
 
