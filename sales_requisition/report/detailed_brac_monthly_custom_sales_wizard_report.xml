@@ -58,13 +58,9 @@
                                             AISP-wise Monthly Brac Sales
                                             Report
                                         </t>
-                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'asc'">Detailed
-                                            ASC-wise Monthly Brac Sales
-                                            Report
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'asc'">Detailed ASC-wise Monthly Brac Sales Report
                                         </t>
-                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'product'">Detailed
-                                            Product-wise Monthly Brac Sales
-                                            Report
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'product'">Detailed Product-wise Monthly Brac Sales Report
                                         </t>
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
@@ -398,12 +394,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
-            <field name="margin_bottom">18</field>
+            <field name="margin_top">30</field>
+            <field name="margin_bottom">30</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
+            <field name="header_spacing">26</field>
             <field name="dpi">90</field>
         </record>
 

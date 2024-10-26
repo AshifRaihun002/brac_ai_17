@@ -80,8 +80,11 @@ class SalesRequisition(models.Model):
                                      copy=False)
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
                        copy=False)
-    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='restrict', tracking=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", ondelete='restrict', tracking=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", ondelete='restrict',
+                             tracking=True)
+    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='restrict', domain="""[('asc_id', '=', asc_id)]""",
+                              tracking=True)
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True, store=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='asc_id.roadmap_id', store=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True, readonly=True)
@@ -133,7 +136,7 @@ class SalesRequisition(models.Model):
         ('10', 'October'),
         ('11', 'November'),
         ('12', 'December')
-    ], string="Month", required=True, default=str(fields.Date.today().month))
+    ], string="For the Month", required=True, default=str(fields.Date.today().month))
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)

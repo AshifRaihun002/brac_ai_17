@@ -48,7 +48,7 @@ class RoadmapConf(models.Model):
     zone_id = fields.Many2one('misl.zone', string='Zone')
     region_ids = fields.One2many('misl.region', 'roadmap_id', domain="""[('zone_id','=',zone_id)]""", string='Regions')
     district_ids = fields.One2many('misl.district', 'roadmap_id', string='Districts')
-    division_ids = fields.One2many('misl.division', 'roadmap_id', string='Division')
+    # division_ids = fields.One2many('misl.division', 'roadmap_id', string='Division')
 
     zsm_id = fields.Many2one('hr.employee', string='ZSM', related='zone_id.zsm_id', store=True)
 

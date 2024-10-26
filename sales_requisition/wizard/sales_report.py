@@ -12,7 +12,7 @@ class SalesReportWizard(models.TransientModel):
     to_date = fields.Date(string='To Date', required=True)
     zone_ids = fields.Many2many('misl.zone', string='Zones')
     region_ids = fields.Many2many('misl.region', string='Regions')
-    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
+    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)s')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     remarks = fields.Text(string='Remarks')
     product_category_ids = fields.Many2many(

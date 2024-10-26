@@ -61,6 +61,7 @@
                                 <field name="incentive_lines">
                                     <tree editable="bottom" string="Incentive Lines">
                                         <field name="aisp_id"/>
+                                        <field name="aisp_brac_id"/>
                                         <field name="asc_id"/>
                                         <field name="sales_quantity"/>
                                         <field name="incentive_amount"/>

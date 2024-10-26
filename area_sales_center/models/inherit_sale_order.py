@@ -4,8 +4,8 @@ from odoo import models, fields, api
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', compute='_compute_asc',
-                             help="Area Sales Center", readonly=False, store=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', compute='_compute_asc',
+                             help="Area Sales Center(ASC)", readonly=False, store=True)
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
 
@@ -34,7 +34,7 @@ class SaleOrder(models.Model):
 class SaleReportInherit(models.Model):
     _inherit = 'sale.report'
 
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', help="Area Sales Center",
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', help="Area Sales Center(ASC)",
                              readonly=True)
     region_id = fields.Many2one('misl.region', string='Region', readonly=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', readonly=True)

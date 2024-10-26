@@ -314,7 +314,10 @@ class VoucherEntry(models.Model):
         for voucher in self:
             if voucher.state != 'confirm':
                 raise UserError(_('Only confirmed vouchers can be posted.'))
-            voucher.action_create_journal_entry()
+            if not voucher.voucher_number:
+                voucher.action_create_journal_entry()
+            else:
+                voucher.voucher_number.action_post()
             voucher.state = 'posted'
 
     def confirm_voucher(self):

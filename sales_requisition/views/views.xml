@@ -55,7 +55,8 @@
                                 <field name="requisition_number" string="Requisition Number" required="1"/>
                                 <field name="aisp_id" string="AISP" domain="[('is_aisp', '=', True)]"
                                        invisible="type in ('semen_requisition', 'material_non_saleable')"
-                                       readonly="is_approved == True or state == 'canceled'"/>
+                                       readonly="is_approved == True or state == 'canceled'" />
+                                <field name="aisp_brac_id"  invisible="type in ('semen_requisition', 'material_non_saleable')" readonly="1"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
                                        widget="selection_badge" required="1" readonly="1"/>
                                 <field name="asc_id" required="sales_requisition_type == 'asc'"
