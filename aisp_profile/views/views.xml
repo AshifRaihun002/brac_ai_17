@@ -15,10 +15,8 @@
                 <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->
-                    <field name="division_id" class="o_address_state" placeholder="Division"
-                           options="{'no_quick_create': True}"/>
                     <field name="district_id" class="o_address_state" placeholder="District"
-                           options="{'no_quick_create': True}" domain="[('division_id', '=', division_id)]"/>
+                           options="{'no_quick_create': True}" readonly="1"/>
                     <field name="thana_id" class="o_address_state" placeholder="Thana/Upazila"
                            options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]"/>
                     <field name="union_id" class="o_address_state" placeholder="Union"
@@ -66,7 +64,7 @@
                                 <field name="education" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="education_certificate" invisible="is_aisp != True"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
-                                <field name="date_of_joining" invisible="is_aisp != True" required="is_aisp == True"/>
+                                <field name="date_of_joining" invisible="is_aisp != True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
                                 <field name="date_of_joining_aie" invisible="is_aisp != True"/>
                                 <field name="date_of_closing_aie" invisible="is_aisp != True"/>
@@ -97,7 +95,6 @@
                     <field name="asc_id"/>
                     <field name="region_id"/>
                     <field name="zone_id"/>
-                    <field name="division_id"/>
                     <field name="district_id"/>
                     <field name="thana_id"/>
                     <field name="union_id"/>

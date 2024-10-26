@@ -21,7 +21,7 @@ class AispLoan(models.Model):
     union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id')
     thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana')
     district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District')
-    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division')
+    # division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division')
     aisp_emp_type = fields.Selection([('old', 'Old'), ('new', 'New')])
     package_price_total = fields.Float(string="Total Price of Package", compute="_compute_package_price_total")
     advance_deposit = fields.Float(string="Advance Deposit (For this requisition)", related='requisition_id.advanced_amount')

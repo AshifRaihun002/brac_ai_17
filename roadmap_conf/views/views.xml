@@ -12,7 +12,7 @@
                             <field name="zone_id" string="Zone"/>
                             <field name="region_ids" widget="many2many_tags" string="Region"/>
                             <field name="district_ids" widget="many2many_tags" string="District"/>
-                            <field name="division_ids" widget="many2many_tags" string="Division"/>
+<!--                            <field name="division_ids" widget="many2many_tags" string="Division"/>-->
                         </group>
                         <group>
                             <!--                            <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>-->
@@ -109,7 +109,7 @@
         <field name="arch" type="xml">
             <tree string="District">
                 <field name="name" string="District Name"/>
-                <field name="division_id" string="Division"/>
+<!--                <field name="division_id" string="Division"/>-->
                 <field name="region_id" string="Region"/>
             </tree>
         </field>
@@ -188,8 +188,8 @@
               action="action_roadmap_zone" />
     <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="12"
               action="action_roadmap_region" />
-    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_misl_division" />
+<!--    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"-->
+<!--              action="action_misl_division" />-->
     <menuitem id="menu_misl_district" name="District Configuration" parent="menu_roadmap_conf" sequence="12"
               action="action_misl_district" />
     <menuitem id="menu_misl_thana" name="Thana Configuration" parent="menu_roadmap_conf" sequence="12"

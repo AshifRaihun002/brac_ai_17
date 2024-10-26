@@ -40,6 +40,7 @@ class AdvanceManagement(models.Model):
     move_id = fields.Many2one('account.move', string='Journal Entry', readonly=True)
     return_ids = fields.One2many('advance.return', 'advance_id', string='Returns', readonly=True)
     returned_amount = fields.Float(string="Returned Amount", compute='_compute_returned_amount', store=True)
+    invoice_count = fields.Integer(string="Invoice Count", compute='_compute_invoice_count')
     # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
     #                                     domain="[('config_id.approval_type', '=', 'aisp_advance')]",
     #                                     readonly=True, default=lambda self: self.env['approval.line'].search([
@@ -50,6 +51,10 @@ class AdvanceManagement(models.Model):
     #                              help="Indicates if the approval process is fully approved.")
     # approval_history_line_ids = fields.One2many('advance.approval.history', 'advance_id',
     #                                             string="Approval History")
+
+    def _compute_invoice_count(self):
+        for rec in self:
+            rec.invoice_count = len(rec.adjustment_lines.invoice_id)
 
     @api.depends('return_ids.return_amount', 'return_ids.state')
     def _compute_returned_amount(self):

@@ -35,7 +35,7 @@
                                 <field name="union_id"/>
                                 <field name="thana_id"/>
                                 <field name="district_id"/>
-                                <field name="division_id"/>
+<!--                                <field name="division_id"/>-->
                                 <field name="aisp_emp_type" readonly="state in ('approved', 'cancelled')"/>
                                 <field name="is_settled"/>
                             </group>

@@ -156,71 +156,73 @@ class AISPIncentive(models.Model):
     move_id = fields.Many2one('account.move', string="Journal Entry", readonly=True)
 
     def _is_prev_record(self):
-        search_domain = [
-            ('asc_id', '=', self.asc_id.id),
-            '|',
-            '&',
-            ('from_date', '<=', self.to_date),
-            ('to_date', '>=', self.from_date),
-            '&',
-            ('from_date', '<=', self.from_date),
-            ('to_date', '>=', self.to_date),
-        ]
-        previous_incentive = self.search(search_domain, order='create_date desc', limit=1)
-        if previous_incentive.id != self.id:
-            return True
-        return False
+        for record in self:
+            search_domain = [
+                ('asc_id', '=', record.asc_id.id),
+                '|',
+                '&',
+                ('from_date', '<=', record.to_date),
+                ('to_date', '>=', record.from_date),
+                '&',
+                ('from_date', '<=', record.from_date),
+                ('to_date', '>=', record.to_date),
+            ]
+            previous_incentive = record.search(search_domain, order='create_date desc', limit=1)
+            if previous_incentive.id != record.id:
+                return True
+            return False
 
     def button_register_payment(self):
-        if self._is_prev_record():
-            raise UserError(_("Previous incentive already exists."))
-        incentive_journal = self.env['ir.config_parameter'].sudo().get_param('aisp_incentive.incentive_journal')
+        for record in self:
+            if record._is_prev_record():
+                raise UserError(_("Previous incentive already exists."))
+            incentive_journal = record.env['ir.config_parameter'].sudo().get_param('aisp_incentive.incentive_journal')
 
-        incentive_expense_account = self.env['ir.config_parameter'].sudo().get_param(
-            'aisp_incentive.incentive_expense_account')
+            incentive_expense_account = record.env['ir.config_parameter'].sudo().get_param(
+                'aisp_incentive.incentive_expense_account')
 
-        if not incentive_journal:
-            raise UserWarning(_("Default Incentive Journal not set in Configuration"))
-        if not incentive_expense_account:
-            raise UserError(_("Default Incentive Expense Account not set in Configuration"))
-        for rec in self:
-            if rec.state != 'approved':
-                raise UserError("Please approve the incentive first.")
-            incentive_amount = rec.total_incentive_amount
-            if not incentive_amount:
-                raise UserError(_("There are no incentive_amount to register payment."))
+            if not incentive_journal:
+                raise UserWarning(_("Default Incentive Journal not set in Configuration"))
+            if not incentive_expense_account:
+                raise UserError(_("Default Incentive Expense Account not set in Configuration"))
+            for rec in record:
+                if rec.state != 'approved':
+                    raise UserError("Please approve the incentive first.")
+                incentive_amount = rec.total_incentive_amount
+                if not incentive_amount:
+                    raise UserError(_("There are no incentive_amount to register payment."))
 
-            # journal = self.env['account.journal'].sudo().browse(int(incentive_journal))
+                # journal = record.env['account.journal'].sudo().browse(int(incentive_journal))
 
-            move = self.env['account.move'].create({
-                'journal_id': self.journal_id.id,
-                'name': '/',
-                'state': 'draft',
-                'date': fields.date.today(),
-                'ref': f"Payment for {rec.name}",
-                'line_ids': [(0, 0, {
-                    'account_id': rec.debit_account_id.id,
-                    'credit': 0,
-                    'debit': incentive_amount,
-                    'name': rec.name,
-                }), (0, 0, {
-                    'account_id': rec.journal_id.default_account_id.id,
-                    'credit': incentive_amount,
-                    'debit': 0,
-                    'name': rec.name,
-                })]
-            })
-            move.action_post()
-            _logger.info('Incentive: %s is posted for ASC: %s' % (rec.name, rec.asc_id.name))
-            rec.is_paid = True
-            rec.move_id = move.id
-            return {
-                'type': 'ir.actions.act_window',
-                'name': _('Journal Entries'),
-                'res_model': 'account.move',
-                'view_mode': 'tree,form',
-                'domain': [('id', '=', move.id)],
-            }
+                move = record.env['account.move'].create({
+                    'journal_id': record.journal_id.id,
+                    'name': '/',
+                    'state': 'draft',
+                    'date': fields.date.today(),
+                    'ref': f"Payment for {rec.name}",
+                    'line_ids': [(0, 0, {
+                        'account_id': rec.debit_account_id.id,
+                        'credit': 0,
+                        'debit': incentive_amount,
+                        'name': rec.name,
+                    }), (0, 0, {
+                        'account_id': rec.journal_id.default_account_id.id,
+                        'credit': incentive_amount,
+                        'debit': 0,
+                        'name': rec.name,
+                    })]
+                })
+                move.action_post()
+                _logger.info('Incentive: %s is posted for ASC: %s' % (rec.name, rec.asc_id.name))
+                rec.is_paid = True
+                rec.move_id = move.id
+                return {
+                    'type': 'ir.actions.act_window',
+                    'name': _('Journal Entries'),
+                    'res_model': 'account.move',
+                    'view_mode': 'tree,form',
+                    'domain': [('id', '=', move.id)],
+                }
 
     @api.depends('incentive_lines')
     def _compute_total_incentive_amount(self):

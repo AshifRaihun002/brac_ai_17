@@ -5,14 +5,23 @@ class InheritASC(models.Model):
     _inherit = 'misl.area.sales.center'
 
     aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
-    number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered', store=True)
-    number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered', store=True)
+    number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered')
+    number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
+    number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
+
     @api.depends('aisp_ids')
     def _calculated_aisp_covered(self):
         for rec in self:
             rec.number_of_AISP = len(rec.aisp_ids)
             unions_list = rec.aisp_ids.union_id.ids
-            rec.number_of_union_covered = len(list(set(unions_list)))
+            expantion_union_list = [union_id for union_id in unions_list if
+                                    union_id not in rec.union_ids.ids]
+            unions = self.env['misl.union'].search([('id', 'in', expantion_union_list)])
+            for union in unions:
+                union.asc_id = rec.id
+            union_covered = len(list(set(unions_list + expantion_union_list)))
+            rec.number_of_union_covered = union_covered
+            rec.number_of_union_not_covered = max((rec.number_of_union - union_covered), 0)
 
 
 class AISP(models.Model):
@@ -22,14 +31,13 @@ class AISP(models.Model):
     aisp_id = fields.Char(string='AISP ID', required=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center',required=True)
     asc_code = fields.Char(related='asc_id.code', string='Area Sales Center Code')
+    district_id = fields.Many2one('misl.district', related='asc_id.district_id', string='District')
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
     union_id = fields.Many2one('misl.union', string='Union')
     thana_id = fields.Many2one('misl.thana', string='Thana/Upazilla')
-    district_id = fields.Many2one('misl.district', string='District')
-    division_id = fields.Many2one('misl.division', string='Division')
     target_value = fields.Integer(string='Target Value')
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
     father_name = fields.Char(string=r"Father's/Husband's Name")
@@ -89,7 +97,7 @@ class AISP(models.Model):
     training_certificate = fields.Binary(string='Training Certificate')
     internship_certificate = fields.Binary(string='Internship Certificate')
     is_customer = fields.Boolean(string='Is Customer', default=False)
-    is_aisp = fields.Boolean(string='Is Aisp', default=False)
+    is_aisp = fields.Boolean(string='Is AISP', default=False)
     state = fields.Selection([
         ('draft', 'Draft'),
         ('submitted', 'Submitted'),
