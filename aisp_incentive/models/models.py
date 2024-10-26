@@ -73,7 +73,8 @@ class AISPIncentiveLine(models.Model):
     from_date = fields.Date(string='From Date', related='incentive_id.from_date', readonly=True)
     to_date = fields.Date(string='To Date', related='incentive_id.to_date', readonly=True)
     aisp_id = fields.Many2one('res.partner', string='AISP', required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='aisp_id.asc_id',
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', related='aisp_id.asc_id',
                              readonly=True)
     aisp_code = fields.Char(string='AISP Code', related='aisp_id.aisp_id', readonly=True)
     sales_quantity = fields.Integer(string='Sales Quantity', compute='_compute_sales_quantity', store=True)
@@ -123,7 +124,7 @@ class AISPIncentive(models.Model):
     ref = fields.Char(string='Reference')
     from_date = fields.Date(string='From Date', required=True)
     to_date = fields.Date(string='To Date', required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=True)
     incentive_lines = fields.One2many('aisp.incentive.line', 'incentive_id',
                                       string='Incentive Lines', readonly=False)
     total_incentive_amount = fields.Integer(string='Total Incentive Amount', compute='_compute_total_incentive_amount',
@@ -235,7 +236,7 @@ class AISPIncentive(models.Model):
         if self._is_prev_record():
             raise UserError("Previous incentive already exists.")
         if not self.from_date or not self.to_date or not self.asc_id:
-            raise UserError("Please enter From Date and To Date and Area Sales Center.")
+            raise UserError("Please enter From Date and To Date and Area Sales Center(ASC).")
         self.ensure_one()
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([

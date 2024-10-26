@@ -24,7 +24,7 @@ class UnionInherit(models.Model):
     _inherit = 'misl.union'
     _description = 'Union configuration in roadmap_conf'
 
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center',
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
                              domain='[("district_id", "=", district_id)]')
 
 
@@ -62,10 +62,12 @@ class AreaSalesCenter(models.Model):
     # sales_days_ids = fields.Many2many('misl.sale.day', string='Sales Days')
     # Computed fields
     number_of_ln2 = fields.Integer(string='Number of LN2 container', compute='_compute_ln2', readonly=True)
+    number_of_ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', compute='_compute_ln2', readonly=True)
     # number_of_ln2 = fields.Integer(string='Number of LN2')
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',
                                                readonly=True)
+    number_of_semen_capacity = fields.Integer(string='Semen Container Capacity (doses)', compute='_compute_ln2', readonly=True)
 
     union_ids = fields.One2many('misl.union', 'asc_id', string='Unions')
     # Other fields

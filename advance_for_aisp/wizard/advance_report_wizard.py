@@ -26,7 +26,7 @@ class AdvanceWizard(models.TransientModel):
 
     zone_ids = fields.Many2many('misl.zone', string='Zone')
     region_ids = fields.Many2many('misl.region', string='Region')
-    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center')
+    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)')
     remarks = fields.Char(string="Remarks")
     report_type = fields.Selection([
         ('date_range', 'Date Range'),

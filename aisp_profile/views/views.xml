@@ -26,6 +26,7 @@
                            options="{'no_quick_create': True}"/>
                 </xpath>
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="after">
+                    <field name="whatsapp_number"/>
                     <field name="is_customer"/>
                     <field name="is_aisp"/>
                 </xpath>
@@ -34,8 +35,8 @@
                            required="is_aisp == True"/>
                     <field name="asc_code" invisible="is_aisp != True and is_customer != True"
                            required="is_aisp == True"/>
-                    <field name="zone_id" invisible="is_aisp != True and is_customer != True"/>
                     <field name="region_id" invisible="is_aisp != True and is_customer != True"/>
+                    <field name="zone_id" invisible="is_aisp != True and is_customer != True"/>
                 </xpath>
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <field name="is_aisp" invisible="1"/>
@@ -59,6 +60,12 @@
                                 <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="nominee_nid" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="nominee_pic" invisible="is_aisp != True"/>
+                                <field name="nominee_share" invisible="is_aisp != True"/>
+                                <field name="nominee1_name" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nominee1_relation" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nominee1_nid" invisible="is_aisp != True" required="is_aisp != True"/>
+                                <field name="nominee1_pic" invisible="is_aisp != True"/>
+                                <field name="nominee1_share" invisible="is_aisp != True"/>
                             </group>
                             <group>
                                 <field name="education" invisible="is_aisp != True" required="is_aisp != True"/>
@@ -70,8 +77,11 @@
                                 <field name="date_of_closing_aie" invisible="is_aisp != True"/>
                                 <field name="training_date_from" invisible="is_aisp != True"/>
                                 <field name="training_date_to" invisible="is_aisp != True"/>
-                                <field name="traing_institution" invisible="is_aisp != True"/>
+                                <field name="training_institution" invisible="is_aisp != True"/>
                                 <field name="training_duration" invisible="is_aisp != True"/>
+                                <field name="internship_date_from" invisible="is_aisp != True"/>
+                                <field name="internship_date_to" invisible="is_aisp != True"/>
+                                <field name="internship_duration" invisible="is_aisp != True"/>
                             </group>
                         </group>
                     </page>
@@ -104,6 +114,17 @@
             </field>
         </record>
 
+        <record id="aisp_id_search_view" model="ir.ui.view">
+            <field name="name">aisp.id.search</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_res_partner_filter"/>
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="aisp_id"/>
+                </field>
+            </field>
+        </record>
+
         <record id="aisp_profile_menu" model="ir.actions.act_window">
             <field name="name">Aisp Management</field>
             <field name="res_model">res.partner</field>
@@ -116,7 +137,7 @@
         </record>
 
         <menuitem id="root_aisp_profile_menu"
-                  name="AISP Management"
+                  name="AISP Profile"
                   web_icon="aisp_profile,static/img/aisp_icon.png"
                   sequence="30"/>
         <menuitem id="aisp_profile"

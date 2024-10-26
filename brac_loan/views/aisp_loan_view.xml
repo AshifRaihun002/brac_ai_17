@@ -26,6 +26,7 @@
                         <group>
                             <group name="aisp_info" string="AISP Information">
                                 <field name="aisp_id" readonly="state in ('approved', 'cancelled') or requisition_id != False"/>
+                                <field name="aisp_brac_id"/>
                                 <field name="asc_id" readonly="state in ('approved', 'cancelled')"/>
                                 <field name="id_no"/>
                                 <field name="fathers_name"/>
@@ -128,6 +129,7 @@
                     <field name="sequence" widget="handle"/>
                     <field name="name"/>
                     <field name="aisp_id"/>
+                    <field name="aisp_brac_id"/>
                     <field name="id_no"/>
                     <field name="fathers_name" optional="hide"/>
                     <field name="mothers_name" optional="hide"/>

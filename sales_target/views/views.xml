@@ -20,10 +20,13 @@
                         <group>
                             <field name="name" readonly="1"/>
                             <field name="asc_id" readonly="is_approved == True"/>
+                            <field name="asm_id" readonly="1"/>
+                            <field name="region_id" readonly="1"/>
+                            <field name="rsm_id" readonly="1"/>
                             <field name="zone_id" readonly="1"/>
+                            <field name="zsm_id" readonly="1"/>
                             <!--                            <field name="region_id" readonly="1"/>-->
                             <!--                            <field name="rsm_id" readonly="1"/>-->
-                            <field name="asm_id" readonly="1"/>
                         </group>
                         <group>
                             <field name="yearly_sales_target_quantity" readonly="1"/>
@@ -72,8 +75,8 @@
                             <!-- Content for AISP Target -->
                             <field name="aisp_sales_target_line_ids">
                                 <tree editable="bottom">
-                                    <field name="aisp_id" domain="['|',('is_aisp', '=', True),('is_customer', '=', True)]"/>
                                     <field name="asc_id" readonly="1"/>
+                                    <field name="aisp_id" domain="[('is_aisp', '=', True),('aisp_status', '=', 'active'),('asc_id', '=', asc_id)]"/>
                                     <!--                                    <field name="product_id"/>-->
                                     <field name="month" options="{'no_create': True}"/>
                                     <field name="target_value"/>
