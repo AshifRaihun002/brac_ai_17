@@ -135,13 +135,13 @@
 
 
                                                 <td class="text-center">
-                                                    <t t-esc="incentive_line['total']"/>
+                                                    <t t-esc="incentive_line.get('total', 0)"/>
                                                 </td>
                                                 <td class="text-center">
-                                                    <t t-esc="incentive_line['avg']"/>
+                                                    <t t-esc="incentive_line.get('avg', 0)"/>
                                                 </td>
                                                 <td class="text-center">
-                                                    <t t-esc="incentive_line['amount']"/>
+                                                    <t t-esc="incentive_line.get('amount', 0)"/>
                                                 </td>
                                             </tr>
                                         </t>
