@@ -85,7 +85,8 @@ class DamageReplacement(models.Model):
     date = fields.Date(string='Date', default=fields.Date.today())
 
     requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user, )
-
+    aisp_id = fields.Many2one('res.partner', string='AISP')
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     note = fields.Text(string='Note')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
@@ -247,7 +248,6 @@ class DamageReplacement(models.Model):
             if not rec.bull_station_id:
                 raise ValidationError('You need to assign Bull Station.')
             if rec.damage_type in ('supply_chain', 'delivery_agent'):
-
                 from_location_id = rec.bull_station_id.warehouse_id.wh_disp_loc_id if rec.damage_type == 'supply_chain' else rec.bull_station_id.warehouse_id.wh_da_loc_id
                 to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
