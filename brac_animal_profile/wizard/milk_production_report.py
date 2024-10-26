@@ -96,7 +96,7 @@ class MilkProductionReportWizard(models.TransientModel):
 
     def print_report_data(self):
         report = self.env.ref('brac_animal_profile.action_report_milk_production')
-        report.sudo().write({"report_type": "qwb-pdf"})
+        report.sudo().write({"report_type": "qweb-pdf"})
         data = self.action_fetch_data()
         # return report.report_action(self, data=data)
         return report.report_action(self)

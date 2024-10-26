@@ -8,6 +8,7 @@ class AdjustmentWizard(models.TransientModel):
 
     invoice_id = fields.Many2one('account.move', default=lambda self: self.env.context.get('active_id'))
     aisp_id = fields.Many2one('res.partner')
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     advance_id = fields.Many2one('brac.advance.management', domain="""[('aisp_id', '=', aisp_id), ('state', '=', 'approved'), ('remaining_amount', '>', 0)]""")
     advance_amount = fields.Float(string='Advance amount', related='advance_id.advance_received')
     adjusted_amount = fields.Float(string='Previous Adjusted amount', related='advance_id.adjusted_amount')

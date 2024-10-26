@@ -85,9 +85,10 @@ class DamageReplacement(models.Model):
     date = fields.Date(string='Date', default=fields.Date.today())
 
     requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user, )
-
+    aisp_id = fields.Many2one('res.partner', string='AISP')
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     note = fields.Text(string='Note')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
@@ -247,7 +248,6 @@ class DamageReplacement(models.Model):
             if not rec.bull_station_id:
                 raise ValidationError('You need to assign Bull Station.')
             if rec.damage_type in ('supply_chain', 'delivery_agent'):
-
                 from_location_id = rec.bull_station_id.warehouse_id.wh_disp_loc_id if rec.damage_type == 'supply_chain' else rec.bull_station_id.warehouse_id.wh_da_loc_id
                 to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
@@ -258,7 +258,7 @@ class DamageReplacement(models.Model):
         for rec in self:
             if rec.damage_type in ('aisp', 'asc'):
                 if not rec.asc_id:
-                    raise ValidationError('You need to assign Area Sales Center.')
+                    raise ValidationError('You need to assign Area Sales Center(ASC).')
                 return {
                     'type': 'ir.actions.act_window',
                     'name': _('Set Bull Station for Replacement'),
@@ -272,7 +272,7 @@ class DamageReplacement(models.Model):
         for rec in self:
             if rec.damage_type in ('aisp', 'asc'):
                 if not rec.asc_id:
-                    raise ValidationError('You need to assign Area Sales Center.')
+                    raise ValidationError('You need to assign Area Sales Center(ASC).')
                 return {
                     'type': 'ir.actions.act_window',
                     'name': _('Set Bull Station for Replacement'),
@@ -300,7 +300,7 @@ class DamageReplacement(models.Model):
         if not self.damage_replacement_lines or 0 in self.damage_replacement_lines.mapped('quantity'):
             raise UserError("Please add replacement lines.")
         if self.damage_type in ('asc', 'aisp') and not self.asc_id:
-            raise UserError("Please select Area Sales Center.")
+            raise UserError("Please select Area Sales Center(ASC).")
         self.ensure_one()
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
