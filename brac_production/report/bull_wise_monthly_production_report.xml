@@ -11,7 +11,7 @@
 
                                 <h2 style=" font-weight:bold; color: #ff169d; text-decoration: underline;">
                                     <t t-if="o.report_type == 'monthly'">Bull wise Monthly production Report</t>
-                                    <t t-if="o.report_type == 'daily'">Breed wise Daily production Report</t>
+                                    <t t-if="o.report_type == 'daily'">Bull wise Daily production Report</t>
                                     <span class="text-capitalize" style="color: #ff169d;">
                                         -
                                         <t t-esc="o[0].from_date.strftime('%G')"/>
@@ -152,12 +152,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
+            <field name="margin_top">30</field>
             <field name="margin_bottom">18</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
+            <field name="header_spacing">26</field>
             <field name="dpi">90</field>
         </record>
 
