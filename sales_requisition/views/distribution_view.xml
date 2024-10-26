@@ -40,7 +40,9 @@
                                        invisible="type != 'ln2_distribution'" readonly="1"/>
                                 <field name="semen_distribution_type"
                                        invisible="type != 'semen_distribution'" readonly="1"/>
-                                <field name="delivery_agent_name"
+                                <field name="delivery_agent_id"
+                                       invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
+                                <field name="delivery_agent_location_id"
                                        invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
                             </group>
                             <group>
@@ -84,8 +86,8 @@
                                         <field name="zone_id" options="{'no_create': True}"/>
                                         <field name="region_id" options="{'no_create': True}"/>
                                         <field name="roadmap_id" options="{'no_create': True}"/>
-                                        <field name="semen_requisition_id" readonly="1"/>
-                                        <field name="semen_requisition_line_id" readonly="1"/>
+                                        <field name="semen_requisition_id" readonly="1" force_save="1"/>
+                                        <field name="semen_requisition_line_id" readonly="1" force_save="1"/>
                                         <!--                                        <field name="source_location" invisible="1"/>-->
                                         <!--                                        <field name="destination_location" invisible="1"/>-->
                                     </tree>

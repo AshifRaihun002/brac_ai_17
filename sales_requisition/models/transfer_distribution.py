@@ -131,7 +131,12 @@ class TransferDistribution(models.Model):
                                                string='Semen Distribution Type', tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
     is_warehouse_readonly = fields.Boolean(string='Is Warehouse Readonly', default=False)
-    delivery_agent_name = fields.Char(string='Delivery Agent Name', help='Name of the Delivery Agent', tracking=True)
+    delivery_agent_id = fields.Many2one('hr.employee', string='Delivery Agent Name',
+                                        help='Name of the Delivery Agent', tracking=True)
+    delivery_agent_location_id = fields.Many2one('stock.location', related='delivery_agent_id.delivery_location_id',
+                                                 string='Delivery Agent Location',
+                                                 tracking=True,
+                                                 store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
 
     @api.depends('bull_warehouse_id', 'asc_warehouse')
@@ -260,13 +265,13 @@ class TransferDistribution(models.Model):
                 'product_uom_qty': line.demand_quantity,
                 'quantity': line.demand_quantity,
                 'location_id': line.transfer_id.source_location.id,
-                'location_dest_id': line.transfer_id.destination_location.id,
+                'location_dest_id': line.transfer_id.delivery_agent_location_id.id,
             }))
         # Create the picking record
         picking_vals = {
             'partner_id': self.partner_id.id,
             'location_id': self.source_location.id,
-            'location_dest_id': self.destination_location.id,
+            'location_dest_id': self.delivery_agent_location_id.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
                 limit=1).id,

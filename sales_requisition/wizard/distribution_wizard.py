@@ -27,38 +27,11 @@ class DistributionWizard(models.TransientModel):
         requisitions = self.env['sales.requisition'].sudo().browse(active_ids)
         for requisition in requisitions:
             for line in requisition.requisition_line_ids:
-                # Create a wizard line based on each requisition line
-                wizard_line = {
-                    'product_id': line.product_id.id,
-                    'qty': line.product_qty,
-                    'price_unit': line.price_unit,
-                    'total_price': line.price_subtotal,
-                    'asc_id': requisition.asc_id.id,
-                    'requisition_id': requisition.id,
-                    'requisition_line_id': line.id,
-                }
-                wizard_lines.append((0, 0, wizard_line))
-
-        # Set the wizard_line_ids field with the generated lines
-        res['wizard_line_ids'] = wizard_lines
-
-        return res
-
-    @api.onchange('semen_requisition_ids')
-    def _onchange_semen_requisition_ids(self):
-        """Updates the wizard lines based on the selected semen requisitions."""
-        # Clear the existing wizard lines
-        self.wizard_line_ids = [(5, 0, 0)]
-
-        # Generate new wizard lines based on the selected requisitions
-        if self.semen_requisition_ids:
-            wizard_lines = []
-            for requisition in self.semen_requisition_ids:
-                for line in requisition.requisition_line_ids:
-                    # Create a wizard line based on each requisition line
+                remaining_qty = line.product_qty - line.distribution_qty
+                if remaining_qty > 0:
                     wizard_line = {
-                        'product_id': line.product_id.id,
-                        'qty': line.product_qty,
+                        'product_tmpl_id': line.product_id.id,
+                        'qty': remaining_qty,
                         'price_unit': line.price_unit,
                         'total_price': line.price_subtotal,
                         'asc_id': requisition.asc_id.id,
@@ -67,30 +40,60 @@ class DistributionWizard(models.TransientModel):
                     }
                     wizard_lines.append((0, 0, wizard_line))
 
-            # Set the new wizard lines
-            self.wizard_line_ids = wizard_lines
+        # Set the wizard_line_ids field with the generated lines
+        res['wizard_line_ids'] = wizard_lines
+
+        return res
+
+    # @api.onchange('semen_requisition_ids')
+    # def _onchange_semen_requisition_ids(self):
+    #     """Updates the wizard lines based on the selected semen requisitions."""
+    #     # Clear the existing wizard lines
+    #     self.wizard_line_ids = [(5, 0, 0)]
+    #
+    #     # Generate new wizard lines based on the selected requisitions
+    #     if self.semen_requisition_ids:
+    #         wizard_lines = []
+    #         for requisition in self.semen_requisition_ids:
+    #             for line in requisition.requisition_line_ids:
+    #                 # Create a wizard line based on each requisition line
+    #                 wizard_line = {
+    #                     'product_id': line.product_id.id,
+    #                     'qty': line.product_qty,
+    #                     'price_unit': line.price_unit,
+    #                     'total_price': line.price_subtotal,
+    #                     'asc_id': requisition.asc_id.id,
+    #                     'requisition_id': requisition.id,
+    #                     'requisition_line_id': line.id,
+    #                 }
+    #                 wizard_lines.append((0, 0, wizard_line))
+    #
+    #         # Set the new wizard lines
+    #         self.wizard_line_ids = wizard_lines
 
     def button_generate_da_distribution(self):
-        # Refresh the wizard lines based on the latest selections
-        self._onchange_semen_requisition_ids()
-
         if not self.semen_requisition_ids:
             raise UserError(_("Please select at least one requisition to generate the distribution."))
 
             # Prepare distribution line values based on wizard line values
         distribution_lines = []
         for line in self.wizard_line_ids:
-            distribution_line = {
-                'product_id': line.product_id.id,
-                'demand_quantity': line.qty,
-                'sales_price': line.price_unit,
-                'total_price': line.total_price,
-                'asc_id': line.asc_id.id,
-                'semen_requisition_id': line.requisition_id.id,
-                'semen_requisition_line_id': line.requisition_line_id.id
+            sales_requisition_line  = line.requisition_line_id
+            if sales_requisition_line:
+                sales_requisition_line.distribution_qty += line.distribution_qty
+                sales_requisition_line.remaining_qty = sales_requisition_line.product_qty - sales_requisition_line.distribution_qty
 
-            }
-            distribution_lines.append((0, 0, distribution_line))
+                distribution_line = {
+                    'product_id': line.product_id.id,
+                    'demand_quantity': line.distribution_qty,
+                    'sales_price': line.price_unit,
+                    'total_price': line.total_price,
+                    'asc_id': line.asc_id.id,
+                    'semen_requisition_id': line.requisition_id.id,
+                    'semen_requisition_line_id': line.requisition_line_id.id
+
+                }
+                distribution_lines.append((0, 0, distribution_line))
 
         # Prepare distribution values to pre-fill the form
         distribution_vals = {
@@ -121,6 +124,8 @@ class DistributionWizardLine(models.TransientModel):
     _name = 'distribution.wizard.line'
     _description = 'Distribution Wizard Line'
 
+
+    product_tmpl_id = fields.Many2one('product.template', string='Product Template')
     product_id = fields.Many2one('product.product', string='Product')
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='UoM')
     qty = fields.Float(string='Quantity')
@@ -143,3 +148,9 @@ class DistributionWizardLine(models.TransientModel):
                 rec.remaining_qty = rec.qty - rec.distribution_qty
             else:
                 rec.remaining_qty = 0
+
+    @api.constrains('distribution_qty')
+    def _check_distribution_qty(self):
+        for rec in self:
+            if rec.distribution_qty <= 0:
+                raise UserError('Distribution quantity must be greater than 0')

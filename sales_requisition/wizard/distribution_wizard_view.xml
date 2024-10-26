@@ -10,26 +10,27 @@
                         <group>
                             <field name="semen_requisition_ids" widget="many2many_tags"
                                    domain="[('state', '=', 'approved'), ('type', '=', 'semen_requisition')]"
-                                   options="{'no_create': True}"/>
+                                   options="{'no_create': True}" readonly="1"/>
                         </group>
 
                         <notebook>
                             <page string="Requisition Lines">
                                 <field name="wizard_line_ids">
                                     <tree editable="bottom" create="0">
-                                        <field name="product_id" readonly="True"/>
-                                        <field name="uom_id"/>
-                                        <field name="qty" readonly="True"/>
+                                        <field name="product_tmpl_id" readonly="True" force_save="1"/>
+                                        <field name="product_id" domain="[('product_tmpl_id', '=', product_tmpl_id)]" required="1"/>
+                                        <field name="uom_id" force_save="1"/>
+                                        <field name="qty" readonly="True" force_save="1"/>
                                         <field name="distribution_qty"/>
                                         <field name="remaining_qty"/>
-                                        <field name="price_unit" readonly="True"/>
-                                        <field name="total_price" readonly="True"/>
-                                        <field name="asc_id" readonly="True"/>
+                                        <field name="price_unit" readonly="True" force_save="1"/>
+                                        <field name="total_price" readonly="True" force_save="1"/>
+                                        <field name="asc_id" readonly="True" force_save="1"/>
                                         <field name="zone_id"/>
                                         <field name="region_id"/>
                                         <field name="roadmap_id"/>
-                                        <field name="requisition_id" readonly="True"/>
-<!--                                        <field name="requisition_line_id" readonly="1"/>-->
+                                        <field name="requisition_id" readonly="True" force_save="1"/>
+                                        <field name="requisition_line_id" readonly="1" force_save="1" column_invisible="1"/>
                                     </tree>
                                 </field>
                             </page>

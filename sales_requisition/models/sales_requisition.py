@@ -14,13 +14,21 @@ class SalesRequisitionLine(models.Model):
     _description = 'Sales Requisition Line'
 
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
-    product_id = fields.Many2one('product.product', string="Product", required=True)
+    product_id = fields.Many2one('product.template', string="Product", required=True)
+    product_specification = fields.Char(string="Specification")
     # product_uom_qty = fields.Float(string="Quantity", required=True)
     product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=1.0, store=True, readonly=False,
                                required=True)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+    distribution_qty = fields.Float('Distributed Quantity', readonly=True)
+    remaining_qty = fields.Float('Remaining Quantity', compute='_compute_remaining_qty', store=True)
+
+    @api.depends('product_qty', 'distribution_qty')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_qty - line.distribution_qty
 
     # product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
 
@@ -31,6 +39,14 @@ class SalesRequisitionLine(models.Model):
     #             rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
     #         else:
     #             rec.product_domain_ids = self.env['product.product'].sudo().search([])
+
+    @api.onchange('product_id')
+    def onchange_product_id(self):
+        for rec in self:
+            if rec.product_id:
+                rec.product_specification = rec.product_id.product_specification
+            else:
+                rec.product_specification = ''
 
     @api.constrains('product_qty')
     def constraint_product(self):
@@ -81,7 +97,7 @@ class SalesRequisition(models.Model):
                             string="Type", required=True, default='material_saleable', readonly=True)
 
     sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
-                                              tracking=True, required=True)
+                                              tracking=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
                                     required=True,

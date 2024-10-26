@@ -20,7 +20,7 @@ Long description of module's purpose
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
                 'joint_saving_scheme', 'quality_control', 'area_sales_center', 'brac_requisition', 'report_xlsx',
-                'brac_production'],
+                'brac_production', 'hr'],
 
     # always loaded
     'data': [
@@ -49,6 +49,7 @@ Long description of module's purpose
         'data/sales_requisition_sequence.xml',
         'views/evaporation_loss_view.xml',
         'views/approval_view_inherit.xml',
+        'views/hr_employee_view.xml',
         'wizard/send_back_view.xml',
         'wizard/sale_order_wizard_view.xml',
         'wizard/sale_req_wizard_view.xml',
