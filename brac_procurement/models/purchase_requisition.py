@@ -102,6 +102,7 @@ class PurchaseRequisitionLine(models.Model):
         inverse_name='requisition_line_id',
         string='Purchase Order Line'
     )
+
     # po_product_qty = fields.Float(
     #     string='PO Qty', default=0.0
     # )
@@ -138,14 +139,15 @@ class PurchaseRequisitionLine(models.Model):
 
     @api.depends('product_id', 'product_uom_qty')
     def get_sock_qty(self):
-        """Get Product and Warehouse wise stock hand qty and store on REQ_lines"""
+        """Get Product and Warehouse-wise stock hand qty and store on REQ_lines"""
         for rec in self:
             warehouse_id = rec.requisition_id.warehouse_id.id
             stock_quant_obj = rec.env['stock.quant'].sudo().search(
-                ['&', ('warehouse_id.id', '=', warehouse_id), ('product_id.id', '=', rec.product_id.id)]
+                [('warehouse_id', '=', warehouse_id), ('product_id', '=', rec.product_id.id)],
+                limit=1
             )
-            if stock_quant_obj:
-                rec.stock_qty = stock_quant_obj.quantity
+            # Set stock_qty to quantity of the single found record, or 0.0 if no record found
+            rec.stock_qty = stock_quant_obj.quantity if stock_quant_obj else 0.0
 
     def unlink(self):
         for record in self:
@@ -434,6 +436,13 @@ class PurchaseRequisition(models.Model):
     )
 
     remarks = fields.Text(translate=True)
+
+    warehouse_id = fields.Many2one(
+        'stock.warehouse',
+        string='Bull Station',
+        default=lambda self: self.env.user.property_warehouse_id.id,
+        readonly=False
+    )
 
     line_ids = fields.One2many(
         comodel_name='brac.purchase.requisition.line',

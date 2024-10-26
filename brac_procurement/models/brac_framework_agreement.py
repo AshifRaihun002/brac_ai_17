@@ -385,6 +385,17 @@ class FrameworkAgreement(models.Model):
             self.vendor_contract_person_email = False
             self.vendor_contract_person_phone = False
 
+    @api.onchange('vendor_contract_person')
+    def _onchange_vendor_contract_person(self):
+        # Set the selected contact person’s email and phone number
+        if self.vendor_contract_person:
+            self.vendor_contract_person_email = self.vendor_contract_person.email
+            self.vendor_contract_person_phone = self.vendor_contract_person.phone
+        else:
+            # Clear fields if no contact person is selected
+            self.vendor_contract_person_email = False
+            self.vendor_contract_person_phone = False
+
     def action_approval_cancel(self):
         for records in self:
             if records.state == 'done':
