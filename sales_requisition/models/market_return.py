@@ -29,13 +29,13 @@ class MarketReturn(models.Model):
     requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user)
     distribution_id = fields.Many2one('transfer.distribution', string='Delivery',
                                       domain=lambda self: self._get_distribution_domain())
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', related='distribution_id.asc_id',
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
                              readonly=True)
     quantity = fields.Float(string='Quantity', compute='_compute_quantity', store=True)
     return_type = fields.Selection([('low_storage', 'Low Storage'), ('improper_packaging', 'Improper Packaging')],
                                    string='Return Type')
     date = fields.Datetime(default=fields.Datetime.now())
-    bull_station_id = fields.Many2one('bull.station', related='distribution_id.bull_station_id', string='Bull Station')
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     from_location_id = fields.Many2one('stock.location', string='From Location',
                                        related='bull_station_id.warehouse_id.wh_da_loc_id', readonly=True)
     to_location_id = fields.Many2one('stock.location', string='To Location',

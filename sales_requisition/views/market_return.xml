@@ -40,7 +40,7 @@
                         </group>
                         <group>
                             <group>
-                                <field name="distribution_id"/>
+                                <field name="distribution_id" invisible="1"/>
                                 <field name="asc_id" />
                                 <field name="bull_station_id"/>
                             </group>
