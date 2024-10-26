@@ -96,4 +96,5 @@ class StockReportWizard(models.TransientModel):
         report = self.env.ref("brac_stock.action_brac_stock_balance_report")
         report.sudo().write({"report_type": "qweb-pdf"})
         data = self.get_detailed_report_data()
-        return report.report_action(self, data)
+        # return report.report_action(self, data)
+        return report.report_action(self)

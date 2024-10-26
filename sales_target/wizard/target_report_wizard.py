@@ -349,21 +349,24 @@ class SalesTargetWizard(models.TransientModel):
             report.sudo().write({"report_type": "qweb-pdf"})
 
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
         elif self.report_type == 'asc' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_asc_asm_brac_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
 
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
         elif self.report_type == 'asc' and self.asc_type == 'weekly':
             report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
 
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
     def print_excel_taget_achieve(self):
         if self.report_type == 'aisp' and self.asc_type == 'monthly':

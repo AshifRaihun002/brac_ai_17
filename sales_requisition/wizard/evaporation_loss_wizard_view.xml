@@ -16,7 +16,7 @@
                     <footer>
 <!--                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                         <button name="action_preview_el_report" string="Preview EL-Report" type="object" class="btn-outline-warning"/>
-                        <button name="action_print_el_report" string="Print EL-Report" type="object" class="btn-outline-success"/>
+                        <button name="print_pdf" string="Print EL-Report" type="object" class="btn-outline-success"/>
                     </footer>
                 </form>
             </field>

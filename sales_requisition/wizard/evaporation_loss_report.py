@@ -150,9 +150,10 @@ class EvaporationLossReportWizard(models.TransientModel):
         report.sudo().write({"report_type": report_type})
         return report.report_action(self)
 
-    def action_print_el_report(self):
+    def print_pdf(self):
         report = self.env.ref("sales_requisition.action_report_brac_evaporation_loss_wizard")
         report.sudo().write({"report_type": "qweb-pdf"})
 
-        data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        el_data = self.action_fetch_data()
+        # return report.report_action(self, data=el_data)
+        return report.report_action(self)

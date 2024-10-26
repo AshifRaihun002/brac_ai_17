@@ -129,7 +129,23 @@ class PurchaseRequisitionLine(models.Model):
         compute='_compute_total_po_quantity',
         store=True,
     )
-    procurement_process_line_ids = fields.One2many('procurement.process.line', 'requisition_line_id', string='Procurement Process Lines')
+    procurement_process_line_ids = fields.One2many(
+        'procurement.process.line',
+        'requisition_line_id',
+        string='Procurement Process Lines'
+    )
+    stock_qty = fields.Float(string='Stock Quantity', compute='get_sock_qty', store=True)
+
+    @api.depends('product_id', 'product_uom_qty')
+    def get_sock_qty(self):
+        """Get Product and Warehouse wise stock hand qty and store on REQ_lines"""
+        for rec in self:
+            warehouse_id = rec.requisition_id.warehouse_id.id
+            stock_quant_obj = rec.env['stock.quant'].sudo().search(
+                ['&', ('warehouse_id.id', '=', warehouse_id), ('product_id.id', '=', rec.product_id.id)]
+            )
+            if stock_quant_obj:
+                rec.stock_qty = stock_quant_obj.quantity
 
     def unlink(self):
         for record in self:
@@ -476,9 +492,13 @@ class PurchaseRequisition(models.Model):
     process_ids = fields.Many2many('procurement.process', compute='compute_process_ids')
     process_count = fields.Integer(compute='compute_process_ids')
 
-    processing_status = fields.Selection([('pending', 'Pending'),
-                                          ('partial', 'Partial'),
-                                          ('done', 'Done')], compute='compute_process_ids')
+    processing_status = fields.Selection(
+        [
+            ('pending', 'Pending'),
+            ('partial', 'Partial'),
+            ('done', 'Done')
+        ], compute='compute_process_ids'
+    )
     is_review = fields.Boolean(string='Is Review', default=False)
 
     # @api.onchange('purchase_type')

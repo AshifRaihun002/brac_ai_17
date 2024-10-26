@@ -45,5 +45,6 @@ class StrawLossReport(models.Model):
         report = self.env.ref("brac_production.action_straw_loss")
         report.sudo().write({"report_type": "qweb-pdf"})
         data = self.action_fetch_data()
-        return report.report_action(self, data=data)
+        # return report.report_action(self, data=data)
+        return report.report_action(self)
 

@@ -502,19 +502,22 @@ class SalesReportWizard(models.TransientModel):
             report = self.env.ref("sales_requisition.action_sales_order_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
         elif self.report_type != 'weekly' and self.is_details == True:
             report = self.env.ref("sales_requisition.action_detailed_monthly_sales_order_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
         elif self.report_type == 'weekly':
             report = self.env.ref('sales_requisition.action_weekly_sales_order_report')
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
-            return report.report_action(self, data=data)
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
 
     # print excel-report(for SO - monthly only):
     def print_xlxs_report(self):
