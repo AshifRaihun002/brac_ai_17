@@ -26,8 +26,6 @@ from odoo.exceptions import UserError
 
 from odoo.exceptions import ValidationError
 
-from odoo.odoo.http import send_file
-
 
 class LoanRequest(models.Model):
     """Can create new loan requests and manage records"""
