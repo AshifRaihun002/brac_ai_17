@@ -82,10 +82,24 @@ class QualityCheck(models.Model):
             })
         if self.qc_type == 'post_thaw_motility':
             if self.picking_id:
-                self.picking_id.move_ids_without_package.quantity = self.post_thaw_total_stored
-                self.picking_id.sudo().write({
-                    'state': 'qc_passed',
-                })
+                # Update the move quantity with the post thaw total stored
+                for move in self.picking_id.move_ids_without_package:
+                    if move.product_id.id == self.product_id.id:  # Ensure this matches the QC's product
+                        move.quantity = self.post_thaw_total_stored
+
+                # Check if all related QC are passed
+                related_qcs = self.env['quality.check'].sudo().search([
+                    ('picking_id', '=', self.picking_id.id),
+                    ('qc_type', '=', 'post_thaw_motility')
+                ])
+
+                all_passed = all(qc.quality_state == 'pass' for qc in related_qcs)
+
+                if all_passed:
+                    self.picking_id.sudo().write({
+                        'state': 'qc_passed',
+                    })
+
         return res
 
     def do_fail(self):

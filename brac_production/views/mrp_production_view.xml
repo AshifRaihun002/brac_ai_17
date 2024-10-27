@@ -84,7 +84,7 @@
                             <field name="after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
-                            <field name="progressive_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+<!--                            <field name="progressive_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>-->
                         </group>
                     </group>
                 </page>
