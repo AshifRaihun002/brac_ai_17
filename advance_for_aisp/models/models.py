@@ -24,8 +24,7 @@ class AdvanceManagement(models.Model):
     region = fields.Many2one('misl.region', string="Region", related='asc_id.region_id')
     date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.today(), required=True)
     advance_received = fields.Float(string="Advance received", required=True)
-    account_id = fields.Many2one('account.account', string="Account", required=True, store=True,
-                                 compute='onchange_aisp')
+    account_id = fields.Many2one('account.account', string="Account", required=True, store=True)
     journal_id = fields.Many2one('account.journal', string="Payment Journal", required=True,
                                  domain=[('type', 'in', ['cash', 'bank'])])
 
@@ -70,7 +69,7 @@ class AdvanceManagement(models.Model):
         vals['name'] = self.env['ir.sequence'].next_by_code('brac.advance') or 'New'
         return super(AdvanceManagement, self).create(vals)
 
-    @api.depends('aisp_id')
+    @api.onchange('aisp_id')
     def onchange_aisp(self):
         for rec in self:
             if rec.aisp_id:
