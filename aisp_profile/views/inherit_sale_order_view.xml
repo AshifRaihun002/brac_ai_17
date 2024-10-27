@@ -7,7 +7,21 @@
             <field name="inherit_id" ref="sale.view_order_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='partner_id']" position="attributes">
-                    <attribute name="domain">['&amp;','|', '&amp;', ('is_aisp', '=', True), ('aisp_status', '=', 'active'), ('is_customer', '=', True),('asc_id','=',asc_id)]</attribute>
+                    <attribute name="domain">['&amp;','|', '&amp;', ('is_aisp', '=', True), ('aisp_status', '=',
+                        'active'), ('is_customer', '=', True),('asc_id','=',asc_id)]
+                    </attribute>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="aisp_id"/>
+                </xpath>
+                <xpath expr="//field[@name='validity_date']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='tax_id']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='discount']" position="attributes">
+                    <attribute name="column_invisible">1</attribute>
                 </xpath>
             </field>
         </record>

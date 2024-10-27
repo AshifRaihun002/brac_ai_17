@@ -27,6 +27,7 @@
                             <group>
                                 <field name="name" string="Reference"/>
                                 <field name="aisp_id" readonly="state == 'confirmed'"/>
+                                <field name="aisp_brac_id"/>
                                 <field name="asc_id"/>
                                 <field name="region_id"/>
                                 <field name="zone_id"/>
@@ -60,6 +61,7 @@
                 <tree string="Advance Return">
                     <field name="name"/>
                     <field name="aisp_id"/>
+                    <field name="aisp_brac_id"/>
                     <field name="return_amount"/>
                     <field name="return_date"/>
                 </tree>

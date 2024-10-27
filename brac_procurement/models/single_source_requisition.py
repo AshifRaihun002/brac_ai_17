@@ -95,6 +95,10 @@ class SingleSourceREQ(models.Model):
     )
 
     single_source_template_id = fields.Many2one('ssdp.template', string="template_id", tracking=True)
+    ss_justification_ids = fields.Many2many(
+        'single.source.justification',
+        string='Default Single source Justifications'
+    )
 
     def _get_default_department(self):
         employee = self.env['hr.employee'].search([('user_id', '=', self.env.uid)], limit=1)
@@ -396,3 +400,10 @@ class SingleSourceSelectionReason(models.Model):
         index=True,
         copy=False
     )
+
+
+class SingleSourceJustification(models.Model):
+    _name = 'single.source.justification'
+    _description = 'Single Source Justification'
+
+    name = fields.Char(string='Justification Criteria')

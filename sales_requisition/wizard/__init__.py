@@ -6,3 +6,4 @@ from . import evaporation_loss_report
 from . import monthly_sales_order_wizard_xl_report
 from . import weekly_sales_order_wizard_xl_report
 from . import detailed_brac_sales_wizard_xl_report
+from . import distribution_wizard

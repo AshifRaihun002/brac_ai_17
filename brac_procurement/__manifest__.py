@@ -5,7 +5,7 @@
 {
     'name': 'Brac Purchase Requisition',
 
-    'version': '17.0.5.6',
+    'version': '17.0.5.8',
 
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
@@ -55,6 +55,7 @@
         'views/inherit_account_move_view.xml',
         'views/stock_picking_inherite_view.xml',
         'views/procurement_plan_view.xml',
+        'views/single_source_justification_view.xml',
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',

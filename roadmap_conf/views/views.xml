@@ -12,11 +12,11 @@
                             <field name="zone_id" string="Zone"/>
                             <field name="region_ids" widget="many2many_tags" string="Region"/>
                             <field name="district_ids" widget="many2many_tags" string="District"/>
-                            <field name="division_ids" widget="many2many_tags" string="Division"/>
+<!--                            <field name="division_ids" widget="many2many_tags" string="Division"/>-->
                         </group>
                         <group>
                             <!--                            <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>-->
-                            <field name="total_semen_straw" readonly="1" string="Total Quantity (semen straw)"/>
+                            <field name="total_semen_straw" readonly="1" string="Total Quantity Semen Straw (Dosage)"/>
                         </group>
                     </group>
                     <notebook>
@@ -109,7 +109,8 @@
         <field name="arch" type="xml">
             <tree string="District">
                 <field name="name" string="District Name"/>
-                <field name="division_id" string="Division"/>
+<!--                <field name="division_id" string="Division"/>-->
+                <field name="region_id" string="Region"/>
             </tree>
         </field>
     </record>
@@ -118,10 +119,10 @@
         <field name="name">thana.tree</field>
         <field name="model">misl.thana</field>
         <field name="arch" type="xml">
-            <tree string="Thana">
+            <tree string="Upazilla">
                 <field name="name" string="Thana Name"/>
                 <field name="district_id" string="District"/>
-                <field name="division_id" string="Division"/>
+                <field name="region_id" string="Region"/>
             </tree>
         </field>
     </record>
@@ -164,7 +165,7 @@
         <field name="view_id" ref="view_division_tree"/>
     </record>
     <record id="action_misl_thana" model="ir.actions.act_window">
-        <field name="name">Thana</field>
+        <field name="name">Upozilla</field>
         <field name="res_model">misl.thana</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_thana_tree"/>
@@ -187,11 +188,11 @@
               action="action_roadmap_zone" />
     <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="12"
               action="action_roadmap_region" />
-    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_misl_division" />
+<!--    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"-->
+<!--              action="action_misl_division" />-->
     <menuitem id="menu_misl_district" name="District Configuration" parent="menu_roadmap_conf" sequence="12"
               action="action_misl_district" />
-    <menuitem id="menu_misl_thana" name="Thana Configuration" parent="menu_roadmap_conf" sequence="12"
+    <menuitem id="menu_misl_thana" name="Upazilla Configuration" parent="menu_roadmap_conf" sequence="12"
               action="action_misl_thana" />
     <menuitem id="menu_misl_union" name="Union Configuration" parent="menu_roadmap_conf" sequence="12"
               action="action_misl_union" />

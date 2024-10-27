@@ -240,11 +240,12 @@ class QuotationOrder(models.Model):
                         'uom_id': line.unit_of_measure.id,
                         'qo_id': self.id,
                         'qo_line_id': line.id,
-                    }) for line in self.qo_vender_ids
+                    }) for line in self.qo_vender_ids if line.is_award is True
                 ]
 
             }
         }
+
 
     def create_noal(self):
         """Generate NOAL with send context

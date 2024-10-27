@@ -34,12 +34,15 @@ class TransferDistributionLine(models.Model):
     source_location = fields.Many2one('stock.location', related='transfer_id.source_location', string="Source Location")
     destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
                                            string="Destination Location")
-    sales_price = fields.Float(related='product_id.lst_price')
-    total_price = fields.Float(string='Total Price', compute='_compute_total_cost')
-    asc_id = fields.Many2one('misl.area.sales.center', related='transfer_id.asc_id', string='ASC')
-    zone_id = fields.Many2one('misl.zone', related='transfer_id.asc_id.zone_id', string='Zone')
-    region_id = fields.Many2one('misl.region', related='transfer_id.asc_id.region_id', string='Region')
+    sales_price = fields.Float(related='product_id.lst_price', readonly=False)
+    total_price = fields.Float(string='Total Price')
+    asc_id = fields.Many2one('misl.area.sales.center', string='ASC')
+    zone_id = fields.Many2one('misl.zone', string='Zone', related='asc_id.zone_id', store=True)
+    region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='asc_id.roadmap_id', store=True)
     transfer_date = fields.Date(related='transfer_id.transfer_date', string='Transfer Date')
+    semen_requisition_id = fields.Many2one('sales.requisition', string='Semen Requisition')
+    semen_requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line')
 
     @api.depends('demand_quantity', 'sales_price')
     def _compute_total_cost(self):
@@ -100,7 +103,7 @@ class TransferDistribution(models.Model):
 
     type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
                             string="Type", required=True, tracking=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", tracking=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", tracking=True)
 
     bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True)
 
@@ -128,7 +131,12 @@ class TransferDistribution(models.Model):
                                                string='Semen Distribution Type', tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
     is_warehouse_readonly = fields.Boolean(string='Is Warehouse Readonly', default=False)
-    delivery_agent_name = fields.Char(string='Delivery Agent Name', help='Name of the Delivery Agent', tracking=True)
+    delivery_agent_id = fields.Many2one('hr.employee', string='Delivery Agent Name',
+                                        help='Name of the Delivery Agent', tracking=True)
+    delivery_agent_location_id = fields.Many2one('stock.location', related='delivery_agent_id.delivery_location_id',
+                                                 string='Delivery Agent Location',
+                                                 tracking=True,
+                                                 store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
 
     @api.depends('bull_warehouse_id', 'asc_warehouse')
@@ -257,13 +265,13 @@ class TransferDistribution(models.Model):
                 'product_uom_qty': line.demand_quantity,
                 'quantity': line.demand_quantity,
                 'location_id': line.transfer_id.source_location.id,
-                'location_dest_id': line.transfer_id.destination_location.id,
+                'location_dest_id': line.transfer_id.delivery_agent_location_id.id,
             }))
         # Create the picking record
         picking_vals = {
             'partner_id': self.partner_id.id,
             'location_id': self.source_location.id,
-            'location_dest_id': self.destination_location.id,
+            'location_dest_id': self.delivery_agent_location_id.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
                 limit=1).id,

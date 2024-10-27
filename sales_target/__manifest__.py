@@ -35,6 +35,7 @@ Long description of module's purpose
         'report/sales_target_achieve_wizard_report.xml',
         'report/asc_asm_wise_target_achieve_wizard_report.xml',
         'report/weekly_asc_target_achieve_wizard_report.xml',
+        'report/weekly_aisp_target_achieve_wizard_report.xml',
         'views/views.xml',
         'views/templates.xml',
         'wizard/send_back_view.xml',

@@ -35,6 +35,18 @@ class AdvanceToThirdParty(models.Model):
     expense_account_id = fields.Many2one('account.account', string="Expense Account")
     account_move_ids = fields.One2many('account.move', 'advance_to_third_party_id', string="Payments")
     payment_count = fields.Integer(string="Payment Count", compute='_compute_payment_count')
+    state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirmed'), ('approved', 'Approved'),
+                               ('paid', 'Paid')], default='draft', string="Status", tracking=True)
+
+    def button_confirm(self):
+        for rec in self:
+            if rec.state == 'draft':
+                rec.state = 'confirm'
+
+    def button_approve(self):
+        for rec in self:
+            if rec.state == 'confirm':
+                rec.state = 'approved'
 
     @api.depends('account_move_ids')
     def _compute_payment_count(self):
@@ -148,6 +160,7 @@ class AdvanceToThirdParty(models.Model):
 
             rec.payment_schedule_id.status = 'paid'
 
+            rec.state = 'paid'
             rec.message_post(body=_(
                 f"Payment is done for {rec.name} {rec.payment_schedule_id.name} ."
             ))

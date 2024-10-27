@@ -10,3 +10,4 @@ from . import damage_replacement
 from . import market_return
 from . import evaporation_loss
 from . import sale_order
+from . import hr_employee
