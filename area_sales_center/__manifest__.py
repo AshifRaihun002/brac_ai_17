@@ -20,7 +20,7 @@ BRAC Area Sale Center management
     'version': '17.0.0.8',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'sale_management', 'roadmap_conf', 'hr'],
+    'depends': ['base', 'sale_management', 'roadmap_conf', 'hr', 'brac_employee'],
 
     # always loaded
     'data': [
