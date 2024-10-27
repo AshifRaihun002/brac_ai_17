@@ -153,7 +153,7 @@ class RequestForQuotationDeliverySchedule(models.Model):
     assigned_date = fields.Datetime(string='Assigned Date')
     accepted_date = fields.Datetime(string='Accepted Date')
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
-    receive_date = fields.Datetime(string='Receive Date', required=True)
+    receive_date = fields.Datetime(string='Delivery Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
 
@@ -368,7 +368,10 @@ class RequestForQuotation(models.Model):
     )
     tender_opening_date = fields.Datetime(string='Tender Opening Date', tracking=True)
     offer_validity_date = fields.Integer(string='Offer Validity Days', default=1)
-    submission_place = fields.Char(string='Tender Submission Place')
+    submission_place = fields.Char(
+        string='Tender Submission Place',
+        default="Brac at 66, bir uttom A K Khandorkar Road, Mohakhalid Dhaka 1212"
+    )
     opening_place = fields.Char(string='Tender Opening Place')
 
     is_noal = fields.Boolean(string="Is NOAL", default=False)

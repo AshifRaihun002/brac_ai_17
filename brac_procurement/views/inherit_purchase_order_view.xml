@@ -57,7 +57,7 @@
 <!--                readonly="quotation_order_id != 0"-->
                 <field name="rfq_id" widget="many2one" readonly="state in('purchase','cancel')"/>
                 <field name="framework_agreement_id" invisible="1"/>
-                <field name="copy_from_rfq" string="Delivery Schedule Same as RFQ"/>
+                <field name="copy_from_rfq" string="Delivery Schedule Same as RFQ" invisible="procurement_method =='direct_purchase'"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>

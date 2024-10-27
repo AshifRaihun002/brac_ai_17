@@ -9,12 +9,12 @@ class PurchaseRequisition(models.Model):
     lc_ready_count = fields.Integer(compute="_compute_lc_count")
     lc_done_count = fields.Integer(compute="_compute_lc_count")
 
-    warehouse_id = fields.Many2one(
-        'stock.warehouse',
-        string='Bull Station',
-        default=lambda self: self.env.user.property_warehouse_id.id,
-        readonly=False
-    )
+    # warehouse_id = fields.Many2one(
+    #     'stock.warehouse',
+    #     string='Bull Station',
+    #     default=lambda self: self.env.user.property_warehouse_id.id,
+    #     readonly=False
+    # )
     date_required = fields.Datetime(string='Required Date LC')
 
     def _compute_lc_count(self):
