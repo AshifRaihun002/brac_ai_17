@@ -51,6 +51,7 @@ class SalesTarget(models.Model):
     name = fields.Char(string="Name", required=True, copy=False, readonly=True, index=True, default='New')
 
     asc_id = fields.Many2one('misl.area.sales.center', string="ASC", required=True)
+    asc_code = fields.Char(string="ASC Code", related='asc_id.code', store=True)
     zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', store=True)
     asm_id = fields.Many2one('hr.employee', related='asc_id.asm_id', string='ASM',
                              store=True)
@@ -75,8 +76,9 @@ class SalesTarget(models.Model):
                                         help="Current approval stage.")
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the Sales target is fully approved.")
-    target_achieved_percentage = fields.Float(string="Target Achieved Percentage",
+    target_achieved_percentage = fields.Float(string="Yearly target Percentage",
                                               compute='_compute_target_achieved_percentage')
+    yearly_target_achieved_quantity = fields.Float(string="Yearly Target Achieved Quantity", compute='_compute_target_achieved_percentage')
     aisp_sales_target_line_ids = fields.One2many('brac.aisp.sales.target.line', 'sales_target_id',
                                                  string="AISP Sales Target Lines")
     # target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
@@ -190,6 +192,7 @@ class SalesTarget(models.Model):
                     target_achieved += line.target_achieved
 
             record.target_achieved_percentage = (target_achieved / target_total) * 100 if target_total else 0
+            record.yearly_sales_target_quantity = target_achieved
 
     @api.model
     def create(self, vals):
@@ -241,7 +244,7 @@ class ProductSalesTargetLine(models.Model):
     name = fields.Char(string="Description")
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='cascade')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='sales_target_id.asc_id')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', related='sales_target_id.asc_id')
     target_value = fields.Float(string="Assigned Target", default=0.0)
     target_achieved = fields.Float(string="Target Achieved", store=True)
     month = fields.Selection(

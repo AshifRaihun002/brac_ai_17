@@ -467,8 +467,10 @@ class PurchaseRequisition(models.Model):
 
     # stage_domain = fields.Selection([('local', 'Local'), ('central', 'Central')])
 
-    approval_config_id = fields.Many2one('approval.config', string='Approval TOA',
-                                         domain="[('approval_type', '=', 'requisition'), ('approval_subtype', '=', purchase_type)]")
+    approval_config_id = fields.Many2one(
+        'approval.config', string='Approval TOA',
+        domain="[('approval_type', '=', 'requisition'), ('approval_subtype', '=', purchase_type)]"
+    )
 
     stage_id = fields.Many2one(
         "approval.line",
@@ -523,8 +525,6 @@ class PurchaseRequisition(models.Model):
         for rec in self:
             if rec.approval_config_id:
                 rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)], limit=1).id
-
-
 
     def compute_rfq_ids(self):
         for rec in self:
@@ -751,6 +751,12 @@ class PurchaseRequisition(models.Model):
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
+                delivery_line_ids = self.env['purchase.requisition.delivery.schedule'].search(
+                    [('requisition_id.id', '=', record.id)]
+                )
+                for line in delivery_line_ids:
+                    line.assigned_date = datetime.today().date()
+
                 record.write({'state': 'done'})
                 record.line_ids.state = 'done'
                 self.env['req.approval.history'].create(history_data)

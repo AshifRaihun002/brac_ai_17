@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="inherited_animal_profile_production_form_view" model="ir.ui.view">
+            <field name="name">inherit.animal.profile.production.view</field>
+            <field name="model">animal.profile</field>
+            <field name="inherit_id" ref="brac_animal_profile.view_animal_profile_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet/group[1]/group[1]/field[@name='product_id']" position="after">
+                    <field name="lifetime_semen_production" invisible="animal_type != 'bull'"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

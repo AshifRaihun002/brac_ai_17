@@ -18,8 +18,8 @@ class AdvanceManagement(models.Model):
     name = fields.Char(string="Name", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='restrict', tracking=True,
                               domain=[('is_aisp', '=', True)])
-
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center", related='aisp_id.asc_id')
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='aisp_id.asc_id')
     zone = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id')
     region = fields.Many2one('misl.region', string="Region", related='asc_id.region_id')
     date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.today(), required=True)
@@ -40,6 +40,7 @@ class AdvanceManagement(models.Model):
     move_id = fields.Many2one('account.move', string='Journal Entry', readonly=True)
     return_ids = fields.One2many('advance.return', 'advance_id', string='Returns', readonly=True)
     returned_amount = fields.Float(string="Returned Amount", compute='_compute_returned_amount', store=True)
+    invoice_count = fields.Integer(string="Invoice Count", compute='_compute_invoice_count')
     # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
     #                                     domain="[('config_id.approval_type', '=', 'aisp_advance')]",
     #                                     readonly=True, default=lambda self: self.env['approval.line'].search([
@@ -50,6 +51,10 @@ class AdvanceManagement(models.Model):
     #                              help="Indicates if the approval process is fully approved.")
     # approval_history_line_ids = fields.One2many('advance.approval.history', 'advance_id',
     #                                             string="Approval History")
+
+    def _compute_invoice_count(self):
+        for rec in self:
+            rec.invoice_count = len(rec.adjustment_lines.invoice_id)
 
     @api.depends('return_ids.return_amount', 'return_ids.state')
     def _compute_returned_amount(self):

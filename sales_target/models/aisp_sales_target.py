@@ -79,7 +79,7 @@ class AISPSalesTargetLine(models.Model):
                         ]
     name = fields.Char(string="Description")
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target Line', required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='sales_target_id.asc_id')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', related='sales_target_id.asc_id')
     aisp_id = fields.Many2one(
         'res.partner',
         string='AISP',

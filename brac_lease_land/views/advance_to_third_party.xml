@@ -7,11 +7,18 @@
             <form>
                 <header>
                     <button name="button_generate_adjustment_schedule" string="Generate Adjustment Schedule"
-                            type="object" class="btn-outline-info"/>
+                            type="object" class="btn-outline-info" invisible="state not in ('approved', 'paid')"/>
 
-                    <button name="button_register_payment" string="Register Payment" type="object" class="btn-success"/>
+                    <button name="button_register_payment" string="Register Payment" type="object" class="btn-success"
+                            invisible="state != 'approved'"/>
 
+                    <button name="button_confirm" string="Confirm" type="object" class="btn-info"
+                            invisible="state != 'draft'"/>
 
+                    <button name="button_approve" string="Approve" type="object" class="btn-outline-success"
+                            invisible="state != 'confirm'"/>
+
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">

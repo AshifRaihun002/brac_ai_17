@@ -5,7 +5,7 @@
 {
     'name': 'Brac Purchase Requisition',
 
-    'version': '17.0.5.8',
+    'version': '17.0.6.0',
 
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
@@ -72,6 +72,8 @@
     'assets': {
         'web.assets_backend': [
             'brac_procurement/static/description/**/*',
+            'brac_procurement/static/src/css/hight_light_require_fields.css',
+            'brac_procurement/static/src/js/**/*',
         ],
     },
 }

@@ -20,6 +20,13 @@ class ASCRoadmapConf(models.Model):
 #     _inherit = 'misl.roadmap'
 #
 #     asc_ids = fields.One2many('misl.area.sales.center', 'roadmap_id', string='Area Sales Centers', store=True)
+class UnionInherit(models.Model):
+    _inherit = 'misl.union'
+    _description = 'Union configuration in roadmap_conf'
+
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
+                             domain='[("district_id", "=", district_id)]')
+
 
 class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
@@ -29,17 +36,19 @@ class AreaSalesCenter(models.Model):
     name = fields.Char(string='Name', required=True)
     # Relationships
     asm_id = fields.Many2one('hr.employee', string='ASM', required=True)
+    district_id = fields.Many2one('misl.district', string='District', required=True)
+    region_id = fields.Many2one('misl.region', related='district_id.region_id', string='Region', required=True)
     zsm_id = fields.Many2one('hr.employee', related='region_id.zone_id.zsm_id', string='ZSM', readonly=True,
                              store=True)
     rsm_id = fields.Many2one('hr.employee', related='region_id.rsm_id', string='RSM', readonly=True,
                              store=True)
     zone_id = fields.Many2one('misl.zone', related='region_id.zone_id', string='Zone', readonly=True,
                               store=True)
-    region_id = fields.Many2one('misl.region', string='Region', required=True)
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', required=True, related='region_id.roadmap_id', store=True)
-    district_id = fields.Many2one('misl.district', string='District')
-    division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
-                                  store=True)
+
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
+
+    # division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
+    #                               store=True)
     warehouse_id = fields.Many2one('stock.warehouse', string='Warehouse', readonly=True)
     sales_day = fields.Selection([
         ('mon', 'Monday'),
@@ -52,15 +61,22 @@ class AreaSalesCenter(models.Model):
     ], string="Sales Day", required=True)
     # sales_days_ids = fields.Many2many('misl.sale.day', string='Sales Days')
     # Computed fields
-    number_of_ln2 = fields.Integer(string='Number of LN2', compute='_compute_ln2', readonly=True)
+    number_of_ln2 = fields.Integer(string='Number of LN2 container', compute='_compute_ln2', readonly=True)
+    number_of_ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', compute='_compute_ln2', readonly=True)
     # number_of_ln2 = fields.Integer(string='Number of LN2')
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',
                                                readonly=True)
+    number_of_semen_capacity = fields.Integer(string='Semen Container Capacity (doses)', compute='_compute_ln2', readonly=True)
 
+    union_ids = fields.One2many('misl.union', 'asc_id', string='Unions')
     # Other fields
-    number_of_union = fields.Integer(string='Number of Unions')
-    number_of_union_covered = fields.Integer(string='Number of Unions Covered')
+    number_of_union = fields.Integer(string='Number of Unions', compute='_compute_union_numbers')
+
+    @api.depends('union_ids')
+    def _compute_union_numbers(self):
+        for record in self:
+            record.number_of_union = len(record.union_ids)
 
     number_of_cattle = fields.Integer(string='Number of Cattle')
     number_of_goat = fields.Integer(string='Number of Goats')

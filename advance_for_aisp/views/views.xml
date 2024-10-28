@@ -8,9 +8,11 @@
                 <form string="Advance Management">
                     <header>
                         <!--                    <field name="is_approved" invisible="1"/>-->
-                        <button name="confirm" type="object" string="confirm" class="oe_highlight" invisible="state in ('approved', 'cancel')"/>
+                        <button name="confirm" type="object" string="confirm" class="oe_highlight"
+                                invisible="state in ('approved', 'cancel')"/>
                         <field name="move_id" invisible="1"/>
-                        <button name="cancel" type="object" string="Cancel" class="oe_highlight" invisible="state in ('draft', 'cancel')" confirm="Are you sure to cancel the advance?"/>
+                        <button name="cancel" type="object" string="Cancel" class="oe_highlight"
+                                invisible="state in ('draft', 'cancel')" confirm="Are you sure to cancel the advance?"/>
 
                         <field name="state" widget="statusbar"/>
 
@@ -28,8 +30,8 @@
                             <button class="oe_stat_button"
                                     name="view_invoice"
                                     type="object"
-                                    icon="fa-file-text-o">
-                                Invoices
+                                    icon="fa-file-text-o" invisible="invoice_count == 0">
+                                <field name="invoice_count"/>
                             </button>
 
                             <button class="oe_stat_button"
@@ -53,11 +55,11 @@
                             <group>
                                 <field name="aisp_id" readonly="state in ('approved', 'cancel')"
                                        options="{'no_create': True, 'no_edit':True}"/>
-                                <!--                                <field name="aisp_code"/>-->
+                                <field name="aisp_brac_id"/>
                                 <field name="zone"/>
                                 <field name="region"/>
                                 <field name="asc_id"/>
-                                <field name="account_id" readonly="1" force_save="1"
+                                <field name="account_id" readonly="1"
                                        options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
                                 <field name="journal_id" readonly="state in ('approved', 'cancel')"
                                        options="{'no_create': True, 'no_edit':True}"/>
@@ -93,6 +95,7 @@
                 <tree string="Advance Management">
                     <field name="name"/>
                     <field name="aisp_id"/>
+                    <field name="aisp_brac_id"/>
                     <field name="date_of_advance"/>
                     <field name="asc_id"/>
                     <field name="zone"/>

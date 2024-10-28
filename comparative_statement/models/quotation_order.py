@@ -229,7 +229,6 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
                 'default_vendor_name': self.vendor_id.id,
-                'default_quotation_order_id': self.id,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,
@@ -245,7 +244,6 @@ class QuotationOrder(models.Model):
 
             }
         }
-
 
     def create_noal(self):
         """Generate NOAL with send context

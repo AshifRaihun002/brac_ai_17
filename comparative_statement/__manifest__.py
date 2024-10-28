@@ -14,7 +14,7 @@
     # for the full list
     'category': 'comparative_statement',
 
-    'version': '17.0.4.4',
+    'version': '17.0.4.6',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement'],

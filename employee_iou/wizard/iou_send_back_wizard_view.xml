@@ -41,31 +41,20 @@
                 <form string="IOU Adjustment Form">
                     <sheet>
                         <group>
-                            <field name="iou_id"/>
-                            <field name="employee_id"/>
-                            <field name="department_name"/>
-                            <field name="designation"/>
-                            <field name="iou_amount"/>
-                            <field name="reason_of_iou"/>
-                            <field name="bill_amount"/>
-                            <field name="amount_to_adjust"/>
-                            <field name="iou_account_id"/>
-                            <field name="payment_journal_id"/>
-                            <field name="adjustment_account_id"/>
+                            <field name="account_id"/>
+                            <field name="expense_date"/>
+                            <field name="expense_amount"/>
+                            <field name="remarks" required="1"/>
+                            <field name="iou_id" readonly="1" force_save="1"/>
                         </group>
                     </sheet>
                     <footer>
-                        <button name="to_receive"
-                                string="Receive Reaming"
+                        <button name="add_expense"
+                                string="Add Expense"
                                 type="object"
                                 class="btn-primary"
                         />
 
-                        <button name="to_pay"
-                                string="Extra Pay"
-                                type="object"
-                                class="btn-primary"
-                        />
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>

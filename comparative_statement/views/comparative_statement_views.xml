@@ -13,12 +13,14 @@
                             name="approve_cs"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('draft', 'done','cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
+                            invisible="state in ('draft', 'done','cancel') or not is_user_approver"
+                            groups="comparative_statement.group_cs_manager"/>
                     <button string="Send Back"
                             name="send_back_note"
                             type="object"
                             class="oe_highlight btn btn-info"
-                            invisible="state in ('draft','done', 'cancel') or not is_user_approver" groups="comparative_statement.group_cs_manager"/>
+                            invisible="state in ('draft','done', 'cancel') or not is_user_approver"
+                            groups="comparative_statement.group_cs_manager"/>
                     <button string="Confirm"
                             name="confirm"
                             type="object"
@@ -29,6 +31,9 @@
                             name="action_approval_cancel"
                             type="object"
                             class="oe_highlight btn-warning"/>
+                    <button string="PTN"
+                            invisible="is_pnt_show != True" name="add_ptn" type="object"
+                            class="oe_highlight btn-warning" groups="comparative_statement.group_cs_manager"/>
                     <field name="state"
                            widget="statusbar"
                            statusbar_visible="draft,approval_pending,done"
@@ -37,6 +42,7 @@
                 <sheet>
                     <group>
                         <group>
+                            <field name="is_pnt_show" invisible="1"/>
                             <field name="name" readonly="1"/>
                             <field name="request_by_id" widget="many2one_avatar_user" readonly="1"/>
                             <field name="date" readonly="1"/>
@@ -59,6 +65,7 @@
                                 <tree editable="bottom" create="false" delete="false"
                                       decoration-danger="vendor_status == 'non_responsive'"
                                       decoration-success="parent.lowest_price == price_subtotal">
+                                    <field name="select" widget="boolean" readonly="parent.is_pnt_show!=True"/>
                                     <field name="vendor_id" widget="many2one_avatar_user" readonly="1"/>
                                     <field name="partner_ref" readonly="1"/>
                                     <field name="expected_delivery_date" readonly="1"/>
@@ -69,23 +76,32 @@
                                     <field name="position" readonly="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
                                     <field name="award_status" column_invisible="0" readonly="1" force_save="1"/>
-                                    <button name="view_quotation" type="object" class="oe_highlight" string="View Quotation"/>
+                                    <button name="view_quotation" type="object" class="oe_highlight"
+                                            string="View Quotation"/>
                                     <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"
                                             invisible="award_status == 'is_awarded' or parent.state != 'done'"/>
                                 </tree>
                             </field>
                         </page>
                         <page string="Approval History">
-                                <field name="cs_approval_history_ids" readonly="1">
-                                    <tree editable="bottom" create="false" delete="false">
-                                        <field name="create_date" string="Date"/>
-                                        <field name="stage_id"/>
-                                        <field name="user_id"/>
-                                        <field name="action_type"/>
-                                        <field name="note"/>
-                                    </tree>
-                                </field>
-                            </page>
+                            <field name="cs_approval_history_ids" readonly="1">
+                                <tree editable="bottom" create="false" delete="false">
+                                    <field name="create_date" string="Date"/>
+                                    <field name="stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="action_type"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Post Tender Negotiations">
+                            <field name="ptn_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="vendor_id"/>
+                                    <field name="product_id"/>
+                                </tree>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
                 <div class="oe_chatter">
@@ -119,11 +135,11 @@
     </record>
     <!-- action menu for cs approve   -->
     <record id="cs_approval_history_action" model="ir.actions.act_window">
-            <field name="name">CS Approval</field>
-            <field name="res_model">approval.config</field>
-            <field name="view_mode">tree,form</field>
-            <field name="context">{'default_approval_type': 'cs','default_has_employee_id': 1}</field>
-            <field name="domain">[('approval_type', '=', 'cs')]</field>
-        </record>
+        <field name="name">CS Approval</field>
+        <field name="res_model">approval.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_approval_type': 'cs','default_has_employee_id': 1}</field>
+        <field name="domain">[('approval_type', '=', 'cs')]</field>
+    </record>
 
 </odoo>

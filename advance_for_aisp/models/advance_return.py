@@ -8,18 +8,20 @@ class AdvanceReturn(models.Model):
 
     name = fields.Char(string='Advance', default='New', readonly=True, required=True)
     advance_id = fields.Many2one('brac.advance.management', string='Advance', required=True)
-    aisp_id = fields.Many2one('res.partner', string='Aisp', domain=[('is_aisp', '=', True)], required=True)
+    aisp_id = fields.Many2one('res.partner', string='AISP', domain=[('is_aisp', '=', True)], required=True)
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     asc_id = fields.Many2one('misl.area.sales.center', string='Asc', related='aisp_id.asc_id')
     region_id = fields.Many2one('misl.region', string='Region', related='aisp_id.region_id')
     zone_id = fields.Many2one('misl.zone', string='Zone', related='aisp_id.zone_id')
-    advance_amount = fields.Float(string='Advance amount', related='advance_id.advance_received', domain="""[('aisp_id', '=', aisp_id)]""")
+    advance_amount = fields.Float(string='Advance amount', related='advance_id.advance_received',
+                                  domain="""[('aisp_id', '=', aisp_id)]""")
     adjusted_amount = fields.Float(string='Adjusted amount', related='advance_id.adjusted_amount')
     remaining_amount = fields.Float(string='Remaining amount', related='advance_id.remaining_amount')
     return_amount = fields.Float(string='Return amount', required=True, tracking=True)
     move_id = fields.Many2one('account.move', string='Journal Entry', ondelete='restrict', readonly=True)
     return_date = fields.Datetime(string='Return date', default=fields.Datetime.now, required=True, tracking=True)
     state = fields.Selection([('draft', 'Draft'),
-                              ('confirmed', 'Confirmed'),], string='Status', readonly=True, default='draft')
+                              ('confirmed', 'Confirmed'), ], string='Status', readonly=True, default='draft')
 
     @api.model
     def create(self, vals):
@@ -47,7 +49,6 @@ class AdvanceReturn(models.Model):
             'domain': [('advance_return_id', '=', self.id)],
             'context': {'create': False, 'edit': False},
         }
-
 
     def post_journal_entry(self):
         for ar in self:
@@ -89,5 +90,3 @@ class AdvanceReturn(models.Model):
                 raise ValidationError(_('Advance amount cannot be greater than Advance amount'))
             if ar.return_amount < 0.0:
                 raise ValidationError(_('Advance amount cannot be Negative amount'))
-
-

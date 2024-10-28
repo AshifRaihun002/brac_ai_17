@@ -4,7 +4,20 @@
         <field name="model">credit.note</field>
         <field name="arch" type="xml">
             <form string="Credit Note">
+                <header>
+                    <field name="is_receive" invisible="1"/>
+                    <button name="confirm" type="object" string="confirm" class="oe_highlight" invisible="state in ('confirmed', 'cancel', 'sent', 'received')" confirm="Are you sure to confirm the advance return?"/>
+                    <button name="receive_credit_note" type="object" string="Receive"
+                            class="oe_highlight"
+                            invisible="state in ('draft','cancel', 'sent', 'received') or not is_receive"
+                            confirm="Are you sure to receive the note?"/>
+
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,approved"/>
+
+                </header>
                 <sheet>
+
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -14,14 +27,20 @@
                         <group>
                             <field name="note_type" widget="selection_badge"/>
                             <field name="date"/>
+                            <field name="from_ho_account_id"/>
+                            <field name="to_ho_account_id"/>
                         </group>
 
                         <group>
+                            <field name="journal_id"
+                                   options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
                             <field name="from_analytic_account_id"
                                    options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
                             <field name="to_analytic_account_id"
                                    options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
                             <field name="total_cost"/>
+                            <field name="debit_note_id"/>
+                            <field name="move_id"/>
                         </group>
                     </group>
                     <notebook>
@@ -30,6 +49,8 @@
                                 <tree editable="bottom">
                                     <field name="product_id" domain="[('detailed_type', '=', 'service')]"
                                            options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}"/>
+                                    <field name="account_id"/>
+                                    <field name="remarks"/>
                                     <field name="cost"/>
                                 </tree>
                             </field>
