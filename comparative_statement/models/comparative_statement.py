@@ -178,14 +178,17 @@ class ComparativeStatement(models.Model):
             current_stage_sequence = record.stage_id.sequence
 
             # Find the next stage based on the current stage's sequence
-            next_stage = self.env['approval.line'].sudo().search(
+            next_stages = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
                     ('sequence', '>', current_stage_sequence),
                 ],
                 order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-                limit=1
+                # limit=1
             )
+            # Set next_stage to the first result, and check if a second stage exists for has_next_stage
+            next_stage = next_stages[0] if next_stages else False
+            has_next_stage = True if len(next_stages) == 1 else False
 
             # Prepare history data
             history_data = {
@@ -195,7 +198,7 @@ class ComparativeStatement(models.Model):
                 'user_id': self.env.user.id
             }
 
-            if not next_stage and self.env.user in record.stage_id.user_ids:
+            if has_next_stage and self.env.user in record.stage_id.user_ids:
                 # for show ptn button
                 record.is_pnt_show = True
 
