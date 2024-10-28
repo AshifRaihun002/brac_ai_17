@@ -28,6 +28,12 @@ class ComparativeStatement(models.Model):
     lowest_price_ref = fields.Char(string='Lowest Price Ref')
     rfq_id = fields.Many2one('request.for.quotation', string='Request For Quotation')
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
+    requisition_unit_price = fields.Float(
+        string='Requisition Unit Price',
+        compute='_compute_requisition_unit_price',
+        store=True,
+    )
+
     state = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
@@ -85,6 +91,12 @@ class ComparativeStatement(models.Model):
                 })
                 for line in selected_lines
             ]
+
+    @api.depends('rfq_line_id.requisition_line_id.price_unit')
+    def _compute_requisition_unit_price(self):
+        for record in self:
+            # Set the requisition unit price from the related `price_unit` if available
+            record.requisition_unit_price = record.rfq_line_id.requisition_line_id.price_unit or 0.0
 
     def update_position(self):
         # Sort the quotation lines by subtotal in ascending order
@@ -148,7 +160,7 @@ class ComparativeStatement(models.Model):
                             if quotation.vendor_status != 'non_responsive':
                                 raise ValidationError(
                                     _("The product unit price for '%s' is greater than the requisition unit price. "
-                                      "Please manually set the vendor status to 'non_responsive' to proceed.") % vendor_name
+                                      "Please manually set the vendor PTN or Review Requisition to proceed.") % vendor_name
                                 )
 
                     elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
@@ -167,7 +179,7 @@ class ComparativeStatement(models.Model):
 
     def approve_cs(self):
         for record in self:
-            self._check_price_v_status()
+            # self._check_price_v_status()
             # Validation: Check if the approval config exists
             approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
             if not approval_config:
@@ -288,6 +300,7 @@ class CSQuotationLine(models.Model):
     price_subtotal = fields.Float(string='Subtotal')
     cs_id = fields.Many2one('comparative.statement', string='CS')
     product_qty = fields.Float(string='quantity')
+
     qo_line = fields.Many2one(
         comodel_name='cs.quotation.order.vendor', string="RFQ Line", copy=True, auto_join=True
     )
@@ -335,7 +348,8 @@ class CSQuotationLine(models.Model):
 
     def is_awarded(self):
         # Check if the vendor's status is 'non_responsive'
-        if self.vendor_status == 'non_responsive':
+        self.cs_id._check_price_v_status()
+        if self.vendor_status == 'responsive':
             raise ValidationError(
                 _("The vendor cannot be awarded because their status is 'non_responsive'.")
             )
