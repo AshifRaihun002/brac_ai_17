@@ -9,7 +9,8 @@ class RearingLine(models.Model):
     body_weight = fields.Float(string="Body Weight", help="Body Weight of the Animal")
     height = fields.Float(string="Height", help="Height of the Animal")
     testicular_size = fields.Float(string="Testicular Size", help="Testicular Size of the Animal")
-    bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string="BCS Score")
+    bcs_score = fields.Selection([('2', '2'), ('2_5', '2.5'), ('3', '3'), ('3_5', '3.5'), ('4', '4'),
+                                 ('4_5', '4.5'), ('5', '5')], string="BCS Score")
     remarks = fields.Text(string="Remarks")
     first_heat_date = fields.Date(string="First Heat Date", help="First Heat Date of the Heifer")
     body_structure = fields.Text(string="Body Structure", help="Body Structure of the Animal")

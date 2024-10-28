@@ -10,7 +10,7 @@ class AnimalProfile(models.Model):
     _description = 'Animal Profile'
     _rec_names_search = ['animal_name', 'name']
 
-    name = fields.Char(string="ID", default='New', required=True, copy=False)
+    name = fields.Char(string="Animal ID", default='New', required=True, copy=False)
     bs_animal_id = fields.Char(string='Bull Station ID', tracking=True, help='ID of the Animal at Bull Station')
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
@@ -182,8 +182,9 @@ class AnimalProfile(models.Model):
                                                help="Regular Shed No. of the Animal",
                                                tracking=True)
     quarantine_height = fields.Float(string="Quarantine Height", help="Quarantine Height of the Animal")
-    quarantine_bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')],
-                                            string="BCS Score at quarantine", help="BCS Score at quarantine")
+    quarantine_bcs_score = fields.Selection([('2', '2'), ('2_5', '2.5'), ('3', '3'), ('3_5', '3.5'), ('4', '4'),
+                                             ('4_5', '4.5'), ('5', '5')], string="BCS Score at quarantine",
+                                            help="BCS Score at quarantine")
     quarantine_shed_id = fields.Many2one('animal.shed', string="Quarantine Shed",
                                          help="Quarantine Shed of the Animal", tracking=True)
     quarantine_remarks = fields.Text(string='Remarks', help="Remarks you want to add in Quarantine Stage")

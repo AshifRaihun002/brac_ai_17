@@ -12,7 +12,8 @@ class AispLoan(models.Model):
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center')
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name')
     mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name')
@@ -21,7 +22,7 @@ class AispLoan(models.Model):
     union_id = fields.Many2one('misl.union', string='Union', related='aisp_id.union_id')
     thana_id = fields.Many2one('misl.thana', related='aisp_id.thana_id', string='Thana')
     district_id = fields.Many2one('misl.district', related='aisp_id.district_id', string='District')
-    division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division')
+    # division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division')
     aisp_emp_type = fields.Selection([('old', 'Old'), ('new', 'New')])
     package_price_total = fields.Float(string="Total Price of Package", compute="_compute_package_price_total")
     advance_deposit = fields.Float(string="Advance Deposit (For this requisition)", related='requisition_id.advanced_amount')

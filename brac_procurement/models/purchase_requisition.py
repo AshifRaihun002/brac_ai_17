@@ -73,7 +73,9 @@ class PurchaseRequisitionLine(models.Model):
     budget_code = fields.Many2one(
         comodel_name='crossovered.budget',
         string='Budget Code',
-        auto_join=True
+        compute='_compute_budget_code',  # Make this field computed
+        store=True,
+        # auto_join=True
     )
     remarks = fields.Text(
         string='Remarks',
@@ -100,6 +102,7 @@ class PurchaseRequisitionLine(models.Model):
         inverse_name='requisition_line_id',
         string='Purchase Order Line'
     )
+
     # po_product_qty = fields.Float(
     #     string='PO Qty', default=0.0
     # )
@@ -127,13 +130,35 @@ class PurchaseRequisitionLine(models.Model):
         compute='_compute_total_po_quantity',
         store=True,
     )
-    procurement_process_line_ids = fields.One2many('procurement.process.line', 'requisition_line_id', string='Procurement Process Lines')
+    procurement_process_line_ids = fields.One2many(
+        'procurement.process.line',
+        'requisition_line_id',
+        string='Procurement Process Lines'
+    )
+    stock_qty = fields.Float(string='Stock Quantity', compute='get_sock_qty', store=True)
+
+    @api.depends('product_id', 'product_uom_qty')
+    def get_sock_qty(self):
+        """Get Product and Warehouse-wise stock hand qty and store on REQ_lines"""
+        for rec in self:
+            warehouse_id = rec.requisition_id.warehouse_id.id
+            stock_quant_obj = rec.env['stock.quant'].sudo().search(
+                [('warehouse_id', '=', warehouse_id), ('product_id', '=', rec.product_id.id)],
+                limit=1
+            )
+            # Set stock_qty to quantity of the single found record, or 0.0 if no record found
+            rec.stock_qty = stock_quant_obj.quantity if stock_quant_obj else 0.0
 
     def unlink(self):
         for record in self:
             if record.requisition_id.is_review:
                 raise UserError("You cannot delete this record as it is under review.")
         return super(PurchaseRequisitionLine, self).unlink()
+
+    @api.depends('requisition_id.budget_code')
+    def _compute_budget_code(self):
+        for line in self:
+            line.budget_code = line.requisition_id.budget_code
 
     @api.model
     def create(self, vals):
@@ -412,6 +437,13 @@ class PurchaseRequisition(models.Model):
 
     remarks = fields.Text(translate=True)
 
+    warehouse_id = fields.Many2one(
+        'stock.warehouse',
+        string='Bull Station',
+        default=lambda self: self.env.user.property_warehouse_id.id,
+        readonly=False
+    )
+
     line_ids = fields.One2many(
         comodel_name='brac.purchase.requisition.line',
         inverse_name='requisition_id',
@@ -469,9 +501,13 @@ class PurchaseRequisition(models.Model):
     process_ids = fields.Many2many('procurement.process', compute='compute_process_ids')
     process_count = fields.Integer(compute='compute_process_ids')
 
-    processing_status = fields.Selection([('pending', 'Pending'),
-                                          ('partial', 'Partial'),
-                                          ('done', 'Done')], compute='compute_process_ids')
+    processing_status = fields.Selection(
+        [
+            ('pending', 'Pending'),
+            ('partial', 'Partial'),
+            ('done', 'Done')
+        ], compute='compute_process_ids'
+    )
     is_review = fields.Boolean(string='Is Review', default=False)
 
     # @api.onchange('purchase_type')
@@ -487,6 +523,8 @@ class PurchaseRequisition(models.Model):
         for rec in self:
             if rec.approval_config_id:
                 rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)], limit=1).id
+
+
 
     def compute_rfq_ids(self):
         for rec in self:

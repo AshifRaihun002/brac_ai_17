@@ -327,7 +327,13 @@ class SalesTargetWizard(models.TransientModel):
         }
 
     def preview_pdf_taget_achieve(self, report_type: str = "qweb-html"):
-        if self.report_type == 'aisp' and self.asc_type != 'weekly':
+        if self.report_type == 'aisp' and self.asc_type == 'weekly':
+            # breakpoint()
+            report = self.env.ref("sales_target.action_report_aisp_brac_weekly_target_achievement_wizard")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        elif self.report_type == 'aisp' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
@@ -362,6 +368,14 @@ class SalesTargetWizard(models.TransientModel):
 
         elif self.report_type == 'asc' and self.asc_type == 'weekly':
             report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
+            report.sudo().write({"report_type": "qweb-pdf"})
+
+            data = self.action_fetch_data()
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
+
+        elif self.report_type == 'aisp' and self.asc_type == 'weekly':
+            report = self.env.ref("sales_target.action_report_aisp_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
 
             data = self.action_fetch_data()

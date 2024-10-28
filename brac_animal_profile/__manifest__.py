@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.30',
+    'version': '17.0.0.31',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
@@ -36,7 +36,7 @@ Long description of module's purpose
         'report/bull_mother_animal_status_report.xml',
         'report/calve_summary_report.xml',
         'report/herd_health_report.xml',
-        'report/milk_production_daily_eport.xml',
+        'report/milk_production_month_day_report.xml',
         'views/menu.xml',
         'views/breed_configurations_view.xml',
         'views/species_configurations_view.xml',

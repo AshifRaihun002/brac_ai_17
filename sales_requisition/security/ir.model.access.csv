@@ -30,3 +30,6 @@ access_market_return_line_edit,market.return.line,model_market_return_line,sales
 access_market_return_approval_history_edit,market.return.request.approval.history,model_market_return_request_approval_history,sales_requisition.market_return_all_document,1,1,1,1
 
 sales_requisition.access_evaporation_loss,access_evaporation_loss,sales_requisition.model_evaporation_loss,base.group_user,1,1,1,1
+
+sales_requisition.access_distribution_wizard,access_distribution_wizard,sales_requisition.model_distribution_wizard,base.group_user,1,1,1,1
+sales_requisition.access_distribution_wizard_line,access_distribution_wizard_line,sales_requisition.model_distribution_wizard_line,base.group_user,1,1,1,1

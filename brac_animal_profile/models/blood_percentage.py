@@ -8,7 +8,7 @@ class BloodPercentage(models.Model):
     _description = "Blood Percentage"
     _rec_names_search = ['name', 'breed_id']
 
-    name = fields.Char(string="Name", required=True, help="Name of the Blood Percentage", tracking=True)
+    name = fields.Char(string="Blood Percentage", required=True, help="Name of the Blood Percentage", tracking=True)
     breed_id = fields.Many2one('animal.breed', string="Breed", required=True, help="Breed of the Animal")
     sequence = fields.Integer(string="Sequence", help="Used to order stages")
 

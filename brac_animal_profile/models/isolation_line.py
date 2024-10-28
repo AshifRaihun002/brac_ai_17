@@ -11,7 +11,8 @@ class IsolationLine(models.Model):
     weight = fields.Float(string="Weight", help="Weight of the Animal at isolation")
     uom_id = fields.Many2one('uom.uom', string="UoM")
     height = fields.Float(string="Height", help="Height of the Animal at isolation")
-    bcs_score = fields.Selection([('1', '1'), ('2', '2'), ('3', '3'), ('4', '4'), ('5', '5')], string="BCS Score")
+    bcs_score = fields.Selection([('2', '2'), ('2_5', '2.5'), ('3', '3'), ('3_5', '3.5'), ('4', '4'),
+                                 ('4_5', '4.5'), ('5', '5')], string="BCS Score")
     animal_id = fields.Many2one('animal.profile', string="Animal ID", default=lambda self: self._default_animal_id(),
                                 readonly=True)
     findings = fields.Text(string=" Clinical Findings")
