@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="purchase_requisition_mail_template" model="mail.template">
+            <field name="name">Purchase Requisition Mail Template</field>
+            <field name="model_id" ref="brac_procurement.model_request_for_quotation"/>
+            <field name="subject">Purchase Requisition send mail</field>
+            <field name="body_html" type="html">
+                <div>
+                    Dear Sir / Concern,
+
+                    <p>Hello,</p>
+                    <p>Please find the attached Purchase Requisition.</p>
+                    <p>The Purchase Requisition is Defined For the Vendor:</p>
+                    <p>Date:</p>
+                </div>
+            </field>
+            <field name="report_template_ids" eval="[(4, ref('brac_procurement.action_report_request_for_quotation'))]"/>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    </data>
+</odoo>
