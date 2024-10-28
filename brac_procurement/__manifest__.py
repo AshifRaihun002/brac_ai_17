@@ -73,6 +73,7 @@
         'web.assets_backend': [
             'brac_procurement/static/description/**/*',
             'brac_procurement/static/src/css/hight_light_require_fields.css',
+            'brac_procurement/static/src/js/**/*',
         ],
     },
 }

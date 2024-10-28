@@ -95,19 +95,19 @@
                         </div>
                         <group>
                             <group>
-                                <field name="name" class="highlight-field"/>
-                                <field name="initiator" readonly="1" force_save="1" class="highlight-field"/>
+                                <field name="name"/>
+                                <field name="initiator" readonly="1" force_save="1"/>
                                 <field name="purchase_type" widget="radio"
                                        readonly="state in ('approval_pending', 'done','cancel','in_progress')"
-                                       force_save="1" class="highlight-field"/>
+                                       force_save="1"/>
                                 <field name="department_name" readonly="1" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
                             </group>
                             <group>
-                                <field name="approval_config_id" readonly="state != 'draft'" required="1" class="highlight-field"/>
-                                <field name="requisition_date" class="highlight-field"/>
+                                <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
+                                <field name="requisition_date"/>
                                 <field name="is_review" invisible="1"/>
-                                <field name="remarks" readonly="state in ('done', 'cancel')"/>
+                                <field name="remarks" readonly="state in ('done', 'cancel')" required="1"/>
                                 <field name="processing_status"/>
                             </group>
                         </group>
@@ -119,15 +119,15 @@
                                     <tree editable="bottom" create="true" edit="true"
                                           readonly="state == 'done'">
                                         <field name="budget_code" column_invisible="1" readonly="state=='done'"/>
-                                        <field name="product_id" readonly="parent.is_review == True" force_save="1" class="highlight-field"/>
+                                        <field name="product_id" readonly="parent.is_review == True" force_save="1"/>
                                         <field name="specification"
-                                               readonly="state == 'done' or parent.is_review == True" force_save="1"  class="highlight-field"/>
+                                               readonly="state == 'done' or parent.is_review == True" force_save="1"/>
                                         <field name="uom_category_id" column_invisible="1"/>
                                                readonly="parent.is_review == True" force_save="1"/>
                                         <field name="uom_id" domain="[('category_id', '=', uom_category_id)]"
-                                               string="UOM" readonly="parent.is_review == True" force_save="1" class="highlight-field"/>
+                                               string="UOM" readonly="parent.is_review == True" force_save="1"/>
                                         <field name="product_uom_qty" readonly="parent.is_review == True"
-                                               force_save="1" class="highlight-field"/>
+                                               force_save="1"/>
                                         <field name="rfq_product_qty" readonly="1" force_save="1" optional="show"
                                                string="RFQ Qty"/>
                                         <field name="po_quantity" string="PO Qty"/>
@@ -139,7 +139,7 @@
                                         <field name="rfq_selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remaining_qty" readonly="1" force_save="1" optional="hide"/>
-                                        <field name="price_unit" readonly="state == 'done'" force_save="1" class="highlight-field"/>
+                                        <field name="price_unit" readonly="state == 'done'" force_save="1"/>
                                         <field name="subtotal" readonly="1" force_save="1"/>
                                         <field name="stock_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remarks" readonly="parent.is_review == True" force_save="1"/>
