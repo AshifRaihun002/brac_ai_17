@@ -14,7 +14,8 @@ class SalesRequisitionLine(models.Model):
     _description = 'Sales Requisition Line'
 
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
-    product_id = fields.Many2one('product.template', string="Product", required=True)
+    product_id = fields.Many2one('product.template', string="Product", required=False)
+    product_variant_id = fields.Many2one('product.product', string="Product", required=False)
     product_specification = fields.Char(string="Specification")
     # product_uom_qty = fields.Float(string="Quantity", required=True)
     product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=1.0, store=True, readonly=False,
@@ -60,10 +61,13 @@ class SalesRequisitionLine(models.Model):
             rec.price_unit = rec.product_id.list_price
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
-    @api.onchange('product_id')
+    @api.onchange('product_id', 'product_variant_id')
     def onchange_product_id(self):
         for rec in self:
-            rec.product_uom_id = rec.product_id.uom_id.id if rec.product_id else False
+            if rec.product_variant_id:
+                rec.product_uom_id = rec.product_variant_id.uom_id.id
+            else:
+                rec.product_uom_id = rec.product_id.uom_id.id
 
 
 class SalesRequisition(models.Model):
@@ -386,8 +390,8 @@ class SalesRequisition(models.Model):
             picking_vals = {
                 'bull_station_id': self.bull_station_id.id,
                 'move_ids_without_package': [(0, 0, {
-                    'name': line.product_id.name,
-                    'product_id': line.product_id.id,
+                    'name': line.product_variant_id.name,
+                    'product_id': line.product_variant_id.id,
                     'product_uom_qty': line.product_qty,
                     'quantity': line.product_qty,
                     'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
@@ -407,8 +411,8 @@ class SalesRequisition(models.Model):
             if not self.bull_station_id:
                 raise UserError(_("Please select a Bull station to create Transfer!"))
             move_lines = [(0, 0, {
-                'name': line.product_id.name,
-                'product_id': line.product_id.id,
+                'name': line.product_variant_id.name,
+                'product_id': line.product_variant_id.id,
                 'product_uom_qty': line.product_qty,
                 'quantity': line.product_qty,
                 'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
