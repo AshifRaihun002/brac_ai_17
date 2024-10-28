@@ -66,7 +66,7 @@ class ComparativeStatement(models.Model):
     ptn_ids = fields.One2many(
         comodel_name='post.tender.negotiation',
         inverse_name='cs_id',
-        string='Post Tender Negotiations'
+        string='Post Tender Negotiations', tracking=True
     )
 
     def add_ptn(self):
@@ -354,7 +354,7 @@ class CSQuotationLine(models.Model):
 class PostTenderNegotiation(models.Model):
     _name = 'post.tender.negotiation'
     _description = 'Post Tender Negotiation'
-
+    user_id = fields.Many2one('res.users', string='Create By', default=lambda self: self.env.user)
     vendor_id = fields.Many2one('res.partner', string='Vendor')
     product_id = fields.Many2one('product.product', string='Product')
     cs_id = fields.Many2one('comparative.statement', string='Comparative Statement')
