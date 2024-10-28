@@ -397,15 +397,17 @@ class SalesTargetWizard(models.TransientModel):
             action.update({'close_on_report_download': True})
             return action
 
-        elif self.report_type == 'asc' and self.asc_type == 'weekly':
-            report = self.env.ref("sales_target.action_report_asc_asm_brac_weekly_target_achievement_wizard")
-            data = self.action_fetch_data()
-            action = report.report_action(self, data)
-            action.update({'close_on_report_download': True})
-            return action
-
+        # asc-weekly: implemented but all are : 0(hence commented: need to develop in main wizard py-file)
         # elif self.report_type == 'asc' and self.asc_type == 'weekly':
         #     report = self.env.ref("sales_target.asc_weekly_target_achieve_report_xl_action")
+        #     data = self.action_fetch_data()
+        #     action = report.report_action(self, data)
+        #     action.update({'close_on_report_download': True})
+        #     return action
+
+        # aisp-weekly: not implemented (hence commented)
+        # elif self.report_type == 'aisp' and self.asc_type == 'weekly':
+        #     report = self.env.ref("sales_target.action_report_aisp_brac_weekly_target_achievereport_xl_action")
         #     data = self.action_fetch_data()
         #     action = report.report_action(self, data)
         #     action.update({'close_on_report_download': True})
