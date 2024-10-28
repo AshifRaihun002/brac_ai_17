@@ -123,40 +123,40 @@
                                                 <td class="text-center text-wrap" t-esc="line['aisp_name']"/>
                                                 <t t-foreach="no_of_months" t-as="month_name">
 
-<!--                                                line:<t t-esc="line"/> <br/><br/>-->
-<!--                                                month_name:<t t-esc="month_name"/><br/><br/>-->
-<!--                                                line_month_name:<t t-esc="line.get(month_name, '')"/><br/><br/>-->
-<!--                                                obj_line:<t t-esc="obj_line"/><br/><br/>-->
-<!--                                                len_of_weeks:<t t-esc="len_of_weeks"/><br/><br/>-->
+                                                    <!--                                                line:<t t-esc="line"/> <br/><br/>-->
+                                                    <!--                                                month_name:<t t-esc="month_name"/><br/><br/>-->
+                                                    <!--                                                line_month_name:<t t-esc="line.get(month_name, '')"/><br/><br/>-->
+                                                    <!--                                                obj_line:<t t-esc="obj_line"/><br/><br/>-->
+                                                    <!--                                                len_of_weeks:<t t-esc="len_of_weeks"/><br/><br/>-->
 
-<!--                                                    <t t-set="w_data" t-value="line[month_name]"/>-->
-<!--                                                    <t t-if="len(fetch_line['data']['len_of_weeks']) &gt; 0">-->
-<!--                                                        <t t-if="w_data and 'week_data' in w_data">-->
-<!--                                                            <t t-set="w_line"-->
-<!--                                                               t-value="fetch_line['data']['len_of_weeks']"/>-->
-<!--                                                            <t t-set="found_weeks" t-value="[]"/>-->
-<!--                                                            <t t-foreach="w_line" t-as="week_info">-->
-<!--                                                                <t t-if="week_info['month_name'] == month_name">-->
-<!--                                                                    <t t-set="found_weeks"-->
-<!--                                                                       t-value="week_info['week_names']"/>-->
-<!--                                                                </t>-->
-<!--                                                            </t>-->
+                                                    <!--                                                    <t t-set="w_data" t-value="line[month_name]"/>-->
+                                                    <!--                                                    <t t-if="len(fetch_line['data']['len_of_weeks']) &gt; 0">-->
+                                                    <!--                                                        <t t-if="w_data and 'week_data' in w_data">-->
+                                                    <!--                                                            <t t-set="w_line"-->
+                                                    <!--                                                               t-value="fetch_line['data']['len_of_weeks']"/>-->
+                                                    <!--                                                            <t t-set="found_weeks" t-value="[]"/>-->
+                                                    <!--                                                            <t t-foreach="w_line" t-as="week_info">-->
+                                                    <!--                                                                <t t-if="week_info['month_name'] == month_name">-->
+                                                    <!--                                                                    <t t-set="found_weeks"-->
+                                                    <!--                                                                       t-value="week_info['week_names']"/>-->
+                                                    <!--                                                                </t>-->
+                                                    <!--                                                            </t>-->
 
 
-<!--                                                            <t t-foreach="found_weeks" t-as="week_name">-->
-<!--                                                                <td>-->
-<!--                                                                    <span t-esc="w_data['week_data'][week_name + '_target'] or 0.0"/>-->
-<!--                                                                </td>-->
-<!--                                                                <td>-->
-<!--                                                                    <span t-esc="w_data['week_data'][week_name + '_achieve'] or 0.0"/>-->
-<!--                                                                </td>-->
-<!--                                                                <td>-->
-<!--                                                                    <span t-esc="w_data['week_data'][week_name + '_percentage'] or 0.0"/>-->
-<!--                                                                    %-->
-<!--                                                                </td>-->
-<!--                                                            </t>-->
-<!--                                                        </t>-->
-<!--                                                    </t>-->
+                                                    <!--                                                            <t t-foreach="found_weeks" t-as="week_name">-->
+                                                    <!--                                                                <td>-->
+                                                    <!--                                                                    <span t-esc="w_data['week_data'][week_name + '_target'] or 0.0"/>-->
+                                                    <!--                                                                </td>-->
+                                                    <!--                                                                <td>-->
+                                                    <!--                                                                    <span t-esc="w_data['week_data'][week_name + '_achieve'] or 0.0"/>-->
+                                                    <!--                                                                </td>-->
+                                                    <!--                                                                <td>-->
+                                                    <!--                                                                    <span t-esc="w_data['week_data'][week_name + '_percentage'] or 0.0"/>-->
+                                                    <!--                                                                    %-->
+                                                    <!--                                                                </td>-->
+                                                    <!--                                                            </t>-->
+                                                    <!--                                                        </t>-->
+                                                    <!--                                                    </t>-->
                                                 </t>
                                             </tr>
                                         </t>
@@ -294,16 +294,17 @@
             <field name="binding_type">report</field>
             <field name="paperformat_id" ref="sales_target.paperformat_weekly_brac_aisp_target_achieve_wizard"/>
         </record>
-        <!--    for weekly excel report : asc,asm-->
-        <!--        <record id="asc_weekly_target_achieve_report_xl_action" model="ir.actions.report">-->
-        <!--            <field name="name">Weekly ASC Target VS Achieve Excel-Report</field>-->
-        <!--            <field name="model">sales.target.wizard</field>-->
-        <!--            <field name="report_type">xlsx</field>-->
-        <!--            <field name="report_name">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
-        <!--            <field name="report_file">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
-        <!--            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>-->
-        <!--            <field name="binding_type">report</field>-->
-        <!--        </record>-->
+
+        <!--    for weekly excel report : aisp-->
+        <record id="action_report_aisp_brac_weekly_target_achievereport_xl_action" model="ir.actions.report">
+            <field name="name">Weekly AISP Target VS Achieve Excel-Report</field>
+            <field name="model">sales.target.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_target.aisp_weekly_target_achieve_xlsx</field>
+            <field name="report_file">sales_target.aisp_weekly_target_achieve_xlsx</field>
+            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
 
     </data>
 </odoo>

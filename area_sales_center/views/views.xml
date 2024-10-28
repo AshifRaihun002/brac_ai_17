@@ -11,6 +11,7 @@
                             <field name="name"/>
                             <field name="code"/>
                             <field name="asm_id"/>
+                            <field name="asm_ident" readonly="1"/>
                             <field name="district_id"/>
                             <field name="region_id"/>
                             <field name="rsm_id"/>
