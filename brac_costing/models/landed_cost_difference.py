@@ -27,7 +27,8 @@ class LandCostDiff(models.Model):
     state = fields.Selection(
         selection=[
             ('draft', 'Draft'),
-            ('applied', 'Applied'),
+            ('actual_cost', 'Actual Cost Applied'),
+            ('landed_cost', 'Landed Cost Applied'),
             ('done', 'Done'),
             ('canceled', 'Canceled'),
         ],
@@ -106,6 +107,15 @@ class LandCostDiff(models.Model):
 
                 # Set the unique cost lines
                 record.cost_lines = lines
+
+    def apply_actual_cost(self):
+        for line in self.cost_lines:
+            acc = line.product_id.property_account_expense_id.id if line.product_id.property_account_expense_id else line.product_id.categ_id.property_account_expense_categ_id.id
+            domain = [("account_id","=",acc),('date', '>=', self.date_from),('date', '<=', self.date_to),('move_id.state', '=', 'posted')]
+            line.actual_price_unit=sum(self.env["account.move.line"].search(domain).mapped('debit'))
+            self.state = 'actual_cost'
+
+
 
     def action_view_related_records(self):
         action = self.env["ir.actions.actions"]._for_xml_id("stock_landed_costs.action_stock_landed_cost")
@@ -202,7 +212,7 @@ class LandCostDiff(models.Model):
         self.create_landed_cost_diff()
 
 
-        self.state = 'applied'
+        self.state = 'landed_cost'
         self.is_applied = 1
 
 

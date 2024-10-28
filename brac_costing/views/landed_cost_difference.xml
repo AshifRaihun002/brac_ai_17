@@ -7,11 +7,15 @@
         <field name="arch" type="xml">
             <form string="Landed Cost Difference">
                 <header>
-                    <button name="button_apply_landed_cost_cancel" type="object" string="Cancel" class="btn-secondary"
-                            invisible="state  in ['draft','canceled']"/>
+
+
+                    <button name="apply_actual_cost" type="object" string="Apply Actual Cost"
+                            class="oe_highlight" invisible="state  in ['done','actual_cost','landed_cost','canceled']"/>
                     <button name="button_apply_landed_cost" type="object" string="Apply Landed Cost"
-                            class="oe_highlight" invisible="is_applied"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,applied,canceled"/>
+                            class="oe_highlight" invisible="state  in ['draft','landed_cost','canceled']"/>
+                    <button name="button_apply_landed_cost_cancel" type="object" string="Cancel" class="btn-secondary"
+                            invisible="state  in ['draft','landed_cost','canceled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,actual_cost,landed_cost"/>
                     <field name="is_applied" invisible="1"/>
                 </header>
 
@@ -22,7 +26,7 @@
                                 string="Applied Landed Cost"
                                 class="oe_stat_button"
                                 icon="fa-plus-square"
-                                invisible="state in ['draft', 'canceled']"/>
+                                invisible="state in ['draft','actual_cost', 'canceled']"/>
                     </div>
                     <widget name="web_ribbon"
                             title="Applied"
@@ -52,6 +56,7 @@
                                            context="{'default_landed_cost_ok': True}"/>
                                     <field name="name"/>
                                     <field name="split_method"/>
+                                    <field name="account_id"/>
                                     <field name="manufacturing_ids" widget="many2many_tags" />
                                     <field name="manufactured_qty"/>
                                     <field name="bom_ids" widget="many2many_tags" />
