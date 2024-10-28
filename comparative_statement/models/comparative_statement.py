@@ -60,8 +60,31 @@ class ComparativeStatement(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-    approver = fields.Many2one(string='Approver', comodel_name='res.usrs', store=True)
+    approver = fields.Many2one('res.users', string='Approver', store=True)
     awarded_partner_ids = fields.Many2many('res.partner', string='Awarded Vendor', treacking=True)
+    is_pnt_show = fields.Boolean(string='PTN', default=False)
+    ptn_ids = fields.One2many(
+        comodel_name='post.tender.negotiation',
+        inverse_name='cs_id',
+        string='Post Tender Negotiations'
+    )
+
+    def add_ptn(self):
+        for rec in self:
+            existing_vendor_ids = rec.ptn_ids.mapped('vendor_id.id')
+            selected_lines = rec.quotation_ids.filtered(
+                lambda line: line.select and line.vendor_id.id not in existing_vendor_ids
+            )
+
+            rec.ptn_ids = [
+                (0, 0, {
+                    'vendor_id': line.vendor_id.id,
+                    'product_id': rec.product_id.id,
+                    'cs_id': rec.id,
+                    'cs_line_id': line.id
+                })
+                for line in selected_lines
+            ]
 
     def update_position(self):
         # Sort the quotation lines by subtotal in ascending order
@@ -128,7 +151,6 @@ class ComparativeStatement(models.Model):
                                       "Please manually set the vendor status to 'non_responsive' to proceed.") % vendor_name
                                 )
 
-
                     elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
                         raise ValidationError(
                             _("The product unit price is greater than the requisition unit price. "
@@ -172,6 +194,10 @@ class ComparativeStatement(models.Model):
                 'stage_id': record.stage_id.id,
                 'user_id': self.env.user.id
             }
+
+            if not next_stage and self.env.user in record.stage_id.user_ids:
+                # for show ptn button
+                record.is_pnt_show = True
 
             if next_stage and self.env.user in record.stage_id.user_ids:
                 # If the next stage is the final stage, mark the requisition as done
@@ -224,6 +250,7 @@ class ComparativeStatement(models.Model):
             rec.is_user_approver = has_approval_access or is_erp_manager
 
     def send_back_note(self):
+        self.is_pnt_show = False
         return {
             'type': 'ir.actions.act_window',
             'name': _('SendBack Note'),
@@ -271,6 +298,7 @@ class CSQuotationLine(models.Model):
         default='not_awarded',
         string='Award Status'
     )
+    select = fields.Boolean(string='Select', default=False)
 
     @api.depends('vendor_status')
     def update_positions(self):
@@ -318,3 +346,15 @@ class CSQuotationLine(models.Model):
             self.cs_id.write({
                 'awarded_partner_ids': [(4, self.vendor_id.id)]  # Add vendor to awarded list
             })
+
+
+class PostTenderNegotiation(models.Model):
+    _name = 'post.tender.negotiation'
+    _description = 'Post Tender Negotiation'
+
+    vendor_id = fields.Many2one('res.partner', string='Vendor')
+    product_id = fields.Many2one('product.product', string='Product')
+    cs_id = fields.Many2one('comparative.statement', string='Comparative Statement')
+    cs_line_id = fields.Many2one('cs.quotation.line', string='CS Line')
+
+

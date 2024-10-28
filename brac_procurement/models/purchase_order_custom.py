@@ -148,7 +148,6 @@ class PurchaseOrder(models.Model):
 
         return po
 
-
     """HTML template replace with dynamic value and make table"""
 
     def _get_field_value(self, obj, field_path):
