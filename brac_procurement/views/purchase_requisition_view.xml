@@ -107,7 +107,7 @@
                                 <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
                                 <field name="requisition_date"/>
                                 <field name="is_review" invisible="1"/>
-                                <field name="remarks" readonly="state in ('done', 'cancel')" required="1"/>
+                                <field name="remarks" readonly="state in ('done', 'cancel')"/>
                                 <field name="processing_status"/>
                             </group>
                         </group>
@@ -139,7 +139,7 @@
                                         <field name="rfq_selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remaining_qty" readonly="1" force_save="1" optional="hide"/>
-                                        <field name="price_unit" readonly="state == 'done'" force_save="1"/>
+                                        <field name="price_unit" readonly="state == 'done' or po_quantity &gt; 0" force_save="1"/>
                                         <field name="subtotal" readonly="1" force_save="1"/>
                                         <field name="stock_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remarks" readonly="parent.is_review == True" force_save="1"/>
