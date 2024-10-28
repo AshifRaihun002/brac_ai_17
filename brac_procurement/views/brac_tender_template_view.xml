@@ -144,7 +144,7 @@
      </record>
 
      <record id="action_brac_purchase_template" model="ir.actions.act_window">
-        <field name="name">Brac Purchase Template</field>
+        <field name="name">BRAC Purchase Terms and Condition Template</field>
         <field name="res_model">po.terms.condition</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_brac_purchase_template_tree"/>

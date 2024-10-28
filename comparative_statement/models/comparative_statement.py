@@ -118,7 +118,7 @@ class ComparativeStatement(models.Model):
                 product_name = rec.product_id.display_name
                 for quotation in rec.quotation_ids:
                     vendor_name = quotation.vendor_id.display_name
-                    if quotation.price_unit > rec.rfq_line_id.price_unit:
+                    if quotation.price_unit > rec.rfq_line_id.requisition_line_id.price_unit:
                         # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
                         if quotation.vendor_status != 'non_responsive':
                             # quotation.sudo().write({'vendor_status': 'non_responsive'})

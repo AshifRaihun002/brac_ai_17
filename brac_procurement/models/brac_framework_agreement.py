@@ -190,7 +190,7 @@ class FrameworkAgreement(models.Model):
                     'requisition_line_id': line.lot_id.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
-                    'product_qty': line.product_uom_qty,
+                    'product_qty': line.product_uom_qty - line.total_po_qty,
                     'product_uom': line.uom_id.id,
                     'price_unit': line.price_unit,
                     'name': line.specification,

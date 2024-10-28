@@ -44,7 +44,7 @@
 
     <!-- Menu Item to access Brac Evaluation Criteria -->
     <menuitem id="menu_brac_performance_security"
-              name="Performance Security Tmplate"
+              name="Performance Security Template"
               parent="purchase.menu_purchase_config"
               action="action_brac_pserformance_security"
               sequence="18"/>
