@@ -275,13 +275,13 @@
         <!-- Menu item for Damage Replacement -->
         <menuitem id="menu_damage_management" name="Damage Request" parent="sale.sale_menu_root" sequence="10"/>
         <menuitem id="menu_damage_replacement_sc" name="Damage Request Supply Chain" parent="menu_damage_management"
-                  action="action_damage_replacement_sc" sequence="10"/>
+                  action="action_damage_replacement_sc" groups="sales_requisition.damage_replacement_supply_chain" sequence="10"/>
         <menuitem id="menu_damage_replacement_da" name="Damage Request Delivery Agent" parent="menu_damage_management"
-                  action="action_damage_replacement_da" sequence="15"/>
+                  action="action_damage_replacement_da" groups="sales_requisition.damage_replacement_da" sequence="15"/>
         <menuitem id="menu_damage_replacement_asc" name="Damage Request Area Sales Center(ASC)" parent="menu_damage_management"
-                  action="action_damage_replacement_asc" sequence="18"/>
+                  action="action_damage_replacement_asc" groups="sales_requisition.damage_replacement_asc" sequence="18"/>
         <menuitem id="menu_damage_replacement" name="Damage Request  AISP" parent="menu_damage_management"
-                  action="action_damage_replacement_aisp" sequence="20"/>
+                  action="action_damage_replacement_aisp" groups="sales_requisition.damage_replacement_aisp" sequence="20"/>
         <!--        <menuitem id="menu_damage_management_submenu" name="Damage Management" parent="menu_damage_management"-->
         <!--                  action="action_damage_management" sequence="10"/>-->
     </data>
