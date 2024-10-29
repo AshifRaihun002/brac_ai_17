@@ -1,0 +1,57 @@
+<odoo>
+    <!-- Form view for product promotions -->
+    <record id="view_product_promotion_form" model="ir.ui.view">
+        <field name="name">product.promotion.form</field>
+        <field name="model">product.promotion</field>
+        <field name="arch" type="xml">
+            <form string="Product Promotion">
+                <header></header>
+                <sheet>
+                    <group>
+                            <field name="name" required="1"/>
+                            <field name="main_product_id"/>
+                            <field name="required_quantity"/>
+                                                <label for="promotion_products" name="Promotion Product"/>
+
+                            <sheet>
+                                <field name="promotion_products">
+                                    <tree string="Free Products" editable="bottom">
+                                        <field name="product_id"/>
+                                        <field name="free_quantity"/>
+                                    </tree>
+                                </field>
+                            </sheet>
+                        </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree view for product promotions -->
+    <record id="view_product_promotion_tree" model="ir.ui.view">
+        <field name="name">product.promotion.tree</field>
+        <field name="model">product.promotion</field>
+        <field name="arch" type="xml">
+            <tree string="Product Promotions">
+                <field name="main_product_id"/>
+                <field name="required_quantity"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action for product promotions -->
+    <record id="action_product_promotion" model="ir.actions.act_window">
+        <field name="name">Product Promotions</field>
+        <field name="res_model">product.promotion</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new promotion by specifying the main product and its free products.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu item for product promotions -->
+    <menuitem id="menu_product_promotion" name="Product Promotions" parent="sale.product_menu_catalog" action="action_product_promotion" sequence="80"/>
+</odoo>

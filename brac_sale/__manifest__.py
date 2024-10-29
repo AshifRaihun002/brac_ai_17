@@ -15,14 +15,15 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Sale',
-    'version': '17.0.0.8',
+    'version': '17.0.0.9',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'stock','sale_management','joint_saving_scheme'],
+    'depends': ['base', 'stock','sale_management','joint_saving_scheme','sales_team'],
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        'security/ir.model.access.csv',
+        'views/product_promotion.xml',
         'views/views.xml',
         'views/templates.xml',
     ],

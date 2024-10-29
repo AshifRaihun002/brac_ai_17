@@ -1,4 +1,5 @@
 import re
+import base64
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 from datetime import datetime
@@ -431,6 +432,35 @@ class RequestForQuotation(models.Model):
     copy_from_requisition = fields.Boolean(string="Delivery Schedule same as Requisition", default=False, tracking=True)
     subject = fields.Char(string="Report Subject")
     body = fields.Text(string='Report body')
+
+    def action_send_email(self):
+        self.ensure_one()
+        template = self.env.ref('brac_procurement.rfq_mail_template')
+        if not template:
+            raise UserError("Email template not found!")
+
+        # Compose the context for the email compose wizard
+        context = dict(self.env.context or {})
+        context.update({
+            'default_model': 'request.for.quotation',
+            'default_res_ids': self.ids,
+            'default_template_id': template.id,
+            'default_composition_mode': 'comment',
+            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature",
+            'mark_rfq_as_sent': True,
+        })
+
+        # Define the action for opening the email compose wizard
+        return {
+            'name': 'Compose Email',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mail.compose.message',
+            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
+            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
+            'target': 'new',
+            'context': context,
+        }
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):

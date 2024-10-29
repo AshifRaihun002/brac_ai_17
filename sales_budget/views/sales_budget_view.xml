@@ -57,6 +57,7 @@
                                         <tree editable="bottom" string="Budget Line">
                                             <field name="product_id"/>
                                             <field name="month"/>
+                                            <field name="year"/>
                                             <field name="start_date"/>
                                             <field name="end_date"/>
                                             <field name="unit"/>
@@ -115,6 +116,6 @@
                     There is no examples click here to add new Sales Budget.
                 </p></field>
         </record>
-        <menuitem action="sales_budget_act_window"  id="hr_irregular_pay_menu" name="Sales budget" parent="sales_budget.root_sale_budget_menu" sequence="100"/>
+        <menuitem action="sales_budget_act_window"  id="sales_budget_menu" name="Sales budget" parent="brac_account_budget.brac_account_budget_menu" sequence="10"/>
     </data>
 </odoo>

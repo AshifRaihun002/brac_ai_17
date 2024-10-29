@@ -110,7 +110,8 @@
                                         <!--                                        <field name="product_domain_ids" column_invisible="1"/>-->
                                         <!--                                        <field name="product_id" string="Product" required="1"/>-->
                                         <!--                                        <field name="product_uom_qty" string="Quantity" required="1"/>-->
-                                        <field name="product_id"/>
+                                        <field name="product_id" column_invisible="parent.type != 'semen_requisition'" required="parent.type == 'semen_requisition'"/>
+                                        <field name="product_variant_id" column_invisible="parent.type == 'semen_requisition'" required="parent.type != 'semen_requisition'"/>
                                         <field name="product_uom_id"/>
                                         <field name="product_qty"/>
                                         <field name="price_unit"

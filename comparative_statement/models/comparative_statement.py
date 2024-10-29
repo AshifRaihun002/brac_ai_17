@@ -72,8 +72,36 @@ class ComparativeStatement(models.Model):
     ptn_ids = fields.One2many(
         comodel_name='post.tender.negotiation',
         inverse_name='cs_id',
-        string='Post Tender Negotiations'
+        string='Post Tender Negotiations', tracking=True
     )
+
+    def action_cs_send_email(self):
+        self.ensure_one()
+        template = self.env.ref('comparative_statement.cs_mail_template')
+        if not template:
+            raise UserError("Email template not found!")
+
+        # Compose the context for the email compose wizard
+        context = dict(self.env.context or {})
+        context.update({
+            'default_model': 'comparative.statement',
+            'default_res_ids': self.ids,
+            'default_template_id': template.id,
+            'default_composition_mode': 'comment',
+            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature"
+        })
+
+        # Define the action for opening the email compose wizard
+        return {
+            'name': 'Compose Email',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mail.compose.message',
+            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
+            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
+            'target': 'new',
+            'context': context,
+        }
 
     def add_ptn(self):
         for rec in self:
@@ -386,7 +414,7 @@ class CSQuotationLine(models.Model):
 class PostTenderNegotiation(models.Model):
     _name = 'post.tender.negotiation'
     _description = 'Post Tender Negotiation'
-
+    user_id = fields.Many2one('res.users', string='Create By', default=lambda self: self.env.user)
     vendor_id = fields.Many2one('res.partner', string='Vendor')
     product_id = fields.Many2one('product.product', string='Product')
     cs_id = fields.Many2one('comparative.statement', string='Comparative Statement')
