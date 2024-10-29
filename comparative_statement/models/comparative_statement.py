@@ -346,10 +346,28 @@ class CSQuotationLine(models.Model):
             'context': "{'create': False}"
         }
 
+    def check_price_v_status(self):
+        vendor_name = self.vendor_id.display_name
+        if self.price_unit > self.cs_id.rfq_line_id.requisition_line_id.price_unit:
+
+            # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
+            # if self.vendor_status != 'non_responsive':
+            #     # quotation.sudo().write({'vendor_status': 'non_responsive'})
+            #     if self.vendor_status != 'non_responsive':
+            raise ValidationError(
+                _("The product unit price for '%s' is greater than the requisition unit price. "
+                  "Please manually set the vendor PTN or Review Requisition to proceed.") % vendor_name
+            )
+
+        elif self.vendor_status == 'responsive' and self.price_unit > self.cs_id.rfq_line_id.requisition_line_id.price_unit:
+            raise ValidationError(
+                _("The product unit price is greater than the requisition unit price. "
+                  "Please make the vendor non-responsive to proceed.")
+            )
     def is_awarded(self):
         # Check if the vendor's status is 'non_responsive'
-        self.cs_id._check_price_v_status()
-        if self.vendor_status == 'responsive':
+        self.check_price_v_status()
+        if self.vendor_status == 'non_responsive':
             raise ValidationError(
                 _("The vendor cannot be awarded because their status is 'non_responsive'.")
             )
