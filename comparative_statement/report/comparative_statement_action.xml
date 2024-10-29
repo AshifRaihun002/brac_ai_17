@@ -14,7 +14,7 @@
         <field name="disable_shrinking" eval="False"/>
     </record>
 
-    <record id="action_report_purchase_requisition" model="ir.actions.report">
+    <record id="action_report_comparative_statement" model="ir.actions.report">
         <field name="name">Comparative Statement</field>
         <field name="model">comparative.statement</field>
         <field name="report_type">qweb-pdf</field>

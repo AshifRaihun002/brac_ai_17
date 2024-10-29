@@ -520,6 +520,34 @@ class PurchaseRequisition(models.Model):
     #             self.env["approval.line"].search(domain_approval_conf, limit=1).id
     #         )
 
+    def action_send_email(self):
+        self.ensure_one()
+        template = self.env.ref('brac_procurement.mail_purchase_requisition_template')
+        if not template:
+            raise UserError("Email template not found!")
+
+        # Compose the context for the email compose wizard
+        context = dict(self.env.context or {})
+        context.update({
+            'default_model': 'brac.purchase.requisition',
+            'default_res_ids': self.ids,
+            'default_template_id': template.id,
+            'default_composition_mode': 'comment',
+            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature"
+        })
+
+        # Define the action for opening the email compose wizard
+        return {
+            'name': 'Compose Email',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mail.compose.message',
+            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
+            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
+            'target': 'new',
+            'context': context,
+        }
+
     @api.onchange('approval_config_id')
     def onchange_approval_config_id(self):
         for rec in self:

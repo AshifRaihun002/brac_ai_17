@@ -37,6 +37,7 @@
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
+
         'views/approval_config_view_inherit.xml',
         'views/purchase_requisition_view.xml',
         'views/procurement_process.xml',
@@ -59,14 +60,15 @@
         'report/brac_purchase_requisition_report_template.xml',  # Report custom paper formate template
         'report/report_purchase_requisition.xml',  # QWeb template file
         'report/purchase_requisition_action.xml',
+        'data/purchase_requisition_mail_template.xml',
         'data/notification_award_letter_email_template.xml',  # Report action file
         'report/report_notification_award_letter.xml',
         'report/report_request_for_quotation.xml',
+        'data/request_for_quotation_mail_template.xml',
         'report/report_single_source_purchase.xml',
         'report/brac_framework_agreement_report.xml',
         'report/report_purchase_order.xml',
         'report/purchase_register_report.xml',
-
     ],
 
     'assets': {
