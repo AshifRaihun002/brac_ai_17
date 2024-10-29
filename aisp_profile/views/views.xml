@@ -31,8 +31,7 @@
                     <field name="is_aisp"/>
                 </xpath>
                 <xpath expr="//sheet/group[1]/group[1]/field[@name='vat']" position="after">
-                    <field name="asc_id" invisible="is_aisp != True and is_customer != True"
-                           required="is_aisp == True"/>
+
                     <field name="asc_code" invisible="is_aisp != True and is_customer != True"
                            required="is_aisp == True"/>
                     <field name="region_id" invisible="is_aisp != True and is_customer != True"/>
@@ -89,6 +88,8 @@
 
                 <xpath expr="//sheet/group[1]/group[1]/span[@name='address_name']" position="before">
                     <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
+                    <field name="asc_id" invisible="is_aisp != True and is_customer != True"
+                           required="is_aisp == True"/>
                     <!--                    <field name="zone_id" invisible="is_aisp != True"/>-->
                     <!--                    <field name="region_id" invisible="is_aisp != True"/>-->
                 </xpath>

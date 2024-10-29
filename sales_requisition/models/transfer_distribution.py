@@ -257,15 +257,31 @@ class TransferDistribution(models.Model):
         # Prepare picking order line data based on requisition lines
 
         warehouse = self.source_location.warehouse_id
+        dist_line_obj = {}
+
         picking_lines = []
+
         for line in self.distribution_line_ids:
+            if line.product_id.id not in dist_line_obj:
+                dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
+                                                     'product_id': line.product_id.id,
+                                                     'product_uom_qty': line.demand_quantity,
+                                                     'quantity': line.demand_quantity,
+                                                     'location_id': line.transfer_id.source_location.id,
+                                                     'location_dest_id': line.transfer_id.delivery_agent_location_id.id
+                                                     }
+            else:
+                dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
+                dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
+
+        for line in dist_line_obj:
             picking_lines.append((0, 0, {
-                'name': line.product_id.name,
-                'product_id': line.product_id.id,
-                'product_uom_qty': line.demand_quantity,
-                'quantity': line.demand_quantity,
-                'location_id': line.transfer_id.source_location.id,
-                'location_dest_id': line.transfer_id.delivery_agent_location_id.id,
+                'name': dist_line_obj[line].get('name'),
+                'product_id': dist_line_obj[line].get('product_id'),
+                'product_uom_qty': dist_line_obj[line].get('product_uom_qty'),
+                'quantity': dist_line_obj[line].get('quantity'),
+                'location_id': dist_line_obj[line].get('location_id'),
+                'location_dest_id': dist_line_obj[line].get('location_dest_id'),
             }))
         # Create the picking record
         picking_vals = {

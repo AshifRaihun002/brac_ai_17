@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_brac_sale_brac_sale,brac_sale.brac_sale,model_brac_sale_brac_sale,base.group_user,1,1,1,1
+brac_sale.access_product_promotion,access_product_promotion,brac_sale.model_product_promotion,sales_team.group_sale_manager,1,1,1,1
+brac_sale.access_promotion_line,access_promotion_line,brac_sale.model_promotion_line,sales_team.group_sale_manager,1,1,1,1
