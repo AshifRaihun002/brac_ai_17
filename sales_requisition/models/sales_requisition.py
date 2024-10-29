@@ -55,10 +55,10 @@ class SalesRequisitionLine(models.Model):
             if rec.product_qty <= 0:
                 raise UserError('Product quantity must be greater than 0')
 
-    @api.depends('product_qty', 'product_id')
+    @api.depends('product_qty', 'product_variant_id')
     def _compute_subtotal(self):
         for rec in self:
-            rec.price_unit = rec.product_id.list_price
+            rec.price_unit = rec.product_variant_id.lst_price
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
     @api.onchange('product_id', 'product_variant_id')
