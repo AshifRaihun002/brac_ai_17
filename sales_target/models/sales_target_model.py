@@ -78,7 +78,8 @@ class SalesTarget(models.Model):
                                  help="Indicates if the Sales target is fully approved.")
     target_achieved_percentage = fields.Float(string="Yearly target Percentage",
                                               compute='_compute_target_achieved_percentage')
-    yearly_target_achieved_quantity = fields.Float(string="Yearly Target Achieved Quantity", compute='_compute_target_achieved_percentage')
+    yearly_target_achieved_quantity = fields.Float(string="Yearly Target Achieved Quantity",
+                                                   compute='_compute_target_achieved_percentage')
     aisp_sales_target_line_ids = fields.One2many('brac.aisp.sales.target.line', 'sales_target_id',
                                                  string="AISP Sales Target Lines")
     # target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
@@ -244,16 +245,19 @@ class ProductSalesTargetLine(models.Model):
     name = fields.Char(string="Description")
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='cascade')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', related='sales_target_id.asc_id')
-    target_value = fields.Float(string="Assigned Target", default=0.0)
-    target_achieved = fields.Float(string="Target Achieved", store=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
+                             related='sales_target_id.asc_id')
+    target_value = fields.Float(string="Target Assigned", default=0.0)
+    target_achieved = fields.Float(string="Achieved Target", store=True)
     month = fields.Selection(
         selection=lambda self: self._get_month_selection(),
         string='Month',
         required=True,
+        default=lambda self: self._get_month_selection()[0][0],
         help="Select a month for which the target is set."
     )
-
+    weekly_target_quantity = fields.Integer(string="Weekly Target", default=0,
+                                            compute='_calculate_weekly_target_quantity')
     weekly_target_lines = fields.One2many('brac.weekly.target', 'target_line_id', string="Weekly Target")
     completion_percentage = fields.Float(string="Completion Percentage",
                                          store=True)
@@ -336,11 +340,19 @@ class ProductSalesTargetLine(models.Model):
             last_day = to_date
         return first_day, last_day
 
+    @api.depends('target_value', 'target_achieved', 'month', 'asc_id')
+    def _calculate_weekly_target_quantity(self):
+        for rec in self:
+            date_list = rec.find_days_in_month(rec.sales_target_id.date_from, rec.sales_target_id.date_to,
+                                               rec.sales_target_id.asc_id.sales_day, int(rec.month))
+            assigned_target = rec.target_value / (len(date_list) - 1)
+            rec.weekly_target_quantity = assigned_target
+
     @api.onchange('target_value', 'target_achieved', 'month')
     def _calculate_weekly_target(self):
         for rec in self:
             date_list = rec.find_days_in_month(rec.sales_target_id.date_from, rec.sales_target_id.date_to,
-                                                rec.sales_target_id.asc_id.sales_day, int(rec.month))
+                                               rec.sales_target_id.asc_id.sales_day, int(rec.month))
             SaleOrder = rec.env['sale.order']
 
             assigned_target = rec.target_value / (len(date_list) - 1)
@@ -365,7 +377,8 @@ class ProductSalesTargetLine(models.Model):
                         'target': assigned_target,
                         'name': f"week{i}",
                         'achieve': total_sales_amount,
-                        'completion_percentage': (total_sales_amount / assigned_target) * 100 if assigned_target else 0.0
+                        'completion_percentage': (
+                                                         total_sales_amount / assigned_target) * 100 if assigned_target else 0.0
                     })
 
     def find_days_in_month(self, start_date, end_date, day, month):
