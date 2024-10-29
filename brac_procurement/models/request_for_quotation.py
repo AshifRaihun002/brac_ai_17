@@ -435,31 +435,9 @@ class RequestForQuotation(models.Model):
 
     def action_send_email(self):
         self.ensure_one()
-        template = self.env.ref('brac_procurement.purchase_requisition_mail_template')
+        template = self.env.ref('brac_procurement.rfq_mail_template')
         if not template:
             raise UserError("Email template not found!")
-        # report_template_id = self.env.ref(
-        #     'brac_procurement.action_report_request_for_quotation')
-        # if not report_template_id:
-        #     raise UserError("Report template not found!")
-        #
-        # pdf_data = report_template_id._render_qweb_pdf(self.ids)[0]
-        # data_record = base64.b64encode(pdf_data)
-
-        # attachment = self.env['ir.attachment'].create({
-        #     'name': "Customer Report",
-        #     'type': 'binary',
-        #     'datas': data_record,
-        #     'store_fname': 'customer_report.pdf',
-        #     'mimetype': 'application/pdf',
-        #     'res_model': 'request.for.quotation',
-        #     'res_id': self.id,
-        # })
-
-        # template.attachment_ids = [(4, attachment.id)]
-
-        # Send email
-        template.send_mail(self.id, force_send=True)
 
         # Compose the context for the email compose wizard
         context = dict(self.env.context or {})

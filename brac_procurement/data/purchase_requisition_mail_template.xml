@@ -1,21 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data noupdate="0">
-        <record id="purchase_requisition_mail_template" model="mail.template">
+        <record id="mail_purchase_requisition_template" model="mail.template">
             <field name="name">Purchase Requisition Mail Template</field>
-            <field name="model_id" ref="brac_procurement.model_request_for_quotation"/>
+            <field name="model_id" ref="brac_procurement.model_brac_purchase_requisition"/>
             <field name="subject">Purchase Requisition send mail</field>
             <field name="body_html" type="html">
                 <div>
                     Dear Sir / Concern,
+                    <br/>
+                    Here is in attachment a Purchase Requisition <t t-out="object.name"/> from My Company (San Francisco). <br/>
+                    If you have any questions, please do not hesitate to contact us. <br/>
+                    <br/><br/>
 
-                    <p>Hello,</p>
-                    <p>Please find the attached Purchase Requisition.</p>
-                    <p>The Purchase Requisition is Defined For the Vendor:</p>
-                    <p>Date:</p>
+                    Best regards, <br/>
+
+                    -- <br/>
+                    <t t-out="object.env.user.name"/> <br/>
+
                 </div>
             </field>
-            <field name="report_template_ids" eval="[(4, ref('brac_procurement.action_report_request_for_quotation'))]"/>
+            <field name="report_template_ids" eval="[(4, ref('brac_procurement.action_report_purchase_requisition'))]"/>
             <field name="auto_delete" eval="True"/>
         </record>
 

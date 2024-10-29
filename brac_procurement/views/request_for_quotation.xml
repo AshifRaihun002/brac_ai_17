@@ -43,7 +43,8 @@
                                 invisible="state in ('draft', 'done', 'cancel', 'closed') or not is_user_approver"
                                 groups="brac_procurement.group_rfq_manager"/>
                         <button string="Send Mail" name="action_send_email" type="object" class="oe_highlight"
-                                />
+                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"
+                                groups="brac_procurement.group_rfq_manager"/>
 
                         <button string="Cancel"
                                 invisible="state in ('done','cancel', 'closed') or not is_user_approver"
