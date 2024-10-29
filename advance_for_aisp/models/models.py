@@ -24,7 +24,7 @@ class AdvanceManagement(models.Model):
     region = fields.Many2one('misl.region', string="Region", related='asc_id.region_id')
     date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.today(), required=True)
     advance_received = fields.Float(string="Advance received", required=True)
-    account_id = fields.Many2one('account.account', string="Account", required=True)
+    account_id = fields.Many2one('account.account', string="Account", required=True, store=True)
     journal_id = fields.Many2one('account.journal', string="Payment Journal", required=True,
                                  domain=[('type', 'in', ['cash', 'bank'])])
 
@@ -41,6 +41,7 @@ class AdvanceManagement(models.Model):
     return_ids = fields.One2many('advance.return', 'advance_id', string='Returns', readonly=True)
     returned_amount = fields.Float(string="Returned Amount", compute='_compute_returned_amount', store=True)
     invoice_count = fields.Integer(string="Invoice Count", compute='_compute_invoice_count')
+
     # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
     #                                     domain="[('config_id.approval_type', '=', 'aisp_advance')]",
     #                                     readonly=True, default=lambda self: self.env['approval.line'].search([
@@ -72,7 +73,7 @@ class AdvanceManagement(models.Model):
     def onchange_aisp(self):
         for rec in self:
             if rec.aisp_id:
-                rec.account_id = self.aisp_id.property_account_payable_id
+                rec.account_id = rec.aisp_id.property_account_payable_id.id
             else:
                 rec.account_id = False
 

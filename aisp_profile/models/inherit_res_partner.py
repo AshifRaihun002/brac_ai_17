@@ -145,7 +145,8 @@ class AISP(models.Model):
         # result = super(AISP, self).name_get()
         result = []
         for rec in self:
-            name = super(AISP, rec).name_get()[0][1]
+            if len(super(AISP, rec).name_get()) != 0:
+                name = super(AISP, rec).name_get()[0][1]
             if rec.is_aisp:
                 name = f"{name} ({rec.aisp_id})"
             result.append((rec.id, name))

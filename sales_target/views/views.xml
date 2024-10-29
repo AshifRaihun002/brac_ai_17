@@ -66,6 +66,7 @@
                                     <field name="asc_id" readonly="1"/>
                                     <field name="month"/>
                                     <field name="target_value"/>
+                                    <field name="weekly_target_quantity"/>
                                     <field name="target_achieved"/>
                                     <field name="completion_percentage"/>
                                 </tree>

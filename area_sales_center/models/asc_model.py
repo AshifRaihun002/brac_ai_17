@@ -36,6 +36,7 @@ class AreaSalesCenter(models.Model):
     name = fields.Char(string='Name', required=True)
     # Relationships
     asm_id = fields.Many2one('hr.employee', string='ASM', required=True)
+    asm_ident = fields.Char(string='ASM Identification', related='asm_id.employee_identification', store=True)
     district_id = fields.Many2one('misl.district', string='District', required=True)
     region_id = fields.Many2one('misl.region', related='district_id.region_id', string='Region', required=True)
     zsm_id = fields.Many2one('hr.employee', related='region_id.zone_id.zsm_id', string='ZSM', readonly=True,
