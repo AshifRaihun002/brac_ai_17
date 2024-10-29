@@ -63,9 +63,9 @@
                         </group>
                         <group>
                             <group>
-                                <field name="asc_id" invisible="damage_type in ('supply_chain', 'delivery_agent')"/>
-                                <field name="bull_station_id" invisible="damage_type in ('aisp', 'asc')"/>
-                                <field name="aisp_id" domain="[('asc_id', '=', asc_id)]" required="damage_type in ('aisp')" invisible="damage_type in ('supply_chain', 'delivery_agent','asc')"/>
+                                <field name="asc_id" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
+                                <field name="bull_station_id" invisible="damage_type in ('damage_replacement_aisp', 'damage_replacement_asc')"/>
+                                <field name="aisp_id" domain="[('asc_id', '=', asc_id)]" required="damage_type in ('damage_replacement_aisp')" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
                                 <field name="aisp_brac_id" required="damage_type in ('aisp')" invisible="damage_type in ('supply_chain', 'delivery_agent','asc')"/>
 
                             </group>
@@ -211,32 +211,32 @@
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
             <field name="view_mode">tree,form</field>
-            <field name="domain">[('damage_type', '=', 'supply_chain')]</field>
-            <field name="context">{'default_damage_type': 'supply_chain'}</field>
+            <field name="domain">[('damage_type', '=', 'damage_replacement_supply_chain')]</field>
+            <field name="context">{'default_damage_type': 'damage_replacement_supply_chain'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
         </record>
         <record id="action_damage_replacement_da" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
             <field name="view_mode">tree,form</field>
-            <field name="domain">[('damage_type', '=', 'delivery_agent')]</field>
-            <field name="context">{'default_damage_type': 'delivery_agent'}</field>
+            <field name="domain">[('damage_type', '=', 'damage_replacement_delivery_agent')]</field>
+            <field name="context">{'default_damage_type': 'damage_replacement_delivery_agent'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
         </record>
         <record id="action_damage_replacement_asc" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
             <field name="view_mode">tree,form</field>
-            <field name="domain">[('damage_type', '=', 'asc')]</field>
-            <field name="context">{'default_damage_type': 'asc'}</field>
+            <field name="domain">[('damage_type', '=', 'damage_replacement_asc')]</field>
+            <field name="context">{'default_damage_type': 'damage_replacement_asc'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
         </record>
         <record id="action_damage_replacement_aisp" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
             <field name="view_mode">tree,form</field>
-            <field name="domain">[('damage_type', '=', 'aisp')]</field>
-            <field name="context">{'default_damage_type': 'aisp'}</field>
+            <field name="domain">[('damage_type', '=', 'damage_replacement_aisp')]</field>
+            <field name="context">{'default_damage_type': 'damage_replacement_aisp'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
         </record>
 

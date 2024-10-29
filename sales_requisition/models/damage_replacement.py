@@ -80,8 +80,10 @@ class DamageReplacement(models.Model):
     # distribution_id = fields.Many2one('transfer.distribution', string='Delivery')
     quantity = fields.Float(compute='_compute_quantity', store=True)
     damage_type = fields.Selection(
-        [('supply_chain', 'Supply Chain'), ('delivery_agent', 'Delivery Agent'), ('asc', 'Area Sales Center'),
-         ('aisp', 'AISP')], string='Damage Type', default='supply_chain', required=True)
+        [('damage_replacement_supply_chain', 'Supply Chain'), ('damage_replacement_delivery_agent', 'Delivery Agent'),
+         ('damage_replacement_asc', 'Area Sales Center'),
+         ('damage_replacement_aisp', 'AISP')], string='Damage Type', default='damage_replacement_supply_chain',
+        required=True)
     date = fields.Date(string='Date', default=fields.Date.today())
 
     requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user, )
@@ -95,12 +97,19 @@ class DamageReplacement(models.Model):
                               ('canceled', 'Canceled')],
                              string='State', readonly=True, default='draft', tracking=True)
 
-    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'damage_replacement_request')]",
-                                        readonly=True, default=lambda self: self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'damage_replacement_request')
-        ], order='sequence', limit=1).id,
-                                        help="Current approval stage.")
+    # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+    #                                     domain="[('config_id.approval_type', '=', damage_type)]",
+    #                                     readonly=True, default=lambda self: self.env['approval.line'].search([
+    #         ('config_id.approval_type', '=', self.damage_type)
+    #     ], order='sequence', limit=1).id,
+    #                                     help="Current approval stage.")
+    approval_stage_id = fields.Many2one(
+        'approval.line',
+        string="Approval Stage",
+        readonly=True,
+        domain="[('config_id.approval_type', '=', damage_type)]",
+        help="Current approval stage."
+    )
     stock_picking_id = fields.Many2one('stock.picking', string='Stock Picking', readonly=True)
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
@@ -112,7 +121,14 @@ class DamageReplacement(models.Model):
     returned_count = fields.Integer(string='Returned Count', compute='_compute_returned_count')
     is_fully_returned = fields.Boolean(string='Fully Returned')
     is_fully_replaced = fields.Boolean(string='Fully Replaced')
-
+    @api.model
+    def default_get(self, fields):
+        res = super().default_get(fields)
+        domain = []
+        if 'damage_type' in res:
+            domain.append(('config_id.approval_type', '=', res['damage_type']))
+        res['approval_stage_id'] = self.env['approval.line'].search(domain, order='sequence', limit=1).id
+        return res
     def _update_line_quantities(self):
         """
         Method to update returned and replaced quantities based on confirmed stock moves.
@@ -200,7 +216,7 @@ class DamageReplacement(models.Model):
     def _onchange_sales_center(self):
         for rec in self:
             if rec.requested_by or rec.damage_type:
-                if rec.damage_type in ('asc', 'aisp'):
+                if rec.damage_type in ('damage_replacement_asc', 'damage_replacement_aisp'):
                     rec.asc_id = self.env['misl.area.sales.center'].sudo().search(
                         [('asm_id.user_id', '=', rec.requested_by.id)], limit=1)
                 else:
@@ -247,8 +263,8 @@ class DamageReplacement(models.Model):
         for rec in self:
             if not rec.bull_station_id:
                 raise ValidationError('You need to assign Bull Station.')
-            if rec.damage_type in ('supply_chain', 'delivery_agent'):
-                from_location_id = rec.bull_station_id.warehouse_id.wh_disp_loc_id if rec.damage_type == 'supply_chain' else rec.bull_station_id.warehouse_id.wh_da_loc_id
+            if rec.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent'):
+                from_location_id = rec.bull_station_id.warehouse_id.wh_disp_loc_id if rec.damage_type == 'damage_replacement_supply_chain' else rec.bull_station_id.warehouse_id.wh_da_loc_id
                 to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
                 return rec._create_picking(from_location_id=from_location_id.id, to_location_id=to_location_id.id,
@@ -256,7 +272,7 @@ class DamageReplacement(models.Model):
 
     def action_replace(self):
         for rec in self:
-            if rec.damage_type in ('aisp', 'asc'):
+            if rec.damage_type in ('damage_replacement_aisp', 'damage_replacement_asc'):
                 if not rec.asc_id:
                     raise ValidationError('You need to assign Area Sales Center(ASC).')
                 return {
@@ -270,7 +286,7 @@ class DamageReplacement(models.Model):
 
     def action_return(self):
         for rec in self:
-            if rec.damage_type in ('aisp', 'asc'):
+            if rec.damage_type in ('damage_replacement_aisp', 'damage_replacement_asc'):
                 if not rec.asc_id:
                     raise ValidationError('You need to assign Area Sales Center(ASC).')
                 return {
@@ -299,7 +315,7 @@ class DamageReplacement(models.Model):
     def action_approve_stage(self):
         if not self.damage_replacement_lines or 0 in self.damage_replacement_lines.mapped('quantity'):
             raise UserError("Please add replacement lines.")
-        if self.damage_type in ('asc', 'aisp') and not self.asc_id:
+        if self.damage_type in ('damage_replacement_asc', 'damage_replacement_aisp') and not self.asc_id:
             raise UserError("Please select Area Sales Center(ASC).")
         self.ensure_one()
         current_stage = self.approval_stage_id
