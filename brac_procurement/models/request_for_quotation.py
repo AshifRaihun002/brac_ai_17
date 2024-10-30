@@ -413,11 +413,8 @@ class RequestForQuotation(models.Model):
             ('months', "Months"),
             ('years', "Years"),
         ],
-        default='days',
-        string="Period",
-        tracking=True,
-        required=False,
-        readonly=False
+        default='days', string="Period", tracking=True,
+        required=False, readonly=False
     )
 
     # tnder documents fees and security money
@@ -725,6 +722,50 @@ class RequestForQuotation(models.Model):
     """HTML template replace with dynamic value and make table"""
 
     @staticmethod
+    def render_tender_criteria_table(record):
+        """Generate the HTML table for Tender Template based on all criteria."""
+        table_header = """
+                <table class="table border table-bordered text-center" border="1">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Particulars</th>
+                            <th>Applicable/Not applicable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                """
+
+        # Consolidate all criteria lists for iteration
+        criteria_lists = [
+            record.default_evaluation_criteria_ids,
+            record.additional_evaluation_criteria_ids,
+            record.default_tender_criteria_ids,
+            record.brac_tender_submission_id,
+        ]
+        table_rows = ""
+
+        index_no = 1
+        # Loop through each list in criteria_lists, generating rows for each line
+        for criteria_list in criteria_lists:
+            for line in criteria_list:
+                row = f"""
+                        <tr>
+                            <td>{index_no}</td>
+                            <td>{line.name}</td>
+                            <td>Applicable</td>
+                        </tr>
+                    """
+                table_rows += row
+                index_no += 1
+
+        table_footer = """
+                        </tbody>
+                    </table>
+                    """
+        return table_header + table_rows + table_footer
+
+    @staticmethod
     def _render_delivery_date_and_location_table(record):
         """Generate the HTML table from the line_ids records."""
         table_header = """
@@ -810,6 +851,9 @@ class RequestForQuotation(models.Model):
             # Find all placeholders of the form {{object.field_name}} in the template
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
 
+            # Find all table placeholders of the form {{table.line_field_name}} in the template
+            table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
+
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
                 field_value = self._get_field_value(record, placeholder)
@@ -818,6 +862,15 @@ class RequestForQuotation(models.Model):
                 template_string = template_string.replace(
                     f'{{{{object.{placeholder}}}}}', str(field_value)
                 )
+
+            if 'tender_criteria' in table_placeholders:
+                table_html = self.render_tender_criteria_table(record)
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.tender_criteria}}}}', Markup(table_html)
+                )
+
             # Save the rendered template to the 'rendered_template' field
             record.tender_doc = template_string
 
