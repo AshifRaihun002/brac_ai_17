@@ -46,17 +46,29 @@ class ComparativeStatement(models.Model):
         string=_("Approval History"),
         copy=True, auto_join=True
     )
+    approval_config_id = fields.Many2one(
+        'approval.config', string='Approval TOA',
+        domain="[('approval_type', '=', 'cs')]"
+    )
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
         copy=False,
         tracking=True,
-        default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'cs')],
-            order="sequence asc",
-            limit=1,
-        ),
     )
+    # stage_id = fields.Many2one(
+    #     "approval.line",
+    #     "Approval Stage",
+    #     copy=False,
+    #     tracking=True,
+    #     default=lambda self: self.env["approval.line"].search(
+    #         [('config_id.approval_type', '=', 'cs')],
+    #         order="sequence asc",
+    #         limit=1,
+    #     ),
+    # )
     user_can_approve = fields.Boolean(
         "Can Approve",
         default=False,
@@ -75,6 +87,12 @@ class ComparativeStatement(models.Model):
         string='Post Tender Negotiations', tracking=True
     )
 
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
+                                                                limit=1).id
     def action_cs_send_email(self):
         self.ensure_one()
         template = self.env.ref('comparative_statement.cs_mail_template')
@@ -209,11 +227,16 @@ class ComparativeStatement(models.Model):
         for record in self:
             # self._check_price_v_status()
             # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+            approval_config = record.approval_config_id
             if not approval_config:
-                raise ValidationError(
-                    _("No Approval Data Added to Approval Config. Please Add Data to Proceed.")
-                )
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            # current_stage_sequence = record.stage_id.sequence
+            # approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+            # if not approval_config:
+            #     raise ValidationError(
+            #         _("No Approval Data Added to Approval Config. Please Add Data to Proceed.")
+            #     )
 
             current_stage_sequence = record.stage_id.sequence
 
