@@ -6,6 +6,7 @@ from odoo.exceptions import ValidationError
 import xlsxwriter
 from datetime import datetime, timedelta
 import calendar
+from copy import deepcopy
 
 MONTH_DICT = {
     "01": "January", "02": "February", "03": "March",
@@ -90,6 +91,7 @@ class BracAccountBudget(models.Model):
                     worksheet.write(row, col + 4, difference, currency_format)
                     worksheet.write(row, col + 5, var_percent, currency_format)
 
+                    # columns wise each-month sum(): to the right
                     row_total_revenue_planned += planned_amount
                     row_total_revenue_planned_post_percent += budget_post_percent
 
@@ -97,6 +99,7 @@ class BracAccountBudget(models.Model):
                     row_total_revenue_difference += difference
                     row_total_revenue_var_per_percent += percentage
 
+                    # Row-wise Budget Total(Month wise to down)
                     # Very Important Use
                     rev_month_wise_totals[month]['planned'] += planned_amount
                     rev_month_wise_totals[month]['planned_post_percent'] += budget_post_percent
@@ -137,7 +140,7 @@ class BracAccountBudget(models.Model):
 
             worksheet.write(row, col, total_planned, bold_format)
             worksheet.write(row, col+1, total_planned_post_percent, bold_format)
-            
+
             worksheet.write(row, col + 2, total_practical, bold_format)
             worksheet.write(row, col + 4, total_difference, bold_format)
             worksheet.write(row, col + 5, total_variance, bold_format)
@@ -165,6 +168,7 @@ class BracAccountBudget(models.Model):
 
     def _format_xls(self, data, worksheet, workbook):
         bold_format = workbook.add_format({'bold': True, 'text_wrap': True})
+        bold_format_key = workbook.add_format({'bold': True, 'text_wrap': True, 'bg_color': 'cyan',})
         center_format = workbook.add_format({
             'align': 'center',
             'valign': 'vcenter',
@@ -229,6 +233,12 @@ class BracAccountBudget(models.Model):
                 'planned': 0, 'practical': 0, 'difference': 0, 'var_percent': 0
             } for month in month_data
         }
+
+        gross_operating_profit_month_wise_totals = deepcopy(gross_profit_month_wise_totals)
+        gross_net_profit_before_tax_month_wise_totals = deepcopy(gross_profit_month_wise_totals)
+        gross_net_profit_after_tax_month_wise_totals = deepcopy(gross_profit_month_wise_totals)
+        gross_interest_income_month_wise_npbt_totals = deepcopy(gross_profit_month_wise_totals)
+        gross_net_effective_tax_rate_month_wise_totals = deepcopy(gross_profit_month_wise_totals)
 
         # ================================ Revenue =========================================
 
@@ -337,7 +347,7 @@ class BracAccountBudget(models.Model):
 
             col += 6
 
-        # Write the grand total for Gross Profit
+        # Write the grand total for Gross Profit(columns  wise after months -> to right)
         worksheet.write(row, col, row_total_gross_profit_planned, bold_format)
         worksheet.write(row, col + 2, row_total_gross_profit_practical, bold_format)
         worksheet.write(row, col + 4, row_total_gross_profit_difference, bold_format)
@@ -384,6 +394,12 @@ class BracAccountBudget(models.Model):
             row_total_operating_profit_difference += operating_profit_difference
             row_total_operating_profit_var_per_percent += operating_profit_var_percent
 
+            # store gross_operating_profit_month_wise_totals
+            gross_operating_profit_month_wise_totals[month]['planned'] += operating_profit_planned
+            gross_operating_profit_month_wise_totals[month]['practical'] += operating_profit_practical
+            gross_operating_profit_month_wise_totals[month]['difference'] += operating_profit_difference
+            gross_operating_profit_month_wise_totals[month]['var_percent'] += operating_profit_var_percent
+
             col += 6
 
         # Write the grand total for Operating Profit
@@ -422,6 +438,10 @@ class BracAccountBudget(models.Model):
             net_profit_difference = net_profit_practical - net_profit_planned
             net_profit_var_percent = (net_profit_difference / net_profit_planned) * 100 if net_profit_planned > 0 else 0
 
+
+            # store interest income-the npbt
+            gross_interest_income_month_wise_npbt_totals[month]['planned'] += interest_income_planned
+
             # Write the calculated net profit values to the worksheet
             worksheet.write(row, col, net_profit_planned, currency_format)
             worksheet.write(row, col + 2, net_profit_practical, currency_format)
@@ -433,6 +453,12 @@ class BracAccountBudget(models.Model):
             row_total_net_profit_practical += net_profit_practical
             row_total_net_profit_difference += net_profit_difference
             row_total_net_profit_var_per_percent += net_profit_var_percent
+
+            # store Net Profit before Tax total
+            gross_net_profit_before_tax_month_wise_totals[month]['planned'] += net_profit_planned
+            gross_net_profit_before_tax_month_wise_totals[month]['practical'] += net_profit_practical
+            gross_net_profit_before_tax_month_wise_totals[month]['difference'] += net_profit_difference
+            gross_net_profit_before_tax_month_wise_totals[month]['var_percent'] += net_profit_var_percent
 
             col += 6
 
@@ -458,6 +484,9 @@ class BracAccountBudget(models.Model):
         income_tax_provision_data = budget.get('Income Tax Provision', {})
         income_tax_month_wise_totals = {}
 
+        # Margin data place
+        gross_profit__budget_margin = 0
+
         # Loop over each month to calculate net profit after tax
         for month in month_data:
             net_profit_before_tax_planned = row_total_net_profit_planned  # Already calculated
@@ -465,6 +494,9 @@ class BracAccountBudget(models.Model):
 
             income_tax_provision_planned = income_tax_provision_data.get(month, {}).get('planned', 0)
             income_tax_provision_practical = income_tax_provision_data.get(month, {}).get('practical', 0)
+
+            gross_net_effective_tax_rate_month_wise_totals[month]['planned'] += income_tax_provision_planned
+            gross_net_effective_tax_rate_month_wise_totals[month]['practical'] += income_tax_provision_practical
 
             # Net Profit After Tax = Net Profit Before Tax - Income Tax Provision
             net_profit_after_tax_planned = net_profit_before_tax_planned - income_tax_provision_planned
@@ -487,6 +519,30 @@ class BracAccountBudget(models.Model):
             row_total_net_profit_after_tax_difference += net_profit_after_tax_difference
             row_total_net_profit_after_tax_var_per_percent += net_profit_after_tax_var_percent
 
+            # storing the values of net total after tax
+            gross_net_profit_after_tax_month_wise_totals[month]['planned'] += net_profit_after_tax_planned
+            gross_net_profit_after_tax_month_wise_totals[month]['practical'] += net_profit_after_tax_practical
+            gross_net_profit_after_tax_month_wise_totals[month]['difference'] += net_profit_after_tax_difference
+            gross_net_profit_after_tax_month_wise_totals[month]['var_percent'] += net_profit_after_tax_var_percent
+
+
+            # Margin data place
+            # gross_profit_margin = Gross Profit/ total revenue
+            gross_profit__budget_margin = (gross_profit_month_wise_totals[month]['planned'] / (rev_month_wise_totals[month]['planned'])*100) if (rev_month_wise_totals[month]['planned']) > 0  else 0
+            operating_profit__budget_margin = (gross_operating_profit_month_wise_totals[month]['planned']  / rev_month_wise_totals[month]['planned'])*100 if rev_month_wise_totals[month]['planned']  else 0
+
+            gross_net_profit_before_ta__budget_margin = (gross_net_profit_before_tax_month_wise_totals[month]['planned'] / rev_month_wise_totals[month]['planned'])*100 if rev_month_wise_totals[month]['planned'] > 0  else 0
+            gross_net_profit_after_tax__budget_margin = (gross_net_profit_after_tax_month_wise_totals[month]['planned'] / rev_month_wise_totals[month]['planned'])*100 if rev_month_wise_totals[month]['planned'] > 0 else 0
+            gross_interest_income__budget_margin = (gross_interest_income_month_wise_npbt_totals[month]['planned'] / gross_net_profit_before_tax_month_wise_totals[month]['planned'])*100 if gross_net_profit_before_tax_month_wise_totals[month]['planned'] > 0 else 0
+            gross_effective_tax_rate__budget_margin = (gross_net_effective_tax_rate_month_wise_totals[month]['planned'] / gross_net_profit_before_tax_month_wise_totals[month]['planned']) * 100 if gross_net_profit_before_tax_month_wise_totals[month]['planned'] > 0 else 0
+
+            gp_row = row + 2
+            worksheet.write(gp_row+1, col, f'{"%.2f" % gross_profit__budget_margin} %', currency_format)
+            worksheet.write(gp_row+2, col, f'{"%.2f" % operating_profit__budget_margin} %', currency_format)
+            worksheet.write(gp_row+3, col, f'{"%.2f" % gross_net_profit_before_ta__budget_margin} %', currency_format)
+            worksheet.write(gp_row+4, col, f'{"%.2f" % gross_net_profit_after_tax__budget_margin} %', currency_format)
+            worksheet.write(gp_row+5, col, f'{"%.2f" % gross_interest_income__budget_margin} %', currency_format)
+            worksheet.write(gp_row+6, col, f'{"%.2f" % gross_effective_tax_rate__budget_margin} %', currency_format)
             col += 6
 
         # Write the grand total for Net Profit After Tax
@@ -497,12 +553,24 @@ class BracAccountBudget(models.Model):
 
         row += 1  # Increment row for further calculations
 
+        margin_col = 0
+        worksheet.write(row+1, margin_col, 'Key Ratios:', bold_format_key)
+
+        worksheet.write(row+2, margin_col, 'Gross Profit Margin', bold_format)
+        worksheet.write(row+3, margin_col,  'Operating Profit Margin', bold_format)
+        worksheet.write(row+4, margin_col,  'Net Profit before Tax Margin', bold_format)
+        worksheet.write(row+5, margin_col,  'Net Profit after Tax Margin', bold_format)
+        worksheet.write(row+6, margin_col,  'Interest Income/(Expense) as a % of NPBT', bold_format)
+        worksheet.write(row+7, margin_col,  'Effective Tax Rate', bold_format)
+
         # row and col size adjusting:
         for down_row in range(0, row + 1):
             worksheet.set_row(down_row, 30)
 
         for each_col in range(0, col):
             worksheet.set_column(each_col, each_col, 12)
+
+
 
     def _get_budget_data(self):
         budget_lines = self.crossovered_budget_line
