@@ -137,6 +137,7 @@ class ComparativeStatement(models.Model):
                 })
                 for line in selected_lines
             ]
+            selected_lines.write({'line_state': 'in_ptn'})
 
     @api.depends('rfq_line_id.requisition_line_id.price_unit')
     def _compute_requisition_unit_price(self):
@@ -364,6 +365,11 @@ class CSQuotationLine(models.Model):
         selection=[('is_awarded', 'Awarded'), ('not_awarded', "Nullified")],
         default='not_awarded',
         string='Award Status'
+    )
+    line_state = fields.Selection(
+        selection=[('in_ptn', 'PTN'), ('not_ptn', "Not In PTN")],
+        default='not_ptn',
+        string='PTN Status'
     )
     select = fields.Boolean(string='Select', default=False)
 
