@@ -1,8 +1,11 @@
+from urllib import parse
+from datetime import datetime
+from markupsafe import Markup
+
+from odoo.http import request
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
-from datetime import datetime
-import random
 
 
 class PurchaseRequisitionLine(models.Model):
@@ -512,41 +515,72 @@ class PurchaseRequisition(models.Model):
     )
     is_review = fields.Boolean(string='Is Review', default=False)
 
-    # @api.onchange('purchase_type')
-    # def onchange_type_id(self):
-    #     for rec in self:
-    #         domain_approval_conf = [('config_id.approval_type', '=', 'requisition'), ('config_id.approval_subtype', '=', rec.purchase_type)]
-    #         rec.stage_id = (
-    #             self.env["approval.line"].search(domain_approval_conf, limit=1).id
-    #         )
+    def get_record_url(self):
+        """Prepare current item url."""
+        # Retrieve the base URL
+        base_url = request.httprequest.host_url
+
+        # Define your parameters
+        record_id = self.id
+        model_name = self._name
+        # Replace with the actual menu and action IDs for your case+
+        menu_id = 322  # Example menu_id
+
+        # Construct URL
+        params = {
+            'id': record_id,
+            'model': model_name,
+            'view_type': 'form',
+            'menu_id': menu_id
+        }
+        query_string = parse.urlencode(params)
+        record_url = f"{base_url}web?#" + query_string
+
+        return record_url
 
     def action_send_email(self):
+        """Send mail to Next approver with RFQ Item visit link"""
         self.ensure_one()
-        template = self.env.ref('brac_procurement.mail_purchase_requisition_template')
+        template = self.env.ref('brac_procurement.req_send_mail_template')
+        # prepare current website url
+        current_url = self.get_record_url()
         if not template:
             raise UserError("Email template not found!")
 
-        # Compose the context for the email compose wizard
-        context = dict(self.env.context or {})
-        context.update({
-            'default_model': 'brac.purchase.requisition',
-            'default_res_ids': self.ids,
-            'default_template_id': template.id,
-            'default_composition_mode': 'comment',
-            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature"
-        })
+        approval_config = self.approval_config_id
+        if not approval_config:
+            raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
-        # Define the action for opening the email compose wizard
-        return {
-            'name': 'Compose Email',
-            'type': 'ir.actions.act_window',
-            'view_mode': 'form',
-            'res_model': 'mail.compose.message',
-            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
-            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
-            'target': 'new',
-            'context': context,
-        }
+        current_stage_sequence = self.stage_id.sequence
+
+        # Find the next stage based on the current stage's sequence
+        next_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', approval_config.id),
+                ('sequence', '>', current_stage_sequence),
+            ],
+            order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+            limit=1
+        )
+        approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
+        template.send_mail(
+                self.id,
+                email_values={
+                    'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
+                    'email_from': ','.join(approval_user_emails),
+                    'subject': "Purchase Requisition approval mail",
+                    'body_html': Markup(
+                        f"""Dear Sir / Madam,  
+                            <p>
+                                A Requisition is waiting for your approval</br> 
+                                Please click on the link below to see the requisition. </br>
+                                <a target="_blank" href='{current_url}'>REQ Link</a>
+                            </p>
+                        """
+                    ),
+                },
+                force_send=True,
+            )
 
     @api.onchange('approval_config_id')
     def onchange_approval_config_id(self):
@@ -590,13 +624,6 @@ class PurchaseRequisition(models.Model):
             'domain': [('id', 'in', self.process_ids.ids)],
             'context': "{'create': False}"
         }
-
-    # @api.onchange('purchase_type')
-    # def _onchange_purchase_type(self):
-    #     if self.purchase_type == 'local':
-    #         self.stage_domain = 'local'
-    #     if self.purchase_type == 'central':
-    #         self.stage_domain = 'central'
 
     @api.model
     def create(self, vals):
@@ -713,28 +740,6 @@ class PurchaseRequisition(models.Model):
                 raise ValidationError("You cannot cancel Approval Data in 'Done' stage")
             records.state = 'cancel'
 
-    # def _compute_user_requisition_can_approve(self):
-    #     for records in self:
-    #         if records.sudo().stage_id.self_approval:
-    #             if self.env.user in records.stage_id.initiator_id:
-    #                 records.sudo().user_can_approve = True
-    #                 return
-    #         else:
-    #             current_sequence = records.stage_id.sequence
-    #             approval_config = records.approval_config_id
-    #             next_stage = self.env['approval.config'].sudo().search(
-    #                 [
-    #                     ("sequence", ">", current_sequence),
-    #                     ("config_id", "=", approval_config.id)
-    #                 ],
-    #                 limit=1,
-    #             )
-    #             records.sudo().user_can_approve = (
-    #                     self.env.user
-    #                     in next_stage.approval_template_ids.mapped("user_ids")
-    #                     + next_stage.approval_template_ids.mapped("group_ids.users")
-    #             )
-
     def approve_requisition(self):
         for record in self:
             # Validation: Check if there are any product lines in the requisition
@@ -776,6 +781,9 @@ class PurchaseRequisition(models.Model):
 
                 # Create the approval history record
                 self.env['req.approval.history'].create(history_data)
+                # send mail to next approver
+                self.action_send_email()
+
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
@@ -788,6 +796,8 @@ class PurchaseRequisition(models.Model):
                 record.write({'state': 'done'})
                 record.line_ids.state = 'done'
                 self.env['req.approval.history'].create(history_data)
+                # send mail to next approver
+                self.action_send_email()
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))

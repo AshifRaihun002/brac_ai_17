@@ -18,5 +18,11 @@
             <field name="report_template_ids" eval="[(4, ref('comparative_statement.action_report_comparative_statement'))]"/>
             <field name="auto_delete" eval="True"/>
         </record>
+
+        <record id="cs_send_mail_template" model="mail.template">
+            <field name="name">Comparative Statement Mail Approved Link attachment</field>
+            <field name="model_id" ref="comparative_statement.model_comparative_statement"/>
+        </record>
+
     </data>
 </odoo>

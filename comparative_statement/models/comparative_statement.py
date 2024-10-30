@@ -1,5 +1,8 @@
+from urllib import parse
+from markupsafe import Markup
 from num2words import num2words
 
+from odoo.http import request
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
@@ -69,33 +72,72 @@ class ComparativeStatement(models.Model):
         string='Post Tender Negotiations', tracking=True
     )
 
-    def action_cs_send_email(self):
+    def get_record_url(self):
+        """Prepare current item url."""
+        # Retrieve the base URL
+        base_url = request.httprequest.host_url
+
+        # Define your parameters
+        record_id = self.id
+        model_name = self._name
+        # Replace with the actual menu and action IDs for your case+
+        menu_id = 322  # Example menu_id
+
+        # Construct URL
+        params = {
+            'id': record_id,
+            'model': model_name,
+            'view_type': 'form',
+            'menu_id': menu_id
+        }
+        query_string = parse.urlencode(params)
+        record_url = f"{base_url}web?#" + query_string
+
+        return record_url
+
+    def action_send_email(self):
+        """Send mail to Next approver with CS Item visit link"""
         self.ensure_one()
-        template = self.env.ref('comparative_statement.cs_mail_template')
+        template = self.env.ref('comparative_statement.cs_send_mail_template')
+        # prepare current website url
+        current_url = self.get_record_url()
         if not template:
             raise UserError("Email template not found!")
 
-        # Compose the context for the email compose wizard
-        context = dict(self.env.context or {})
-        context.update({
-            'default_model': 'comparative.statement',
-            'default_res_ids': self.ids,
-            'default_template_id': template.id,
-            'default_composition_mode': 'comment',
-            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature"
-        })
+        approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+        if not approval_config:
+            raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
-        # Define the action for opening the email compose wizard
-        return {
-            'name': 'Compose Email',
-            'type': 'ir.actions.act_window',
-            'view_mode': 'form',
-            'res_model': 'mail.compose.message',
-            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
-            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
-            'target': 'new',
-            'context': context,
-        }
+        current_stage_sequence = self.stage_id.sequence
+
+        # Find the next stage based on the current stage's sequence
+        next_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', approval_config.id),
+                ('sequence', '>', current_stage_sequence),
+            ],
+            order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+            limit=1
+        )
+        approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
+        template.send_mail(
+                self.id,
+                email_values={
+                    'email_to': self.env.user.email,
+                    'email_from': ','.join(approval_user_emails),
+                    'subject': "Comparative Statement approval mail",
+                    'body_html': Markup(
+                        f"""Dear Sir / Madam,  
+                            <p>
+                                A Comparative Statement item waiting for your approval</br> 
+                                Please click on the link below to see the requisition. </br>
+                                <a class="btn btn-info" target="_blank" href='{current_url}'>CS Link</a>
+                            </p>
+                        """
+                    ),
+                },
+                force_send=True,
+            )
 
     def add_ptn(self):
         for rec in self:
@@ -236,12 +278,18 @@ class ComparativeStatement(models.Model):
 
                 # Create the approval history record
                 self.env['cs.approval.history'].create(history_data)
+                # send mail to next approver
+                self.action_send_email()
+
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # record.line_ids.state = 'done'
                 self.env['cs.approval.history'].create(history_data)
+                # send mail to next approver
+                self.action_send_email()
+
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))

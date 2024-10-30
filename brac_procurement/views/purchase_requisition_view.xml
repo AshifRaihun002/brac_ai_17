@@ -73,9 +73,9 @@
                                 groups="brac_procurement.group_purchase_requisition_manager"/>
                         <!--                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"-->
                         <!--                                class="oe_highlight btn btn-danger"/>-->
-                        <button string="Send Mail" name="action_send_email" type="object" class="oe_highlight"
-                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"
-                                groups="brac_procurement.group_purchase_requisition_manager"/>
+<!--                        <button string="Send Mail" name="action_send_email" type="object" class="oe_highlight"-->
+<!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"-->
+<!--                                groups="brac_procurement.group_purchase_requisition_manager"/>-->
 
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
