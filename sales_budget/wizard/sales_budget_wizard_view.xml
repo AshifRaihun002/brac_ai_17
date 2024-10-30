@@ -46,10 +46,10 @@
             <field name="res_model">sales.budget.month.selection</field>
             <field name="view_mode">tree,form</field>
         </record>
-        <menuitem id="menu_budget_report_wizard" name="Budget Report Wizard"
-              parent="sales_budget.root_sale_budget_menu" action="action_sales_budget_wise_report" sequence="190"/>
+<!--        <menuitem id="menu_budget_report_wizard" name="Budget Report Wizard"-->
+<!--              parent="sales_budget.root_sale_budget_menu" action="action_sales_budget_wise_report" sequence="190"/>-->
 
-        <menuitem id="menu_budget_month_selection" name="Budget Month Selection"
-                  parent="sales_budget.root_sale_budget_menu" action="action_sales_budget_month_selection" sequence="200"/>
+<!--        <menuitem id="menu_budget_month_selection" name="Budget Month Selection"-->
+<!--                  parent="sales_budget.root_sale_budget_menu" action="action_sales_budget_month_selection" sequence="200"/>-->
     </data>
 </odoo>

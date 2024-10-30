@@ -172,6 +172,22 @@
             <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
             <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_replacement_all_document'))]"/>
         </record>
+        <record id="damage_replacement_supply_chain" model="res.groups">
+            <field name="name"> Supply Chain </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+        <record id="damage_replacement_da" model="res.groups">
+            <field name="name"> Delivery Agent </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+        <record id="damage_replacement_asc" model="res.groups">
+            <field name="name"> Area Sales Center </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+        <record id="damage_replacement_aisp" model="res.groups">
+            <field name="name"> AISP </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
 
         <!--        <record id="damage_management_only_view" model="res.groups">-->
         <!--            <field name="name"> Only View</field>-->
