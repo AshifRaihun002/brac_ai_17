@@ -10,7 +10,7 @@
                 <xpath expr="//header" position="inside">
                     <button name="action_generate_advance" type="object" string="Generate Advance"
                             class="btn-primary" groups="advance_for_aisp.group_advance_only_view"
-                            invisible="state != 'approved' or type != 'material_saleable'"/>
+                            invisible="state == 'cancel' or type != 'material_saleable'"/>
                 </xpath>
                 <div name="button_box" position="inside">
                     <button name="view_advance" type="object" class="oe_stat_button"
@@ -30,6 +30,7 @@
                 <xpath expr="//field[@name='total_amount']" position="after">
                     <field name="advanced_amount" readonly="1"
                            invisible="advance_ids == False or type != 'material_saleable'"/>
+                    <field name="total_advance_amount" invisible="type != 'material_saleable'"/>
                 </xpath>
                 <xpath expr="//field[@name='remaining_amount']" position="after">
                     <field name="advance_ids" readonly="1"

@@ -85,6 +85,7 @@ class StockPicking(models.Model):
                         'quantity': line.demand_quantity,
                         'location_id': self.transfer_id.delivery_agent_location_id.id,
                         'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
+                        'requisition_line_id': line.semen_requisition_line_id.id
                     }))
 
                 # Create the picking record
@@ -102,3 +103,8 @@ class StockPicking(models.Model):
                 self.env['stock.picking'].sudo().create(picking_vals)
 
         return res
+
+
+class StockMove(models.Model):
+    _inherit = 'stock.move'
+    requisition_line_id = fields.Many2one('sales.requisition.line')
