@@ -16,7 +16,7 @@ class SaleOrder(models.Model):
                 sale_order_lines = []
                 for r_line in rec.requisition_id.requisition_line_ids:
                     sale_order_lines.append((0, 0, {
-                        'product_id': r_line.product_id.id,
+                        'product_id': r_line.product_variant_id.id,
                         'product_uom_qty': r_line.product_qty,
                         'product_uom': r_line.product_uom_id.id,
                         'price_unit': r_line.price_unit,

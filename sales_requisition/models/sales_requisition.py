@@ -24,7 +24,15 @@ class SalesRequisitionLine(models.Model):
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
     distribution_qty = fields.Float('Distributed Quantity', readonly=True)
-    remaining_qty = fields.Float('Remaining Quantity', compute='_compute_remaining_qty', store=True)
+    received_qty = fields.Float('Received Quantity', compute='compute_received_quantity')
+    remaining_qty = fields.Float('Distribution Remaining Quantity', compute='_compute_remaining_qty', store=True)
+    stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
+
+
+    @api.depends('stock_move_ids')
+    def compute_received_quantity(self):
+        for rec in self:
+            rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state=='done')
 
     @api.depends('product_qty', 'distribution_qty')
     def _compute_remaining_qty(self):
@@ -55,10 +63,13 @@ class SalesRequisitionLine(models.Model):
             if rec.product_qty <= 0:
                 raise UserError('Product quantity must be greater than 0')
 
-    @api.depends('product_qty', 'product_variant_id')
+    @api.depends('product_qty', 'product_variant_id', 'product_id', 'requisition_id.type')
     def _compute_subtotal(self):
         for rec in self:
-            rec.price_unit = rec.product_variant_id.lst_price
+            if rec.requisition_id.type == 'semen_requisition':
+                rec.price_unit = rec.product_id.list_price
+            else:
+                rec.price_unit = rec.product_variant_id.lst_price
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
     @api.onchange('product_id', 'product_variant_id')
@@ -96,6 +107,7 @@ class SalesRequisition(models.Model):
     received_amount = fields.Float(string="Received Amount", tracking=True)
     remaining_amount = fields.Float(string="Remaining Amount", compute='compute_remaining_amount')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+    # total_semen = fields.Integer(string="Total Semen", compute='_compute_total_amount', store=True, readonly=True)
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),

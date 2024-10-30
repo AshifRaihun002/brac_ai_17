@@ -320,7 +320,7 @@ class DamageReplacement(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'damage_replacement_request'),
+            ('config_id.approval_type', '=',self.damage_type),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
         if next_stage and self.env.user in current_stage.user_ids:
