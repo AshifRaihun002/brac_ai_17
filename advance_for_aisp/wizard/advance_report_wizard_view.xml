@@ -32,9 +32,9 @@
 <!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                     <button name="preview_advance_report" string="Preview Advance Report" type="object"
                             class="btn-secondary"/>
-                    <button name="print_advance_report" string="Print Advance Report" type="object"
+                    <button name="print_advance_report" string="Download Advance Report" type="object"
                             class="btn-info"/>
-                    <!--                    <button name="print_excel_taget_achieve" string="Print Excel Report" type="object"-->
+                    <!--                    <button name="print_excel_taget_achieve" string="Downlod Excel Report" type="object"-->
                     <!--                            class="btn-warning"/>-->
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>

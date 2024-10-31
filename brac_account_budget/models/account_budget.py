@@ -563,6 +563,8 @@ class BracAccountBudget(models.Model):
         worksheet.write(row+6, margin_col,  'Interest Income/(Expense) as a % of NPBT', bold_format)
         worksheet.write(row+7, margin_col,  'Effective Tax Rate', bold_format)
 
+        #Till Now updated Row:
+        row = row + 7
         # row and col size adjusting:
         for down_row in range(0, row + 1):
             worksheet.set_row(down_row, 30)
