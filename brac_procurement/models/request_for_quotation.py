@@ -492,17 +492,32 @@ class RequestForQuotation(models.Model):
                 rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
                                                                 limit=1).id
 
-    @api.onchange('terms_condition_id')
+    # @api.onchange('terms_condition_id')
+    # def update_description(self):
+    #     for record in self:
+    #         if record.terms_condition_id:
+    #             # Directly access the related terms and conditions text
+    #             record.description = record.terms_condition_id.brac_terms_condition or ""
+    #             record.subject = record.terms_condition_id.subject or ""
+    #             record.body = record.terms_condition_id.body or ""
+    #         else:
+    #             record.description = ""
+    #             record.subject = ""
+
+    @api.depends('terms_condition_id', 'terms_condition_id.brac_terms_condition', 'terms_condition_id.subject',
+                 'terms_condition_id.body')
     def update_description(self):
         for record in self:
             if record.terms_condition_id:
-                # Directly access the related terms and conditions text
+                # Update fields based on the related terms and conditions
                 record.description = record.terms_condition_id.brac_terms_condition or ""
                 record.subject = record.terms_condition_id.subject or ""
                 record.body = record.terms_condition_id.body or ""
             else:
+                # Reset fields if no terms_condition_id is set
                 record.description = ""
                 record.subject = ""
+                record.body = ""
 
     @api.onchange('noal_template_id')
     def update_info(self):

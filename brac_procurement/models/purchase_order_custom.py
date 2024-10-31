@@ -97,7 +97,7 @@ class PurchaseOrder(models.Model):
             if rec.copy_from_rfq:
                 rec.action_copy_from_rfq()
             else:
-                rec.delivery_schedule_ids.unlink()
+                rec.delivery_schedule_ids = [[6, 0, []]]
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):

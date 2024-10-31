@@ -171,8 +171,8 @@
 
                                 <field name="delivery_schedule_ids"
                                        readonly="state in ('done', 'cancel') or (state == 'approval_pending' and not is_user_approver) or is_review == True">
-                                    <tree create="false">
-                                        <field name="product_id"/>
+                                    <tree create="false" editable="button">
+                                        <field name="product_id" readonly="1" force_save="1"/>
                                         <field name="uom_id"/>
                                         <field name="assign_person"/>
                                         <field name="delivery_qty"/>
@@ -180,6 +180,8 @@
                                         <field name="accepted_date" column_invisible="1"/>
                                         <field name="receive_date"/>
                                         <field name="delivery_place"/>
+                                        <field name="requisition_id" readonly="1" force_save="1" column_invisible="1"/>
+                                        <field name="requisition_line" readonly="1" force_save="1" column_invisible="1"/>
                                     </tree>
                                 </field>
 
