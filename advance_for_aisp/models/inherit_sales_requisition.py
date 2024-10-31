@@ -12,7 +12,7 @@ class SalesRequisition(models.Model):
                                   readonly=True)
     advanced_amount = fields.Float('Advance Amount', compute='_compute_advance_amount',
                                    readonly=True, store=True)  # change field name to advance_amount, correct the compute function
-
+    total_advance_amount = fields.Float(related='aisp_id.advance_remaining', string='Total Advance Remaining')
 
     @api.depends('advance_ids.state', 'advance_ids.advance_received')
     def _compute_advance_amount(self):

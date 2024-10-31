@@ -31,7 +31,7 @@ class SalesRequisition(models.Model):
         loan_order_lines = []
         for line in self.requisition_line_ids:
             loan_order_lines.append((0, 0, {
-                'product_id': line.product_id.id,
+                'product_id': line.product_variant_id.id,
                 'product_qty': line.product_qty,
                 'product_uom_id': line.product_uom_id.id,
                 'price_unit': line.price_unit,
