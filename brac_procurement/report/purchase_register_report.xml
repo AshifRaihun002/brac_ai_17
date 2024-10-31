@@ -5,7 +5,7 @@
         <field name="format">A4</field>
         <field name="orientation">Landscape</field>
         <field name="margin_top">15</field>
-        <field name="margin_bottom">15</field>
+        <field name="margin_bottom">20</field>
         <field name="margin_left">7</field>
         <field name="margin_right">7</field>
         <field name="header_line" eval="False"/>
@@ -91,7 +91,7 @@
                                  alt="Logo"/>
                         </div>
                         <div class="col-5 text-center" style="display:flex; align-items:center;">
-                            <p>Brac Ai Enterprice</p>
+                            <p>BRAC AI Enterprise</p>
                             <h4>Purchase Register Report</h4>
                         </div>
                         <div class="col-4 text-right">

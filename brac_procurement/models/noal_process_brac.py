@@ -1,6 +1,8 @@
 import base64
 from datetime import datetime
 from base64 import b85decode
+from odoo import models
+
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
@@ -86,15 +88,44 @@ class NotificationAwardLetter(models.Model):
 
         return notificatio_award
 
+    # def action_send_email(self):
+    #     self.ensure_one()
+    #     template = self.env.ref('brac_procurement.notification_award_letter_email_template')
+    #     if not template:
+    #         raise UserError("Email template not found!")
+    #
+    #     # Send email
+    #     template.send_mail(self.id, force_send=True)
+    #     self.state = 'accept'
+    #     # Compose the context for the email compose wizard
+    #     context = dict(self.env.context or {})
+    #     context.update({
+    #         'default_model': 'notification.award.letter',
+    #         'default_res_ids': self.ids,
+    #         'default_template_id': template.id,
+    #         'default_composition_mode': 'comment',
+    #         'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature",
+    #         'mark_rfq_as_sent': True,
+    #     })
+    #
+    #     # Define the action for opening the email compose wizard
+    #     return {
+    #         'name': 'Compose Email',
+    #         'type': 'ir.actions.act_window',
+    #         'view_mode': 'form',
+    #         'res_model': 'mail.compose.message',
+    #         'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
+    #         'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
+    #         'target': 'new',
+    #         'context': context,
+    #     }
+
     def action_send_email(self):
         self.ensure_one()
         template = self.env.ref('brac_procurement.notification_award_letter_email_template')
         if not template:
             raise UserError("Email template not found!")
 
-        # Send email
-        template.send_mail(self.id, force_send=True)
-        self.state = 'accept'
         # Compose the context for the email compose wizard
         context = dict(self.env.context or {})
         context.update({
@@ -106,7 +137,7 @@ class NotificationAwardLetter(models.Model):
             'mark_rfq_as_sent': True,
         })
 
-        # Define the action for opening the email compose wizard
+        # Define the action for opening the email compose wizard without sending immediately
         return {
             'name': 'Compose Email',
             'type': 'ir.actions.act_window',
@@ -118,6 +149,12 @@ class NotificationAwardLetter(models.Model):
             'context': context,
         }
 
+    # Define a separate function to update the state after email is sent
+    def mark_as_sent(self):
+        """ Method to mark the document as sent by changing its state """
+        self.ensure_one()
+        self.state = 'accept'
+
     def action_send_rejection_email(self):
         """Send rejection email."""
         self.ensure_one()
@@ -126,8 +163,8 @@ class NotificationAwardLetter(models.Model):
             raise UserError("Rejection email template not found!")
 
         # Send email
-        template.send_mail(self.id, force_send=True)
-        self.state = 'reject'
+        # template.send_mail(self.id, force_send=True)
+        # self.state = 'reject'
 
         # Compose the context for the email compose wizard
         context = dict(self.env.context or {})
@@ -238,3 +275,20 @@ class NotificationAwardLetterLine(models.Model):
 
     def _default_currency_id(self):
         return self.env.user.company_id.currency_id
+
+
+# class MailComposeMessageCustom(models.TransientModel):
+#     _inherit = 'mail.compose.message'
+#
+#     def send_mail(self, auto_commit=False):
+#         # Call the original send_mail function to send the email
+#         res = super(MailComposeMessageCustom, self).send_mail(auto_commit=auto_commit)
+#
+#         # Check if this email was for a notification award letter and if it was sent
+#         if self.env.context.get('notification_award_letter_id'):
+#             notification_id = self.env.context['notification_award_letter_id']
+#             notification_record = self.env['notification.award.letter'].browse(notification_id)
+#             if notification_record:
+#                 notification_record.mark_as_sent()  # Update the state of the notification award letter
+#
+#         return res

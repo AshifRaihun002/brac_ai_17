@@ -97,7 +97,7 @@ class PurchaseOrder(models.Model):
             if rec.copy_from_rfq:
                 rec.action_copy_from_rfq()
             else:
-                rec.delivery_schedule_ids.unlink()
+                rec.delivery_schedule_ids = [[6, 0, []]]
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -147,7 +147,6 @@ class PurchaseOrder(models.Model):
             po.procurement_id.po_id = po.id  # Link the SSDP ID to the procurement
 
         return po
-
 
     """HTML template replace with dynamic value and make table"""
 
