@@ -23,6 +23,10 @@
             <field name="report_template_ids" eval="[(4, ref('brac_procurement.action_report_purchase_requisition'))]"/>
             <field name="auto_delete" eval="True"/>
         </record>
+        <record id="req_send_mail_template" model="mail.template">
+            <field name="name">Purchase Requisition Mail Approved Link attachment</field>
+            <field name="model_id" ref="brac_procurement.model_brac_purchase_requisition"/>
 
+        </record>
     </data>
 </odoo>
