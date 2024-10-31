@@ -53,9 +53,11 @@ class AdvanceWizard(models.TransientModel):
         advance_sudo = self.env['brac.advance.management'].sudo()
         domain = [('state', '=', 'approved')]
         if self.zone_ids:
-            domain.append(('zone_id', 'in', self.zone_ids.ids))
+            # domain.append(('zone_id', 'in', self.zone_ids.ids))
+            domain.append(('zone', 'in', self.zone_ids.ids))
         if self.region_ids:
-            domain.append(('region_id', 'in', self.region_ids.ids))
+            # domain.append(('region_id', 'in', self.region_ids.ids))
+            domain.append(('region', 'in', self.region_ids.ids))
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
 
