@@ -4,13 +4,13 @@
         <!--(A0 to A9, B0 to B10, Legal, Letter, Tabloid or custom), in default A4 format. -->
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">15</field>
-        <field name="margin_bottom">15</field>
-        <field name="margin_left">7</field>
-        <field name="margin_right">7</field>
-        <field name="header_line" eval="False"/>
-        <field name="header_spacing">60</field>
-        <field name="dpi">90</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">20</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">45</field>
+            <field name="dpi">90</field>
         <field name="disable_shrinking" eval="False"/>
     </record>
     <template id="request_for_quotation_external_layout_standard">
@@ -111,9 +111,9 @@
             </t>
         </t>
 
-<!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
-<!--            <t t-out="0"/>-->
-<!--        </t>-->
+        <!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+        <!--            <t t-out="0"/>-->
+        <!--        </t>-->
         <t t-else="else" t-call="brac_procurement.request_for_quotation_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -132,7 +132,7 @@
                                      alt="Logo"/>
                             </div>
                             <div class="col-6 text-center" style="display:flex; align-items:center;">
-                                <p>Brac Ai Enterprice</p>
+                                <p>BRAC AI Enterprise</p>
                                 <h4>Request For Quotation</h4>
                             </div>
                             <div class="col-3 text-right" style="font-size: 12px;">
@@ -142,10 +142,13 @@
                                 <br/>
                                 <span>Date:
                                     <t t-foreach="o.req_ids" t-as="r">
-                                        <span><t t-esc="r.requisition_date"/>,
+                                        <span><t t-esc="r.requisition_date.strftime('%d/%m/%Y')"/>
                                         </span>
                                     </t>
                                 </span>
+                                <br/>
+                                <t t-esc="dict(o._fields['state'].selection).get(o.state)"/> <br/>
+                                <t t-esc="stage_date"/>
                             </div>
                         </div>
                         <div class="row">
@@ -184,10 +187,11 @@
                                             </th>
                                             <th style="border: 1px solid #000; padding: 8px; text-align: left;">Unit
                                                 Price
-                                                (Insert Currency <br/>with VAT &amp; Tax)
+                                                (Insert Currency<br/>with VAT &amp; Tax)
                                             </th>
-                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">Total Price
-                                                (Insert Currency <br/>with VAT &amp; Tax)
+                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">Total
+                                                Price
+                                                (Insert Currency<br/>with VAT &amp; Tax)
                                             </th>
                                         </tr>
                                     </thead>
@@ -214,10 +218,10 @@
                                                     <t t-esc="line.product_uom_qty"/>
                                                 </td>
                                                 <td style="border: 1px solid #000; padding: 8px;">
-<!--                                                    <t t-esc="line.price_unit"/>-->
+                                                    <!--                                                    <t t-esc="line.price_unit"/>-->
                                                 </td>
                                                 <td style="border: 1px solid #000; padding: 8px;">
-<!--                                                    <t t-esc="line.subtotal"/>-->
+                                                    <!--                                                    <t t-esc="line.subtotal"/>-->
                                                 </td>
                                             </tr>
 
@@ -229,9 +233,9 @@
                                                 <strong>Grand Total (up to delivery place):</strong>
                                             </td>
                                             <td style="text-align:left;" colspan="2">
-<!--                                                <strong>-->
-<!--                                                    <span t-esc="sum(line.subtotal for line in o.line_ids)"/>-->
-<!--                                                </strong>-->
+                                                <!--                                                <strong>-->
+                                                <!--                                                    <span t-esc="sum(line.subtotal for line in o.line_ids)"/>-->
+                                                <!--                                                </strong>-->
                                             </td>
                                         </tr>
 
@@ -244,12 +248,16 @@
                             <div class="col-12">
                                 <p>
                                     <b>In Word:
-<!--                                        <t t-esc="order_line_total"/> -->
+                                        <!--                                        <t t-esc="order_line_total"/> -->
                                     </b>
-                                    <br/><b style="color:red;">*</b>Note: For detailed specification additional papers may be affixed
+                                    <br/>
+                                    <b style="color:red;">*</b>Note: For detailed specification additional papers may be
+                                    affixed
                                 </p>
                                 <h6>
-                                    <U><b>Terms &amp; Condition</b></U>
+                                    <U>
+                                        <b>Terms &amp; Condition</b>
+                                    </U>
                                 </h6>
                                 <div>
                                     <br/>
@@ -266,19 +274,21 @@
                             </div>
                         </div>
                         <div class="row pt-1">
-                            <div class="col-12 pt-5">
-                                <t t-if="o.terms_condition_id.assign_user_id.sudo().digitized_signature">
-                                    <img t-att-src="image_data_uri(o.terms_condition_id.assign_user_id.digitized_signature)"
-                                         style="max-height: 2cm; max-width: 6cm"/>
-                                </t>
-                                <div style="border-bottom: 2px dotted black; width:200px;"></div>
-                                <u>
-                                    <h6 class="mt-2">
-                                        <t t-esc="o.terms_condition_id.assign_user_id.name" class="text-uppercase"/>
-                                    </h6>
-                                </u>
-                                <t t-esc="o.terms_condition_id.assign_user_id.sudo().job_id.name"/>
-                            </div>
+                            <t t-foreach="o.terms_condition_id.assign_user_id" t-as="assign_person">
+                                <div class="col-6 pt-5">
+                                    <t t-if="assign_person.digitized_signature">
+                                        <img t-att-src="image_data_uri(assign_person.digitized_signature)"
+                                             style="max-height: 2cm; max-width: 6cm"/>
+                                    </t>
+                                    <div style="border-bottom: 2px dotted black; width:200px;"></div>
+                                    <u>
+                                        <h6 class="mt-2">
+                                            <t t-esc="assign_person.name" class="text-uppercase"/>
+                                        </h6>
+                                    </u>
+                                    <t t-esc="assign_person.job_id.name"/>
+                                </div>
+                            </t>
                         </div>
                     </div>
                 </t>

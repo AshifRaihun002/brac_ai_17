@@ -13,7 +13,7 @@
                         <field name="terms_type" widget="radio"/>
                         <field name="subject"/>
                         <field name="body"/>
-                        <field name="assign_user_id"/>
+                        <field name="assign_user_id" widget="many2many_tags"/>
                         <field name="brac_terms_condition" widget="html"/>
                     </group>
                 </sheet>

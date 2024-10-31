@@ -14,7 +14,7 @@
     # for the full list
     'category': 'comparative_statement',
 
-    'version': '17.0.4.4',
+    'version': '17.0.4.6',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement'],
@@ -37,6 +37,7 @@
         'views/cs_send_back.xml',
         'report/comparative_statement_action.xml',
         'report/comparative_statement_report_template.xml',
+        'data/comparative_statement_mail_template.xml',
         'views/purchase_order.xml'
     ],
 

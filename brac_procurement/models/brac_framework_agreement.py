@@ -114,7 +114,10 @@ class FrameworkAgreement(models.Model):
         ),
     )
     payment_term = fields.Html(string='Payment Term', store=True)
-    payment_submit_place = fields.Char(string='Payment Submit Place')
+    payment_submit_place = fields.Char(
+        string='Payment Submit Place',
+        default='Brac at 66, bir uttom A K Khandorkar Road, Mohakhalid Dhaka 1212'
+    )
     payment_validity = fields.Integer(string='Payment Validity(days)', store=True)
     warranty = fields.Text(string='Warranty', translate=True)
     service_mode = fields.Text(string='Service Mode', translate=True, store=True)
@@ -190,7 +193,7 @@ class FrameworkAgreement(models.Model):
                     'requisition_line_id': line.lot_id.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
-                    'product_qty': line.product_uom_qty,
+                    'product_qty': line.product_uom_qty - line.total_po_qty,
                     'product_uom': line.uom_id.id,
                     'price_unit': line.price_unit,
                     'name': line.specification,
