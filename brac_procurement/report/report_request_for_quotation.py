@@ -13,6 +13,8 @@ class RequestForQuotationReport(models.AbstractModel):
         docs = self.env['request.for.quotation'].browse(docids)
         subtotal = sum(line.subtotal for line in docs.line_ids)
         account_word = self.amount_to_word(subtotal)
+        # get approval date
+        approval_date = docs.rfq_approval_history_ids[-1].date.strftime('%d/%m/%Y %I:%M %p')
 
         return {
             'doc_ids': docids,
@@ -22,6 +24,7 @@ class RequestForQuotationReport(models.AbstractModel):
             'order_line_total': account_word.upper(),
             'company': self.env.user.company_id,
             'current_time': self.get_user_local_time(),
+            'stage_date': approval_date
         }
 
     def get_user_local_time(self):

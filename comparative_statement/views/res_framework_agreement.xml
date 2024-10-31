@@ -10,7 +10,7 @@
             </xpath>
 
             <xpath expr="//field[@name='vendor_name']" position="attributes">
-                <attribute name="readonly">quotation_order_id != False</attribute>
+                <attribute name="readonly">quotation_order_id != False or is_review==True</attribute>
             </xpath>
 
             <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
