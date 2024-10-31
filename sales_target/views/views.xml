@@ -33,7 +33,7 @@
                             <field name="fiscal_year"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
-                            <field name="weekly_target_quantity" readonly="1"/>
+                            <field name="weekly_target_quantity" readonly="1" invisible="1"/>
                             <field name="target_achieved_percentage" readonly="1" widget="percentpie"
                                    options="{'width': 50}"/>
                         </group>
@@ -62,7 +62,7 @@
                         <page string="Product Target">
                             <field name="product_sales_target_line_ids" readonly="state == 'approved'">
                                 <tree editable="bottom">
-                                    <field name="product_id"/>
+                                    <field name="product_id" domain="[('is_eligible_jss', '=', True)]" />
                                     <field name="asc_id" readonly="1"/>
                                     <field name="month"/>
                                     <field name="target_value"/>
