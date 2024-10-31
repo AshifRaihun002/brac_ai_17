@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <template id="report_brac_target_achivement_wizard">
+        <template id="report_brac_target_achievement_wizard">
             <t t-call="web.html_container">
                 <t t-foreach="docs" t-as="o">
                     <t t-call="sales_target.brac_sales_external_layout">
@@ -147,7 +147,7 @@
                                                     <td class="text-center text-wrap">
                                                         <t t-set="percent_col"
                                                            t-value="no_of_months[targets]+'_percentage'"/>
-                                                        <t t-esc="sale_line[percent_col]"/>
+                                                        <t t-esc="'{:,.2f}'.format(sale_line[percent_col])"/>
                                                     </td>
                                                 </t>
 
@@ -163,7 +163,7 @@
                                                         <t t-esc="sale_line.get('cumulative_percentage', 0)"/>
                                                     </td>
                                                 </t>
-                                                <t t-else="">
+                                                <t t-else="" class="text-center">
                                                     <td>0</td>
                                                 </t>
                                                 <td class="text-center">
@@ -172,33 +172,33 @@
                                                 <!-- G.Total: ended -->
                                             </tr>
                                         </t>
-                                        <tr>
-                                            <td class="text-center fw-bold" colspan="5">Total</td>
+<!--                                        <tr>-->
+<!--                                            <td class="text-center fw-bold" colspan="5">Total</td>-->
 
-                                            <t t-set="t_total" t-value="0"/>
-                                            <t t-set="ta_total" t-value="0"/>
-                                            <t t-set="tp_total" t-value="0"/>
-                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">
-                                                <td class="text-center fw-bold">
-                                                    <t t-set="target_val"
-                                                       t-value="no_of_months[targets]+'_target'"/>
-                                                    <t t-set="tgt_col_total"
-                                                       t-value="t_total + (sale_line[target_col] or 0)"/>
-                                                </td>
-                                                <td class="text-center fw-bold">
-                                                    <t t-set="achieve_val"
-                                                       t-value="no_of_months[targets]+'_achieve'"/>
-                                                    <t t-set="tach_col_total"
-                                                       t-value="ta_total + (sale_line[achieve_col] or 0)"/>
-                                                </td>
-                                                <td class="text-center fw-bold">
-                                                    <t t-set="percent_val"
-                                                       t-value="no_of_months[targets]+'_percentage'"/>
-                                                    <t t-set="percent_col_total"
-                                                       t-value="tp_total + (sale_line[percent_val] or 0)"/>
-                                                </td>
-                                            </t>
-                                        </tr>
+<!--                                            <t t-set="t_total" t-value="0"/>-->
+<!--                                            <t t-set="ta_total" t-value="0"/>-->
+<!--                                            <t t-set="tp_total" t-value="0"/>-->
+<!--                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">-->
+<!--                                                <td class="text-center fw-bold">-->
+<!--                                                    <t t-set="target_val"-->
+<!--                                                       t-value="no_of_months[targets]+'_target'"/>-->
+<!--                                                    <t t-set="tgt_col_total"-->
+<!--                                                       t-value="t_total + (sale_line[target_col] or 0)"/>-->
+<!--                                                </td>-->
+<!--                                                <td class="text-center fw-bold">-->
+<!--                                                    <t t-set="achieve_val"-->
+<!--                                                       t-value="no_of_months[targets]+'_achieve'"/>-->
+<!--                                                    <t t-set="tach_col_total"-->
+<!--                                                       t-value="ta_total + (sale_line[achieve_col] or 0)"/>-->
+<!--                                                </td>-->
+<!--                                                <td class="text-center fw-bold">-->
+<!--                                                    <t t-set="percent_val"-->
+<!--                                                       t-value="no_of_months[targets]+'_percentage'"/>-->
+<!--                                                    <t t-set="percent_col_total"-->
+<!--                                                       t-value="tp_total + (sale_line[percent_val] or 0)"/>-->
+<!--                                                </td>-->
+<!--                                            </t>-->
+<!--                                        </tr>-->
                                     </tbody>
                                 </table>
                             </div>
@@ -335,8 +335,8 @@
             <field name="name">AISP Wise Target VS Achievement Report</field>
             <field name="model">sales.target.wizard</field>
             <field name="report_type">qweb-html</field>
-            <field name="report_name">sales_target.report_brac_target_achivement_wizard</field>
-            <field name="report_file">sales_target.report_brac_target_achivement_wizard</field>
+            <field name="report_name">sales_target.report_brac_target_achievement_wizard</field>
+            <field name="report_file">sales_target.report_brac_target_achievement_wizard</field>
 
             <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>
             <field name="binding_type">report</field>
