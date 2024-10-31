@@ -64,9 +64,9 @@
                         <group>
                             <group string="Locations">
                                 <field name="location_domain_ids" invisible="1"/>
-                                <field name="source_location" options="{'no_create_edit': True, 'no_create':True} "/>
-                                <field name="destination_location"
-                                       options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="source_location" options="{'no_create_edit': True, 'no_create':True} " invisible="1"/>
+                                <field name="destination_location" invisible="1"
+                                        options="{'no_create_edit': True, 'no_create':True} "/>
                             </group>
                         </group>
                         <notebook>

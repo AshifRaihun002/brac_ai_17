@@ -1,9 +1,11 @@
 import re
-import base64
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, UserError
+from urllib import parse
 from datetime import datetime
 from markupsafe import Markup
+
+from odoo.http import request
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError, UserError
 
 
 class RequestForQuotationLine(models.Model):
@@ -338,18 +340,6 @@ class RequestForQuotation(models.Model):
         tracking=True,
     )
 
-    # stage_id = fields.Many2one(
-    #     "approval.line",
-    #     "Approval Stage",
-    #     copy=False,
-    #     tracking=True,
-    #     default=lambda self: self.env["approval.line"].search(
-    #         [('config_id.approval_type', '=', 'rfq')],
-    #         order="sequence asc",
-    #         limit=1,
-    #     ),
-    # )
-
     user_can_approve = fields.Boolean(
         "Can Approve",
         default=False,
@@ -413,11 +403,8 @@ class RequestForQuotation(models.Model):
             ('months', "Months"),
             ('years', "Years"),
         ],
-        default='days',
-        string="Period",
-        tracking=True,
-        required=False,
-        readonly=False
+        default='days', string="Period", tracking=True,
+        required=False, readonly=False
     )
 
     # tnder documents fees and security money
@@ -433,34 +420,72 @@ class RequestForQuotation(models.Model):
     subject = fields.Char(string="Report Subject")
     body = fields.Text(string='Report body')
 
+    def get_record_url(self):
+        """Prepare current item url."""
+        # Retrieve the base URL
+        base_url = request.httprequest.host_url
+
+        # Define your parameters
+        record_id = self.id
+        model_name = self._name
+        # Replace with the actual menu and action IDs for your case+
+        menu_id = 322  # Example menu_id
+
+        # Construct URL
+        params = {
+            'id': record_id,
+            'model': model_name,
+            'view_type': 'form',
+            'menu_id': menu_id
+        }
+        query_string = parse.urlencode(params)
+        record_url = f"{base_url}web?#" + query_string
+
+        return record_url
+
     def action_send_email(self):
+        """Send mail to Next approver with RFQ Item visit link"""
         self.ensure_one()
-        template = self.env.ref('brac_procurement.rfq_mail_template')
+        template = self.env.ref('brac_procurement.rfq_send_mail_template')
+        # prepare current website url
+        current_url = self.get_record_url()
         if not template:
             raise UserError("Email template not found!")
 
-        # Compose the context for the email compose wizard
-        context = dict(self.env.context or {})
-        context.update({
-            'default_model': 'request.for.quotation',
-            'default_res_ids': self.ids,
-            'default_template_id': template.id,
-            'default_composition_mode': 'comment',
-            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature",
-            'mark_rfq_as_sent': True,
-        })
+        approval_config = self.approval_config_id
+        if not approval_config:
+            raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
-        # Define the action for opening the email compose wizard
-        return {
-            'name': 'Compose Email',
-            'type': 'ir.actions.act_window',
-            'view_mode': 'form',
-            'res_model': 'mail.compose.message',
-            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
-            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
-            'target': 'new',
-            'context': context,
-        }
+        current_stage_sequence = self.stage_id.sequence
+
+        # Find the next stage based on the current stage's sequence
+        next_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', approval_config.id),
+                ('sequence', '>', current_stage_sequence),
+            ],
+            order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+            limit=1
+        )
+        approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
+        template.send_mail(
+                self.id,
+                email_values={
+                    'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
+                    'email_from': ','.join(approval_user_emails),
+                    'subject': "Request for Quotation approval mail",
+                    'body_html': Markup(
+                        f"""Dear Sir / Madam,  
+                            <p>
+                                A Requisition is waiting for your approval</br> 
+                                Please click on the link below to see the requisition. </br>
+                                <a target="_blank" href='{current_url}'>RFQ Link</a>
+                            </p>
+                        """
+                    ),
+                },
+                force_send=True,
+            )
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):
@@ -683,12 +708,16 @@ class RequestForQuotation(models.Model):
 
                 # Create the approval history record
                 self.env['rfq.approval.history'].create(history_data)
+                # send mail to next approver
+                self.action_send_email()
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 record.line_ids.state = 'done'
                 self.env['rfq.approval.history'].create(history_data)
+                # send mail to next approver
+                self.action_send_email()
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
@@ -738,6 +767,50 @@ class RequestForQuotation(models.Model):
         }
 
     """HTML template replace with dynamic value and make table"""
+
+    @staticmethod
+    def render_tender_criteria_table(record):
+        """Generate the HTML table for Tender Template based on all criteria."""
+        table_header = """
+                <table class="table border table-bordered text-center" border="1">
+                    <thead>
+                        <tr>
+                            <th>SL</th>
+                            <th>Particulars</th>
+                            <th>Applicable/Not applicable</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                """
+
+        # Consolidate all criteria lists for iteration
+        criteria_lists = [
+            record.default_evaluation_criteria_ids,
+            record.additional_evaluation_criteria_ids,
+            record.default_tender_criteria_ids,
+            record.brac_tender_submission_id,
+        ]
+        table_rows = ""
+
+        index_no = 1
+        # Loop through each list in criteria_lists, generating rows for each line
+        for criteria_list in criteria_lists:
+            for line in criteria_list:
+                row = f"""
+                        <tr>
+                            <td>{index_no}</td>
+                            <td>{line.name}</td>
+                            <td>Applicable</td>
+                        </tr>
+                    """
+                table_rows += row
+                index_no += 1
+
+        table_footer = """
+                        </tbody>
+                    </table>
+                    """
+        return table_header + table_rows + table_footer
 
     @staticmethod
     def _render_delivery_date_and_location_table(record):
@@ -825,6 +898,9 @@ class RequestForQuotation(models.Model):
             # Find all placeholders of the form {{object.field_name}} in the template
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
 
+            # Find all table placeholders of the form {{table.line_field_name}} in the template
+            table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
+
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
                 field_value = self._get_field_value(record, placeholder)
@@ -833,6 +909,15 @@ class RequestForQuotation(models.Model):
                 template_string = template_string.replace(
                     f'{{{{object.{placeholder}}}}}', str(field_value)
                 )
+
+            if 'tender_criteria' in table_placeholders:
+                table_html = self.render_tender_criteria_table(record)
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.tender_criteria}}}}', Markup(table_html)
+                )
+
             # Save the rendered template to the 'rendered_template' field
             record.tender_doc = template_string
 

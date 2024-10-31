@@ -119,6 +119,7 @@
                                         <field name="price_subtotal"
                                                column_invisible="parent.type == 'material_non_saleable'"/>
                                         <field name="distribution_qty" column_invisible="parent.type != 'semen_requisition'" force_save="1"/>
+                                        <field name="received_qty" column_invisible="parent.type != 'semen_requisition'"/>
                                         <field name="remaining_qty" column_invisible="parent.type != 'semen_requisition'" force_save="1"/>
                                     </tree>
                                 </field>

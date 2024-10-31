@@ -104,17 +104,17 @@ class AISP(models.Model):
         ('terminated', 'Terminated'),
     ], string='Status', default='active', tracking=True)
     aisp_dls_id = fields.Char(string='AISP DLS ID')
-    date_of_joining = fields.Datetime(string='Date of Joining')
-    date_of_joining_aie = fields.Datetime(string='Date of Joining with AIE')
-    date_of_closing_aie = fields.Datetime(string='Date of Closing with AIE')
+    date_of_joining = fields.Date(string='Date of Joining')
+    date_of_joining_aie = fields.Date(string='Date of Joining with AIE')
+    date_of_closing_aie = fields.Date(string='Date of Closing with AIE')
     age = fields.Integer(string='Age', compute='_compute_aisp_age')
-    date_of_discontinuation = fields.Datetime(string='Date of Discontinuation')
-    training_date_from = fields.Datetime(string='Training Date From')
-    training_date_to = fields.Datetime(string='Training Date To')
+    date_of_discontinuation = fields.Date(string='Date of Discontinuation')
+    training_date_from = fields.Date(string='Training Date From')
+    training_date_to = fields.Date(string='Training Date To')
     training_duration = fields.Char(string='Training Duration', compute='_compute_duration')
     training_institution = fields.Char(string='Training Institution')
-    internship_date_from = fields.Datetime(string='Internship Date From')
-    internship_date_to = fields.Datetime(string='Internship Date To')
+    internship_date_from = fields.Date(string='Internship Date From')
+    internship_date_to = fields.Date(string='Internship Date To')
     internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration')
     training_completed = fields.Boolean(string='Training Completed')
     internship_completed = fields.Boolean(string='Internship Completed')
@@ -132,7 +132,28 @@ class AISP(models.Model):
         ('discontinued', 'Discontinued')
     ], string='Status', default='draft', tracking=True)
     total_sales = fields.Float(string='Total Sales')
+    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date')
+    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date')
 
+    def _compute_sale_date(self):
+        sale_order_obj = self.env['sale.order'].sudo()
+
+        for record in self:
+            # Get the first sale date
+            first_sale_order = sale_order_obj.search(
+                [('partner_id', '=', record.id)],  # Replace 'partner_id' with the appropriate field
+                order='date_order asc',
+                limit=1
+            )
+            record.first_sale_date = first_sale_order.date_order if first_sale_order else False
+            record.date_of_joining = first_sale_order.date_order if first_sale_order else False
+            # Get the last sale date
+            last_sale_order = sale_order_obj.search(
+                [('partner_id', '=', record.id)],  # Replace 'partner_id' with the appropriate field
+                order='date_order desc',
+                limit=1
+            )
+            record.last_sale_date = last_sale_order.date_order if last_sale_order else False
     # @api.onchange('is_aisp')
     # def _onchange_is_aisp(self):
     #     if self.is_aisp:

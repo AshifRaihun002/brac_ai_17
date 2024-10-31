@@ -142,10 +142,13 @@
                                 <br/>
                                 <span>Date:
                                     <t t-foreach="o.req_ids" t-as="r">
-                                        <span><t t-esc="r.requisition_date"/>,
+                                        <span><t t-esc="r.requisition_date.strftime('%d/%m/%Y')"/>
                                         </span>
                                     </t>
                                 </span>
+                                <br/>
+                                <t t-esc="dict(o._fields['state'].selection).get(o.state)"/> <br/>
+                                <t t-esc="stage_date"/>
                             </div>
                         </div>
                         <div class="row">

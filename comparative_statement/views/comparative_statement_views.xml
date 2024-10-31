@@ -33,9 +33,9 @@
                     <button string="PTN"
                             invisible="is_pnt_show != True" name="add_ptn" type="object"
                             class="oe_highlight btn-warning" groups="comparative_statement.group_cs_manager"/>
-                    <button string="Send Mail" name="action_cs_send_email" type="object" class="oe_highlight"
-                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"
-                                groups="comparative_statement.group_cs_manager"/>
+<!--                    <button string="Send Mail" name="action_cs_send_email" type="object" class="oe_highlight"-->
+<!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"-->
+<!--                                groups="comparative_statement.group_cs_manager"/>-->
                     <field name="state"
                            widget="statusbar"
                            statusbar_visible="draft,approval_pending,done"
