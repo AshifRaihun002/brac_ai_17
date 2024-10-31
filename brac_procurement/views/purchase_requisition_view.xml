@@ -90,7 +90,7 @@
                             </button>
 
                             <button string="Process" class="oe_stat_button" type="object" icon="fa-file-text"
-                                    groups="brac_procurement.group_procurement_process_user"
+                                    groups="brac_procurement.group_procurement_process_user,brac_procurement.group_procurement_process_request,brac_procurement.group_procurement_process_manager"
                                     name="get_pp_action" invisible="process_count == 0">
                                 <field name="process_count" widget="statinfo" string="Process(s)" help="RFQ"/>
                             </button>
@@ -105,6 +105,7 @@
                                        force_save="1"/>
                                 <field name="department_name" readonly="1" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
+                                <field name="bull_station_id"/>
                             </group>
                             <group>
                                 <field name="approval_config_id" readonly="state != 'draft'" required="1"/>

@@ -7,7 +7,6 @@
             <form>
                 <header>
                     <field name="stage_id"
-                           domain="[('config_id.approval_type','=','cs')]"
                            widget="statusbar"/>
                     <button string="Approve"
                             name="approve_cs"
@@ -48,6 +47,7 @@
                             <field name="is_pnt_show" invisible="1"/>
                             <field name="name" readonly="1"/>
                             <field name="request_by_id" widget="many2one_avatar_user" readonly="1"/>
+                            <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
                             <field name="date" readonly="1"/>
                             <field name="product_id" readonly="1"/>
                             <field name="is_user_approver" invisible="1"/>
@@ -59,6 +59,7 @@
                             <field name="lowest_bidder" readonly="1"/>
                             <field name="awarded_partner_ids" readonly="1" force_save="1" widget="many2many_tags"/>
                             <field name="product_qty" readonly="1"/>
+                            <field name="requisition_unit_price" readonly="1" force_save="1"/>
                             <field name="specification" readonly="1"/>
                         </group>
                     </group>
@@ -77,6 +78,7 @@
                                     <field name="price_unit" readonly="1"/>
                                     <field name="price_subtotal" readonly="1"/>
                                     <field name="position" readonly="1"/>
+                                    <field name="line_state" readonly="1" force_save="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
                                     <field name="award_status" column_invisible="0" readonly="1" force_save="1"/>
                                     <button name="view_quotation" type="object" class="oe_highlight"

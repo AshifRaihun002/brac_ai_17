@@ -7,11 +7,11 @@
 
 
             <xpath expr="//button[@name='button_validate'][1]" position="attributes">
-                <attribute name="invisible">state in ('draft', 'confirmed', 'done', 'cancel') or (qc_state in ('store_confirm','qc_failed','qc_pending') and picking_type_code == 'incoming')</attribute>
+                <attribute name="invisible">state in ('draft', 'confirmed', 'done', 'cancel','assigned') or (qc_state in ('store_confirm','qc_failed','qc_pending') and picking_type_code == 'incoming')</attribute>
             </xpath>
 
             <xpath expr="//button[@name='button_validate'][2]" position="attributes">
-                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or (qc_state in ('qc_pending','qc_failed','qc_pending') and picking_type_code == 'incoming')
+                <attribute name="invisible">state in ('waiting', 'assigned', 'done', 'cancel') or (qc_state in ('store_confirm','qc_failed','qc_pending') and picking_type_code == 'incoming')
                 </attribute>
             </xpath>
             <xpath expr="//header" position="inside">

@@ -228,6 +228,27 @@ class PurchaseRequisitionLine(models.Model):
                 line.product_uom_qty for line in rec.rfq_line_ids if line.product_id.id == rec.product_id.id
             )
 
+    @api.constrains('product_id', 'requisition_id')
+    def _check_duplicate_product(self):
+        for line in self:
+            # Find other lines in the same requisition with the same product
+            duplicate_lines = self.search([
+                ('requisition_id', '=', line.requisition_id.id),
+                ('product_id', '=', line.product_id.id),
+                ('id', '!=', line.id)
+            ])
+            if duplicate_lines:
+                # If duplicate exists, sum the quantities
+                first_line = duplicate_lines[0]
+                first_line.product_uom_qty += line.product_uom_qty
+                # Remove the current line as it's now merged with the first line
+                line.unlink()
+                # Raise warning for user reference
+                raise ValidationError(
+                    _("Duplicate product detected. Quantity has been merged with an existing line.")
+                )
+
+
     @api.onchange('product_id')
     def _onchange_product_id(self):
         """Update the UoM field based on the selected product."""
@@ -442,8 +463,8 @@ class PurchaseRequisition(models.Model):
 
     warehouse_id = fields.Many2one(
         'stock.warehouse',
-        string='Bull Station',
-        default=lambda self: self.env.user.property_warehouse_id.id,
+        string='Warehouse',
+        related='bull_station_id.warehouse_id',
         readonly=False
     )
 
@@ -482,6 +503,7 @@ class PurchaseRequisition(models.Model):
         copy=False,
         tracking=True,
     )
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True)
 
     # user_can_approve = fields.Boolean(
     #     "Can Approve",
