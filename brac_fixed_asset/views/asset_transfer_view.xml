@@ -26,8 +26,7 @@
                         <field name="from_user_id"/>
                         <field name="to_user_id"/>
                         <field name="from_department_id"/>
-                        <field name="to_department_id
-"/>
+                        <field name="to_department_id"/>
                         <field name="transfer_date"/>
                         <field name="picking_id" readonly="1"/>
                         <field name="inter_cost_center"/>
