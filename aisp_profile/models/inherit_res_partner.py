@@ -32,7 +32,7 @@ class AISP(models.Model):
     aisp_id = fields.Char(string='AISP ID', required=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=False)
     asc_code = fields.Char(related='asc_id.code', string='Area Sales Center Code')
     district_id = fields.Many2one('misl.district', related='asc_id.district_id', string='District')
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
