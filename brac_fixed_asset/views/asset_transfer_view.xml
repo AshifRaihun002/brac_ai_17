@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_asset_transfer_form" model="ir.ui.view">
+        <field name="name">asset.transfer.form</field>
+        <field name="model">asset.transfer</field>
+        <field name="arch" type="xml">
+            <form string="Asset Transfer">
+                <header>
+                    <button name="action_transfer" type="object" string="Create Transfer" invisible="state != 'draft'"
+                            class="btn-primary"/>
+                    <button name="create_debit_note" type="object" string="Create Debit Note" invisible="state != 'draft'"
+                            class="btn-primary"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"
+                            class="btn-secondary"/>
+                    <button string="Close" class="btn-secondary" type="object" name="action_close" invisible="state in ('done','cancel')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="asset_id"/>
+                        <field name="book_value"/>
+                        <field name="product_id"/>
+                        <field name="from_location"/>
+                        <field name="to_location"/>
+                        <field name="from_user_id"/>
+                        <field name="to_user_id"/>
+                        <field name="from_department_id"/>
+                        <field name="to_department_id
+"/>
+                        <field name="transfer_date"/>
+                        <field name="picking_id" readonly="1"/>
+                        <field name="inter_cost_center"/>
+                        <field name="from_analytic_account_id"/>
+                        <field name="to_analytic_account_id"/>
+                        <field name="debit_note_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_asset_transfer_tree" model="ir.ui.view">
+        <field name="name">asset.transfer.tree</field>
+        <field name="model">asset.transfer</field>
+        <field name="arch" type="xml">
+            <tree string="Asset Transfers">
+                <field name="name"/>
+                <field name="asset_id"/>
+                <field name="from_location"/>
+                <field name="to_location"/>
+                <field name="transfer_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_asset_transfer" model="ir.actions.act_window">
+        <field name="name">Asset Transfers</field>
+        <field name="res_model">asset.transfer</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_asset_transfer" name="Asset Transfers" parent="brac_fixed_asset.asset_parent" action="action_asset_transfer" sequence="50"/>
+</odoo>
