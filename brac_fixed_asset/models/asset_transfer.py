@@ -1,0 +1,116 @@
+from odoo import models, fields, api, _
+
+
+class AssetTransfer(models.Model):
+    _name = 'asset.transfer'
+    _description = 'Asset Transfer'
+
+    name = fields.Char(string='Transfer Reference', required=True, copy=False, readonly=True, index=True, default='New')
+    asset_id = fields.Many2one('account.asset', string='Asset', required=True, domain="[('state', '!=', 'model')]")
+    asset_account_id = fields.Many2one('account.account', string='Account', related='asset_id.account_asset_id')
+    from_location = fields.Many2one('stock.warehouse', string='From Location', required=True)
+    to_location = fields.Many2one('stock.warehouse', string='To Location', required=True)
+    transfer_date = fields.Date(string='Transfer Date', required=True, default=fields.Date.today)
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('done', 'Done'),
+        ('cancel', 'Cancelled'),
+    ], string='Status', default='draft')
+    product_id = fields.Many2one('product.product', string='Product')
+    picking_id = fields.Many2one('stock.picking', string='Transfer')
+    inter_cost_center = fields.Boolean(string='Inter Cost Center')
+    from_analytic_account_id = fields.Many2one('account.analytic.account', string='From Cost Center')
+    to_analytic_account_id = fields.Many2one('account.analytic.account', string='To Cost Center')
+    book_value = fields.Float(string='Book Value')
+    debit_note_id = fields.Many2one('debit.note', string='Debit Note')
+    from_user_id = fields.Many2one('hr.employee', string='From User')
+    to_user_id = fields.Many2one('hr.employee', string='To User')
+    from_department_id = fields.Many2one('hr.department', string='From Department')
+    to_department_id = fields.Many2one('hr.department', string='To Department')
+
+    @api.onchange('asset_id')
+    def onchange_asset_id(self):
+        for rec in self:
+            if rec.asset_id:
+                rec.from_location = rec.asset_id.asset_location_id
+                rec.from_department_id = rec.asset_id.department_id
+                rec.from_user_id = rec.asset_id.asset_user_id
+
+    @api.model
+    def create(self, vals):
+        # Generate the sequence for the transfer reference
+        if 'name' not in vals or vals['name'] == 'New':
+            vals['name'] = self.env['ir.sequence'].next_by_code('asset.transfer')
+
+        # Call the super method to create the record
+        return super(AssetTransfer, self).create(vals)
+
+    def action_transfer(self):
+        # Logic to handle the asset transfer
+        self.ensure_one()
+        picking = self.env['stock.picking'].sudo().create({
+            'origin': self.name,
+            'location_id': self.from_location.lot_stock_id.id,
+            'location_dest_id': self.to_location.lot_stock_id.id,
+            'picking_type_id': self.from_location.int_type_id.id,
+            'state': 'draft',
+        })
+
+
+        self.env['stock.move'].create({
+            'name': self.product_id.name,
+            'product_id': self.product_id.id,
+            'product_uom_qty': 1,
+            'product_uom': self.product_id.uom_id.id,
+            'location_id': self.from_location .lot_stock_id.id,
+            'location_dest_id': self.to_location.lot_stock_id.id,
+            'picking_id': picking.id,
+        })
+
+        self.picking_id = picking.id
+
+        return {
+            'name': _('Stock Picking'),
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'stock.picking',
+            'type': 'ir.actions.act_window',
+            'res_id': picking.id,
+        }
+        # Add additional logic as needed (e.g., update asset location)
+
+    def create_debit_note(self):
+        debit_note = self.env['debit.note'].create(
+            {
+                'note_type': 'inter_cost_center',
+                'date': self.transfer_date,
+                # 'from_ho_account_id': False,
+                # 'to_ho_account_id': False,
+                'from_analytic_account_id': self.from_analytic_account_id.id,
+                'to_analytic_account_id': self.to_analytic_account_id.id,
+                'line_ids': [(0, 0, {
+                    'product_id': self.product_id.id,
+                    'account_id': self.asset_id.account_asset_id.id,
+                    'cost': self.book_value,
+                })]
+            }
+        )
+
+        self.debit_note_id = self.debit_note_id.id
+
+        return {
+            'name': _('Debit Note'),
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'debit.note',
+            'type': 'ir.actions.act_window',
+            'res_id': debit_note.id,
+        }
+
+    def action_close(self):
+        for rec in self:
+            rec.state = 'done'
+
+    def action_cancel(self):
+        for record in self:
+            record.state = 'cancel'
