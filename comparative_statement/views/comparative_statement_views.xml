@@ -60,7 +60,7 @@
                             <field name="awarded_partner_ids" readonly="1" force_save="1" widget="many2many_tags"/>
                             <field name="product_qty" readonly="1"/>
                             <field name="requisition_unit_price" readonly="1" force_save="1"/>
-                            <field name="specification" readonly="1"/>
+                            <field name="specification" readonly="1" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -76,6 +76,7 @@
                                     <field name="payment_terms" readonly="1"/>
                                     <field name="vat_and_ait" readonly="1"/>
                                     <field name="price_unit" readonly="1"/>
+                                    <field name="vendor_specification" readonly="1" optional="hide"/>
                                     <field name="price_subtotal" readonly="1"/>
                                     <field name="position" readonly="1"/>
                                     <field name="line_state" readonly="1" force_save="1"/>
