@@ -19,8 +19,7 @@ class EmbryoTransferLine(models.Model):
                                        help="Embryo Transfer Status")
     pregnancy_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Pregnancy Result",
                                         help="Result of the Test Pregnancy")
-    expected_delivery_date = fields.Date(string="Expected Delivery Date", compute="_compute_expected_delivery_date",
-                                         store=True, help="Expected Delivery Date of the Animal")
+    expected_delivery_date = fields.Date(string="Expected Delivery Date", help="Expected Delivery Date of the Animal")
     actual_delivery_date = fields.Date(string="Actual Delivery Date", help="Actual Delivery Date of the Animal")
     ultrasound_result = fields.Text(string="Ultrasound Result")
     embryo_transfer_id = fields.Many2one('embryo.transfer', string="Embryo Transfer", index=True, ondelete='cascade')
@@ -36,13 +35,13 @@ class EmbryoTransferLine(models.Model):
             else:
                 pass
 
-    @api.depends('pregnancy_result', 'date')
-    def _compute_expected_delivery_date(self):
-        for rec in self:
-            if rec.pregnancy_result == 'positive' and rec.date:
-                rec.expected_delivery_date = rec.date + timedelta(days=280)
-            else:
-                rec.expected_delivery_date = False
+    # @api.depends('pregnancy_result', 'date')
+    # def _compute_expected_delivery_date(self):
+    #     for rec in self:
+    #         if rec.pregnancy_result == 'positive' and rec.date:
+    #             rec.expected_delivery_date = rec.date + timedelta(days=280)
+    #         else:
+    #             rec.expected_delivery_date = False
 
     def _send_et_delivery_date_mail(self):
         template = self.env.ref('brac_animal_profile.et_delivery_email_template')
