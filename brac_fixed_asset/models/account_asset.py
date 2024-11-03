@@ -17,12 +17,12 @@ class AccountAsset(models.Model):
 
         # Generate the internal sequence for each asset if it's not already set
         for asset in self:
-            if not asset.asset_user_id or not asset.asset_location_id:
-                raise UserError(_('Please Select Asset Location and Asset User!'))
+            # if not asset.asset_user_id or not asset.asset_location_id:
+            #     raise UserError(_('Please Select Asset Location and Asset User!'))
             if not asset.internal_sequence:
                 # Retrieve the short code from the model if available
-                if not asset.model_id:
-                    raise UserError(_('Please select a Model!'))
+                # if not asset.model_id:
+                #     raise UserError(_('Please select a Model!'))
 
                 short_code = asset.model_id.short_code or ''
 
