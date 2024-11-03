@@ -21,6 +21,23 @@ class BracAccountBudgetHead(models.Model):
     name = fields.Char(string='Name')
     code = fields.Char(string='Code')
 
+    acc_head_names = [
+        ('revenue', 'Revenue'),
+        ('direct_cost', 'Direct Cost'),
+        ('cogs', 'CoGS'),
+        ('sade', 'Selling & Administrative Expenses'),
+        ('interest_income__ci', 'Interest Income / (Expense) on Capital Investment'),
+        ('itp', 'Income Tax Provision '),
+        ('others', 'Others'),
+    ]
+
+    account_head_name = fields.Selection(acc_head_names, default='revenue', string="Account Head-Name", required=True)
+    # budget_type = fields.
+    cross_budget_id= fields.Many2one(
+        'crossovered.budget',
+        string='Corss Over Budget'
+    )
+    budget_type = fields.Selection(related='cross_budget_id.budget_type', store=True)
 
 class BracAccountBudget(models.Model):
     _inherit = 'crossovered.budget'
@@ -245,7 +262,8 @@ class BracAccountBudget(models.Model):
         So head_type should be "positive" or as it is. If positive given the we will use abs. 
         """
 
-        total_revenue = budget.get('Revenue', '')
+        # total_revenue = budget.get('Revenue', '')
+        total_revenue = budget.get('revenue', '')
         rev_month_wise_totals = {}
         if total_revenue:
             revenue_data = self._head_wise_budget_format(
@@ -257,7 +275,8 @@ class BracAccountBudget(models.Model):
             row = revenue_data['end_row']
             rev_month_wise_totals = revenue_data['month_wise_totals']
 
-        total_direct_cost = budget.get('Direct Cost', '')
+        # total_direct_cost = budget.get('Direct Cost', '')
+        total_direct_cost = budget.get('direct_cost', '')
         direct_cost_month_wise_totals = {}
         if total_direct_cost:
             direct_cost_data = self._head_wise_budget_format(
@@ -270,7 +289,8 @@ class BracAccountBudget(models.Model):
             row = direct_cost_data['end_row']
             direct_cost_month_wise_totals = direct_cost_data['month_wise_totals']
 
-        total_cogs = budget.get('CoGS', '')
+        # total_cogs = budget.get('CoGS', '')
+        total_cogs = budget.get('cogs', '')
         cogs_month_wise_totals = {}
 
         if total_cogs:
@@ -283,7 +303,8 @@ class BracAccountBudget(models.Model):
 
         # Selling & Administrative Expenses
         sade_month_wise_totals = {}
-        total_selling_administrative_expenses = budget.get('Selling & Administrative Expenses', '')
+        # total_selling_administrative_expenses = budget.get('Selling & Administrative Expenses', '')
+        total_selling_administrative_expenses = budget.get('sade', '')
         if total_selling_administrative_expenses:
             sade_data = self._head_wise_budget_format(worksheet=worksheet, start_row=row, month_data=month_data,
                                                       head_name='Selling & Administrative Expenses',
@@ -406,7 +427,8 @@ class BracAccountBudget(models.Model):
 
         # Assuming that 'Interest Income / (Expense)' data exists in the budget under a specific key.
         # You can replace 'Interest Income / (Expense)' with the actual key used in the budget data.
-        interest_income_expense_data = budget.get('Interest Income / (Expense) on Capital Investment', {})
+        # interest_income_expense_data = budget.get('Interest Income / (Expense) on Capital Investment', {})
+        interest_income_expense_data = budget.get('interest_income__ci', {})
         interest_income_month_wise_totals = {}
 
         # Loop over each month to calculate net profit
@@ -456,7 +478,8 @@ class BracAccountBudget(models.Model):
         row_total_net_profit_after_tax_var_per_percent = 0
 
         # Assuming that 'Income Tax Provision' data exists in the budget under a specific key.
-        income_tax_provision_data = budget.get('Income Tax Provision', {})
+        # income_tax_provision_data = budget.get('Income Tax Provision', {})
+        income_tax_provision_data = budget.get('itp', {})
         income_tax_month_wise_totals = {}
 
         # Loop over each month to calculate net profit after tax
@@ -531,7 +554,8 @@ class BracAccountBudget(models.Model):
 
         # Populate the nested dictionary
         for line in budget_lines:
-            head = line.account_head.name
+            # head = line.account_head.name
+            head = line.account_head.account_head_name
             coa = line.account_id.name
             month = line.month
 
@@ -603,7 +627,8 @@ class BracAccountBudget(models.Model):
                     f'{MONTH_DICT.get(line.month)}_{line.year}': {
                         'month': line.month,
                         'year': line.year,
-                        'account_head': line.account_head.name,
+                        # 'account_head': line.account_head.name,
+                        'account_head': line.account_head.account_head_name,
                         'budget': line.planned_amount,
                         'budget_percentage': 0,
                         'actual': line.practical_amount,
@@ -728,6 +753,8 @@ class BracAccountBudgetLines(models.Model):
     ]
 
     account_head = fields.Many2one('crossovered.budget.account.head')
+    # account_head_id = fields.Many2one('crossovered.budget.account.head')
+    # account_head = fields.Selection(related='account_head_id.account_head_name', store=True)
 
     account_id = fields.Many2one('account.account', "Account",
                                  # check_company=True,
