@@ -137,15 +137,6 @@ class QuotationOrder(models.Model):
             'context': "{'create': False}"
         }
 
-    # @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
-    # def _check_requisition_amount(self):
-    #     for rec in self:
-    #         if rec.requisition_line_id:
-    #             if rec.price_unit > rec.requisition_line_id.price_unit:
-    #                 raise ValidationError(_(
-    #                     'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
-    #                         rec.product_id.display_name)))
-
     @api.depends('rfq_id')
     def _compute_default_evaluation_criteria(self):
         for rec in self:
@@ -340,6 +331,7 @@ class QuotationOrder(models.Model):
                             'expected_delivery_date': self.expected_delivery_date,
                             'payment_terms': self.payment_terms,
                             'vat_and_ait': qo_line.vat_and_ait,
+                            'vendor_specification': qo_line.vendor_specification,
                             'price_unit': qo_line.price_unit,
                             'price_subtotal': qo_line.price_subtotal,
                             'product_qty': qo_line.product_qty,
@@ -355,6 +347,7 @@ class QuotationOrder(models.Model):
                             'expected_delivery_date': self.expected_delivery_date,
                             'payment_terms': self.payment_terms,
                             'vat_and_ait': qo_line.vat_and_ait,
+                            'vendor_specification': qo_line.vendor_specification,
                             'price_unit': qo_line.price_unit,
                             'price_subtotal': qo_line.price_subtotal,
                             'product_qty': qo_line.product_qty,
@@ -369,6 +362,7 @@ class QuotationOrder(models.Model):
                         'expected_delivery_date': self.expected_delivery_date,
                         'payment_terms': self.payment_terms,
                         'vat_and_ait': qo_line.vat_and_ait,
+                        'vendor_specification': qo_line.vendor_specification,
                         'price_unit': qo_line.price_unit,
                         'price_subtotal': qo_line.price_subtotal,
                         'product_qty': qo_line.product_qty,

@@ -8,4 +8,4 @@ from . import rfq_time_extension
 from . import stock_picking_wizard_qc
 from . import purchase_report_wizard
 from . import review_wizard
-
+from . import po_delivery_time_extension_wizard

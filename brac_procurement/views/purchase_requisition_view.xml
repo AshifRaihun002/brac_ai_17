@@ -30,16 +30,6 @@
                         <field name="stage_id"
                                widget="statusbar"/>
 
-
-                        <!--                        <field name="stage_id"-->
-                        <!--                               domain="[('config_id.approval_type','=','requisition'), ('config_id.approval_subtype','=', 'purchase_type')]"-->
-                        <!--                               widget="statusbar"/>-->
-
-                        <!--                        <field name="stage_id"-->
-                        <!--                               widget="statusbar"-->
-                        <!--                               domain="[('config_id.approval_type','=','requisition'), ('config_id.approval_subtype','=',approval_subtype)]"/>-->
-
-
                         <field name="is_user_approver" invisible="1"/>
                         <button string="Approve"
                                 name="approve_requisition"
@@ -71,12 +61,6 @@
                                 type="object"
                                 class="oe_highlight btn btn-danger" status="confirm"
                                 groups="brac_procurement.group_purchase_requisition_manager"/>
-                        <!--                        <button string="Single Source" name="create_ssdp" invisible="state !='done'" type="object"-->
-                        <!--                                class="oe_highlight btn btn-danger"/>-->
-<!--                        <button string="Send Mail" name="action_send_email" type="object" class="oe_highlight"-->
-<!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"-->
-<!--                                groups="brac_procurement.group_purchase_requisition_manager"/>-->
-
                         <field name="state" widget="statusbar"
                                statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
                     </header>
@@ -127,7 +111,7 @@
                                         <field name="specification"
                                                readonly="state == 'done' or parent.is_review == True" force_save="1"/>
                                         <field name="uom_category_id" column_invisible="1"/>
-                                               readonly="parent.is_review == True" force_save="1"/>
+                                        readonly="parent.is_review == True" force_save="1"/>
                                         <field name="uom_id" domain="[('category_id', '=', uom_category_id)]"
                                                string="UOM" readonly="parent.is_review == True" force_save="1"/>
                                         <field name="product_uom_qty" readonly="parent.is_review == True"
@@ -143,7 +127,8 @@
                                         <field name="rfq_selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="selected_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remaining_qty" readonly="1" force_save="1" optional="hide"/>
-                                        <field name="price_unit" readonly="state == 'done' or po_quantity &gt; 0" force_save="1"/>
+                                        <field name="price_unit" readonly="state == 'done' or po_quantity &gt; 0"
+                                               force_save="1"/>
                                         <field name="subtotal" readonly="1" force_save="1"/>
                                         <field name="stock_qty" readonly="1" force_save="1" optional="hide"/>
                                         <field name="remarks" readonly="parent.is_review == True" force_save="1"/>
@@ -181,7 +166,8 @@
                                         <field name="receive_date"/>
                                         <field name="delivery_place"/>
                                         <field name="requisition_id" readonly="1" force_save="1" column_invisible="1"/>
-                                        <field name="requisition_line" readonly="1" force_save="1" column_invisible="1"/>
+                                        <field name="requisition_line" readonly="1" force_save="1"
+                                               column_invisible="1"/>
                                     </tree>
                                 </field>
 
