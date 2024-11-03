@@ -185,6 +185,8 @@ class PaymentScheduleLine(models.Model):
     next_payment_date = fields.Date(string=" Next Payment Date", help="Date when the next payment will be made")
     status = fields.Selection([('due', 'Due'), ('paid', 'Paid')])
     lease_land_id = fields.Many2one("lease.land")
+    company_id = fields.Many2one("res.company", string="Company", readonly=True, tracking=True,
+                                 default=lambda self: self.env.company)
 
     def button_register_payment(self):
         self.ensure_one()
@@ -202,3 +204,11 @@ class PaymentScheduleLine(models.Model):
         self.sudo().write({
             'status': 'paid'
         })
+
+    def _send_next_lease_land_payment_date_mail(self):
+        future_date = fields.Date.today() + timedelta(days=15)
+        mail_template = self.env.ref('brac_lease_land.lease_land_payment_email_template')
+        lease_land_mail_to_send = self.sudo().search(
+            [("next_payment_date", "=", future_date)])
+        for record in lease_land_mail_to_send:
+            mail_template.send_mail(record.id, force_send=True)
