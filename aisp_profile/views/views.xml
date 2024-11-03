@@ -70,9 +70,8 @@
                                 <field name="education" invisible="is_aisp != True" required="is_aisp != True"/>
                                 <field name="education_certificate" invisible="is_aisp != True"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
-                                <field name="date_of_joining" invisible="is_aisp != True"/>
+                                <field name="date_of_joining" readonly="1" invisible="is_aisp != True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
-                                <field name="date_of_joining_aie" invisible="is_aisp != True"/>
                                 <field name="date_of_closing_aie" invisible="is_aisp != True"/>
                                 <field name="training_date_from" invisible="is_aisp != True"/>
                                 <field name="training_date_to" invisible="is_aisp != True"/>

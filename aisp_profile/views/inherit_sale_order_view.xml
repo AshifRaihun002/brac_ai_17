@@ -11,6 +11,12 @@
                         'active'), ('is_customer', '=', True),('asc_id','=',asc_id)]
                     </attribute>
                 </xpath>
+                <xpath expr="//header/button[@name='action_confirm'][2]" position="attributes">
+                    <attribute name="class">oe_highlight</attribute>
+                </xpath>
+                 <xpath expr="//header/button[@name='action_confirm'][1]" position="attributes">
+                    <attribute name="class">oe_highlight</attribute>
+                </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
                     <field name="aisp_id"/>
                     <field name="has_edit_permission" invisible="1"/>

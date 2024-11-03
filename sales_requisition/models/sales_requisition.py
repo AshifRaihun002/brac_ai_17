@@ -16,9 +16,10 @@ class SalesRequisitionLine(models.Model):
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
     product_id = fields.Many2one('product.template', string="Product", required=False)
     product_variant_id = fields.Many2one('product.product', string="Product", required=False)
-    product_specification = fields.Char(string="Specification")
+    product_specification = fields.Char(string="Product Specification", related="product_variant_id.product_specification")
     # product_uom_qty = fields.Float(string="Quantity", required=True)
-    product_qty = fields.Float('Demand Quantity', digits='Product Unit of Measure', default=1.0, store=True, readonly=False,
+    product_qty = fields.Float('Demand Quantity', digits='Product Unit of Measure', default=1.0, store=True,
+                               readonly=False,
                                required=True)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
@@ -114,6 +115,7 @@ class SalesRequisition(models.Model):
                                      copy=False)
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
                        copy=False)
+    requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user, )
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", ondelete='restrict',
                              tracking=True)
     asc_code = fields.Char('ASC Code', related='asc_id.code')

@@ -5,7 +5,8 @@
             <field name="name">ASM</field>
         </record>
         <record id="group_sale_edit" model="res.groups">
-            <field name="name">Edit Sale Order</field>
+            <field name="category_id" ref="base.module_category_sales_sales"/>
+            <field name="name">Edit Price</field>
         </record>
         <record id="group_rsm" model="res.groups">
             <field name="name">RSM</field>

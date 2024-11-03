@@ -35,6 +35,19 @@ class UnionInherit(models.Model):
                              domain='[("district_id", "=", district_id)]')
 
 
+class ThanaInherit(models.Model):
+    _inherit = 'misl.thana'
+    _description = 'Thana or Upazila configuration in roadmap_conf'
+
+    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)',
+                               domain='[("district_id", "=", district_id)]',compute='_compute_ascs')
+
+    def _compute_ascs(self):
+        for record in self:
+            unions = self.env['misl.union'].search([('thana_id', '=', record.id)])
+            record.asc_ids = unions.mapped('asc_id')
+
+
 class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
     _description = 'brac area_sales_center'
@@ -82,6 +95,15 @@ class AreaSalesCenter(models.Model):
     # Other fields
     number_of_union = fields.Integer(string='Number of Unions', compute='_compute_union_numbers')
 
+    thana_ids = fields.Many2many('misl.thana', string='Upazilas', compute='_compute_thana_ids', store=True)
+    number_of_thana = fields.Integer(string='Number of Upazilas', compute='_compute_thana_ids')
+
+    @api.depends('union_ids')
+    def _compute_thana_ids(self):
+        for record in self:
+            record.thana_ids = record.union_ids.mapped('thana_id')
+            record.number_of_thana = len(record.thana_ids)
+
     @api.depends('union_ids')
     def _compute_union_numbers(self):
         for record in self:
@@ -122,7 +144,24 @@ class AreaSalesCenter(models.Model):
             else:
                 record.number_of_semen_container = 0
 
-    #
+    def name_get(self):
+        # result = super(AISP, self).name_get()
+        result = []
+        for rec in self:
+            if len(super(AreaSalesCenter, rec).name_get()) != 0:
+                name = super(AreaSalesCenter, rec).name_get()[0][1]
+                name = f"{name} ({rec.code})"
+            result.append((rec.id, name))
+        return result
+        # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
+
+    @api.model
+    def name_search(self, name='', args=None, operator='ilike', limit=100):
+        args = args or []
+        domain = args + ['|', ('name', operator, name), ('code', operator, name)]
+        partners = self.search(domain, limit=limit)
+        return partners.name_get()
+
     @api.depends('warehouse_id')
     def _compute_ln2(self):
         for record in self:

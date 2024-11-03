@@ -92,6 +92,8 @@ class DamageReplacement(models.Model):
     note = fields.Text(string='Note')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
     asc_code = fields.Char('ASC Code', related='asc_id.code')
+    asm = fields.Many2one('hr.employee', string='ASM', related='asc_id.asm_id')
+    asm_id = fields.Char(string='ASM ID', related='asc_id.asm_id.employee_identification')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
@@ -122,6 +124,7 @@ class DamageReplacement(models.Model):
     returned_count = fields.Integer(string='Returned Count', compute='_compute_returned_count')
     is_fully_returned = fields.Boolean(string='Fully Returned')
     is_fully_replaced = fields.Boolean(string='Fully Replaced')
+
     @api.model
     def default_get(self, fields):
         res = super().default_get(fields)
@@ -130,6 +133,7 @@ class DamageReplacement(models.Model):
             domain.append(('config_id.approval_type', '=', res['damage_type']))
         res['approval_stage_id'] = self.env['approval.line'].search(domain, order='sequence', limit=1).id
         return res
+
     def _update_line_quantities(self):
         """
         Method to update returned and replaced quantities based on confirmed stock moves.
@@ -321,7 +325,7 @@ class DamageReplacement(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
-            ('config_id.approval_type', '=',self.damage_type),
+            ('config_id.approval_type', '=', self.damage_type),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
         if next_stage and self.env.user in current_stage.user_ids:
