@@ -11,12 +11,16 @@
                             <field name="code" string="Roadmap code"/>
                             <field name="zone_id" string="Zone"/>
                             <field name="region_ids" widget="many2many_tags" string="Region"/>
+                            <field name="region_count" string="Number of Region"/>
                             <field name="district_ids" widget="many2many_tags" string="District"/>
+                            <field name="district_count" string="Number of District"/>
 <!--                            <field name="division_ids" widget="many2many_tags" string="Division"/>-->
                         </group>
                         <group>
                             <!--                            <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>-->
                             <field name="total_semen_straw" readonly="1" string="Total Quantity Semen Straw (Dosage)"/>
+                            <field name="thana_count" string="Number of Thana"/>
+                            <field name="union_count" string="Number of Union"/>
                         </group>
                     </group>
                     <notebook>

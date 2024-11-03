@@ -73,6 +73,7 @@
                                 <field name="roadmap_id" readonly="1"/>
                             </group>
                             <group>
+                                <field name="total_semen" readonly="1" invisible="type != 'semen_requisition'"/>
                                 <field name="total_amount" readonly="1" invisible="type == 'material_non_saleable'"/>
                                 <!--                                <field name="received_amount"/>-->
                                 <!--                                <field name="received_amount"/>-->
@@ -113,6 +114,7 @@
                                         <field name="product_id" column_invisible="parent.type != 'semen_requisition'" required="parent.type == 'semen_requisition'"/>
                                         <field name="product_variant_id" column_invisible="parent.type == 'semen_requisition'" required="parent.type != 'semen_requisition'"/>
                                         <field name="product_uom_id"/>
+                                        <field name="today_stock" column_invisible="parent.type != 'semen_requisition'"/>
                                         <field name="product_qty"/>
                                         <field name="price_unit"
                                                column_invisible="parent.type == 'material_non_saleable'"/>

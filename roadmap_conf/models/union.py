@@ -1,5 +1,15 @@
 from odoo import models, fields, api
 
+class RoadmapUnion(models.Model):
+    _inherit = 'misl.roadmap'
+
+    union_ids = fields.One2many('misl.union', 'roadmap_id', string='districts')
+    union_count = fields.Integer('Number of Union', compute='_compute_union_count')
+
+    @api.depends('union_ids')
+    def _compute_union_count(self):
+        for rec in self:
+            rec.union_count = len(rec.union_ids.ids)
 
 class Union(models.Model):
     _name = 'misl.union'

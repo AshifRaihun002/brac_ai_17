@@ -8,6 +8,13 @@ class ASCRoadmapConf(models.Model):
     _description = 'Roadmap configuration for brac Ai'
 
     asc_ids = fields.One2many('misl.area.sales.center', 'roadmap_id', string='Area Sales Centers')
+    asc_count = fields.Integer('ASC Count', compute='_compute_asc_count')
+
+    @api.depends('asc_ids')
+    def _compute_asc_count(self):
+        for rec in self:
+            rec.asc_count = len(rec.asc_ids.ids)
+
     # asm_ids = fields.One2many('hr.employee', 'roadmap_id', string='ASMs', compute='_compute_asm_ids', store=True)
 
     # @api.depends('asc_ids')
@@ -68,7 +75,8 @@ class AreaSalesCenter(models.Model):
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',
                                                readonly=True)
-    number_of_semen_capacity = fields.Integer(string='Semen Container Capacity (doses)', compute='_compute_ln2', readonly=True)
+    number_of_semen_capacity = fields.Integer(string='Semen Container Capacity (doses)', compute='_compute_ln2',
+                                              readonly=True)
 
     union_ids = fields.One2many('misl.union', 'asc_id', string='Unions')
     # Other fields

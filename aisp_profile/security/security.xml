@@ -4,6 +4,9 @@
         <record id="group_asm" model="res.groups">
             <field name="name">ASM</field>
         </record>
+        <record id="group_sale_edit" model="res.groups">
+            <field name="name">Edit Sale Order</field>
+        </record>
         <record id="group_rsm" model="res.groups">
             <field name="name">RSM</field>
         </record>

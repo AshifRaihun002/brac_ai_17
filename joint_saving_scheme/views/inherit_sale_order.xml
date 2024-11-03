@@ -24,7 +24,7 @@
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
             <xpath expr="//tree/field[@name='company_id'][2]" position="after">
-                <field name="is_aisp" invisible="1"/>
+                <field name="is_aisp" column_invisible="1"/>
                 <field name="brac_contribution_jss" optional="show"
                        invisible="brac_contribution_jss == 0 or not partner_id.is_aisp"/>
                 <field name="aisp_contribution_jss" optional="show"

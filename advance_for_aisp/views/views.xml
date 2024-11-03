@@ -50,6 +50,7 @@
                                 <field name="returned_amount"/>
                                 <field name="remaining_amount"/>
                                 <field name="requisition_id" invisible="requisition_id == False"/>
+                                <field name="note"/>
 
                             </group>
                             <group>

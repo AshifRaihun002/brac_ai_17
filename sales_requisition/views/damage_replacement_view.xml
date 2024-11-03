@@ -76,6 +76,7 @@
                                     <tree editable="bottom">
                                         <field name="is_approved" column_invisible="1"/>
                                         <field name="product_id" readonly="is_approved == True"/>
+                                        <field name="specification" readonly="is_approved == True"/>
                                         <field name="quantity" readonly="is_approved == True"/>
                                         <field name="product_uom" readonly="1"/>
                                         <field name="replaced_quantity" readonly="1"/>

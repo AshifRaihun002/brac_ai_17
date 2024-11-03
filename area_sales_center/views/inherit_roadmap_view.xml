@@ -10,6 +10,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='total_semen_straw']" position="after">
                     <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>
+                    <field name="asc_count" string="Number of ASC"/>
                 </xpath>
             </field>
         </record>
