@@ -264,6 +264,7 @@
                 <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="test_name"/>
+                <field name="test_result"/>
                 <field name="remarks"/>
             </tree>
         </field>

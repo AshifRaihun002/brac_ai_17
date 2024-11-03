@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.9',
+    'version': '17.0.0.10',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'brac_animal_profile', 'account_accountant', 'account'],
@@ -26,6 +26,7 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'data/cron_data.xml',
         'data/lease_land_sequence.xml',
+        'data/mail_template.xml',
         'views/lease_land_view.xml',
         'views/advance_to_third_party.xml',
         'views/account_move_view.xml',
