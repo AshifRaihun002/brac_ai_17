@@ -29,6 +29,7 @@ class BracAccountBudget(models.Model):
     BUDGET_TYPES = [
         ('budget_profitloss', 'Profit Loss'),
         ('budget_capex', 'CAPEX Budget'),
+        ('budget_opex', 'Opex Budget'),
     ]
 
     budget_type = fields.Selection(BUDGET_TYPES, default='budget_profitloss', string="Budget Type", required=False)
