@@ -25,7 +25,7 @@ class NCP(models.Model):
                                  help="Indicates if the ncp process is fully approved.")
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
-    approval_history_line_ids = fields.One2many('animal.approval.history', 'ncp_id', string="Approval History")
+    approval_history_line_ids = fields.One2many('ncp.approval.history', 'ncp_id', string="Approval History")
     is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
 
@@ -36,7 +36,7 @@ class NCP(models.Model):
         return super(NCP, self).create(vals)
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
-        self.env['animal.approval.history'].create({
+        self.env['ncp.approval.history'].create({
             'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
             'date': fields.Datetime.now(),
             'from_stage_id': from_stage.id,
