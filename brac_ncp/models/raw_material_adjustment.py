@@ -23,7 +23,7 @@ class RawMaterialAdjustment(models.Model):
                                  help="Indicates if the process is fully approved.")
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
-    approval_history_line_ids = fields.One2many('animal.approval.history', 'rm_adjustment_id',
+    approval_history_line_ids = fields.One2many('ncp.approval.history', 'rm_adjustment_id',
                                                 string="Approval History")
 
     @api.model
@@ -81,7 +81,7 @@ class RawMaterialAdjustment(models.Model):
         self.is_adjusted = True
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
-        self.env['animal.approval.history'].create({
+        self.env['ncp.approval.history'].create({
             'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
             'date': fields.Datetime.now(),
             'from_stage_id': from_stage.id,
