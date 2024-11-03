@@ -24,3 +24,22 @@ class IsolationLine(models.Model):
     @api.model
     def _default_animal_id(self):
         return self.env.context.get('default_animal_id')
+
+    @api.model
+    def create(self, values):
+        # Create the Isolation Line record
+        res = super(IsolationLine, self).create(values)
+
+        # Automatically create a related Disease History record
+        self.env['disease.history'].sudo().create({
+            'date_start': res.start_date,
+            'date_end': res.recovery_date,
+            'findings': res.findings,
+            'tentative_diagnosis': res.tentative_diagnosis,
+            'treatment': res.treatment,
+            'bull_station_id': res.animal_id.bull_station_id.id if res.animal_id.bull_station_id else None,
+            'animal_id': res.animal_id.id,
+            'remarks': res.remarks,
+        })
+
+        return res

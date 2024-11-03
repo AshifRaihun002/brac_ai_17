@@ -40,6 +40,7 @@ class EmbryoTransfer(models.Model):
     group_id = fields.Many2one('embryo.transfer.group', string="Group", tracking=True, domain="[('bull_station_id', '=', bull_station_id)]")
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True,
                                 domain="[('bull_station_id', '=', bull_station_id), ('animal_type', '=', 'bull_mother'), ('id', 'in', group_animal_ids)]")
+    animal_state = fields.Selection(related='animal_id.state', string='Current Stage of the Animal')
     attachment = fields.Binary(string="Attachment", help="Upload a file, document, or picture")
     remarks = fields.Text(string="Remarks")
     embryo_transfer_line_ids = fields.One2many('embryo.transfer.line', 'embryo_transfer_id',
