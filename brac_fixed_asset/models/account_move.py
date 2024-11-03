@@ -35,7 +35,6 @@ class InheritAccountMove(models.Model):
             for move_line in move.line_ids:
                 if (move_line.account_id and move_line.asset_wip_id
                     and move_line.account_id == move_line.asset_wip_id.wip_account_id
-                    and (move_line.account_id.can_create_asset)
                     and not (move_line.currency_id or move.currency_id).is_zero(move_line.price_total)
                     and not move_line.asset_ids
                     and not move_line.tax_line_id

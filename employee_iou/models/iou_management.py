@@ -78,6 +78,7 @@ class EmployeeIouManagement(models.Model):
     repayment_journal_id = fields.Many2one('account.journal', string='Repayment Journal', domain="[('type', 'in', ('bank', 'cash'))]")
     iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
+    analytic_account_id = fields.Many2one('account.analytic.account', string='Analytic Account')
 
     @api.depends('line_ids', 'line_ids.account_id', 'line_ids.expense_amount')
     def _compute_total_expense(self):

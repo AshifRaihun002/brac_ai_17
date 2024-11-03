@@ -6,12 +6,13 @@
                web_icon="brac_account_budget,static/description/icon.png"
               sequence="10"/>
 
-    <menuitem id="brac_account_budget_submenu" name="Budgets" parent="brac_account_budget.brac_account_budget_menu" sequence="1"
+    <menuitem id="brac_account_budget_submenu" name="Profit and Loss" parent="brac_account_budget.brac_account_budget_menu" sequence="1"
               action="action_profit_loss"/>
     <menuitem id="brac_account_capex_submenu" name="CAPEX Budgets" parent="brac_account_budget.brac_account_budget_menu" action="action_capex_budget" sequence="2"/>
+    <menuitem id="brac_account_opex_submenu" name="Opex Budgets" parent="brac_account_budget.brac_account_budget_menu" action="action_opex_budget" sequence="3"/>
 
 
-    <menuitem id="brac_account_budget_configuration" name="Configuration" parent="brac_account_budget.brac_account_budget_menu" sequence="10"
+    <menuitem id="brac_account_budget_configuration" name="Configuration" parent="brac_account_budget.brac_account_budget_menu" sequence="20"
              />
 
     <menuitem action="crossovered_budget_account_head_act_window" id="menu_budget_account_head_form"

@@ -475,6 +475,22 @@
         <field name="view_mode">tree,form</field>
     </record>
 
+    <record id="action_animal_profile_buck" model="ir.actions.act_window">
+        <field name="name">Buck Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="domain">[('animal_type', '=', 'buck')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_animal_profile_buck_mother" model="ir.actions.act_window">
+        <field name="name">Buck Mother Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="domain">[('animal_type', '=', 'buck_mother')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
     <menuitem id="animal_profile_menu"
               parent="brac_animal_profile.root_brac_animal_menu"
               name="Animal Profile"
@@ -503,6 +519,18 @@
               name="Calf Profile"
               action="action_animal_profile_calf"
               sequence="40"/>
+
+    <menuitem id="buck_profile_menu"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="Buck Profile"
+              action="action_animal_profile_buck"
+              sequence="50"/>
+
+    <menuitem id="buck_mother_profile_menu"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="Buck Mother Profile"
+              action="action_animal_profile_buck_mother"
+              sequence="60"/>
 
     <record id="product_template_action_animal_product" model="ir.actions.act_window">
         <field name="name">Animal Products</field>
