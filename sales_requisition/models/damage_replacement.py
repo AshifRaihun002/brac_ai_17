@@ -91,6 +91,7 @@ class DamageReplacement(models.Model):
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     note = fields.Text(string='Note')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
@@ -393,3 +394,4 @@ class DamageReplacementLine(models.Model):
     is_fully_returned = fields.Boolean(string='Is Fully Returned', default=False)
     returned_quantity = fields.Float(string='Returned Quantity', default=0.0, readonly=True)
     replaced_quantity = fields.Float(string='Replaced Quantity', default=0.0, readonly=True)
+    specification = fields.Char(string='Specification')

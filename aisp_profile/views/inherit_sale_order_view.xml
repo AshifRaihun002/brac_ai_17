@@ -13,15 +13,39 @@
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
                     <field name="aisp_id"/>
+                    <field name="has_edit_permission" invisible="1"/>
                 </xpath>
                 <xpath expr="//field[@name='validity_date']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
-                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='tax_id']" position="attributes">
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='tax_id']"
+                       position="attributes">
                     <attribute name="column_invisible">1</attribute>
                 </xpath>
-                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='discount']" position="attributes">
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='price_unit']"
+                       position="before">
+                    <field name="has_edit_permission" column_invisible="1"/>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='price_unit']"
+                       position="attributes">
+                    <attribute name="readonly">has_edit_permission == False</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='discount']"
+                       position="attributes">
                     <attribute name="column_invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="sale_advance_payment_inv_wizard_inherit_view" model="ir.ui.view">
+            <field name="name">aisp_profile.wizard.sale.advance.payment.inv.view.form</field>
+            <field name="model">sale.advance.payment.inv</field>
+            <field name="inherit_id" ref="sale.view_sale_advance_payment_inv"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="inside">
+                    <div>Do you want to proceed?</div>
+                </xpath>
+                <xpath expr="//field[@name='advance_payment_method']" position="attributes">
+                    <attribute name="invisible">1</attribute>
                 </xpath>
             </field>
         </record>

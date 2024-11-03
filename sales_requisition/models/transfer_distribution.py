@@ -37,6 +37,7 @@ class TransferDistributionLine(models.Model):
     sales_price = fields.Float(related='product_id.lst_price', readonly=False)
     total_price = fields.Float(string='Total Price')
     asc_id = fields.Many2one('misl.area.sales.center', string='ASC')
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     zone_id = fields.Many2one('misl.zone', string='Zone', related='asc_id.zone_id', store=True)
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='asc_id.roadmap_id', store=True)
@@ -104,7 +105,7 @@ class TransferDistribution(models.Model):
     type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
                             string="Type", required=True, tracking=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", tracking=True)
-
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True)
 
     asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse")

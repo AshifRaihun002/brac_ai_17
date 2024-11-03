@@ -29,13 +29,14 @@
                             <!--                            <field name="rsm_id" readonly="1"/>-->
                         </group>
                         <group>
-                            <field name="yearly_sales_target_quantity" readonly="1"/>
                             <field name="fiscal_year"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
-                            <field name="weekly_target_quantity" readonly="1" invisible="1"/>
+                            <field name="yearly_sales_target_quantity" readonly="1"/>
+                            <field name="yearly_target_achieved_quantity" readonly="1"/>
                             <field name="target_achieved_percentage" readonly="1" widget="percentpie"
                                    options="{'width': 50}"/>
+                            <field name="weekly_target_quantity" readonly="1" invisible="1"/>
                         </group>
                     </group>
                     <notebook>

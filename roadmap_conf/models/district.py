@@ -1,6 +1,18 @@
 from odoo import models, fields, api
 
 
+class RoadmapDist(models.Model):
+    _inherit = 'misl.roadmap'
+
+    district_ids = fields.One2many('misl.district', 'roadmap_id', string='districts')
+    district_count = fields.Integer('Number of District', compute='_compute_district_count')
+
+    @api.depends('district_ids')
+    def _compute_district_count(self):
+        for rec in self:
+            rec.district_count = len(rec.district_ids.ids)
+
+
 class District(models.Model):
     _name = 'misl.district'
     _description = 'District configuration in roadmap_conf'

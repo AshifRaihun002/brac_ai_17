@@ -1,11 +1,22 @@
 from odoo import models, fields, api
 
+class RoadmapThana(models.Model):
+    _inherit = 'misl.roadmap'
+
+    thana_ids = fields.One2many('misl.thana', 'roadmap_id', string='districts')
+    thana_count = fields.Integer('Number of Upazila', compute='_compute_upazila_count')
+
+    @api.depends('thana_ids')
+    def _compute_upazila_count(self):
+        for rec in self:
+            rec.thana_count = len(rec.thana_ids.ids)
+
 
 class District(models.Model):
     _name = 'misl.thana'
-    _description = 'Thana or Upozilla configuration in roadmap_conf'
+    _description = 'Thana or Upazila configuration in roadmap_conf'
 
-    name = fields.Char(required=True, string='Thana/Upozilla')
+    name = fields.Char(required=True, string='Thana/Upazila')
     # region_id = fields.Many2one('misl.region', string='Region', required=True)
     district_id = fields.Many2one('misl.district', string='District', required=True)
     region_id = fields.Many2one('misl.region', string='Region', related='district_id.region_id', store=True)
