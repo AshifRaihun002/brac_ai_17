@@ -34,6 +34,7 @@
         'wizard/stock_picking_wizard_qc_view.xml',
         'wizard/purchase_register_report_wizard.xml',
         'wizard/review_wizard_view.xml',
+        'wizard/stock_pending_report_wizard.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',

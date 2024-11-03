@@ -14,6 +14,7 @@
                 <field name="expire_date" widget="remaining_days" optional="hide"/>
                 <field name="schedule_date" widget="remaining_days" optional="show"/>
                 <field name="partner_id" domain="[('is_vendor', '=', 1)]"/>
+                <field name="related_partner_id" domain="[('is_vendor', '=', 1)]"/>
                 <field name="requisition_id" optional="hide"/>
                 <field name="origin" optional="hide"/>
                 <field name="company_id"/>
@@ -128,6 +129,7 @@
                         <group readonly="state!='draft'">
                             <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}" readonly="state!='draft'"/>
                             <field name="partner_id" widget="res_partner_many2one" readonly="state!='draft'"/>
+                            <field name="related_partner_id" domain="[('is_vendor', '=', 1)]" readonly="state!='draft'"/>
                             <field name="opening_date" readonly="state!='draft'"/>
                             <field name="last_shipment_date" readonly="state!='draft'"/>
                             <field name="expire_date" readonly="state!='draft'"/>
