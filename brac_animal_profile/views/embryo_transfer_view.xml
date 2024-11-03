@@ -55,6 +55,7 @@
                             <field name="protocol_id" options="{'no_create': 1}"/>
                             <field name="group_id" options="{'no_create': 1}"/>
                             <field name="animal_id" options="{'no_create': 1}"/>
+                            <field name="animal_state"/>
                             <field name="calf_animal_id"/>
                         </group>
                     </group>
@@ -116,6 +117,7 @@
                 <field name="protocol_id"/>
                 <field name="group_id"/>
                 <field name="animal_id"/>
+                <field name="animal_state"/>
             </tree>
         </field>
     </record>
