@@ -10,3 +10,4 @@ from . import purchase_report_wizard
 from . import review_wizard
 from . import stock_pending_report_wizard
 
+from . import po_delivery_time_extension_wizard

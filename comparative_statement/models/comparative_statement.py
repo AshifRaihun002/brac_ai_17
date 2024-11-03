@@ -390,9 +390,11 @@ class CSQuotationLine(models.Model):
     expected_delivery_date = fields.Date(string='Expected Delivery Date', tracking=True)
     payment_terms = fields.Char(string='Payment Terms')
     vat_and_ait = fields.Selection(
-        [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
+        [('included', 'Included'), ('excluded', 'Excluded')],
+        default='excluded', string='VAT & AIT'
     )
     position = fields.Char(string='Position', tracking=True, compute='update_positions', store=True)
+    vendor_specification = fields.Text(string='Vendor Specification')
     price_unit = fields.Float(string='Unit Price', required=True)
     price_subtotal = fields.Float(string='Subtotal')
     cs_id = fields.Many2one('comparative.statement', string='CS')

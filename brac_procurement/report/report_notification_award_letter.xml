@@ -80,127 +80,152 @@
                                     </span>
                                 </div>
                             </div>
-                            <p>
-                                <strong>Reference:</strong>
-                                <t t-esc="doc.rfq_id.name"/>
-                            </p>
-                            <p>
-                                <strong>Initiator:</strong>
-                                <t t-esc="doc.initiator.name"/>
-                            </p>
-                            <p>
-                                <strong>Date:</strong>
-                                <t t-esc="doc.date"/>
-                            </p>
-                            <p>
-                                <strong>To:</strong>
-                                <t t-esc="doc.to"/>
-                            </p>
+                            <div class="row">
+                                <div class="col-12">
+                                    <p>
+                                        <strong>Reference:</strong>
+                                        <t t-esc="doc.rfq_id.name"/>
+                                    </p>
+                                    <p>
+                                        <strong>Initiator:</strong>
+                                        <t t-esc="doc.initiator.name"/>
+                                    </p>
+                                    <p>
+                                        <strong>Date:</strong>
+                                        <t t-esc="doc.date"/>
+                                    </p>
+                                    <p>
+                                        <strong>To:</strong>
+                                        <t t-esc="doc.to"/>
+                                    </p>
+                                    <p>
+                                        This is to notify you that BRAC Management has been pleased to accept your
+                                        offer/proposal
+                                        dated for following items :
+                                    </p>
+                                </div>
+                            </div>
                             <!--                            <p class="text-center" style="margin: auto;">-->
                             <!--                                <h4 class="text-center" style="margin: auto;">Notification of Award Letter</h4>-->
                             <!--                            </p>-->
-                            <p>
-                                This is to notify you that BRAC Management has been pleased to accept your
-                                offer/proposal
-                                dated for following items :
-                            </p>
 
-                            <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
-                                <thead>
-                                    <tr>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">#</th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Lot Number
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Product</th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Quantity
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">UOM</th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Unit Price
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Subtotal
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Other Cost
-                                            Name
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Other Cost
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Grand
-                                            Total
-                                        </th>
+                            <div class="row">
+                                <div class="col-12">
+                                    <table style="width: 100%; border-collapse: collapse;" class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">#
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">Lot
+                                                    Number
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                                    Product
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                                    Quantity
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                                    UOM
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">Unit
+                                                    Price
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                                    Subtotal
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                                    Other Cost
+                                                    Name
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                                    Other Cost
+                                                </th>
+                                                <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                                    Grand
+                                                    Total
+                                                </th>
 
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <t t-set="serial_no" t-value="0"/>
-                                    <t t-foreach="doc.line_ids" t-as="line">
-                                        <tr>
-                                            <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="serial_no + 1"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="line.lot_id.display_name"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="line.product_id.name"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px; text-align: right;">
-                                                <t t-esc="line.product_uom_qty"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="line.uom_id.name"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px; text-align: right;">
-                                                <t t-esc="'%.2f'% line.price_unit"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px; text-align: right;">
-                                                <t t-esc="'%.2f'% line.subtotal"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px; text-align: right;">
-                                                <t t-esc="'%.2f'% line.other_cost_name"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="'%.2f'% line.other_cost"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px; text-align: right;">
-                                                <t t-esc="'%.2f'% line.grand_total"/>
-                                            </td>
-<!--                                            <td style="border: 1px solid #000; padding: 8px;">-->
-<!--                                                <t t-esc="line.remarks"/>-->
-<!--                                            </td>-->
-                                        </tr>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-set="serial_no" t-value="0"/>
+                                            <t t-foreach="doc.line_ids" t-as="line">
+                                                <tr>
+                                                    <td style="border: 1px solid #000; padding: 8px;">
+                                                        <t t-esc="serial_no + 1"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px;">
+                                                        <t t-esc="line.lot_id.display_name"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px;">
+                                                        <t t-esc="line.product_id.name"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">
+                                                        <t t-esc="line.product_uom_qty"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px;">
+                                                        <t t-esc="line.uom_id.name"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">
+                                                        <t t-esc="'%.2f'% line.price_unit"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">
+                                                        <t t-esc="'%.2f'% line.subtotal"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">
+                                                        <t t-esc="'%.2f'% line.other_cost_name"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px;">
+                                                        <t t-esc="'%.2f'% line.other_cost"/>
+                                                    </td>
+                                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">
+                                                        <t t-esc="'%.2f'% line.grand_total"/>
+                                                    </td>
+                                                    <!--                                            <td style="border: 1px solid #000; padding: 8px;">-->
+                                                    <!--                                                <t t-esc="line.remarks"/>-->
+                                                    <!--                                            </td>-->
+                                                </tr>
 
-                                        <t t-set="serial_no" t-value="serial_no + 1"/>
+                                                <t t-set="serial_no" t-value="serial_no + 1"/>
 
-                                    </t>
-                                    <tr style="border: 1px solid #000;">
-                                        <td style="text-align:right;" colspan="9">
-                                            <strong>Grand Total:</strong>
-                                        </td>
-                                        <td style="text-align:left;" colspan="5">
-                                            <strong>
-                                                <span t-esc="'%.2f'% sum(line.subtotal for line in doc.line_ids)"/>
-                                            </strong>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <span>
-                                <p>
-                                    <t t-esc="doc.template_doc"/>
-                                </p>
-                            </span>
+                                            </t>
+                                            <tr style="border: 1px solid #000;">
+                                                <td style="text-align:right;" colspan="9">
+                                                    <strong>Grand Total:</strong>
+                                                </td>
+                                                <td style="text-align:left;" colspan="5">
+                                                    <strong>
+                                                        <span t-esc="'%.2f'% sum(line.subtotal for line in doc.line_ids)"/>
+                                                    </strong>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <span>
+                                        <p>
+                                            <t t-esc="doc.template_doc"/>
+                                        </p>
+                                    </span>
+                                </div>
+                            </div>
 
                             <span style="float: right; margin-left: auto;">
                                 <p>
-                                    <t t-esc="doc.initiator.name"/>
-                                </p>
-                                <p>
-                                    <t t-esc="doc.initiator.employee_id.job_id.name"/>
+                                    <t t-esc="doc.assign_employee_id.name"/>
+                                    -
+                                    <t t-esc="doc.assign_employee_id.job_title"/>
                                 </p>
                                 <p>
                                     <t t-esc="doc.date"/>
                                 </p>
-                                <p>[This is a System generated NOAL, No need to sign]</p>
+                                <p>
+                                    <b>[This is a System generated NOAL, No need to sign]</b>
+                                </p>
                             </span>
                         </div>
                     </div>

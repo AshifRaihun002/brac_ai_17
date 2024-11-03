@@ -53,6 +53,7 @@
         'views/brac_framework_agreement.xml',
         'views/single_source_req.xml',
         'views/inherit_purchase_order_view.xml',
+        'wizard/po_delivery_time_extension_wizard.xml',
         'views/supplier_custom_fields.xml',
         'views/inherit_account_move_view.xml',
         'views/stock_picking_inherite_view.xml',
