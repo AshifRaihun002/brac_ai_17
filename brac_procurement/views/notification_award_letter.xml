@@ -7,10 +7,11 @@
         <field name="arch" type="xml">
             <form string="Brac NOAL Form" create="true" edit="true">
                 <hedder>
-                    <button name="action_send_email" type="object" string="Send Email" class="oe_highlight" invisible="state in ('reject','accept')"/>
+                    <button name="action_send_email" type="object" string="Send Email" class="oe_highlight"
+                            invisible="state in ('reject','accept')"/>
 
                     <button name="action_send_rejection_email" type="object" string="Reject" class="btn-danger"
-                            invisible="state in ('reject','accept')" />
+                            invisible="state in ('reject','accept')"/>
 
                     <field name="state" widget="statusbar" statusbar_visible="draft,accept,reject" readonly="1"/>
 
@@ -37,9 +38,9 @@
                                     <field name="price_unit"/>
                                     <field name="currency_id"/>
                                     <field name="other_cost_name"/>
-                                    <field name="subtotal" readonly="1"/>
+                                    <field name="subtotal" readonly="1" force_save="1"/>
                                     <field name="other_cost"/>
-                                    <field name="grand_total" readonly="1"/>
+                                    <field name="grand_total" readonly="1" force_save="1"/>
                                     <field name="remarks"/>
                                 </tree>
                             </field>
@@ -49,7 +50,17 @@
                                 <field name="ps_number"/>
                                 <field name="ps_date" widget="date"/>
                                 <field name="ps_amount"/>
-                                <field name="template_doc" readonly="state in('accept','reject')"/>
+                            </group>
+                        </page>
+                        <page string="NOAL Template">
+                            <group>
+                                <field name="default_percentage" widget="boolean_toggle"/>
+                                <field name="percentage" invisible="default_percentage!=True"/>
+                                <field name="grand_total"/>
+                                <field name="assign_employee_id"/>
+                                <field name="grand_total_percentage" readonly="1" force_save="1"/>
+                                <field name="noal_template_id"/>
+                                <field name="template_doc" readonly="state in('accept','reject')" force_save="1"/>
                             </group>
                         </page>
                     </notebook>
