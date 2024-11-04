@@ -92,7 +92,8 @@
                                             <th t-att-colspan="asc_name" class="text-center">Asc Name</th>
 
                                             <th rowspan="2" class="text-center" valign="middle">Product Name</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-break">Product
+                                            <th rowspan="2" style="text-align: center;" valign="middle"
+                                                class="text-break">Product
                                                 Replaced Quantity
                                             </th>
 
@@ -278,15 +279,15 @@
             <field name="paperformat_id" ref="sales_requisition.paperformat_brac_dmage_replace_wizard"/>
         </record>
 
-        <!--        <record id="sales_requisition_report_xl_action" model="ir.actions.report">-->
-        <!--            <field name="name">Damage Replacement Report Excel-Report</field>-->
-        <!--            <field name="model">damage.replacement.report.wizard</field>-->
-        <!--            <field name="report_type">xlsx</field>-->
-        <!--            <field name="report_name">sales_requisition.sales_requisition_report_xl</field>-->
-        <!--            <field name="report_file">sales_requisition.sales_requisition_report_xl</field>-->
-        <!--            <field name="binding_model_id" ref="sales_requisition.model_sales_requisition_wizard"/>-->
-        <!--            <field name="binding_type">report</field>-->
-        <!--        </record>-->
+        <record id="damage_replacement_report_xl_action" model="ir.actions.report">
+            <field name="name">Damage Replacement Report Excel-Report</field>
+            <field name="model">damage.replacement.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_requisition.damage_replacement_report_xlxs</field>
+            <field name="report_file">sales_requisition.damage_replacement_report_xlxs</field>
+            <field name="binding_model_id" ref="sales_requisition.model_damage_replacement_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
 
     </data>
 </odoo>
