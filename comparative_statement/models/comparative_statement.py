@@ -156,7 +156,7 @@ class ComparativeStatement(models.Model):
     def onchange_approval_config_id(self):
         for rec in self:
             if rec.approval_config_id:
-                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)])
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)], limit=1).id
 
     def add_ptn(self):
         for rec in self:
@@ -310,7 +310,8 @@ class ComparativeStatement(models.Model):
                 # Create the approval history record
                 self.env['cs.approval.history'].create(history_data)
                 # send mail to next approver
-                self.action_send_email()
+                if next_stage.is_email_send:
+                    self.action_send_email()
 
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
@@ -319,7 +320,8 @@ class ComparativeStatement(models.Model):
                 # record.line_ids.state = 'done'
                 self.env['cs.approval.history'].create(history_data)
                 # send mail to next approver
-                self.action_send_email()
+                if next_stage.is_email_send:
+                    self.action_send_email()
 
             else:
                 # If no next stage, raise an error (this should technically not happen)
@@ -388,9 +390,11 @@ class CSQuotationLine(models.Model):
     expected_delivery_date = fields.Date(string='Expected Delivery Date', tracking=True)
     payment_terms = fields.Char(string='Payment Terms')
     vat_and_ait = fields.Selection(
-        [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
+        [('included', 'Included'), ('excluded', 'Excluded')],
+        default='excluded', string='VAT & AIT'
     )
     position = fields.Char(string='Position', tracking=True, compute='update_positions', store=True)
+    vendor_specification = fields.Text(string='Vendor Specification')
     price_unit = fields.Float(string='Unit Price', required=True)
     price_subtotal = fields.Float(string='Subtotal')
     cs_id = fields.Many2one('comparative.statement', string='CS')

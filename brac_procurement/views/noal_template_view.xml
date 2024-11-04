@@ -10,7 +10,6 @@
                     <group>
                         <field name="name"/>
                         <field name="company_id" widget="many2one"/>
-                        <field name="noal_template_type" widget="radio"/>
                         <field name="noal_template" widget="html"/>
                     </group>
                 </sheet>

@@ -5,7 +5,7 @@
 {
     'name': 'Brac Purchase Requisition',
 
-    'version': '17.0.6.0',
+    'version': '17.0.6.1',
 
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
@@ -34,6 +34,7 @@
         'wizard/stock_picking_wizard_qc_view.xml',
         'wizard/purchase_register_report_wizard.xml',
         'wizard/review_wizard_view.xml',
+        'wizard/stock_pending_report_wizard.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
@@ -52,6 +53,7 @@
         'views/brac_framework_agreement.xml',
         'views/single_source_req.xml',
         'views/inherit_purchase_order_view.xml',
+        'wizard/po_delivery_time_extension_wizard.xml',
         'views/supplier_custom_fields.xml',
         'views/inherit_account_move_view.xml',
         'views/stock_picking_inherite_view.xml',
