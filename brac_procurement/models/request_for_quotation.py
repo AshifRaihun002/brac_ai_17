@@ -421,6 +421,16 @@ class RequestForQuotation(models.Model):
     copy_from_requisition = fields.Boolean(string="Delivery Schedule same as Requisition", default=False, tracking=True)
     subject = fields.Char(string="Report Subject")
     body = fields.Text(string='Report body')
+    per_security = fields.Boolean(string='Performance Security', default=False)
+    per_security_doc = fields.Html(
+        string='Performance Security Template', store=True,
+        default="""
+        <p>The successful bidder has to deposit 5% of the quoted price in the form of Pay Order/BG in favor of 
+        'BRAC'. In case of failing to deliver of goods in time, performance security will be forfeited. 
+        Security money will be returned AFTER COMPLETION OF WARRANTY PERIOD following an 
+        application to the Head of Procurement.</p>
+        """
+    )
 
     def get_record_url(self):
         """Prepare current item url."""
@@ -471,23 +481,23 @@ class RequestForQuotation(models.Model):
         )
         approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
         template.send_mail(
-                self.id,
-                email_values={
-                    'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
-                    'email_from': ','.join(approval_user_emails),
-                    'subject': "Request for Quotation approval mail",
-                    'body_html': Markup(
-                        f"""Dear Sir / Madam,  
+            self.id,
+            email_values={
+                'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
+                'email_from': ','.join(approval_user_emails),
+                'subject': "Request for Quotation approval mail",
+                'body_html': Markup(
+                    f"""Dear Sir / Madam,  
                             <p>
                                 A Requisition is waiting for your approval</br> 
                                 Please click on the link below to see the requisition. </br>
                                 <a target="_blank" href='{current_url}'>RFQ Link</a>
                             </p>
                         """
-                    ),
-                },
-                force_send=True,
-            )
+                ),
+            },
+            force_send=True,
+        )
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):

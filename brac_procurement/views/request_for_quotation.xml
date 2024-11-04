@@ -161,6 +161,7 @@
                             <page string="RFQ Evaluation Criteria">
                                 <!--                                <label for="default_evaluation_criteria_ids"/>-->
                                 <group>
+                                    <field name="per_security" widget="boolean_toggle" readonly="state in ('done', 'cancel', 'closed')"/>
                                     <field name="default_evaluation_criteria_ids" widget="many2many_checkboxes"
                                            string="Default Evaluation Criteria"
                                            readonly="state in ('done', 'cancel', 'closed')"/>
@@ -171,6 +172,7 @@
                                             <field name="evaluation_type"/>
                                         </tree>
                                     </field>
+                                    <field name="per_security_doc" invisible="not per_security" readonly="state in ('done', 'cancel', 'closed')"/>
                                 </group>
 
                             </page>
