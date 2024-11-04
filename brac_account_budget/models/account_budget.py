@@ -32,7 +32,6 @@ class BracAccountBudgetHead(models.Model):
     ]
 
     account_head_name = fields.Selection(acc_head_names, default='revenue', string="Account Head-Name", required=True)
-    # budget_type = fields.
     cross_budget_id= fields.Many2one(
         'crossovered.budget',
         string='Corss Over Budget'
@@ -754,7 +753,8 @@ class BracAccountBudgetLines(models.Model):
 
     account_head = fields.Many2one('crossovered.budget.account.head')
     # account_head_id = fields.Many2one('crossovered.budget.account.head')
-    # account_head = fields.Selection(related='account_head_id.account_head_name', store=True)
+    account_head_name = fields.Selection(related='account_head.account_head_name', store=True)
+    # budget_type = fields.Selection(related='account_head.budget_type', store=True)
 
     account_id = fields.Many2one('account.account', "Account",
                                  # check_company=True,
