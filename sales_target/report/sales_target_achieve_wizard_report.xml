@@ -49,10 +49,13 @@
                             <div class="row mt-3">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
-                                        Region AISP Wise Target &amp; Achievement Report Up
-                                        <span class="text-capitalize">
-                                            <t t-esc="no_of_months[-1]"/>
-                                        </span>
+                                        Region AISP Wise Target &amp; Achievement Report
+                                        <t t-if="len(no_of_months) &gt; 0">
+                                            <span class="text-capitalize">
+                                                - Upto
+                                                <t t-esc="no_of_months[-1]"/>
+                                            </span>
+                                        </t>
                                         <span class="text-capitalize">
                                             -
                                             <t t-esc="o.fiscal_year.date_from.strftime('%G')"/>
@@ -172,33 +175,33 @@
                                                 <!-- G.Total: ended -->
                                             </tr>
                                         </t>
-<!--                                        <tr>-->
-<!--                                            <td class="text-center fw-bold" colspan="5">Total</td>-->
+                                        <!--                                        <tr>-->
+                                        <!--                                            <td class="text-center fw-bold" colspan="5">Total</td>-->
 
-<!--                                            <t t-set="t_total" t-value="0"/>-->
-<!--                                            <t t-set="ta_total" t-value="0"/>-->
-<!--                                            <t t-set="tp_total" t-value="0"/>-->
-<!--                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">-->
-<!--                                                <td class="text-center fw-bold">-->
-<!--                                                    <t t-set="target_val"-->
-<!--                                                       t-value="no_of_months[targets]+'_target'"/>-->
-<!--                                                    <t t-set="tgt_col_total"-->
-<!--                                                       t-value="t_total + (sale_line[target_col] or 0)"/>-->
-<!--                                                </td>-->
-<!--                                                <td class="text-center fw-bold">-->
-<!--                                                    <t t-set="achieve_val"-->
-<!--                                                       t-value="no_of_months[targets]+'_achieve'"/>-->
-<!--                                                    <t t-set="tach_col_total"-->
-<!--                                                       t-value="ta_total + (sale_line[achieve_col] or 0)"/>-->
-<!--                                                </td>-->
-<!--                                                <td class="text-center fw-bold">-->
-<!--                                                    <t t-set="percent_val"-->
-<!--                                                       t-value="no_of_months[targets]+'_percentage'"/>-->
-<!--                                                    <t t-set="percent_col_total"-->
-<!--                                                       t-value="tp_total + (sale_line[percent_val] or 0)"/>-->
-<!--                                                </td>-->
-<!--                                            </t>-->
-<!--                                        </tr>-->
+                                        <!--                                            <t t-set="t_total" t-value="0"/>-->
+                                        <!--                                            <t t-set="ta_total" t-value="0"/>-->
+                                        <!--                                            <t t-set="tp_total" t-value="0"/>-->
+                                        <!--                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">-->
+                                        <!--                                                <td class="text-center fw-bold">-->
+                                        <!--                                                    <t t-set="target_val"-->
+                                        <!--                                                       t-value="no_of_months[targets]+'_target'"/>-->
+                                        <!--                                                    <t t-set="tgt_col_total"-->
+                                        <!--                                                       t-value="t_total + (sale_line[target_col] or 0)"/>-->
+                                        <!--                                                </td>-->
+                                        <!--                                                <td class="text-center fw-bold">-->
+                                        <!--                                                    <t t-set="achieve_val"-->
+                                        <!--                                                       t-value="no_of_months[targets]+'_achieve'"/>-->
+                                        <!--                                                    <t t-set="tach_col_total"-->
+                                        <!--                                                       t-value="ta_total + (sale_line[achieve_col] or 0)"/>-->
+                                        <!--                                                </td>-->
+                                        <!--                                                <td class="text-center fw-bold">-->
+                                        <!--                                                    <t t-set="percent_val"-->
+                                        <!--                                                       t-value="no_of_months[targets]+'_percentage'"/>-->
+                                        <!--                                                    <t t-set="percent_col_total"-->
+                                        <!--                                                       t-value="tp_total + (sale_line[percent_val] or 0)"/>-->
+                                        <!--                                                </td>-->
+                                        <!--                                            </t>-->
+                                        <!--                                        </tr>-->
                                     </tbody>
                                 </table>
                             </div>
