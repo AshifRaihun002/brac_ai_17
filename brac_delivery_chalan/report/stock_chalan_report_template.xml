@@ -12,7 +12,7 @@
                                         <div style="display: flex; align-items: center; width: 100%;">
                                             <span style="margin-right: 10px;">From:</span>
                                             <span style="flex-grow: 1; border-bottom: 1px solid black; padding-bottom: 0px;"
-                                                  t-esc="doc.picking_type_id.display_name">
+                                                  t-esc="doc.location_id.display_name">
 
                                             </span>
                                         </div>
@@ -55,7 +55,7 @@
                                                 <t t-esc="line.product_id.display_name"/>
                                                 <t t-esc="line.lot_id.name"/>
                                             </td>
-                                            <td style="border:1px solid #333;">
+                                            <td style="border:1px solid #333; text-align:right;">
                                                 <t t-esc="line.quantity"/>
                                             </td>
                                             <!--                                    <td><t t-esc="line.price_unit or 0.0"/></td>-->
@@ -85,13 +85,20 @@
                                 <!--                                    </tfooter>-->
 
 
-                                <tfooter>
+                                 <tfooter>
                                     <tr>
                                         <td class="colspan-1" colspan="1"
                                             style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: 1px solid #333; border-right: none;">
                                             <span>Grand Total</span>
                                         </td>
-                                        <td class="colspan-3" colspan="3"
+                                        <td style="border-bottom:1px solid black;border-right: none;border-left: none;">
+
+                                        </td>
+                                         <td class="colspan-1" colspan="1"
+                                            style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: 1px solid #333; border-right:1px solid black; text-align:right;">
+                                            <span><t t-esc="sum(line.quantity for line in doc.move_ids_without_package)"/></span>
+                                        </td>
+                                        <td class="colspan-1" colspan="1"
                                             style="border-top: 1px solid #333; border-bottom: 1px solid #333; border-left: none; border-right: none;">
                                             <p style="text-align: right;">Taka</p>
                                         </td>
@@ -133,13 +140,13 @@
                                         <hr style="border: 0; height: 1px; background-color: black; margin: 5px 0;"/>
                                         <h2>Receiving Officer:</h2>
                                         <p>Name:
-                                            <t t-esc="'N/A'"/>
+                                            <t t-esc="''"/>
                                         </p>
                                         <p>Designation:
-                                            <t t-esc="'N/A'"/>
+                                            <t t-esc="''"/>
                                         </p>
                                         <p>Date:
-                                            <t t-esc="doc.scheduled_date.strftime('%d/%m/%Y')"/>
+                                            <t t-esc="''"/>
                                         </p>
                                     </td>
 
@@ -154,13 +161,13 @@
                                         <hr style="border: 0; height: 1px; background-color: black; margin: 5px 0;"/>
                                         <h2>Issuing Officer:</h2>
                                         <p>Name:
-                                            <t t-esc="'N/A'"/>
+                                            <t t-esc="''"/>
                                         </p>
                                         <p>Designation:
-                                            <t t-esc="'N/A'"/>
+                                            <t t-esc="''"/>
                                         </p>
                                         <p>Date:
-                                            <t t-esc="doc.scheduled_date.strftime('%d/%m/%Y')"/>
+                                            <t t-esc="''"/>
                                         </p>
                                     </td>
                                 </tr>
@@ -199,7 +206,7 @@
                                     <td style="width: 30%; text-align: right; padding-top: 40px;">
                                         <span>Date:</span>
                                         <span style="display: inline-block; width: 80px; border-bottom: 1px solid black; margin-left: 5px;">
-                                            <t t-esc="doc.scheduled_date.strftime('%d/%m/%y')"/>
+                                            <t t-esc="doc.date_done.strftime('%d/%m/%y')"/>
                                         </span>
                                     </td>
                                 </tr>
