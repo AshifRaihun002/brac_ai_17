@@ -12,6 +12,7 @@ class SalesRequisitionReportWizard(models.TransientModel):
     to_date = fields.Date(string='To Date', required=True)
     zone_ids = fields.Many2many('misl.zone', string='Zones')
     region_ids = fields.Many2many('misl.region', string='Regions')
+    district_ids = fields.Many2many('misl.district', string='Districts')
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)s')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     remarks = fields.Text(string='Remarks')
@@ -102,6 +103,8 @@ class SalesRequisitionReportWizard(models.TransientModel):
             domain.append(('asc_id.region_id', 'in', self.region_ids.ids))
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
+        if self.district_ids:
+            domain.append(('asc_id', 'in', self.district_ids.ids))
 
         if self.product_category_ids:
             domain.append(('requisition_line_ids.product_id.categ_id', 'in', self.product_category_ids.ids))
@@ -117,10 +120,10 @@ class SalesRequisitionReportWizard(models.TransientModel):
         months_in_range = self._get_months_in_range(self.from_date, self.to_date)
         aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(
             lambda: defaultdict(
-                lambda: defaultdict(lambda: defaultdict(lambda: [0, 0]))))))  # Weekly structure initialized to 0
+                lambda: defaultdict(lambda: defaultdict(lambda: [0, 0, 0, 0]))))))  # Weekly structure initialized to 0
         monthly_totals = defaultdict(
             lambda: defaultdict(lambda: defaultdict(
-                lambda: defaultdict(lambda: defaultdict(lambda: [0, 0])))))
+                lambda: defaultdict(lambda: defaultdict(lambda: [0, 0, 0, 0])))))
         asc_details = {}  # Store details for each ASC to use later
         asc_totals = defaultdict(float)  # Store ASC product totals {asc_name: total_qty}
         region_totals = defaultdict(float)  # Store Region product totals {region: total_qty}
@@ -141,7 +144,7 @@ class SalesRequisitionReportWizard(models.TransientModel):
                     'zone': zone,
                     'region': region,
                     'aisp_id': requisition.aisp_id.id,
-                    'aisp_name':requisition.aisp_id.name,
+                    'aisp_name': requisition.aisp_id.name,
                     'warehouse': warehouse.id,
                     'sales_day': sales_day
                 }
@@ -152,17 +155,23 @@ class SalesRequisitionReportWizard(models.TransientModel):
                         (not self.product_ids or line.product_id in self.product_ids):
                     product_name = line.product_id.name
                     product_qty = line.product_qty
+                    product_received_qty = line.received_qty
+                    product_distributed_qty = line.distribution_qty
                     requisition_date = requisition.requisition_date
 
                     for month_name, (start, end) in months_in_range.items():
                         if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name]:
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name] = [0, 0]
+                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name] = [0, 0, 0, 0]
                         if start <= requisition_date <= end:
                             # Initialize monthly and weekly sales with 0 for all weeks and months
 
                             # For both weekly and monthly reports, accumulate monthly totals
                             monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
                                 0] += product_qty
+                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
+                                2] += product_received_qty
+                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
+                                3] += product_distributed_qty
                             monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
                                 1] += line.product_id.with_context(
                                 from_date=start, to_date=end, warehouse=warehouse.id
@@ -178,6 +187,10 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                 if week_start <= requisition_date <= week_end:
                                     aggregated_data[zone][region][asc_name][month_name][week_key][
                                         product_name][0] += product_qty
+                                    aggregated_data[zone][region][asc_name][month_name][week_key][
+                                        product_name][2] += product_received_qty
+                                    aggregated_data[zone][region][asc_name][month_name][week_key][
+                                        product_name][3] += product_distributed_qty
                                     aggregated_data[zone][region][asc_name][month_name][week_key][
                                         product_name][1] += line.product_id.with_context(
                                         from_date=start, to_date=end, warehouse=warehouse.id
@@ -236,7 +249,9 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                         'region_product_quantity': region_totals[region],  # Total for Region
                                         'zone_product_quantity': zone_totals[zone],  # Total for Zone
                                         'product_qty': product_qty[0],
-                                        'stock_qty': product_qty[1]
+                                        'stock_qty': product_qty[1],
+                                        'received_qty': product_qty[2],
+                                        'distributed_qty': product_qty[3]
                                     }
                                     final_report_data.append(row)
                                     serial_no += 1
@@ -258,7 +273,9 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                     'month': month_name,
                                     'product_name': product_name,
                                     'product_qty': product_qty[0],
-                                    'stock_qty': product_qty[1]
+                                    'stock_qty': product_qty[1],
+                                    'received_qty': product_qty[2],
+                                    'distributed_qty': product_qty[3]
                                 }
                                 x += product_qty[0]
                                 final_report_data.append(row)
@@ -313,20 +330,20 @@ class SalesRequisitionReportWizard(models.TransientModel):
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
         if self.report_type == 'monthly':
-        # if self.report_type == 'monthly' and self.requisition_type:
+            # if self.report_type == 'monthly' and self.requisition_type:
             report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
         elif self.report_type == 'weekly':
-        # elif self.report_type == 'weekly' and self.requisition_type:
+            # elif self.report_type == 'weekly' and self.requisition_type:
             report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
     def print_pdf_report(self):
         if self.report_type == 'monthly':
-        # if self.report_type == 'monthly' and self.requisition_type:
+            # if self.report_type == 'monthly' and self.requisition_type:
             report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
@@ -334,7 +351,7 @@ class SalesRequisitionReportWizard(models.TransientModel):
             return report.report_action(self)
 
         elif self.report_type == 'weekly':
-        # elif self.report_type == 'weekly' and self.requisition_type:
+            # elif self.report_type == 'weekly' and self.requisition_type:
             report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
