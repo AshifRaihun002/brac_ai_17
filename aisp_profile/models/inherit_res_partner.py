@@ -102,7 +102,7 @@ class AISP(models.Model):
         ('inactive', 'Inactive'),
         ('drop_out', 'Drop Out'),
         ('terminated', 'Terminated'),
-    ], string='Status', default='active', tracking=True)
+    ], string='Status', default='selection', tracking=True)
     aisp_dls_id = fields.Char(string='AISP DLS ID')
     date_of_joining = fields.Date(string='Date of Joining', compute='_compute_sale_date')
     date_of_closing_aie = fields.Date(string='Date of Closing with AIE')

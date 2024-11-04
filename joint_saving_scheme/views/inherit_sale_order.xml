@@ -18,8 +18,8 @@
             </xpath>
         </field>
     </record>
-    <record id="view_order_tree_with_insurance" model="ir.ui.view">
-        <field name="name">jss.sale.order.tree.view.with_insurance</field>
+    <record id="view_order_tree_with_jss" model="ir.ui.view">
+        <field name="name">jss.sale.order.tree.view.with_jss</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.sale_order_tree"/>
         <field name="arch" type="xml">
