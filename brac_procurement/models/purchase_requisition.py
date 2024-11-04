@@ -804,7 +804,8 @@ class PurchaseRequisition(models.Model):
                 # Create the approval history record
                 self.env['req.approval.history'].create(history_data)
                 # send mail to next approver
-                self.action_send_email()
+                if next_stage.is_email_send:
+                    self.action_send_email()
 
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
@@ -819,7 +820,8 @@ class PurchaseRequisition(models.Model):
                 record.line_ids.state = 'done'
                 self.env['req.approval.history'].create(history_data)
                 # send mail to next approver
-                self.action_send_email()
+                if next_stage.is_email_send:
+                    self.action_send_email()
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))

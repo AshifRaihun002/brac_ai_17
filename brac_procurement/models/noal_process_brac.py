@@ -1,12 +1,12 @@
+import re
 import base64
 from datetime import datetime
 from base64 import b85decode
-from odoo import models
-
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
+from ..utils import utils
 
 
 class NoalTemplate(models.Model):
@@ -16,13 +16,6 @@ class NoalTemplate(models.Model):
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
     company_id = fields.Many2one('res.company', string='Select Company')
-    noal_template_type = fields.Selection([
-        ('qm', "QM"),
-        ('ltm', "LTM"),
-        ('dd', "DD"),
-        ('dp', "DP"),
-        ('fp', "FP"),
-    ], default='ltm', string="NOAL Template Type", required=True)
     noal_template = fields.Html('NOAL Template', help="This field is used to set NOAL Template", store=True)
 
 
@@ -63,16 +56,18 @@ class NotificationAwardLetter(models.Model):
         ('reject', "Rejected"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
 
+    noal_template_id = fields.Many2one('noal.template', string="NOAL Template")
     template_doc = fields.Html('NOAL Dcoument', help="This field is used to set NOAL Template", store=True)
+    default_percentage = fields.Boolean(string='Default Percentage', default=False)
+    percentage = fields.Float(string="Percentage", default=5.00)
+    grand_total = fields.Float(string="Grand Total", compute="_get_grand_tatal_amount")
+    grand_total_percentage = fields.Float(string="Grand Total Percentage")
+    assign_employee_id = fields.Many2one('hr.employee', string="Assign Person")
 
-    # def create(self, vals):
-    #     # Generate the sequence number
-    #     if vals.get('name', '/') == '/':
-    #         requested_date = datetime.today().date()
-    #         new_seq = self.env['ir.sequence'].next_by_code('notification.award.letter', requested_date) or '/'
-    #         # Add your custom string to the sequence number
-    #         custom_string = 'NOAL-'  # Example custom string
-    #         vals['name'] = new_seq
+    def _get_grand_tatal_amount(self):
+        for rec in self:
+            rec.grand_total = sum(line.grand_total for line in rec.line_ids)
+            rec.grand_total_percentage = rec.grand_total*(rec.percentage/100)
 
     @api.model
     def create(self, vals):
@@ -87,38 +82,6 @@ class NotificationAwardLetter(models.Model):
         notificatio_award = super(NotificationAwardLetter, self).create(vals)
 
         return notificatio_award
-
-    # def action_send_email(self):
-    #     self.ensure_one()
-    #     template = self.env.ref('brac_procurement.notification_award_letter_email_template')
-    #     if not template:
-    #         raise UserError("Email template not found!")
-    #
-    #     # Send email
-    #     template.send_mail(self.id, force_send=True)
-    #     self.state = 'accept'
-    #     # Compose the context for the email compose wizard
-    #     context = dict(self.env.context or {})
-    #     context.update({
-    #         'default_model': 'notification.award.letter',
-    #         'default_res_ids': self.ids,
-    #         'default_template_id': template.id,
-    #         'default_composition_mode': 'comment',
-    #         'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature",
-    #         'mark_rfq_as_sent': True,
-    #     })
-    #
-    #     # Define the action for opening the email compose wizard
-    #     return {
-    #         'name': 'Compose Email',
-    #         'type': 'ir.actions.act_window',
-    #         'view_mode': 'form',
-    #         'res_model': 'mail.compose.message',
-    #         'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
-    #         'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
-    #         'target': 'new',
-    #         'context': context,
-    #     }
 
     def action_send_email(self):
         self.ensure_one()
@@ -188,6 +151,29 @@ class NotificationAwardLetter(models.Model):
             'context': context,
         }
 
+    """HTML template replace with dynamic value"""
+    @api.onchange('noal_template_id')
+    def render_template(self):
+        """Method to extract placeholders, find corresponding field values, and replace them."""
+        for record in self:
+            noal_template = record.noal_template_id.noal_template or ""
+
+            # Find all placeholders of the form {{object.field_name}} in the template
+            placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', noal_template)
+
+            # Iterate over placeholders and replace them with corresponding field values
+            for placeholder in placeholders:
+                # call function for get record field value
+                field_value = utils.get_model_field_value(record, placeholder)
+
+                # Replace the placeholder with the actual field value
+                noal_template = noal_template.replace(f'{{{{object.{placeholder}}}}}', str(field_value))
+
+            # Save the rendered template to the 'rendered_template' field
+            record.template_doc = noal_template
+
+    """HTML template replace with dynamic value"""
+
 
 class NotificationAwardLetterLine(models.Model):
     _name = 'notification.award.letter.line'
@@ -196,19 +182,9 @@ class NotificationAwardLetterLine(models.Model):
 
     notification_aw_id = fields.Many2one(
         comodel_name='notification.award.letter',
-        string="NOAL Ref",
-        required=True,
-        ondelete='cascade',
-        index=True,
-        copy=False
+        string="NOAL Ref", required=True,
+        ondelete='restrict', index=True, copy=False
     )
-    # lot_number = fields.Char(
-    #     string='Lot Number',
-    #     readonly=True,
-    #     compute='_compute_lot_number',
-    #     store=True
-    # )
-
     lot_number = fields.Char(string='Lot Number')
     lot_id = fields.Many2one('request.for.quotation.line', string='LOT', domain="""[('id', 'in', rfq_line_ids)]""")
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
@@ -226,7 +202,6 @@ class NotificationAwardLetterLine(models.Model):
     grand_total = fields.Float(string="Grand Total(subtotal+other cost)", compute='_compute_grand_total', tracking=True)
     remarks = fields.Text(translate=True)
 
-
     def _compute_display_name(self):
         for rec in self:
             rec.display_name = f"{rec.lot_id.lot_number} - {rec.product_id.name}"
@@ -240,13 +215,6 @@ class NotificationAwardLetterLine(models.Model):
                     lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
-    # @api.depends('order_id.rfq_id')
-    # def compute_rfq_lines(self):
-    #     for rec in self:
-    #         rec.rfq_line_ids = list(
-    #             set(rec.order_id.rfq_id.line_ids.mapped('id')) -
-    #             set(rec.order_id.order_line.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
-    #         )
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
         for line in self:
@@ -275,20 +243,3 @@ class NotificationAwardLetterLine(models.Model):
 
     def _default_currency_id(self):
         return self.env.user.company_id.currency_id
-
-
-# class MailComposeMessageCustom(models.TransientModel):
-#     _inherit = 'mail.compose.message'
-#
-#     def send_mail(self, auto_commit=False):
-#         # Call the original send_mail function to send the email
-#         res = super(MailComposeMessageCustom, self).send_mail(auto_commit=auto_commit)
-#
-#         # Check if this email was for a notification award letter and if it was sent
-#         if self.env.context.get('notification_award_letter_id'):
-#             notification_id = self.env.context['notification_award_letter_id']
-#             notification_record = self.env['notification.award.letter'].browse(notification_id)
-#             if notification_record:
-#                 notification_record.mark_as_sent()  # Update the state of the notification award letter
-#
-#         return res

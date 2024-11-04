@@ -731,3 +731,20 @@ class PurchaseDeliverySchedule(models.Model):
                 line.uom_id = line.product_id.uom_id.id
             else:
                 line.uom_id = False
+
+    def delivery_schedule_time_extension_wizard(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Delivery Time Extension'),
+            'res_model': 'po.delivery.schedule.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_purchase_id': self.purchase_id.id,
+                'default_delivery_schedule_id': self.id,
+                'default_po_line_id': self.purchase_order_line.id,
+                'default_po_receive_date': self.date,
+            },
+        }

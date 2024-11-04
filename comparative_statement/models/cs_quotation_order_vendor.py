@@ -12,6 +12,7 @@ class QOVendor(models.Model):
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
     product_id = fields.Many2one('product.product', string='Product')
     specification = fields.Text(string='Specification')
+    vendor_specification = fields.Text(string='Vendor Specification')
     product_qty = fields.Float(string='Quantity', digits='Product Unit of Measure', required=True)
     unit_of_measure = fields.Many2one('uom.uom', string='Unit of Measure')
     price_unit = fields.Float(string='Unit Price', required=True)
@@ -60,15 +61,6 @@ class QOVendor(models.Model):
             else:
                 rec.status = None
 
-    # @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
-    # def _check_requisition_amount(self):
-    #     for rec in self:
-    #         if rec.requisition_line_id:
-    #             if rec.price_unit > rec.requisition_line_id.price_unit:
-    #                 raise ValidationError(_(
-    #                     'Quotation Order Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
-    #                         rec.product_id.display_name)))
-
     def _compute_display_name(self):
         for rec in self:
             rec.display_name = f"{rec.lot_id.lot_number} - {rec.product_id.name}"
@@ -81,18 +73,6 @@ class QOVendor(models.Model):
                 set(rec.cs_quotation_order_ids.qo_vender_ids.filtered(
                     lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
-
-    # @api.onchange('lot_id')
-    # def onchange_lot_id(self):
-    #
-    #     for line in self:
-    #         line.product_id = line.lot_id.product_id
-    #         line.specification = line.lot_id.specification
-    #         line.product_qty = line.lot_id.product_uom_qty
-    #         line.unit_of_measure = line.lot_id.uom_id.id
-    #         line.price_unit = line.lot_id.price_unit
-    #         line.price_subtotal = line.product_qty * line.price_unit
-    #         line.requisition_line_id = line.lot_id.requisition_line_id.id
 
     @api.onchange('price_unit')
     def onchange_price_subtotal(self):
