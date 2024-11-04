@@ -31,8 +31,7 @@
                                     </td>
                                 </tr>
                             </table>
-                            <table class="table table-bordered"
-                                   style="width: 100% padding-top:50px;border-collapse: collapse;padding-bottom:0px;">
+                            <table class="table table-sm o_main_table" style="border-collapse: collapse; width: 100%; padding-top:20px;">
                                 <thead class="text-center" style="color: black;">
                                     <tr>
                                         <th style="border:1px solid #333;">Sl. No.</th>
