@@ -31,7 +31,7 @@ class AdvanceWizard(models.TransientModel):
     report_type = fields.Selection([
         ('date_range', 'Date Range'),
         ('month', 'Month')
-    ], string='Report Type', default='date_range', required=True)
+    ], string='Report Type', default='month', required=True)
 
     from_date = fields.Date(string='From Date')
     to_date = fields.Date(string='To Date')
@@ -146,3 +146,10 @@ class AdvanceWizard(models.TransientModel):
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
             return action
+
+        # elif self.report_type == 'date_range':
+        #     report = self.env.ref("advance_for_aisp.action_brac_advance_daily_report_xlxs")
+        #     data = self.action_fetch_data()
+        #     action = report.report_action(self, data)
+        #     action.update({'close_on_report_download': True})
+        #     return action
