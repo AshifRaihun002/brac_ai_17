@@ -52,18 +52,18 @@
                     </group>
                     <notebook>
                         <page string="Quotation">
-                            <field name="qo_vender_ids" readonly="state in ('done', 'confirm', 'cancel')">
-                                <tree editable="bottom">
+                            <field name="qo_vender_ids" readonly="state in ('done', 'cancel')">
+                                <tree editable="bottom" >
                                     <field name="rfq_id" column_invisible="1"/>
                                     <field name="rfq_line_ids" column_invisible="1"/>
                                     <field name="requisition_line_id" column_invisible="1"/>
-                                    <field name="lot_id" required="1"/>
+                                    <field name="lot_id" readonly="1" force_save="1"/>
                                     <field name="product_id" readonly="1" force_save="1"/>
                                     <field name="specification" readonly="1" force_save="1"/>
                                     <field name="vendor_specification" optional="hide"/>
-                                    <field name="product_qty"/>
+                                    <field name="product_qty" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
                                     <field name="unit_of_measure" readonly="1" force_save="1"/>
-                                    <field name="price_unit" readonly="parent.state != 'draft'"/>
+                                    <field name="price_unit" readonly="parent.state in ('done', 'cancel')" force_save="1"/>
                                     <field name="vat_and_ait"/>
                                     <field name="price_subtotal" readonly="1" force_save="1"/>
                                     <field name="status"/>
