@@ -42,6 +42,7 @@ class RFQOrders(models.Model):
                     'expected_delivery_date': qol.cs_quotation_order_ids.expected_delivery_date,
                     'payment_terms': qol.cs_quotation_order_ids.payment_terms,
                     'vat_and_ait': qol.vat_and_ait,
+                    'vendor_specification': qol.vendor_specification,
                     'price_unit': qol.price_unit,
                     'price_subtotal': qol.price_subtotal,
                     'product_qty': rfq_line.product_uom_qty,
