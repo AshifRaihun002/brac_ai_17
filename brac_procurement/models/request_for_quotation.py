@@ -7,6 +7,8 @@ from odoo.http import request
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
+from ..utils import utils
+
 
 class RequestForQuotationLine(models.Model):
     _name = 'request.for.quotation.line'
@@ -517,18 +519,6 @@ class RequestForQuotation(models.Model):
                 rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
                                                                 limit=1).id
 
-    # @api.onchange('terms_condition_id')
-    # def update_description(self):
-    #     for record in self:
-    #         if record.terms_condition_id:
-    #             # Directly access the related terms and conditions text
-    #             record.description = record.terms_condition_id.brac_terms_condition or ""
-    #             record.subject = record.terms_condition_id.subject or ""
-    #             record.body = record.terms_condition_id.body or ""
-    #         else:
-    #             record.description = ""
-    #             record.subject = ""
-
     @api.depends('terms_condition_id', 'terms_condition_id.brac_terms_condition', 'terms_condition_id.subject',
                  'terms_condition_id.body')
     def update_description(self):
@@ -853,44 +843,6 @@ class RequestForQuotation(models.Model):
                 """
         return table_header + table_rows + table_footer
 
-    def _get_field_value(self, obj, field_path):
-        """
-        Traverse and get field values even for nested relational fields like
-        `line_ids.product_id.name`.
-        """
-        fields_chain = field_path.split('.')
-        current_value = obj
-
-        for field_name in fields_chain:
-            if isinstance(current_value, models.Model):
-                # Handle One2many and Many2many fields
-                if hasattr(current_value, field_name):
-                    next_value = getattr(current_value, field_name)
-                    if isinstance(next_value, (list, models.Model)):
-                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
-                            # If the field is a One2many or Many2many relation, recursively get the value
-                            current_value = ', '.join([
-                                str(self._get_field_value(record,
-                                                          '.'.join(fields_chain[fields_chain.index(field_name) + 1:])))
-                                for record in next_value
-                            ])
-                            break
-                        else:
-                            # Handle non-model list fields, if necessary
-                            current_value = ', '.join(map(str, next_value))
-                    else:
-                        current_value = next_value
-                else:
-                    current_value = ''
-                    break
-            elif hasattr(current_value, field_name):
-                current_value = getattr(current_value, field_name)
-            else:
-                current_value = ''
-                break
-
-        return current_value
-
     @api.onchange('brac_tender_template_id')
     def update_template(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""
@@ -905,7 +857,7 @@ class RequestForQuotation(models.Model):
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
-                field_value = self._get_field_value(record, placeholder)
+                field_value = utils.get_model_field_value(record, placeholder)
 
                 # Replace the placeholder with the actual field value
                 template_string = template_string.replace(
@@ -937,7 +889,7 @@ class RequestForQuotation(models.Model):
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
-                field_value = self._get_field_value(record, placeholder)
+                field_value = utils.get_model_field_value(record, placeholder)
 
                 # Replace the placeholder with the actual field value
                 template_string = template_string.replace(
@@ -956,14 +908,6 @@ class RequestForQuotation(models.Model):
             record.description = template_string
 
     """HTML template replace with dynamic value"""
-
-    # @api.onchange('brac_tender_template_id')
-    # def update_tender_type(self):
-    #     for record in self:
-    #         if record.brac_tender_template_id:
-    #             record.tender_type = record.brac_tender_template_id.tender_template_type or ""
-    #         else:
-    #             record.tender_type = ""
 
 
 class TenderCommitteeFormation(models.Model):
