@@ -52,7 +52,9 @@
                                             </td>
                                             <td style="border:1px solid #333;">
                                                 <t t-esc="line.product_id.display_name"/>
-                                                <t t-esc="line.lot_id.name"/>
+                                                <t t-if="line.lot_id.name">
+                                                     <t t-esc="line.lot_id.name"/>
+                                                </t>
                                             </td>
                                             <td style="border:1px solid #333; text-align:right;">
                                                 <t t-esc="line.quantity"/>
@@ -61,7 +63,7 @@
                                             <td style="border:1px solid #333;"></td>
                                             <!--                                    <td><t t-esc="line.price_unit * line.product_uom_qty or 0.0"/></td>-->
                                             <td style="border:1px solid #333;"></td>
-                                            <td style="border:1px solid #333;"></td>
+                                            <td style="border:1px solid #333;"><t t-esc="line.move_id.remarks"/></td>
                                             <!--                                <td><t t-esc="line.note or ''"/></td> &lt;!&ndash; Placeholder for remarks &ndash;&gt;-->
                                         </tr>
                                     </t>
@@ -112,8 +114,7 @@
 
                             </table>
                             <div class="row" style="padding-top:0px;">
-                                <p style="padding-top:0px;">Received the above-mentioned articles in good order &amp;
-                                    condition.
+                                <p style="padding-top:0px;"><t t-esc="doc.note"/>
                                 </p>
                             </div>
                             <!--                                <div class="row">-->
@@ -205,7 +206,9 @@
                                     <td style="width: 30%; text-align: right; padding-top: 40px;">
                                         <span>Date:</span>
                                         <span style="display: inline-block; width: 80px; border-bottom: 1px solid black; margin-left: 5px;">
-                                            <t t-esc="doc.date_done.strftime('%d/%m/%y')"/>
+                                           <t t-if="doc.date_done">
+                                                 <t t-esc="doc.date_done.strftime('%d/%m/%y')"/>
+                                           </t>
                                         </span>
                                     </td>
                                 </tr>
