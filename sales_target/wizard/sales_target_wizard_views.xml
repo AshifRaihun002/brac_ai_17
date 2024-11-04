@@ -7,6 +7,7 @@
                 <group>
                     <group string="Report Details">
                         <field name="report_type" required="1"/>
+                        <!--                        <field name="asc_type" required="1"/>-->
                         <field name="asc_type" required="1"/>
                         <field name="fiscal_year" required="1"/>
                         <field name="month_selection" widget="many2many_tags"/>
@@ -29,13 +30,12 @@
                 </group>
 
                 <footer>
-<!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                     <button name="preview_pdf_taget_achieve" string="Preview Sales vs Target" type="object"
-                            class="btn-secondary"/>
+                            class="btn-secondary" invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
                     <button name="print_pdf_taget_achieve" string="Print Sales vs Target" type="object"
-                            class="btn-info"/>
-                    <button name="print_excel_taget_achieve" string="Print Excel Report" type="object"
-                            class="btn-warning"/>
+                            class="btn-info" invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
+                    <button name="print_excel_taget_achieve" string="Download Excel Report" type="object"
+                            class="btn-warning" invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

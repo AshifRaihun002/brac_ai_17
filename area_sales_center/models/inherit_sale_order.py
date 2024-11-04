@@ -5,9 +5,20 @@ class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', compute='_compute_asc',
-                             help="Area Sales Center(ASC)", readonly=False, store=True)
+                             help="Area Sales Center(ASC)", readonly=False, store=True, precompute=True)
+
+    district_id = fields.Many2one('misl.district', string='Region', related='asc_id.district_id', store=True)
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
+
+    @api.depends('user_id', 'company_id', 'asc_id', 'partner_id')
+    def _compute_warehouse_id(self):
+        res = super()._compute_warehouse_id()
+        for order in self:
+            if order.asc_id:
+                order.warehouse_id = order.asc_id.warehouse_id
+        return res
 
     def _compute_asc(self):
         user = self.env.user
@@ -36,13 +47,17 @@ class SaleReportInherit(models.Model):
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', help="Area Sales Center(ASC)",
                              readonly=True)
-    region_id = fields.Many2one('misl.region', string='Region', readonly=True)
+    district_id = fields.Many2one('misl.district', string='Region', related='asc_id.district_id', store=True)
+    region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', readonly=True)
 
     def _select_additional_fields(self):
         res = super()._select_additional_fields()
         res['asc_id'] = "s.asc_id"
+        res['district_id'] = "s.district_id"
         res['region_id'] = "s.region_id"
+        res['roadmap_id'] = "s.roadmap_id"
         res['zone_id'] = "s.zone_id"
         return res
 
@@ -50,6 +65,8 @@ class SaleReportInherit(models.Model):
         res = super()._group_by_sale()
         res += """,
             s.asc_id,
+            s.district_id,
             s.region_id,
+            s.roadmap_id,
             s.zone_id"""
         return res
