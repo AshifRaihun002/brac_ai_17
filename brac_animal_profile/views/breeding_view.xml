@@ -7,7 +7,7 @@
             <form>
                 <header>
                     <button name="button_create_calf" type="object" string="Create Calf" class="btn-success"
-                            invisible="calf_animal_id != False"
+                            invisible="calf_count != 0"
                             confirm="Are you sure want to create a calf?"/>
                 </header>
                 <sheet>
@@ -17,13 +17,27 @@
                         </h1>
                     </div>
 
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_calves" type="object" class="oe_stat_button" icon="fa-github-alt"
+                                invisible="calf_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="calf_count"/>
+                                </span>
+                                <span class="o_stat_text">Calves</span>
+                            </div>
+                        </button>
+                    </div>
+
                     <group>
                         <group string="General Information">
-                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}" required="1"/>
-                            <field name="animal_id" domain="[('animal_type', 'in', ('bull_mother', 'buck_mother')), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                   required="1"/>
+                            <field name="animal_id"
+                                   domain="[('animal_type', 'in', ('bull_mother', 'buck_mother')), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
                                    string="Bull / Buck Mother" options="{'no_create_edit': True, 'no_create':True}}"/>
                             <field name="animal_name"/>
-                            <field name="calf_animal_id" readonly="1"/>
+                            <!--                            <field name="calf_animal_id" readonly="1"/>-->
                             <field name="mark_as_repeat_breeder"/>
                         </group>
                     </group>
@@ -36,17 +50,29 @@
                                     <field name="eligible_for_ai" widget="boolean_toggle"/>
                                     <field name="type" required="1"/>
                                     <field name="bull_id" domain="[('animal_type', '=', 'bull')]"
-                                           options="{'no_create_edit': True, 'no_create':True}}" invisible="type != 'ai'"/>
+                                           options="{'no_create_edit': True, 'no_create':True}}"
+                                           invisible="type != 'ai'"/>
                                     <field name="sier_blood_percentage_id" invisible="type != 'ai'"/>
                                     <field name="product_id"
-                                           options="{'no_create_edit': True, 'no_create':True}}" invisible="type != 'ai'"/>
-                                    <field name="straw_lot_id" options="{'no_create_edit': True, 'no_create':True}}" invisible="type != 'ai'"/>
+                                           options="{'no_create_edit': True, 'no_create':True}}"
+                                           invisible="type != 'ai'"/>
+                                    <field name="straw_lot_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                           invisible="type != 'ai'"/>
                                     <field name="heat_result" invisible="type != 'check_heat'"/>
                                     <field name="pregnancy_result" invisible="type != 'test_pregnancy'"/>
-                                    <field name="expected_delivery_date" invisible="type not in ('test_pregnancy', 'delivery')"/>
-                                    <field name="dry_phase_date" invisible="type not in ('test_pregnancy', 'delivery')"/>
-                                    <field name="actual_delivery_date" invisible="type not in ('test_pregnancy', 'delivery')"/>
+                                    <field name="expected_delivery_date"
+                                           invisible="type not in ('test_pregnancy', 'delivery')"/>
+                                    <field name="dry_phase_date"
+                                           invisible="type not in ('test_pregnancy', 'delivery')"/>
+                                    <field name="actual_delivery_date"
+                                           invisible="type not in ('test_pregnancy', 'delivery')"
+                                           required="type == 'delivery'"/>
                                     <field name="calving_ease" invisible="type != 'delivery'"/>
+                                    <field name="birth_weight" invisible="type != 'delivery'"
+                                           required="type == 'delivery'"/>
+                                    <field name="gender" invisible="type != 'delivery'" required="type == 'delivery'"/>
+                                    <field name="number_of_calves" invisible="type != 'delivery'"
+                                           required="type == 'delivery'"/>
                                     <field name="remarks"/>
                                     <button name="button_ai_done" type="object" class="btn-info" string="AI Done"
                                             invisible="type != 'ai'"/>

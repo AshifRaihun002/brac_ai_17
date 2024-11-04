@@ -32,6 +32,15 @@ class BreedingLine(models.Model):
                                      ('c_section', 'C Section')], string="Calving Ease")
     picking_id = fields.Many2one('stock.picking', string="Picking")
     dry_phase_date = fields.Date(string="Dry Phase Date", help="Dry Phase Date of the Animal")
+    birth_weight = fields.Float(string="Weight", help="Birth Weight of the Animal")
+    gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", help="Gender of the Animal")
+    number_of_calves = fields.Integer(string="Number of Calves", help="Number of Calves born", default=1)
+
+    @api.constrains('number_of_calves')
+    def _check_number_of_calves(self):
+        for rec in self:
+            if rec.type == 'delivery' and rec.number_of_calves <= 0:
+                raise UserError(_("Number of Calves must be greater than 0!"))
 
     @api.onchange('pregnancy_result')
     def _onchange_pregnancy_result(self):
