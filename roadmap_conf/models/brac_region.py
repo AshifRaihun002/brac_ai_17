@@ -1,6 +1,16 @@
 from odoo import models, fields, api
 
 
+class RoadmapReg(models.Model):
+    _inherit = 'misl.roadmap'
+
+    region_ids = fields.One2many('misl.region', 'roadmap_id', string='regions')
+    region_count = fields.Integer('Number of Region', compute='_compute_region_count')
+
+    @api.depends('region_ids')
+    def _compute_region_count(self):
+        for rec in self:
+            rec.region_count = len(rec.region_ids.ids)
 class BracRegion(models.Model):
     _name = 'misl.region'
     _description = 'Region configuration in roadmap_conf'

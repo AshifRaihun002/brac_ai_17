@@ -16,23 +16,62 @@ class SalesRequisitionLine(models.Model):
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
     product_id = fields.Many2one('product.template', string="Product", required=False)
     product_variant_id = fields.Many2one('product.product', string="Product", required=False)
-    product_specification = fields.Char(string="Specification")
+    product_specification = fields.Char(string="Product Specification",
+                                        related="product_variant_id.product_specification")
     # product_uom_qty = fields.Float(string="Quantity", required=True)
-    product_qty = fields.Float('Quantity', digits='Product Unit of Measure', default=1.0, store=True, readonly=False,
+    product_qty = fields.Float('Demand Quantity', digits='Product Unit of Measure', default=1.0, store=True,
+                               readonly=False,
                                required=True)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
+    product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
     distribution_qty = fields.Float('Distributed Quantity', readonly=True)
     received_qty = fields.Float('Received Quantity', compute='compute_received_quantity')
     remaining_qty = fields.Float('Distribution Remaining Quantity', compute='_compute_remaining_qty', store=True)
     stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
+    today_stock = fields.Float(string="Current Stock", readonly=True)
 
+    @api.depends('requisition_id.type')
+    def _compute_product_domain(self):
+        for rec in self:
+            if rec.requisition_id.type == 'semen_requisition':
+                rec.product_domain = [('is_eligible_jss', '=', True), ('is_animal_product', '=', False),
+                                      ('is_vehicle_cost', '=', False), ('is_driver_cost', '=', False),
+                                      ('is_insurance', '=', False), ('is_ln2_product', '=', False),
+                                      ('is_semen_container', '=', False)]
+            elif rec.requisition_id.type == 'material_non_saleable':
+                rec.product_domain = [('sale_ok', '=', False), ('is_animal_product', '=', False),
+                                      ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
+                                      ('is_driver_cost', '=', False)]
+            else:
+                rec.product_domain = [('sale_ok', '=', True), ('is_animal_product', '=', False),
+                                      ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
+                                      ('is_vehicle_cost', '=', False)]
+
+    @api.onchange('product_id', 'requisition_id.asc_id')
+    def _compute_today_stock(self):
+        for line in self:
+            # Ensure we have a product and an ASC linked to a warehouse
+            if line.product_id and line.requisition_id.asc_id:
+                # Get the ASC's warehouse, assuming you have a field in ASC model linking to a warehouse
+                warehouse = line.requisition_id.asc_id.warehouse_id  # Replace 'warehouse_id' if field name differs
+
+                # If the ASC has a warehouse associated
+                if warehouse:
+                    stock = line.product_id.with_context(
+                        {"to_date": fields.Date.today(), 'warehouse': warehouse.id}, ).qty_available
+                    # Get today's stock quantity from stock.quant based on warehouse and produc
+                    line.today_stock = stock if stock else 0.0
+                else:
+                    line.today_stock = 0.0  # No warehouse associated
+            else:
+                line.today_stock = 0.0  # No product or ASC associated
 
     @api.depends('stock_move_ids')
     def compute_received_quantity(self):
         for rec in self:
-            rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state=='done')
+            rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state == 'done')
 
     @api.depends('product_qty', 'distribution_qty')
     def _compute_remaining_qty(self):
@@ -95,8 +134,10 @@ class SalesRequisition(models.Model):
                                      copy=False)
     name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
                        copy=False)
+    requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user, )
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", ondelete='restrict',
                              tracking=True)
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='restrict', domain="""[('asc_id', '=', asc_id)]""",
                               tracking=True)
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
@@ -107,13 +148,13 @@ class SalesRequisition(models.Model):
     received_amount = fields.Float(string="Received Amount", tracking=True)
     remaining_amount = fields.Float(string="Remaining Amount", compute='compute_remaining_amount')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
-    # total_semen = fields.Integer(string="Total Semen", compute='_compute_total_amount', store=True, readonly=True)
+    total_semen = fields.Integer(string="Total Semen", compute='_compute_total_semen', store=True, readonly=True)
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
 
     type = fields.Selection([('semen_requisition', 'Semen Requisition'),
                              ('material_saleable', 'Material Saleable'),
                              ('material_non_saleable', 'Material Non Saleable')],
-                            string="Type", required=True, default='material_saleable', readonly=True)
+                            string="Type", required=True, readonly=False)
 
     sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
                                               tracking=True)
@@ -220,9 +261,17 @@ class SalesRequisition(models.Model):
     def _compute_total_amount(self):
         for rec in self:
             rec.total_amount = sum(line.price_subtotal for line in rec.requisition_line_ids)
+
         # for record in self:
         #     record.total_amount = sum(
         #         line.product_id.lst_price * line.product_qty for line in record.requisition_line_ids)
+
+    @api.depends('requisition_line_ids.product_id')
+    def _compute_total_semen(self):
+        for rec in self:
+            product_qtys = [line.product_qty for line in rec.requisition_line_ids if
+                            line.product_id.is_eligible_jss]
+            rec.total_semen = sum(product_qtys)
 
     @api.depends('total_amount')
     def compute_remaining_amount(self):
@@ -428,7 +477,8 @@ class SalesRequisition(models.Model):
                 'product_uom_qty': line.product_qty,
                 'quantity': line.product_qty,
                 'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
-                'location_dest_id': line.requisition_id.asc_id.warehouse_id.lot_stock_id.id
+                'location_dest_id': line.requisition_id.asc_id.warehouse_id.lot_stock_id.id,
+                'requisition_line_id': line.id,
             }) for line in self.requisition_line_ids]
 
             picking_vals = {

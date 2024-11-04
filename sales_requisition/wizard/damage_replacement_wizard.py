@@ -109,3 +109,10 @@ class DamageReplacementReportWizard(models.TransientModel):
         data = self.action_fetch_data()
         # return report.report_action(self, data=data)
         return report.report_action(self)
+
+    def download_dmg_repl_ret_report(self):
+        report = self.env.ref("sales_requisition.damage_replacement_report_xl_action")
+        data = self.action_fetch_data()
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
