@@ -66,7 +66,7 @@ class FrameworkAgreement(models.Model):
 
     line_ids = fields.One2many(
         comodel_name='framework.agreement.line', inverse_name='fp_id',
-        string="FP Line", copy=True, auto_join=True, tracking=True
+        string="FP Line", copy=True, auto_join=True, tracking=True, ondelete='cascade'
     )
 
     fp_template_id = fields.Many2one(
@@ -148,6 +148,16 @@ class FrameworkAgreement(models.Model):
             'domain': [('framework_agreement_id.id', '=', self.id)],
             'context': "{'create': False}"
         }
+
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name
+        self.mapped('line_ids').unlink()
+
+        return super(FrameworkAgreement, self).unlink()
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -538,7 +548,7 @@ class FrameworkAgreementLine(models.Model):
         comodel_name='framework.agreement',
         string="Framework Agreement",
         required=True,
-        ondelete='cascade',
+        ondelete='restrict',
         index=True,
         copy=False
     )
@@ -585,6 +595,15 @@ class FrameworkAgreementLine(models.Model):
             line.specification = line.lot_id.specification
             line.price_unit = line.lot_id.price_unit
 
+    def unlink(self):
+        for record in self:
+            if record.fp_id.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name for the One2many relationship
+        self.mapped('line_ids').unlink()
+
+        return super(FrameworkAgreementLine, self).unlink()
 
 class FrameworkApproval(models.Model):
     _name = 'fp.approval.history'

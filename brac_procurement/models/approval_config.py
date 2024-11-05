@@ -1,7 +1,7 @@
 from odoo import models, fields, api, _
 
 
-class ApprovalLine(models.Model):
+class ApprovalConfig(models.Model):
     _inherit = 'approval.config'
 
     approval_type = fields.Selection(
@@ -13,7 +13,4 @@ class ApprovalLine(models.Model):
 class ApprovalLine(models.Model):
     _inherit = 'approval.line'
 
-    is_email_send = fields.Boolean(
-        string="Email Send",
-        default=False
-    )
+
