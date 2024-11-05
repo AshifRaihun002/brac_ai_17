@@ -24,7 +24,7 @@
                                 invisible="state in ('approved', 'canceled')" class="btn-danger"/>
 
                         <field name="state" widget="statusbar"/>
-                        <field name="approval_stage_id" widget="statusbar"/>
+                        <field name="approval_stage_id" widget="statusbar" force_save="1"/>
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
