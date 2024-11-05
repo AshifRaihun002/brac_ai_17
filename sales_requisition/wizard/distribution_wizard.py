@@ -78,7 +78,7 @@ class DistributionWizard(models.TransientModel):
             # Prepare distribution line values based on wizard line values
         distribution_lines = []
         for line in self.wizard_line_ids:
-            sales_requisition_line  = line.requisition_line_id
+            sales_requisition_line = line.requisition_line_id
             if sales_requisition_line:
                 sales_requisition_line.distribution_qty += line.distribution_qty
                 sales_requisition_line.remaining_qty = sales_requisition_line.product_qty - sales_requisition_line.distribution_qty
@@ -124,7 +124,6 @@ class DistributionWizardLine(models.TransientModel):
     _name = 'distribution.wizard.line'
     _description = 'Distribution Wizard Line'
 
-
     product_tmpl_id = fields.Many2one('product.template', string='Product Template')
     product_id = fields.Many2one('product.product', string='Product')
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='UoM')
@@ -133,6 +132,7 @@ class DistributionWizardLine(models.TransientModel):
     price_unit = fields.Float(string='Unit Price')
     total_price = fields.Float(string='Total Price')
     asc_id = fields.Many2one('misl.area.sales.center', string='ASC')
+    asc_code = fields.Char(string='Asc Code', related='asc_id.code')
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', store=True, string='Zone')
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='asc_id.roadmap_id', store=True)
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True)

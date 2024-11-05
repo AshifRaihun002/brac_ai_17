@@ -3,6 +3,8 @@ import re
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError, UserError
 
+from ..utils import utils
+
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
@@ -149,45 +151,6 @@ class PurchaseOrder(models.Model):
         return po
 
     """HTML template replace with dynamic value and make table"""
-
-    def _get_field_value(self, obj, field_path):
-        """
-        Traverse and get field values even for nested relational fields like
-        `line_ids.product_id.name`.
-        """
-        fields_chain = field_path.split('.')
-        current_value = obj
-
-        for field_name in fields_chain:
-            if isinstance(current_value, models.Model):
-                # Handle One2many and Many2many fields
-                if hasattr(current_value, field_name):
-                    next_value = getattr(current_value, field_name)
-                    if isinstance(next_value, (list, models.Model)):
-                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
-                            # If the field is a One2many or Many2many relation, recursively get the value
-                            current_value = ', '.join([
-                                str(self._get_field_value(record,
-                                                          '.'.join(fields_chain[fields_chain.index(field_name) + 1:])))
-                                for record in next_value
-                            ])
-                            break
-                        else:
-                            # Handle non-model list fields, if necessary
-                            current_value = ', '.join(map(str, next_value))
-                    else:
-                        current_value = next_value
-                else:
-                    current_value = ''
-                    break
-            elif hasattr(current_value, field_name):
-                current_value = getattr(current_value, field_name)
-            else:
-                current_value = ''
-                break
-
-        return current_value
-
     @api.onchange('terms_and_condition_id')
     def update_description(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""
@@ -199,7 +162,7 @@ class PurchaseOrder(models.Model):
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
-                field_value = self._get_field_value(record, placeholder)
+                field_value = utils.get_model_field_value(record, placeholder)
 
                 # Replace the placeholder with the actual field value
                 template_string = template_string.replace(
@@ -209,18 +172,6 @@ class PurchaseOrder(models.Model):
             record.description = template_string
 
     """HTML template replace with dynamic value"""
-
-    # def write(self, vals):
-    #     result = super(PurchaseOrder, self).write(vals)
-    #
-    #     # Check if the 'copy_from_requisition' field has been updated
-    #     if 'copy_from_rfq' in vals:
-    #         is_copy = vals['copy_from_rfq']
-    #         if is_copy:
-    #             self.action_copy_from_rfq()
-    #         else:
-    #             self.delivery_schedule_ids.unlink()
-    #     return result
 
     @api.onchange('purchase_type')
     def onchange_type_id(self):

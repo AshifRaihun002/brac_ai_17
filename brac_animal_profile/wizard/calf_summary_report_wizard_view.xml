@@ -10,7 +10,7 @@
                 </group>
                 <footer>
                     <button name="preview_pdf" type="object" string="Preview" class="btn-outline-info"/>
-                    <button name="print_pdf" type="object" string="Print PDF" class="btn-outline-success"/>
+                    <button name="print_pdf" type="object" string="Download PDF" class="btn-outline-success"/>
                     <button string="Cancel" class="btn-danger" special="cancel"/>
                 </footer>
             </form>

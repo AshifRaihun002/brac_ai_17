@@ -18,9 +18,9 @@ def get_model_field_value(obj, field_path):
                     if len(next_value) > 0 and isinstance(next_value[0], models.Model):
                         # If the field is a One2many or Many2many relation, recursively get the value
                         current_value = ', '.join([
-                            get_model_field_value(
+                            str(get_model_field_value(
                                 record, '.'.join(fields_chain[fields_chain.index(field_name) + 1:])
-                            ) for record in next_value
+                            )) for record in next_value
                         ])
                         break
                     else:

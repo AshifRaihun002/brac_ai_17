@@ -200,12 +200,13 @@
                   groups="sales_requisition.group_distribution_asc"
                   action="action_semen_to_asc_distribution"/>
 
-        <menuitem id="menu_asc_to_aisp_distribution"
-                  name="ASC to AISP Distribution"
-                  parent="sales_requisition.menu_ln2_distribution"
-                  sequence="20"
-                  groups="sales_requisition.group_distribution_asc_aisp"
-                  action="action_asc_to_aisp_distribution"/>
+<!--        <menuitem id="menu_asc_to_aisp_distribution"-->
+<!--                  name="ASC to AISP Distribution"-->
+<!--                  parent="sales_requisition.menu_ln2_distribution"-->
+<!--                  sequence="20"-->
+<!--                  groups="sales_requisition.group_distribution_asc_aisp"-->
+<!--                  action="action_asc_to_aisp_distribution"-->
+<!--        />-->
 
         <menuitem id="menu_asc_distribution"
                   name="ASC Distribution"

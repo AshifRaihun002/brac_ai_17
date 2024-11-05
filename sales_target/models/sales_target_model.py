@@ -61,8 +61,8 @@ class SalesTarget(models.Model):
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
     date_from = fields.Date(string="From Date", related='fiscal_year.date_from', required=True)
     date_to = fields.Date(string="To Date", related='fiscal_year.date_to', required=True)
-    yearly_sales_target_quantity = fields.Float(string="Yearly Sales Target Quantity",
-                                                compute='_compute_yearly_sales_target_quantity', store=True)
+    yearly_sales_target_quantity = fields.Float(string="Yearly Sales Target Quantity (Dosage)",
+                                                compute='_compute_yearly_sales_target_quantity')
     weekly_target_quantity = fields.Float(string="Weekly Target Quantity", compute='_compute_weekly_target_quantity',
                                           store=True)
 
@@ -193,7 +193,7 @@ class SalesTarget(models.Model):
                     target_achieved += line.target_achieved
 
             record.target_achieved_percentage = (target_achieved / target_total) * 100 if target_total else 0
-            record.yearly_sales_target_quantity = target_achieved
+            record.yearly_target_achieved_quantity = target_achieved
 
     @api.model
     def create(self, vals):

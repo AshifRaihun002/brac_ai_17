@@ -30,6 +30,7 @@ class MarketReturn(models.Model):
     distribution_id = fields.Many2one('transfer.distribution', string='Delivery',
                                       domain=lambda self: self._get_distribution_domain())
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     quantity = fields.Float(string='Quantity', compute='_compute_quantity', store=True)
     return_type = fields.Selection([('low_storage', 'Low Storage'), ('improper_packaging', 'Improper Packaging')],
                                    string='Return Type')

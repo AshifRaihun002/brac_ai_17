@@ -21,11 +21,13 @@
                             <field name="warehouse_id" readonly="1"/>
                             <field name="sales_day"/>
                         </group>
-                            <group string="Other Information">
+                        <group string="Other Information">
                             <field name="number_of_ln2"/>
                             <field name="number_of_semen_container"/>
                             <field name="union_ids" widget="many2many_tags" readonly="1"/>
                             <field name="number_of_union" readonly="1"/>
+                            <field name="thana_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="number_of_thana" readonly="1"/>
                             <field name="creation_date"/>
                         </group>
                     </group>

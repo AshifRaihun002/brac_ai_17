@@ -26,6 +26,7 @@ class SaleOrder(models.Model):
         return fiscal_year_start
 
     def action_apply_insurance(self):
+        self.ensure_one()
         insurance_product = self.env['ir.config_parameter'].sudo().get_param('insurance_premium.insurance_product_id')
         insurance_product_variant = self.env['product.product'].sudo().browse(int(insurance_product))
         # insurance_product_variant = insurance_product_id.product_variant_id
@@ -62,7 +63,14 @@ class SaleOrder(models.Model):
         self.order_line = [(0, 0, insurance_line_vals)]
         self.aisp_insurance_amount = float(aisp_contributed_insurance)
         self.brac_insurance_amount = float(brac_contributed_insurance)
+        self.partner_id._compute_total_insurance_amount()
 
+
+    def action_confirm(self):
+        for rec in self:
+            res = super(SaleOrder, rec).action_confirm()
+            rec.partner_id._compute_total_insurance_amount()
+            return res
     class SaleOrderLine(models.Model):
         _inherit = 'sale.order.line'
 
