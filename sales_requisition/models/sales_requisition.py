@@ -168,7 +168,7 @@ class SalesRequisition(models.Model):
     approval_stage_id = fields.Many2one(
         'approval.line',
         string="Approval Stage",
-        readonly=True,
+        readonly=False,
         domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
         help="Current approval stage."
     )
@@ -207,9 +207,9 @@ class SalesRequisition(models.Model):
         domain = []
         if 'type' in res:
             domain.append(('config_id.approval_type', '=', res['type']))
-        if res['type'] == 'material_non_saleable' and 'sales_requisition_type' in res:
-            domain.append(('config_id.material_non_salable_subtype', '=', res['sales_requisition_type']))
-        res['approval_stage_id'] = self.env['approval.line'].search(domain, order='sequence', limit=1).id
+            if res['type'] == 'material_non_saleable' and 'sales_requisition_type' in res:
+                domain.append(('config_id.material_non_salable_subtype', '=', res['sales_requisition_type']))
+            res['approval_stage_id'] = self.env['approval.line'].search(domain, order='sequence', limit=1).id
         return res
 
     def button_cancel(self):

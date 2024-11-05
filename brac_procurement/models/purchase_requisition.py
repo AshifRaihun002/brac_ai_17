@@ -7,8 +7,6 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 
-from odoo.odoo.api import ondelete
-
 
 class PurchaseRequisitionLine(models.Model):
     _name = 'brac.purchase.requisition.line'
@@ -677,6 +675,9 @@ class PurchaseRequisition(models.Model):
         return requisition
 
     def review_requisition(self):
+        self.ensure_one()
+        if all(line.po_quantity > 0 for line in self.line_ids):
+            raise ValidationError("PO generated For Purchase Requisition. You can't Review this Requisition.")
         return {
             'type': 'ir.actions.act_window',
             'name': _('REQ Review'),

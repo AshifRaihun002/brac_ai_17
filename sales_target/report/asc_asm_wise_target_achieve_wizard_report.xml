@@ -79,7 +79,7 @@
 
 
                                             <t t-foreach="range(0, len(no_of_months))" t-as="targets">
-                                                <th colspan="3" class="text-center">
+                                                <th colspan="3" class="text-center text-capitalize">
                                                     <t t-esc="no_of_months[targets]"/>
                                                 </th>
                                             </t>
@@ -135,17 +135,17 @@
                                                 </td>
 
                                                 <t t-foreach="range(0, len(no_of_months))" t-as="targets">
-                                                    <td class="text-center">
+                                                    <td class="text-end">
                                                         <t t-set="target_col"
                                                            t-value="no_of_months[targets]+'_target'"/>
                                                         <t t-esc="sale_line[target_col]"/>
                                                     </td>
-                                                    <td class="text-center">
+                                                    <td class="text-end">
                                                         <t t-set="achieve_col"
                                                            t-value="no_of_months[targets]+'_achieve'"/>
                                                         <t t-esc="sale_line[achieve_col]"/>
                                                     </td>
-                                                    <td class="text-center">
+                                                    <td class="text-end">
                                                         <t t-if="sale_line[target_col] == 0">
                                                             <t t-esc="sale_line[target_col]"/>
                                                         </t>
@@ -161,14 +161,14 @@
                                                 </t>
 
 
-                                                <td class="text-center">
-                                                    <t t-esc="sale_line['total_target']"/>
+                                                <td class="text-end">
+                                                    <t t-esc="sale_line.get('total_target', 0)"/>
                                                 </td>
-                                                <td class="text-center">
-                                                    <t t-esc="sale_line['total_achieve']"/>
+                                                <td class="text-end">
+                                                    <t t-esc="sale_line.get('total_achieve', 0)"/>
                                                 </td>
-                                                <td class="text-center">
-                                                    <t t-esc="'%.2f' % sale_line['cumulative_percentage']"/>
+                                                <td class="text-end">
+                                                    <t t-esc="'%.2f' % sale_line.get('cumulative_percentage', 0)"/>
                                                 </td>
                                             </tr>
                                         </t>
