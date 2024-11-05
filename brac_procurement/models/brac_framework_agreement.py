@@ -5,6 +5,8 @@ from markupsafe import Markup
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
+from ..utils import utils
+
 
 class FrameworkAgreement(models.Model):
     _name = 'framework.agreement'
@@ -66,7 +68,7 @@ class FrameworkAgreement(models.Model):
 
     line_ids = fields.One2many(
         comodel_name='framework.agreement.line', inverse_name='fp_id',
-        string="FP Line", copy=True, auto_join=True, tracking=True
+        string="FP Line", copy=True, auto_join=True, tracking=True, ondelete='cascade'
     )
 
     fp_template_id = fields.Many2one(
@@ -148,6 +150,16 @@ class FrameworkAgreement(models.Model):
             'domain': [('framework_agreement_id.id', '=', self.id)],
             'context': "{'create': False}"
         }
+
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name
+        self.mapped('line_ids').unlink()
+
+        return super(FrameworkAgreement, self).unlink()
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -254,44 +266,6 @@ class FrameworkAgreement(models.Model):
             """
         return table_header + table_rows + table_footer
 
-    def _get_field_value(self, obj, field_path):
-        """
-        Traverse and get field values even for nested relational fields like
-        `line_ids.product_id.name`.
-        """
-        fields_chain = field_path.split('.')
-        current_value = obj
-
-        for field_name in fields_chain:
-            if isinstance(current_value, models.Model):
-                # Handle One2many and Many2many fields
-                if hasattr(current_value, field_name):
-                    next_value = getattr(current_value, field_name)
-                    if isinstance(next_value, (list, models.Model)):
-                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
-                            # If the field is a One2many or Many2many relation, recursively get the value
-                            current_value = ', '.join([
-                                self._get_field_value(record,
-                                                      '.'.join(fields_chain[fields_chain.index(field_name) + 1:]))
-                                for record in next_value
-                            ])
-                            break
-                        else:
-                            # Handle non-model list fields, if necessary
-                            current_value = ', '.join(map(str, next_value))
-                    else:
-                        current_value = next_value
-                else:
-                    current_value = ''
-                    break
-            elif hasattr(current_value, field_name):
-                current_value = getattr(current_value, field_name)
-            else:
-                current_value = ''
-                break
-
-        return current_value
-
     @api.onchange('fp_template_id')
     def render_template(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""
@@ -309,7 +283,7 @@ class FrameworkAgreement(models.Model):
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
-                field_value = self._get_field_value(record, placeholder)
+                field_value = utils.get_model_field_value(record, placeholder)
 
                 # Replace the placeholder with the actual field value
                 rendered_template = rendered_template.replace(
@@ -538,7 +512,7 @@ class FrameworkAgreementLine(models.Model):
         comodel_name='framework.agreement',
         string="Framework Agreement",
         required=True,
-        ondelete='cascade',
+        ondelete='restrict',
         index=True,
         copy=False
     )
@@ -585,6 +559,15 @@ class FrameworkAgreementLine(models.Model):
             line.specification = line.lot_id.specification
             line.price_unit = line.lot_id.price_unit
 
+    def unlink(self):
+        for record in self:
+            if record.fp_id.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name for the One2many relationship
+        self.mapped('line_ids').unlink()
+
+        return super(FrameworkAgreementLine, self).unlink()
 
 class FrameworkApproval(models.Model):
     _name = 'fp.approval.history'

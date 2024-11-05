@@ -23,6 +23,10 @@ class ApprovalLine(models.Model):
     type = fields.Selection([('recommender', 'Recommender'), ('approver', 'Approver')], string="Type",
                             help="Type of the Approval Stage")
     config_id = fields.Many2one('approval.config', string="Approval Config")
+    is_email_send = fields.Boolean(
+        string="Email Send",
+        default=False
+    )
 
     def is_initial(self):
         """Check if this line is the initial approval stage."""

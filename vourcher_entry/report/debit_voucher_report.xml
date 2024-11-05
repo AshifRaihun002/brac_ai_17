@@ -98,8 +98,8 @@
                             <div>
                                 <p>
                                     <strong>Project:</strong>
-                                <t t-esc="doc.company_id.name"/>
-                               </p>
+                                    <t t-esc="doc.company_id.name"/>
+                                </p>
                                 <p>
                                     <strong>Location:</strong>
                                     <t t-esc="doc.company_id.street"/>
@@ -126,24 +126,27 @@
                                 </thead>
                                 <tbody>
                                     <t t-set="serial_no" t-value="0"/>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="serial_no + 1"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.description"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.deb_account_id.display_name"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.account_id.code"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.amount"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
+                                    <t t-foreach="doc.deb_account_id" t-as="l">
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="serial_no + 1"/>
+                                                <t t-set="serial_no" t-value="serial_no + 1"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="l.remarks"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="l.deb_account.display_name"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="l.deb_account.code"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="l.amount"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        </tr>
+                                    </t>
 
                                     <!-- Additional blank row for more entries -->
                                     <tr>
@@ -155,38 +158,6 @@
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
                                     </tr>
 
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
                                     <br/>
                                     <br/>
                                     <!-- Total Section -->

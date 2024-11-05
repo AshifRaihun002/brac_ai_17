@@ -14,7 +14,8 @@ class RfqApprovalHistory(models.Model):
         [
             ('create', 'Create'),
             ('authorized', 'Authorized'),
-            ('sent_back', 'Sent Back')
+            ('sent_back', 'Sent Back'),
+            ('review', 'Review')
         ],
         required=True
     )
@@ -22,7 +23,7 @@ class RfqApprovalHistory(models.Model):
         comodel_name='request.for.quotation',
         string="RFQ Reference",
         required=True,
-          # Ensure that related records are handled
+        # Ensure that related records are handled
         index=True,
         copy=False
     )

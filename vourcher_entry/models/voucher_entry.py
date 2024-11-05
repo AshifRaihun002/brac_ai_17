@@ -22,20 +22,25 @@ class VoucherEntry(models.Model):
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, default='/')
     account_analytic_id = fields.Many2one("account.analytic.account", string='Cost Center', tracking=True)
     date = fields.Date(string="Date", default=fields.Date.context_today, tracking=True)
-    amount = fields.Float(string="Amount", tracking=True)
+    amount = fields.Float(string="Amount", tracking=True, compute='_compute_total_amount',
+                          store=True, )
     description = fields.Text(string="Description")
-    account_id = fields.Many2one('account.account', string="Credit Account", tracking=True)
+    account_id = fields.One2many(comodel_name='credit.line.entry', inverse_name='voucher_id',
+                                     string="Credit Line Entry", copy=True,
+                                     auto_join=True, tracking=True)
     journal_id = fields.Many2one('account.journal', string="Credit Journal", tracking=True)
     voucher_number = fields.Many2one('account.move', string="Journal Entry", readonly=True, tracking=True)
     payment_journal_id = fields.Many2one('account.journal', string='Credit Payment Journal', required=False, store=True,
                                          tracking=True)
 
-    deb_account_id = fields.Many2one('account.account', string="Debit Account", tracking=True)
+    deb_account_id = fields.One2many(comodel_name='debit.line.entry', inverse_name='voucher_id',
+                                     string="Debit Line Entry", copy=True,
+                                     auto_join=True, tracking=True)
     deb_journal_id = fields.Many2one('account.journal', string="Debit Journal", tracking=True)
     deb_payment_journal_id = fields.Many2one('account.journal', string='Debit Payment Journal', required=False,
                                              store=True, tracking=True)
-    to_journal_id = fields.Many2one('account.journal', string="From Journal", tracking=True)
-    from_journal_id = fields.Many2one('account.journal', string="TO Journal", tracking=True)
+    to_journal_id = fields.Many2one('account.journal', string="TO Journal", tracking=True)
+    from_journal_id = fields.Many2one('account.journal', string="From Journal", tracking=True)
 
     bank_name = fields.Char(string="Bank Name", tracking=True)
     cheque_number = fields.Text(string="Cheque Number", tracking=True)
@@ -61,11 +66,45 @@ class VoucherEntry(models.Model):
         tracking=True
     )
 
+    stage_id = fields.Many2one(
+        "approval.line",
+        "Approval Stage",
+        copy=False,
+        tracking=True,
+        default=lambda self: self.env["approval.line"].search(
+            [('config_id.approval_type', '=', 'voucher')],
+            order="sequence asc",
+            limit=1,
+        ),
+    )
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver'
+    )
+    voucher_approval_history_ids = fields.One2many(
+        comodel_name='voucher.approval.history',
+        inverse_name='voucher_id',
+        string="Approval History",
+        copy=True, auto_join=True)
+
     @api.constrains('cheque_number')
     def _check_cheque_number(self):
         for record in self:
             if record.cheque_number and not record.cheque_number.isdigit():
                 raise ValidationError("Cheque Number must contain only numeric characters.")
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     @api.model
     def create(self, vals):
@@ -120,6 +159,79 @@ class VoucherEntry(models.Model):
             self.account_id = False
             self.journal_id = False
             self.payment_journal_id = False
+
+    def approve_voucher(self):
+        for record in self:
+            # Validation based on voucher_type
+            if record.voucher_type == 'credit_voucher' and not record.account_id:
+                raise ValidationError(
+                    _("For Credit Voucher, an Account Invoice must be added. Please add an account to proceed.")
+                )
+            elif record.voucher_type == 'debit_voucher' and not record.deb_account_id:
+                raise ValidationError(
+                    _("For Debit Voucher, a Debit Account must be added. Please add a debit account to proceed.")
+                )
+            elif record.voucher_type == 'transfer_voucher' and not record.from_journal_id:
+                raise ValidationError(
+                    _("For Transfer Voucher, a Transfer Account must be added. Please add a debit account to proceed.")
+                )
+            elif record.voucher_type == 'journal_voucher' and not record.jv_line_ids:
+                raise ValidationError(
+                    _("For Journal Voucher, a Transfer Account must be added. Please add a debit account to proceed.")
+                )
+
+            # Validation: Check if the approval config exists
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'voucher')], limit=1)
+            if not approval_config:
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            current_stage_sequence = record.stage_id.sequence
+
+            # Find the next stage based on the current stage's sequence
+            next_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id', '=', approval_config.id),
+                    ('sequence', '>', current_stage_sequence),
+                ],
+                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+
+            # Prepare history data
+            history_data = {
+                'action_type': 'authorized',
+                'voucher_id': record.id,
+                'stage_id': record.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now()
+            }
+
+            if next_stage and self.env.user in record.stage_id.user_ids:
+                # Check if the next stage is the final stage
+                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
+
+                # If the next stage is the final stage, call `button_confirm` instead of just writing the state
+                record.write({'stage_id': next_stage.id, 'state': 'confirm'})
+                record.state = 'confirm'
+                # if next_stage == final_stage:
+                #     record.button_confirm()  # Call the parent class method for final approval
+                # else:
+                #     # If not final, move to the next stage
+                #     record.write({'stage_id': next_stage.id, 'state': 'draft'})
+
+                # Create the approval history record
+                self.env['voucher.approval.history'].create(history_data)
+            elif next_stage and self.env.user not in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            elif record.state == 'confirm':
+                # Call the parent class's button_confirm method if there's no next stage and it's in draft state
+                record.action_create_journal_entry()
+
+                # Create the approval history record
+                self.env['voucher.approval.history'].create(history_data)
+            else:
+                # If no next stage, raise an error (this should technically not happen)
+                raise ValidationError(_("No Approval Remaining"))
 
     def action_create_journal_entry(self):
         for voucher in self:
@@ -180,44 +292,58 @@ class VoucherEntry(models.Model):
 
             if voucher.voucher_type == 'debit_voucher':
                 # For Debit Voucher: Debit the account, Credit bank/cash account
-                move_vals['line_ids'] = [
-                    # Debit entry for the specified account
+                for line in voucher.deb_account_id:
+                    move_vals['line_ids'].append(
+                        (0, 0, {
+                            'account_id': line.deb_account.id,  # Debit account from each line
+                            'name': _('Debit Voucher %s') % voucher.name,
+                            'debit': line.amount,  # Debit amount from each line
+                            'credit': 0.0,
+                            'analytic_distribution': {
+                                voucher.account_analytic_id.id: 100} if voucher.account_analytic_id else {}
+                        })
+                    )
+
+                # Add a single credit entry for the total amount of all debit lines
+                move_vals['line_ids'].append(
                     (0, 0, {
-                        'account_id': voucher.deb_account_id.id,
-                        'name': _('Debit Voucher %s') % voucher.name,
-                        'debit': voucher.amount,
-                        'credit': 0.0,
-                        'analytic_distribution': {self.account_analytic_id.id: 100}
-                    }),
-                    # Credit entry for the cash/bank account
-                    (0, 0, {
-                        'account_id': voucher.deb_payment_journal_id.default_account_id.id,  # Bank or cash account
+                        'account_id': voucher.deb_payment_journal_id.default_account_id.id,
+                        # Credit account (bank or cash)
                         'name': _('Debit Voucher %s') % voucher.name,
                         'debit': 0.0,
-                        'credit': voucher.amount,
-                        'analytic_distribution': {self.account_analytic_id.id: 100}
-                    }),
-                ]
+                        'credit': sum(line.amount for line in voucher.deb_account_id),  # Total credit amount
+                        'analytic_distribution': {
+                            voucher.account_analytic_id.id: 100} if voucher.account_analytic_id else {}
+                    })
+                )
+
             elif voucher.voucher_type == 'credit_voucher':
                 # For Credit Voucher: Credit the account, Debit bank/cash account
-                move_vals['line_ids'] = [
-                    # Debit entry for the cash/bank account
+                total_credit_amount = 0.0
+                for line in voucher.account_id:
+                    move_vals['line_ids'].append(
+                        (0, 0, {
+                            'account_id': line.credit_account.id,  # Credit account from each line
+                            'name': _('Credit Voucher %s') % voucher.name,
+                            'debit': 0.0,
+                            'credit': line.amount,  # Credit amount from each line
+                            'analytic_distribution': {
+                                voucher.account_analytic_id.id: 100} if voucher.account_analytic_id else {}
+                        })
+                    )
+                    total_credit_amount += line.amount
+
+                # Single debit entry for the total amount
+                move_vals['line_ids'].append(
                     (0, 0, {
                         'account_id': voucher.payment_journal_id.default_account_id.id,  # Bank or cash account
                         'name': _('Credit Voucher %s') % voucher.name,
-                        'debit': voucher.amount,
+                        'debit': total_credit_amount,  # Total debit amount
                         'credit': 0.0,
-                        'analytic_distribution': {self.account_analytic_id.id: 100}
-                    }),
-                    # Credit entry for the specified account
-                    (0, 0, {
-                        'account_id': voucher.account_id.id,
-                        'name': _('Credit Voucher %s') % voucher.name,
-                        'debit': 0.0,
-                        'credit': voucher.amount,
-                        'analytic_distribution': {self.account_analytic_id.id: 100}
-                    }),
-                ]
+                        'analytic_distribution': {
+                            voucher.account_analytic_id.id: 100} if voucher.account_analytic_id else {}
+                    })
+                )
             elif voucher.voucher_type == 'transfer_voucher':
                 # For Transfer Voucher: Debit one account, Credit another account
                 move_vals['line_ids'] = [
@@ -334,8 +460,32 @@ class VoucherEntry(models.Model):
             if voucher.voucher_number and voucher.voucher_number.state == 'posted':
                 voucher.voucher_number.button_draft()
 
-            # Now reset the voucher itself to draft state
+            # Retrieve the first stage from the approval process
+            first_stage = self.env["approval.line"].search(
+                [('config_id.approval_type', '=', 'voucher')],
+                order="sequence asc",
+                limit=1
+            )
+
+            if not first_stage:
+                raise ValidationError(_("No approval stages found for voucher approval."))
+
+            # Now reset the voucher itself to draft state and set to first stage
             voucher.state = 'draft'
+            voucher.stage_id = first_stage.id
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Send Back Note'),
+            'res_model': 'sent.back.wizard.voucher',  # The wizard model name remains the same
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                # 'default_model_name': self._name,  # Pass the model name dynamically
+                'voucher_id': self.id,  # Pass the current record ID dynamically
+            },
+        }
 
     def write(self, vals):
         """Override write to validate after updating lines."""
@@ -353,6 +503,16 @@ class VoucherEntry(models.Model):
             if total_debit != total_credit:
                 raise ValidationError(_("The voucher entries are not balanced. Debit and Credit must be equal. "
                                         "Debit: %s, Credit: %s" % (total_debit, total_credit)))
+
+    @api.depends('deb_account_id.amount', 'account_id.amount', 'voucher_type')
+    def _compute_total_amount(self):
+        for record in self:
+            if record.voucher_type == 'debit_voucher':
+                record.amount = sum(line.amount for line in record.deb_account_id)
+            elif record.voucher_type == 'credit_voucher':
+                record.amount = sum(line.amount for line in record.account_id)
+            else:
+                record.amount = 0.0
 
 
 class JournalVoucherEntry(models.Model):
@@ -488,3 +648,79 @@ class JournalVoucherEntry(models.Model):
                         'company_id': record.voucher_id.company_id.id,
                         'currency_id': record.voucher_id.company_id.currency_id.id,
                     })
+
+
+class DebitLinesEntry(models.Model):
+    _name = 'debit.line.entry'
+    _description = 'Debit Voucher Line Entry'
+
+    voucher_id = fields.Many2one(
+        comodel_name='voucher.entry',
+        string="Voucher Reference",
+        required=True,
+        ondelete='restrict',
+        index=True,
+        copy=False
+    )
+    deb_account = fields.Many2one('account.account', string="Debit Account", tracking=True)
+
+    remarks = fields.Text(
+        string='Remarks',
+        translate=True
+    )
+
+    amount = fields.Float(string="Amount", tracking=True)
+
+
+class CreditLinesEntry(models.Model):
+    _name = 'credit.line.entry'
+    _description = 'Credit Voucher Line Entry'
+
+    voucher_id = fields.Many2one(
+        comodel_name='voucher.entry',
+        string="Voucher Reference",
+        required=True,
+        ondelete='restrict',
+        index=True,
+        copy=False
+    )
+    credit_account = fields.Many2one('account.account', string="Credit Account", tracking=True)
+
+    remarks = fields.Text(
+        string='Remarks',
+        translate=True
+    )
+
+    amount = fields.Float(string="Amount", tracking=True)
+
+class VoucherApproval(models.Model):
+    _name = 'voucher.approval.history'
+    _rec_name = 'voucher_id'
+    _description = 'Approval History'
+
+    date = fields.Datetime('Date', default=fields.Datetime.now)
+    stage_id = fields.Many2one('approval.line', string='Approval Stage')
+    user_id = fields.Many2one('res.users', 'Action Taken By', default=lambda self: self.env.user)
+    action_type = fields.Selection(
+        [
+            ('authorized', 'Authorized'),
+            ('sent_back', 'Sent Back'),
+            ('review', 'Review')
+        ],
+        required=True
+    )
+    voucher_id = fields.Many2one(
+        comodel_name='voucher.entry',
+        string="Voucher Reference",
+        required=True,
+        ondelete='restrict',
+        index=True,
+        copy=False
+    )
+    note = fields.Text('Note', translate=True)
+
+
+class ApprovalLine(models.Model):
+    _inherit = 'approval.config'
+
+    approval_type = fields.Selection(selection_add=[('voucher', 'Voucher')], ondelete={'voucher': 'set default'})
