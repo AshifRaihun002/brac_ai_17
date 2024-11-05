@@ -431,6 +431,20 @@ class RequestForQuotation(models.Model):
         application to the Head of Procurement.</p>
         """
     )
+    is_review = fields.Boolean(string='Is Review', default=False)
+
+    def review_rfq(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('RFQ Review'),
+            'res_model': 'rfq.review.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'rfq_id': self.id,
+            },
+        }
 
     def get_record_url(self):
         """Prepare current item url."""

@@ -222,14 +222,16 @@ class LetterOfCredit(models.Model):
     @api.constrains("requisition_id", "lc_lines")
     def _check_requisition_line(self):
         for lc in self:
-            if lc.requisition_id:
-                lines_without_requisition = lc.lc_lines.filtered(lambda line: not line.requisition_line_id)
-                if lines_without_requisition:
-                    products_without_requisition = lines_without_requisition.mapped('product_id.display_name')
-                    raise ValidationError(_(
-                        f"The L/C line must have a requisition line.\n"
-                        f"Products without requisition line: {products_without_requisition}"
-                    ))
+            if not lc.requisition_id:
+                continue
+            lines_without_requisition = lc.lc_lines.filtered(lambda line: not line.requisition_line_id)
+            if not lines_without_requisition:
+                continue
+            products_without_requisition = lines_without_requisition.mapped('product_id.display_name')
+            raise ValidationError(_(
+                f"The L/C line must have a requisition line.\n"
+                f"Products without requisition line: {products_without_requisition}"
+            ))
 
     @api.onchange("requisition_id")
     def _onchange_requisition_id(self):
@@ -259,7 +261,7 @@ class LetterOfCredit(models.Model):
                     "requisition_line_id": line.id,
                     "product_id": line.product_id.id,
                     "product_uom": line.uom_id.id,
-                    "product_qty": line.remaining_qty,
+                    "product_qty": line.product_uom_qty,
                 },
             )
 
