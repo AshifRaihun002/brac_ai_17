@@ -63,21 +63,20 @@ class LandCostDiff(models.Model):
                 # Fetch manufacturing orders within the given date range
                 record.manufacturing_ids = self.env['mrp.production'].search(domain)
 
-                # Prepare cost lines ensuring unique product_id
+
                 lines = []
-                boms=[]
-                total_planned_price_unit = 0.0
+
 
                 processed_products = set()  # To track unique product_ids
 
                 for manufacturing in record.manufacturing_ids:
-                    bom = manufacturing.bom_id
-                    if bom:
-                        # Define domain to search for manufacturing orders based on BOM
-                        domain = [('state', '=', 'done'), ('bom_id', '=', bom.id)]
+                    lc = manufacturing.landed_cost_id
+                    if lc:
+
+                        domain += [('state', '=', 'done')]
                         mrp_orders = self.env['mrp.production'].search(domain)
 
-                        for line in bom.cost_lines:
+                        for line in lc.cost_lines:
                             # Check if the product has already been processed
                             if line.product_id.id in processed_products:
                                 # Find the existing line in 'lines' for the current product and update
@@ -85,21 +84,21 @@ class LandCostDiff(models.Model):
                                     if existing_line[2]['product_id'] == line.product_id.id:
                                         # Update the manufacturing_ids by extending the list
                                         existing_line[2]['manufacturing_ids'].extend(mrp_orders.ids)
-                                        existing_line[2]['bom_ids'].extend([bom.id])
+                                        existing_line[2]['lc_ids'].extend([lc.id])
                                         existing_line[2][
-                                            'planned_price_unit'] += line.price_unit * manufacturing.product_qty
+                                            'planned_price_unit'] += line.price_unit
                                         existing_line[2]['manufactured_qty'] += sum(mrp_orders.mapped('product_qty'))
                                         break
                             else:
                                 # If this product has not been processed yet, create a new landed cost line
                                 lines.append((0, 0, {
-                                    'name': line.name or 'equal split',
-                                    'split_method': line.split_method or 'equal',
-                                    'planned_price_unit': line.price_unit * manufacturing.product_qty or 0.0,
+                                    'name': line.name or 'By Quantity',
+                                    'split_method': line.split_method or 'by_quantity',
+                                    'planned_price_unit': line.price_unit,
                                     'account_id': line.account_id.id,
                                     'manufacturing_ids': mrp_orders.ids,
                                     'manufactured_qty': sum(mrp_orders.mapped('product_qty')),
-                                    'bom_ids': [bom.id],
+                                    'lc_ids': [lc.id],
                                     'product_id': line.product_id.id,
                                 }))
                                 # Mark the product as processed
@@ -173,24 +172,6 @@ class LandCostDiff(models.Model):
                     'split_method': cost.split_method,
                     'account_id': cost.account_id.id
                 }))
-                increased = round((cost.actual_price_unit - cost.planned_price_unit)/(total_product_qty * len(cost.bom_ids.ids)),2)
-
-                message = (
-                    f"Price update for product '{product.name}' \n"
-                    f"- New Price Unit (Difference): {increased}\n"
-                    f"-Adjusted for Landed Cost Difference: {self.name}\n"
-                )
-
-                update_price_unit = cost.bom_ids
-                #FIx
-                for rec in update_price_unit.cost_lines:
-                    if rec.product_id == product and rec.cost_id in cost.bom_ids:
-                        rec.update({
-                            'price_unit': rec.price_unit + increased
-                        })
-                        rec.cost_id.message_post(body=message,
-                                                   subject="Price Unit Updated",
-                                                   message_type="notification")
 
             # Create a landed cost record for the grouped MOs
             landed_cost = self.env['stock.landed.cost'].create({
@@ -226,6 +207,7 @@ class BoMLandedCostLine(models.Model):
         'landed.cost.difference', 'BoM',
         required=True, ondelete='cascade')
     bom_ids = fields.Many2many('mrp.bom', 'BoM')
+    lc_ids = fields.Many2many('stock.landed.cost', 'LC')
     manufacturing_ids = fields.Many2many('mrp.production',string="Manufacturing Order",)
     manufactured_qty = fields.Float(string="Manufacturing Qty",default=0.0)
     product_id = fields.Many2one('product.product', 'Product', required=True)
