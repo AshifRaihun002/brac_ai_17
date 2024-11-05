@@ -30,6 +30,7 @@ class AnimalProfile(models.Model):
     species_id = fields.Many2one('animal.species', string="Species", help="Species of the Animal", tracking=True)
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", help="Bull Station of the Animal")
     date_of_birth = fields.Date(string="Date of Birth", tracking=True, required=True)
+    dob_weight = fields.Float(string="DOB Weight", help="DOB Weight of the Animal", tracking=True)
     age = fields.Float(string="Age (In Years)", compute="_compute_animal_age", help="Age of the Animal")
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", tracking=True,
                               help="Gender of the Animal")
@@ -280,7 +281,28 @@ class AnimalProfile(models.Model):
 
     animal_profile_sire_id = fields.Many2one('animal.profile', string="Sire Reference", readonly=True)
     animal_profile_dam_id = fields.Many2one('animal.profile', string="Dam Reference", readonly=True)
+    et_count = fields.Integer(string="ET Count", compute="_compute_et_count")
+    breeding_id = fields.Many2one('animal.breeding', string="Breeding Process",
+                                  help="The breeding process that generated this animal")
 
+    def _compute_et_count(self):
+        for record in self:
+            embryo_transfers = self.env['embryo.transfer'].sudo().search([('animal_id', '=', record.name)])
+            if embryo_transfers:
+                record.et_count = len(embryo_transfers)
+            else:
+                record.et_count = 0
+
+    def action_open_et_history(self):
+        self.ensure_one()
+        return {
+            'name': _('Embryo Transfer History'),
+            'view_mode': 'tree,form',
+            'res_model': 'embryo.transfer',
+            'type': 'ir.actions.act_window',
+            'domain': [('animal_id', '=', self.name)],
+            'context': dict(self._context, create=False),
+        }
 
     @api.onchange('transfer_regular_shed_id')
     def _onchange_transfer_regular_shed_id(self):
