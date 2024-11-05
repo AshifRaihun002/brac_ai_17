@@ -15,11 +15,15 @@ class QOVendor(models.Model):
     vendor_specification = fields.Text(string='Vendor Specification')
     product_qty = fields.Float(string='Quantity', digits='Product Unit of Measure', required=True)
     unit_of_measure = fields.Many2one('uom.uom', string='Unit of Measure')
-    price_unit = fields.Float(string='Unit Price', required=True)
+    price_unit = fields.Float(string='Unit Price', required=True, tracking=True)
+    local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
+    foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
     vat_and_ait = fields.Selection(
         [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
     )
-    price_subtotal = fields.Float(string='Subtotal')
+    price_subtotal = fields.Float(string='Subtotal', compute='onchange_price_subtotal')
+    foreign_price_subtotal = fields.Float(string='Foreign Subtotal', compute='onchange_foreign_price_subtotal')
     price_with_tax = fields.Float(string='Price with Tax')
     cs_quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
     rfq_id = fields.Many2one('request.for.quotation', related='cs_quotation_order_ids.rfq_id')
@@ -37,7 +41,6 @@ class QOVendor(models.Model):
         string="Awarded",
         default=False
     )
-
 
     @api.constrains('price_unit')
     def _check_price(self):
@@ -74,7 +77,12 @@ class QOVendor(models.Model):
                     lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
-    @api.onchange('price_unit')
+    @api.depends('price_unit')
     def onchange_price_subtotal(self):
         for line in self:
             line.price_subtotal = line.product_qty * line.price_unit
+
+    @api.depends('foreign_price_unit')
+    def onchange_foreign_price_subtotal(self):
+        for line in self:
+            line.foreign_price_subtotal = line.product_qty * line.foreign_price_unit

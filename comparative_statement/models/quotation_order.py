@@ -99,6 +99,26 @@ class QuotationOrder(models.Model):
     is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
     need_update = fields.Boolean(string='Need update', default=True)
 
+    is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
+    local_currency = fields.Float(string="Local Currency", default=0.0, tracking=True)
+    local_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    foreign_currency = fields.Float(string='Foreign Currency', default=0.0, tracking=True)
+    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+
+    @api.onchange('local_currency', 'local_currency_id', 'foreign_currency', 'foreign_currency_id')
+    def get_local_and_foreign_currecy(self):
+        for rec in self:
+            if not rec.is_foreign:
+                continue
+            qo_line_ids = rec.qo_vender_ids
+            for line in qo_line_ids:
+                # for local currency
+                line.price_unit = rec.local_currency * line.product_qty
+                line.local_price_unit_currency_id = rec.local_currency_id.id
+                # for foreign currency
+                line.foreign_price_unit = rec.foreign_currency * line.product_qty
+                line.foreign_price_unit_currency_id = rec.foreign_currency_id.id
+
     def count_po_by_qo_id(self, qo_id) -> int:
         """Count purchase order based on quotation order `ID`"""
         return self.env['purchase.order'].search_count(
