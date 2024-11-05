@@ -6,6 +6,7 @@ from markupsafe import Markup
 from odoo.http import request
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
+from odoo.exceptions import UserError, AccessError
 
 from ..utils import utils
 
@@ -378,7 +379,7 @@ class RequestForQuotation(models.Model):
     terms_condition_id = fields.Many2one(
         string='Terms AND Condition',
         comodel_name='brac.terms.condition',
-        compute='_compute_terms_condition_id',
+        # compute='_compute_terms_condition_id',
         readonly=False,
         store=True, domain="[('terms_type', '=', procurement_method)]"
     )
@@ -469,6 +470,16 @@ class RequestForQuotation(models.Model):
 
         return record_url
 
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name
+        self.mapped('rfq_approval_history_ids').unlink()
+
+        return super(RequestForQuotation, self).unlink()
+
     def action_send_email(self):
         """Send mail to Next approver with RFQ Item visit link"""
         self.ensure_one()
@@ -540,11 +551,9 @@ class RequestForQuotation(models.Model):
     def onchange_approval_config_id(self):
         for rec in self:
             if rec.approval_config_id:
-                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
-                                                                limit=1).id
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],limit=1).id
 
-    @api.depends('terms_condition_id', 'terms_condition_id.brac_terms_condition', 'terms_condition_id.subject',
-                 'terms_condition_id.body')
+    @api.onchange('terms_condition_id')
     def update_description(self):
         for record in self:
             if record.terms_condition_id:

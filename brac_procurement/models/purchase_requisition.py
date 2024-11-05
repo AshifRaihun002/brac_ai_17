@@ -7,6 +7,8 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 
+from odoo.odoo.api import ondelete
+
 
 class PurchaseRequisitionLine(models.Model):
     _name = 'brac.purchase.requisition.line'
@@ -154,10 +156,13 @@ class PurchaseRequisitionLine(models.Model):
 
     def unlink(self):
         for record in self:
-            if record.requisition_id.is_review:
-                raise UserError("You cannot delete this record as it is under review.")
-        return super(PurchaseRequisitionLine, self).unlink()
+            if record.requisition_id.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
 
+        # Adjusted field name
+        self.mapped('line_ids').unlink()
+
+        return super(PurchaseRequisitionLine, self).unlink()
     @api.depends('requisition_id.budget_code')
     def _compute_budget_code(self):
         for line in self:
@@ -472,7 +477,7 @@ class PurchaseRequisition(models.Model):
         comodel_name='brac.purchase.requisition.line',
         inverse_name='requisition_id',
         string="Purchase Requisition Line",
-        copy=True, auto_join=True
+        copy=True, auto_join=True, ondelete='cascade'
     )
 
     delivery_schedule_ids = fields.One2many(
@@ -559,6 +564,16 @@ class PurchaseRequisition(models.Model):
         record_url = f"{base_url}web?#" + query_string
 
         return record_url
+
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name
+        self.mapped('line_ids').unlink()
+
+        return super(PurchaseRequisition, self).unlink()
 
     def action_send_email(self):
         """Send mail to Next approver with RFQ Item visit link"""
