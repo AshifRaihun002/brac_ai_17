@@ -167,6 +167,7 @@ class AnimalCulling(models.Model):
 
         move_line_ids = [(0, 0, {
             'product_id': self.animal_id.product_id.id,
+            'product_uom_id': self.animal_id.product_id.uom_id.id,
             'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
             'location_dest_id': self.env['stock.location'].sudo().search(
                 [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,

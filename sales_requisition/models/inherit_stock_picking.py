@@ -45,15 +45,23 @@ class StockPicking(models.Model):
 
 
     def confirm_source(self):
+        user = self.env.user
         for rec in self:
+            if rec.location_id.warehouse_id.id not in user.allowed_warehouse_ids:
+                raise UserError(_("You do not have access to confirm this warehouse transfer!"))
+
             if rec.is_semen_distribution_to_da and rec.state == 'qc_passed':
                 rec.state = 'src_confirm'
-            if not rec.is_semen_distribution_to_da or rec.state == 'assigned':
+            elif not rec.is_semen_distribution_to_da or rec.state == 'assigned':
                 rec.state = 'src_confirm'
 
 
     def confirm_destination(self):
+        user = self.env.user
         for rec in self:
+            if rec.location_dest_id.warehouse_id.id not in user.allowed_warehouse_ids:
+                raise UserError(_("You do not have access to confirm this destination warehouse transfer!"))
+
             if rec.state == 'src_confirm':
                 rec.state = 'dst_confirm'
 
