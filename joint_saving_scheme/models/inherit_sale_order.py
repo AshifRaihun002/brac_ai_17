@@ -17,10 +17,10 @@ class SaleOrder(models.Model):
                                            store=True)
     is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
 
-    @api.depends('order_line.product_id.is_eligible_jss', 'order_line.product_uom_qty')
+    @api.depends('order_line.product_id.is_eligible_jss', 'order_line.product_uom_qty', 'state')
     def _compute_aisp_contribution_jss(self):
         for order in self:
-            if order.partner_id.eligible_for_jss:
+            if order.partner_id.eligible_for_jss and order.state != 'cancel':
                 eligible_products_count = sum(
                     line.product_uom_qty for line in order.order_line if line.product_id.is_eligible_jss
                 )
@@ -35,30 +35,28 @@ class SaleOrder(models.Model):
                 order.amount_of_semen_sales = amount_of_eligible_products
                 order.aisp_contribution_jss = eligible_products_count * float(aisp_contributed_jss)
                 order.brac_contribution_jss = eligible_products_count * float(brac_contributed_jss)
-                order.partner_id.total_jss_amount = order.aisp_contribution_jss + order.brac_contribution_jss
+
+            else:
+                order.aisp_contribution_jss = 0
+                order.brac_contribution_jss = 0
 
     def action_confirm(self):
         # First, call the super method to ensure the normal confirmation process occurs
-        res = super(SaleOrder, self).action_confirm()
 
         # Search for the JSS_contribution_of_AISP product
-        product_id = self.env['ir.config_parameter'].sudo().get_param(
+        jss_product_id = self.env['ir.config_parameter'].sudo().get_param(
             'joint_saving_scheme.jss_product_id')
-        if not product_id:
-            # Optionally handle the case where the product does not exist
-            # raise ValidationError("please set jss contribution amount for aisp")
-            return res
+
         aisp_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
             'joint_saving_scheme.aisp_contributed_jss')
-        product = self.env['product.product'].sudo().search([('id', '=', int(product_id))])
+        product = self.env['product.product'].sudo().search([('id', '=', int(jss_product_id))])
         # product.list_price = float(brac_contributed_jss)
         # Add a sale order line with this product
         for order in self:
             # Calculate the quantity or any other attributes needed for the new line
             # Assuming the quantity and other attributes are predefined or calculated somehow:
             # quantity = 10  # Placeholder for actual calculation logic
-            order.partner_id._compute_eligible_for_jss()
-            if order.partner_id.eligible_for_jss:
+            if order.partner_id.eligible_for_jss and jss_product_id and int(aisp_contributed_jss) > 0:
                 total_jss_quantity = sum(line.product_uom_qty for line in order.order_line if line.is_eligible_jss)
                 if total_jss_quantity > 0:
                     self.env['sale.order.line'].create({
@@ -69,6 +67,10 @@ class SaleOrder(models.Model):
                         'tax_id': [(6, 0, [])],
                         'is_jss_line': True
                     })
+
+        res = super(SaleOrder, self).action_confirm()
+        for order in self:
+            order.partner_id._compute_eligible_for_jss()
 
         return res
 

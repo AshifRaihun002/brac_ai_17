@@ -62,7 +62,8 @@
 
                                         <span class="text-capitalize">
                                             <t t-if="doc.report_type != 'date_range'">
-                                                - <t t-esc="doc[0].from_date.strftime('%B')"/>
+                                                -
+                                                <t t-esc="doc[0].from_date.strftime('%B')"/>
                                             </t>
                                         </span>
                                     </h5>
@@ -84,8 +85,10 @@
 
                                 <t t-if="doc.report_type == 'date_range'">
                                     <h4 class="text-center">
-                                        From: <t t-esc="docs[0].from_date"/>
-                                        To: <t t-esc="docs[0].to_date"/>
+                                        From:
+                                        <t t-esc="docs[0].from_date"/>
+                                        To:
+                                        <t t-esc="docs[0].to_date"/>
                                     </h4>
                                 </t>
                             </div>
@@ -311,14 +314,26 @@
         </record>
 
         <!--    for excel:sales_req-month-->
-        <!--        <record id="brac_sales_order_report_xl_action" model="ir.actions.report">-->
-        <!--            <field name="name">Sales Excel-Report</field>-->
-        <!--            <field name="model">sales.target.wizard</field>-->
-        <!--            <field name="report_type">xlsx</field>-->
-        <!--            <field name="report_name">advance_for_aisp.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="report_file">advance_for_aisp.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="binding_model_id" ref="advance_for_aisp.model_sales_report_wizard"/>-->
-        <!--            <field name="binding_type">report</field>-->
-        <!--        </record>-->
+        <record id="action_brac_advance_report_xlxs" model="ir.actions.report">
+            <field name="name">Brac Advance Receive/Return Monthly XL-Report</field>
+            <field name="model">advance.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">advance_for_aisp.brac_advance_daily_xlsx</field>
+            <field name="report_file">advance_for_aisp.brac_advance_daily_xlsx</field>
+            <field name="binding_model_id" ref="advance_for_aisp.model_advance_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+        
+        <!--   for daily xl-aisp advance report action     -->
+<!--         <record id="action_brac_advance_daily_report_xlxs" model="ir.actions.report">-->
+<!--            <field name="name">Brac Advance Receive/Return Daily XL-Report</field>-->
+<!--            <field name="model">advance.wizard</field>-->
+<!--            <field name="report_type">xlsx</field>-->
+<!--            <field name="report_name">advance_for_aisp.brac_advance_daily_xlsx</field>-->
+<!--            <field name="report_file">advance_for_aisp.brac_advance_daily_xlsx</field>-->
+<!--            <field name="binding_model_id" ref="advance_for_aisp.model_advance_wizard"/>-->
+<!--            <field name="binding_type">report</field>-->
+<!--        </record>-->
+        
     </data>
 </odoo>

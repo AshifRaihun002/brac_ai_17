@@ -27,27 +27,6 @@ class AISP(models.Model):
         return 0
 
     @api.depends('aisp_sales_target_line_ids')
-    def _compute_eligible_for_jss_lines(self):
-        jss_config = self.env['res.config.settings'].search([], limit=1)
-        for record in self:
-            total_years = record._calculate_total_years()  # Implement this method to calculate years
-            total_sales_quantity = sum(record.aisp_sales_target_line_ids.mapped('target_achieved')) / 12
-            if total_years >= jss_config.eligible_years and total_sales_quantity >= jss_config.eligible_sales_quantity:
-                if not record.eligible_for_jss:
-                    record.jss_start_date = datetime.now()
-                record.eligible_for_jss = True
-            else:
-                record.eligible_for_jss = False
-
-    @api.depends('sale_order_ids')
-    def _compute_total_jss_amount(self):
-        for record in self:
-            total_jss = sum(
-                order.brac_contribution_jss + order.aisp_contribution_jss for order in record.sale_order_ids if
-                order.state == 'done')
-            record.total_jss_amount = total_jss
-
-    @api.depends('aisp_sales_target_line_ids')
     def _compute_total_target_value(self):
         for record in self:
             record.total_target_value = sum(record.aisp_sales_target_line_ids.mapped('target_value'))

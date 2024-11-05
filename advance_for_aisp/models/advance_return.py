@@ -23,6 +23,14 @@ class AdvanceReturn(models.Model):
     state = fields.Selection([('draft', 'Draft'),
                               ('confirmed', 'Confirmed'), ], string='Status', readonly=True, default='draft')
 
+    @api.constrains('return_amount')
+    def _check_return_amount(self):
+        for ar in self:
+            if ar.return_amount > ar.advance_amount:
+                raise ValidationError(_('Advance amount cannot be greater than Advance amount'))
+            if ar.return_amount < 0.0:
+                raise ValidationError(_('Advance amount cannot be Negative amount'))
+
     @api.model
     def create(self, vals):
         vals['name'] = self.env['ir.sequence'].next_by_code('advance.return') or 'New'

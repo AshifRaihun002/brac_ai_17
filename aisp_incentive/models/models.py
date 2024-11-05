@@ -76,6 +76,7 @@ class AISPIncentiveLine(models.Model):
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', related='aisp_id.asc_id',
                              readonly=True)
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     aisp_code = fields.Char(string='AISP Code', related='aisp_id.aisp_id', readonly=True)
     sales_quantity = fields.Integer(string='Sales Quantity', compute='_compute_sales_quantity', store=True)
     incentive_amount = fields.Integer(string='Incentive Amount', compute='_compute_incentive_amount', store=True)
@@ -125,6 +126,7 @@ class AISPIncentive(models.Model):
     from_date = fields.Date(string='From Date', required=True)
     to_date = fields.Date(string='To Date', required=True)
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=True)
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     incentive_lines = fields.One2many('aisp.incentive.line', 'incentive_id',
                                       string='Incentive Lines', readonly=False)
     total_incentive_amount = fields.Integer(string='Total Incentive Amount', compute='_compute_total_incentive_amount',

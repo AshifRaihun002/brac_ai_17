@@ -41,6 +41,7 @@ class AdvanceManagement(models.Model):
     return_ids = fields.One2many('advance.return', 'advance_id', string='Returns', readonly=True)
     returned_amount = fields.Float(string="Returned Amount", compute='_compute_returned_amount', store=True)
     invoice_count = fields.Integer(string="Invoice Count", compute='_compute_invoice_count')
+    note = fields.Char(string="Remarks/Notes")
 
     # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
     #                                     domain="[('config_id.approval_type', '=', 'aisp_advance')]",

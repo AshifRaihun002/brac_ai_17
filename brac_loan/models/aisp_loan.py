@@ -14,6 +14,7 @@ class AispLoan(models.Model):
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name')
     mothers_name = fields.Char(string="Mother's Name", related='aisp_id.mother_name')
@@ -25,7 +26,8 @@ class AispLoan(models.Model):
     # division_id = fields.Many2one('misl.division', related='aisp_id.division_id', string='Division')
     aisp_emp_type = fields.Selection([('old', 'Old'), ('new', 'New')])
     package_price_total = fields.Float(string="Total Price of Package", compute="_compute_package_price_total")
-    advance_deposit = fields.Float(string="Advance Deposit (For this requisition)", related='requisition_id.advanced_amount')
+    advance_deposit = fields.Float(string="Advance Deposit (For this requisition)",
+                                   related='requisition_id.advanced_amount')
     total_advance_remaining = fields.Float(string='Total Advance Remaining', compute="_compute_total_advance_remaining")
     loan_amount = fields.Float(string="Loan Amount")
     installment_amount = fields.Float(string='Installment Amount', compute='compute_installment_amount', store=True)
@@ -50,7 +52,7 @@ class AispLoan(models.Model):
     order_line_ids = fields.One2many("loan.order.line", "aisp_loan_id")
     installment_category = fields.Selection([('monthly', 'Monthly'), ('weekly', 'Weekly')],
                                             string='Installment Category', default='monthly', required=True)
-    installment_line_ids = fields.One2many("aisp.installment", "aisp_loan_id")
+    installment_line_ids = fields.One2many("aisp.installment", "aisp_loan_id", required=True)
     installment_qty = fields.Integer(string="Number of Installments", required=True)
     extra_description = fields.Text(string="Description")
     start_month = fields.Selection([('1', 'January'), ('2', 'February'), ('3', 'March'), ('4', 'April'),
@@ -106,7 +108,8 @@ class AispLoan(models.Model):
     @api.depends('aisp_id')
     def _compute_total_advance_remaining(self):
         for rec in self:
-            advance_records = self.env['brac.advance.management'].search([('aisp_id', '=', rec.aisp_id.id), ('state', '=', 'approved')])
+            advance_records = self.env['brac.advance.management'].search(
+                [('aisp_id', '=', rec.aisp_id.id), ('state', '=', 'approved')])
             rec.total_advance_remaining = sum(advance_records.mapped('remaining_amount'))
 
     @api.depends('loan_amount', 'installment_qty')
@@ -121,7 +124,8 @@ class AispLoan(models.Model):
     @api.depends('installment_line_ids.status', 'installment_line_ids.amount')
     def compute_paid_amount(self):
         for rec in self:
-            rec.paid_amount = sum(rec.installment_line_ids.filtered(lambda line: line.status == 'paid').mapped('amount'))
+            rec.paid_amount = sum(
+                rec.installment_line_ids.filtered(lambda line: line.status == 'paid').mapped('amount'))
 
     @api.depends('loan_amount', 'paid_amount')
     def compute_remaining_amount(self):
@@ -152,6 +156,8 @@ class AispLoan(models.Model):
 
     def action_approve_stage(self):
         self.ensure_one()
+        if not self.installment_line_ids:
+            raise UserError("Please generate installment lines.")
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'aisp_loan'),
