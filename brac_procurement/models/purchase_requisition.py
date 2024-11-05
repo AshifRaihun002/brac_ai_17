@@ -7,8 +7,6 @@ from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
 
-from odoo.odoo.api import ondelete
-
 
 class PurchaseRequisitionLine(models.Model):
     _name = 'brac.purchase.requisition.line'
