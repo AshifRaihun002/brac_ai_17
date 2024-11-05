@@ -1,16 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-    <record id="action_transfer" model="ir.actions.act_window">
-        <field name="name">Transfer</field>
-        <field name="res_model">stock.picking</field>
-        <field name="view_mode">tree,form,kanban</field>
-        <field name="domain">[('picking_type_code','=','internal')]</field>
-    </record>
-
     <menuitem id="transfer_menu"
               name="Transfer"
               parent="menu_root_transfer"
-              action="action_transfer"
+              action="stock.action_picking_tree_internal"
               sequence="20"/>
 
     <menuitem name="Transfers"
