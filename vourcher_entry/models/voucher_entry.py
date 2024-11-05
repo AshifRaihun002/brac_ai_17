@@ -296,7 +296,7 @@ class VoucherEntry(models.Model):
                     move_vals['line_ids'].append(
                         (0, 0, {
                             'account_id': line.deb_account.id,  # Debit account from each line
-                            'name': _('Debit Voucher %s') % voucher.name,
+                            'name':  line.remarks,
                             'debit': line.amount,  # Debit amount from each line
                             'credit': 0.0,
                             'analytic_distribution': {
@@ -324,7 +324,7 @@ class VoucherEntry(models.Model):
                     move_vals['line_ids'].append(
                         (0, 0, {
                             'account_id': line.credit_account.id,  # Credit account from each line
-                            'name': _('Credit Voucher %s') % voucher.name,
+                            'name': line.remarks,
                             'debit': 0.0,
                             'credit': line.amount,  # Credit amount from each line
                             'analytic_distribution': {
