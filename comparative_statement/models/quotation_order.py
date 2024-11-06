@@ -353,7 +353,11 @@ class QuotationOrder(models.Model):
                             'vat_and_ait': qo_line.vat_and_ait,
                             'vendor_specification': qo_line.vendor_specification,
                             'price_unit': qo_line.price_unit,
+                            'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+                            'foreign_price_unit': qo_line.foreign_price_unit,
+                            'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
                             'price_subtotal': qo_line.price_subtotal,
+                            'foreign_price_subtotal': qo_line.foreign_price_subtotal,
                             'product_qty': qo_line.product_qty,
                             'qo_line': qo_line.id
                         }
@@ -369,7 +373,11 @@ class QuotationOrder(models.Model):
                             'vat_and_ait': qo_line.vat_and_ait,
                             'vendor_specification': qo_line.vendor_specification,
                             'price_unit': qo_line.price_unit,
+                            'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+                            'foreign_price_unit': qo_line.foreign_price_unit,
+                            'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
                             'price_subtotal': qo_line.price_subtotal,
+                            'foreign_price_subtotal': qo_line.foreign_price_subtotal,
                             'product_qty': qo_line.product_qty,
                             'qo_line': qo_line.id
                         })]
@@ -384,7 +392,11 @@ class QuotationOrder(models.Model):
                         'vat_and_ait': qo_line.vat_and_ait,
                         'vendor_specification': qo_line.vendor_specification,
                         'price_unit': qo_line.price_unit,
+                        'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+                        'foreign_price_unit': qo_line.foreign_price_unit,
+                        'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
                         'price_subtotal': qo_line.price_subtotal,
+                        'foreign_price_subtotal': qo_line.foreign_price_subtotal,
                         'product_qty': qo_line.product_qty,
                         'qo_line': qo_line.id
                     })
