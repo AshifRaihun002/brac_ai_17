@@ -154,10 +154,13 @@ class PurchaseRequisitionLine(models.Model):
 
     def unlink(self):
         for record in self:
-            if record.requisition_id.is_review:
-                raise UserError("You cannot delete this record as it is under review.")
-        return super(PurchaseRequisitionLine, self).unlink()
+            if record.requisition_id.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
 
+        # Adjusted field name
+        self.mapped('line_ids').unlink()
+
+        return super(PurchaseRequisitionLine, self).unlink()
     @api.depends('requisition_id.budget_code')
     def _compute_budget_code(self):
         for line in self:
@@ -472,7 +475,7 @@ class PurchaseRequisition(models.Model):
         comodel_name='brac.purchase.requisition.line',
         inverse_name='requisition_id',
         string="Purchase Requisition Line",
-        copy=True, auto_join=True
+        copy=True, auto_join=True, ondelete='cascade'
     )
 
     delivery_schedule_ids = fields.One2many(
@@ -559,6 +562,16 @@ class PurchaseRequisition(models.Model):
         record_url = f"{base_url}web?#" + query_string
 
         return record_url
+
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name
+        self.mapped('line_ids').unlink()
+
+        return super(PurchaseRequisition, self).unlink()
 
     def action_send_email(self):
         """Send mail to Next approver with RFQ Item visit link"""
@@ -662,6 +675,9 @@ class PurchaseRequisition(models.Model):
         return requisition
 
     def review_requisition(self):
+        self.ensure_one()
+        if all(line.po_quantity > 0 for line in self.line_ids):
+            raise ValidationError("PO generated For Purchase Requisition. You can't Review this Requisition.")
         return {
             'type': 'ir.actions.act_window',
             'name': _('REQ Review'),
@@ -673,43 +689,6 @@ class PurchaseRequisition(models.Model):
                 'requisition_id': self.id,
             },
         }
-        #
-        # for requisition in self:
-        #     # Validation: Check if the requisition is already in 'done' state
-        #     if requisition.state != 'done':
-        #         raise UserError(_('Only completed requisitions can be reviewed and reset.'))
-        #
-        #     # Find the first stage in the approval workflow
-        #     approval_config = self.env["approval.config"].search([("approval_type", "=", 'requisition')], limit=1)
-        #     if not approval_config:
-        #         raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-        #
-        #     # Fetch the first stage by finding the minimum sequence stage
-        #     first_stage = self.env['approval.line'].sudo().search(
-        #         [('config_id', '=', approval_config.id)],
-        #         order='sequence asc',
-        #         limit=1
-        #     )
-        #
-        #     if not first_stage:
-        #         raise UserError(_('No stages are defined for the requisition workflow.'))
-        #
-        #     # Reset the requisition to the first stage and back to draft
-        #     requisition.write({
-        #         'stage_id': first_stage.id,
-        #         'state': 'draft'
-        #     })
-        #     requisition.line_ids.write({'state': 'draft'})
-        #
-        #     # Prepare history data for the reset
-        #     history_data = {
-        #         'action_type': 'reset_to_draft',
-        #         'requisition_id': requisition.id,
-        #         'stage_id': first_stage.id,
-        #         'user_id': self.env.user.id,
-        #         'date': fields.Datetime.now()
-        #     }
-        #     self.env['req.approval.history'].create(history_data)
 
     def generate_procurement_process(self):
         # Check that all selected requisitions are in the "done" state

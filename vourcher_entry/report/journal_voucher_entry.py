@@ -30,6 +30,7 @@ class JournalVoucherEntryReport(models.AbstractModel):
             'total_debit': total_debit,
             'total_credit': total_credit,
             'total': account_word.upper(),
+            'current_time': self.get_user_local_time(),
             'company': self.env.user.company_id,
         }
 

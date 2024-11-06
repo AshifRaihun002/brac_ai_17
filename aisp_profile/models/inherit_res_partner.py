@@ -102,10 +102,9 @@ class AISP(models.Model):
         ('inactive', 'Inactive'),
         ('drop_out', 'Drop Out'),
         ('terminated', 'Terminated'),
-    ], string='Status', default='active', tracking=True)
+    ], string='Status', default='selection', tracking=True)
     aisp_dls_id = fields.Char(string='AISP DLS ID')
-    date_of_joining = fields.Date(string='Date of Joining')
-    date_of_joining_aie = fields.Date(string='Date of Joining with AIE')
+    date_of_joining = fields.Date(string='Date of Joining', compute='_compute_sale_date')
     date_of_closing_aie = fields.Date(string='Date of Closing with AIE')
     age = fields.Integer(string='Age', compute='_compute_aisp_age')
     date_of_discontinuation = fields.Date(string='Date of Discontinuation')
@@ -141,12 +140,13 @@ class AISP(models.Model):
         for record in self:
             # Get the first sale date
             first_sale_order = sale_order_obj.search(
-                [('partner_id', '=', record.id)],  # Replace 'partner_id' with the appropriate field
+                [('partner_id', '=', record.id), ('state', 'in', ['sale', 'sent'])],
+                # Replace 'partner_id' with the appropriate field
                 order='date_order asc',
                 limit=1
             )
-            record.first_sale_date = first_sale_order.date_order if first_sale_order else False
-            record.date_of_joining = first_sale_order.date_order if first_sale_order else False
+            record.first_sale_date = first_sale_order.date_order.date() if first_sale_order else False
+            record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
             # Get the last sale date
             last_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id)],  # Replace 'partner_id' with the appropriate field
@@ -154,6 +154,7 @@ class AISP(models.Model):
                 limit=1
             )
             record.last_sale_date = last_sale_order.date_order if last_sale_order else False
+
     # @api.onchange('is_aisp')
     # def _onchange_is_aisp(self):
     #     if self.is_aisp:
