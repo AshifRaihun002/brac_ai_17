@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
+    <menuitem name="Transfers"
+              id="brac_stock.menu_root_transfer"
+              web_icon="brac_stock,static/description/icon.png"
+              groups="brac_stock.group_transfer_user"/>
     <menuitem id="transfer_menu"
               name="Transfer"
               parent="menu_root_transfer"
               action="stock.action_picking_tree_internal"
               sequence="20"/>
 
-    <menuitem name="Transfers"
-              id="brac_stock.menu_root_transfer"
-              web_icon="brac_stock,static/description/icon.png"
-              groups="brac_stock.group_transfer_user"/>
 </odoo>

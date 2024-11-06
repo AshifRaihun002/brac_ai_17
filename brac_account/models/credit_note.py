@@ -28,6 +28,67 @@ class CreditNote(models.Model):
     to_ho_account_id = fields.Many2one('account.account', string='To C/A')
     move_id = fields.Many2one('account.move', string='Journal Entry')
 
+    def send_credit_note(self):
+        for rec in self:
+            if rec.state == 'confirmed' and rec.is_send:
+                lines = []
+                for line in rec.line_ids:
+                    lines += [(0, 0, {
+                        'name': rec.name,
+                        'account_id': line.account_id.id,
+                        'journal_id': rec.journal_id.id,
+                        'date': rec.date,
+                        'debit': line.cost,
+                        'credit': 0,
+                        'analytic_distribution': {rec.from_analytic_account_id.id: 100}
+                    })]
+
+                credit = {
+                    'name': rec.name,
+                    'account_id': rec.from_ho_account_id.id,
+                    'date': fields.Datetime.now(),
+                    'debit': 0,
+                    'credit': rec.total_cost,
+                    'analytic_distribution': {rec.from_analytic_account_id.id: 100}
+                }
+
+                lines += [(0, 0, credit)]
+
+                move = self.env['account.move'].create({
+                    'narration': rec.name,
+                    'ref': rec.name,
+                    'journal_id': rec.journal_id.id,
+                    'date': fields.Date.context_today(self),
+                    'line_ids': lines
+                })
+
+                rec.move_id = move.id
+
+                if rec.note_type == 'inter_cost_center':
+
+                    debit_note_vals = {
+                        'note_type': rec.note_type,
+                        'date': rec.date,
+                        'from_analytic_account_id': rec.from_analytic_account_id.id,
+                        'to_analytic_account_id': rec.to_analytic_account_id.id,
+                        'is_send': False,
+                        'is_receive': True,
+                        'from_ho_account_id': rec.from_ho_account_id.id,
+                        'to_ho_account_id': rec.to_ho_account_id.id,
+                        'credit_note_id': rec.id,
+                        'line_ids': [(0, 0, {
+                            'account_id': line.account_id.id,
+                            'cost': line.cost,
+                            'remarks': line.remarks}) for line in rec.line_ids]
+                    }
+
+                    debit_note = self.env['debit.note'].create(debit_note_vals)
+                    rec.debit_note_id = debit_note.id
+
+                else:
+                    move.action_post()
+                rec.state = 'sent'
+
     def receive_credit_note(self):
         for rec in self:
             if rec.state == 'confirmed' and rec.is_receive:
@@ -42,6 +103,7 @@ class CreditNote(models.Model):
                         'credit': 0,
                         'analytic_distribution': {rec.to_analytic_account_id.id: 100}
                     })]
+
 
                 debit = {
                     'name': rec.name,
