@@ -288,7 +288,7 @@ class ComparativeStatement(models.Model):
                 # limit=1
             )
             # Set next_stage to the first result, and check if a second stage exists for has_next_stage
-            next_stage = next_stages[0] if next_stages else False
+            next_stage = next_stages[0] if next_stages else next_stages
             has_next_stage = True if len(next_stages) == 1 else False
 
             # Prepare history data
