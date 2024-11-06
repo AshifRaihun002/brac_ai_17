@@ -7,10 +7,11 @@
             <field name="inherit_id" ref="account.view_move_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//div[@name='button_box']" position="inside">
+                    <field name="insurance_move_id" invisible="1"/>
                     <button class="oe_stat_button"
                             name="action_view_insurance_journals"
                             type="object"
-                            icon="fa-file-text-o">
+                            icon="fa-file-text-o" invisible="insurance_move_id == False">
                         Insurance Journals
                     </button>
                 </xpath>

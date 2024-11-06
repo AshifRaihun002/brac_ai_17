@@ -89,6 +89,49 @@ class DebitNote(models.Model):
                     move.action_post()
                 rec.state = 'sent'
 
+    def receive_debit_note(self):
+        for rec in self:
+            if rec.state == 'confirmed' and rec.is_receive:
+                lines = []
+                for line in rec.line_ids:
+                    lines += [(0, 0, {
+                        'name': rec.name,
+                        'account_id': line.account_id.id,
+                        'journal_id': rec.journal_id.id,
+                        'date': rec.date,
+                        'debit': 0,
+                        'credit': line.cost,
+                        'analytic_distribution': {rec.to_analytic_account_id.id: 100}
+                    })]
+
+
+                debit = {
+                    'name': rec.name,
+                    'account_id': rec.to_ho_account_id.id,
+                    'date': fields.Datetime.now(),
+                    'debit': rec.total_cost,
+                    'credit': 0,
+                    'analytic_distribution': {rec.to_analytic_account_id.id: 100}
+                }
+
+                lines += [(0, 0, debit)]
+
+                move = self.env['account.move'].create({
+                    'narration': rec.name,
+                    'ref': rec.name,
+                    'journal_id': rec.journal_id.id,
+                    'date': fields.Date.context_today(self),
+                    'line_ids': lines
+                })
+                move.action_post()
+
+                rec.move_id = move.id
+
+                credit_note = rec.credit_note_id
+                credit_note.state = 'received'
+                credit_note.move_id.action_post()
+                rec.state = 'received'
+
     def confirm(self):
         for rec in self:
             if rec.state == 'draft':
