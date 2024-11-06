@@ -97,7 +97,7 @@ class PurchaseOrder(models.Model):
             if rec.copy_from_rfq:
                 rec.action_copy_from_rfq()
             else:
-                rec.delivery_schedule_ids.unlink()
+                rec.delivery_schedule_ids = [[6, 0, []]]
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -147,7 +147,6 @@ class PurchaseOrder(models.Model):
             po.procurement_id.po_id = po.id  # Link the SSDP ID to the procurement
 
         return po
-
 
     """HTML template replace with dynamic value and make table"""
 
@@ -732,3 +731,20 @@ class PurchaseDeliverySchedule(models.Model):
                 line.uom_id = line.product_id.uom_id.id
             else:
                 line.uom_id = False
+
+    def delivery_schedule_time_extension_wizard(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Delivery Time Extension'),
+            'res_model': 'po.delivery.schedule.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_purchase_id': self.purchase_id.id,
+                'default_delivery_schedule_id': self.id,
+                'default_po_line_id': self.purchase_order_line.id,
+                'default_po_receive_date': self.date,
+            },
+        }

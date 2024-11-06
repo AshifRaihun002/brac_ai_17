@@ -49,9 +49,9 @@
                 <attribute name="force_save">1</attribute>
             </xpath>
 
-            <xpath expr="//sheet/group[1]/group[1]/label[@for='product_qty']" position="attributes">
-                <attribute name="string">Straw Quantity</attribute>
-            </xpath>
+<!--            <xpath expr="//sheet/group[1]/group[1]/label[@for='product_qty']" position="attributes">-->
+<!--                <attribute name="string">Straw Quantity</attribute>-->
+<!--            </xpath>-->
 
             <xpath expr="//sheet/group[1]/group[2]/field[@name='user_id']" position="after">
                 <field name="first_ejaculation_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>

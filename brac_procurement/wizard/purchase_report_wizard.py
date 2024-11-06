@@ -70,7 +70,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 rfq_line.lot_number AS lot_number,
                 po.create_date AS po_issue_date,
                 vendor.name AS vendor_name,
-                pol.name AS product_name,
+                pt.name -> 'en_US' AS product_name,
                 uom.name -> 'en_US' product_uom,
                 pol.product_qty AS product_qty,
                 pol.price_unit AS unit_price,
@@ -212,7 +212,6 @@ class PurchaseOrderReportWizard(models.TransientModel):
 
         for category_value in filter_info.get('category_name', []):
             report_dict.update({f'{category_value}': []})
-
 
         # process and store query row data in report_dict variable
         for line in query_row_data:

@@ -1,5 +1,8 @@
+from urllib import parse
+from markupsafe import Markup
 from num2words import num2words
 
+from odoo.http import request
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
@@ -28,6 +31,12 @@ class ComparativeStatement(models.Model):
     lowest_price_ref = fields.Char(string='Lowest Price Ref')
     rfq_id = fields.Many2one('request.for.quotation', string='Request For Quotation')
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
+    requisition_unit_price = fields.Float(
+        string='Requisition Unit Price',
+        compute='_compute_requisition_unit_price',
+        store=True,
+    )
+
     state = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
@@ -40,17 +49,29 @@ class ComparativeStatement(models.Model):
         string=_("Approval History"),
         copy=True, auto_join=True
     )
+    approval_config_id = fields.Many2one(
+        'approval.config', string='Approval TOA',
+        domain="[('approval_type', '=', 'cs')]"
+    )
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
         copy=False,
         tracking=True,
-        default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'cs')],
-            order="sequence asc",
-            limit=1,
-        ),
     )
+    # stage_id = fields.Many2one(
+    #     "approval.line",
+    #     "Approval Stage",
+    #     copy=False,
+    #     tracking=True,
+    #     default=lambda self: self.env["approval.line"].search(
+    #         [('config_id.approval_type', '=', 'cs')],
+    #         order="sequence asc",
+    #         limit=1,
+    #     ),
+    # )
     user_can_approve = fields.Boolean(
         "Can Approve",
         default=False,
@@ -60,8 +81,106 @@ class ComparativeStatement(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-    approver = fields.Many2one(string='Approver', comodel_name='res.usrs', store=True)
+    approver = fields.Many2one('res.users', string='Approver', store=True)
     awarded_partner_ids = fields.Many2many('res.partner', string='Awarded Vendor', treacking=True)
+    is_pnt_show = fields.Boolean(string='PTN', default=False)
+    ptn_ids = fields.One2many(
+        comodel_name='post.tender.negotiation',
+        inverse_name='cs_id',
+        string='Post Tender Negotiations', tracking=True
+    )
+
+    def get_record_url(self):
+        """Prepare current item url."""
+        # Retrieve the base URL
+        base_url = request.httprequest.host_url
+
+        # Define your parameters
+        record_id = self.id
+        model_name = self._name
+        # Replace with the actual menu and action IDs for your case+
+        menu_id = 322  # Example menu_id
+
+        # Construct URL
+        params = {
+            'id': record_id,
+            'model': model_name,
+            'view_type': 'form',
+            'menu_id': menu_id
+        }
+        query_string = parse.urlencode(params)
+        record_url = f"{base_url}web?#" + query_string
+
+        return record_url
+
+    def action_send_email(self):
+        """Send mail to Next approver with CS Item visit link"""
+        template = self.env.ref('comparative_statement.cs_send_mail_template')
+        # prepare current website url
+        current_url = self.get_record_url()
+        approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+        if not approval_config:
+            raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+        current_stage_sequence = self.stage_id.sequence
+
+        # Find the next stage based on the current stage's sequence
+        next_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', approval_config.id),
+                ('sequence', '>', current_stage_sequence),
+            ],
+            order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+            limit=1
+        )
+        approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
+        template.send_mail(
+                self.id,
+                email_values={
+                    'email_to': self.env.user.email,
+                    'email_from': ','.join(approval_user_emails),
+                    'subject': "Comparative Statement approval mail",
+                    'body_html': Markup(
+                        f"""Dear Sir / Madam,  
+                            <p>
+                                A Comparative Statement item waiting for your approval</br> 
+                                Please click on the link below to see the requisition. </br>
+                                <a class="btn btn-info" target="_blank" href='{current_url}'>CS Link</a>
+                            </p>
+                        """
+                    ),
+                },
+                force_send=True,
+            )
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)], limit=1).id
+
+    def add_ptn(self):
+        for rec in self:
+            existing_vendor_ids = rec.ptn_ids.mapped('vendor_id.id')
+            selected_lines = rec.quotation_ids.filtered(
+                lambda line: line.select and line.vendor_id.id not in existing_vendor_ids
+            )
+
+            rec.ptn_ids = [
+                (0, 0, {
+                    'vendor_id': line.vendor_id.id,
+                    'product_id': rec.product_id.id,
+                    'cs_id': rec.id,
+                    'cs_line_id': line.id
+                })
+                for line in selected_lines
+            ]
+            selected_lines.write({'line_state': 'in_ptn'})
+
+    @api.depends('rfq_line_id.requisition_line_id.price_unit')
+    def _compute_requisition_unit_price(self):
+        for record in self:
+            # Set the requisition unit price from the related `price_unit` if available
+            record.requisition_unit_price = record.rfq_line_id.requisition_line_id.price_unit or 0.0
 
     def update_position(self):
         # Sort the quotation lines by subtotal in ascending order
@@ -118,16 +237,15 @@ class ComparativeStatement(models.Model):
                 product_name = rec.product_id.display_name
                 for quotation in rec.quotation_ids:
                     vendor_name = quotation.vendor_id.display_name
-                    if quotation.price_unit > rec.rfq_line_id.price_unit:
+                    if quotation.price_unit > rec.rfq_line_id.requisition_line_id.price_unit:
                         # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
                         if quotation.vendor_status != 'non_responsive':
                             # quotation.sudo().write({'vendor_status': 'non_responsive'})
                             if quotation.vendor_status != 'non_responsive':
                                 raise ValidationError(
                                     _("The product unit price for '%s' is greater than the requisition unit price. "
-                                      "Please manually set the vendor status to 'non_responsive' to proceed.") % vendor_name
+                                      "Please manually set the vendor PTN or Review Requisition to proceed.") % vendor_name
                                 )
-
 
                     elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
                         raise ValidationError(
@@ -145,25 +263,33 @@ class ComparativeStatement(models.Model):
 
     def approve_cs(self):
         for record in self:
-            self._check_price_v_status()
+            # self._check_price_v_status()
             # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+            approval_config = record.approval_config_id
             if not approval_config:
-                raise ValidationError(
-                    _("No Approval Data Added to Approval Config. Please Add Data to Proceed.")
-                )
+                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+
+            # current_stage_sequence = record.stage_id.sequence
+            # approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
+            # if not approval_config:
+            #     raise ValidationError(
+            #         _("No Approval Data Added to Approval Config. Please Add Data to Proceed.")
+            #     )
 
             current_stage_sequence = record.stage_id.sequence
 
             # Find the next stage based on the current stage's sequence
-            next_stage = self.env['approval.line'].sudo().search(
+            next_stages = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
                     ('sequence', '>', current_stage_sequence),
                 ],
                 order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-                limit=1
+                # limit=1
             )
+            # Set next_stage to the first result, and check if a second stage exists for has_next_stage
+            next_stage = next_stages[0] if next_stages else False
+            has_next_stage = True if len(next_stages) == 1 else False
 
             # Prepare history data
             history_data = {
@@ -173,18 +299,30 @@ class ComparativeStatement(models.Model):
                 'user_id': self.env.user.id
             }
 
+            if has_next_stage and self.env.user in record.stage_id.user_ids:
+                # for show ptn button
+                record.is_pnt_show = True
+
             if next_stage and self.env.user in record.stage_id.user_ids:
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
 
                 # Create the approval history record
                 self.env['cs.approval.history'].create(history_data)
+                # send mail to next approver
+                if next_stage.is_email_send:
+                    self.action_send_email()
+
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 # record.line_ids.state = 'done'
                 self.env['cs.approval.history'].create(history_data)
+                # send mail to next approver
+                if next_stage.is_email_send:
+                    self.action_send_email()
+
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
@@ -224,6 +362,7 @@ class ComparativeStatement(models.Model):
             rec.is_user_approver = has_approval_access or is_erp_manager
 
     def send_back_note(self):
+        self.is_pnt_show = False
         return {
             'type': 'ir.actions.act_window',
             'name': _('SendBack Note'),
@@ -251,9 +390,11 @@ class CSQuotationLine(models.Model):
     expected_delivery_date = fields.Date(string='Expected Delivery Date', tracking=True)
     payment_terms = fields.Char(string='Payment Terms')
     vat_and_ait = fields.Selection(
-        [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
+        [('included', 'Included'), ('excluded', 'Excluded')],
+        default='excluded', string='VAT & AIT'
     )
     position = fields.Char(string='Position', tracking=True, compute='update_positions', store=True)
+    vendor_specification = fields.Text(string='Vendor Specification')
     price_unit = fields.Float(string='Unit Price', required=True)
     price_subtotal = fields.Float(string='Subtotal')
     cs_id = fields.Many2one('comparative.statement', string='CS')
@@ -271,6 +412,12 @@ class CSQuotationLine(models.Model):
         default='not_awarded',
         string='Award Status'
     )
+    line_state = fields.Selection(
+        selection=[('in_ptn', 'PTN'), ('not_ptn', "Not In PTN")],
+        default='not_ptn',
+        string='PTN Status'
+    )
+    select = fields.Boolean(string='Select', default=False)
 
     @api.depends('vendor_status')
     def update_positions(self):
@@ -302,8 +449,28 @@ class CSQuotationLine(models.Model):
             'context': "{'create': False}"
         }
 
+    def check_price_v_status(self):
+        vendor_name = self.vendor_id.display_name
+        if self.price_unit > self.cs_id.rfq_line_id.requisition_line_id.price_unit:
+
+            # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
+            # if self.vendor_status != 'non_responsive':
+            #     # quotation.sudo().write({'vendor_status': 'non_responsive'})
+            #     if self.vendor_status != 'non_responsive':
+            raise ValidationError(
+                _("The product unit price for '%s' is greater than the requisition unit price. "
+                  "Please manually set the vendor PTN or Review Requisition to proceed.") % vendor_name
+            )
+
+        elif self.vendor_status == 'responsive' and self.price_unit > self.cs_id.rfq_line_id.requisition_line_id.price_unit:
+            raise ValidationError(
+                _("The product unit price is greater than the requisition unit price. "
+                  "Please make the vendor non-responsive to proceed.")
+            )
+
     def is_awarded(self):
         # Check if the vendor's status is 'non_responsive'
+        self.check_price_v_status()
         if self.vendor_status == 'non_responsive':
             raise ValidationError(
                 _("The vendor cannot be awarded because their status is 'non_responsive'.")
@@ -318,3 +485,15 @@ class CSQuotationLine(models.Model):
             self.cs_id.write({
                 'awarded_partner_ids': [(4, self.vendor_id.id)]  # Add vendor to awarded list
             })
+
+
+class PostTenderNegotiation(models.Model):
+    _name = 'post.tender.negotiation'
+    _description = 'Post Tender Negotiation'
+    user_id = fields.Many2one('res.users', string='Create By', default=lambda self: self.env.user)
+    vendor_id = fields.Many2one('res.partner', string='Vendor')
+    product_id = fields.Many2one('product.product', string='Product')
+    cs_id = fields.Many2one('comparative.statement', string='Comparative Statement')
+    cs_line_id = fields.Many2one('cs.quotation.line', string='CS Line')
+
+

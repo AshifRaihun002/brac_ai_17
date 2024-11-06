@@ -54,7 +54,7 @@ class StockPickingQCWizard(models.TransientModel):
                         move.quantity = line.pass_quality
                         move.state = 'assigned'  # Mark as passed
                     else:
-                        move.product_uom_qty = 0
+                        move.quantity = 0
 
                     # Update the picking record based on the pass quantity
                     if line.pass_quality:

@@ -6,6 +6,8 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <button name="confirm" string="Confirm" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="create_fixed_asset" string="Create Asset" type="object" class="oe_highlight" invisible="state != 'confirmed'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -20,12 +22,19 @@
                             <field name="end_date"/>
                             <field name="total_amount"/>
                             <field name="related_purchase_value" invisible="1"/>
+                            <field name="category_id"/>
                             <field name="wip_account_id"/>
                             <field name="analytic_account_id"/>
-                            <field name="company_id"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="fixed_asset_account_id"/>
+                            <field name="asset_id"/>
+                            <field name="move_id"/>
+
                         </group>
 
                         <group>
+                            <field name="journal_id"/>
+                            <field name="asset_creation_date"/>
                             <field name="asset_user_id"/>
                             <field name="asset_location_id"/>
                             <field name="department_id"/>
@@ -85,6 +94,6 @@
         <field name="view_mode">tree,form</field>
     </record>
 
-    <menuitem id="menu_asset_wip" action="action_wip_asset" sequence="120"
+    <menuitem id="menu_asset_wip" action="action_wip_asset" sequence="20"
               groups="account.group_account_readonly" parent="brac_fixed_asset.asset_parent"/>
 </odoo>

@@ -5,7 +5,7 @@
         <field name="format">A4</field>
         <field name="orientation">Landscape</field>
         <field name="margin_top">10</field>
-        <field name="margin_bottom">10</field>
+        <field name="margin_bottom">20</field>
         <field name="margin_left">7</field>
         <field name="margin_right">7</field>
         <field name="header_line" eval="False"/>
@@ -14,7 +14,7 @@
         <field name="disable_shrinking" eval="False"/>
     </record>
 
-    <record id="action_report_purchase_requisition" model="ir.actions.report">
+    <record id="action_report_comparative_statement" model="ir.actions.report">
         <field name="name">Comparative Statement</field>
         <field name="model">comparative.statement</field>
         <field name="report_type">qweb-pdf</field>
