@@ -33,7 +33,8 @@
                         </style>
                         <div class="page">
                             <t t-set="line" t-value="doc.action_fetch_data()"/>
-                            <t t-set="data" t-value="line['data']"/>
+<!--                            <t t-set="data" t-value="line['data']"/>-->
+                            <t t-set="data" t-value="line.get('data', [])"/>
                             <t t-set="month_data" t-value="line['month_data']"/>
 
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
@@ -82,22 +83,22 @@
 
 
                             <div class="row mt-4">
-                                <table class="table">
+                                <table class="table table-bordered">
                                     <thead>
                                         <tr>
-                                            <th rowspan="2" class="text-break">Serial No</th>
-                                            <th rowspan="2" class="text-break">Zone</th>
-                                            <th rowspan="2" class="text-break">Region</th>
-                                            <th rowspan="2" class="text-break">ASC Name</th>
-                                            <th rowspan="2" class="text-break">AISP Name</th>
-                                            <th rowspan="2" class="text-break">AISP ID</th>
-                                            <th rowspan="2" class="text-break">Product Name</th>
+                                            <th rowspan="2" class="text-wrap">Serial No</th>
+                                            <th rowspan="2" class="text-wrap">Zone</th>
+                                            <th rowspan="2" class="text-wrap">Region</th>
+                                            <th rowspan="2" class="text-wrap">ASC Name</th>
+                                            <th rowspan="2" class="text-wrap">AISP Name</th>
+                                            <th rowspan="2" class="text-wrap">AISP ID</th>
+                                            <th rowspan="2" class="text-wrap">Product Name</th>
                                             <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
-                                                <th t-att-colspan="len(month_week_pack[1])" class="text-center">
+                                                <th t-att-colspan="len(month_week_pack[1])" class="text-center text-capitalize">
                                                     <t t-esc="month_week_pack[0]"/>
                                                 </th>
                                             </t>
-<!--                                            <th rowspan="2" class="text-break">Remarks</th>-->
+<!--                                            <th rowspan="2" class="text-wrap">Remarks</th>-->
                                         </tr>
                                         <tr>
                                             <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
@@ -112,27 +113,27 @@
                                     </thead>
                                     <tbody>
                                         <!-- Product-wise weekly sales data -->
-                                        <t t-foreach="line['data']" t-as="so_line">
+                                        <t t-foreach="line.get('data', [])" t-as="so_line">
                                             <tr>
                                                 <td>
                                                     <t t-esc="so_line['serial_no']"/>
                                                 </td>
-                                                <td class="text-break">
+                                                <td class="text-wrap">
                                                     <t t-esc="so_line['zone']"/>
                                                 </td>
                                                 <td>
                                                     <t t-esc="so_line['region']"/>
                                                 </td>
-                                                <td class="text-break">
+                                                <td class="text-wrap">
                                                     <t t-esc="so_line['asc_name']"/>
                                                 </td>
-                                                <td class="text-break">
+                                                <td class="text-wrap">
                                                     <t t-esc="so_line['aisp_name']"/>
                                                 </td>
                                                 <td>
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-                                                <td class="text-break">
+                                                <td class="text-wrap">
                                                     <t t-esc="so_line['product_name']"/>
                                                 </td>
 
@@ -149,7 +150,7 @@
                                                         </td>
                                                     </t>
                                                 </t>
-<!--                                                <td class="text-break">-->
+<!--                                                <td class="text-wrap">-->
 <!--                                                    <t t-esc="line['remarks']"/>-->
 <!--                                                </td>-->
                                             </tr>

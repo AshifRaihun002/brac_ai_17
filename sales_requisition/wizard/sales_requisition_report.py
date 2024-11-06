@@ -183,7 +183,7 @@ class SalesRequisitionReportWizard(models.TransientModel):
                             for week_num, (week_start, week_end) in weeks.items():
                                 week_key = f'week{week_num}_sales'
                                 if week_key not in aggregated_data[zone][region][asc_name][month_name]:
-                                    aggregated_data[zone][region][asc_name][month_name][week_key][product_name] = [0, 0]
+                                    aggregated_data[zone][region][asc_name][month_name][week_key][product_name] = [0, 0, 0, 0]
                                 if week_start <= requisition_date <= week_end:
                                     aggregated_data[zone][region][asc_name][month_name][week_key][
                                         product_name][0] += product_qty

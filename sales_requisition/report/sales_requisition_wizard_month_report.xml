@@ -54,14 +54,15 @@
                             <div class="row mt-3">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
-                                        <t t-if="doc.report_type == 'monthly'"> Monthly Brac Sales Requisition Report</t>
-<!--                                        <t t-if="doc.report_type == 'weekly'">Weekly Brac Sales Requisition Report</t>-->
+                                        <t t-if="doc.report_type == 'monthly'">Monthly Brac Sales Requisition Report</t>
+                                        <!--                                        <t t-if="doc.report_type == 'weekly'">Weekly Brac Sales Requisition Report</t>-->
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
                                         <!--                                            [ Months: <t t-esc="m_name"/> ]-->
                                         <!--                                        </span>-->
                                         <span class="text-capitalize">
-                                            - For <span t-esc="doc[0].requisition_type"/>
+                                            - For
+                                            <span t-esc="doc[0].requisition_type"/>
                                             <!--                                            <t t-esc="o.date_from.strftime('%G')"/>-->
                                         </span>
                                     </h5>
@@ -98,16 +99,29 @@
                                             <!--                                            <t t-set="seen_items" t-value="[]"/>-->
 
                                             <t t-foreach="line['month_data']" t-as="month_line">
-                                                <th class="text-center">
-                                                    <t t-esc="month_line"/>
-                                                </th>
+                                                <t t-if="len(month_line) &gt; 0">
+                                                    <t t-set="lt" t-value="month_line.split('_')"/>
+                                                    <t t-set="ltc" t-value="[i.capitalize() for i in lt]"/>
+                                                    <t t-set="ltc_name" t-value="ltc[0]"/>
+                                                    <t t-set="month_header" t-value="ltc_name + ' Requisition'"/>
+                                                    <!--                                                <t t-set="ltc[1]" t-value="Requisition"/>-->
+
+                                                    <th class="text-center"
+                                                        t-attf-colspan="{{ 3 if docs[0].requisition_type == 'semen_requisition' else 2 }}">
+                                                        <t t-esc="month_header"/>
+                                                    </th>
+                                                </t>
                                             </t>
 
                                             <th rowspan="2" style="text-align: center;" valign="middle">Remarks</th>
                                         </tr>
                                         <tr class="text-center">
                                             <t t-foreach="line['month_data']" t-as="month_line">
-                                                <th>Sold Quantity</th>
+                                                <th>Requisition Quantity</th>
+                                                <th>Received Quantity</th>
+                                                <t t-if="docs[0].requisition_type == 'semen_requisition'">
+                                                    <th>Distribution Quantity</th>
+                                                </t>
                                             </t>
                                         </tr>
 
@@ -134,12 +148,12 @@
                                                 <td class="text-center">
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-                                                <td class="text-center">
+                                                <td class="text-center text-wrap">
                                                     <t t-esc="so_line['product_name']"/>
                                                 </td>
 
                                                 <t t-foreach="line['month_data']" t-as="month_name">
-                                                    <td class="text-right">
+                                                    <td class="text-end">
                                                         <t t-if="month_name == so_line['month']">
                                                             <t t-esc="so_line.get('product_qty', 0)"/>
                                                         </t>
@@ -149,21 +163,45 @@
                                                             <t t-esc="product_qty"/>
                                                         </t>
                                                     </td>
+
+                                                    <td class="text-end">
+                                                        <t t-if="month_name == so_line['month']">
+                                                            <t t-esc="so_line.get('received_qty', 0)"/>
+                                                        </t>
+                                                        <!-- when not in month line (product wise): set 0-->
+                                                        <t t-if="month_name != so_line['month']">
+                                                            <t t-set="received_qty" t-value="0"/>
+                                                            <t t-esc="received_qty"/>
+                                                        </t>
+                                                    </td>
+
+                                                    <t t-if="docs[0].requisition_type == 'semen_requisition'">
+                                                        <td class="text-end">
+                                                            <t t-if="month_name == so_line['month']">
+                                                                <t t-esc="so_line.get('distributed_qty', 0)"/>
+                                                            </t>
+                                                            <!-- when not in month line (product wise): set 0-->
+                                                            <t t-if="month_name != so_line['month']">
+                                                                <t t-set="distributed_qty" t-value="0"/>
+                                                                <t t-esc="distributed_qty"/>
+                                                            </t>
+                                                        </td>
+                                                    </t>
                                                 </t>
                                                 <td class="text-center">
                                                     <t t-esc="line['remarks']"/>
                                                 </td>
                                             </tr>
                                         </t>
-<!--                                        <tr>-->
-<!--                                            <td class="text-end fw-bold" colspan="6">Total</td>-->
-<!--                                            <t t-foreach="line['month_data']" t-as="month_name">-->
-<!--                                                <td class="text-right">-->
-<!--                                                    &lt;!&ndash; Display the total sales for each month &ndash;&gt;-->
-<!--                                                    <t t-esc="line['total_sales_per_month'].get(month_name, 0)"/>-->
-<!--                                                </td>-->
-<!--                                            </t>-->
-<!--                                        </tr>-->
+                                        <!--                                        <tr>-->
+                                        <!--                                            <td class="text-end fw-bold" colspan="6">Total</td>-->
+                                        <!--                                            <t t-foreach="line['month_data']" t-as="month_name">-->
+                                        <!--                                                <td class="text-end">-->
+                                        <!--                                                    &lt;!&ndash; Display the total sales for each month &ndash;&gt;-->
+                                        <!--                                                    <t t-esc="line['total_sales_per_month'].get(month_name, 0)"/>-->
+                                        <!--                                                </td>-->
+                                        <!--                                            </t>-->
+                                        <!--                                        </tr>-->
                                     </tbody>
                                 </table>
                             </div>
