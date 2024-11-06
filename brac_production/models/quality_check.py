@@ -27,7 +27,8 @@ class QualityCheck(models.Model):
     fsp_total_loss = fields.Float(string='Filling Sealing Printing Total Loss Qty', compute='_compute_fsp_total_loss')
     fsp_final_qty = fields.Float(string='Filling Sealing Printing Final Qty', compute='_compute_fsp_final_qty')
     qc_motility_qty = fields.Float(string='Motility (%)', tracking=True, help='After freezing Motility Percentage')
-    qc_intensity_qty = fields.Float(string='Intensity', tracking=True, help='After Freezing Intensity')
+    qc_intensity_qty = fields.Selection([('1', '+'), ('2', '++'), ('3', '+++'), ('4', '++++'),
+                                                 ('5', '+++++')], string='Intensity', tracking=True, help='After Freezing Intensity')
     straw_loss_qty = fields.Float(string="Number of Straw Loss", tracking=True, help="Number of straw Loss",
                                   compute='_compute_straw_loss_qty', store=True)
     straw_stored_qty = fields.Float(string="Number of Straw Stored", compute='_compute_straw_stored_qty', tracking=True,
@@ -52,6 +53,14 @@ class QualityCheck(models.Model):
                                         compute='_compute_post_thaw_total_loss', store=True)
     post_thaw_total_stored = fields.Float(string='Total Stored', tracking=True, store=True,
                                           compute='_compute_post_thaw_total_stored')
+
+    @api.onchange('qc_motility_qty')
+    def _onchange_qc_motility_qty(self):
+        for rec in self:
+            if rec.qc_motility_qty and rec.qc_motility_qty <= 50:
+                rec.qc_intensity_qty = '3'
+            elif rec.qc_motility_qty and rec.qc_motility_qty > 50:
+                rec.qc_intensity_qty = '4'
 
     @api.depends('post_thaw_qc_loss', 'post_thaw_other_loss')
     def _compute_post_thaw_total_loss(self):
