@@ -30,6 +30,8 @@ Long description of module's purpose
         'views/inherit_sale_order_view.xml',
         # 'views/inherit_sale_setting.xml',
         'views/templates.xml',
+        'wizard/send_back_view.xml',
+        'wizard/stage_change_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

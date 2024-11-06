@@ -97,7 +97,6 @@ class AISP(models.Model):
     aisp_status = fields.Selection([
         ('selection', 'Selection'),
         ('training', 'Training'),
-        ('intern', 'Internship'),
         ('active', 'Active'),
         ('inactive', 'Inactive'),
         ('drop_out', 'Drop Out'),
@@ -121,18 +120,124 @@ class AISP(models.Model):
     internship_certificate = fields.Binary(string='Internship Certificate')
     is_customer = fields.Boolean(string='Is Customer', default=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False)
-    state = fields.Selection([
-        ('draft', 'Draft'),
-        ('submitted', 'Submitted'),
-        ('approved_by_rsm', 'Approved by RSM'),
-        ('approved_by_zsm', 'Approved by ZSM'),
-        ('approved_by_agm', 'Approved by AGM'),
-        ('active', 'Active'),
-        ('discontinued', 'Discontinued')
-    ], string='Status', default='draft', tracking=True)
     total_sales = fields.Float(string='Total Sales')
     first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date')
     last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date')
+    discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
+        ('other', 'Other'),
+        ('death', 'Due to Death'),
+        ('due_to_inactivity', 'Due to Inactivity'),
+        ('due_to_discontinuation', 'Due to Discontinuation'),
+        ('due_to_disagreement', 'Due to Disagreement'),
+        ('due_to_termination', 'Due to Termination'),
+    ])
+    discontinuation_note = fields.Text(string='Discontinuation Note')
+
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', 'aisp_approval')]",
+                                        readonly=True, default=lambda self: self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'aisp_approval')
+        ], order='sequence', limit=1).id, help="Current approval stage.")
+
+    is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
+                                 help="Indicates if the approval process is fully approved.")
+    approval_status = fields.Selection([
+        ('draft', 'Draft'),
+        ('approval_pending', 'Approval Pending'),
+        ('approved', 'Approved')
+    ], string='Approval Status', default='draft', tracking=True)
+    approval_history_line_ids = fields.One2many('aisp.activation.approval.history', 'aisp_id',
+                                                string="Approval History")
+
+    @api.onchange('is_aisp', 'is_customer ')
+    def _onchange_is_customer(self):
+        for rec in self:
+            if rec.is_customer:
+                rec.is_aisp = False
+            if rec.is_aisp:
+                rec.is_customer = False
+
+    def action_approve_stage(self):
+        self.ensure_one()
+        if self.is_aisp:
+            if self.aisp_status != 'selection':
+                raise UserError(_("Only selection stage can be approved."))
+            current_stage = self.approval_stage_id
+            next_stage = self.env['approval.line'].search([
+                ('config_id.approval_type', '=', 'aisp_approval'),
+                ('sequence', '>', current_stage.sequence)
+            ], order='sequence', limit=1)
+            if next_stage and self.env.user in next_stage.user_ids:
+                self._log_approval_history(current_stage, next_stage)
+                self.approval_stage_id = next_stage.id
+                self.approval_status = 'approval_pending'
+            elif next_stage and not self.env.user in next_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            else:
+                self._log_approval_history(current_stage, next_stage)
+                self.write({
+                    'is_approved': True,
+                    'approval_status': 'approved',
+                    'aisp_status': 'training'
+                })
+
+    def action_send_back(self):
+        if self.is_aisp:
+            return {
+                'name': "Approval Send Back",
+                'type': 'ir.actions.act_window',
+                'view_type': 'form',
+                'view_mode': 'form',
+                'res_model': 'loan.send.back.wizard',
+                'view_id': self.env.ref('aisp_profile.send_back_wizard_form_aisp').id,
+                'target': 'new',
+            }
+
+    def sent_back(self, notes=''):
+        self.ensure_one()
+        if self.is_aisp:
+            if self.aisp_status != 'selection':
+                raise UserError(_("Only selection stage can be sent back."))
+            current_stage = self.approval_stage_id
+            previous_stage = self.env['approval.line'].search([
+                ('config_id.approval_type', '=', 'aisp_approval'),
+                ('sequence', '<', current_stage.sequence)
+            ], order='sequence DESC', limit=1)
+            if not previous_stage:
+                raise UserError(_("This is the first stage, you cannot send it back further."))
+            if previous_stage and self.env.user in previous_stage.user_ids:
+                self._log_approval_history(current_stage, previous_stage, notes=notes)
+                self.approval_stage_id = previous_stage.id
+                self.is_approved = False
+                self.approval_status = 'approval_pending'
+            else:
+                raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    def _log_approval_history(self, from_stage, to_stage, notes=''):
+        if self.is_aisp:
+            self.env['aisp.activation.approval.history'].sudo().create({
+                'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
+                'date': fields.Datetime.now(),
+                'from_stage_id': from_stage.id,
+                'to_stage_id': to_stage.id,
+                'user_id': self.env.user.id,
+                'aisp_id': self.id,
+                'notes': notes
+            })
+
+    def button_change_stage(self):
+        return {
+            'name': "Change Stage",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'aisp.stage.change',
+            'view_id': self.env.ref('aisp_profile.aisp_stage_wizard_form').id,
+            'target': 'new',
+            'context': {
+                'default_aisp_id': self.id,
+            },
+        }
 
     def _compute_sale_date(self):
         sale_order_obj = self.env['sale.order'].sudo()
@@ -154,11 +259,6 @@ class AISP(models.Model):
                 limit=1
             )
             record.last_sale_date = last_sale_order.date_order if last_sale_order else False
-
-    # @api.onchange('is_aisp')
-    # def _onchange_is_aisp(self):
-    #     if self.is_aisp:
-    #         self.is_customer = True
 
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')
