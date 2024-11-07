@@ -17,7 +17,7 @@
     'version': '17.0.4.9',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement'],
+    'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement', 'brac_approval'],
 
     # always loaded
     'data': [
