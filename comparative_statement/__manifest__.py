@@ -28,7 +28,7 @@
         'data/qo_sequence.xml',
 
         'wizard/price_negotiation.xml',
-        # 'views/res_framework_agreement.xml',
+        'views/res_framework_agreement.xml',
         'views/quotation_order_views.xml',
         'views/comparative_statement_views.xml',
         'views/menu_item_view.xml',
