@@ -1,5 +1,8 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
+from markupsafe import Markup
+from odoo.http import request
+from urllib import parse
 
 
 class InheritASC(models.Model):
@@ -149,7 +152,87 @@ class AISP(models.Model):
     approval_history_line_ids = fields.One2many('aisp.activation.approval.history', 'aisp_id',
                                                 string="Approval History")
 
-    @api.onchange('is_aisp', 'is_customer ')
+    is_buffer_day_ended = fields.Boolean(string='is_buffer_day_ended', default=False, compute='_compute_sale_date')
+    is_inactive_mail_sent = fields.Boolean(string='is_inactive_mail_sent', default=False)
+    can_edit_aisp = fields.Boolean(string='Can edit aisp', default=False, compute='_has_edit_permission')
+
+    def _has_edit_permission(self):
+        for rec in self:
+            if rec.aisp_status == 'selection' or rec.env.user.user_has_groups('aisp_profile.group_aisp_edit'):
+                rec.can_edit_aisp = True
+            else:
+                rec.can_edit_aisp = False
+
+    def get_record_url(self):
+        base_url = request.httprequest.host_url
+        record_id = self.id
+        model_name = self._name
+        menu_id = 352
+
+        params = {
+            'id': record_id,
+            'model': model_name,
+            'view_type': 'form',
+            'menu_id': menu_id
+        }
+        query_string = parse.urlencode(params)
+        record_url = f"{base_url}web?#" + query_string
+
+        return record_url
+
+    def action_send_email(self):
+        self.ensure_one()
+        if self.is_aisp:
+            template = self.env.ref('aisp_profile.aisp_activating_send_mail_template')
+            current_url = self.get_record_url()
+            if not template:
+                raise UserError("Email template not found!")
+
+            current_stage_sequence = self.approval_stage_id.sequence
+
+            # Find the next stage based on the current stage's sequence
+            next_stage = self.env['approval.line'].sudo().search(
+                [
+                    ('config_id.approval_type', '=', 'aisp_approval'),
+                    ('sequence', '>', current_stage_sequence),
+                ],
+                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                limit=1
+            )
+            approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
+            template.send_mail(
+                self.id,
+                email_values={
+                    'email_to': ','.join(approval_user_emails),
+                    'email_from': self.env.user.email if self.env.user.email else self.env.company.email,
+                    'subject': "AISP Account Activation",
+                    'body_html': Markup(
+                        f"""Dear Approval Team Member,<br/>
+                        <p>
+                            We are pleased to inform you that the AISP, <strong>{self.name}</strong>, associated with the ASC, <strong>{self.asc_id.name}</strong>, has been selected for training.
+                        </p>
+                        <p>
+                            Please refer to the following link for more details about the AISP's training schedule and requirements:
+                            <a href="{self.get_record_url()}" target="_blank">View AISP Profile</a>
+                        </p>
+                        <p>Best Regards,<br/> {self.env.company.email}</p>
+                    """
+                    ),
+                },
+                force_send=True
+            )
+
+    def send_inactivation_email(self):
+        """Send inactivation notification email using the template."""
+        # Get the template
+        template = self.env.ref('aisp_profile.inactivate_aisp_email_template')
+
+        # Loop over each record and send email
+        for record in self:
+            # Send email for each record
+            template.send_mail(record.id, force_send=True)
+
+    @api.onchange('is_aisp', 'is_customer')
     def _onchange_is_customer(self):
         for rec in self:
             if rec.is_customer:
@@ -167,6 +250,8 @@ class AISP(models.Model):
                 ('config_id.approval_type', '=', 'aisp_approval'),
                 ('sequence', '>', current_stage.sequence)
             ], order='sequence', limit=1)
+            if next_stage.is_email_send:
+                self.action_send_email()
             if next_stage and self.env.user in next_stage.user_ids:
                 self._log_approval_history(current_stage, next_stage)
                 self.approval_stage_id = next_stage.id
@@ -241,9 +326,14 @@ class AISP(models.Model):
 
     def _compute_sale_date(self):
         sale_order_obj = self.env['sale.order'].sudo()
-
+        buffer_days = self.env['ir.config_parameter'].sudo().get_param(
+            'aisp_profile.inactive_buffer_days')
+        if not buffer_days:
+            raise UserError(_('No buffer days for aisp is configured'))
         for record in self:
             # Get the first sale date
+            if not record.is_aisp:
+                continue
             first_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ['sale', 'sent'])],
                 # Replace 'partner_id' with the appropriate field
@@ -259,6 +349,11 @@ class AISP(models.Model):
                 limit=1
             )
             record.last_sale_date = last_sale_order.date_order if last_sale_order else False
+            if not record.is_inactive_mail_sent and last_sale_order and (
+                    fields.date.today() - last_sale_order.date_order.date()).days == int(buffer_days) - 7:
+                record.send_inactivation_email()
+            if last_sale_order and (fields.date.today() - last_sale_order.date_order.date()).days >= int(buffer_days):
+                record.aisp_status = 'inactive'
 
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')

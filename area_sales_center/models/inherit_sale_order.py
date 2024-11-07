@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from datetime import datetime, timedelta
 
 
 class SaleOrder(models.Model):
@@ -11,6 +12,35 @@ class SaleOrder(models.Model):
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
+
+    week_number = fields.Selection([
+        ('week_1', 1),
+        ('week_2', 2),
+        ('week_3', 3),
+        ('week_4', 4),
+        ('week_5', 5)], string='week_number', compute='_calculate_week_number', store=True)
+    month_number = fields.Integer(string='Month number', compute='_calculate_week_number', store=True)
+
+    @api.depends('date_order', 'asc_id', 'asc_id.sales_day')
+    def _calculate_week_number(self):
+        for rec in self:
+            if rec.asc_id.id:
+                day_dict = {
+                    'mon': 0,
+                    'tue': 1,
+                    'wed': 2,
+                    'thu': 3,
+                    'fri': 4,
+                    'sat': 5,
+                    'sun': 6,
+                }
+                today = fields.datetime.today()
+                first_day = datetime(today.year, today.month, 1)
+                weekday = day_dict.get(rec.asc_id.sales_day)
+                first_weekday = first_day + timedelta(days=(weekday - first_day.weekday()) % 7)
+                week_number = (rec.date_order - first_weekday).days // 7 + 1
+                rec.week_number = f'week_{week_number}'
+                rec.month_number = today.month
 
     @api.depends('user_id', 'company_id', 'asc_id', 'partner_id')
     def _compute_warehouse_id(self):
