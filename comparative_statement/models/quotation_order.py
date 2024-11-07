@@ -105,7 +105,7 @@ class QuotationOrder(models.Model):
     foreign_currency = fields.Float(string='Foreign Currency', default=0.0, tracking=True)
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
-    @api.onchange('local_currency', 'local_currency_id', 'foreign_currency', 'foreign_currency_id')
+    @api.onchange('local_currency_id', 'foreign_currency_id')
     def get_local_and_foreign_currecy(self):
         for rec in self:
             if not rec.is_foreign:
@@ -113,10 +113,8 @@ class QuotationOrder(models.Model):
             qo_line_ids = rec.qo_vender_ids
             for line in qo_line_ids:
                 # for local currency
-                line.price_unit = rec.local_currency * line.product_qty
                 line.local_price_unit_currency_id = rec.local_currency_id.id
                 # for foreign currency
-                line.foreign_price_unit = rec.foreign_currency * line.product_qty
                 line.foreign_price_unit_currency_id = rec.foreign_currency_id.id
 
     def count_po_by_qo_id(self, qo_id) -> int:
@@ -182,11 +180,6 @@ class QuotationOrder(models.Model):
             vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
         return super(QuotationOrder, self).create(vals)
 
-    # def write(self, vals):
-    #     if self.state == 'done':
-    #         raise ValidationError("You can't delete Approved Quotation order")
-    #     return super(QuotationOrder, self).write(vals)
-
     def confirm(self):
         for record in self:
             record.state = 'confirm'
@@ -224,6 +217,7 @@ class QuotationOrder(models.Model):
 
     def create_fa(self):
         """Generate Framework Agreement with send context
+        Note:: Need to understatnd about noal_line field like data not automatic fillup.
         """
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
@@ -247,6 +241,9 @@ class QuotationOrder(models.Model):
                         'specification': line.specification,
                         'product_uom_qty': line.product_qty,
                         'price_unit': line.price_unit,
+                        'local_price_unit_currency_id': line.local_price_unit_currency_id.id,
+                        'foreign_price_unit': line.foreign_price_unit,
+                        'foreign_price_unit_currency_id': line.foreign_price_unit_currency_id.id,
                         'uom_id': line.unit_of_measure.id,
                         'qo_id': self.id,
                         'qo_line_id': line.id,
@@ -279,6 +276,9 @@ class QuotationOrder(models.Model):
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
                         'price_unit': line.price_unit,
+                        'local_price_unit_currency_id': line.local_price_unit_currency_id.id,
+                        'foreign_price_unit': line.foreign_price_unit,
+                        'foreign_price_unit_currency_id': line.foreign_price_unit_currency_id.id,
                     }) for line in self.qo_vender_ids if line.is_award is True
                 ]
 
@@ -353,7 +353,11 @@ class QuotationOrder(models.Model):
                             'vat_and_ait': qo_line.vat_and_ait,
                             'vendor_specification': qo_line.vendor_specification,
                             'price_unit': qo_line.price_unit,
+                            'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+                            'foreign_price_unit': qo_line.foreign_price_unit,
+                            'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
                             'price_subtotal': qo_line.price_subtotal,
+                            'foreign_price_subtotal': qo_line.foreign_price_subtotal,
                             'product_qty': qo_line.product_qty,
                             'qo_line': qo_line.id
                         }
@@ -369,7 +373,11 @@ class QuotationOrder(models.Model):
                             'vat_and_ait': qo_line.vat_and_ait,
                             'vendor_specification': qo_line.vendor_specification,
                             'price_unit': qo_line.price_unit,
+                            'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+                            'foreign_price_unit': qo_line.foreign_price_unit,
+                            'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
                             'price_subtotal': qo_line.price_subtotal,
+                            'foreign_price_subtotal': qo_line.foreign_price_subtotal,
                             'product_qty': qo_line.product_qty,
                             'qo_line': qo_line.id
                         })]
@@ -384,7 +392,11 @@ class QuotationOrder(models.Model):
                         'vat_and_ait': qo_line.vat_and_ait,
                         'vendor_specification': qo_line.vendor_specification,
                         'price_unit': qo_line.price_unit,
+                        'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+                        'foreign_price_unit': qo_line.foreign_price_unit,
+                        'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
                         'price_subtotal': qo_line.price_subtotal,
+                        'foreign_price_subtotal': qo_line.foreign_price_subtotal,
                         'product_qty': qo_line.product_qty,
                         'qo_line': qo_line.id
                     })
@@ -404,14 +416,14 @@ class QuotationOrder(models.Model):
         self.need_update = False
 
 
-class FrameworkAgreementExt(models.Model):
-    _inherit = 'framework.agreement'
-
-    quotation_order_id = fields.Many2one('cs.quotation.order')
-
-
-class FrameworkAgreementLine(models.Model):
-    _inherit = 'framework.agreement.line'
-
-    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
+# class FrameworkAgreementExt(models.Model):
+#     _inherit = 'framework.agreement'
+#
+#     quotation_order_id = fields.Many2one('cs.quotation.order')
+#
+#
+# class FrameworkAgreementLine(models.Model):
+#     _inherit = 'framework.agreement.line'
+#
+#     qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+#     qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
