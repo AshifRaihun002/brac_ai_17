@@ -65,6 +65,16 @@
                 <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
             </xpath>
 
+
+            <xpath expr="//field[@name='partner_id']" position="attributes">
+                <attribute name="domain">[('is_vendor', '=', 1)]</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='date_order']" position="before">
+                <field name="purchase_process" widget="selection" required="True"
+                       readonly="state in('purchase','cancel','done')" force_save="1"/>
+            </xpath>
+
             <xpath expr="//field[@name='origin']" position="before">
                 <field name="company_person_id" widget="many2one_avatar_user"/>
             </xpath>
@@ -177,7 +187,8 @@
                             <field name="uom_id" readonly="1" force_save="1"/>
                             <field name="delivery_place" readonly="1" force_save="1"/>
                             <button name="delivery_schedule_time_extension_wizard" string="Time Extension" type="object"
-                                    icon="fa-building" invisible="purchase_order_line.product_qty == purchase_order_line.qty_received"/>
+                                    icon="fa-building"
+                                    invisible="purchase_order_line.product_qty == purchase_order_line.qty_received"/>
                         </tree>
                     </field>
                 </page>

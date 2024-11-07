@@ -35,7 +35,7 @@ class RFQOrders(models.Model):
         for rfq_line in self.line_ids:
             quotation_order_lines = self.env['cs.quotation.order.vendor'].search([('lot_id', '=', rfq_line.id)])
 
-            quotation_lines = [
+            cs_lines = [
                 (0, 0, {
                     'vendor_id': qol.cs_quotation_order_ids.vendor_id.id,
                     'partner_ref': qol.cs_quotation_order_ids.partner_ref,
@@ -44,7 +44,11 @@ class RFQOrders(models.Model):
                     'vat_and_ait': qol.vat_and_ait,
                     'vendor_specification': qol.vendor_specification,
                     'price_unit': qol.price_unit,
+                    'local_price_unit_currency_id': qol.local_price_unit_currency_id.id,
+                    'foreign_price_unit': qol.foreign_price_unit,
+                    'foreign_price_unit_currency_id': qol.foreign_price_unit_currency_id.id,
                     'price_subtotal': qol.price_subtotal,
+                    'foreign_price_subtotal': qol.foreign_price_subtotal,
                     'product_qty': rfq_line.product_uom_qty,
                     'qo_line': qol.id
                     }) for qol in quotation_order_lines if qol.cs_quotation_order_ids.state == 'done'
@@ -56,7 +60,7 @@ class RFQOrders(models.Model):
                 'rfq_line_id': rfq_line.id,
                 'specification': rfq_line.specification,
                 'product_qty': rfq_line.product_uom_qty,
-                'quotation_ids': quotation_lines,
+                'quotation_ids': cs_lines,
             }
 
             cs = self.env['comparative.statement'].create(cs_vals)
