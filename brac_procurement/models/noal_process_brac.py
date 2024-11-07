@@ -189,8 +189,8 @@ class NotificationAwardLetterLine(models.Model):
     lot_id = fields.Many2one(
         'request.for.quotation.line', string='LOT', domain="""[('id', 'in', rfq_line_ids)]"""
     )
-    rfq_line_ids = fields.Binary(compute='compute_rfq_lines', store=True)
-    rfq_id = fields.Many2one('request.for.quotation', related='notification_aw_id.rfq_id', store=True)
+    rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
+    rfq_id = fields.Many2one('request.for.quotation', related='notification_aw_id.rfq_id')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='UOM', compute='_compute_uom_id', store=True)
