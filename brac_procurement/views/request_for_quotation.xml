@@ -64,7 +64,7 @@
                                 invisible="state in ('cancel','draft','approval_pending', 'closed')"
                                 groups="brac_procurement.group_rfq_manager"/>
                     </header>
-                    <sheet readonly="state == 'done'">
+                    <sheet readonly="state == 'done'" force_save="1">
                         <group readonly="state in ('done', 'cancel', 'closed')">
                             <field name="name"/>
                             <field name="initiator"/>

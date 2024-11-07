@@ -186,16 +186,27 @@ class NotificationAwardLetterLine(models.Model):
         ondelete='restrict', index=True, copy=False
     )
     lot_number = fields.Char(string='Lot Number')
-    lot_id = fields.Many2one('request.for.quotation.line', string='LOT', domain="""[('id', 'in', rfq_line_ids)]""")
+    lot_id = fields.Many2one(
+        'request.for.quotation.line', string='LOT', domain="""[('id', 'in', rfq_line_ids)]"""
+    )
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
     rfq_id = fields.Many2one('request.for.quotation', related='notification_aw_id.rfq_id')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     uom_id = fields.Many2one('uom.uom', string='UOM', compute='_compute_uom_id', store=True)
-    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True)
-    currency_id = fields.Many2one('res.currency', string='Currency', required=True,
-                                  default=lambda self: self._default_currency_id())
+    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True, store=True)
+    currency_id = fields.Many2one(
+        'res.currency', string='Currency', required=True,
+        default=lambda self: self._default_currency_id()
+    )
+
+    foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
+    foreign_price_unit_currency_id = fields.Many2one(
+        'res.currency', string='Foreign Currency', tracking=True
+    )
+
     subtotal = fields.Float(string='Subtotal', compute='_compute_subtotal', store=True)
+    foreign_price_subtotal = fields.Float(string='Foreign Subtotal', default=0.0, tracking=True)
     # budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     other_cost_name = fields.Char(string='Other Cost Name', tracking=True)
     other_cost = fields.Float(string="Other Cost", tracking=True)

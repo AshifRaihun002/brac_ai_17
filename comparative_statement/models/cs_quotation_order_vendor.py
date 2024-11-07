@@ -16,20 +16,24 @@ class QOVendor(models.Model):
     product_qty = fields.Float(string='Quantity', digits='Product Unit of Measure', required=True)
     unit_of_measure = fields.Many2one('uom.uom', string='Unit of Measure')
     price_unit = fields.Float(string='Unit Price', required=True, tracking=True)
+
     local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
     foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
     foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+
     vat_and_ait = fields.Selection(
         [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
     )
     price_subtotal = fields.Float(string='Subtotal', compute='onchange_price_subtotal')
-    foreign_price_subtotal = fields.Float(string='Foreign Subtotal', compute='onchange_foreign_price_subtotal')
-    price_with_tax = fields.Float(string='Price with Tax')
+    foreign_price_subtotal = fields.Float(string='Foreign Subtotal', default=0.0, tracking=True)
+    price_with_tax = fields.Float(string='Price with Tax', default=0.0, tracking=True)
     cs_quotation_order_ids = fields.Many2one('cs.quotation.order', string='Quotation Order')
     rfq_id = fields.Many2one('request.for.quotation', related='cs_quotation_order_ids.rfq_id')
     requisition_line_id = fields.Many2one('brac.purchase.requisition.line')
-    status = fields.Selection([('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")],
-                              compute='_compute_status', string='Status')
+    status = fields.Selection(
+        [('responsive', 'Responsive'), ('non_responsive', "Non-Responsive")],
+        compute='_compute_status', string='Status'
+    )
     cs_status = fields.Selection([
         ('draft', "Draft"),
         ('approval_pending', "Approval Pending"),
@@ -82,7 +86,8 @@ class QOVendor(models.Model):
         for line in self:
             line.price_subtotal = line.product_qty * line.price_unit
 
-    @api.depends('foreign_price_unit')
+    @api.onchange('foreign_price_unit')
     def onchange_foreign_price_subtotal(self):
         for line in self:
+            line.price_unit = line.cs_quotation_order_ids.local_currency * line.foreign_price_unit
             line.foreign_price_subtotal = line.product_qty * line.foreign_price_unit

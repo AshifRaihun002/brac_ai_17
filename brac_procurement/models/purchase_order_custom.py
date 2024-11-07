@@ -29,6 +29,14 @@ class PurchaseOrder(models.Model):
         required=True
     )
 
+    purchase_process = fields.Selection(
+        [('local_purchase', 'Local'),
+         ('foreign_purchase', 'Foreign')],
+        string='Purchase Process',
+        default='local_purchase',
+        required=True
+    )
+
     delivery_days = fields.Integer(string="Delivery Days", store=True)
     payment_days = fields.Integer(string="Payment Days", store=True)
     delivery_place = fields.Char(string="Delivery Place", store=True)

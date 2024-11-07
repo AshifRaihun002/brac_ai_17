@@ -62,17 +62,16 @@
                             <field name="is_create_po" invisible="1"/>
                         </group>
                         <group>
-<!--                            <field name="is_foreign" invisible="is_foreign"/>-->
-                            <field name="is_foreign" widget="boolean_toggle" readonly="state in ('done', 'cancel')"/>
-                            <field name="local_currency" invisible="not is_foreign" readonly="state in ('done', 'cancel')"/>
-                            <field name="local_currency_id" invisible="not is_foreign" readonly="state in ('done', 'cancel')"/>
-                            <field name="foreign_currency" invisible="not is_foreign" readonly="state in ('done', 'cancel')"/>
-                            <field name="foreign_currency_id" invisible="not is_foreign" readonly="state in ('done', 'cancel')"/>
+                            <field name="is_foreign" invisible="is_foreign" widget="boolean_toggle" readonly="state in ('done', 'cancel')" force_save="1"/>
+                            <field name="local_currency" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
+                            <field name="local_currency_id" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
+                            <field name="foreign_currency" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
+                            <field name="foreign_currency_id" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
                         <page string="Quotation">
-                            <field name="qo_vender_ids" readonly="state in ('done', 'cancel')">
+                            <field name="qo_vender_ids" readonly="state in ('done', 'cancel')" force_save="1">
                                 <tree editable="bottom">
                                     <field name="rfq_id" column_invisible="1"/>
                                     <field name="rfq_line_ids" column_invisible="1"/>
@@ -82,11 +81,11 @@
                                     <field name="specification" readonly="1" force_save="1"/>
                                     <field name="vendor_specification" optional="hide"/>
                                     <field name="product_qty" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
+                                    <field name="price_unit" readonly="parent.state in ('done', 'cancel')" force_save="1"/>
                                     <field name="local_price_unit_currency_id" optional="hide" column_invisible="not parent.is_foreign" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
                                     <field name="foreign_price_unit" optional="hide" column_invisible="not parent.is_foreign" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
                                     <field name="foreign_price_unit_currency_id" optional="hide" column_invisible="not parent.is_foreign" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
                                     <field name="unit_of_measure" readonly="1" force_save="1"/>
-                                    <field name="price_unit" readonly="parent.state in ('done', 'cancel')" force_save="1"/>
                                     <field name="vat_and_ait"/>
                                     <field name="price_subtotal" readonly="1" force_save="1"/>
                                     <field name="foreign_price_subtotal" readonly="1" column_invisible="not parent.is_foreign" force_save="1"/>
@@ -163,26 +162,26 @@
     </record>
 
 
-    <record id="framework_agreement_form_inherit" model="ir.ui.view">
-        <field name="name">Framework Agreement Line</field>
-        <field name="model">framework.agreement</field>
-        <field name="inherit_id" ref="brac_procurement.view_framework_agreement_form"/>
-        <field name="arch" type="xml">
+<!--    <record id="framework_agreement_form_inherit" model="ir.ui.view">-->
+<!--        <field name="name">Framework Agreement Line</field>-->
+<!--        <field name="model">framework.agreement</field>-->
+<!--        <field name="inherit_id" ref="brac_procurement.view_framework_agreement_form"/>-->
+<!--        <field name="arch" type="xml">-->
 
-            <xpath expr="//field[@name='vendor_contract_person_phone']" position="after">
-                <field name="quotation_order_id" widget="many2one" invisible="1"/>
-            </xpath>
+<!--            <xpath expr="//field[@name='vendor_contract_person_phone']" position="after">-->
+<!--                <field name="quotation_order_id" widget="many2one" invisible="1"/>-->
+<!--            </xpath>-->
 
-            <xpath expr="//field[@name='vendor_name']" position="attributes">
-                <attribute name="readonly">quotation_order_id != False</attribute>
-            </xpath>
+<!--            <xpath expr="//field[@name='vendor_name']" position="attributes">-->
+<!--                <attribute name="readonly">quotation_order_id != False</attribute>-->
+<!--            </xpath>-->
 
-            <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">
-                <field name="qo_id" column_invisible="1" force_save="1"/>
-                <field name="qo_line_id" column_invisible="1" force_save="1"/>
-            </xpath>
+<!--            <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">-->
+<!--                <field name="qo_id" column_invisible="1" force_save="1"/>-->
+<!--                <field name="qo_line_id" column_invisible="1" force_save="1"/>-->
+<!--            </xpath>-->
 
-        </field>
-    </record>
+<!--        </field>-->
+<!--    </record>-->
 
 </odoo>
