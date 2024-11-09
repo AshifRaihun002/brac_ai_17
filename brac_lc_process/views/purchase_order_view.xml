@@ -11,6 +11,22 @@
                 <field name="custom_requisition_id" readonly="True" force_save="1"/>
                 <field name="lc_id" readonly="True" force_save="1"/>
             </xpath>
+            <xpath expr="//div[@name='button_box']/button[@name='action_view_picking']" position="after">
+                <button string="LC"
+                        class="oe_stat_button"
+                        type="object"
+                        name="action_view_lcs"
+                        icon="fa-credit-card"
+                        invisible="lc_count == 0">
+                    <field string="LC Count" name="lc_count" widget="statinfo"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//header/button[@name='button_confirm']" position="after">
+                <!-- Approve button -->
+                <button name="action_create_lc" type="object" string="LC Create" class="oe_highlight"
+                        invisible="state in ('draft','cancel') or not is_user_approver or purchase_process!='foreign_purchase' or lc_count > 0"/>
+            </xpath>
 
         </field>
 

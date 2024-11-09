@@ -14,9 +14,75 @@ class PurchaseOrder(models.Model):
         check_company=True,
         invisible=True,
     )
+    lc_count = fields.Integer(
+        string="LC Count", compute="_compute_lc_count", store=True
+    )
 
     custom_requisition_id = fields.Many2one('brac.purchase.requisition', string='Requisition Id', readonly= True, tracking=True)
 
+    def action_create_lc(self):
+        """Creates a Letter of Credit from the current purchase order."""
+        self.ensure_one()  # Ensure this function is called on a single record
+
+        # Create the LC record
+        lc = self.env['letter.credit'].create({
+            'name': self.env['ir.sequence'].next_by_code('letter.credit') or _('New'),
+            'po_id': self.id,
+            'requisition_id': self.order_line.mapped('requisition_id').id if self.order_line else False,
+            'partner_id': self.partner_id.id,
+            'company_id': self.company_id.id,
+            'warehouse_id': self.picking_type_id.warehouse_id.id,
+            'state': 'draft',
+        })
+
+        # Prepare LC line data from each purchase order line
+        lc_lines = []
+        for po_line in self.order_line:
+            lc_line_data = {
+                'lc_id': lc.id,
+                'product_id': po_line.product_id.id,
+                'product_uom': po_line.product_uom.id,
+                'product_qty': po_line.product_qty,
+                'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
+            }
+            lc_lines.append((0, 0, lc_line_data))
+
+        # Add lines to the LC record
+        lc.lc_lines = lc_lines
+
+        # Set lc_id field in the purchase order to the newly created LC
+        self.lc_id = lc.id
+
+        # Return an action to open the newly created LC form
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Letter of Credit',
+            'view_mode': 'form',
+            'res_model': 'letter.credit',
+            'res_id': lc.id,
+            'target': 'current',
+        }
+
+    @api.depends("lc_id", "lc_id.state")
+    def _compute_lc_count(self):
+        for po in self:
+            # Count LCs associated with the purchase order in 'draft' state
+            po.lc_count = self.env['letter.credit'].search_count([
+                ('po_id', '=', po.id),
+                ('state', 'in', ('draft', 'done', 'confirm','approve','cancel'))
+            ])
+
+    def action_view_lcs(self):
+        """Returns an action to open all related LCs in 'draft' state."""
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Letters of Credit',
+            'view_mode': 'tree,form',
+            'res_model': 'letter.credit',
+            'domain': [('po_id', '=', self.id), ('state', 'in', ('draft', 'done', 'confirm','approve','cancel'))],
+            'context': dict(self._context, default_po_id=self.id),
+        }
     @api.constrains(
         "custom_requisition_id", "lc_id", "order_line", "order_line.product_id", "state"
     )
