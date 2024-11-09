@@ -7,13 +7,18 @@
                 <form string="Transfer Distribution">
                     <header>
                         <field name="picking_id" invisible="1"/>
+
                         <button name="action_approve" type="object" string="Confirm"
                                 class="btn-success"
                                 invisible="state == 'confirm'"/>
-                        <button name="action_generate_picking" type="object" string="Generate Transfer"
-                                class="btn-info"
-                                invisible="state != 'confirm' or picking_id != False"/>
+
+<!--                        <button name="action_generate_picking" type="object" string="Generate Transfer"-->
+<!--                                class="btn-info"-->
+<!--                                invisible="state != 'confirm' or picking_id != False"/>-->
                         <!--                                invisible="state != 'approved' or picking_id != False"/>-->
+
+                        <button name="button_generate_distribution_line" type="object" string="Generate Distribution Lines"
+                                class="btn-outline-info" invisible="type != 'ln2_distribution'"/>
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm"/>
                     </header>
@@ -22,7 +27,7 @@
                             <button name="action_view_distribution_picking" type="object" class="oe_stat_button"
                                     icon="fa-car" invisible="picking_id == False">
                                 <div class="o_field_widget o_stat_info">
-                                    <span class="o_stat_text">View Picking</span>
+                                    <span class="o_stat_text">View Transfer</span>
                                 </div>
                             </button>
                         </div>
@@ -40,7 +45,7 @@
                                        invisible="type != 'ln2_distribution'" readonly="1"/>
                                 <field name="semen_distribution_type"
                                        invisible="type != 'semen_distribution'" readonly="1"/>
-                                <field name="delivery_agent_id"
+                                <field name="delivery_agent_id" options="{'no_create':True}"
                                        invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
                                 <field name="delivery_agent_location_id"
                                        invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
@@ -58,10 +63,15 @@
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
                                 <field name="transfer_date" readonly="1"/>
+                                <field name="zone_id" options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="roadmap_id" options="{'no_create_edit': True, 'no_create':True}"
+                                       domain="[('zone_id', '=', zone_id)]"/>
+                                <field name="region_id" options="{'no_create_edit': True, 'no_create':True} "
+                                       domain="[('roadmap_id', '=', roadmap_id)]"/>
                             </group>
                         </group>
 
-                        <group>
+                        <group invisible="1">
                             <group string="Locations">
                                 <field name="location_domain_ids" invisible="1"/>
                                 <field name="source_location" options="{'no_create_edit': True, 'no_create':True} " invisible="1"/>
@@ -73,6 +83,7 @@
                             <page string="Lines">
                                 <field name="distribution_line_ids">
                                     <tree editable="bottom">
+                                        <field name="product_domain_ids" column_invisible="1"/>
 <!--                                        <field name="semen_product_domain_ids" column_invisible="1"/>-->
                                         <field name="product_id" options="{'no_create_edit': True, 'no_create':True} "/>
                                         <!--                                        <field name="name" invisible="1"/>-->
@@ -86,8 +97,8 @@
                                         <field name="zone_id" options="{'no_create': True}"/>
                                         <field name="region_id" options="{'no_create': True}"/>
                                         <field name="roadmap_id" options="{'no_create': True}"/>
-                                        <field name="semen_requisition_id" readonly="1" force_save="1"/>
-                                        <field name="semen_requisition_line_id" readonly="1" force_save="1"/>
+                                        <field name="semen_requisition_id" readonly="1" force_save="1" column_invisible="parent.type != 'semen_distribution'"/>
+                                        <field name="semen_requisition_line_id" readonly="1" force_save="1" column_invisible="parent.type != 'semen_distribution'"/>
                                         <!--                                        <field name="source_location" invisible="1"/>-->
                                         <!--                                        <field name="destination_location" invisible="1"/>-->
                                     </tree>
@@ -108,15 +119,28 @@
             <field name="name">Transfer Distribution Tree</field>
             <field name="model">transfer.distribution</field>
             <field name="arch" type="xml">
-                <tree string="Transfer Distribution">
+                <tree string="Transfer Distribution" decoration-success="state == 'confirm'" decoration-info="state == 'draft'">
                     <field name="name"/>
                     <field name="type"/>
                     <field name="bull_station_id"/>
-                    <field name="source_location"/>
-                    <field name="asc_id"/>
-                    <field name="destination_location"/>
+<!--                    <field name="source_location"/>-->
+                    <field name="zone_id"/>
+                    <field name="region_id"/>
+                    <field name="roadmap_id"/>
+                    <field name="delivery_agent_location_id"/>
                     <field name="transfer_date"/>
+                    <field name="state" widget="badge" decoration-success="state == 'confirm'" decoration-info="state == 'draft'"/>
                 </tree>
+            </field>
+        </record>
+
+        <record id="action_generate_da_transfer" model="ir.actions.server">
+            <field name="name">Generate Transfer</field>
+            <field name="model_id" ref="sales_requisition.model_transfer_distribution"/>
+            <field name="binding_model_id" ref="sales_requisition.model_transfer_distribution"/>
+            <field name="state">code</field>
+            <field name="code">
+                action = records.generate_da_transfer()
             </field>
         </record>
 
@@ -193,12 +217,12 @@
                   groups="sales_requisition.group_distribution_da"
                   action="action_semen_to_da_distribution"/>
 
-        <menuitem id="menu_semen_to_asc_distribution"
-                  name="Field Distribution"
-                  parent="sales_requisition.menu_distribution_configuration"
-                  sequence="20"
-                  groups="sales_requisition.group_distribution_asc"
-                  action="action_semen_to_asc_distribution"/>
+<!--        <menuitem id="menu_semen_to_asc_distribution"-->
+<!--                  name="Field Distribution"-->
+<!--                  parent="sales_requisition.menu_distribution_configuration"-->
+<!--                  sequence="20"-->
+<!--                  groups="sales_requisition.group_distribution_asc"-->
+<!--                  action="action_semen_to_asc_distribution"/>-->
 
 <!--        <menuitem id="menu_asc_to_aisp_distribution"-->
 <!--                  name="ASC to AISP Distribution"-->

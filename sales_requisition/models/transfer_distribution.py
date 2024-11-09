@@ -23,7 +23,7 @@ class TransferDistributionLine(models.Model):
     _description = 'Transfer Distribution Line'
 
     transfer_id = fields.Many2one('transfer.distribution', string="Distribution Ref", required=True, ondelete='cascade')
-    product_id = fields.Many2one('product.product', string="Product", required=True)
+    product_id = fields.Many2one('product.product', string="Product", required=True, domain="[('id', 'in', product_domain_ids)]")
     name = fields.Char(string="Name", _related="product_id.name", readonly=True)
     product_uom_qty = fields.Float('UOM Quantity', digits='Product Unit of Measure', default=0.0, store=True,
                                    readonly=False,
@@ -44,6 +44,15 @@ class TransferDistributionLine(models.Model):
     transfer_date = fields.Date(related='transfer_id.transfer_date', string='Transfer Date')
     semen_requisition_id = fields.Many2one('sales.requisition', string='Semen Requisition')
     semen_requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line')
+    product_domain_ids = fields.Many2many('product.product', string='Product Domain', compute='_compute_product_domain_ids', store=True)
+
+    @api.depends('transfer_id.type')
+    def _compute_product_domain_ids(self):
+        for rec in self:
+            if rec.transfer_id.type == 'ln2_distribution':
+                rec.product_domain_ids = self.env['product.product'].sudo().search([('is_ln2_product', '=', True)])
+            elif rec.transfer_id.type == 'semen_distribution':
+                rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
 
     @api.depends('demand_quantity', 'sales_price')
     def _compute_total_cost(self):
@@ -117,8 +126,9 @@ class TransferDistribution(models.Model):
 
     partner_id = fields.Many2one('res.partner', related='asc_id.asm_id.user_id.partner_id', string="Partner",
                                  ondelete='cascade')
-    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True)
-    region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', readonly=True)
+    zone_id = fields.Many2one('misl.zone', string="Zone", tracking=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', tracking=True)
+    region_id = fields.Many2one('misl.region', string="Region", tracking=True)
     transfer_date = fields.Date(string="Transfer Date", default=fields.Date.today(), required=True)
     request_date = fields.Date(string="Request Date", default=fields.Date.today())
     distribution_line_ids = fields.One2many('transfer.distribution.line', 'transfer_id', string="Distribution Lines",
@@ -132,13 +142,65 @@ class TransferDistribution(models.Model):
                                                string='Semen Distribution Type', tracking=True)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
     is_warehouse_readonly = fields.Boolean(string='Is Warehouse Readonly', default=False)
-    delivery_agent_id = fields.Many2one('hr.employee', string='Delivery Agent Name',
-                                        help='Name of the Delivery Agent', tracking=True)
+    delivery_agent_id = fields.Many2one('hr.employee', string='Distribution Assistant Name',
+                                        domain="[('is_delivery_agent', '=', True)]",
+                                        help='Name of the Distribution Assistant', tracking=True)
     delivery_agent_location_id = fields.Many2one('stock.location', related='delivery_agent_id.delivery_location_id',
-                                                 string='Delivery Agent Location',
+                                                 string='Distribution Assistant Location',
                                                  tracking=True,
                                                  store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
+
+    def button_generate_distribution_line(self):
+        self.ensure_one()
+
+        if not self.zone_id or not self.region_id or not self.roadmap_id:
+            raise UserError(_("Please select Zone, Region, and Roadmap before generating distribution lines!"))
+
+        self.distribution_line_ids.sudo().unlink()
+
+        # Get products where is_ln2_product is True
+        ln2_products = self.env['product.product'].sudo().search([('is_ln2_product', '=', True)])
+
+        # Find ASCs that match the selected zone, region, and roadmap
+        matching_ascs = self.env['misl.area.sales.center'].sudo().search([
+            ('zone_id', '=', self.zone_id.id),
+            ('region_id', '=', self.region_id.id),
+            ('roadmap_id', '=', self.roadmap_id.id),
+        ])
+
+        # Generate distribution lines for each matching ASC and LN2 product
+        distribution_lines = []
+        for asc in matching_ascs:
+            for product in ln2_products:
+                distribution_lines.append((0, 0, {
+                    'transfer_id': self.id,
+                    'product_id': product.id,
+                    'asc_id': asc.id,
+                    'demand_quantity': 1.0,
+                }))
+
+        # Create the distribution lines
+        if distribution_lines:
+            self.update({'distribution_line_ids': distribution_lines})
+        else:
+            raise UserError(_("No matching distribution lines were found for the selected zone, region, and roadmap!"))
+
+    def generate_da_transfer(self):
+        if any(rec.state != 'confirm' for rec in self):
+            raise UserError(_("You can only generate a DA transfer for a confirmed transfer distribution!"))
+
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Generate DA Transfer',
+            'view_mode': 'form',
+            'res_model': 'ln2.transfer.wizard',
+            'target': 'new',
+            'context': {
+                'default_distribution_ids': [(6, 0, self.ids)],
+                'active_ids': self.ids,
+            },
+        }
 
     @api.depends('bull_warehouse_id', 'asc_warehouse')
     def _compute_location_domain_ids(self):
@@ -164,7 +226,7 @@ class TransferDistribution(models.Model):
     @api.onchange('bull_station_id')
     def _onchange_bull_station_id(self):
         for rec in self:
-            if rec.bull_station_id:
+            if rec.bull_station_id and rec.type == 'semen_distribution':
                 rec.bull_warehouse_id = rec.bull_station_id.warehouse_id.id
                 rec.is_warehouse_readonly = True
             else:
