@@ -454,6 +454,9 @@ class PurchaseOrderLine(models.Model):
         for rec in self:
             if rec.framework_agreement_line_id:
                 rec.price_unit = rec.framework_agreement_line_id.price_unit
+                # rec.local_currency_id = rec.framework_agreement_line_id.local_price_unit_currency_id.id
+                # rec.foreign_currency = rec.framework_agreement_line_id.foreign_price_unit
+                # rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
 
     @api.onchange('product_id')
     def onchange_product_id(self):
