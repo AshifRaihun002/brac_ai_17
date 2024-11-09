@@ -158,7 +158,7 @@ class PurchaseRequisitionLine(models.Model):
                 raise UserError(_("You cannot delete a record that is not in draft state."))
 
         # Adjusted field name
-        self.mapped('line_ids').unlink()
+        self.mapped('ids').unlink()
 
         return super(PurchaseRequisitionLine, self).unlink()
     @api.depends('requisition_id.budget_code')
@@ -245,8 +245,6 @@ class PurchaseRequisitionLine(models.Model):
                 first_line = duplicate_lines[0]
                 first_line.product_uom_qty += line.product_uom_qty
                 # Remove the current line as it's now merged with the first line
-                line.unlink()
-                # Raise warning for user reference
                 raise ValidationError(
                     _("Duplicate product detected. Quantity has been merged with an existing line.")
                 )

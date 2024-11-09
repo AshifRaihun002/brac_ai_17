@@ -35,8 +35,8 @@
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done"/>
                     <button name="action_confirm" type="object" string="Confirm" class="oe_highlight" invisible="state!='draft'"
                             groups="brac_lc_process.group_lc_user"/>
-                    <button name="action_new_po" type="object" string="New Quotation" class="oe_highlight"
-                            state="confirm" groups="brac_lc_process.group_lc_user" invisible="state !='confirm'"/>
+<!--                    <button name="action_new_po" type="object" string="New Quotation" class="oe_highlight"-->
+<!--                            state="confirm" groups="brac_lc_process.group_lc_user" invisible="state !='confirm'"/>-->
                     <button name="action_done" type="object" string="L/C Done" class="oe_highlight" state="approve"
                             invisible="state =='done'"
                             groups="brac_lc_process.group_lc_manager"/>
@@ -117,6 +117,7 @@
                     <group>
                         <group readonly="state!='draft'">
                             <field name="requisition_id" options="{'no_create': True}" readonly="state=='done'"/>
+                            <field name="po_id" optional="{'no_create': True}" readonly="state =='done'"/>
                             <field name="lc_number" readonly="state in ('draft','confirm','done')" />
                             <field name="advise_bank"/>
                             <field name="company_id" readonly="state!='draft'"/>
