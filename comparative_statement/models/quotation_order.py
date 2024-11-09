@@ -97,12 +97,11 @@ class QuotationOrder(models.Model):
         store=True
     )
     is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
-    need_update = fields.Boolean(string='Need update', default=True)
+    need_update = fields.Boolean(string='CS Need update', default=True)
 
     is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
-    local_currency = fields.Float(string="Local Currency", default=0.0, tracking=True)
+    local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
     local_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
-    foreign_currency = fields.Float(string='Foreign Currency', default=0.0, tracking=True)
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
     @api.onchange('local_currency_id', 'foreign_currency_id')
@@ -127,15 +126,22 @@ class QuotationOrder(models.Model):
     def onchange_rfq_id(self):
         for rec in self:
             if rec.rfq_id:
-                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'evaluation_type': a.brac_evaluation_type,}] for a in rec.rfq_id.default_evaluation_criteria_ids]
-                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'evaluation_type': a.evaluation_type,}] for a in rec.rfq_id.additional_evaluation_criteria_ids]
+                rec.evaluation_criteria_ids = [
+                    [
+                        0, 0, {'name': a.name, 'evaluation_type': a.brac_evaluation_type}
+                    ] for a in rec.rfq_id.default_evaluation_criteria_ids]
 
-                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.default_tender_criteria_ids]
-                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.brac_tender_submission_id]
+                rec.evaluation_criteria_ids = [
+                    [0, 0, {'name': a.name, 'evaluation_type': a.evaluation_type}
+                     ] for a in rec.rfq_id.additional_evaluation_criteria_ids]
+
+                rec.tender_submission_criteria_ids = [
+                    [0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
+                     ] for a in rec.rfq_id.default_tender_criteria_ids]
+
+                rec.tender_submission_criteria_ids = [
+                    [0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
+                     ] for a in rec.rfq_id.brac_tender_submission_id]
 
     @api.depends('is_create_po')
     def compute_po_count(self):
@@ -276,10 +282,11 @@ class QuotationOrder(models.Model):
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
                         'price_unit': line.price_unit,
-                        'local_price_unit_currency_id': line.local_price_unit_currency_id.id,
+                        'currency_id': line.local_price_unit_currency_id.id,
                         'foreign_price_unit': line.foreign_price_unit,
                         'foreign_price_unit_currency_id': line.foreign_price_unit_currency_id.id,
-                    }) for line in self.qo_vender_ids if line.is_award is True
+                        'foreign_price_subtotal': line.foreign_price_subtotal,
+                    }) for line in self.qo_vender_ids if line.is_award
                 ]
 
             }
@@ -326,6 +333,9 @@ class QuotationOrder(models.Model):
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit,
+                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    'foreign_currency': line.foreign_price_unit,
+                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
                     'name': line.specification,
                     'quotation_line_id': line.id,
 

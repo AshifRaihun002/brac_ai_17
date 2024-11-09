@@ -134,12 +134,20 @@
                 <attribute name="force_save">1</attribute>
             </xpath>
 
+
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">
                 <field name="lot_id" column_invisible="not parent.rfq_id" required="parent.rfq_id != False"/>
                 <field name="rfq_id" column_invisible="1"/>
                 <field name="framework_agreement_id" column_invisible="1" force_save="1"/>
                 <field name="framework_agreement_line_id" column_invisible="1" force_save="1"/>
             </xpath>
+
+            <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="after">
+                <field name="local_currency_id"/>
+                <field name="foreign_currency"/>
+                <field name="foreign_currency_id"/>
+            </xpath>
+
             <xpath expr="//notebook" position="inside">
                 <page string="Terms And Condition">
                     <group>

@@ -39,11 +39,12 @@ class QOVendor(models.Model):
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('cancel', "Cancel"),
-    ], sring='CS Status', compute='_compute_cs_status')
+    ],
+        sring='CS Status', compute='_compute_cs_status'
+    )
 
     is_award = fields.Boolean(
-        string="Awarded",
-        default=False
+        string="Awarded", default=False
     )
 
     @api.constrains('price_unit')

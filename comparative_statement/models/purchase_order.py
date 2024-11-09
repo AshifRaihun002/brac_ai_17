@@ -23,6 +23,9 @@ class PurchaseOrder(models.Model):
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit,
+                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    'foreign_currency': line.foreign_price_unit,
+                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
                     'name': line.specification,
                     'quotation_line_id': line.id
                 }) for line in rec.quotation_order_id.qo_vender_ids if line.is_award is True]

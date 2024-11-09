@@ -445,6 +445,10 @@ class PurchaseOrderLine(models.Model):
         store=True
     )
 
+    local_currency_id = fields.Many2one('res.currency', string='Local Currency')
+    foreign_currency = fields.Float(string='Foreign Rate', default=0.0)
+    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
+
     @api.onchange('framework_agreement_line_id', 'product_id')
     def _onchange_fw_line_id(self):
         for rec in self:
