@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.5',
+    'version': '17.0.0.6',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'fleet', 'account', 'account_accountant', 'hr', 'brac_approval', 'stock'],
@@ -28,6 +28,7 @@ Long description of module's purpose
         'views/cost_maintenance_view.xml',
         'views/account_move_view.xml',
         'views/product_template_view.xml',
+        'views/fleet_vehicle_view.xml',
         'wizard/sent_back_wizard_view.xml',
         'wizard/cost_maintenance_wizard_view.xml',
         'report/cost_maintenance_report.xml',
