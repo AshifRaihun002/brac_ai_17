@@ -6,7 +6,7 @@
         <field name="model">notification.award.letter</field>
         <field name="arch" type="xml">
             <form string="Brac NOAL Form" create="true" edit="true">
-                <hedder>
+                <header>
                     <button name="action_send_email" type="object" string="Send Email" class="oe_highlight"
                             invisible="state in ('reject','accept')"/>
 
@@ -15,7 +15,7 @@
 
                     <field name="state" widget="statusbar" statusbar_visible="draft,accept,reject" readonly="1"/>
 
-                </hedder>
+                </header>
                 <sheet>
                     <group>
                         <field name="name"/>
@@ -37,8 +37,11 @@
                                     <field name="uom_id"/>
                                     <field name="price_unit"/>
                                     <field name="currency_id"/>
+                                    <field name="foreign_price_unit"/>
+                                    <field name="foreign_price_unit_currency_id"/>
                                     <field name="other_cost_name"/>
                                     <field name="subtotal" readonly="1" force_save="1"/>
+                                    <field name="foreign_price_subtotal" readonly="1" force_save="1"/>
                                     <field name="other_cost"/>
                                     <field name="grand_total" readonly="1" force_save="1"/>
                                     <field name="remarks"/>

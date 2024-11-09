@@ -251,7 +251,6 @@ class PurchaseRequisitionLine(models.Model):
                     _("Duplicate product detected. Quantity has been merged with an existing line.")
                 )
 
-
     @api.onchange('product_id')
     def _onchange_product_id(self):
         """Update the UoM field based on the selected product."""
@@ -821,18 +820,6 @@ class PurchaseRequisition(models.Model):
     def confirm_requisition(self):
         for rec in self:
             rec.state = 'approval_pending'
-
-    # @api.depends('stage_id.user_ids')
-    # def _compute_is_user_approver(self):
-    #     for rec in self:
-    #         is_administration = False
-    #         has_approval_access = self.env.user in rec.stage_id.user_ids
-    #
-    #         for group in self.env['res.groups'].search([('category_id.name', 'in', ['Administration'])]):
-    #             if self.env.user in group.users:
-    #                 is_administration = True
-    #
-    #         rec.is_user_approver = has_approval_access or is_administration
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):

@@ -14,10 +14,10 @@
     # for the full list
     'category': 'comparative_statement',
 
-    'version': '17.0.4.8',
+    'version': '17.0.5.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement'],
+    'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement', 'brac_approval'],
 
     # always loaded
     'data': [
@@ -28,7 +28,7 @@
         'data/qo_sequence.xml',
 
         'wizard/price_negotiation.xml',
-        # 'views/res_framework_agreement.xml',
+        'views/res_framework_agreement.xml',
         'views/quotation_order_views.xml',
         'views/comparative_statement_views.xml',
         'views/menu_item_view.xml',

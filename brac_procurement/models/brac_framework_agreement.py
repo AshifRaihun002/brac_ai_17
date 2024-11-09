@@ -138,7 +138,6 @@ class FrameworkAgreement(models.Model):
         compute='_compute_is_user_approver'
     )
     is_review = fields.Boolean(string='Is Review', default=False)
-    # quotation_order_id = fields.Many2one('cs.quotation.order')
 
     def action_get_po(self):
         self.ensure_one()
@@ -177,6 +176,7 @@ class FrameworkAgreement(models.Model):
     def po_generate(self):
         """Generate Purchase Order with send context
         """
+
         def get_req_id(line):
             data = next((
                 rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
@@ -399,23 +399,6 @@ class FrameworkAgreement(models.Model):
                 'requisition_id': self.id,
             },
         }
-        # for record in self:
-        #     if record.state == 'approval_pending':
-        #         raise ValidationError("You cannot take action Approval Data in 'approval_pending' stage")
-        #     elif record.state == 'done':
-        #         record.sudo().write({"state": "approval_pending"})
-        #         self.env['fp.approval.history'].create({
-        #             'fp_id': record.id,
-        #             'stage_id': record.stage_id.id,
-        #             'user_id': self.env.user.id,
-        #             'date': fields.Datetime.now(),
-        #             'action_type': 'review',  # This could vary depending on your workflow
-        #             'note': _("Record sent back for review.")
-        #         })
-        #
-        #     else:
-        #         raise ValidationError(
-        #             _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
 
     def approve_fp(self):
         for record in self:
@@ -504,17 +487,17 @@ class FrameworkAgreementLine(models.Model):
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price', required=True)
+
+    local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
+    foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
-    # qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    # qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
-        string="Framework Agreement",
-        required=True,
-        ondelete='restrict',
-        index=True,
-        copy=False
+        string="Framework Agreement", required=True,
+        ondelete='restrict', index=True, copy=False
     )
     purchase_order_line_ids = fields.One2many('purchase.order.line', 'framework_agreement_line_id')
     total_po_qty = fields.Float(string='PO Quantity', compute='compute_total_po_qty', store=True)
@@ -528,7 +511,8 @@ class FrameworkAgreementLine(models.Model):
     @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.order_id.state')
     def compute_total_po_qty(self):
         for rec in self:
-            rec.total_po_qty  = sum(line.product_qty for line in rec.purchase_order_line_ids if line.order_id.state != 'cancel')
+            rec.total_po_qty = sum(
+                line.product_qty for line in rec.purchase_order_line_ids if line.order_id.state != 'cancel')
 
     @api.depends('product_id')
     def _compute_uom_id(self):
@@ -538,10 +522,6 @@ class FrameworkAgreementLine(models.Model):
             else:
                 line.uom_id = False
 
-    # def _compute_display_name(self):
-    #     for rec in self:
-    #         rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
-
     @api.depends('fp_id.rfq_id')
     def compute_rfq_lines(self):
         for rec in self:
@@ -549,15 +529,6 @@ class FrameworkAgreementLine(models.Model):
                 set(rec.fp_id.rfq_id.line_ids.mapped('id')) -
                 set(rec.fp_id.line_ids.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
-
-    @api.onchange('lot_id')
-    def onchange_lot_id(self):
-        for line in self:
-            line.product_id = line.lot_id.product_id.id
-            line.product_uom_qty = line.lot_id.product_uom_qty
-            line.uom_id = line.lot_id.product_id.uom_id
-            line.specification = line.lot_id.specification
-            line.price_unit = line.lot_id.price_unit
 
     def unlink(self):
         for record in self:
@@ -568,6 +539,7 @@ class FrameworkAgreementLine(models.Model):
         self.mapped('line_ids').unlink()
 
         return super(FrameworkAgreementLine, self).unlink()
+
 
 class FrameworkApproval(models.Model):
     _name = 'fp.approval.history'
