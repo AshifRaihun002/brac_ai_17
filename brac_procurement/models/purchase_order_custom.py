@@ -454,9 +454,10 @@ class PurchaseOrderLine(models.Model):
         for rec in self:
             if rec.framework_agreement_line_id:
                 rec.price_unit = rec.framework_agreement_line_id.price_unit
-                # rec.local_currency_id = rec.framework_agreement_line_id.local_price_unit_currency_id.id
-                # rec.foreign_currency = rec.framework_agreement_line_id.foreign_price_unit
-                # rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
+
+                rec.local_currency_id = rec.framework_agreement_line_id.local_price_unit_currency_id.id
+                rec.foreign_currency = rec.framework_agreement_line_id.foreign_price_unit
+                rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
 
     @api.onchange('product_id')
     def onchange_product_id(self):
@@ -481,23 +482,24 @@ class PurchaseOrderLine(models.Model):
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_requisition_amount(self):
         for rec in self:
-            if rec.requisition_line_id:
-                if rec.price_unit > rec.requisition_line_id.price_unit:
-                    raise ValidationError(_(
-                        'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
-                            rec.product_id.display_name)))
+            if not rec.requisition_line_id:
+                continue
+            if rec.price_unit > rec.requisition_line_id.price_unit:
+                raise ValidationError(_(
+                    'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+                        rec.product_id.display_name))
+                )
 
     @api.constrains('framework_agreement_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):
         for rec in self:
             if not rec.framework_agreement_line_id:
                 continue
-            if rec.framework_agreement_line_id:
-                if rec.price_unit != rec.framework_agreement_line_id.price_unit:
-                    raise ValidationError(_(
-                        'Po Unit price can not be different from the Agreement unit price. Reference: {}'.format(
-                            rec.product_id.display_name)
-                    ))
+            if rec.price_unit != rec.framework_agreement_line_id.price_unit:
+                raise ValidationError(_(
+                    'Po Unit price can not be different from the Agreement unit price. Reference: {}'.format(
+                        rec.product_id.display_name)
+                ))
 
     @api.constrains('product_qty', 'requisition_line_id', 'state')
     def _check_po_quantity(self):

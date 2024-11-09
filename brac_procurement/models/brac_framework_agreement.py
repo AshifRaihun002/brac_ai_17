@@ -177,14 +177,14 @@ class FrameworkAgreement(models.Model):
         """Generate Purchase Order with send context
         """
 
-        def get_req_id(line):
-            data = next((
-                rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
-                if line.product_id.id == rfq_line.product_id.id
-            ),
-                False
-            )
-            return data
+        # def get_req_id(line):
+        #     data = next((
+        #         rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
+        #         if line.product_id.id == rfq_line.product_id.id
+        #     ),
+        #         False
+        #     )
+        #     return data
 
         return {
             'type': 'ir.actions.act_window',
