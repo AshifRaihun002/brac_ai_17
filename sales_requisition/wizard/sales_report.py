@@ -335,7 +335,8 @@ class SalesReportWizard(models.TransientModel):
         month_week_index = {}
         if self.report_type == 'weekly':
             # Create a dictionary to store month and week data for each product
-            product_weekly_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))))))
+            product_weekly_data = defaultdict(lambda: defaultdict(
+                lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))))))
 
             # Populate product_weekly_data with the aggregated sales quantities
             full_week_list = {month_name: list(self._segment_weeks_by_sales_day(start, end, 'mon').keys())
@@ -343,7 +344,7 @@ class SalesReportWizard(models.TransientModel):
             formatted_month_data = {}
             for month in full_week_list:
                 formatted_month_data[month] = {}
-                for week in full_week_list[month]:
+                for week in range(1, 6):
                     week_key = f"week{week}"
                     if week_key not in formatted_month_data[month]:
                         formatted_month_data[month][week_key] = {
@@ -358,9 +359,9 @@ class SalesReportWizard(models.TransientModel):
                                 if month_name not in month_week_index:
                                     month_week_index[month_name] = []
 
-                                for week in full_week_list[month_name]:
+                                for week in range(1, 6):
                                     week_key = f"week{week}"
-                                    if week not in month_week_index[month_name]:
+                                    if week_key not in month_week_index[month_name]:
                                         month_week_index[month_name].append(week_key)
 
                                 for week_num, products in weeks.items():
