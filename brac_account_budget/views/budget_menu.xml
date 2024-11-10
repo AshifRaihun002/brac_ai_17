@@ -2,7 +2,7 @@
 
 <!-- Inherit Form View to Modify it -->
 <odoo>
-    <menuitem id="brac_account_budget_menu" name="BRAC Budget"
+    <menuitem id="brac_account_budget_menu" name="Budget"
                web_icon="brac_account_budget,static/description/icon.png"
               sequence="10"/>
 
