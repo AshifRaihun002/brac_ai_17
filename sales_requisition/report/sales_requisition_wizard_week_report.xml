@@ -140,7 +140,7 @@
                                                 <!-- Show quantity for each week -->
                                                 <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
                                                     <t t-foreach="month_week_pack[1]" t-as="weeks_list">
-                                                        <td class="text-center">
+                                                        <td class="text-end">
                                                             <t t-if="month_week_pack[0] == so_line['month']">
                                                                 <t t-esc="so_line['product_qty'] if so_line['week'] == weeks_list else 0"/>
                                                             </t>

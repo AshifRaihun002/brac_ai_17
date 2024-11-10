@@ -172,9 +172,9 @@
             <field name="paperformat_id" ref="brac_production.paperformat_brac_bull_production_wizard"/>
         </record>
 
-         <!--        bull : xl(month_daily) report action-->
+         <!--        bull : Excel(month_daily) report action-->
          <record id="action_xl_bull_production_report" model="ir.actions.report">
-            <field name="name">Bull wise Monthly/Daily Production XL-Report</field>
+            <field name="name">Bull wise Monthly/Daily Production Excel-Report</field>
             <field name="model">breed.wise.production.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">brac_production.bull_wise_production_report_xlsx</field>

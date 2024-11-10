@@ -315,7 +315,7 @@
 
         <!--    for excel:sales_req-month-->
         <record id="action_brac_advance_report_xlxs" model="ir.actions.report">
-            <field name="name">Brac Advance Receive/Return Monthly XL-Report</field>
+            <field name="name">Brac Advance Receive/Return Monthly Excel-Report</field>
             <field name="model">advance.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">advance_for_aisp.brac_advance_for_aisp_monthly_xlsx</field>

@@ -127,7 +127,7 @@
                                             <td style="text-align: center;">
                                                 <t t-esc="line.product_id.name"/>
                                             </td>
-                                            <td style="text-align: center;">
+                                            <td style="text-align: right;">
                                                 <t t-esc="line.product_qty"/>
                                             </td>
                                             <td style="text-align: center;">

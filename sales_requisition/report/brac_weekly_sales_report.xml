@@ -172,11 +172,11 @@
                                                 <t t-foreach="month_index.items()" t-as="m_w_pack">
                                                     <t t-foreach="m_w_pack[1]" t-as="w_k">
                                                         <t t-set="w_qty_amount_dict" t-value="m_w_pack[0] + '_' + w_k"/>
-                                                        <td>
+                                                        <td class="text-end">
                                                             <t t-esc="so_line.get(w_qty_amount_dict, {}).get('product_qty', 0)"/>
                                                         </td>
-                                                        <td>
-                                                            <t t-esc="so_line.get(w_qty_amount_dict, {}).get('product_qty', 0)"/>
+                                                        <td class="text-end">
+                                                            <t t-esc="so_line.get(w_qty_amount_dict, {}).get('sale_amount', 0)"/>
                                                         </td>
                                                     </t>
                                                 </t>

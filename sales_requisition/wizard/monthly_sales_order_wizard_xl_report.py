@@ -58,7 +58,7 @@ class MonthlySalesXlsx(models.AbstractModel):
             for month in month_names:
                 qty = line['month_data'][month]['product_qty']
                 amount = line['month_data'][month]['sale_amount']
-                sheet.write(row, col_idx, qty, normal)
+                sheet.write(row, col_idx, qty, money)
                 sheet.write(row, col_idx + 1, amount, money)
                 col_idx += 2
 

@@ -116,7 +116,7 @@
 
         <!--        milk production : xl report action-->
          <record id="action_xl_report_milk_production" model="ir.actions.report">
-            <field name="name">Cow Milk Production XL-Report</field>
+            <field name="name">Cow Milk Production Excel-Report</field>
             <field name="model">breed.wise.production.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">brac_animal_profile.milk_production_xlsx</field>

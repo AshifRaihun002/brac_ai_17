@@ -186,10 +186,10 @@
                                                         <t t-if="'month_data' in data[dt]">
                                                             <t t-foreach="data[dt].get('month_data', {})" t-as="md">
                                                                 <t t-if="md not in seen_items">
-                                                                    <td class="text-center">
+                                                                    <td class="text-center text-end">
                                                                         <t t-esc="mk[md]['product_qty']"/>
                                                                     </td>
-                                                                    <td class="text-center">
+                                                                    <td class="text-center text-end">
                                                                         <t t-esc="mk[md]['sale_amount']"/>
                                                                     </td>
                                                                     <t t-set="seen_items" t-value="seen_items + [md]"/>

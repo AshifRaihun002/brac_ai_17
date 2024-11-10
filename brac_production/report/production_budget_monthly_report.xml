@@ -215,7 +215,7 @@
 
         <!--    for excel: Production budget -->
         <record id="action_xl_production_budget_report" model="ir.actions.report">
-            <field name="name">Production Budget XL-Report</field>
+            <field name="name">Production Budget Excel-Report</field>
             <field name="model">production.budget.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">brac_production.production_budget_report_xlsx</field>
