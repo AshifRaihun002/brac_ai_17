@@ -90,7 +90,7 @@
                                             <th rowspan="3" class="text-wrap" valign="middle">ASC Name</th>
                                             <th rowspan="3" class="text-wrap" valign="middle">AISP Name</th>
                                             <th rowspan="3" class="text-wrap" valign="middle">AISP ID</th>
-                                            <th rowspan="3" class="text-wrap" valign="middle">Product Name</th>
+<!--                                            <th rowspan="3" class="text-wrap" valign="middle">Product Name</th>-->
                                             <t t-foreach="month_index.items()" t-as="m_w_pack">
                                                 <th t-att-colspan="len(m_w_pack[1]) * 2" class="text-center">
                                                     <t t-esc="m_w_pack[0]"/>
@@ -165,9 +165,9 @@
                                                 <td>
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-                                                <td class="text-wrap">
-                                                    <t t-esc="so_line['product_name']"/>
-                                                </td>
+<!--                                                <td class="text-wrap">-->
+<!--                                                    <t t-esc="so_line['product_name']"/>-->
+<!--                                                </td>-->
 
                                                 <t t-foreach="month_index.items()" t-as="m_w_pack">
                                                     <t t-foreach="m_w_pack[1]" t-as="w_k">

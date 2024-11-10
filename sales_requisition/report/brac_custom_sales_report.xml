@@ -92,8 +92,8 @@
                                             <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">AISP ID</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Product Name
-                                            </th>
+<!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Product Name-->
+<!--                                            </th>-->
 
                                             <!--                                            <t t-foreach="data[0]['month_data'].keys()" t-as="dict">-->
                                             <!--                                                <t t-esc=""/>-->
@@ -172,9 +172,9 @@
                                                 <td class="text-center">
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-                                                <td class="text-center text-wrap">
-                                                    <t t-esc="so_line['product_name']"/>
-                                                </td>
+<!--                                                <td class="text-center text-wrap">-->
+<!--                                                    <t t-esc="so_line['product_name']"/>-->
+<!--                                                </td>-->
 
                                                 <t t-set="mk" t-value="data[so_line_index]['month_data']"/>
                                                 <t t-set="len_month"
