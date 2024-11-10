@@ -35,7 +35,8 @@ class SaleOrder(models.Model):
                     'sun': 6,
                 }
                 today = fields.datetime.today()
-                first_day = datetime(today.year, today.month, 1)
+                # first_day = datetime(today.year, today.month, 1)
+                first_day = datetime(rec.date_order.year, rec.date_order.month, 1)
                 weekday = day_dict.get(rec.asc_id.sales_day)
                 first_weekday = first_day + timedelta(days=(weekday - first_day.weekday()) % 7)
                 week_number = (rec.date_order - first_weekday).days // 7 + 1
