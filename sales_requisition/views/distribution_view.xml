@@ -12,13 +12,15 @@
                                 class="btn-success"
                                 invisible="state == 'confirm'"/>
 
-<!--                        <button name="action_generate_picking" type="object" string="Generate Transfer"-->
-<!--                                class="btn-info"-->
-<!--                                invisible="state != 'confirm' or picking_id != False"/>-->
-                        <!--                                invisible="state != 'approved' or picking_id != False"/>-->
+                        <button name="action_generate_picking" type="object" string="Generate Transfer"
+                                class="btn-info"
+                                invisible="state != 'confirm' or picking_id != False"/>
+
+                        <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
+                                invisible="state == 'cancel'"/>
 
                         <button name="button_generate_distribution_line" type="object" string="Generate Distribution Lines"
-                                class="btn-outline-info" invisible="type != 'ln2_distribution'"/>
+                                class="btn-outline-info" invisible="type != 'ln2_distribution' or ln2_distribution_type != 'to_da'"/>
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm"/>
                     </header>
@@ -45,7 +47,7 @@
                                        invisible="type != 'ln2_distribution'" readonly="1"/>
                                 <field name="semen_distribution_type"
                                        invisible="type != 'semen_distribution'" readonly="1"/>
-                                <field name="delivery_agent_id" options="{'no_create':True}"
+                                <field name="delivery_agent_id" options="{'no_create':True}" readonly="state in ('confirm' , 'cancel')"
                                        invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
                                 <field name="delivery_agent_location_id"
                                        invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
@@ -53,7 +55,8 @@
                             <group>
                                 <field name="is_warehouse_readonly" invisible="1"/>
                                 <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True} "
-                                       invisible="type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
+                                       invisible="type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"
+                                       readonly="state in ('confirm' , 'cancel')"/>
                                 <field name="bull_warehouse_id" options="{'no_create_edit': True, 'no_create':True} "
                                        readonly="is_warehouse_readonly == True" force_save="1" invisible="ln2_distribution_type == 'asc_to_aisp'"/>
                                 <field name="asc_id"
@@ -63,11 +66,11 @@
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
                                 <field name="transfer_date" readonly="1"/>
-                                <field name="zone_id" options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="zone_id" options="{'no_create_edit': True, 'no_create':True} " readonly="state in ('confirm' , 'cancel')"/>
                                 <field name="roadmap_id" options="{'no_create_edit': True, 'no_create':True}"
-                                       domain="[('zone_id', '=', zone_id)]"/>
+                                       domain="[('zone_id', '=', zone_id)]" readonly="state in ('confirm' , 'cancel')"/>
                                 <field name="region_id" options="{'no_create_edit': True, 'no_create':True} "
-                                       domain="[('roadmap_id', '=', roadmap_id)]"/>
+                                       domain="[('roadmap_id', '=', roadmap_id)]" readonly="state in ('confirm' , 'cancel')"/>
                             </group>
                         </group>
 
@@ -81,7 +84,7 @@
                         </group>
                         <notebook>
                             <page string="Lines">
-                                <field name="distribution_line_ids">
+                                <field name="distribution_line_ids" readonly="state in ('confirm' , 'cancel')">
                                     <tree editable="bottom">
                                         <field name="product_domain_ids" column_invisible="1"/>
 <!--                                        <field name="semen_product_domain_ids" column_invisible="1"/>-->
@@ -94,9 +97,9 @@
                                         <field name="sales_price" column_invisible="parent.type != 'semen_distribution'"/>
                                         <field name="total_price" column_invisible="parent.type != 'semen_distribution'"/>
                                         <field name="asc_id" options="{'no_create': True}"/>
-                                        <field name="zone_id" options="{'no_create': True}"/>
-                                        <field name="region_id" options="{'no_create': True}"/>
-                                        <field name="roadmap_id" options="{'no_create': True}"/>
+                                        <field name="zone_id" options="{'no_create': True}" column_invisible="parent.type == 'ln2_distribution'"/>
+                                        <field name="region_id" options="{'no_create': True}" column_invisible="parent.type == 'ln2_distribution'"/>
+                                        <field name="roadmap_id" options="{'no_create': True}" column_invisible="parent.type == 'ln2_distribution'"/>
                                         <field name="semen_requisition_id" readonly="1" force_save="1" column_invisible="parent.type != 'semen_distribution'"/>
                                         <field name="semen_requisition_line_id" readonly="1" force_save="1" column_invisible="parent.type != 'semen_distribution'"/>
                                         <!--                                        <field name="source_location" invisible="1"/>-->
@@ -134,15 +137,15 @@
             </field>
         </record>
 
-        <record id="action_generate_da_transfer" model="ir.actions.server">
-            <field name="name">Generate Transfer</field>
-            <field name="model_id" ref="sales_requisition.model_transfer_distribution"/>
-            <field name="binding_model_id" ref="sales_requisition.model_transfer_distribution"/>
-            <field name="state">code</field>
-            <field name="code">
-                action = records.generate_da_transfer()
-            </field>
-        </record>
+<!--        <record id="action_generate_da_transfer" model="ir.actions.server">-->
+<!--            <field name="name">Generate Transfer</field>-->
+<!--            <field name="model_id" ref="sales_requisition.model_transfer_distribution"/>-->
+<!--            <field name="binding_model_id" ref="sales_requisition.model_transfer_distribution"/>-->
+<!--            <field name="state">code</field>-->
+<!--            <field name="code">-->
+<!--                action = records.generate_da_transfer()-->
+<!--            </field>-->
+<!--        </record>-->
 
         <!--        <record id="action_transfer_distribution" model="ir.actions.act_window">-->
         <!--            <field name="name">Semen Distribution</field>-->

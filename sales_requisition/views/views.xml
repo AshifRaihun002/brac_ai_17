@@ -172,6 +172,7 @@
                            decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
                     <field name="transfer_status" optional="hide"/>
                     <field name="approval_stage_id"/>
+                    <field name="final_approval_time" optional="hide"/>
                 </tree>
             </field>
         </record>

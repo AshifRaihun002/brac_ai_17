@@ -107,6 +107,7 @@ class TransferDistribution(models.Model):
     _name = 'transfer.distribution'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Transfer Distribution'
+    _order = 'id desc'
 
     name = fields.Char(string="Transfer Distribution Name", readonly=True, default='New', required=True,
                        copy=False)
@@ -150,6 +151,13 @@ class TransferDistribution(models.Model):
                                                  tracking=True,
                                                  store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
+
+    def button_cancel(self):
+        for rec in self:
+            if rec.picking_id:
+                raise UserError(_("You cannot cancel a distribution that has already been transferred!"))
+            else:
+                rec.state = 'cancel'
 
     def button_generate_distribution_line(self):
         self.ensure_one()
@@ -319,7 +327,19 @@ class TransferDistribution(models.Model):
             raise UserError(_('Please select Destination location!'))
         # Prepare picking order line data based on requisition lines
 
-        warehouse = self.source_location.warehouse_id
+        if self.type == 'semen_distribution':
+            warehouse = self.source_location.warehouse_id
+            source_location = self.source_location
+            destination_location = self.delivery_agent_location_id
+        elif self.type == 'ln2_distribution' and self.ln2_distribution_type == 'to_da':
+            warehouse = self.bull_warehouse_id
+            source_location = self.bull_warehouse_id.lot_stock_id
+            destination_location = self.delivery_agent_location_id
+        elif self.type == 'ln2_distribution' and self.ln2_distribution_type == 'to_asc':
+            warehouse = self.delivery_agent_location_id.warehouse_id
+            source_location = self.delivery_agent_location_id
+            destination_location = self.asc_id.warehouse_id.lot_stock_id
+
         dist_line_obj = {}
 
         picking_lines = []
@@ -330,8 +350,8 @@ class TransferDistribution(models.Model):
                                                      'product_id': line.product_id.id,
                                                      'product_uom_qty': line.demand_quantity,
                                                      'quantity': line.demand_quantity,
-                                                     'location_id': line.transfer_id.source_location.id,
-                                                     'location_dest_id': line.transfer_id.delivery_agent_location_id.id
+                                                     'location_id': source_location.id,
+                                                     'location_dest_id': destination_location.id
                                                      }
             else:
                 dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
@@ -349,8 +369,8 @@ class TransferDistribution(models.Model):
         # Create the picking record
         picking_vals = {
             'partner_id': self.partner_id.id,
-            'location_id': self.source_location.id,
-            'location_dest_id': self.delivery_agent_location_id.id,
+            'location_id': source_location.id,
+            'location_dest_id': destination_location.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
                 limit=1).id,
@@ -365,6 +385,8 @@ class TransferDistribution(models.Model):
             picking.is_semen_distribution_to_da = True
         if self.type == 'semen_distribution' and self.semen_distribution_type == 'to_asc':
             picking.is_semen_distribution_to_asc = True
+        if self.type == 'ln2_distribution' and self.ln2_distribution_type == 'to_da':
+            picking.is_ln2_distribution_to_da = True
 
         # Link the generated picking to the requisition
         self.picking_id = picking.id

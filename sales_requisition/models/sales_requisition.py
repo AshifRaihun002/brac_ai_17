@@ -123,7 +123,7 @@ class SalesRequisitionLine(models.Model):
 class SalesRequisition(models.Model):
     _name = 'sales.requisition'
     _description = 'Sales Requisition'
-    _order = 'id desc'
+    _order = 'final_approval_time desc'
 
     # def _get_default_type(self):
     #     self.env.registry.clear_cache()
@@ -175,6 +175,7 @@ class SalesRequisition(models.Model):
 
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
+    final_approval_time = fields.Datetime(string="Final Approval Time", readonly=True)
     approval_history_line_ids = fields.One2many('sales.requisition.approval.history', 'req_id',
                                                 string="Approval History")
 
@@ -349,7 +350,8 @@ class SalesRequisition(models.Model):
             self._log_approval_history(current_stage, next_stage)
             self.write({
                 'is_approved': True,
-                'state': 'approved'
+                'state': 'approved',
+                'final_approval_time': fields.Datetime.now()
             })
 
         # if next_stage.is_final():
