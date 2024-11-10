@@ -174,17 +174,7 @@ class FrameworkAgreement(models.Model):
             rec.is_user_approver = has_approval_access or is_erp_manager
 
     def po_generate(self):
-        """Generate Purchase Order with send context
-        """
-
-        # def get_req_id(line):
-        #     data = next((
-        #         rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
-        #         if line.product_id.id == rfq_line.product_id.id
-        #     ),
-        #         False
-        #     )
-        #     return data
+        """Generate Purchase Order with send context"""
 
         return {
             'type': 'ir.actions.act_window',

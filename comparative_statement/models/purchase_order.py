@@ -69,6 +69,10 @@ class PurchaseOrderLine(models.Model):
                 continue
             line.price_unit = line.order_id.local_currency * line.foreign_currency
             line.foreign_price_subtotal = line.product_qty * line.foreign_currency
+            # for local currency
+            line.local_currency_id = line.order_id.local_currency_id.id
+            # for foreign currency
+            line.foreign_currency_id = line.order_id.foreign_currency_id.id
 
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):
