@@ -64,6 +64,18 @@
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
             </xpath>
+            <xpath expr="//field[@name='date_order']" position="before">
+
+                    <field name="is_foreign" widget="boolean_toggle" readonly="state in ('done', 'cancel')"
+                           force_save="1"/>
+                    <field string="Conversion Rate" name="local_currency" invisible="not is_foreign"
+                           readonly="state in ('done', 'cancel') or not is_foreign" force_save="1"/>
+                    <field name="local_currency_id" invisible="not is_foreign"
+                           readonly="state in ('done', 'cancel') or not is_foreign" force_save="1"/>
+                    <field name="foreign_currency_id" invisible="not is_foreign"
+                           readonly="state in ('done', 'cancel') or not is_foreign" force_save="1"/>
+
+            </xpath>
 
 
             <xpath expr="//field[@name='partner_id']" position="attributes">
@@ -143,9 +155,10 @@
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="after">
-                <field name="local_currency_id"/>
-                <field name="foreign_currency"/>
-                <field name="foreign_currency_id"/>
+                <field name="local_currency_id" optional="hide"/>
+                <field name="foreign_currency" optional="hide"/>
+                <field name="foreign_currency_id" optional="hide"/>
+                <field name="foreign_price_subtotal" optional="hide"/>
             </xpath>
 
             <xpath expr="//notebook" position="inside">
