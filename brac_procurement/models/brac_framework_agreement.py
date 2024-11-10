@@ -211,6 +211,7 @@ class FrameworkAgreement(models.Model):
                     'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.foreign_price_unit,
                     'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                 }) for line in self.line_ids],
             }
@@ -494,6 +495,7 @@ class FrameworkAgreementLine(models.Model):
     local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
     foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
     foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+    foreign_price_subtotal = fields.Float(string='Foreign Rate Subtotal', default=0.0)
 
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')

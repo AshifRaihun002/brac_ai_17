@@ -26,6 +26,7 @@ class PurchaseOrder(models.Model):
                     'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.foreign_price_unit,
                     'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                     'quotation_line_id': line.id
                 }) for line in rec.quotation_order_id.qo_vender_ids if line.is_award is True]
@@ -36,14 +37,17 @@ class PurchaseOrder(models.Model):
 
         for rec in self:
             # Check if the procurement method is 'quotation_method'
-            if rec.quotation_order_id and rec.quotation_order_id.procurement_method == 'quotation_method':
-                for line in rec.order_line:
-                    # Check if the line is linked to a quotation and if it's not awarded
-                    if line.quotation_line_id.is_award is False:
-                        raise ValidationError(
-                            _("The line for the product '%s' is not awarded in the quotation order and cannot be added to the purchase order.") % line.product_id.display_name
-                        )
-
+            if not (rec.quotation_order_id and rec.quotation_order_id.procurement_method == 'quotation_method'):
+                continue
+            for line in rec.order_line:
+                # Check if the line is linked to a quotation and if it's not awarded
+                if line.quotation_line_id.is_award is False:
+                    raise ValidationError(
+                        _(
+                            "The line for the product '%s' is not awarded in the "
+                            "quotation order and cannot be added to the purchase order."
+                        ) % line.product_id.display_name
+                    )
 
     def write(self, vals):
         """Override the write method to add validation."""
@@ -56,6 +60,15 @@ class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
     quotation_line_id = fields.Many2one('cs.quotation.order.vendor')
+
+    @api.onchange('foreign_currency')
+    def onchange_foreign_price_subtotal(self):
+        for line in self:
+            if line.framework_agreement_line_id or line.quotation_line_id:
+                line.foreign_price_subtotal = line.product_qty * line.foreign_currency
+                continue
+            line.price_unit = line.order_id.local_currency * line.foreign_currency
+            line.foreign_price_subtotal = line.product_qty * line.foreign_currency
 
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):

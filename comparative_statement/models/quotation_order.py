@@ -250,6 +250,7 @@ class QuotationOrder(models.Model):
                         'local_price_unit_currency_id': line.local_price_unit_currency_id.id,
                         'foreign_price_unit': line.foreign_price_unit,
                         'foreign_price_unit_currency_id': line.foreign_price_unit_currency_id.id,
+                        'foreign_price_subtotal': line.foreign_price_subtotal,
                         'uom_id': line.unit_of_measure.id,
                         'qo_id': self.id,
                         'qo_line_id': line.id,
@@ -323,6 +324,10 @@ class QuotationOrder(models.Model):
                 'default_partner_ref': self.partner_ref,
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
+                'default_is_foreign': self.is_foreign,
+                'default_local_currency': self.local_currency,
+                'default_local_currency_id': self.local_currency_id.id,
+                'default_foreign_currency_id': self.foreign_currency_id.id,
                 'default_quotation_order_id': self.id,
                 'default_purchase_type': self.qo_vender_ids.requisition_line_id.mapped('requisition_id')[0].purchase_type,
                 'default_order_line': [(0, 0, {
@@ -336,6 +341,7 @@ class QuotationOrder(models.Model):
                     'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.foreign_price_unit,
                     'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                     'quotation_line_id': line.id,
 
