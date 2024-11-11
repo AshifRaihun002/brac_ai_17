@@ -23,6 +23,11 @@ class SalesRequisitionReportWizard(models.TransientModel):
     product_ids = fields.Many2many(
         'product.product', string='Products',
         help="Select specific products to apply this incentive rule.",
+        domain="[('categ_id', 'in', product_category_ids),('is_eligible_jss', '=', False),('is_animal_product', '=', False),('is_vehicle_cost', '=', False),('is_driver_cost', '=', False),('is_insurance', '=', False)]"
+    )
+    product_template_ids = fields.Many2many(
+        'product.template', string='Product ',
+        help="Select specific products to apply this incentive rule.",
         domain="[('categ_id', 'in', product_category_ids), ('is_eligible_jss', '=', True)]"
     )
     is_details = fields.Boolean(string="Is Details", help="Is Detailed report")
@@ -30,7 +35,7 @@ class SalesRequisitionReportWizard(models.TransientModel):
         ('semen_requisition', 'Semen Requisition'),
         ('material_saleable', 'Material Saleable'),
         ('material_non_saleable', 'Material Non Saleable')
-    ], string='Requisition Type', help="Filter by sales requisition type.")
+    ], string='Requisition Type', default='semen_requisition', help="Filter by sales requisition type.", required=True)
     report_type = fields.Selection(
         [('weekly', 'Weekly'), ('monthly', 'Monthly')],
         string="Report Type",
@@ -105,13 +110,16 @@ class SalesRequisitionReportWizard(models.TransientModel):
             domain.append(('asc_id', 'in', self.asc_ids.ids))
         if self.district_ids:
             domain.append(('asc_id', 'in', self.district_ids.ids))
-
-        if self.product_category_ids:
-            domain.append(('requisition_line_ids.product_id.categ_id', 'in', self.product_category_ids.ids))
-        if self.product_ids:
-            domain.append(('requisition_line_ids.product_id', 'in', self.product_ids.ids))
         if self.requisition_type:
             domain.append(('type', '=', self.requisition_type))
+        if self.product_category_ids:
+            domain.append(('requisition_line_ids.product_id.categ_id', 'in', self.product_category_ids.ids))
+        if self.report_type == 'semen_requisition':
+            if self.product_template_ids:
+                domain.append(('requisition_line_ids.product_id', 'in', self.product_template_ids.ids))
+        else:
+            if self.product_ids:
+                domain.append(('requisition_line_ids.product_variant_id', 'in', self.product_ids.ids))
 
         # Fetch requisitions based on the filtered domain
         requisitions = self.env['sales.requisition'].search(domain)
@@ -153,7 +161,10 @@ class SalesRequisitionReportWizard(models.TransientModel):
                 # Filter products based on selected categories or specific products
                 if (not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
                         (not self.product_ids or line.product_id in self.product_ids):
-                    product_name = line.product_id.name
+                    if self.requisition_type == 'semen_requisition':
+                        product_name = line.product_id.name
+                    else:
+                        product_name = line.product_variant_id.name
                     product_qty = line.product_qty
                     product_received_qty = line.received_qty
                     product_distributed_qty = line.distribution_qty
@@ -161,18 +172,18 @@ class SalesRequisitionReportWizard(models.TransientModel):
 
                     for month_name, (start, end) in months_in_range.items():
                         if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name]:
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name] = [0, 0, 0, 0]
+                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'] = [0, 0, 0, 0]
                         if start <= requisition_date <= end:
                             # Initialize monthly and weekly sales with 0 for all weeks and months
 
                             # For both weekly and monthly reports, accumulate monthly totals
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
+                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
                                 0] += product_qty
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
+                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
                                 2] += product_received_qty
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
+                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
                                 3] += product_distributed_qty
-                            monthly_totals[zone][region][asc_name][f'{month_name}_sales'][product_name][
+                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
                                 1] += line.product_id.with_context(
                                 from_date=start, to_date=end, warehouse=warehouse.id
                             ).qty_available
@@ -181,20 +192,24 @@ class SalesRequisitionReportWizard(models.TransientModel):
                         if self.report_type == 'weekly':
                             weeks = self._segment_weeks_by_sales_day(start, end, sales_day)
                             for week_num, (week_start, week_end) in weeks.items():
-                                week_key = f'week{week_num}_sales'
-                                if week_key not in aggregated_data[zone][region][asc_name][month_name]:
-                                    aggregated_data[zone][region][asc_name][month_name][week_key][product_name] = [0, 0, 0, 0]
+                                week_key = f'week{week_num}'
+                                if week_key not in aggregated_data[zone][region][asc_name][product_name][month_name]:
+                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key] = [0, 0,
+                                                                                                                   0, 0]
                                 if week_start <= requisition_date <= week_end:
-                                    aggregated_data[zone][region][asc_name][month_name][week_key][
-                                        product_name][0] += product_qty
-                                    aggregated_data[zone][region][asc_name][month_name][week_key][
-                                        product_name][2] += product_received_qty
-                                    aggregated_data[zone][region][asc_name][month_name][week_key][
-                                        product_name][3] += product_distributed_qty
-                                    aggregated_data[zone][region][asc_name][month_name][week_key][
-                                        product_name][1] += line.product_id.with_context(
+                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                        0] += product_qty
+                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                        2] += product_received_qty
+                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                        3] += product_distributed_qty
+                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                        1] += line.product_id.with_context(
                                         from_date=start, to_date=end, warehouse=warehouse.id
                                     ).qty_available
+                            if len(weeks) == 4:
+                                aggregated_data[zone][region][asc_name][product_name][month_name]['week5'] = [0, 0,
+                                                                                                                  0, 0]
 
                     # # Aggregate product quantity for each AISP
                     # aggregated_data[zone][region][asc_name][product_name] += product_qty
@@ -230,57 +245,63 @@ class SalesRequisitionReportWizard(models.TransientModel):
         if self.report_type == 'weekly':
             for zone, region_data in aggregated_data.items():
                 for region, asc_data in region_data.items():
-                    for asc_name, months in asc_data.items():
-                        for month_name, weeks in months.items():
-                            months_dict[month_name] = list(weeks.keys())
-                            for week_num, products in weeks.items():
-                                for product_name, product_qty in products.items():
-                                    row = {
-                                        'serial_no': serial_no,
-                                        'zone': zone,
-                                        'region': region,
-                                        'asc_name': asc_name,
-                                        'aisp_name': asc_details[asc_name]['aisp_name'],
-                                        'aisp_id': asc_details[asc_name]['aisp_id'],
+                    for asc_name, products in asc_data.items():
+                        for product_name, months in products.items():
+                            row = {
+                                'serial_no': serial_no,
+                                'zone': zone,
+                                'region': region,
+                                'asc_name': asc_name,
+                                'aisp_name': asc_details[asc_name]['aisp_name'],
+                                'aisp_id': asc_details[asc_name]['aisp_id'],
+                                'product_name': product_name,
+                                'asc_product_quantity': asc_totals[asc_name],  # Total for ASC
+                                'region_product_quantity': region_totals[region],  # Total for Region
+                                'zone_product_quantity': zone_totals[zone],  # Total for Zone
+                            }
+
+                            for month_name, weeks in months.items():
+                                months_dict[month_name] = list(weeks.keys())
+                                for week_num, product_qty in weeks.items():
+                                    row.update({
                                         'month': month_name,
                                         'week': week_num,
-                                        'product_name': product_name,
-                                        'asc_product_quantity': asc_totals[asc_name],  # Total for ASC
-                                        'region_product_quantity': region_totals[region],  # Total for Region
-                                        'zone_product_quantity': zone_totals[zone],  # Total for Zone
-                                        'product_qty': product_qty[0],
-                                        'stock_qty': product_qty[1],
-                                        'received_qty': product_qty[2],
-                                        'distributed_qty': product_qty[3]
-                                    }
+                                        f'{month_name}_{week_num}_product_qty': product_qty[0],
+                                        f'{month_name}_{week_num}_stock_qty': product_qty[1],
+                                        f'{month_name}_{week_num}_received_qty': product_qty[2],
+                                        f'{month_name}_{week_num}_distributed_qty': product_qty[3]
+                                    })
                                     final_report_data.append(row)
                                     serial_no += 1
         else:
             for zone, region_data in monthly_totals.items():
                 for region, asc_data in region_data.items():
-                    for asc_name, months in asc_data.items():
-                        for month_name, products in months.items():
-                            x = 0
-                            months_dict.update({month_name: month_name})
-                            for product_name, product_qty in products.items():
-                                row = {
-                                    'serial_no': serial_no,
-                                    'zone': zone,
-                                    'region': region,
-                                    'asc_name': asc_name,
-                                    'aisp_name': asc_details[asc_name]['aisp_name'],
-                                    'aisp_id': asc_details[asc_name]['aisp_id'],
+                    for asc_name, products in asc_data.items():
+                        for product_name, months in products.items():
+                            row = {
+                                'serial_no': serial_no,
+                                'zone': zone,
+                                'region': region,
+                                'asc_name': asc_name,
+                                'aisp_name': asc_details[asc_name]['aisp_name'],
+                                'aisp_id': asc_details[asc_name]['aisp_id'],
+                                'product_name': product_name,
+                            }
+                            for month_name, product_qty in months.items():
+                                x = 0
+                                months_dict.update({month_name: month_name})
+                                row.update({
                                     'month': month_name,
-                                    'product_name': product_name,
-                                    'product_qty': product_qty[0],
-                                    'stock_qty': product_qty[1],
-                                    'received_qty': product_qty[2],
-                                    'distributed_qty': product_qty[3]
-                                }
+
+                                    f'{month_name}_product_qty': product_qty[0],
+                                    f'{month_name}_stock_qty': product_qty[1],
+                                    f'{month_name}_received_qty': product_qty[2],
+                                    f'{month_name}_distributed_qty': product_qty[3]
+                                })
                                 x += product_qty[0]
                                 final_report_data.append(row)
                                 serial_no += 1
-                            row.update({month_name: x})
+                                row.update({month_name: x})
         return {
             'data': final_report_data,
             'from_date': self.from_date,
