@@ -19,6 +19,7 @@
 
             <field name="origin" position="after">
                 <field name="sales_requisition_id" readonly="1" invisible="sales_requisition_id == False"/>
+                <field name="transfer_id" readonly="1" invisible="transfer_id == False"/>
                 <field name="bull_station_id" readonly="1" invisible="bull_station_id == False"/>
                 <field name="is_semen_distribution_to_da" invisible="1"/>
                 <field name="is_semen_distribution_to_asc" invisible="1"/>

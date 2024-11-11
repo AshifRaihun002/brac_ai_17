@@ -1,6 +1,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
+from odoo.tools.populate import compute
 
 
 class MrpProductionStraw(models.Model):
@@ -17,7 +18,9 @@ class MrpProductionStraw(models.Model):
     animal_id = fields.Many2one('animal.profile', string='Bull', help='Select Bull for the Production',
                                 tracking=True, domain="[('id', 'in', animal_domain_ids)]")
     state = fields.Selection(
-        selection_add=[('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
+        selection_add=[('semen_collection_one', 'First Semen Collection'),
+                       ('semen_collection_two', 'Second Semen Collection'),
+                       ('semen_collection', 'Semen Collection Done'), ('processing_unit', 'Processing Unit Done'),
                        ('filling_sealing_qc_fail', 'Filling Sealing QC Failed'),
                        ('freezing_zone', 'Freezing Zone'), ('processing_unit_mi', 'Processing Unit M&I'),
                        ('processing_unit_mi_fail', 'Processing Unit M&i Failed'), ('done',)],
@@ -33,18 +36,21 @@ class MrpProductionStraw(models.Model):
                                          compute='_compute_total_ejaculation_qty',
                                          help='Total Ejaculation quantity')
     final_qc_qty = fields.Float(string='Final QC Qty', tracking=True, help='Final quantity of QC')
-    processing_unit_expected_straw_qty = fields.Float(string='Processing Unit Expected Straw Qty', tracking=True,
-                                                      help='Expected Straw quantity of Processing Unit')
+    processing_unit_expected_straw_qty = fields.Float(string='Processing Unit Expected Straw Qty (First Ejaculation)',
+                                                      tracking=True, help='Expected Straw quantity of Processing Unit')
     processing_unit_qty = fields.Float(string='Processing Unit Qty', tracking=True,
                                        help='Expected Straw quantity of Processing Unit')
     diluter_added = fields.Float(string='Diluter Added', tracking=True, help='Diluter Added')
     semen_diluter_qty = fields.Float(string='Semen + Diluter Qty', tracking=True,
-                                     help='Total quantity of semen and diluter')
+                                     help='Total quantity of semen and diluter', compute='_compute_semen_diluter_qty',
+                                     store=True)
     number_of_straw_printed = fields.Float(string='Number of Straw Printed', tracking=True)
-    raw_semen_motility = fields.Float(string='Raw Semen Motility', tracking=True)
-    raw_semen_intensity = fields.Float(string='Raw Semen Intensity', tracking=True)
-    after_dilution_motility = fields.Float(string='After Dilution Motility', tracking=True)
-    after_dilution_intensity = fields.Float(string='After Dilution Intensity', tracking=True)
+    raw_semen_motility = fields.Float(string='Raw Semen Motility (%)', tracking=True)
+    raw_semen_intensity = fields.Selection([('1', '+'), ('2', '++'), ('3', '+++'), ('4', '++++'), ('5', '+++++')],
+                                           string='Raw Semen Intensity', tracking=True)
+    after_dilution_motility = fields.Float(string='After Dilution Motility (%)', tracking=True)
+    after_dilution_intensity = fields.Selection([('1', '+'), ('2', '++'), ('3', '+++'), ('4', '++++'),
+                                                 ('5', '+++++')], string='After Dilution Intensity', tracking=True)
     filling_sealing_printing_final_qty = fields.Float(string='Filling Sealing Printing Final Qty')
 
     production_type = fields.Selection([('semen_straw', 'Straw'), ('other', 'Others')], default='semen_straw',
@@ -55,6 +61,130 @@ class MrpProductionStraw(models.Model):
     animal_domain_ids = fields.Many2many('animal.profile', compute='_compute_animal_domain_ids')
     concentration_raw_semen = fields.Float(string='Concentration Raw Semen (Million/ml)')
     progressive_motility = fields.Float(string='Progressive Motility(%)')
+    processing_unit_expected_straw_qty_two = fields.Float(string='Processing Unit Expected Straw Qty '
+                                                                 '(Second)', tracking=True,
+                                                      help='Expected Straw quantity of Processing Unit')
+    second_diluter_added = fields.Float(string='Diluter Added (Second)', tracking=True, help='Diluter Added')
+    second_semen_diluter_qty = fields.Float(string='Semen + Diluter Qty (Second)', tracking=True,
+                                            help='Total quantity of semen and diluter',
+                                            compute='_compute_second_semen_diluter_qty', store=True)
+    second_number_of_straw_printed = fields.Float(string='Number of Straw Printed (Second)', tracking=True)
+    second_raw_semen_motility = fields.Float(string='Raw Semen Motility (Second) (%)', tracking=True)
+    second_raw_semen_intensity = fields.Selection([('1', '+'), ('2', '++'), ('3', '+++'), ('4', '++++'),
+                                                   ('5', '+++++')], string='Raw Semen Intensity (Second)', tracking=True)
+    second_after_dilution_motility = fields.Float(string='After Dilution Motility (Second) (%)', tracking=True)
+    second_after_dilution_intensity = fields.Selection([('1', '+'), ('2', '++'), ('3', '+++'), ('4', '++++'),
+                                                         ('5', '+++++')], string='After Dilution Intensity (Second)', tracking=True)
+    second_concentration_raw_semen = fields.Float(string='Second Concentration Raw Semen (Million/ml)')
+    total_number_of_straw_printed = fields.Float(string='Total Number of Straw Printed',
+                                                 compute='_compute_total_number_of_straw_printed', store=True)
+    total_number_of_processing_unit_expected_straw_qty = fields.Float(string='Total Number of Processing Unit Expected '
+                                                                             'Straw Qty',
+                                                                      compute='_compute_total_number_of_processing_unit_expected_straw_qty',
+                                                                      store=True)
+
+    @api.constrains('raw_semen_motility')
+    def _check_raw_semen_motility(self):
+        for rec in self:
+            if rec.raw_semen_motility and rec.raw_semen_motility > 100:
+                raise UserError(_('Raw Semen Motility should be less than or equal to 100!'))
+
+    @api.constrains('second_raw_semen_motility')
+    def _check_second_raw_semen_motility(self):
+        for rec in self:
+            if rec.second_raw_semen_motility and rec.second_raw_semen_motility > 100:
+                raise UserError(_('Second Raw Semen Motility should be less than or equal to 100!'))
+
+    @api.onchange('raw_semen_motility')
+    def _onchange_raw_semen_motility(self):
+        for rec in self:
+            if rec.raw_semen_motility and rec.raw_semen_motility < 70:
+                rec.processing_unit_expected_straw_qty = 0
+                rec.raw_semen_intensity = '3'
+            elif rec.raw_semen_motility and rec.raw_semen_motility in range(70, 80):
+                rec.raw_semen_intensity = '4'
+            elif rec.raw_semen_motility and rec.raw_semen_motility > 80:
+                rec.raw_semen_intensity = '5'
+
+    @api.onchange('second_raw_semen_motility')
+    def _onchange_second_raw_semen_motility(self):
+        for rec in self:
+            if rec.second_raw_semen_motility and rec.second_raw_semen_motility < 70:
+                rec.processing_unit_expected_straw_qty_two = 0
+                rec.second_raw_semen_intensity = '3'
+            elif rec.second_raw_semen_motility and rec.second_raw_semen_motility in range(70, 80):
+                rec.second_raw_semen_intensity = '4'
+            elif rec.second_raw_semen_motility and rec.second_raw_semen_motility > 80:
+                rec.second_raw_semen_intensity = '5'
+
+    @api.depends('diluter_added', 'first_ejaculation_qty')
+    def _compute_semen_diluter_qty(self):
+        for production in self:
+            if production.diluter_added or production.first_ejaculation_qty:
+                production.semen_diluter_qty = production.diluter_added + production.first_ejaculation_qty
+
+    @api.depends('second_diluter_added', 'second_ejaculation_qty')
+    def _compute_second_semen_diluter_qty(self):
+        for production in self:
+            if production.second_diluter_added or production.second_ejaculation_qty:
+                production.second_semen_diluter_qty = production.second_diluter_added + production.second_ejaculation_qty
+
+    @api.constrains('after_dilution_motility')
+    def _check_after_dilution_motility(self):
+        for rec in self:
+            if rec.after_dilution_motility and rec.after_dilution_motility > 100:
+                raise UserError(_('After Dilution Motility should be less than or equal to 100!'))
+
+    @api.constrains('second_after_dilution_motility')
+    def _check_second_after_dilution_motility(self):
+        for rec in self:
+            if rec.second_after_dilution_motility and rec.second_after_dilution_motility > 100:
+                raise UserError(_('Second After Dilution Motility should be less than or equal to 100!'))
+
+    @api.onchange('after_dilution_motility')
+    def _onchange_after_dilution_motility(self):
+        for rec in self:
+            if rec.after_dilution_motility and rec.after_dilution_motility < 70:
+                rec.after_dilution_intensity = '3'
+            elif rec.after_dilution_motility and rec.after_dilution_motility in range(70, 80):
+                rec.after_dilution_intensity = '4'
+            elif rec.after_dilution_motility and rec.after_dilution_motility > 80:
+                rec.after_dilution_intensity = '5'
+
+    @api.onchange('second_after_dilution_motility')
+    def _onchange_second_after_dilution_motility(self):
+        for rec in self:
+            if rec.second_after_dilution_motility and rec.second_after_dilution_motility < 70:
+                rec.second_after_dilution_intensity = '3'
+            elif rec.second_after_dilution_motility and rec.second_after_dilution_motility in range(70, 80):
+                rec.second_after_dilution_intensity = '4'
+            elif rec.second_after_dilution_motility and rec.second_after_dilution_motility > 80:
+                rec.second_after_dilution_intensity = '5'
+
+    @api.constrains('raw_semen_motility', 'after_dilution_motility', 'concentration_raw_semen')
+    def _check_motility_concentration(self):
+        for rec in self:
+            if rec.raw_semen_motility and rec.after_dilution_motility and rec.concentration_raw_semen:
+                if rec.raw_semen_motility < 70 and rec.after_dilution_motility < 70 and rec.concentration_raw_semen < 500:
+                    raise UserError(_('Please ensure the values of Raw Semen Motility, After Dilution Motility and Concentration Raw Semen!'))
+
+    @api.constrains('second_raw_semen_motility', 'second_after_dilution_motility', 'second_concentration_raw_semen')
+    def _check_second_motility_concentration(self):
+        for rec in self:
+            if rec.second_raw_semen_motility and rec.second_after_dilution_motility and rec.second_concentration_raw_semen:
+                if rec.second_raw_semen_motility < 70 and rec.second_after_dilution_motility < 70 and rec.second_concentration_raw_semen < 500:
+                    raise UserError(_('Please ensure the values of Second Raw Semen Motility, Second After Dilution Motility and Second Concentration Raw Semen!'))
+
+    @api.depends('processing_unit_expected_straw_qty', 'processing_unit_expected_straw_qty_two')
+    def _compute_total_number_of_processing_unit_expected_straw_qty(self):
+        for production in self:
+            production.total_number_of_processing_unit_expected_straw_qty = production.processing_unit_expected_straw_qty + production.processing_unit_expected_straw_qty_two
+
+    @api.depends('number_of_straw_printed', 'second_number_of_straw_printed')
+    def _compute_total_number_of_straw_printed(self):
+        for production in self:
+            if production.number_of_straw_printed or production.second_number_of_straw_printed:
+                production.total_number_of_straw_printed = production.number_of_straw_printed + production.second_number_of_straw_printed
 
     @api.depends('group_id', 'breed_id')
     def _compute_animal_domain_ids(self):
@@ -124,8 +254,8 @@ class MrpProductionStraw(models.Model):
 
     def button_processing_unit(self):
         for rec in self:
-            if not rec.processing_unit_expected_straw_qty:
-                raise UserError(_('Please input the Processing Unit Expected Straw Qty!'))
+            if not rec.total_number_of_straw_printed:
+                raise UserError(_('Total Number of Straw Printed is not given!'))
             if rec.state == 'semen_collection':
                 rec.state = 'processing_unit'
 
@@ -148,7 +278,7 @@ class MrpProductionStraw(models.Model):
             'team_id': team_id,
             'test_type_id': test_type,
             'date_of_filling_sealing_qc': fields.Date.context_today(self),
-            'processing_unit_expected_qty': self.processing_unit_expected_straw_qty
+            'processing_unit_expected_qty': self.total_number_of_straw_printed
         })
 
         # Open the Quality Check form view
@@ -208,15 +338,24 @@ class MrpProductionStraw(models.Model):
             if rec.animal_id:
                 rec.lot_producing_id = rec.animal_id.production_lot_id.id
 
-    @api.onchange('processing_unit_expected_straw_qty')
-    def _onchange_processing_unit_expected_qty(self):
+    @api.onchange('total_number_of_straw_printed')
+    def _onchange_total_number_of_straw_printed(self):
         for rec in self:
-            if rec.processing_unit_expected_straw_qty:
-                rec.processing_unit_qty = rec.processing_unit_expected_straw_qty
+            if rec.total_number_of_straw_printed:
+                total_number_of_straw_printed = rec.total_number_of_straw_printed
                 self.env['change.production.qty'].sudo().with_context(skip_activity=True).create({
                     'mo_id': rec._origin.id,
-                    'product_qty': rec.processing_unit_qty
+                    'product_qty': total_number_of_straw_printed
                 }).change_prod_qty()
+
+    def button_semen_collection_one(self):
+        for rec in self:
+            rec.state = 'semen_collection_one'
+
+    def button_semen_collection_two(self):
+        for rec in self:
+            if rec.state == 'semen_collection_one':
+                rec.state = 'semen_collection_two'
 
 
 
