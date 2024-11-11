@@ -36,9 +36,9 @@ class WeeklySalesXlsx(models.AbstractModel):
         sheet.write(0, 3, 'ASC Name', bold)
         sheet.write(0, 4, 'AISP Name', bold)
         sheet.write(0, 5, 'AISP ID', bold)
-        sheet.write(0, 6, 'Product Name', bold)
+        # sheet.write(0, 6, 'Product Name', bold)
 
-        col_idx = 7  # Starting column for dynamic weeks
+        col_idx = 6  # Starting column for dynamic weeks
         for week in week_names:
             week_len = len(sales_data['month_index'][week])
             sheet.merge_range(0, col_idx, 0, col_idx + (week_len * 2) - 1, week.capitalize(), bold)
@@ -56,9 +56,9 @@ class WeeklySalesXlsx(models.AbstractModel):
             sheet.write(row, 3, line['asc_name'], normal)
             sheet.write(row, 4, line['aisp_name'], normal)
             sheet.write(row, 5, line['aisp_id'], normal)
-            sheet.write(row, 6, line['product_name'], normal)
+            # sheet.write(row, 6, line['product_name'], normal)
 
-            col_idx = 7
+            col_idx = 6
             for week in week_names:
                 for w in sales_data['month_index'][week]:
                     qty_key = f"{week}_{w}"

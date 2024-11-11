@@ -373,7 +373,7 @@
 
         <!--    for excel: SO(monthly)-->
         <record id="brac_sales_order_report_xl_action" model="ir.actions.report">
-            <field name="name">Sales Order(Monthly)-Report</field>
+            <field name="name">Sales Order(Monthly) Excel-Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">sales_requisition.monthly_sales_order_xlsx</field>

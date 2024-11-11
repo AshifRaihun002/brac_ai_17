@@ -341,7 +341,7 @@
 
         <!--    for excel: SO(weekly)-->
         <record id="brac_sales_order_weekly_report_xl_action" model="ir.actions.report">
-            <field name="name">Sales Excel-Report</field>
+            <field name="name">Sales Weekly Excel-Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">sales_requisition.weekly_sales_order_xlsx</field>
