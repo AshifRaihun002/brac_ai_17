@@ -457,11 +457,11 @@ class SalesRequisition(models.Model):
                     'product_id': line.product_variant_id.id,
                     'product_uom_qty': line.product_qty,
                     'quantity': line.product_qty,
-                    'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                    'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
                     'location_dest_id': line.requisition_id.bull_station_id.warehouse_id.lab_location_id.id,
                 }) for line in self.requisition_line_ids],
                 'sales_requisition_id': self.id,
-                'location_id': self.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
                 'location_dest_id': self.bull_station_id.warehouse_id.lab_location_id.id,
                 'picking_type_id': self.env['stock.picking.type'].sudo().search(
                     [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
@@ -478,14 +478,14 @@ class SalesRequisition(models.Model):
                 'product_id': line.product_variant_id.id,
                 'product_uom_qty': line.product_qty,
                 'quantity': line.product_qty,
-                'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
                 'location_dest_id': line.requisition_id.asc_id.warehouse_id.lot_stock_id.id,
                 'requisition_line_id': line.id,
             }) for line in self.requisition_line_ids]
 
             picking_vals = {
                 'move_ids_without_package': move_lines,
-                'location_id': self.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
                 'location_dest_id': self.asc_id.warehouse_id.lot_stock_id.id,
                 'sales_requisition_id': self.id,
                 'picking_type_id': self.env['stock.picking.type'].sudo().search(

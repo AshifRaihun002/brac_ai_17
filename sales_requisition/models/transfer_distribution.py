@@ -275,8 +275,7 @@ class TransferDistribution(models.Model):
         # [FIX ME]
         if self.bull_warehouse_id:
             if self.semen_distribution_type == 'to_da' or self.ln2_distribution_type == 'to_da':
-                self.source_location = self.env['stock.location'].sudo().search(
-                    [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_dispatch_location', '=', True)], limit=1).id
+                self.source_location = self.bull_warehouse_id.lot_stock_id.id
                 self.destination_location = self.env['stock.location'].sudo().search(
                     [('warehouse_id', '=', self.bull_warehouse_id.id), ('is_da_location', '=', True)], limit=1).id
             elif self.semen_distribution_type == 'to_asc':
