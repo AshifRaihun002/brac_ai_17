@@ -29,7 +29,7 @@
                             invisible="state != 'done' or procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state != 'done' or procurement_method not in ('ltm', 'otm')"
+                            invisible="state != 'done' or procurement_method not in ('ltm', 'otm','dp-ss')"
                             groups="comparative_statement.group_qo_manager"/>
                     <button string="Update CS" name="update_cs" type="object" class="oe_highlight btn-info"
                             invisible="state not in ('done') or not need_update"

@@ -116,7 +116,7 @@
 
                     <group>
                         <group readonly="state!='draft'">
-                            <field name="requisition_id" options="{'no_create': True}" readonly="state=='done'"/>
+                            <field name="requisition_id" options="{'no_create': True}" readonly="state=='done'" widget="many2many_tags"/>
                             <field name="po_id" optional="{'no_create': True}" readonly="state =='done'"/>
                             <field name="lc_number" readonly="state in ('draft','confirm','done')" />
                             <field name="advise_bank"/>
@@ -150,6 +150,7 @@
                                     <field name="product_uom_category_id" column_invisible="1"/>
                                     <field name="requisition_line_id" column_invisible="1"/>
                                     <field name="product_id"/>
+                                    <field name="requisition_id" readonly="1" force_save="1"/>
                                     <field name="product_qty" string="Quantity"/>
                                     <field name="product_uom" string="UoM" groups="uom.group_uom"/>
                                 </tree>
