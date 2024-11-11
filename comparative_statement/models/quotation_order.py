@@ -99,15 +99,27 @@ class QuotationOrder(models.Model):
     is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
     need_update = fields.Boolean(string='CS Need update', default=True)
 
-    is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
+    purchase_process = fields.Selection(
+        [
+            ('local_purchase', 'Local'),
+            ('foreign_purchase', 'Foreign')
+        ],
+        string='Currency Type',
+        default='local_purchase',
+        required=True
+    )
+    # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
     local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
-    local_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    local_currency_id = fields.Many2one(
+        'res.currency', string='Local Currency',
+        default=lambda self: self.env.company.currency_id, tracking=True
+    )
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
     @api.onchange('local_currency_id', 'foreign_currency_id')
     def get_local_and_foreign_currecy(self):
         for rec in self:
-            if not rec.is_foreign:
+            if rec.purchase_process == 'local_purchase':
                 continue
             qo_line_ids = rec.qo_vender_ids
             for line in qo_line_ids:
@@ -324,7 +336,7 @@ class QuotationOrder(models.Model):
                 'default_partner_ref': self.partner_ref,
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
-                'default_is_foreign': self.is_foreign,
+                'default_purchase_process': self.purchase_process,
                 'default_local_currency': self.local_currency,
                 'default_local_currency_id': self.local_currency_id.id,
                 'default_foreign_currency_id': self.foreign_currency_id.id,

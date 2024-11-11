@@ -155,6 +155,8 @@ class ComparativeStatement(models.Model):
             selected_lines = rec.quotation_ids.filtered(
                 lambda line: line.select and line.vendor_id.id not in existing_vendor_ids
             )
+            if not selected_lines:
+                raise ValidationError("You need to select Vendor first Or already existing this vendor!!")
 
             rec.ptn_ids = [
                 (0, 0, {
@@ -358,7 +360,7 @@ class ComparativeStatement(models.Model):
             'view_type': 'form',
             'context': {
                 'default_id': self.id,
-            },
+            }
         }
 
 

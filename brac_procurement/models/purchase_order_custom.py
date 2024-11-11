@@ -30,9 +30,11 @@ class PurchaseOrder(models.Model):
     )
 
     purchase_process = fields.Selection(
-        [('local_purchase', 'Local'),
-         ('foreign_purchase', 'Foreign')],
-        string='Purchase Process',
+        [
+            ('local_purchase', 'Local'),
+            ('foreign_purchase', 'Foreign')
+        ],
+        string='Currency Type',
         default='local_purchase',
         required=True
     )
@@ -101,15 +103,18 @@ class PurchaseOrder(models.Model):
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
-    is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
+    # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
     local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
-    local_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    local_currency_id = fields.Many2one(
+        'res.currency', string='Local Currency',
+        default=lambda self: self.env.company.currency_id, tracking=True
+    )
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
     @api.onchange('local_currency_id', 'foreign_currency_id')
     def get_local_and_foreign_currecy(self):
         for rec in self:
-            if not rec.is_foreign:
+            if rec.purchase_process == 'local_purchase':
                 continue
             for line in rec.order_line:
                 # for local currency
@@ -417,9 +422,9 @@ class PurchaseOrderLine(models.Model):
     )
 
     local_currency_id = fields.Many2one('res.currency', string='Local Currency')
-    foreign_currency = fields.Float(string='Foreign Rate', default=0.0)
+    foreign_currency = fields.Float(string='Unit Rate(Foreign)', default=0.0)
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
-    foreign_price_subtotal = fields.Float(string='Foreign Rate Subtotal', default=0.0)
+    foreign_price_subtotal = fields.Float(string='Subtotal(Foreign)', default=0.0)
 
     @api.onchange('framework_agreement_line_id', 'product_id')
     def _onchange_fw_line_id(self):
