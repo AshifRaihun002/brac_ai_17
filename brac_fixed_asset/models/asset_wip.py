@@ -47,6 +47,10 @@ class AssetWip(models.Model):
 
     def create_fixed_asset(self):
         # Create a fixed asset
+        if not self.asset_user_id or not self.asset_location_id:
+            raise UserError(_('You must select Responsible User and Asset Location'))
+        if not self.end_date:
+            raise UserError(_('You must select End Date'))
         asset_vals = {
             'name': self.name,
             'model_id': self.category_id.id,

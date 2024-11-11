@@ -123,7 +123,7 @@ class SalesRequisitionLine(models.Model):
 class SalesRequisition(models.Model):
     _name = 'sales.requisition'
     _description = 'Sales Requisition'
-    _order = 'id desc'
+    _order = 'final_approval_time desc'
 
     # def _get_default_type(self):
     #     self.env.registry.clear_cache()
@@ -175,6 +175,7 @@ class SalesRequisition(models.Model):
 
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the approval process is fully approved.")
+    final_approval_time = fields.Datetime(string="Final Approval Time", readonly=True)
     approval_history_line_ids = fields.One2many('sales.requisition.approval.history', 'req_id',
                                                 string="Approval History")
 
@@ -197,9 +198,20 @@ class SalesRequisition(models.Model):
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
-    transfer_status = fields.Selection(related='picking_id.state', string='Transfer Status')
+    transfer_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Received'),
+                                        ('full', 'Fully Received')], string='Transfer Status', compute='_compute_transfer_status')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+
+    @api.depends('requisition_line_ids.product_qty', 'requisition_line_ids.received_qty')
+    def _compute_transfer_status(self):
+        for rec in self:
+            if all(line.received_qty == line.product_qty for line in rec.requisition_line_ids):
+                rec.transfer_status = 'full'
+            elif any(line.received_qty == 0 for line in rec.requisition_line_ids):
+                rec.transfer_status = 'pending'
+            else:
+                rec.transfer_status = 'partial'
 
     @api.model
     def default_get(self, fields):
@@ -349,7 +361,8 @@ class SalesRequisition(models.Model):
             self._log_approval_history(current_stage, next_stage)
             self.write({
                 'is_approved': True,
-                'state': 'approved'
+                'state': 'approved',
+                'final_approval_time': fields.Datetime.now()
             })
 
         # if next_stage.is_final():
@@ -455,11 +468,11 @@ class SalesRequisition(models.Model):
                     'product_id': line.product_variant_id.id,
                     'product_uom_qty': line.product_qty,
                     'quantity': line.product_qty,
-                    'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                    'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
                     'location_dest_id': line.requisition_id.bull_station_id.warehouse_id.lab_location_id.id,
                 }) for line in self.requisition_line_ids],
                 'sales_requisition_id': self.id,
-                'location_id': self.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
                 'location_dest_id': self.bull_station_id.warehouse_id.lab_location_id.id,
                 'picking_type_id': self.env['stock.picking.type'].sudo().search(
                     [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
@@ -476,14 +489,14 @@ class SalesRequisition(models.Model):
                 'product_id': line.product_variant_id.id,
                 'product_uom_qty': line.product_qty,
                 'quantity': line.product_qty,
-                'location_id': line.requisition_id.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
                 'location_dest_id': line.requisition_id.asc_id.warehouse_id.lot_stock_id.id,
                 'requisition_line_id': line.id,
             }) for line in self.requisition_line_ids]
 
             picking_vals = {
                 'move_ids_without_package': move_lines,
-                'location_id': self.bull_station_id.warehouse_id.wh_disp_loc_id.id,
+                'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
                 'location_dest_id': self.asc_id.warehouse_id.lot_stock_id.id,
                 'sales_requisition_id': self.id,
                 'picking_type_id': self.env['stock.picking.type'].sudo().search(

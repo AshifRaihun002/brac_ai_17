@@ -10,6 +10,7 @@ class StockPicking(models.Model):
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     is_semen_distribution_to_da = fields.Boolean(string='Is Semen Distribution', default=False)
     is_semen_distribution_to_asc = fields.Boolean(string='Is Semen Distribution', default=False)
+    is_ln2_distribution_to_da = fields.Boolean(string='Is LN2 Distribution to DA', default=False)
     state = fields.Selection(selection_add=[('qc_passed', 'QC Passed'), ('qc_failed', 'QC Failed'),
                                             ('src_confirm', 'Source Confirm'), ('dst_confirm', 'Destination Confirm'),
                                             ("done",)], ondelete={'qc_passed': 'cascade', 'qc_failed': 'cascade',
@@ -109,6 +110,50 @@ class StockPicking(models.Model):
                 }
 
                 self.env['stock.picking'].sudo().create(picking_vals)
+
+        if self.is_ln2_distribution_to_da:
+            transfer_id = self.transfer_id
+            if not transfer_id:
+                raise UserError(_("This picking is not linked to any transfer distribution!"))
+
+            # Process each distribution line for LN2 distribution to DA
+            for line in transfer_id.distribution_line_ids:
+                if transfer_id.type == 'ln2_distribution' and transfer_id.ln2_distribution_type == 'to_da':
+                    asc_id = line.asc_id
+
+                    # Check necessary fields for creation
+                    if not asc_id or not asc_id.warehouse_id or not transfer_id.bull_warehouse_id:
+                        raise UserError(
+                            _("ASC, ASC's warehouse, or Bull Warehouse is not defined for this transfer distribution."))
+
+                    # Create a new transfer.distribution record
+                    new_distribution = self.env['transfer.distribution'].sudo().create({
+                        'type': 'ln2_distribution',
+                        'ln2_distribution_type': 'to_asc',
+                        'asc_id': asc_id.id,
+                        'bull_warehouse_id': transfer_id.bull_warehouse_id.id,
+                        'delivery_agent_id': transfer_id.delivery_agent_id.id,
+                        'delivery_agent_location_id': transfer_id.delivery_agent_id.delivery_location_id.id,
+                        'source_location': transfer_id.delivery_agent_id.delivery_location_id.id,
+                        'destination_location': asc_id.warehouse_id.lot_stock_id.id
+                    })
+
+                    # Generate new distribution lines based on picking lines
+                    distribution_lines = []
+
+                    distribution_lines.append((0, 0, {
+                        'transfer_id': new_distribution.id,
+                        'product_id': line.product_id.id,
+                        'demand_quantity': line.demand_quantity,
+                        'asc_id': asc_id.id,
+                    }))
+
+                    # Update the new transfer distribution with generated lines
+                    new_distribution.update({'distribution_line_ids': distribution_lines})
+
+                    # Approve and generate picking for the new distribution
+                    new_distribution.sudo().action_approve()
+                    new_distribution.sudo().action_generate_picking()
 
         return res
 

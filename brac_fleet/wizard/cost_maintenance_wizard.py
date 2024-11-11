@@ -1,4 +1,5 @@
 from odoo import api, fields, models, _
+from odoo.exceptions import UserError
 
 
 class CostMaintenanceWizard(models.TransientModel):
@@ -6,12 +7,22 @@ class CostMaintenanceWizard(models.TransientModel):
     _description = 'Cost Maintenance Report Wizard'
 
     vehicle_ids = fields.Many2many('fleet.vehicle', string='Vehicles', requried=True)
+    from_date = fields.Date(string="From Date")
+    to_date = fields.Date(string="To Date")
+
+    @api.constrains('from_date', 'to_date')
+    def _check_date_range(self):
+        for rec in self:
+            if rec.from_date > rec.to_date:
+                raise UserError(_("The From Date cannot be greater than the To Date!"))
 
     def get_detailed_report_data(self, vehicle):
         vehicle_transaction_list = []
         cost_maintenance = self.env['cost.maintenance']
 
-        cost_maintenance_data = cost_maintenance.sudo().search([('vehicle_id', '=', vehicle.id)])
+        cost_maintenance_data = cost_maintenance.sudo().search([('vehicle_id', '=', vehicle.id),
+                                                                ('journey_start_date', '>=', self.from_date),
+                                                                ('journey_start_date', '<=', self.to_date)])
         for data in cost_maintenance_data:
             cost_maintenance_dict = {
                 'vehicle_id': data.vehicle_id.id,
