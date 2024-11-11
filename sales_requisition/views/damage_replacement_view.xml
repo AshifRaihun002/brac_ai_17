@@ -53,12 +53,19 @@
                                 <field name="date"/>
                                 <field name="state" readonly="1"/>
                                 <field name="approval_stage_id" readonly="1"/>
+                                <field name="delivery_agent_id"
+                                       invisible="damage_type != 'damage_replacement_delivery_agent'"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
+                                <field name="delivery_agent_location_id"
+                                       invisible="damage_type != 'damage_replacement_delivery_agent'"/>
                             </group>
                             <group>
                                 <field name="damage_type" readonly="1" />
                                 <field name="requested_by" readonly="1"/>
                                 <field name="quantity" readonly="1"/>
                                 <field name="note"/>
+                                <field name="return_status"/>
+                                <field name="replace_status"/>
                             </group>
                         </group>
                         <group>
@@ -77,7 +84,9 @@
                                 <field name="damage_replacement_lines">
                                     <tree editable="bottom">
                                         <field name="is_approved" column_invisible="1"/>
-                                        <field name="product_id" readonly="is_approved == True"/>
+                                        <field name="product_id" readonly="is_approved == True"
+                                               options="{'no_create_edit': True, 'no_create':True}"
+                                               domain="[('detailed_type', '!=', 'service')]"/>
                                         <field name="specification" readonly="is_approved == True"/>
                                         <field name="quantity" readonly="is_approved == True"/>
                                         <field name="product_uom" readonly="1"/>
@@ -187,6 +196,8 @@
                     <field name="damage_type"/>
                     <field name="requested_by"/>
                     <field name="quantity"/>
+                    <field name="return_status"/>
+                    <field name="replace_status"/>
                     <field name="state"/>
                     <field name="approval_stage_id"/>
                 </tree>

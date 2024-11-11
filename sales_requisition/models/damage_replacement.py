@@ -54,7 +54,7 @@ class BullStationReturnWizard(models.TransientModel):
         # Set the locations based on the selected bull station
         damage_replacement_request.bull_station_for_returning = self.bull_station_id
         if self.action_type == 'replace':
-            from_location_id = self.bull_station_id.warehouse_id.wh_da_loc_id.id
+            from_location_id = self.bull_station_id.warehouse_id.lot_stock_id.id
             to_location_id = damage_replacement_request.asc_id.warehouse_id.lot_stock_id.id
             type_id = damage_replacement_request.asc_id.warehouse_id.int_type_id.id
             return damage_replacement_request._create_picking(from_location_id=from_location_id,
@@ -124,6 +124,43 @@ class DamageReplacement(models.Model):
     returned_count = fields.Integer(string='Returned Count', compute='_compute_returned_count')
     is_fully_returned = fields.Boolean(string='Fully Returned')
     is_fully_replaced = fields.Boolean(string='Fully Replaced')
+    delivery_agent_id = fields.Many2one('hr.employee', string='Distribution Assistant Name',
+                                        help='Name of the Distribution Assistant', tracking=True,
+                                        domain="[('is_delivery_agent', '=', True)]",)
+    delivery_agent_location_id = fields.Many2one('stock.location', related='delivery_agent_id.delivery_location_id',
+                                                 string='Distribution Assistant Location', tracking=True, store=True)
+    return_status = fields.Selection([('pending', 'Pending'), ('partially_returned', 'Partially Returned'),
+                                      ('fully_returned', 'Fully Returned')], string='Return Status', default='pending',
+                                     compute='_compute_return_status')
+    replace_status = fields.Selection([('pending', 'Pending'), ('partially_replaced', 'Partially Replaced'),
+                                       ('fully_replaced', 'Fully Replaced')], string='Replace Status', default='pending',
+                                      compute='_compute_replace_status')
+
+    @api.depends('damage_replacement_lines.replaced_quantity', 'damage_replacement_lines.quantity')
+    def _compute_replace_status(self):
+        for rec in self:
+            # Check if all lines are fully replaced
+            if all(line.replaced_quantity == line.quantity for line in rec.damage_replacement_lines):
+                rec.replace_status = 'fully_replaced'
+            # Check if any line is pending (replaced_quantity == 0)
+            elif any(line.replaced_quantity == 0 for line in rec.damage_replacement_lines):
+                rec.replace_status = 'pending'
+            # If not fully replaced or pending, then it must be partially replaced
+            else:
+                rec.replace_status = 'partially_replaced'
+
+    @api.depends('damage_replacement_lines.returned_quantity', 'damage_replacement_lines.quantity')
+    def _compute_return_status(self):
+        for rec in self:
+            # Check if all lines are fully returned
+            if all(line.returned_quantity == line.quantity for line in rec.damage_replacement_lines):
+                rec.return_status = 'fully_returned'
+            # Check if any line is pending (returned_quantity == 0)
+            elif any(line.returned_quantity == 0 for line in rec.damage_replacement_lines):
+                rec.return_status = 'pending'
+            # If not fully returned or pending, then it must be partially returned
+            else:
+                rec.return_status = 'partially_returned'
 
     @api.model
     def default_get(self, fields):
@@ -269,7 +306,7 @@ class DamageReplacement(models.Model):
             if not rec.bull_station_id:
                 raise ValidationError('You need to assign Bull Station.')
             if rec.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent'):
-                from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type == 'damage_replacement_supply_chain' else rec.bull_station_id.warehouse_id.wh_da_loc_id
+                from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type == 'damage_replacement_supply_chain' else rec.delivery_agent_location_id
                 to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
                 return rec._create_picking(from_location_id=from_location_id.id, to_location_id=to_location_id.id,
