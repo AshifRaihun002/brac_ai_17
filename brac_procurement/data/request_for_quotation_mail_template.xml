@@ -12,7 +12,7 @@
                     <p>Hello,</p>
                     <p>Please find the attached Request for Quotation.</p>
                     <p>The Request for Quotation is Defined For the Vendor:</p>
-                    <p>Date:</p>
+                    <p>Date:{{object.}}</p>
                 </div>
             </field>
             <field name="report_template_ids"
