@@ -67,10 +67,21 @@ class TransferDistributionLine(models.Model):
     @api.depends('transfer_id.picking_id.move_line_ids.quantity')
     def _compute_transfer_quantity(self):
         for rec in self:
+            transfer_quantity = 0.0  # Initialize the transferred quantity for the current record
+
+            # Check if the picking_id is defined
             if rec.transfer_id.picking_id:
-                rec.transfer_quantity = sum(rec.transfer_id.picking_id.move_line_ids.mapped('quantity'))
-            else:
-                rec.transfer_quantity = 0.0
+                # Filter pickings where state == 'done'
+                picking_lines = rec.transfer_id.picking_id.move_line_ids.filtered(
+                    lambda m: m.state == 'done')
+
+                # Loop through each line in the picking and accumulate the transferred quantity for matching products
+                for line in picking_lines:
+                    # Check if the product in the move line matches the product in the distribution line
+                    if line.product_id == rec.product_id:
+                        transfer_quantity += line.quantity  # Add the quantity transferred for this product
+
+            rec.transfer_quantity = transfer_quantity
 
     @api.constrains('demand_quantity')
     def _check_demand_quantity(self):

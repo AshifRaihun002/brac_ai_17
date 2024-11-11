@@ -198,9 +198,20 @@ class SalesRequisition(models.Model):
     distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
-    transfer_status = fields.Selection(related='picking_id.state', string='Transfer Status')
+    transfer_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Received'),
+                                        ('full', 'Fully Received')], string='Transfer Status', compute='_compute_transfer_status')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+
+    @api.depends('requisition_line_ids.product_qty', 'requisition_line_ids.received_qty')
+    def _compute_transfer_status(self):
+        for rec in self:
+            if all(line.received_qty == line.product_qty for line in rec.requisition_line_ids):
+                rec.transfer_status = 'full'
+            elif any(line.received_qty == 0 for line in rec.requisition_line_ids):
+                rec.transfer_status = 'pending'
+            else:
+                rec.transfer_status = 'partial'
 
     @api.model
     def default_get(self, fields):
