@@ -143,7 +143,7 @@
                 <attribute name="string">Specification</attribute>
             </xpath>
             <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="attributes">
-                <attribute name="readonly">parent.rfq_id</attribute>
+                <attribute name="readonly">parent.rfq_id or parent.purchase_process != 'local_purchase' or parent.procurement_method != 'direct_purchase'</attribute>
                 <attribute name="force_save">1</attribute>
             </xpath>
 
@@ -156,10 +156,10 @@
             </xpath>
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="before">
-                <field name="local_currency_id" column_invisible="parent.purchase_process == 'local_purchase'"/>
-                <field name="foreign_currency" column_invisible="parent.purchase_process == 'local_purchase'" optional="hide"/>
-                <field name="foreign_currency_id" column_invisible="parent.purchase_process == 'local_purchase'"/>
-                <field name="foreign_price_subtotal" column_invisible="parent.purchase_process == 'local_purchase'" optional="hide"/>
+                <field name="local_currency_id" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'"/>
+                <field name="foreign_currency" column_invisible="parent.purchase_process == 'local_purchase'" optional="show"/>
+                <field name="foreign_currency_id" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'"/>
+                <field name="foreign_price_subtotal" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'" optional="show"/>
             </xpath>
 
             <xpath expr="//notebook" position="inside">
