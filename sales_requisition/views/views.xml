@@ -95,12 +95,13 @@
                                        widget="selection"
                                        options="{'no_create': True}">
                                 </field>
-                                >
+
                                 <field name="requisition_date" required="1"
                                        readonly="is_approved==True or state == 'canceled'"/>
                                 <field name="requisition_month" invisible="type != 'semen_requisition'"
                                        readonly="state == 'approved'"/>
 
+                                <field name="transfer_status"/>
                             </group>
                         </group>
                         <notebook>
@@ -170,8 +171,10 @@
                     <field name="bull_station_id" optional="hide"/>
                     <field name="state" widget="badge" decoration-success="state == 'approved'"
                            decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
-                    <field name="transfer_status" optional="hide"/>
+                    <field name="transfer_status" optional="hide" widget="badge" decoration-success="transfer_status == 'full'"
+                           decoration-info="transfer_status == 'partial'" decoration-warning="transfer_status == 'pending'"/>
                     <field name="approval_stage_id"/>
+                    <field name="final_approval_time" optional="hide"/>
                 </tree>
             </field>
         </record>
