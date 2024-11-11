@@ -324,12 +324,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
+            <field name="margin_top">30</field>
             <field name="margin_bottom">18</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
+            <field name="header_spacing">30</field>
             <field name="dpi">90</field>
         </record>
 
@@ -345,15 +345,15 @@
             <field name="paperformat_id" ref="sales_requisition.paperformat_sales_requisition_monthly_wizard"/>
         </record>
 
-        <!--    for excel:sales_req-month-->
-        <!--        <record id="brac_sales_order_report_xl_action" model="ir.actions.report">-->
-        <!--            <field name="name">Sales Excel-Report</field>-->
-        <!--            <field name="model">sales.target.wizard</field>-->
-        <!--            <field name="report_type">xlsx</field>-->
-        <!--            <field name="report_name">sales_requisition.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="report_file">sales_requisition.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="binding_model_id" ref="sales_requisition.model_sales_report_wizard"/>-->
-        <!--            <field name="binding_type">report</field>-->
-        <!--        </record>-->
+        <!--    for excel:sales_req-monthly-report-->
+        <record id="brac_sales_requisition_monthly_excel_action" model="ir.actions.report">
+            <field name="name">Barc Sales-Requisition Monthly Excel-Report</field>
+            <field name="model">sales.requisition.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_requisition.monthly_sales_requisition_xlsx</field>
+            <field name="report_file">sales_requisition.monthly_sales_requisition_xlsx</field>
+            <field name="binding_model_id" ref="sales_requisition.model_sales_requisition_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
     </data>
 </odoo>

@@ -357,3 +357,12 @@ class SalesRequisitionReportWizard(models.TransientModel):
             data = self.action_fetch_data()
             # return report.report_action(self, data=data)
             return report.report_action(self)
+
+    # SR:xlxs-report(monthly)
+    def download_sr_excel_report(self):
+        if self.report_type == 'monthly':
+            report = self.env.ref("sales_requisition.brac_sales_requisition_monthly_excel_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action

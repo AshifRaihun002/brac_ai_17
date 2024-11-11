@@ -35,9 +35,10 @@ class MonthlySalesXlsx(models.AbstractModel):
         sheet.write(0, 2, 'Name of Region', bold)
         sheet.write(0, 3, 'Name of AISP', bold)
         sheet.write(0, 4, 'AISP ID', bold)
-        sheet.write(0, 5, 'Product Name', bold)
+        # sheet.write(0, 5, 'Product Name', bold)
 
-        col_idx = 6
+        # col_idx = 6
+        col_idx = 5
         for month in month_names:
             sheet.merge_range(0, col_idx, 0, col_idx + 1, month.capitalize(), bold)
             sheet.write(1, col_idx, 'Quantity', bold)
@@ -52,9 +53,9 @@ class MonthlySalesXlsx(models.AbstractModel):
             sheet.write(row, 2, line['region'], normal)
             sheet.write(row, 3, line['aisp_name'], normal)
             sheet.write(row, 4, line['aisp_id'], normal)
-            sheet.write(row, 5, line['product_name'], normal_wrap)
+            # sheet.write(row, 5, line['product_name'], normal_wrap)
 
-            col_idx = 6
+            col_idx = 5
             for month in month_names:
                 qty = line['month_data'][month]['product_qty']
                 amount = line['month_data'][month]['sale_amount']

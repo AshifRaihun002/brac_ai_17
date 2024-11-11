@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_cheque_print">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-set="o" t-value="o.with_context(lang=lang)"/>
+                    <t t-set="conf" t-value="o.journal_id.cheque_print_config_id"/>
+
+                    <style>
+                        p {
+                        position: absolute;
+                        font-weight:bold;
+                        font-weight: 16px;
+                        }
+                    </style>
+
+                    <div calss="page" t-attf-style="width: {{conf.page_width}}px, height: {{conf.page_height}}px">
+                        <p class="cheque_type"
+                           t-attf-style="top: {{conf.cheque_type_top}}px; left: {{conf.cheque_type_left}}px">
+                            <t t-if="o.cheque_type == 'ac_payee'">A/c Payee</t>
+                        </p>
+
+                        <p class="date" t-attf-style="top: {{conf.date_top}}px; left: {{conf.date_left}}px">
+                            <t t-foreach="o.plain_date()" t-as="d">
+                                <span t-attf-style="padding-left: {{conf.date_gap}}px" t-esc="d"/>
+                            </t>
+                        </p>
+
+                        <p class="pay_to" t-attf-style="top: {{conf.pay_to_top}}px; left: {{conf.pay_to_left}}px">
+                            <t t-esc="o.partner_id.name"/>
+                        </p>
+
+                        <p class="amount_in_words"
+                           t-attf-style="top: {{conf.amount_in_words_top}}px; left: {{conf.amount_in_words_left}}px">
+                            <t t-esc="o.get_amount_in_words()"/>
+                        </p>
+
+                        <p class="amount" t-attf-style="top: {{conf.amount_top}}px; left: {{conf.amount_left}}px">
+                            <t t-esc="o.amount"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+    <record id="action_report_cheque_print" model="ir.actions.report">
+        <field name="name">Print Cheque</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_cheque.report_cheque_print</field>
+        <field name="report_file">brac_cheque.report_cheque_print</field>
+        <field name="binding_model_id" ref="model_account_payment"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

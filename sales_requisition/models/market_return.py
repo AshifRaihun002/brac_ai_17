@@ -39,7 +39,7 @@ class MarketReturn(models.Model):
     from_location_id = fields.Many2one('stock.location', string='From Location',
                                        related='bull_station_id.warehouse_id.wh_da_loc_id', readonly=True)
     to_location_id = fields.Many2one('stock.location', string='To Location',
-                                     related='bull_station_id.warehouse_id.wh_disp_loc_id', readonly=True)
+                                     related='bull_station_id.warehouse_id.lot_stock_id', readonly=True)
     reason = fields.Text(string='Reason')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
                               ('canceled', 'Canceled')],
