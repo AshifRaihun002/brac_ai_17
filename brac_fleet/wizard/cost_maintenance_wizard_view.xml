@@ -7,6 +7,8 @@
             <form>
                 <group>
                     <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
                         <field name="vehicle_ids" widget="many2many_tags" options="{'no_create_edit': True, 'no_create':True}}"/>
                     </group>
                 </group>

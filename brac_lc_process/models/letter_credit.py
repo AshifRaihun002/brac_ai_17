@@ -32,7 +32,7 @@ class LetterOfCredit(models.Model):
         required=True,
     )
 
-    requisition_id = fields.Many2one(
+    requisition_id = fields.Many2many(
         "brac.purchase.requisition",
         string="Requisition",
         copy=True,
@@ -222,10 +222,11 @@ class LetterOfCredit(models.Model):
     @api.constrains('requisition_id')
     def _check_requisition_id_state(self):
         for record in self:
-            if record.requisition_id and record.requisition_id.state != 'done':
-                raise ValidationError(
-                    _("You can only associate a requisition that is in the 'Done' state.")
-                )
+            for requisition in record.requisition_id:
+                if requisition.state != 'done':
+                    raise ValidationError(
+                        _("You can only associate a requisition that is in the 'Done' state.")
+                    )
 
     @api.constrains("requisition_id", "lc_lines")
     def _check_requisition_line(self):
@@ -419,7 +420,7 @@ class LetterOfCredit(models.Model):
     def action_view_po(self):
         self.ensure_one()
 
-        req_id = self.requisition_id.id if self.requisition_id else False
+        req_id = self.requisition_id.ids if self.requisition_id else False
 
         result = self.env["ir.actions.actions"]._for_xml_id(
             "purchase.purchase_form_action"
@@ -586,7 +587,7 @@ class LetterOfCredit(models.Model):
 
             if po_partner:
                 vals = {
-                    "name": f"{po_partner.name} #{self.lc_number}",
+                    # "name": f"{po_partner.name} #{self.lc_number}",
                     "property_stock_customer": po_partner.property_stock_customer,
                     "property_stock_supplier": po_partner.property_stock_supplier,
                     "property_product_pricelist": po_partner.property_product_pricelist,
@@ -694,6 +695,7 @@ class LetterCreditLine(models.Model):
     ordered_qty = fields.Float(
         compute="_compute_ordered_qty", string="Ordered Quantities", store=True
     )
+    requisition_id = fields.Many2one('brac.purchase.requisition', string='Requisition', tracking=True)
     requisition_line_id = fields.Many2one(
         "brac.purchase.requisition.line", string="Requisition Line", readonly=False, copy=True
     )

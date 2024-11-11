@@ -24,11 +24,14 @@ class PurchaseOrder(models.Model):
         """Creates a Letter of Credit from the current purchase order."""
         self.ensure_one()  # Ensure this function is called on a single record
 
-        # Create the LC record
+        # Collect all unique requisition IDs from the purchase order lines
+        requisition_ids = self.order_line.mapped('requisition_id').ids if self.order_line else []
+
+        # Create the LC record with multiple requisition IDs
         lc = self.env['letter.credit'].create({
             'name': self.env['ir.sequence'].next_by_code('letter.credit') or _('New'),
             'po_id': self.id,
-            'requisition_id': self.order_line.mapped('requisition_id').id if self.order_line else False,
+            'requisition_id': [(6, 0, requisition_ids)],  # Assign multiple requisition IDs
             'partner_id': self.partner_id.id,
             'company_id': self.company_id.id,
             'warehouse_id': self.picking_type_id.warehouse_id.id,
@@ -43,6 +46,7 @@ class PurchaseOrder(models.Model):
                 'product_id': po_line.product_id.id,
                 'product_uom': po_line.product_uom.id,
                 'product_qty': po_line.product_qty,
+                'requisition_id':po_line.requisition_id.id,
                 'requisition_line_id': po_line.requisition_line_id.id if po_line.requisition_line_id else False,
             }
             lc_lines.append((0, 0, lc_line_data))
