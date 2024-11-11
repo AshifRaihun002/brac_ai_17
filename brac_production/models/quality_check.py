@@ -74,6 +74,47 @@ class QualityCheck(models.Model):
             if rec.post_thaw_total_loss or rec.post_thaw_initial_qty:
                 rec.post_thaw_total_stored = (rec.post_thaw_initial_qty - rec.post_thaw_total_loss)
 
+    def _move_post_thaw_loss_to_stock(self):
+        for rec in self:
+            if rec.qc_type == 'post_thaw_motility' and rec.picking_id and rec.post_thaw_total_loss > 0:
+                # Find the lot_id from the picking's move line (assuming the product is in the first line)
+                lot_id = False
+                for move_line in rec.picking_id.move_line_ids:
+                    if move_line.product_id == rec.product_id:
+                        lot_id = move_line.lot_id
+                        break  # Exit the loop once the lot is found
+
+                # If lot_id is found, create a new stock move
+                if lot_id:
+                    move_lines = [(0, 0, {
+                        'product_id': rec.product_id.id,
+                        'product_uom_id': rec.product_id.uom_id.id,
+                        'quantity': rec.post_thaw_total_loss,
+                        'location_id': rec.picking_id.location_id.id,
+                        'location_dest_id': self.env['stock.location'].sudo().search(
+                            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+                        'lot_id': lot_id.id,  # Assign the found lot_id here
+                    })]
+                    # Proceed with creating the picking and moves
+                    picking_vals = {
+                        'location_id': rec.picking_id.location_id.id,
+                        'location_dest_id': self.env['stock.location'].sudo().search(
+                            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+                        'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                            [('code', '=', 'internal'),
+                             ('warehouse_id', '=', rec.picking_id.location_id.warehouse_id.id)],limit=1).id,
+                        'move_line_ids': move_lines,
+                        'origin': f"Post Thaw Motility Ref - {rec.name}",
+                        'scheduled_date': fields.Date.context_today(self),
+                    }
+
+                    picking = self.env['stock.picking'].sudo().create(picking_vals)
+
+                    picking.sudo().button_validate()
+                else:
+                    raise UserError(_("No lot found for this product in the transfer lines!"))
+
+
     def do_pass(self):
         res = super().do_pass()
         if self.qc_type == 'filling_sealing_qc':
@@ -91,10 +132,11 @@ class QualityCheck(models.Model):
             })
         if self.qc_type == 'post_thaw_motility':
             if self.picking_id:
+                self._move_post_thaw_loss_to_stock()
                 # Update the move quantity with the post thaw total stored
-                for move in self.picking_id.move_ids_without_package:
-                    if move.product_id.id == self.product_id.id:  # Ensure this matches the QC's product
-                        move.quantity = self.post_thaw_total_stored
+                # for move in self.picking_id.move_ids_without_package:
+                #     if move.product_id.id == self.product_id.id:  # Ensure this matches the QC's product
+                #         move.quantity = self.post_thaw_total_stored
 
                 # Check if all related QC are passed
                 related_qcs = self.env['quality.check'].sudo().search([
