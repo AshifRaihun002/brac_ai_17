@@ -116,6 +116,19 @@ class QuotationOrder(models.Model):
     )
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
+    @api.onchange('local_currency')
+    def onchange_local_currency(self):
+        for rec in self:
+            if rec.purchase_process == 'local_purchase':
+                continue
+            qo_line_ids = rec.qo_vender_ids
+            for line in qo_line_ids:
+                # for local currency
+                line.price_unit = line.foreign_price_unit * rec.local_currency
+                line.local_price_unit_currency_id = rec.local_currency_id.id
+                # for foreign currency
+                line.foreign_price_unit_currency_id = rec.foreign_currency_id.id
+
     @api.onchange('local_currency_id', 'foreign_currency_id')
     def get_local_and_foreign_currecy(self):
         for rec in self:
@@ -443,15 +456,3 @@ class QuotationOrder(models.Model):
 
         self.need_update = False
 
-
-# class FrameworkAgreementExt(models.Model):
-#     _inherit = 'framework.agreement'
-#
-#     quotation_order_id = fields.Many2one('cs.quotation.order')
-#
-#
-# class FrameworkAgreementLine(models.Model):
-#     _inherit = 'framework.agreement.line'
-#
-#     qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-#     qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
