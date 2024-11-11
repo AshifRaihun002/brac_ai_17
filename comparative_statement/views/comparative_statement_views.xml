@@ -65,11 +65,11 @@
                                     <field name="vat_and_ait" readonly="1"/>
                                     <field name="price_unit" readonly="1"/>
                                     <field name="local_price_unit_currency_id" readonly="1" optional="hide"/>
-                                    <field name="foreign_price_unit" readonly="1" optional="hide"/>
-                                    <field name="foreign_price_unit_currency_id" readonly="1" optional="hide"/>
-                                    <field name="vendor_specification" readonly="1" optional="hide"/>
                                     <field name="price_subtotal" readonly="1"/>
-                                    <field name="foreign_price_subtotal" readonly="1" optional="hide"/>
+                                    <field name="foreign_price_unit" readonly="1" optional="show"/>
+                                    <field name="foreign_price_unit_currency_id" readonly="1" optional="hide"/>
+                                    <field name="foreign_price_subtotal" readonly="1" optional="show"/>
+                                    <field name="vendor_specification" readonly="1" optional="hide"/>
                                     <field name="position" readonly="1"/>
                                     <field name="line_state" readonly="1" force_save="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>

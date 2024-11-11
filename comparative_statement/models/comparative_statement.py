@@ -386,11 +386,11 @@ class CSQuotationLine(models.Model):
     price_unit = fields.Float(string='Unit Price', required=True)
 
     local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
-    foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
+    foreign_price_unit = fields.Float(string='Unit Price(Foreign)', required=True, tracking=True)
     foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
     price_subtotal = fields.Float(string='Subtotal')
-    foreign_price_subtotal = fields.Float(string='Foreign Subtotal')
+    foreign_price_subtotal = fields.Float(string='Subtotal(Foreign)')
 
     cs_id = fields.Many2one('comparative.statement', string='CS')
     product_qty = fields.Float(string='quantity')
