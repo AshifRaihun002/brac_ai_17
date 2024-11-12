@@ -30,9 +30,11 @@ class PurchaseOrder(models.Model):
     )
 
     purchase_process = fields.Selection(
-        [('local_purchase', 'Local'),
-         ('foreign_purchase', 'Foreign')],
-        string='Purchase Process',
+        [
+            ('local_purchase', 'Local'),
+            ('foreign_purchase', 'Foreign')
+        ],
+        string='Currency Type',
         default='local_purchase',
         required=True
     )
@@ -101,6 +103,26 @@ class PurchaseOrder(models.Model):
 
     copy_from_rfq = fields.Boolean(string="Same As RFQ", default=False, tracking=True)
 
+    # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
+    local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
+    local_currency_id = fields.Many2one(
+        'res.currency', string='Local Currency',
+        default=lambda self: self.env.company.currency_id, tracking=True
+    )
+    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+
+    @api.onchange('local_currency', 'local_currency_id', 'foreign_currency_id')
+    def get_local_and_foreign_currecy(self):
+        for rec in self:
+            if rec.purchase_process == 'local_purchase':
+                continue
+            for line in rec.order_line:
+                # for local currency
+                line.price_unit = line.foreign_currency * rec.local_currency
+                line.local_currency_id = rec.local_currency_id.id
+                # for foreign currency
+                line.foreign_currency_id = rec.foreign_currency_id.id
+
     @api.onchange('copy_from_rfq')
     def onchange_copy_from_requisition(self):
         for rec in self:
@@ -121,26 +143,6 @@ class PurchaseOrder(models.Model):
                 is_erp_manager = True
 
             rec.is_user_approver = has_approval_access or is_erp_manager
-
-    # @api.model
-    # def create(self, vals):
-    #
-    #     res = super(PurchaseOrder, self).create(vals)
-    #
-    #     # Custom logic: If the 'copy_from_requisition' flag is set, copy the delivery schedules from the requisition
-    #     if res.copy_from_rfq:
-    #         res.action_copy_from_rfq()
-    #     elif not res.copy_from_rfq:
-    #         res.delivery_schedule_ids.unlink()
-    #
-    #     return res
-
-    # @api.model
-    # def create(self, vals):
-    #     if vals.get('name', '/') == '/':
-    #         # Generate the sequence number with the custom format
-    #         vals['name'] = self.env['ir.sequence'].next_by_code('purchase.order') or '/'
-    #     return super(PurchaseOrder, self).create(vals)
 
     @api.model
     def create(self, vals):
@@ -367,10 +369,6 @@ class PurchaseOrder(models.Model):
 
         # Loop through the linked RFQ
         for rfq in self.rfq_id:
-            # # Find corresponding RFQ Delivery Schedule records
-            # rfq_schedules = self.env['request.for.quotation.delivery.schedule'].search([
-            #     ('rfq_id', '=', rfq.id)
-            # ])
             for line in self.order_line:
                 rfq_schedules = line.lot_id.deliver_schedule_ids
                 line.delivery_schedule_ids = [[0, 0, {
@@ -382,27 +380,6 @@ class PurchaseOrder(models.Model):
                     'date': schedule.receive_date,
                     'delivery_place': schedule.delivery_place.id
                 }] for schedule in rfq_schedules]
-
-            # # Loop through each RFQ schedule and map to the corresponding purchase order line
-            # for rfq_schedule in rfq_schedules:
-            #     # Find the matching purchase order line based on the product
-            #     matching_order_line = self.order_line.filtered(lambda line: line.product_id == rfq_schedule.product_id)
-            #
-            #     if not matching_order_line:
-            #         raise ValidationError(
-            #             _('No matching purchase order line found for product: %s' % rfq_schedule.product_id.name))
-            #
-            #     # Create corresponding Purchase Delivery Schedule records
-            #     self.env['purchase.delivery.schedule'].create({
-            #         'purchase_id': self.id,
-            #         'product_id': rfq_schedule.product_id.id,
-            #         'assign_person': rfq_schedule.assign_person.id,
-            #         'date': rfq_schedule.receive_date,
-            #         'quantity': rfq_schedule.delivery_qty,
-            #         'delivery_place': rfq_schedule.delivery_place.id,
-            #         'order_line_id': matching_order_line.id,  # Assign the correct purchase order line
-            #     })
-
         return True
 
 
@@ -445,11 +422,20 @@ class PurchaseOrderLine(models.Model):
         store=True
     )
 
+    local_currency_id = fields.Many2one('res.currency', string='Local Currency')
+    foreign_currency = fields.Float(string='Unit Rate(Foreign)', default=0.0)
+    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
+    foreign_price_subtotal = fields.Float(string='Subtotal(Foreign)', default=0.0)
+
     @api.onchange('framework_agreement_line_id', 'product_id')
     def _onchange_fw_line_id(self):
         for rec in self:
             if rec.framework_agreement_line_id:
                 rec.price_unit = rec.framework_agreement_line_id.price_unit
+
+                rec.local_currency_id = rec.framework_agreement_line_id.local_price_unit_currency_id.id
+                rec.foreign_currency = rec.framework_agreement_line_id.foreign_price_unit
+                rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
 
     @api.onchange('product_id')
     def onchange_product_id(self):
@@ -474,23 +460,24 @@ class PurchaseOrderLine(models.Model):
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_requisition_amount(self):
         for rec in self:
-            if rec.requisition_line_id:
-                if rec.price_unit > rec.requisition_line_id.price_unit:
-                    raise ValidationError(_(
-                        'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
-                            rec.product_id.display_name)))
+            if not rec.requisition_line_id:
+                continue
+            if rec.price_unit > rec.requisition_line_id.price_unit:
+                raise ValidationError(_(
+                    'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
+                        rec.product_id.display_name))
+                )
 
     @api.constrains('framework_agreement_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):
         for rec in self:
             if not rec.framework_agreement_line_id:
                 continue
-            if rec.framework_agreement_line_id:
-                if rec.price_unit != rec.framework_agreement_line_id.price_unit:
-                    raise ValidationError(_(
-                        'Po Unit price can not be different from the Agreement unit price. Reference: {}'.format(
-                            rec.product_id.display_name)
-                    ))
+            if rec.price_unit != rec.framework_agreement_line_id.price_unit:
+                raise ValidationError(_(
+                    'Po Unit price can not be different from the Agreement unit price. Reference: {}'.format(
+                        rec.product_id.display_name)
+                ))
 
     @api.constrains('product_qty', 'requisition_line_id', 'state')
     def _check_po_quantity(self):
@@ -513,14 +500,6 @@ class PurchaseOrderLine(models.Model):
                         _('The total quantity ordered for product %s exceeds the requisition quantity.')
                         % po_line.product_id.display_name
                     )
-
-    # def _compute_display_name(self):
-    #     for rec in self:
-    #         if rec.lot_id and rec.lot_id.lot_number:
-    #             rec.display_name = f"{rec.lot_id.lot_number} - {rec.lot_id.lot_number}"
-    #         else:
-    #             rec.display_name = rec.product_id.display_name  # Fallback if lot_id or lot_number is missing
-    #         # rec.display_name = f"{rec.lot_number} - {rec.lot_id.lot_number}"
 
     @api.depends('order_id.rfq_id')
     def compute_rfq_lines(self):
@@ -590,11 +569,12 @@ class PurchaseOrderLine(models.Model):
     @api.constrains('product_qty', 'framework_agreement_line_id')
     def check_po_qty_fw(self):
         for rec in self:
-            if rec.framework_agreement_line_id:
-                framework_agreement_line_qty = rec.framework_agreement_line_id.product_uom_qty
-                framework_total_po_qty = rec.framework_agreement_line_id.total_po_qty
-                if framework_total_po_qty > framework_agreement_line_qty:
-                    raise ValidationError(_('Quantity exceeding the framework agreement qty'))
+            if not rec.framework_agreement_line_id:
+                continue
+            framework_agreement_line_qty = rec.framework_agreement_line_id.product_uom_qty
+            framework_total_po_qty = rec.framework_agreement_line_id.total_po_qty
+            if framework_total_po_qty > framework_agreement_line_qty:
+                raise ValidationError(_('Quantity exceeding the framework agreement qty'))
 
 
 class PurchaseOrderApproval(models.Model):

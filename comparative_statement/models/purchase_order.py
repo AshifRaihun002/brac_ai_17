@@ -23,6 +23,10 @@ class PurchaseOrder(models.Model):
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit,
+                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    'foreign_currency': line.foreign_price_unit,
+                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                     'quotation_line_id': line.id
                 }) for line in rec.quotation_order_id.qo_vender_ids if line.is_award is True]
@@ -33,14 +37,17 @@ class PurchaseOrder(models.Model):
 
         for rec in self:
             # Check if the procurement method is 'quotation_method'
-            if rec.quotation_order_id and rec.quotation_order_id.procurement_method == 'quotation_method':
-                for line in rec.order_line:
-                    # Check if the line is linked to a quotation and if it's not awarded
-                    if line.quotation_line_id.is_award is False:
-                        raise ValidationError(
-                            _("The line for the product '%s' is not awarded in the quotation order and cannot be added to the purchase order.") % line.product_id.display_name
-                        )
-
+            if not (rec.quotation_order_id and rec.quotation_order_id.procurement_method == 'quotation_method'):
+                continue
+            for line in rec.order_line:
+                # Check if the line is linked to a quotation and if it's not awarded
+                if line.quotation_line_id.is_award is False:
+                    raise ValidationError(
+                        _(
+                            "The line for the product '%s' is not awarded in the "
+                            "quotation order and cannot be added to the purchase order."
+                        ) % line.product_id.display_name
+                    )
 
     def write(self, vals):
         """Override the write method to add validation."""
@@ -53,6 +60,20 @@ class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
     quotation_line_id = fields.Many2one('cs.quotation.order.vendor')
+    procurement_line_id = fields.Many2one('procurement.process.line', string= "procurement line")
+
+    @api.onchange('foreign_currency')
+    def onchange_foreign_price_subtotal(self):
+        for line in self:
+            if line.framework_agreement_line_id or line.quotation_line_id:
+                line.foreign_price_subtotal = line.product_qty * line.foreign_currency
+                continue
+            line.price_unit = line.order_id.local_currency * line.foreign_currency
+            line.foreign_price_subtotal = line.product_qty * line.foreign_currency
+            # for local currency
+            line.local_currency_id = line.order_id.local_currency_id.id
+            # for foreign currency
+            line.foreign_currency_id = line.order_id.foreign_currency_id.id
 
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):
@@ -76,8 +97,30 @@ class PurchaseOrderLine(models.Model):
     def onchange_product_id(self):
         super(PurchaseOrderLine, self).onchange_product_id()
         self._onchange_quotation_line_id()
+        self._onchange_requisition_line_id()
 
-    @api.depends('product_qty', 'product_uom', 'company_id', 'quotation_line_id', 'framework_agreement_line_id')
+    @api.depends('product_qty', 'product_uom', 'company_id', 'quotation_line_id', 'framework_agreement_line_id', 'requisition_line_id')
     def _compute_price_unit_and_date_planned_and_name(self):
         super()._compute_price_unit_and_date_planned_and_name()
         self._onchange_quotation_line_id()
+        self._onchange_requisition_line_id()
+
+
+
+
+    @api.onchange('requisition_line_id','product_id')
+    def _onchange_requisition_line_id(self):
+        for rec in self:
+            if rec.requisition_line_id and rec.order_id.procurement_method == 'direct_purchase':
+                rec.price_unit = rec.requisition_line_id.price_unit
+                rec.product_qty = rec.requisition_line_id.product_uom_qty
+
+    # @api.onchange('product_id')
+    # def onchange_product_id(self):
+    #     super(PurchaseOrderLine, self).onchange_product_id()
+    #     self._onchange_requisition_line_id()
+
+    # @api.depends('product_uom_qty', 'product_uom', 'company_id', 'requisition_line_id')
+    # def _compute_price_unit_and_date_planned_and_name(self):
+    #     super()._compute_price_unit_and_date_planned_and_name()
+    #     self._onchange_requisition_line_id()

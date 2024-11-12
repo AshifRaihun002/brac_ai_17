@@ -524,6 +524,35 @@ class RequestForQuotation(models.Model):
             force_send=True,
         )
 
+    def action_send_rfq_email(self):
+        self.ensure_one()
+        template = self.env.ref('brac_procurement.rfq_mail_template')
+        if not template:
+            raise UserError("Email template not found!")
+
+        # Compose the context for the email compose wizard
+        context = dict(self.env.context or {})
+        context.update({
+            'default_model': 'request.for.quotation',
+            'default_res_ids': self.ids,
+            'default_template_id': template.id,
+            'default_composition_mode': 'comment',
+            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature",
+            'mark_rfq_as_sent': True,
+        })
+
+        # Define the action for opening the email compose wizard without sending immediately
+        return {
+            'name': 'Compose Email',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mail.compose.message',
+            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
+            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
+            'target': 'new',
+            'context': context,
+        }
+
     @api.onchange('performance_template_id')
     def update_security_tem(self):
         for record in self:
@@ -669,11 +698,15 @@ class RequestForQuotation(models.Model):
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "approval_pending"})
-            else:
-                raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
+            # Check if the tender committee is empty
+            if not record.tender_committee_id:
+                # Raise an error if no records in tender_committee_id
+                raise ValidationError(_(
+                    "Invalid Fields: \n"
+                    "Reason: To confirm the RFQ, you must add at least one Tender Committee entry."
+                ))
+            # If tender_committee_id has entries, confirm the RFQ
+            record.sudo().write({"state": "approval_pending"})
 
     def send_back_note(self):
         return {

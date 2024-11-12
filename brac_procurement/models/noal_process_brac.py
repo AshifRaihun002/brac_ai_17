@@ -64,6 +64,15 @@ class NotificationAwardLetter(models.Model):
     grand_total_percentage = fields.Float(string="Grand Total Percentage")
     assign_employee_id = fields.Many2one('hr.employee', string="Assign Person")
 
+    @api.onchange('default_percentage')
+    def onchange_default_percentage(self):
+        self.ensure_one()
+        if not self.default_percentage:
+            self.percentage = 0.0
+            self.grand_total_percentage = 0.0
+        else:
+            self.percentage = 5.0
+
     def _get_grand_tatal_amount(self):
         for rec in self:
             rec.grand_total = sum(line.grand_total for line in rec.line_ids)
@@ -193,8 +202,8 @@ class NotificationAwardLetterLine(models.Model):
     rfq_id = fields.Many2one('request.for.quotation', related='notification_aw_id.rfq_id')
     product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='restrict')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
-    uom_id = fields.Many2one('uom.uom', string='UOM', compute='_compute_uom_id', store=True)
-    price_unit = fields.Float(string='Unit Price', compute='_compute_price_unit', required=True, store=True)
+    uom_id = fields.Many2one('uom.uom', string='UOM', store=True)
+    price_unit = fields.Float(string='Unit Price', required=True, store=True)
     currency_id = fields.Many2one(
         'res.currency', string='Currency', required=True,
         default=lambda self: self._default_currency_id()
@@ -210,7 +219,10 @@ class NotificationAwardLetterLine(models.Model):
     # budget_code = fields.Many2one('crossovered.budget', string='Budget Code', auto_join=True)
     other_cost_name = fields.Char(string='Other Cost Name', tracking=True)
     other_cost = fields.Float(string="Other Cost", tracking=True)
-    grand_total = fields.Float(string="Grand Total(subtotal+other cost)", compute='_compute_grand_total', tracking=True)
+    grand_total = fields.Float(
+        string="Grand Total(subtotal+other cost)",
+        compute='_compute_grand_total', tracking=True, store=True
+    )
     remarks = fields.Text(translate=True)
 
     def _compute_display_name(self):
@@ -226,26 +238,34 @@ class NotificationAwardLetterLine(models.Model):
                     lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
+    @api.onchange('lot_id')
+    def get_line_data_from_rfq(self):
+        for line in self:
+            line.product_id = line.lot_id.product_id
+            line.product_uom_qty = line.lot_id.product_uom_qty
+            line.uom_id = line.lot_id.uom_id.id
+            line.price_unit = line.lot_id.price_unit
+
     @api.depends('product_uom_qty', 'price_unit')
     def _compute_subtotal(self):
         for line in self:
             line.subtotal = line.product_uom_qty * line.price_unit
 
-    @api.depends('product_id')
-    def _compute_price_unit(self):
-        for line in self:
-            if line.product_id:
-                line.price_unit = line.product_id.standard_price
-            else:
-                line.price_unit = 0.0
+    # @api.depends('product_id')
+    # def _compute_price_unit(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.price_unit = line.lot_id.price_unit
+    #         else:
+    #             line.price_unit = 0.0
 
-    @api.depends('product_id')
-    def _compute_uom_id(self):
-        for line in self:
-            if line.product_id:
-                line.uom_id = line.product_id.uom_id.id
-            else:
-                line.uom_id = False
+    # @api.depends('product_id')
+    # def _compute_uom_id(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.uom_id = line.lot_id.uom_id.id
+    #         else:
+    #             line.uom_id = False
 
     @api.depends('subtotal', 'other_cost')
     def _compute_grand_total(self):
@@ -253,4 +273,4 @@ class NotificationAwardLetterLine(models.Model):
             line.grand_total = line.subtotal + line.other_cost
 
     def _default_currency_id(self):
-        return self.env.user.company_id.currency_id
+        return self.env.user.company_id.currency_id.id

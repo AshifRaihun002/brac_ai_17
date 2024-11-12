@@ -32,13 +32,21 @@ class LetterOfCredit(models.Model):
         required=True,
     )
 
-    requisition_id = fields.Many2one(
+    requisition_id = fields.Many2many(
         "brac.purchase.requisition",
         string="Requisition",
         copy=True,
         index=True,
         readonly=False,
         domain="[('state', '=', 'done'), ('company_id', '=', company_id)]",  # Corrected domain
+    )
+    po_id = fields.Many2one(
+        "purchase.order",
+        string="Purchase Order",
+        copy=True,
+        index=True,
+        readonly=False,
+        domain="[('state', '=', 'purchase'), ('company_id', '=', company_id)]",
     )
     user_id = fields.Many2one(
         "res.users",
@@ -214,10 +222,11 @@ class LetterOfCredit(models.Model):
     @api.constrains('requisition_id')
     def _check_requisition_id_state(self):
         for record in self:
-            if record.requisition_id and record.requisition_id.state != 'done':
-                raise ValidationError(
-                    _("You can only associate a requisition that is in the 'Done' state.")
-                )
+            for requisition in record.requisition_id:
+                if requisition.state != 'done':
+                    raise ValidationError(
+                        _("You can only associate a requisition that is in the 'Done' state.")
+                    )
 
     @api.constrains("requisition_id", "lc_lines")
     def _check_requisition_line(self):
@@ -270,13 +279,13 @@ class LetterOfCredit(models.Model):
 
         return lines
 
-    @api.depends("purchase_ids.state")
+    @api.depends("po_id.state")
     def _compute_purchase_related(self):
         for lc in self:
-            purchases = lc.purchase_ids.filtered(
+            purchases = lc.po_id.filtered(
                 lambda po: po.state in ("purchase", "done")
             )
-            offers = lc.purchase_ids.filtered(
+            offers = lc.po_id.filtered(
                 lambda po: po.state not in ("purchase", "done")
             )
 
@@ -321,11 +330,11 @@ class LetterOfCredit(models.Model):
     def action_view_picking(self):
         self.ensure_one()
 
-        purchases = self.purchase_ids.filtered(
+        purchases = self.po_id.filtered(
             lambda po: po.state in ("purchase", "done")
         )
 
-        pickings = self.purchase_ids.filtered(
+        pickings = self.po_id.filtered(
             lambda po: po.state in ("purchase", "done")
         ).picking_ids.filtered(lambda pi: pi.state != "cancel")
 
@@ -338,7 +347,7 @@ class LetterOfCredit(models.Model):
         self.ensure_one()
 
         picking_ids = (
-            self.purchase_ids.filtered(lambda po: po.state in ("purchase", "done"))
+            self.po_id.filtered(lambda po: po.state in ("purchase", "done"))
                 .mapped("picking_ids")
                 .filtered(lambda pi: pi.state == "done")
                 .ids
@@ -381,7 +390,7 @@ class LetterOfCredit(models.Model):
             "view_mode": "form",
             "res_model": "stock.landed.cost",
             "context": {
-                "default_picking_ids": self.purchase_ids.filtered(
+                "default_picking_ids": self.po_id.filtered(
                     lambda po: po.state in ("purchase", "done")
                 )
                     .mapped("picking_ids")
@@ -411,7 +420,7 @@ class LetterOfCredit(models.Model):
     def action_view_po(self):
         self.ensure_one()
 
-        req_id = self.requisition_id.id if self.requisition_id else False
+        req_id = self.requisition_id.ids if self.requisition_id else False
 
         result = self.env["ir.actions.actions"]._for_xml_id(
             "purchase.purchase_form_action"
@@ -434,7 +443,7 @@ class LetterOfCredit(models.Model):
                 for state, view in result.get("views", [])
                 if view != "form"
             ]
-            result["res_id"] = self.purchase_ids.filtered(
+            result["res_id"] = self.po_id.filtered(
                 lambda po: po.state != "cancel"
             ).ids[0]
 
@@ -566,7 +575,7 @@ class LetterOfCredit(models.Model):
                 _("Please provide L/C Number for setting status of L/C to done.")
             )
 
-        done_po = self.purchase_ids.filtered(
+        done_po = self.po_id.filtered(
             lambda po: po.state in ("purchase", "done")
         )
 
@@ -578,7 +587,7 @@ class LetterOfCredit(models.Model):
 
             if po_partner:
                 vals = {
-                    "name": f"{po_partner.name} #{self.lc_number}",
+                    # "name": f"{po_partner.name} #{self.lc_number}",
                     "property_stock_customer": po_partner.property_stock_customer,
                     "property_stock_supplier": po_partner.property_stock_supplier,
                     "property_product_pricelist": po_partner.property_product_pricelist,
@@ -686,6 +695,7 @@ class LetterCreditLine(models.Model):
     ordered_qty = fields.Float(
         compute="_compute_ordered_qty", string="Ordered Quantities", store=True
     )
+    requisition_id = fields.Many2one('brac.purchase.requisition', string='Requisition', tracking=True)
     requisition_line_id = fields.Many2one(
         "brac.purchase.requisition.line", string="Requisition Line", readonly=False, copy=True
     )
@@ -730,27 +740,27 @@ class LetterCreditLine(models.Model):
         for line in self:
             line.product_uom = line.product_id.uom_id.id
 
-    @api.depends("lc_id.purchase_ids.state")
+    @api.depends("lc_id.po_id.state")
     def _compute_ordered_qty(self):
         for line in self:
             total = 0.0
             lc = line.lc_id
 
-            for po in lc.purchase_ids.filtered(
-                    lambda purchase_order: purchase_order.state in ["purchase", "done"]
-            ):
-                for po_line in po.order_line.filtered(
-                        lambda order_line: order_line.product_id == line.product_id
-                ):
+            # Use the single PO reference from po_id instead of looping over multiple purchase orders
+            po = lc.po_id
+            if po and po.state in ["purchase", "done"]:
+                # Filter PO lines to match the product in the current LC line
+                for po_line in po.order_line.filtered(lambda order_line: order_line.product_id == line.product_id):
+                    # Convert the quantity to the LC line's UoM if needed
                     if po_line.product_uom != line.product_uom:
-                        total += po_line.product_uom._compute_quantity(
-                            po_line.product_qty, line.product_uom
-                        )
+                        total += po_line.product_uom._compute_quantity(po_line.product_qty, line.product_uom)
                     else:
                         total += po_line.product_qty
 
+            # Set the total ordered quantity
             line.ordered_qty = total
 
+            # Update the state of the LC based on ordered quantity
             if total > 0 and lc.state == "confirm":
                 lc.write({"state": "approve"})
             elif total == 0.0 and lc.state in ("approve", "done"):
