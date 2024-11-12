@@ -384,3 +384,10 @@ class SalesRequisitionReportWizard(models.TransientModel):
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
             return action
+
+        elif self.report_type == 'weekly':
+            report = self.env.ref("sales_requisition.brac_sales_requisition_weekly_excel_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
