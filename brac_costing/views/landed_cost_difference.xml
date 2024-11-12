@@ -59,7 +59,7 @@
                                     <field name="account_id"/>
                                     <field name="manufacturing_ids" widget="many2many_tags" />
                                     <field name="manufactured_qty"/>
-                                    <field name="bom_ids" widget="many2many_tags" />
+                                    <field name="lc_ids" string="Landed Costs" widget="many2many_tags" />
                                     <field name="planned_price_unit"/>
                                     <field name="actual_price_unit"/>
                                 </tree>

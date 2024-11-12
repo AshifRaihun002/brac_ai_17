@@ -160,7 +160,7 @@ class BracOrder(models.Model):
 
             need_to_move = (warehouse['total'] * total_product_qty) / ratio_sum
 
-            if need_to_move <= 1:
+            if need_to_move <= 0:
                 continue
 
             # Get the first quant in the list (ensure the list isn't empty)
