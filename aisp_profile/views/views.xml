@@ -85,6 +85,9 @@
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" readonly="1" invisible="is_aisp != True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
+                                <field name="discontinuation_reason" invisible="is_aisp != True"/>
+                                <field name="discontinuation_note" invisible="is_aisp != True"/>
+
                                 <field name="date_of_closing_aie" invisible="is_aisp != True"/>
                                 <field name="training_date_from" invisible="is_aisp != True"
                                        required="aisp_status=='training'"/>

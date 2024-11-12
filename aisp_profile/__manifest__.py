@@ -26,6 +26,7 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'security/security.xml',
         'data/ir_sequence_data.xml',
+        'data/ir_cron_data.xml',
 
         'views/views.xml',
         'views/inherit_asc_view.xml',
