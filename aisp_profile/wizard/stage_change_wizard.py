@@ -1,0 +1,53 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
+
+
+class StageChangeWizardAISP(models.TransientModel):
+    _name = 'aisp.stage.change'
+    _description = 'AISP Stage Change Wizard'
+
+    aisp_id = fields.Many2one('res.partner', string='AISP ID')
+    aisp_status = fields.Selection([
+        ('training', 'Training'),
+        ('active', 'Active'),
+        ('inactive', 'Inactive'),
+        ('drop_out', 'Drop Out'),
+        ('terminated', 'Terminated'),
+    ], string='Status', default='training', tracking=True)
+    discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
+        ('other', 'Other'),
+        ('death', 'Due to Death'),
+        ('due_to_inactivity', 'Due to Inactivity'),
+        ('due_to_discontinuation', 'Due to Discontinuation'),
+        ('due_to_disagreement', 'Due to Disagreement'),
+        ('due_to_termination', 'Due to Termination'),
+    ])
+    discontinuation_note = fields.Text(string='Discontinuation Note')
+
+    @api.model
+    def default_get(self, fields):
+        res = super(StageChangeWizardAISP, self).default_get(fields)
+        # Get the context animal_id and set it as default
+        if self.env.context.get('default_aisp_id'):
+            res['aisp_id'] = self.env.context['default_aisp_id']
+        return res
+
+    def button_confirm(self):
+        if not self.aisp_status:
+            raise UserError(_('Please select a stage.'))
+
+        if self.aisp_status != 'active' and not self.discontinuation_reason:
+            raise UserError(_('Please provide a Discontinuation'))
+        if self.aisp_status != 'active':
+            # Update the context to pass the discontinuation_reason to the write method
+            self = self.with_context(discontinuation_reason=self.discontinuation_reason)
+            if self.discontinuation_reason == 'other':
+                self = self.with_context(discontinuation_note=self.discontinuation_note)
+        else:
+            if not all(self.aisp_id.training_date_from, self.aisp_id.training_date_to,
+                       self.aisp_id.training_institution, self.aisp_id.internship_date_from,
+                       self.aisp_id.internship_date_to):
+                raise UserError(_('Please provide training and internship details'))
+
+        self.aisp_id.aisp_status = self.aisp_status
+        return {'type': 'ir.actions.act_window_close'}

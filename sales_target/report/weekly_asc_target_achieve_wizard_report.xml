@@ -140,7 +140,7 @@
                                                 <t t-set="seen_items" t-value="[]"/>
                                                 <t t-foreach="no_of_months" t-as="month_name">
                                                     <t t-set="w_data" t-value="line[month_name]"/>
-                                                    <!--                                                    <br/><br/> w_data(week_data_list):<t t-esc="w_data"/>-->
+                                                    <!--   <br/><br/> w_data(week_data_list):<t t-esc="w_data"/>-->
                                                     <t t-if="w_data and 'week_data' in w_data">
                                                         <t t-foreach="w_data['week_names']" t-as="week_name">
                                                             <td>

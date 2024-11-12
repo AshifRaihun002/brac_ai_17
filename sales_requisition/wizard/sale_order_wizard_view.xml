@@ -31,7 +31,7 @@
 <!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                     <button name="preview_pdf_report" string="Preview Report" type="object" class="btn-secondary"/>
                     <button name="print_pdf_report" string="Print Report" type="object" class="btn-info"/>
-                    <button name="print_xlxs_report" string="Download XL Report" type="object" class="btn-outline-warning"/>
+                    <button name="print_xlxs_report" string="Download Excel Report" type="object" class="btn-outline-warning"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -47,7 +47,7 @@
     </record>
 
     <menuitem id="menu_sales_report_wizard"
-              name="Generate Sales Report"
+              name="Sales Report"
               parent="sale.menu_sale_report"
               action="action_sales_report_wizard"
               groups="sales_team.group_sale_salesman_all_leads"

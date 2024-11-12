@@ -21,7 +21,7 @@
                         <button name="preview_pdf_report" string="Preview Report" type="object"
                                 class="btn-outline-warning"/>
                         <button name="print_pdf_report" string="Print Report" type="object" class="btn-outline-info"/>
-                        <button name="print_xl_breed_report" string="Print Xl-Report" type="object" class="btn-outline-warning"/>
+                        <button name="print_xl_breed_report" string="Print Excel-Report" type="object" class="btn-outline-warning"/>
                     </footer>
                 </form>
             </field>
