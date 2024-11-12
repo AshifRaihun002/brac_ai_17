@@ -36,7 +36,6 @@
                             <!--                            <t t-set="data" t-value="line['data']"/>-->
                             <t t-set="data" t-value="line.get('data', [])"/>
                             <t t-set="month_data" t-value="line['month_data']"/>
-
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
                                     <h4>
@@ -62,7 +61,13 @@
                                         <!--                                        </span>-->
                                         <span class="text-capitalize">
                                             - For
-                                            <t t-esc="doc[0].requisition_type"/>
+<!--                                            <t t-esc="doc[0]._fields['requisition_type'].string"/>-->
+
+                                            <t t-set="sr_type_selection" t-value="doc[0]._fields['requisition_type']"/>
+                                            <t t-set="sr_dict" t-value="dict(sr_type_selection.selection)"/>
+                                            <t t-set="sr_type_key" t-value="doc[0].requisition_type"/>
+                                            <t t-set="sr_level" t-value="sr_dict.get(sr_type_key, '')"/>
+                                            <t t-esc="sr_level"/>
                                             <!--  <t t-esc="o.date_from.strftime('%G')"/>-->
                                         </span>
                                     </h5>
