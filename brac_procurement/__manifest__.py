@@ -5,7 +5,7 @@
 {
     'name': 'Brac Purchase Requisition',
 
-    'version': '17.0.6.5',
+    'version': '17.0.6.9',
 
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
@@ -16,8 +16,9 @@
     'license': 'LGPL-3',
 
     'depends': [
-        'base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase',
-        'account_budget', 'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock', 'brac_requisition', 'brac_stock', 'brac_employee'
+        'base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase', 'account_budget',
+        'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock', 'brac_requisition', 'brac_stock',
+        'brac_employee', 'brac_animal_profile'
     ],
 
     'data': [

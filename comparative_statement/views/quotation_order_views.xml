@@ -15,7 +15,7 @@
                             class="oe_hightlight btn btn-primary"
                             invisible="state not in ('confirm')" groups="comparative_statement.group_qo_manager"/>
                     <button string="Cancel" name="cancel" type="object"
-                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel')"
+                            class="oe_hightlight btn btn-warning" invisible="state in ('cancel') or not need_update"
                             groups="comparative_statement.group_qo_manager"/>
                     <button string="Price Negotiation" name="price_negotiation" type="object"
                             class="oe_hightlight btn btn-info" invisible="state in ('draft','cancel')"
@@ -29,7 +29,7 @@
                             invisible="state != 'done' or procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state != 'done' or procurement_method not in ('ltm', 'otm')"
+                            invisible="state != 'done' or procurement_method not in ('ltm', 'otm','dp-ss')"
                             groups="comparative_statement.group_qo_manager"/>
                     <button string="Update CS" name="update_cs" type="object" class="oe_highlight btn-info"
                             invisible="state not in ('done') or not need_update"
@@ -62,11 +62,11 @@
                             <field name="is_create_po" invisible="1"/>
                         </group>
                         <group>
-                            <field name="is_foreign" invisible="is_foreign" widget="boolean_toggle" readonly="state in ('done', 'cancel')" force_save="1"/>
-                            <field name="local_currency" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
-                            <field name="local_currency_id" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
-                            <field name="foreign_currency" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
-                            <field name="foreign_currency_id" invisible="not is_foreign" readonly="state in ('done', 'cancel') or is_foreign" force_save="1"/>
+<!--                            <field name="is_foreign" readonly="state in ('done', 'cancel')" force_save="1"/>-->
+                            <field name="purchase_process" readonly="state in ('done', 'cancel')" force_save="1"/>
+                            <field string="Conversion Rate" name="local_currency" invisible="purchase_process == 'local_purchase'" readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
+                            <field name="local_currency_id" invisible="purchase_process == 'local_purchase'" readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
+                            <field name="foreign_currency_id" invisible="purchase_process == 'local_purchase'" readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -81,14 +81,14 @@
                                     <field name="specification" readonly="1" force_save="1"/>
                                     <field name="vendor_specification" optional="hide"/>
                                     <field name="product_qty" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
-                                    <field name="price_unit" readonly="parent.state in ('done', 'cancel')" force_save="1"/>
-                                    <field name="local_price_unit_currency_id" optional="hide" column_invisible="not parent.is_foreign" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
-                                    <field name="foreign_price_unit" optional="hide" column_invisible="not parent.is_foreign" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
-                                    <field name="foreign_price_unit_currency_id" optional="hide" column_invisible="not parent.is_foreign" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
                                     <field name="unit_of_measure" readonly="1" force_save="1"/>
+                                    <field name="price_unit" readonly="parent.state in ('done', 'cancel') or parent.purchase_process != 'local_purchase'" force_save="1"/>
+                                    <field name="local_price_unit_currency_id" optional="hide" column_invisible="parent.purchase_process == 'local_purchase'" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
+                                    <field name="foreign_price_unit" optional="show" column_invisible="parent.purchase_process == 'local_purchase'" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
+                                    <field name="foreign_price_unit_currency_id" optional="hide" column_invisible="parent.purchase_process == 'local_purchase'" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
                                     <field name="vat_and_ait"/>
                                     <field name="price_subtotal" readonly="1" force_save="1"/>
-                                    <field name="foreign_price_subtotal" readonly="1" column_invisible="not parent.is_foreign" force_save="1"/>
+                                    <field name="foreign_price_subtotal" readonly="1" column_invisible="parent.purchase_process == 'local_purchase'" force_save="1"/>
                                     <field name="status"/>
                                     <field name="cs_status"/>
                                     <field name="is_award" readonly="1" force_save="1"/>
@@ -160,28 +160,4 @@
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_quotation_order_tree"/>
     </record>
-
-
-<!--    <record id="framework_agreement_form_inherit" model="ir.ui.view">-->
-<!--        <field name="name">Framework Agreement Line</field>-->
-<!--        <field name="model">framework.agreement</field>-->
-<!--        <field name="inherit_id" ref="brac_procurement.view_framework_agreement_form"/>-->
-<!--        <field name="arch" type="xml">-->
-
-<!--            <xpath expr="//field[@name='vendor_contract_person_phone']" position="after">-->
-<!--                <field name="quotation_order_id" widget="many2one" invisible="1"/>-->
-<!--            </xpath>-->
-
-<!--            <xpath expr="//field[@name='vendor_name']" position="attributes">-->
-<!--                <attribute name="readonly">quotation_order_id != False</attribute>-->
-<!--            </xpath>-->
-
-<!--            <xpath expr="//field[@name='line_ids']/tree/field[@name='price_unit']" position="after">-->
-<!--                <field name="qo_id" column_invisible="1" force_save="1"/>-->
-<!--                <field name="qo_line_id" column_invisible="1" force_save="1"/>-->
-<!--            </xpath>-->
-
-<!--        </field>-->
-<!--    </record>-->
-
 </odoo>

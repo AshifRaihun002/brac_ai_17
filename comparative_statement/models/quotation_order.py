@@ -97,18 +97,42 @@ class QuotationOrder(models.Model):
         store=True
     )
     is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
-    need_update = fields.Boolean(string='Need update', default=True)
+    need_update = fields.Boolean(string='CS Need update', default=True)
 
-    is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
-    local_currency = fields.Float(string="Local Currency", default=0.0, tracking=True)
-    local_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
-    foreign_currency = fields.Float(string='Foreign Currency', default=0.0, tracking=True)
+    purchase_process = fields.Selection(
+        [
+            ('local_purchase', 'Local'),
+            ('foreign_purchase', 'Foreign')
+        ],
+        string='Currency Type',
+        default='local_purchase',
+        required=True
+    )
+    # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
+    local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
+    local_currency_id = fields.Many2one(
+        'res.currency', string='Local Currency',
+        default=lambda self: self.env.company.currency_id, tracking=True
+    )
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+
+    @api.onchange('local_currency')
+    def onchange_local_currency(self):
+        for rec in self:
+            if rec.purchase_process == 'local_purchase':
+                continue
+            qo_line_ids = rec.qo_vender_ids
+            for line in qo_line_ids:
+                # for local currency
+                line.price_unit = line.foreign_price_unit * rec.local_currency
+                line.local_price_unit_currency_id = rec.local_currency_id.id
+                # for foreign currency
+                line.foreign_price_unit_currency_id = rec.foreign_currency_id.id
 
     @api.onchange('local_currency_id', 'foreign_currency_id')
     def get_local_and_foreign_currecy(self):
         for rec in self:
-            if not rec.is_foreign:
+            if rec.purchase_process == 'local_purchase':
                 continue
             qo_line_ids = rec.qo_vender_ids
             for line in qo_line_ids:
@@ -127,15 +151,22 @@ class QuotationOrder(models.Model):
     def onchange_rfq_id(self):
         for rec in self:
             if rec.rfq_id:
-                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'evaluation_type': a.brac_evaluation_type,}] for a in rec.rfq_id.default_evaluation_criteria_ids]
-                rec.evaluation_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'evaluation_type': a.evaluation_type,}] for a in rec.rfq_id.additional_evaluation_criteria_ids]
+                rec.evaluation_criteria_ids = [
+                    [
+                        0, 0, {'name': a.name, 'evaluation_type': a.brac_evaluation_type}
+                    ] for a in rec.rfq_id.default_evaluation_criteria_ids]
 
-                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.default_tender_criteria_ids]
-                rec.tender_submission_criteria_ids = [[0, 0, {'name': a.name,
-                                                       'tender_submission_type': a.tender_submission_type,}] for a in rec.rfq_id.brac_tender_submission_id]
+                rec.evaluation_criteria_ids = [
+                    [0, 0, {'name': a.name, 'evaluation_type': a.evaluation_type}
+                     ] for a in rec.rfq_id.additional_evaluation_criteria_ids]
+
+                rec.tender_submission_criteria_ids = [
+                    [0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
+                     ] for a in rec.rfq_id.default_tender_criteria_ids]
+
+                rec.tender_submission_criteria_ids = [
+                    [0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
+                     ] for a in rec.rfq_id.brac_tender_submission_id]
 
     @api.depends('is_create_po')
     def compute_po_count(self):
@@ -244,6 +275,7 @@ class QuotationOrder(models.Model):
                         'local_price_unit_currency_id': line.local_price_unit_currency_id.id,
                         'foreign_price_unit': line.foreign_price_unit,
                         'foreign_price_unit_currency_id': line.foreign_price_unit_currency_id.id,
+                        'foreign_price_subtotal': line.foreign_price_subtotal,
                         'uom_id': line.unit_of_measure.id,
                         'qo_id': self.id,
                         'qo_line_id': line.id,
@@ -276,10 +308,11 @@ class QuotationOrder(models.Model):
                         'product_uom_qty': line.product_qty,
                         'uom_id': line.unit_of_measure.id,
                         'price_unit': line.price_unit,
-                        'local_price_unit_currency_id': line.local_price_unit_currency_id.id,
+                        'currency_id': line.local_price_unit_currency_id.id,
                         'foreign_price_unit': line.foreign_price_unit,
                         'foreign_price_unit_currency_id': line.foreign_price_unit_currency_id.id,
-                    }) for line in self.qo_vender_ids if line.is_award is True
+                        'foreign_price_subtotal': line.foreign_price_subtotal,
+                    }) for line in self.qo_vender_ids if line.is_award
                 ]
 
             }
@@ -316,6 +349,10 @@ class QuotationOrder(models.Model):
                 'default_partner_ref': self.partner_ref,
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
+                'default_purchase_process': self.purchase_process,
+                'default_local_currency': self.local_currency,
+                'default_local_currency_id': self.local_currency_id.id,
+                'default_foreign_currency_id': self.foreign_currency_id.id,
                 'default_quotation_order_id': self.id,
                 'default_purchase_type': self.qo_vender_ids.requisition_line_id.mapped('requisition_id')[0].purchase_type,
                 'default_order_line': [(0, 0, {
@@ -326,6 +363,10 @@ class QuotationOrder(models.Model):
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit,
+                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    'foreign_currency': line.foreign_price_unit,
+                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                     'quotation_line_id': line.id,
 
@@ -415,15 +456,3 @@ class QuotationOrder(models.Model):
 
         self.need_update = False
 
-
-# class FrameworkAgreementExt(models.Model):
-#     _inherit = 'framework.agreement'
-#
-#     quotation_order_id = fields.Many2one('cs.quotation.order')
-#
-#
-# class FrameworkAgreementLine(models.Model):
-#     _inherit = 'framework.agreement.line'
-#
-#     qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-#     qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')

@@ -174,17 +174,7 @@ class FrameworkAgreement(models.Model):
             rec.is_user_approver = has_approval_access or is_erp_manager
 
     def po_generate(self):
-        """Generate Purchase Order with send context
-        """
-
-        def get_req_id(line):
-            data = next((
-                rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
-                if line.product_id.id == rfq_line.product_id.id
-            ),
-                False
-            )
-            return data
+        """Generate Purchase Order with send context"""
 
         return {
             'type': 'ir.actions.act_window',
@@ -208,6 +198,10 @@ class FrameworkAgreement(models.Model):
                     'product_qty': line.product_uom_qty - line.total_po_qty,
                     'product_uom': line.uom_id.id,
                     'price_unit': line.price_unit,
+                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    'foreign_currency': line.foreign_price_unit,
+                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                 }) for line in self.line_ids],
             }
@@ -491,6 +485,7 @@ class FrameworkAgreementLine(models.Model):
     local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
     foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
     foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+    foreign_price_subtotal = fields.Float(string='Foreign Rate Subtotal', default=0.0)
 
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')

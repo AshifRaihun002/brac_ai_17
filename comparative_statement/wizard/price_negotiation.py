@@ -29,6 +29,9 @@ class PriceNegotiation(models.TransientModel):
 
         qo_line_obj.price_unit = vals.get('new_price')
         qo_line_obj.price_subtotal = vals.get('new_price') * qo_line_obj.product_qty
+        foreign_unit_price = vals.get('new_price')/qo_line_obj.cs_quotation_order_ids.local_currency
+        qo_line_obj.foreign_price_unit = foreign_unit_price
+        qo_line_obj.foreign_price_subtotal = foreign_unit_price * qo_line_obj.product_qty
 
         return super(PriceNegotiation, self).create(vals)
 
