@@ -114,9 +114,9 @@
             <field name="paperformat_id" ref="brac_animal_profile.paperformat_milk_production_report"/>
         </record>
 
-        <!--        milk production : xl report action-->
+        <!--        milk production : Excel report action-->
          <record id="action_xl_report_milk_production" model="ir.actions.report">
-            <field name="name">Cow Milk Production XL-Report</field>
+            <field name="name">Cow Milk Production Excel-Report</field>
             <field name="model">breed.wise.production.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">brac_animal_profile.milk_production_xlsx</field>
@@ -124,6 +124,5 @@
             <field name="binding_model_id" ref="brac_animal_profile.model_milk_production_report_wizard"/>
             <field name="binding_type">report</field>
         </record>
-
     </data>
 </odoo>

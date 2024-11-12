@@ -33,9 +33,9 @@
                         </style>
                         <div class="page">
                             <t t-set="line" t-value="doc.action_fetch_data()"/>
-                            <t t-set="data" t-value="line['data']"/>
+                            <!--                            <t t-set="data" t-value="line['data']"/>-->
+                            <t t-set="data" t-value="line.get('data', [])"/>
                             <t t-set="month_data" t-value="line['month_data']"/>
-
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
                                     <h4>
@@ -61,7 +61,13 @@
                                         <!--                                        </span>-->
                                         <span class="text-capitalize">
                                             - For
-                                            <t t-esc="doc[0].requisition_type"/>
+<!--                                            <t t-esc="doc[0]._fields['requisition_type'].string"/>-->
+
+                                            <t t-set="sr_type_selection" t-value="doc[0]._fields['requisition_type']"/>
+                                            <t t-set="sr_dict" t-value="dict(sr_type_selection.selection)"/>
+                                            <t t-set="sr_type_key" t-value="doc[0].requisition_type"/>
+                                            <t t-set="sr_level" t-value="sr_dict.get(sr_type_key, '')"/>
+                                            <t t-esc="sr_level"/>
                                             <!--  <t t-esc="o.date_from.strftime('%G')"/>-->
                                         </span>
                                     </h5>
@@ -82,29 +88,44 @@
 
 
                             <div class="row mt-4">
-                                <table class="table">
+                                <table class="table table-bordered">
                                     <thead>
-                                        <tr>
-                                            <th rowspan="2" class="text-break">Serial No</th>
-                                            <th rowspan="2" class="text-break">Zone</th>
-                                            <th rowspan="2" class="text-break">Region</th>
-                                            <th rowspan="2" class="text-break">ASC Name</th>
-                                            <th rowspan="2" class="text-break">AISP Name</th>
-                                            <th rowspan="2" class="text-break">AISP ID</th>
-                                            <th rowspan="2" class="text-break">Product Name</th>
+                                        <tr valign="middle">
+                                            <th rowspan="3" class="text-wrap">Serial No</th>
+                                            <th rowspan="3" class="text-wrap">Zone</th>
+                                            <th rowspan="3" class="text-wrap">Region</th>
+                                            <th rowspan="3" class="text-wrap">ASC Name</th>
+                                            <t t-if="docs[0].requisition_type == 'material_saleable'">
+                                                <th rowspan="3" class="text-wrap">AISP Name</th>
+                                                <th rowspan="3" class="text-wrap">AISP ID</th>
+                                            </t>
+                                            <th rowspan="3" class="text-wrap">Product Name</th>
                                             <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
-                                                <th t-att-colspan="len(month_week_pack[1])" class="text-center">
+                                                <th t-attf-colspan="{{ len(month_week_pack[1]) * 3 if docs[0].requisition_type == 'semen_requisition' else len(month_week_pack[1]) * 2}}"
+                                                    class="text-center text-capitalize">
                                                     <t t-esc="month_week_pack[0]"/>
                                                 </th>
                                             </t>
-<!--                                            <th rowspan="2" class="text-break">Remarks</th>-->
+                                            <!--                                            <th rowspan="2" class="text-wrap">Remarks</th>-->
                                         </tr>
                                         <tr>
                                             <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
                                                 <t t-foreach="month_week_pack[1]" t-as="weeks_list">
-                                                    <th class="text-center">
+                                                    <th class="text-center"
+                                                        t-attf-colspan="{{ 3 if docs[0].requisition_type == 'semen_requisition' else 2 }}">
                                                         <t t-esc="weeks_list"/>
                                                     </th>
+                                                </t>
+                                            </t>
+                                        </tr>
+                                        <tr>
+                                            <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
+                                                <t t-foreach="month_week_pack[1]" t-as="weeks_list">
+                                                    <th class="text-center text-wrap">Requisition Quantity</th>
+                                                    <t t-if="docs[0].requisition_type == 'semen_requisition'">
+                                                        <th class="text-center text-wrap">Distribution Quantity</th>
+                                                    </t>
+                                                    <th class="text-center text-wrap">Received Quantity</th>
                                                 </t>
                                             </t>
                                         </tr>
@@ -112,46 +133,64 @@
                                     </thead>
                                     <tbody>
                                         <!-- Product-wise weekly sales data -->
-                                        <t t-foreach="line['data']" t-as="so_line">
+                                        <t t-foreach="line.get('data', [])" t-as="so_line">
                                             <tr>
                                                 <td>
                                                     <t t-esc="so_line['serial_no']"/>
                                                 </td>
-                                                <td class="text-break">
+                                                <td class="text-wrap">
                                                     <t t-esc="so_line['zone']"/>
                                                 </td>
                                                 <td>
                                                     <t t-esc="so_line['region']"/>
                                                 </td>
-                                                <td class="text-break">
+                                                <td class="text-wrap">
                                                     <t t-esc="so_line['asc_name']"/>
                                                 </td>
-                                                <td class="text-break">
-                                                    <t t-esc="so_line['aisp_name']"/>
-                                                </td>
-                                                <td>
-                                                    <t t-esc="so_line['aisp_id']"/>
-                                                </td>
-                                                <td class="text-break">
+                                                <t t-if="docs[0].requisition_type == 'material_saleable'">
+                                                    <td class="text-wrap">
+                                                        <t t-esc="so_line['aisp_name']"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="so_line['aisp_id']"/>
+                                                    </td>
+                                                </t>
+                                                <td class="text-wrap">
                                                     <t t-esc="so_line['product_name']"/>
                                                 </td>
 
                                                 <!-- Show quantity for each week -->
                                                 <t t-foreach="line['month_data'].items()" t-as="month_week_pack">
                                                     <t t-foreach="month_week_pack[1]" t-as="weeks_list">
-                                                        <td class="text-center">
-                                                            <t t-if="month_week_pack[0] == so_line['month']">
-                                                                <t t-esc="so_line['product_qty'] if so_line['week'] == weeks_list else 0"/>
-                                                            </t>
-                                                            <t t-else="">
-                                                                <span>0</span>
-                                                            </t>
+                                                        <td class="text-end">
+                                                            <!--  <t t-if="month_week_pack[0] == so_line['month']">-->
+                                                            <!--  <t t-esc="so_line['product_qty'] if so_line['week'] == weeks_list else 0"/>-->
+
+                                                            <t t-set="product_qty"
+                                                               t-value="month_week_pack[0] + '_' + weeks_list + '_product_qty'"/>
+                                                            <t t-esc="so_line.get(product_qty,  0)"/>
+                                                            <!--    </t>-->
                                                         </td>
+
+                                                        <t t-if="docs[0].requisition_type == 'semen_requisition'">
+                                                            <td class="text-end">
+                                                                <t t-set="distributed_qty"
+                                                                   t-value="month_week_pack[0] + '_' + weeks_list + '_distributed_qty'"/>
+                                                                <t t-esc="so_line.get(distributed_qty,  0)"/>
+                                                            </td>
+                                                        </t>
+
+                                                        <td class="text-end">
+                                                            <t t-set="received_qty"
+                                                               t-value="month_week_pack[0] + '_' + weeks_list + '_received_qty'"/>
+                                                            <t t-esc="so_line.get(received_qty,  0)"/>
+                                                        </td>
+
                                                     </t>
                                                 </t>
-<!--                                                <td class="text-break">-->
-<!--                                                    <t t-esc="line['remarks']"/>-->
-<!--                                                </td>-->
+                                                <!--                                                <td class="text-wrap">-->
+                                                <!--                                                    <t t-esc="line['remarks']"/>-->
+                                                <!--                                                </td>-->
                                             </tr>
                                         </t>
                                         <!--                                        <tr class="fw-bold">-->
@@ -288,12 +327,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
-            <field name="margin_bottom">18</field>
+            <field name="margin_top">30</field>
+            <field name="margin_bottom">30</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
+            <field name="header_spacing">26</field>
             <field name="dpi">90</field>
         </record>
 

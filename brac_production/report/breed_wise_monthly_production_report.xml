@@ -150,7 +150,7 @@
 
         <!--        breed : xl(month_daily) report action-->
          <record id="action_xl_breed_production_report" model="ir.actions.report">
-            <field name="name">Breed wise Monthly/Daily Production XL-Report</field>
+            <field name="name">Breed wise Monthly/Daily Production Excel-Report</field>
             <field name="model">breed.wise.production.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">brac_production.breed_wise_production_report_xlsx</field>

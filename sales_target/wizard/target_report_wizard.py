@@ -230,7 +230,7 @@ class SalesTargetWizard(models.TransientModel):
                 for month_int in selected_months_numbers:
                     month_name = calendar.month_name[int(month_int)].lower()
                     len_of_weeks[month_name] = 0
-                    week_names = ['week1', 'week2', 'week3', 'week4','week5']
+                    week_names = ['week1', 'week2', 'week3', 'week4', 'week5']
                     default_week_data_list = [
                         {f"{week}_target": 0.0, f"{week}_achieve": 0.0,
                          f"{week}_percentage": 0.0}

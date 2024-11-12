@@ -90,7 +90,7 @@
                                             <th rowspan="3" class="text-wrap" valign="middle">ASC Name</th>
                                             <th rowspan="3" class="text-wrap" valign="middle">AISP Name</th>
                                             <th rowspan="3" class="text-wrap" valign="middle">AISP ID</th>
-                                            <th rowspan="3" class="text-wrap" valign="middle">Product Name</th>
+<!--                                            <th rowspan="3" class="text-wrap" valign="middle">Product Name</th>-->
                                             <t t-foreach="month_index.items()" t-as="m_w_pack">
                                                 <th t-att-colspan="len(m_w_pack[1]) * 2" class="text-center">
                                                     <t t-esc="m_w_pack[0]"/>
@@ -165,18 +165,18 @@
                                                 <td>
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-                                                <td class="text-wrap">
-                                                    <t t-esc="so_line['product_name']"/>
-                                                </td>
+<!--                                                <td class="text-wrap">-->
+<!--                                                    <t t-esc="so_line['product_name']"/>-->
+<!--                                                </td>-->
 
                                                 <t t-foreach="month_index.items()" t-as="m_w_pack">
                                                     <t t-foreach="m_w_pack[1]" t-as="w_k">
                                                         <t t-set="w_qty_amount_dict" t-value="m_w_pack[0] + '_' + w_k"/>
-                                                        <td>
+                                                        <td class="text-end">
                                                             <t t-esc="so_line.get(w_qty_amount_dict, {}).get('product_qty', 0)"/>
                                                         </td>
-                                                        <td>
-                                                            <t t-esc="so_line.get(w_qty_amount_dict, {}).get('product_qty', 0)"/>
+                                                        <td class="text-end">
+                                                            <t t-esc="so_line.get(w_qty_amount_dict, {}).get('sale_amount', 0)"/>
                                                         </td>
                                                     </t>
                                                 </t>
@@ -317,12 +317,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
+            <field name="margin_top">30</field>
             <field name="margin_bottom">18</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
+            <field name="header_spacing">26</field>
             <field name="dpi">90</field>
         </record>
 
@@ -341,7 +341,7 @@
 
         <!--    for excel: SO(weekly)-->
         <record id="brac_sales_order_weekly_report_xl_action" model="ir.actions.report">
-            <field name="name">Sales Excel-Report</field>
+            <field name="name">Sales Weekly Excel-Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">sales_requisition.weekly_sales_order_xlsx</field>

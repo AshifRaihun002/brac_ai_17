@@ -40,7 +40,7 @@ class ThanaInherit(models.Model):
     _description = 'Thana or Upazila configuration in roadmap_conf'
 
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)',
-                               domain='[("district_id", "=", district_id)]',compute='_compute_ascs')
+                               domain='[("district_id", "=", district_id)]', compute='_compute_ascs')
 
     def _compute_ascs(self):
         for record in self:
@@ -83,7 +83,7 @@ class AreaSalesCenter(models.Model):
     # sales_days_ids = fields.Many2many('misl.sale.day', string='Sales Days')
     # Computed fields
     number_of_ln2 = fields.Integer(string='Number of LN2 container', compute='_compute_ln2', readonly=True)
-    number_of_ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', compute='_compute_ln2', readonly=True)
+    ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', default=0)
     # number_of_ln2 = fields.Integer(string='Number of LN2')
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',

@@ -51,7 +51,7 @@
 
     <menuitem id="menu_advance_wizard"
               name="Generate Advance Report"
-              parent="menu_advance_root"
+              parent="sale.menu_sale_report"
               action="action_advance_wizard"
               sequence="20"/>
 </odoo>
