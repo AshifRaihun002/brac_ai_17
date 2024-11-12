@@ -36,6 +36,8 @@
                             <t t-set="data" t-value="line['data']"/>
                             <t t-set="month_data" t-value="line['month_data']"/>
 
+                            <!--                            data_duplicate_check:<t t-esc="data"/>-->
+
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center" style="font-weight: bold !important;">
                                     <h4>
@@ -90,9 +92,11 @@
                                             <th rowspan="2" style="text-align: center;" valign="middle">Name of ASC</th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Name of Region
                                             </th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP
-                                            </th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">AISP ID</th>
+                                            <t t-if="docs[0].requisition_type == 'material_saleable'">
+                                                <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP
+                                                </th>
+                                                <th rowspan="2" style="text-align: center;" valign="middle">AISP ID</th>
+                                            </t>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Product Name
                                             </th>
 
@@ -117,18 +121,20 @@
                                         </tr>
                                         <tr class="text-center">
                                             <t t-foreach="line['month_data']" t-as="month_line">
-                                                <th>Requisition Quantity</th>
-                                                <th>Received Quantity</th>
+                                                <th class="text-wrap">Requisition Quantity</th>
                                                 <t t-if="docs[0].requisition_type == 'semen_requisition'">
-                                                    <th>Distribution Quantity</th>
+                                                    <th class="text-wrap">Distribution Quantity</th>
                                                 </t>
+                                                <th class="text-wrap">Received Quantity</th>
                                             </t>
                                         </tr>
 
                                     </thead>
 
                                     <tbody style="text-align: left;">
+                                        <!--                                        <t t-set="seen_values" t-value="[]"/>-->
                                         <t t-foreach="line['data']" t-as="so_line">
+                                            <!--                                            <t t-if="so_line['serial_no'] not in seen_values">-->
                                             <tr>
                                                 <td class="text-center">
                                                     <t t-if="so_line['serial_no']">
@@ -142,56 +148,69 @@
                                                 <td class="text-center">
                                                     <t t-esc="so_line['region']"/>
                                                 </td>
-                                                <td class="text-center">
-                                                    <t t-esc="so_line['aisp_name']"/>
-                                                </td>
-                                                <td class="text-center">
-                                                    <t t-esc="so_line['aisp_id']"/>
-                                                </td>
+                                                <t t-if="docs[0].requisition_type == material_saleable">
+                                                    <td class="text-center">
+                                                        <t t-esc="so_line['aisp_name']"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="so_line['aisp_id']"/>
+                                                    </td>
+                                                </t>
                                                 <td class="text-center text-wrap">
                                                     <t t-esc="so_line['product_name']"/>
                                                 </td>
 
                                                 <t t-foreach="line['month_data']" t-as="month_name">
                                                     <td class="text-end">
-                                                        <t t-if="month_name == so_line['month']">
-                                                            <t t-esc="so_line.get('product_qty', 0)"/>
-                                                        </t>
-                                                        <!-- when not in month line (product wise): set 0-->
-                                                        <t t-if="month_name != so_line['month']">
-                                                            <t t-set="product_qty" t-value="0"/>
-                                                            <t t-esc="product_qty"/>
-                                                        </t>
-                                                    </td>
+                                                        <!--                                                            <t t-if="month_name == so_line['month']">-->
+                                                        <t t-set="product_qty"
+                                                           t-value="month_name + '_product_qty'"/>
+                                                        <t t-esc="so_line.get(product_qty, 0)"/>
+                                                        <!--                                                            </t>-->
 
-                                                    <td class="text-end">
-                                                        <t t-if="month_name == so_line['month']">
-                                                            <t t-esc="so_line.get('received_qty', 0)"/>
-                                                        </t>
                                                         <!-- when not in month line (product wise): set 0-->
-                                                        <t t-if="month_name != so_line['month']">
-                                                            <t t-set="received_qty" t-value="0"/>
-                                                            <t t-esc="received_qty"/>
-                                                        </t>
+                                                        <!--                                                            <t t-if="month_name != so_line['month']">-->
+                                                        <!--                                                                <t t-set="product_qty" t-value="0"/>-->
+                                                        <!--                                                                <t t-esc="product_qty"/>-->
+                                                        <!--                                                            </t>-->
                                                     </td>
 
                                                     <t t-if="docs[0].requisition_type == 'semen_requisition'">
                                                         <td class="text-end">
-                                                            <t t-if="month_name == so_line['month']">
-                                                                <t t-esc="so_line.get('distributed_qty', 0)"/>
-                                                            </t>
+                                                            <!--                                                                <t t-if="month_name == so_line['month']">-->
+                                                            <t t-set="distributed_qty"
+                                                               t-value="month_name + '_distributed_qty'"/>
+                                                            <t t-esc="so_line.get(distributed_qty, 0)"/>
+                                                            <!--                                                                </t>-->
+
                                                             <!-- when not in month line (product wise): set 0-->
-                                                            <t t-if="month_name != so_line['month']">
-                                                                <t t-set="distributed_qty" t-value="0"/>
-                                                                <t t-esc="distributed_qty"/>
-                                                            </t>
+                                                            <!--                                                                <t t-if="month_name != so_line['month']">-->
+                                                            <!--                                                                    <t t-set="distributed_qty" t-value="0"/>-->
+                                                            <!--                                                                    <t t-esc="distributed_qty"/>-->
+                                                            <!--                                                                </t>-->
                                                         </td>
                                                     </t>
+
+                                                    <td class="text-end">
+                                                        <!--                                                            <t t-if="month_name == so_line['month']">-->
+                                                        <t t-set="received_qty"
+                                                           t-value="month_name + '_received_qty'"/>
+                                                        <t t-esc="so_line.get(received_qty, 0)"/>
+                                                        <!--                                                            </t>-->
+                                                        <!-- when not in month line (product wise): set 0-->
+                                                        <!--                                                            <t t-if="month_name != so_line['month']">-->
+                                                        <!--                                                                <t t-set="received_qty" t-value="0"/>-->
+                                                        <!--                                                                <t t-esc="received_qty"/>-->
+                                                        <!--                                                            </t>-->
+                                                    </td>
+
                                                 </t>
                                                 <td class="text-center">
                                                     <t t-esc="line['remarks']"/>
                                                 </td>
+                                                <!--                                                    <t t-set="seen_values" t-value="seen_values + [so_line['serial_no']]"/>-->
                                             </tr>
+                                            <!--                                            </t>-->
                                         </t>
                                         <!--                                        <tr>-->
                                         <!--                                            <td class="text-end fw-bold" colspan="6">Total</td>-->

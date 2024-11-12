@@ -41,8 +41,9 @@ class MonthlySalesXlsx(models.AbstractModel):
         col_idx = 6
         # Loop through month data and create the columns dynamically
         for month in sales_data['month_data']:
+            month_name_only = month.split('_')
             # merge_col_size = 3 if requisition_type == 'semen_requisition' else 2
-            sheet.merge_range(0, col_idx, 0, col_idx+1, month.capitalize(), bold)
+            sheet.merge_range(0, col_idx, 0, col_idx+1,  month_name_only[0].capitalize(), bold)
 
             sheet.write(1, col_idx, "Requisition Quantity", bold)
             sheet.write(1, col_idx + 1, "Received Quantity", bold)

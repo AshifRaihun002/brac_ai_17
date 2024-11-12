@@ -9,4 +9,4 @@ from . import detailed_brac_sales_wizard_xl_report
 from . import distribution_wizard
 from . import damage_replace_report_xl
 from . import ln2_transfer_wizard
-from . import monthly_sales_requisition_excel_report
+# from . import monthly_sales_requisition_excel_report
