@@ -264,15 +264,13 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                 months_dict[month_name] = list(weeks.keys())
                                 for week_num, product_qty in weeks.items():
                                     row.update({
-                                        'month': month_name,
-                                        'week': week_num,
                                         f'{month_name}_{week_num}_product_qty': product_qty[0],
                                         f'{month_name}_{week_num}_stock_qty': product_qty[1],
                                         f'{month_name}_{week_num}_received_qty': product_qty[2],
                                         f'{month_name}_{week_num}_distributed_qty': product_qty[3]
                                     })
-                                    final_report_data.append(row)
-                                    serial_no += 1
+                            final_report_data.append(row)
+                            serial_no += 1
         else:
             for zone, region_data in monthly_totals.items():
                 for region, asc_data in region_data.items():
@@ -291,7 +289,6 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                 x = 0
                                 months_dict.update({month_name: month_name})
                                 row.update({
-                                    'month': month_name,
 
                                     f'{month_name}_product_qty': product_qty[0],
                                     f'{month_name}_stock_qty': product_qty[1],
@@ -299,9 +296,9 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                     f'{month_name}_distributed_qty': product_qty[3]
                                 })
                                 x += product_qty[0]
-                                final_report_data.append(row)
-                                serial_no += 1
-                                row.update({month_name: x})
+                            final_report_data.append(row)
+                            serial_no += 1
+                            row.update({month_name: x})
         return {
             'data': final_report_data,
             'from_date': self.from_date,
