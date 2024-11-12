@@ -26,7 +26,7 @@
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->
                     <field name="district_id" class="o_address_state" placeholder="District"
-                           options="{'no_quick_create': True}" readonly="1"/>
+                           options="{'no_quick_create': True}"/>
                     <field name="thana_id" class="o_address_state" placeholder="Thana/Upazila"
                            options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]"/>
                     <field name="union_id" class="o_address_state" placeholder="Union"
