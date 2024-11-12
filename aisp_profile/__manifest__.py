@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.19',
+    'version': '17.0.0.20',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'sale', 'roadmap_conf', 'area_sales_center', 'sale_management', 'hr',
@@ -26,6 +26,7 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'security/security.xml',
         'data/ir_sequence_data.xml',
+        'data/ir_cron_data.xml',
 
         'views/views.xml',
         'views/inherit_asc_view.xml',

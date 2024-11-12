@@ -46,7 +46,7 @@ class AISP(models.Model):
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
     father_name = fields.Char(string=r"Father's/Husband's Name")
     mother_name = fields.Char(string="Mother Name")
-    date_of_birth = fields.Datetime(string='Date of Birth')
+    date_of_birth = fields.Date(string='Date of Birth')
     village = fields.Char(string="Village Name")
     blood_group = fields.Selection([
         ('a+', 'A+'),
@@ -152,9 +152,8 @@ class AISP(models.Model):
     approval_history_line_ids = fields.One2many('aisp.activation.approval.history', 'aisp_id',
                                                 string="Approval History")
 
-    is_buffer_day_ended = fields.Boolean(string='is_buffer_day_ended', default=False, compute='_compute_sale_date')
     is_inactive_mail_sent = fields.Boolean(string='is_inactive_mail_sent', default=False)
-    can_edit_aisp = fields.Boolean(string='Can edit aisp', default=False, compute='_has_edit_permission')
+    can_edit_aisp = fields.Boolean(string='Can edit aisp', default=True, compute='_has_edit_permission')
 
     def _has_edit_permission(self):
         for rec in self:
@@ -230,7 +229,33 @@ class AISP(models.Model):
         # Loop over each record and send email
         for record in self:
             # Send email for each record
-            template.send_mail(record.id, force_send=True)
+            email_receivers = []
+            if record.asc_id.asm_id.work_email:
+                email_receivers.append(record.asc_id.asm_id.work_email)
+            if record.region_id.rsm_id.work_email:
+                email_receivers.append(record.region_id.rsm_id.work_email)
+            if email_receivers:
+                template.send_mail(record.id,
+                                   email_values={
+                                       'email_to': ','.join(email_receivers),
+                                       'email_from': self.env.user.email if self.env.user.email else self.env.company.email,
+                                       'subject': "AISP Account Inactive",
+                                       'body_html': Markup(
+                                           f"""This is to inform you that the following Artificial Insemination Service Provider (AISP) will be
+                                                inactivated within the next week.
+                                                <br/><br/>
+                                                <strong>AISP Name:</strong> {record.name}<br/>
+                                                <strong>AISP ID:</strong> {record.aisp_id}<br/>
+                                                Please take necessary steps regarding this inactivation.
+                                                <br/><br/>
+                                                Thank you for your attention to this matter.
+                                                <br/><br/>
+                                                Warm Regards,<br/>
+                                                <strong>{self.company_id.name}</strong>
+                                    """
+                                       ),
+                                   },
+                                   force_send=True)
 
     @api.onchange('is_aisp', 'is_customer')
     def _onchange_is_customer(self):
@@ -321,19 +346,40 @@ class AISP(models.Model):
             'target': 'new',
             'context': {
                 'default_aisp_id': self.id,
+                'default_aisp_status': self.aisp_status,
             },
         }
 
+    def action_inactive_aisp(self):
+        for rec in self.env['res.partner'].search([('is_aisp', '=', True), ('aisp_status', '=', 'active')]):
+            if rec.is_aisp:
+                sale_order_obj = self.env['sale.order'].sudo()
+                buffer_days = self.env['ir.config_parameter'].sudo().get_param(
+                    'aisp_profile.inactive_buffer_days')
+                if buffer_days:
+                    last_sale_order = sale_order_obj.search(
+                        [('partner_id', '=', rec.id), ('state', 'in', ('sale', 'done'))],  # Replace 'partner_id' with the appropriate field
+                        order='date_order desc',
+                        limit=1
+                    )
+                    if not rec.is_inactive_mail_sent and last_sale_order and (
+                            fields.date.today() - last_sale_order.date_order.date()).days >= int(buffer_days) - 7:
+                        rec.send_inactivation_email()
+                        rec.is_inactive_mail_sent = True
+                    if last_sale_order and (fields.date.today() - last_sale_order.date_order.date()).days >= int(
+                            buffer_days):
+                        rec.aisp_status = 'inactive'
+                        rec.date_of_discontinuation = fields.Date.today()
+
     def _compute_sale_date(self):
         sale_order_obj = self.env['sale.order'].sudo()
-        buffer_days = self.env['ir.config_parameter'].sudo().get_param(
-            'aisp_profile.inactive_buffer_days')
-        if not buffer_days:
-            raise UserError(_('No buffer days for aisp is configured'))
+
         for record in self:
             # Get the first sale date
-            if not record.is_aisp:
-                continue
+            if not record.is_aisp or not record.is_customer:
+                record.first_sale_date = False
+                record.last_sale_date = False
+                record.date_of_joining = False
             first_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ['sale', 'sent'])],
                 # Replace 'partner_id' with the appropriate field
@@ -344,16 +390,11 @@ class AISP(models.Model):
             record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
             # Get the last sale date
             last_sale_order = sale_order_obj.search(
-                [('partner_id', '=', record.id)],  # Replace 'partner_id' with the appropriate field
+                [('partner_id', '=', record.id), ('state', 'in', ('sale', 'done'))],  # Replace 'partner_id' with the appropriate field
                 order='date_order desc',
                 limit=1
             )
             record.last_sale_date = last_sale_order.date_order if last_sale_order else False
-            if not record.is_inactive_mail_sent and last_sale_order and (
-                    fields.date.today() - last_sale_order.date_order.date()).days == int(buffer_days) - 7:
-                record.send_inactivation_email()
-            if last_sale_order and (fields.date.today() - last_sale_order.date_order.date()).days >= int(buffer_days):
-                record.aisp_status = 'inactive'
 
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')

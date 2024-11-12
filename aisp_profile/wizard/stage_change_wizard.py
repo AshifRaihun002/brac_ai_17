@@ -36,18 +36,23 @@ class StageChangeWizardAISP(models.TransientModel):
         if not self.aisp_status:
             raise UserError(_('Please select a stage.'))
 
+        if self.aisp_status == self.aisp_id.aisp_status:
+            raise UserError(_('The AISP is already in {} stage'.format(dict(self._fields['aisp_status'].selection).get(self.aisp_status))))
+
         if self.aisp_status != 'active' and not self.discontinuation_reason:
             raise UserError(_('Please provide a Discontinuation'))
         if self.aisp_status != 'active':
             # Update the context to pass the discontinuation_reason to the write method
-            self = self.with_context(discontinuation_reason=self.discontinuation_reason)
+            self.aisp_id.discontinuation_reason = self.discontinuation_reason
             if self.discontinuation_reason == 'other':
-                self = self.with_context(discontinuation_note=self.discontinuation_note)
+                self.aisp_id.discontinuation_note = self.discontinuation_note
         else:
-            if not all(self.aisp_id.training_date_from, self.aisp_id.training_date_to,
+            if not all([self.aisp_id.training_date_from, self.aisp_id.training_date_to,
                        self.aisp_id.training_institution, self.aisp_id.internship_date_from,
-                       self.aisp_id.internship_date_to):
+                       self.aisp_id.internship_date_to]):
                 raise UserError(_('Please provide training and internship details'))
 
         self.aisp_id.aisp_status = self.aisp_status
+        if self.aisp_status == 'active':
+            self.aisp_id.is_inactive_mail_sent = False
         return {'type': 'ir.actions.act_window_close'}
