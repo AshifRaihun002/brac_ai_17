@@ -14,11 +14,11 @@ class SaleOrder(models.Model):
     zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
 
     week_number = fields.Selection([
-        ('week_1', 1),
-        ('week_2', 2),
-        ('week_3', 3),
-        ('week_4', 4),
-        ('week_5', 5)], string='week_number', compute='_calculate_week_number', store=True)
+        ('week1', 1),
+        ('week2', 2),
+        ('week3', 3),
+        ('week4', 4),
+        ('week5', 5)], string='week_number', compute='_calculate_week_number', store=True)
     month_number = fields.Integer(string='Month number', compute='_calculate_week_number', store=True)
 
     @api.depends('date_order', 'asc_id', 'asc_id.sales_day')
@@ -78,10 +78,10 @@ class SaleReportInherit(models.Model):
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', help="Area Sales Center(ASC)",
                              readonly=True)
-    district_id = fields.Many2one('misl.district', string='Region', related='asc_id.district_id', store=True)
-    region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
-    zone_id = fields.Many2one('misl.zone', string='Zone', readonly=True)
+    district_id = fields.Many2one('misl.district', string='District')
+    region_id = fields.Many2one('misl.region', string='Region')
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
+    zone_id = fields.Many2one('misl.zone', string='Zone')
 
     def _select_additional_fields(self):
         res = super()._select_additional_fields()
