@@ -117,42 +117,40 @@
                                 <thead class="text-center" style="font-weight: bold; color: #d11b94">
                                     <tr style="border: 1px solid black;">
                                         <th style="border: 1px solid black;">SL</th>
-                                        <th style="border: 1px solid black;">Sale Order</th>
-                                        <th style="border: 1px solid black;">Invoice</th>
+                                        <th style="border: 1px solid black;">Description</th>
+                                        <th style="border: 1px solid black;">Specification</th>
+                                        <th style="border: 1px solid black;">Unit Price</th>
+                                        <th style="border: 1px solid black;">Quantity</th>
                                         <th style="border: 1px solid black;">Amount (Tk)</th>
-                                        <th style="border: 1px solid black;">Adjustment Date</th>
-                                        <th style="border: 1px solid black;">Invoice Status</th>
                                     </tr>
                                 </thead>
                                 <tbody style="border: 1px solid black;">
-                                    <t t-foreach="o.adjustment_lines" t-as="line">
-                                        <tr style="border: 1px solid black;">
-                                            <td class="text-center" style="border: 1px solid black;">
-                                                <t t-esc="line_index + 1"/>
-                                            </td>
-                                            <td style="border: 1px solid black;">
-                                                <t t-esc="line[0].sale_order_ids.name"/>
-                                            </td>
-                                            <td style="border: 1px solid black;">
-                                                <t t-esc="line.invoice_id.name"/>
-                                            </td>
-                                            <td class="text-center" style="border: 1px solid black;">
-                                                <t t-esc="line.amount"/>
-                                            </td>
-                                            <td class="text-center" style="border: 1px solid black;">
-                                                <t t-esc="line.adjustment_date"/>
-                                            </td>
-                                            <td class="text-center" style="border: 1px solid black;">
-                                                <t t-esc="line.invoice_state"/>
-                                            </td>
-                                        </tr>
-                                    </t>
+
+                                    <tr style="border: 1px solid black;">
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <t t-esc="1"/>
+                                        </td>
+                                        <td style="border: 1px solid black;">
+                                            <span>Advance</span>
+                                        </td>
+                                        <td style="border: 1px solid black;">
+                                        </td>
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <t t-esc="o.advance_received"/>
+                                        </td>
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <span>1</span>
+                                        </td>
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <t t-esc="o.advance_received"/>
+                                        </td>
+                                    </tr>
                                     <tr style="border: 1px solid black;">
                                         <td colspan="3" class="text-end" style="border: 1px solid black;">
                                             Invoice Total
                                         </td>
                                         <td class="text-end" style="border: 1px solid black;">
-                                            <t t-esc="sum(o.adjustment_lines.mapped('amount'))"/>
+                                            <t t-esc="o.advance_received"/>
                                         </td>
                                         <td>
 
