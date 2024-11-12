@@ -43,13 +43,17 @@ class MonthlySalesXlsx(models.AbstractModel):
         for month in sales_data['month_data']:
             month_name_only = month.split('_')
             # merge_col_size = 3 if requisition_type == 'semen_requisition' else 2
-            sheet.merge_range(0, col_idx, 0, col_idx+1,  month_name_only[0].capitalize(), bold)
+            sheet.merge_range(0, col_idx, 0, col_idx+2 if requisition_type == 'semen_requisition' else col_idx+1,  month_name_only[0].capitalize(), bold)
 
             sheet.write(1, col_idx, "Requisition Quantity", bold)
-            sheet.write(1, col_idx + 1, "Received Quantity", bold)
             if requisition_type == 'semen_requisition':  # Only add Distribution Quantity for semen_requisition
-                sheet.write(1, col_idx + 2, "Distribution Quantity", bold)
-            col_idx += 3 if requisition_type == 'semen_requisition' else 2
+                sheet.write(1, col_idx + 1, "Distribution Quantity", bold)
+                col_idx += 2
+            else:
+                col_idx += 1
+
+            sheet.write(1, col_idx, "Received Quantity", bold)
+            col_idx += 1
 
         # Write the sales data
         row = 2
@@ -63,36 +67,25 @@ class MonthlySalesXlsx(models.AbstractModel):
 
             col_idx = 6
             for month_name in sales_data['month_data']:
-                if month_name == line['month']:
-                    sheet.write(row, col_idx, line.get('product_qty', 0), money)
-                    sheet.write(row, col_idx + 1, line.get('received_qty', 0), money)
+                product_qty = f'{month_name}_product_qty'
+                distributed_qty = f'{month_name}_distributed_qty'
+                received_qty = f'{month_name}_received_qty'
 
-                    # If it's a 'semen_requisition', write Distribution Quantity as well
-                    if requisition_type == 'semen_requisition':
-                        sheet.write(row, col_idx + 2, line.get('distributed_qty', 0), money)
-                        col_idx += 3
-                    else:
-                        col_idx += 2
+                sheet.write(row, col_idx, line.get(product_qty, 0), money)
+                if requisition_type == 'semen_requisition':
+                    sheet.write(row, col_idx + 1, line.get(distributed_qty, 0), money)
+                    col_idx += 2
                 else:
-                    product_qty = 0
-                    received_qty = 0
-                    distributed_qty = 0
+                    col_idx += 1
 
-                    sheet.write(row, col_idx, product_qty, money)
-                    sheet.write(row, col_idx + 1, received_qty, money)
-
-                    if requisition_type == 'semen_requisition':
-                        sheet.write(row, col_idx + 2, distributed_qty, money)
-                        col_idx += 3
-                    else:
-                        col_idx += 2
-
+                sheet.write(row, col_idx, line.get(received_qty, 0), money)
+                col_idx += 1
             row += 1
 
         # Set row and column widths for readability
-        for row_num in range(row):
+        for row_num in range(row+1):
             sheet.set_row(row_num, 30)
 
         # Set column widths dynamically
-        for col_num in range(col_idx):
+        for col_num in range(col_idx+1):
             sheet.set_column(col_num, col_num, 15 if col_num >= 6 else 10)

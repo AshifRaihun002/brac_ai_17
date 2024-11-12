@@ -37,7 +37,7 @@
 <!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                     <button name="preview_pdf_report" string="Preview Report" type="object" class="btn-secondary"/>
                     <button name="print_pdf_report" string="Print Report" type="object" class="btn-info"/>
-<!--                    <button name="download_sr_excel_report" string="Download Excel- Report" type="object" class="btn-warning"/>-->
+                    <button name="download_sr_excel_report" string="Download Excel- Report" type="object" class="btn-warning"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
