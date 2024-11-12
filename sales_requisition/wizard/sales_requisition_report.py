@@ -295,10 +295,10 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                     f'{month_name}_received_qty': product_qty[2],
                                     f'{month_name}_distributed_qty': product_qty[3]
                                 })
-                                x += product_qty[0]
+                                # x += product_qty[0]
+                                # row.update({month_name: x})
                             final_report_data.append(row)
                             serial_no += 1
-                            row.update({month_name: x})
         return {
             'data': final_report_data,
             'from_date': self.from_date,
