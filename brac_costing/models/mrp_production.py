@@ -16,8 +16,8 @@ class MrpProductionCosting(models.Model):
         cost_lines = []
         for line in self.bom_id.cost_lines:
             cost_lines.append((0, 0, {
-                'name': line.name or 'equal split',
-                'split_method': line.split_method or 'equal',
+                'name': line.name or 'BY Quantity',
+                'split_method': line.split_method or 'by_quantity',
                 'price_unit': line.price_unit * self.product_qty or 5.0,
                 'account_id': line.account_id.id,
                 'product_id': line.product_id.id
