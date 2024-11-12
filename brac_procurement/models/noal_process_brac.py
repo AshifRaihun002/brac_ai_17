@@ -64,6 +64,15 @@ class NotificationAwardLetter(models.Model):
     grand_total_percentage = fields.Float(string="Grand Total Percentage")
     assign_employee_id = fields.Many2one('hr.employee', string="Assign Person")
 
+    @api.onchange('default_percentage')
+    def onchange_default_percentage(self):
+        self.ensure_one()
+        if not self.default_percentage:
+            self.percentage = 0.0
+            self.grand_total_percentage = 0.0
+        else:
+            self.percentage = 5.0
+
     def _get_grand_tatal_amount(self):
         for rec in self:
             rec.grand_total = sum(line.grand_total for line in rec.line_ids)

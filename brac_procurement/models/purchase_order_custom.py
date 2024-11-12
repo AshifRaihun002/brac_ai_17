@@ -111,13 +111,14 @@ class PurchaseOrder(models.Model):
     )
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
-    @api.onchange('local_currency_id', 'foreign_currency_id')
+    @api.onchange('local_currency', 'local_currency_id', 'foreign_currency_id')
     def get_local_and_foreign_currecy(self):
         for rec in self:
             if rec.purchase_process == 'local_purchase':
                 continue
             for line in rec.order_line:
                 # for local currency
+                line.price_unit = line.foreign_currency * rec.local_currency
                 line.local_currency_id = rec.local_currency_id.id
                 # for foreign currency
                 line.foreign_currency_id = rec.foreign_currency_id.id

@@ -17,7 +17,10 @@ class QOVendor(models.Model):
     unit_of_measure = fields.Many2one('uom.uom', string='Unit of Measure')
     price_unit = fields.Float(string='Unit Price', required=True, tracking=True)
 
-    local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    local_price_unit_currency_id = fields.Many2one(
+        'res.currency', string='Local Currency',
+        default=lambda self: self.env.company.currency_id, tracking=True
+    )
     foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
     foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 

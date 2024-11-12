@@ -698,11 +698,15 @@ class RequestForQuotation(models.Model):
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "approval_pending"})
-            else:
-                raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
+            # Check if the tender committee is empty
+            if not record.tender_committee_id:
+                # Raise an error if no records in tender_committee_id
+                raise ValidationError(_(
+                    "Invalid Fields: \n"
+                    "Reason: To confirm the RFQ, you must add at least one Tender Committee entry."
+                ))
+            # If tender_committee_id has entries, confirm the RFQ
+            record.sudo().write({"state": "approval_pending"})
 
     def send_back_note(self):
         return {
