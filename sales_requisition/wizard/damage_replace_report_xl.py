@@ -18,20 +18,20 @@ class DamageReplacementReportXlsx(models.AbstractModel):
 
         # Create a new worksheet
         sheet = workbook.add_worksheet('Damage Replacement Report')
-        sheet.set_column(0, 6, 20)  # Set column width
+        sheet.set_column(0,8, 20)  # Set column width
         header_format = workbook.add_format({'bold': True, 'align': 'center'})
-        header_name_format = workbook.add_format({'bold': True, 'align': 'center', 'bg_color': '#FFF099'})
+        header_name_format = workbook.add_format({'bold': True, 'align': 'center', 'bg_color': '#FFF099', 'text_wrap': True})
 
         row_num = 0
         sheet.write(row_num, 0, f"From Date: {data['from_date']}", header_format)
-        sheet.write(row_num, 6, f"To Date: {data['to_date']}", header_format)
+        sheet.write(row_num, 8, f"To Date: {data['to_date']}", header_format)
         row_num += 1
 
         # Define headers
         headers = [
             'Serial No', 'Bull Station', 'Zone',
             'Region', 'ASC Name', 'Product Name',
-            'Product Quantity'
+            'Damage Quantity', 'Returned Quantity','Replace Quantity'
         ]
 
         # Write the headers
@@ -48,6 +48,8 @@ class DamageReplacementReportXlsx(models.AbstractModel):
             sheet.write(row_num, 4, record['asc_name'])
             sheet.write(row_num, 5, record['product_name'])
             sheet.write(row_num, 6, record['product_quantity'])
+            sheet.write(row_num, 7, record['returned_quantity'])
+            sheet.write(row_num, 8, record['replaced_quantity'])
             row_num += 1
 
         # sheet.write(row_num, 0, f"Remarks: {data['remarks']}", header_format)
