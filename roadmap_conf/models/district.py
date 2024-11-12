@@ -19,6 +19,8 @@ class District(models.Model):
 
     name = fields.Char(required=True)
     region_id = fields.Many2one('misl.region', string='Region', required=True)
+    rsm_id = fields.Many2one('hr.employee',related='region_id.rsm_id', string='RSM')
     roadmap_id = fields.Many2one('misl.roadmap', related='region_id.roadmap_id', string='Roadmap',store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone',related='region_id.zone_id', store=True)
+    zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM',store=True)
     # division_id = fields.Many2one('misl.division', string='Division')
