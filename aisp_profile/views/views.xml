@@ -16,7 +16,7 @@
                                 class="btn-info"
                                 invisible="is_approved == True or is_aisp != True or aisp_status != 'selection'"/>
                         <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"
-                                invisible="not is_aisp or aisp_status == 'selection'"/>
+                                invisible="not is_aisp or aisp_status == 'selection'" groups="aisp_profile.group_aisp_edit"/>
                         <field name="approval_stage_id" widget="statusbar" invisible="not is_aisp"/>
                         <field name="aisp_status" widget="statusbar" invisible="not is_aisp"/>
                     </header>

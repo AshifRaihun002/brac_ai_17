@@ -2,6 +2,7 @@ from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 import calendar
 from datetime import datetime, date, time
+from dateutil.relativedelta import relativedelta
 
 
 class CustomMonthSelection(models.Model):
@@ -85,6 +86,68 @@ class SalesTargetWizard(models.TransientModel):
     #             current_date = datetime(current_date.year, current_date.month + 1, 1)
     #
     #     return days_in_month
+
+    def get_sales_achieved(self, month, product_id, week=None, aisp_id=None, asc_id=None):
+        """
+        Calculate achieved sales based on the fiscal year, month, and optionally the week.
+        Aggregates sales orders for the specified fiscal year, month, and week if provided.
+
+        Args:
+            month (int): Month as an integer (1-12).
+            week (str, optional): Week identifier (e.g., 'week1', 'week2'). Defaults to None.
+            aisp_id (int, optional): AISP identifier if filtering by specific AISP. Defaults to None.
+            asc_id (int, optional): ASC identifier if filtering by specific ASC. Defaults to None.
+
+        Returns:
+            float: Total achieved sales value for the specified criteria.
+        """
+        # Ensure fiscal year is specified
+        if not self.fiscal_year:
+            raise ValidationError("Fiscal year is required to calculate sales achieved.")
+
+        # Get fiscal year start date
+        fiscal_year_start_date = self.fiscal_year.date_from
+        fiscal_year_end_date = self.fiscal_year.date_to
+
+        # Calculate the specific year and date range for the month within the fiscal year
+        from_date = datetime(fiscal_year_start_date.year, int(month), 1)
+        # Adjust for the fiscal year if the fiscal year starts mid-year (e.g., July to June)
+        # if fiscal_year_start_date.month > int(month):
+        #     from_date = from_date.replace(year=fiscal_year_start_date.year + 1)
+        to_date = from_date + relativedelta(day=31)  # Set to last day of the month
+
+        # Check if the calculated dates fall within the fiscal year
+        if from_date.date() < fiscal_year_start_date or to_date.date() > fiscal_year_end_date:
+            raise ValidationError("The specified month is outside the range of the fiscal year.")
+
+        # Define the domain filters for sale orders
+        domain = [
+            ('date_order', '>=', from_date),
+            ('date_order', '<=', to_date),
+            ('state', 'in', ['sale']),
+        ]
+
+        # Additional filters based on week, aisp_id, and asc_id
+        if week:
+            domain.append(('week_number', '=', week))
+        if aisp_id:
+            domain.append(('aisp_id', '=', aisp_id))
+        if asc_id:
+            domain.append(('asc_id', '=', asc_id.id))
+
+        # Fetch relevant sale orders within the specified date range
+        sale_orders = self.env['sale.order'].search(domain)
+
+        total_achieved_quantity = 0.0
+
+        # Iterate over each sale order and sum up quantities where product type == 'is_eligible_jss'
+        for order in sale_orders:
+            for line in order.order_line:
+                if product_id == line.product_id.id:
+                    if line.product_id.is_eligible_jss:
+                        total_achieved_quantity += line.product_uom_qty
+
+        return total_achieved_quantity
 
     def action_fetch_data(self):
         """Fetch data dynamically for the selected months and report type."""
@@ -249,19 +312,18 @@ class SalesTargetWizard(models.TransientModel):
                     }
                 for line in sales_target.product_sales_target_line_ids:
                     month_name = calendar.month_name[int(line.month)].lower()
-
                     if int(line.month) in selected_months_numbers:
                         if self.asc_type == 'weekly':
-                            if line.weekly_target_lines:
-                                len_of_weeks[month_name] = len(line.weekly_target_lines)
-                                for weekly in line.weekly_target_lines:
-                                    if weekly.name not in line_data[month_name]['week_names']:
-                                        line_data[month_name]['week_names'].append(weekly.name)
-                                    week_data = {f"{weekly.name}_target": weekly.target,
-                                                 f"{weekly.name}_achieve": weekly.achieve,
-                                                 f"{weekly.name}_percentage": weekly.completion_percentage,
-                                                 }
-                                    line_data[month_name]['week_data_list'].append(week_data)
+                            for w in week_names:
+                                target_achieved = self.get_sales_achieved(product_id=line.product_id.id,
+                                                                          month=line.month, asc_id=sales_target.asc_id,
+                                                                          week=w)
+
+                                week_data = {f"{w}_target": line.weekly_target_quantity,
+                                             f"{w}_achieve": target_achieved,
+                                             f"{w}_percentage": target_achieved / line.weekly_target_quantity * 100,
+                                             }
+                                line_data[month_name]['week_data_list'].append(week_data)
                                 new_data = {}
                                 for data in line_data[month_name]['week_data_list']:
                                     for key, value in data.items():
@@ -270,8 +332,24 @@ class SalesTargetWizard(models.TransientModel):
                                         else:
                                             new_data[key] = value
                                 line_data[month_name]['week_data'] = new_data
-
-
+                            # if line.weekly_target_lines:
+                            #     len_of_weeks[month_name] = len(line.weekly_target_lines)
+                            #     for weekly in line.weekly_target_lines:
+                            #         if weekly.name not in line_data[month_name]['week_names']:
+                            #             line_data[month_name]['week_names'].append(weekly.name)
+                            #         week_data = {f"{weekly.name}_target": weekly.target,
+                            #                      f"{weekly.name}_achieve": weekly.achieve,
+                            #                      f"{weekly.name}_percentage": weekly.completion_percentage,
+                            #                      }
+                            #         line_data[month_name]['week_data_list'].append(week_data)
+                            #     new_data = {}
+                            #     for data in line_data[month_name]['week_data_list']:
+                            #         for key, value in data.items():
+                            #             if key in new_data:
+                            #                 new_data[key] += value
+                            #             else:
+                            #                 new_data[key] = value
+                            #     line_data[month_name]['week_data'] = new_data
                         else:
                             target_key = f'{month_name.lower()}_target'
                             achieve_key = f'{month_name.lower()}_achieve'
