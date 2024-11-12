@@ -42,7 +42,7 @@ class DamageReplacementReportWizard(models.TransientModel):
         damage_replacements = self.env['damage.replacement.request'].search(domain)
 
         # Prepare data for the report using nested dictionaries for grouping
-        aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict([0.0,0.0,0.0])))))
+        aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0])))))
         bull_station_details = {}  # Store details for each bull station
 
         for request in damage_replacements:
