@@ -14,12 +14,12 @@
                             <field name="region_count" string="Number of Region"/>
                             <field name="district_ids" widget="many2many_tags" string="District"/>
                             <field name="district_count" string="Number of District"/>
-<!--                            <field name="division_ids" widget="many2many_tags" string="Division"/>-->
+                            <!--                            <field name="division_ids" widget="many2many_tags" string="Division"/>-->
                         </group>
                         <group>
                             <!--                            <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>-->
                             <field name="total_semen_straw" readonly="1" string="Total Quantity Semen Straw (Dosage)"/>
-                            <field name="thana_count" string="Number of Thana"/>
+                            <field name="thana_count" string="Number of Upazila"/>
                             <field name="union_count" string="Number of Union"/>
                         </group>
                     </group>
@@ -38,7 +38,7 @@
                         </page>
                     </notebook>
                 </sheet>
-                                <div class="oe_chatter">
+                <div class="oe_chatter">
                     <field name="message_follower_ids"/>
                     <field name="activity_ids"/>
                     <field name="message_ids"/>
@@ -113,7 +113,7 @@
         <field name="arch" type="xml">
             <tree string="District">
                 <field name="name" string="District Name"/>
-<!--                <field name="division_id" string="Division"/>-->
+                <!--                <field name="division_id" string="Division"/>-->
                 <field name="region_id" string="Region"/>
             </tree>
         </field>
@@ -123,8 +123,8 @@
         <field name="name">thana.tree</field>
         <field name="model">misl.thana</field>
         <field name="arch" type="xml">
-            <tree string="Upazilla">
-                <field name="name" string="Thana Name"/>
+            <tree string="Upazila">
+                <field name="name" string="Upazila Name"/>
                 <field name="district_id" string="District"/>
                 <field name="region_id" string="Region"/>
             </tree>
@@ -137,7 +137,7 @@
         <field name="arch" type="xml">
             <tree string="Union">
                 <field name="name" string="Union Name"/>
-                <field name="thana_id" string="Thana/Upazilla"/>
+                <field name="thana_id" string="Upazilla"/>
                 <field name="district_id" string="District"/>
             </tree>
         </field>
@@ -169,7 +169,7 @@
         <field name="view_id" ref="view_division_tree"/>
     </record>
     <record id="action_misl_thana" model="ir.actions.act_window">
-        <field name="name">Upozilla</field>
+        <field name="name">Upazila</field>
         <field name="res_model">misl.thana</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_thana_tree"/>
@@ -186,19 +186,13 @@
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_zone_tree"/>
     </record>
-    <menuitem id="menu_roadmap_configuration" name="Roadmap Configuration" parent="menu_roadmap_conf" sequence="10"
-              action="action_roadmap_conf" />
-    <menuitem id="menu_misl_zone" name="Zone Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_roadmap_zone" />
-    <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_roadmap_region" />
-<!--    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"-->
-<!--              action="action_misl_division" />-->
-    <menuitem id="menu_misl_district" name="District Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_misl_district" />
-    <menuitem id="menu_misl_thana" name="Upazilla Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_misl_thana" />
-    <menuitem id="menu_misl_union" name="Union Configuration" parent="menu_roadmap_conf" sequence="12"
-              action="action_misl_union" />
+    <menuitem id="menu_roadmap_configuration" name="Roadmap Configuration" parent="menu_roadmap_conf" sequence="10" action="action_roadmap_conf" />
+    <menuitem id="menu_misl_zone" name="Zone Configuration" parent="menu_roadmap_conf" sequence="12" action="action_roadmap_zone" />
+    <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="12" action="action_roadmap_region" />
+    <!--    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"-->
+    <!-- action="action_misl_division" />-->
+    <menuitem id="menu_misl_district" name="District Configuration" parent="menu_roadmap_conf" sequence="12" action="action_misl_district" />
+    <menuitem id="menu_misl_thana" name="Upazilla Configuration" parent="menu_roadmap_conf" sequence="12" action="action_misl_thana" />
+    <menuitem id="menu_misl_union" name="Union Configuration" parent="menu_roadmap_conf" sequence="12" action="action_misl_union" />
 
 </odoo>
