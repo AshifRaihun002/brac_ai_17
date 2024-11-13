@@ -33,7 +33,7 @@ class District(models.Model):
             if rec.zone_id:
                 if rec.roadmap_id:
                     rec.roadmap_id = False
-                if rec.region:
+                if rec.region_id:
                     rec.region_id = False
 
     @api.onchange('roadmap_id')
