@@ -22,13 +22,13 @@
                                 invisible="is_approved == True or state == 'cancel'"/>
                         <button name="action_replace" type="object" string="Replace"
                                 class="btn-primary" groups="sales_requisition.damage_replacement_group"
-                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent') or is_fully_replaced == True"/>
+                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp') or is_fully_replaced == True"/>
                         <button name="action_return" type="object" string="Return"
                                 class="btn-info" groups="sales_requisition.damage_return_group"
-                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent') or is_fully_returned == True"/>
+                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp') or is_fully_returned == True"/>
                         <button name="move_to_damage_stock" type="object" string="Move to Damage"
                                 class="btn-info" groups="sales_requisition.damage_return_group"
-                                invisible="is_approved != True or damage_type in ('damage_replacement_aisp', 'damage_replacement_asc') or is_fully_returned == True"/>
+                                invisible="is_approved != True or damage_type == 'damage_replacement_asc' or is_fully_returned == True"/>
                         <field name="state" widget="statusbar"/>
 
                         <field name="approval_stage_id" widget="statusbar"/>
@@ -73,7 +73,7 @@
                                 <field name="asc_id" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
                                 <field name="asm" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
                                 <field name="asm_id" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
-                                <field name="bull_station_id" invisible="damage_type in ('damage_replacement_aisp', 'damage_replacement_asc')"/>
+                                <field name="bull_station_id" invisible="damage_type == 'damage_replacement_asc'" options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="aisp_id" domain="[('asc_id', '=', asc_id)]" required="damage_type in ('damage_replacement_aisp')" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
                                 <field name="aisp_brac_id" required="damage_type in ('aisp')" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
 

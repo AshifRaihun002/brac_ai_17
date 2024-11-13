@@ -305,8 +305,8 @@ class DamageReplacement(models.Model):
         for rec in self:
             if not rec.bull_station_id:
                 raise ValidationError('You need to assign Bull Station.')
-            if rec.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent'):
-                from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type == 'damage_replacement_supply_chain' else rec.delivery_agent_location_id
+            if rec.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp'):
+                from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_aisp') else rec.delivery_agent_location_id
                 to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
                 return rec._create_picking(from_location_id=from_location_id.id, to_location_id=to_location_id.id,
