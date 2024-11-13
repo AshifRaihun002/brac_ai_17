@@ -17,6 +17,25 @@ class AnimalBreeding(models.Model):
     mark_as_repeat_breeder = fields.Boolean(string="Mark as Repeat Breeder")
     calf_count = fields.Integer(string="Calf Count", compute='_compute_calf_count', store=True)
     calf_animal_ids = fields.One2many('animal.profile', 'breeding_id', string="Calves")
+    pregnancy_day_count = fields.Integer(string="Pregnancy Day Count", help="Pregnancy Day Count",
+                                         compute='_compute_pregnancy_day_count')
+
+    @api.depends('breeding_line_ids')
+    def _compute_pregnancy_day_count(self):
+        for record in self:
+            # Find the first breeding line with pregnancy result 'positive' for this animal
+            positive_line = self.env['breeding.line'].search([
+                ('breeding_id', '=', record.id),
+                ('pregnancy_result', '=', 'positive')
+            ], order='date', limit=1)
+
+            if positive_line:
+                # Calculate the number of days from the positive pregnancy date to today
+                pregnancy_date = positive_line.date
+                today = fields.Date.today()
+                record.pregnancy_day_count = (today - pregnancy_date.date()).days  # Day difference
+            else:
+                record.pregnancy_day_count = 0  # If no positive pregnancy result, set to 0
 
     @api.depends('calf_animal_ids')
     def _compute_calf_count(self):

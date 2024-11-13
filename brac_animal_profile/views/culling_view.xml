@@ -57,10 +57,12 @@
                         <group string="General Information">
                             <field name="animal_id" readonly="is_approved == True" domain="[('state', '!=', 'culling')]"/>
                             <field name="animal_name"/>
+                            <field name="book_value"/>
                             <field name="culling_type" readonly="is_approved == True"/>
                             <field name="approval_type" readonly="is_approved == True"/>
-                            <field name="partner_id" invisible="culling_type != 'sale'"
-                                   required="culling_type == 'sale'" readonly="is_approved == True"/>
+                            <field name="sale_reason" readonly="is_approved == True" invisible="culling_type != 'sale'"/>
+<!--                            <field name="partner_id" invisible="culling_type != 'sale'"-->
+<!--                                   required="culling_type == 'sale'" readonly="is_approved == True"/>-->
                         </group>
 
                         <group string="Disposal Information" invisible="culling_type != 'disposal'">
