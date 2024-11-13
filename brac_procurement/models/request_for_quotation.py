@@ -6,6 +6,9 @@ from markupsafe import Markup
 from odoo.http import request
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
+from odoo.exceptions import UserError, AccessError
+
+from ..utils import utils
 
 
 class RequestForQuotationLine(models.Model):
@@ -376,7 +379,7 @@ class RequestForQuotation(models.Model):
     terms_condition_id = fields.Many2one(
         string='Terms AND Condition',
         comodel_name='brac.terms.condition',
-        compute='_compute_terms_condition_id',
+        # compute='_compute_terms_condition_id',
         readonly=False,
         store=True, domain="[('terms_type', '=', procurement_method)]"
     )
@@ -419,6 +422,30 @@ class RequestForQuotation(models.Model):
     copy_from_requisition = fields.Boolean(string="Delivery Schedule same as Requisition", default=False, tracking=True)
     subject = fields.Char(string="Report Subject")
     body = fields.Text(string='Report body')
+    per_security = fields.Boolean(string='Performance Security', default=False)
+    per_security_doc = fields.Html(
+        string='Performance Security Template', store=True,
+        default="""
+        <p>The successful bidder has to deposit 5% of the quoted price in the form of Pay Order/BG in favor of 
+        'BRAC'. In case of failing to deliver of goods in time, performance security will be forfeited. 
+        Security money will be returned AFTER COMPLETION OF WARRANTY PERIOD following an 
+        application to the Head of Procurement.</p>
+        """
+    )
+    is_review = fields.Boolean(string='Is Review', default=False)
+
+    def review_rfq(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('RFQ Review'),
+            'res_model': 'rfq.review.wizard',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'rfq_id': self.id,
+            },
+        }
 
     def get_record_url(self):
         """Prepare current item url."""
@@ -442,6 +469,16 @@ class RequestForQuotation(models.Model):
         record_url = f"{base_url}web?#" + query_string
 
         return record_url
+
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name
+        self.mapped('rfq_approval_history_ids').unlink()
+
+        return super(RequestForQuotation, self).unlink()
 
     def action_send_email(self):
         """Send mail to Next approver with RFQ Item visit link"""
@@ -469,23 +506,52 @@ class RequestForQuotation(models.Model):
         )
         approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
         template.send_mail(
-                self.id,
-                email_values={
-                    'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
-                    'email_from': ','.join(approval_user_emails),
-                    'subject': "Request for Quotation approval mail",
-                    'body_html': Markup(
-                        f"""Dear Sir / Madam,  
+            self.id,
+            email_values={
+                'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
+                'email_from': ','.join(approval_user_emails),
+                'subject': "Request for Quotation approval mail",
+                'body_html': Markup(
+                    f"""Dear Sir / Madam,  
                             <p>
                                 A Requisition is waiting for your approval</br> 
                                 Please click on the link below to see the requisition. </br>
                                 <a target="_blank" href='{current_url}'>RFQ Link</a>
                             </p>
                         """
-                    ),
-                },
-                force_send=True,
-            )
+                ),
+            },
+            force_send=True,
+        )
+
+    def action_send_rfq_email(self):
+        self.ensure_one()
+        template = self.env.ref('brac_procurement.rfq_mail_template')
+        if not template:
+            raise UserError("Email template not found!")
+
+        # Compose the context for the email compose wizard
+        context = dict(self.env.context or {})
+        context.update({
+            'default_model': 'request.for.quotation',
+            'default_res_ids': self.ids,
+            'default_template_id': template.id,
+            'default_composition_mode': 'comment',
+            'default_email_layout_xmlid': "mail.mail_notification_layout_with_responsible_signature",
+            'mark_rfq_as_sent': True,
+        })
+
+        # Define the action for opening the email compose wizard without sending immediately
+        return {
+            'name': 'Compose Email',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'mail.compose.message',
+            'views': [(self.env.ref('mail.email_compose_message_wizard_form').id, 'form')],
+            'view_id': self.env.ref('mail.email_compose_message_wizard_form').id,
+            'target': 'new',
+            'context': context,
+        }
 
     @api.onchange('performance_template_id')
     def update_security_tem(self):
@@ -514,23 +580,9 @@ class RequestForQuotation(models.Model):
     def onchange_approval_config_id(self):
         for rec in self:
             if rec.approval_config_id:
-                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
-                                                                limit=1).id
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],limit=1).id
 
-    # @api.onchange('terms_condition_id')
-    # def update_description(self):
-    #     for record in self:
-    #         if record.terms_condition_id:
-    #             # Directly access the related terms and conditions text
-    #             record.description = record.terms_condition_id.brac_terms_condition or ""
-    #             record.subject = record.terms_condition_id.subject or ""
-    #             record.body = record.terms_condition_id.body or ""
-    #         else:
-    #             record.description = ""
-    #             record.subject = ""
-
-    @api.depends('terms_condition_id', 'terms_condition_id.brac_terms_condition', 'terms_condition_id.subject',
-                 'terms_condition_id.body')
+    @api.onchange('terms_condition_id')
     def update_description(self):
         for record in self:
             if record.terms_condition_id:
@@ -646,11 +698,15 @@ class RequestForQuotation(models.Model):
 
     def confirm(self):
         for record in self:
-            if record:
-                record.sudo().write({"state": "approval_pending"})
-            else:
-                raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
+            # Check if the tender committee is empty
+            if not record.tender_committee_id:
+                # Raise an error if no records in tender_committee_id
+                raise ValidationError(_(
+                    "Invalid Fields: \n"
+                    "Reason: To confirm the RFQ, you must add at least one Tender Committee entry."
+                ))
+            # If tender_committee_id has entries, confirm the RFQ
+            record.sudo().write({"state": "approval_pending"})
 
     def send_back_note(self):
         return {
@@ -853,44 +909,6 @@ class RequestForQuotation(models.Model):
                 """
         return table_header + table_rows + table_footer
 
-    def _get_field_value(self, obj, field_path):
-        """
-        Traverse and get field values even for nested relational fields like
-        `line_ids.product_id.name`.
-        """
-        fields_chain = field_path.split('.')
-        current_value = obj
-
-        for field_name in fields_chain:
-            if isinstance(current_value, models.Model):
-                # Handle One2many and Many2many fields
-                if hasattr(current_value, field_name):
-                    next_value = getattr(current_value, field_name)
-                    if isinstance(next_value, (list, models.Model)):
-                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
-                            # If the field is a One2many or Many2many relation, recursively get the value
-                            current_value = ', '.join([
-                                str(self._get_field_value(record,
-                                                          '.'.join(fields_chain[fields_chain.index(field_name) + 1:])))
-                                for record in next_value
-                            ])
-                            break
-                        else:
-                            # Handle non-model list fields, if necessary
-                            current_value = ', '.join(map(str, next_value))
-                    else:
-                        current_value = next_value
-                else:
-                    current_value = ''
-                    break
-            elif hasattr(current_value, field_name):
-                current_value = getattr(current_value, field_name)
-            else:
-                current_value = ''
-                break
-
-        return current_value
-
     @api.onchange('brac_tender_template_id')
     def update_template(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""
@@ -905,7 +923,7 @@ class RequestForQuotation(models.Model):
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
-                field_value = self._get_field_value(record, placeholder)
+                field_value = utils.get_model_field_value(record, placeholder)
 
                 # Replace the placeholder with the actual field value
                 template_string = template_string.replace(
@@ -937,7 +955,7 @@ class RequestForQuotation(models.Model):
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
-                field_value = self._get_field_value(record, placeholder)
+                field_value = utils.get_model_field_value(record, placeholder)
 
                 # Replace the placeholder with the actual field value
                 template_string = template_string.replace(
@@ -956,14 +974,6 @@ class RequestForQuotation(models.Model):
             record.description = template_string
 
     """HTML template replace with dynamic value"""
-
-    # @api.onchange('brac_tender_template_id')
-    # def update_tender_type(self):
-    #     for record in self:
-    #         if record.brac_tender_template_id:
-    #             record.tender_type = record.brac_tender_template_id.tender_template_type or ""
-    #         else:
-    #             record.tender_type = ""
 
 
 class TenderCommitteeFormation(models.Model):

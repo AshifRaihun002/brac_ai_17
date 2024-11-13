@@ -4,6 +4,7 @@ from odoo import api, fields, models
 class ApprovalHistory(models.Model):
     _name = 'sales.requisition.approval.history'
     _description = 'Approval History'
+    _order = 'date desc'
 
     name = fields.Char(string="Name")
     date = fields.Datetime(string="Date")

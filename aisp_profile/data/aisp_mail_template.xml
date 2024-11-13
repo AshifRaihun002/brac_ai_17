@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="inactivate_aisp_email_template" model="mail.template">
+            <field name="name">AISP Inactivation Notification</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+<!--            <field name="subject">Inactivation Notice for AISP ${object.aisp_id.name} - (${object.aisp_id.id})</field>-->
+<!--            <field name="body_html" type="html">-->
+<!--                <![CDATA[-->
+<!--                <div>-->
+<!--                    Dear Sir / Concern,-->
+<!--                    <br/><br/>-->
+<!--                    This is to inform you that the following Artificial Insemination Service Provider (AISP) will be-->
+<!--                    inactivated within the next week.-->
+<!--                    <br/><br/>-->
+<!--                    <strong>AISP Name:</strong> ${object.aisp_id.name}<br/>-->
+<!--                    <strong>Inactivation Date:</strong> ${object.inactivation_date}<br/><br/>-->
+<!--                    Please take necessary steps regarding this inactivation.-->
+<!--                    <br/><br/>-->
+<!--                    Thank you for your attention to this matter.-->
+<!--                    <br/><br/>-->
+<!--                    Warm Regards,<br/>-->
+<!--                    <strong>${object.company_id.name}</strong>-->
+<!--                </div>-->
+<!--                ]]>-->
+<!--            </field>-->
+        </record>
+
+        <record id="aisp_activating_send_mail_template" model="mail.template">
+            <field name="name">AISP Activation Mail</field>
+            <field name="model_id" ref="base.model_res_partner"/>
+        </record>
+    </data>
+</odoo>

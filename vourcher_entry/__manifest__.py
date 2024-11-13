@@ -1,6 +1,6 @@
 {
     'name': 'Brac Voucher Management',
-    'version': '17.0.3.4',
+    'version': '17.0.3.6',
 
     'category': 'Account',
     'sequence': 1,
@@ -16,6 +16,7 @@
         # 'data/loan_ir_cron_data.xml',
         'report/voucher_entry_report_action.xml',
         'views/voucher_entry_view.xml',
+        'wizard/voucher_send_back_view.xml',
 
         'report/credit_voucher_report.xml',
         'report/debit_voucher_report.xml',

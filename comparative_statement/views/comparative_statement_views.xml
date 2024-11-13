@@ -8,30 +8,18 @@
                 <header>
                     <field name="stage_id"
                            widget="statusbar"/>
-                    <button string="Approve"
-                            name="approve_cs"
-                            type="object"
-                            class="oe_highlight"
+                    <button string="Approve" name="approve_cs" type="object" class="oe_highlight"
                             invisible="state in ('draft', 'done','cancel') or not is_user_approver"
                             groups="comparative_statement.group_cs_manager"/>
-                    <button string="Send Back"
-                            name="send_back_note"
-                            type="object"
-                            class="oe_highlight btn btn-info"
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight btn btn-info"
                             invisible="state in ('draft','done', 'cancel') or not is_user_approver"
                             groups="comparative_statement.group_cs_manager"/>
-                    <button string="Confirm"
-                            name="confirm"
-                            type="object"
-                            class="oe_highlight"
+                    <button string="Confirm" name="confirm" type="object" class="oe_highlight"
                             invisible="state in ('approval_pending','done', 'cancel')"/>
-                    <button string="Cancel"
-                            invisible="state not in ('draft', 'approval_pending', 'cancel')"
-                            name="action_approval_cancel"
-                            type="object"
-                            class="oe_highlight btn-warning"/>
+                    <button string="Cancel" invisible="state not in ('draft', 'approval_pending')"
+                            name="action_approval_cancel" type="object" class="oe_highlight btn-warning"/>
                     <button string="PTN"
-                            invisible="is_pnt_show != True" name="add_ptn" type="object"
+                            invisible="is_pnt_show != True or state in ('draft', 'closed', 'cancel')" name="add_ptn" type="object"
                             class="oe_highlight btn-warning" groups="comparative_statement.group_cs_manager"/>
 <!--                    <button string="Send Mail" name="action_cs_send_email" type="object" class="oe_highlight"-->
 <!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"-->
@@ -76,8 +64,12 @@
                                     <field name="payment_terms" readonly="1"/>
                                     <field name="vat_and_ait" readonly="1"/>
                                     <field name="price_unit" readonly="1"/>
-                                    <field name="vendor_specification" readonly="1" optional="hide"/>
+                                    <field name="local_price_unit_currency_id" readonly="1" optional="hide"/>
                                     <field name="price_subtotal" readonly="1"/>
+                                    <field name="foreign_price_unit" readonly="1" optional="show"/>
+                                    <field name="foreign_price_unit_currency_id" readonly="1" optional="hide"/>
+                                    <field name="foreign_price_subtotal" readonly="1" optional="show"/>
+                                    <field name="vendor_specification" readonly="1" optional="hide"/>
                                     <field name="position" readonly="1"/>
                                     <field name="line_state" readonly="1" force_save="1"/>
                                     <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>

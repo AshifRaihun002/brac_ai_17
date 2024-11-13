@@ -5,6 +5,8 @@ from markupsafe import Markup
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 
+from ..utils import utils
+
 
 class FrameworkAgreement(models.Model):
     _name = 'framework.agreement'
@@ -66,7 +68,7 @@ class FrameworkAgreement(models.Model):
 
     line_ids = fields.One2many(
         comodel_name='framework.agreement.line', inverse_name='fp_id',
-        string="FP Line", copy=True, auto_join=True, tracking=True
+        string="FP Line", copy=True, auto_join=True, tracking=True, ondelete='cascade'
     )
 
     fp_template_id = fields.Many2one(
@@ -136,7 +138,6 @@ class FrameworkAgreement(models.Model):
         compute='_compute_is_user_approver'
     )
     is_review = fields.Boolean(string='Is Review', default=False)
-    # quotation_order_id = fields.Many2one('cs.quotation.order')
 
     def action_get_po(self):
         self.ensure_one()
@@ -148,6 +149,16 @@ class FrameworkAgreement(models.Model):
             'domain': [('framework_agreement_id.id', '=', self.id)],
             'context': "{'create': False}"
         }
+
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name
+        self.mapped('line_ids').unlink()
+
+        return super(FrameworkAgreement, self).unlink()
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -163,16 +174,7 @@ class FrameworkAgreement(models.Model):
             rec.is_user_approver = has_approval_access or is_erp_manager
 
     def po_generate(self):
-        """Generate Purchase Order with send context
-        """
-        def get_req_id(line):
-            data = next((
-                rfq_line.requisition_id.id for rfq_line in self.rfq_id.line_ids
-                if line.product_id.id == rfq_line.product_id.id
-            ),
-                False
-            )
-            return data
+        """Generate Purchase Order with send context"""
 
         return {
             'type': 'ir.actions.act_window',
@@ -196,6 +198,10 @@ class FrameworkAgreement(models.Model):
                     'product_qty': line.product_uom_qty - line.total_po_qty,
                     'product_uom': line.uom_id.id,
                     'price_unit': line.price_unit,
+                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    'foreign_currency': line.foreign_price_unit,
+                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                 }) for line in self.line_ids],
             }
@@ -254,44 +260,6 @@ class FrameworkAgreement(models.Model):
             """
         return table_header + table_rows + table_footer
 
-    def _get_field_value(self, obj, field_path):
-        """
-        Traverse and get field values even for nested relational fields like
-        `line_ids.product_id.name`.
-        """
-        fields_chain = field_path.split('.')
-        current_value = obj
-
-        for field_name in fields_chain:
-            if isinstance(current_value, models.Model):
-                # Handle One2many and Many2many fields
-                if hasattr(current_value, field_name):
-                    next_value = getattr(current_value, field_name)
-                    if isinstance(next_value, (list, models.Model)):
-                        if len(next_value) > 0 and isinstance(next_value[0], models.Model):
-                            # If the field is a One2many or Many2many relation, recursively get the value
-                            current_value = ', '.join([
-                                self._get_field_value(record,
-                                                      '.'.join(fields_chain[fields_chain.index(field_name) + 1:]))
-                                for record in next_value
-                            ])
-                            break
-                        else:
-                            # Handle non-model list fields, if necessary
-                            current_value = ', '.join(map(str, next_value))
-                    else:
-                        current_value = next_value
-                else:
-                    current_value = ''
-                    break
-            elif hasattr(current_value, field_name):
-                current_value = getattr(current_value, field_name)
-            else:
-                current_value = ''
-                break
-
-        return current_value
-
     @api.onchange('fp_template_id')
     def render_template(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""
@@ -309,7 +277,7 @@ class FrameworkAgreement(models.Model):
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
-                field_value = self._get_field_value(record, placeholder)
+                field_value = utils.get_model_field_value(record, placeholder)
 
                 # Replace the placeholder with the actual field value
                 rendered_template = rendered_template.replace(
@@ -425,23 +393,6 @@ class FrameworkAgreement(models.Model):
                 'requisition_id': self.id,
             },
         }
-        # for record in self:
-        #     if record.state == 'approval_pending':
-        #         raise ValidationError("You cannot take action Approval Data in 'approval_pending' stage")
-        #     elif record.state == 'done':
-        #         record.sudo().write({"state": "approval_pending"})
-        #         self.env['fp.approval.history'].create({
-        #             'fp_id': record.id,
-        #             'stage_id': record.stage_id.id,
-        #             'user_id': self.env.user.id,
-        #             'date': fields.Datetime.now(),
-        #             'action_type': 'review',  # This could vary depending on your workflow
-        #             'note': _("Record sent back for review.")
-        #         })
-        #
-        #     else:
-        #         raise ValidationError(
-        #             _("Invalid Fields: To Time \nReason: To Time field required to confirm your Framework Agreement"))
 
     def approve_fp(self):
         for record in self:
@@ -530,17 +481,18 @@ class FrameworkAgreementLine(models.Model):
     specification = fields.Text(string='Specification')
     product_uom_qty = fields.Float(string='Quantity', required=True, tracking=True)
     price_unit = fields.Float(string='Unit Price', required=True)
+
+    local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    foreign_price_unit = fields.Float(string='Foreign Unit Price', required=True, tracking=True)
+    foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+    foreign_price_subtotal = fields.Float(string='Foreign Rate Subtotal', default=0.0)
+
     uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
     rfq_line_ids = fields.Binary(compute='compute_rfq_lines')
-    # qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
-    # qo_line_id = fields.Many2one('cs.quotation.order.vendor', string='Quotation Order Vendor')
     fp_id = fields.Many2one(
         comodel_name='framework.agreement',
-        string="Framework Agreement",
-        required=True,
-        ondelete='cascade',
-        index=True,
-        copy=False
+        string="Framework Agreement", required=True,
+        ondelete='restrict', index=True, copy=False
     )
     purchase_order_line_ids = fields.One2many('purchase.order.line', 'framework_agreement_line_id')
     total_po_qty = fields.Float(string='PO Quantity', compute='compute_total_po_qty', store=True)
@@ -554,7 +506,8 @@ class FrameworkAgreementLine(models.Model):
     @api.depends('purchase_order_line_ids.product_qty', 'purchase_order_line_ids.order_id.state')
     def compute_total_po_qty(self):
         for rec in self:
-            rec.total_po_qty  = sum(line.product_qty for line in rec.purchase_order_line_ids if line.order_id.state != 'cancel')
+            rec.total_po_qty = sum(
+                line.product_qty for line in rec.purchase_order_line_ids if line.order_id.state != 'cancel')
 
     @api.depends('product_id')
     def _compute_uom_id(self):
@@ -564,10 +517,6 @@ class FrameworkAgreementLine(models.Model):
             else:
                 line.uom_id = False
 
-    # def _compute_display_name(self):
-    #     for rec in self:
-    #         rec.display_name = f"{rec.lot_id.lot_number}-{rec.product_id.name}"
-
     @api.depends('fp_id.rfq_id')
     def compute_rfq_lines(self):
         for rec in self:
@@ -576,14 +525,15 @@ class FrameworkAgreementLine(models.Model):
                 set(rec.fp_id.line_ids.filtered(lambda line: line.id != rec.id).mapped('lot_id.id'))
             )
 
-    @api.onchange('lot_id')
-    def onchange_lot_id(self):
-        for line in self:
-            line.product_id = line.lot_id.product_id.id
-            line.product_uom_qty = line.lot_id.product_uom_qty
-            line.uom_id = line.lot_id.product_id.uom_id
-            line.specification = line.lot_id.specification
-            line.price_unit = line.lot_id.price_unit
+    def unlink(self):
+        for record in self:
+            if record.fp_id.state != 'draft':
+                raise UserError(_("You cannot delete a record that is not in draft state."))
+
+        # Adjusted field name for the One2many relationship
+        self.mapped('line_ids').unlink()
+
+        return super(FrameworkAgreementLine, self).unlink()
 
 
 class FrameworkApproval(models.Model):

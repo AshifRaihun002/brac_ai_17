@@ -21,14 +21,14 @@
                                 class="btn-danger"
                                 invisible="is_approved == True or state == 'cancel'"/>
                         <button name="action_replace" type="object" string="Replace"
-                                class="btn-primary"
-                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent') or is_fully_replaced == True"/>
+                                class="btn-primary" groups="sales_requisition.damage_replacement_group"
+                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp') or is_fully_replaced == True"/>
                         <button name="action_return" type="object" string="Return"
-                                class="btn-info"
-                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent') or is_fully_returned == True"/>
+                                class="btn-info" groups="sales_requisition.damage_return_group"
+                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp') or is_fully_returned == True"/>
                         <button name="move_to_damage_stock" type="object" string="Move to Damage"
-                                class="btn-info"
-                                invisible="is_approved != True or damage_type in ('damage_replacement_aisp', 'damage_replacement_asc') or is_fully_returned == True"/>
+                                class="btn-info" groups="sales_requisition.damage_return_group"
+                                invisible="is_approved != True or damage_type == 'damage_replacement_asc' or is_fully_returned == True"/>
                         <field name="state" widget="statusbar"/>
 
                         <field name="approval_stage_id" widget="statusbar"/>
@@ -53,12 +53,19 @@
                                 <field name="date"/>
                                 <field name="state" readonly="1"/>
                                 <field name="approval_stage_id" readonly="1"/>
+                                <field name="delivery_agent_id"
+                                       invisible="damage_type != 'damage_replacement_delivery_agent'"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
+                                <field name="delivery_agent_location_id"
+                                       invisible="damage_type != 'damage_replacement_delivery_agent'"/>
                             </group>
                             <group>
                                 <field name="damage_type" readonly="1" />
                                 <field name="requested_by" readonly="1"/>
                                 <field name="quantity" readonly="1"/>
                                 <field name="note"/>
+                                <field name="return_status"/>
+                                <field name="replace_status"/>
                             </group>
                         </group>
                         <group>
@@ -66,7 +73,7 @@
                                 <field name="asc_id" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
                                 <field name="asm" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
                                 <field name="asm_id" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
-                                <field name="bull_station_id" invisible="damage_type in ('damage_replacement_aisp', 'damage_replacement_asc')"/>
+                                <field name="bull_station_id" invisible="damage_type == 'damage_replacement_asc'" options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="aisp_id" domain="[('asc_id', '=', asc_id)]" required="damage_type in ('damage_replacement_aisp')" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
                                 <field name="aisp_brac_id" required="damage_type in ('aisp')" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
 
@@ -77,7 +84,9 @@
                                 <field name="damage_replacement_lines">
                                     <tree editable="bottom">
                                         <field name="is_approved" column_invisible="1"/>
-                                        <field name="product_id" readonly="is_approved == True"/>
+                                        <field name="product_id" readonly="is_approved == True"
+                                               options="{'no_create_edit': True, 'no_create':True}"
+                                               domain="[('detailed_type', '!=', 'service')]"/>
                                         <field name="specification" readonly="is_approved == True"/>
                                         <field name="quantity" readonly="is_approved == True"/>
                                         <field name="product_uom" readonly="1"/>
@@ -187,6 +196,8 @@
                     <field name="damage_type"/>
                     <field name="requested_by"/>
                     <field name="quantity"/>
+                    <field name="return_status"/>
+                    <field name="replace_status"/>
                     <field name="state"/>
                     <field name="approval_stage_id"/>
                 </tree>

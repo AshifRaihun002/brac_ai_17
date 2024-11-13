@@ -23,6 +23,7 @@
                         </group>
                         <group string="Other Information">
                             <field name="number_of_ln2"/>
+                            <field name="ln2_capacity"/>
                             <field name="number_of_semen_container"/>
                             <field name="union_ids" widget="many2many_tags" readonly="1"/>
                             <field name="number_of_union" readonly="1"/>

@@ -16,6 +16,8 @@
                         <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
                                domain="[('zone_id', 'in', zone_ids)]"/>
+                        <field name="district_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('region_id', 'in', region_ids)]"/>
                         <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
                                domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
                     </group>
@@ -35,6 +37,7 @@
 <!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                     <button name="preview_pdf_report" string="Preview Report" type="object" class="btn-secondary"/>
                     <button name="print_pdf_report" string="Print Report" type="object" class="btn-info"/>
+                    <button name="download_sr_excel_report" string="Download Excel- Report" type="object" class="btn-warning"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -50,7 +53,7 @@
     </record>
 
     <menuitem id="menu_sales_requisition_report_wizard"
-              name="Generate Sales Requisition Report"
+              name="Sales Requisition Report"
               parent="sale.menu_sale_report"
               action="action_sales_requisition_report_wizard"
               groups="sales_team.group_sale_salesman_all_leads"

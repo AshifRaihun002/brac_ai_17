@@ -14,27 +14,35 @@
 <!--                    <button string="Create Journal Entry" type="object" name="action_create_journal_entry"-->
 <!--                            state="draft" class="btn-primary" invisible="state in ('posted')"/>-->
                     <button string="Post" type="object" name="action_post"
-                            invisible="state in ('posted', 'draft')" class="btn-primary" groups="vourcher_entry.group_voucher_accountant,vourcher_entry.group_voucher_manager"/>
+                            invisible="1" class="btn-primary" groups="vourcher_entry.group_voucher_accountant,vourcher_entry.group_voucher_manager"/>
                     <button string="Reset to Draft" type="object" name="action_draft"
                             state="posted" class="btn-secondary" invisible="state in ('draft','confirm')" groups="vourcher_entry.group_voucher_accountant,vourcher_entry.group_voucher_manager"/>
 
                     <button name="%(action_report_transfer_voucher)d"
                         string="Transfer Voucher Report"
-                        type="action" invisible="voucher_type != 'transfer_voucher'"
+                        type="action" invisible="voucher_type != 'transfer_voucher' or state !='posted'"
                         />
                     <button name="%(action_report_journal_voucher)d"
                         string="Journal Voucher Report"
-                        type="action" invisible="voucher_type != 'journal_voucher'"
+                        type="action" invisible="voucher_type != 'journal_voucher' or state !='posted'"
                         />
                     <button name="%(action_report_debit_voucher)d"
                         string="Debit Voucher Report"
-                        type="action" invisible="voucher_type != 'debit_voucher'"
+                        type="action" invisible="voucher_type != 'debit_voucher' or state !='posted'"
                         />
 
                     <button name="%(action_report_credit_voucher)d"
                         string="Credit Voucher Report" class="oe_highlight"
-                        type="action" invisible="voucher_type != 'credit_voucher'"
+                        type="action" invisible="voucher_type != 'credit_voucher' or state !='posted'"
                         />
+                    <button name="approve_voucher" type="object" string="Approve" class="oe_highlight"
+                        invisible="state in ('posted','draft') or not is_user_approver"/>
+                    <button name="send_back_note" type="object" string="Send Back" class="oe_highlight"
+                            invisible="state in ('posted','draft') or not is_user_approver"/>
+
+                    <field name="stage_id"
+                       domain="[('config_id.approval_type','=','voucher')]"
+                       widget="statusbar"/>
 
                 </header>
                 <sheet>
@@ -43,7 +51,8 @@
                         <field name="name" readonly="1"/>
                         <field name="account_analytic_id" readonly="state == 'posted'"/>
                         <field name="date" readonly="state == 'posted'"/>
-                        <field name="amount" readonly="state == 'posted'"
+                        <field name="is_user_approver" column_invisible="True"/>
+                        <field name="amount" readonly="1" force_save="1"
                                invisible="voucher_type == 'journal_voucher'"/>
                         <field name="description" readonly="state == 'posted'"/>
                         <field name="bank_name" invisible="voucher_type != 'transfer_voucher'" readonly="state == 'posted'"/>
@@ -57,8 +66,8 @@
 
                     <group string="Credit Account" invisible="voucher_type != 'credit_voucher'"
                            readonly="state == 'posted'">
-                        <field name="account_id" required="voucher_type=='credit_voucher'"
-                               readonly="state == 'posted'" />
+<!--                        <field name="account_id" required="voucher_type=='credit_voucher'"-->
+<!--                               readonly="state == 'posted'" />-->
                         <field name="journal_id" string="Voucher Journal"/>
                         <field name="payment_journal_id" required="voucher_type=='credit_voucher'"
                                readonly="state == 'posted'" string="Payment Journal" domain="[('type', 'in', ('bank', 'cash'))]"
@@ -68,8 +77,8 @@
                     </group>
                     <group string="Debit Account" invisible="voucher_type != 'debit_voucher'"
                            readonly="state in ('posted','confirm')">
-                        <field name="deb_account_id" required="voucher_type=='debit_voucher'"
-                               readonly="state == 'posted'"/>
+<!--                        <field name="deb_account_id" required="voucher_type=='debit_voucher'"-->
+<!--                               readonly="state == 'posted'"/>-->
                         <field name="deb_journal_id" required="voucher_type=='debit_voucher'"
                                readonly="state == 'posted'" string="Voucher Journal"/>
                         <field name="deb_payment_journal_id" required="voucher_type=='debit_voucher'"
@@ -94,6 +103,43 @@
                                     <field name="analytic_distribution" widget="analytic_distribution"/>
                                     <field name="debit"/>
                                     <field name="credit"/>
+                                </tree>
+                            </field>
+                         </page>
+                        <page string="Debit Voucher Lines" invisible="voucher_type != 'debit_voucher'">
+                            <field name="deb_account_id" readonly="state=='posted'">
+                                <tree editable="bottom" create="True">
+                                    <field name="deb_account"/>
+                                    <field name="remarks"/>
+                                    <field name="amount"/>
+    <!--                                    <field name="name"/>-->
+    <!--                                    <field name="analytic_distribution" widget="analytic_distribution"/>-->
+    <!--                                    <field name="debit"/>-->
+    <!--                                    <field name="credit"/>-->
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Credit Voucher Lines" invisible="voucher_type != 'credit_voucher'">
+                            <field name="account_id" readonly="state=='posted'">
+                                <tree editable="bottom" create="True">
+                                    <field name="credit_account"/>
+                                    <field name="remarks"/>
+                                    <field name="amount"/>
+    <!--                                    <field name="name"/>-->
+    <!--                                    <field name="analytic_distribution" widget="analytic_distribution"/>-->
+    <!--                                    <field name="debit"/>-->
+    <!--                                    <field name="credit"/>-->
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Approval History">
+                            <field name="voucher_approval_history_ids" readonly="1" force_save="1">
+                                <tree editable="bottom" create="false">
+                                    <field name="stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="action_type"/>
+                                    <field name="date"/>
+                                    <field name="note"/>
                                 </tree>
                             </field>
                         </page>

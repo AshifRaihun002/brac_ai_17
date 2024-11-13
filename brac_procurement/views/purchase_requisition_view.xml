@@ -110,7 +110,7 @@
                                         <field name="product_id" readonly="parent.is_review == True" force_save="1"/>
                                         <field name="specification"
                                                readonly="state == 'done' or parent.is_review == True" force_save="1"/>
-                                        <field name="uom_category_id" column_invisible="1"/>
+                                        <field name="uom_category_id" column_invisible="1"
                                         readonly="parent.is_review == True" force_save="1"/>
                                         <field name="uom_id" domain="[('category_id', '=', uom_category_id)]"
                                                string="UOM" readonly="parent.is_review == True" force_save="1"/>

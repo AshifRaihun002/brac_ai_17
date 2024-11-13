@@ -51,9 +51,9 @@
             </t>
         </t>
 
-<!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
-<!--            <t t-out="0"/>-->
-<!--        </t>-->
+        <!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+        <!--            <t t-out="0"/>-->
+        <!--        </t>-->
         <t t-else="else" t-call="vourcher_entry.voucher_entry_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -95,7 +95,7 @@
                             <div>
 
                                 <p>
-                                    <strong>Project: </strong>
+                                    <strong>Project:</strong>
                                     <t t-esc="doc.company_id.name"/>
                                 </p>
                                 <p>
@@ -116,38 +116,51 @@
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">
                                             Account No:
                                         </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Amount(Taka)</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                            Amount(Credit)
+                                        </th>
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">Ps.</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                            Amount(Debit)
+                                        </th>
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">Number
                                         </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Particulars.</th>
+                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">
+                                            Particulars.
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
+
                                     <t t-set="serial_no" t-value="0"/>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="serial_no + 1"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.description"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.account_id.display_name"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
-                                            <t t-esc="doc.amount"/>
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;">
 
-                                        </td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    <t t-foreach="doc.account_id" t-as="l">
 
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="serial_no + 1"/>
+                                                <t t-set="serial_no" t-value="serial_no + 1"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="l.remarks"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="l.credit_account.display_name"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+                                                <t t-esc="l.amount"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;">
+
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 8px;"></td>
+
+                                            <td style="border: 1px solid #000; padding: 8px;"></td>
+                                            <td style="border: 1px solid #000; padding: 8px;"></td>
 
 
-
-                                    </tr>
+                                        </tr>
+                                    </t>
 
                                     <!-- Additional blank row for more entries -->
                                     <tr>
@@ -158,59 +171,18 @@
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
                                         <td style="border: 1px solid #000; padding: 8px;"></td>
+                                        <td style="border: 1px solid #000; padding: 8px;"></td>
                                     </tr>
 
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                        <td style="border: 1px solid #000; padding: 8px;"></td>
-                                    </tr>
+
                                     <br/>
                                     <br/>
                                     <!-- Total Section -->
                                     <tr style="border: 1px solid #000;">
-                                        <td colspan="5" style="text-align:right; border: 1px solid #000; padding: 8px;">
-                                            <strong>Total (Taka): <t t-esc="doc.amount"/></strong>
+                                        <td colspan="6" style="text-align:right; border: 1px solid #000; padding: 8px;">
+                                            <b>Total (Taka):
+                                                <t t-esc="doc.amount"/>
+                                            </b>
 
                                         </td>
                                         <td colspan="2" style="text-align:left;">
@@ -220,8 +192,8 @@
                                         </td>
                                     </tr>
                                     <tr style="border: 1px solid #000;">
-                                        <td colspan="7">
-                                            <strong>In Words:</strong>
+                                        <td colspan="8">
+                                            <b>In Words:</b>
                                             <t t-esc="total_amount"/>
                                         </td>
                                     </tr>

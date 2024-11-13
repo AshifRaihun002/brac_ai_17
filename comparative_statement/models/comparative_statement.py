@@ -20,7 +20,9 @@ class ComparativeStatement(models.Model):
         default=lambda self: _('New'),
         copy=False, readonly=True
     )
-    request_by_id = fields.Many2one('res.users', string="Request By", default=lambda self: self.env.user)
+    request_by_id = fields.Many2one(
+        'res.users', string="Request By", default=lambda self: self.env.user
+    )
     date = fields.Date(string='Create Date', default=_default_example_date, store=True)
     product_id = fields.Many2one('product.product', string='Product')
     specification = fields.Text(string='Specification')
@@ -33,8 +35,7 @@ class ComparativeStatement(models.Model):
     rfq_line_id = fields.Many2one('request.for.quotation.line', string='RFQ LOT')
     requisition_unit_price = fields.Float(
         string='Requisition Unit Price',
-        compute='_compute_requisition_unit_price',
-        store=True,
+        compute='_compute_requisition_unit_price', store=True,
     )
 
     state = fields.Selection([
@@ -42,7 +43,9 @@ class ComparativeStatement(models.Model):
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('cancel', "Cancel"),
-    ], default='draft', string="State", tracking=True, required=True, readonly=True)
+    ],
+        default='draft', string="State", tracking=True, required=True, readonly=True
+    )
     cs_approval_history_ids = fields.One2many(
         comodel_name='cs.approval.history',
         inverse_name='cs_id',
@@ -58,23 +61,10 @@ class ComparativeStatement(models.Model):
         "approval.line",
         "Approval Stage",
         domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
-        copy=False,
-        tracking=True,
+        copy=False, tracking=True,
     )
-    # stage_id = fields.Many2one(
-    #     "approval.line",
-    #     "Approval Stage",
-    #     copy=False,
-    #     tracking=True,
-    #     default=lambda self: self.env["approval.line"].search(
-    #         [('config_id.approval_type', '=', 'cs')],
-    #         order="sequence asc",
-    #         limit=1,
-    #     ),
-    # )
     user_can_approve = fields.Boolean(
-        "Can Approve",
-        default=False,
+        "Can Approve", default=False,
         compute="_compute_user_requisition_can_approve",
     )
     is_user_approver = fields.Boolean(
@@ -82,7 +72,9 @@ class ComparativeStatement(models.Model):
         compute='_compute_is_user_approver'
     )
     approver = fields.Many2one('res.users', string='Approver', store=True)
-    awarded_partner_ids = fields.Many2many('res.partner', string='Awarded Vendor', treacking=True)
+    awarded_partner_ids = fields.Many2many(
+        'res.partner', string='Awarded Vendor', treacking=True
+    )
     is_pnt_show = fields.Boolean(string='PTN', default=False)
     ptn_ids = fields.One2many(
         comodel_name='post.tender.negotiation',
@@ -134,23 +126,22 @@ class ComparativeStatement(models.Model):
         )
         approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
         template.send_mail(
-                self.id,
-                email_values={
-                    'email_to': self.env.user.email,
-                    'email_from': ','.join(approval_user_emails),
-                    'subject': "Comparative Statement approval mail",
-                    'body_html': Markup(
-                        f"""Dear Sir / Madam,  
-                            <p>
-                                A Comparative Statement item waiting for your approval</br> 
-                                Please click on the link below to see the requisition. </br>
-                                <a class="btn btn-info" target="_blank" href='{current_url}'>CS Link</a>
-                            </p>
-                        """
-                    ),
-                },
-                force_send=True,
-            )
+            self.id,
+            email_values={
+                'email_to': self.env.user.email,
+                'email_from': ','.join(approval_user_emails),
+                'subject': "Comparative Statement approval mail",
+                'body_html': Markup(
+                    f"""Dear Sir / Madam,  
+                        <p>
+                            A Comparative Statement item waiting for your approval</br> 
+                            Please click on the link below to see the requisition. </br>
+                            <a class="btn btn-info" target="_blank" href='{current_url}'>CS Link</a>
+                        </p>
+                    """
+                ),
+            }, force_send=True
+        )
 
     @api.onchange('approval_config_id')
     def onchange_approval_config_id(self):
@@ -164,6 +155,8 @@ class ComparativeStatement(models.Model):
             selected_lines = rec.quotation_ids.filtered(
                 lambda line: line.select and line.vendor_id.id not in existing_vendor_ids
             )
+            if not selected_lines:
+                raise ValidationError("You need to select Vendor first Or already existing this vendor!!")
 
             rec.ptn_ids = [
                 (0, 0, {
@@ -199,9 +192,9 @@ class ComparativeStatement(models.Model):
                 line.position = num2words(index + 1, to='ordinal_num')
 
             # Set the lowest price and bidder from the first line
-            lowest_line = quotation_lines_sorted[0] if quotation_lines_sorted else None # First line after sorting
+            lowest_line = quotation_lines_sorted[0] if quotation_lines_sorted else None  # First line after sorting
             self.lowest_price = lowest_line.price_subtotal if lowest_line else 0.0
-            self.lowest_bidder = lowest_line.vendor_id if lowest_line else None # Assuming vendor_id is used
+            self.lowest_bidder = lowest_line.vendor_id if lowest_line else None  # Assuming vendor_id is used
 
     @api.model
     def create(self, vals):
@@ -233,25 +226,28 @@ class ComparativeStatement(models.Model):
         If someone tries to manually set it to 'responsive', it raises a ValidationError.
         """
         for rec in self:
-            if rec.rfq_line_id and rec.quotation_ids:
-                product_name = rec.product_id.display_name
-                for quotation in rec.quotation_ids:
-                    vendor_name = quotation.vendor_id.display_name
-                    if quotation.price_unit > rec.rfq_line_id.requisition_line_id.price_unit:
-                        # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
-                        if quotation.vendor_status != 'non_responsive':
-                            # quotation.sudo().write({'vendor_status': 'non_responsive'})
-                            if quotation.vendor_status != 'non_responsive':
-                                raise ValidationError(
-                                    _("The product unit price for '%s' is greater than the requisition unit price. "
-                                      "Please manually set the vendor PTN or Review Requisition to proceed.") % vendor_name
-                                )
+            if not (rec.rfq_line_id and rec.quotation_ids):
+                continue
 
-                    elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
-                        raise ValidationError(
-                            _("The product unit price is greater than the requisition unit price. "
-                              "Please make the vendor non-responsive to proceed.")
-                        )
+            for quotation in rec.quotation_ids:
+                vendor_name = quotation.vendor_id.display_name
+                if quotation.price_unit > rec.rfq_line_id.requisition_line_id.price_unit:
+                    # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
+                    if quotation.vendor_status != 'non_responsive':
+                        # quotation.sudo().write({'vendor_status': 'non_responsive'})
+                        if quotation.vendor_status != 'non_responsive':
+                            raise ValidationError(
+                                _(
+                                    "The product unit price for '%s' is greater than the requisition unit price. "
+                                    "Please manually set the vendor PTN or Review Requisition to proceed."
+                                  ) % vendor_name
+                            )
+
+                elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
+                    raise ValidationError(
+                        _("The product unit price is greater than the requisition unit price. "
+                          "Please make the vendor non-responsive to proceed.")
+                    )
 
     def action_approval_cancel(self):
         for records in self:
@@ -263,18 +259,10 @@ class ComparativeStatement(models.Model):
 
     def approve_cs(self):
         for record in self:
-            # self._check_price_v_status()
             # Validation: Check if the approval config exists
             approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-
-            # current_stage_sequence = record.stage_id.sequence
-            # approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
-            # if not approval_config:
-            #     raise ValidationError(
-            #         _("No Approval Data Added to Approval Config. Please Add Data to Proceed.")
-            #     )
 
             current_stage_sequence = record.stage_id.sequence
 
@@ -288,7 +276,7 @@ class ComparativeStatement(models.Model):
                 # limit=1
             )
             # Set next_stage to the first result, and check if a second stage exists for has_next_stage
-            next_stage = next_stages[0] if next_stages else False
+            next_stage = next_stages[0] if next_stages else next_stages
             has_next_stage = True if len(next_stages) == 1 else False
 
             # Prepare history data
@@ -372,7 +360,7 @@ class ComparativeStatement(models.Model):
             'view_type': 'form',
             'context': {
                 'default_id': self.id,
-            },
+            }
         }
 
 
@@ -396,7 +384,14 @@ class CSQuotationLine(models.Model):
     position = fields.Char(string='Position', tracking=True, compute='update_positions', store=True)
     vendor_specification = fields.Text(string='Vendor Specification')
     price_unit = fields.Float(string='Unit Price', required=True)
+
+    local_price_unit_currency_id = fields.Many2one('res.currency', string='Local Currency', tracking=True)
+    foreign_price_unit = fields.Float(string='Unit Price(Foreign)', required=True, tracking=True)
+    foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+
     price_subtotal = fields.Float(string='Subtotal')
+    foreign_price_subtotal = fields.Float(string='Subtotal(Foreign)')
+
     cs_id = fields.Many2one('comparative.statement', string='CS')
     product_qty = fields.Float(string='quantity')
     qo_line = fields.Many2one(
@@ -452,11 +447,6 @@ class CSQuotationLine(models.Model):
     def check_price_v_status(self):
         vendor_name = self.vendor_id.display_name
         if self.price_unit > self.cs_id.rfq_line_id.requisition_line_id.price_unit:
-
-            # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
-            # if self.vendor_status != 'non_responsive':
-            #     # quotation.sudo().write({'vendor_status': 'non_responsive'})
-            #     if self.vendor_status != 'non_responsive':
             raise ValidationError(
                 _("The product unit price for '%s' is greater than the requisition unit price. "
                   "Please manually set the vendor PTN or Review Requisition to proceed.") % vendor_name

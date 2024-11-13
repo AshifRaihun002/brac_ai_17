@@ -6,8 +6,16 @@
         <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
+                <button name="button_semen_collection_one" type="object" string="First Ejaculation Done" class="btn-info"
+                        invisible="production_type == 'semen_straw' and state != 'confirmed' or production_type == 'other'"
+                        groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"/>
+
+                <button name="button_semen_collection_two" type="object" string="Second Ejaculation Done" class="btn-info"
+                        invisible="production_type == 'semen_straw' and state != 'semen_collection_one' or production_type == 'other'"
+                        groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"/>
+
                 <button name="button_semen_collection" type="object" string="Semen Collection Done" class="btn-info"
-                        invisible="production_type == 'semen_straw' and state != 'confirmed' or production_type == 'other'" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"/>
+                        invisible="production_type == 'semen_straw' and state != 'semen_collection_two' or production_type == 'other'" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"/>
 
                 <button name="button_processing_unit" type="object" string="Processing Unit Done" class="btn-primary"
                         invisible="production_type == 'semen_straw' and state != 'semen_collection' or production_type == 'other'" groups="brac_production.group_processing_unit_user"/>
@@ -54,10 +62,9 @@
 <!--            </xpath>-->
 
             <xpath expr="//sheet/group[1]/group[2]/field[@name='user_id']" position="after">
-                <field name="first_ejaculation_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
-                <field name="second_ejaculation_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
                 <field name="total_ejaculation_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" invisible="production_type != 'semen_straw'"/>
-                <field name="processing_unit_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" invisible="production_type != 'semen_straw'" readonly="True" force_save="1"/>
+<!--                <field name="processing_unit_qty" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" invisible="production_type != 'semen_straw'" readonly="True" force_save="1"/>-->
+                <field name="total_number_of_straw_printed" groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user" invisible="production_type != 'semen_straw'"/>
                 <field name="filling_sealing_printing_final_qty" groups="brac_production.group_brac_production_user" readonly="True" invisible="production_type != 'semen_straw'"/>
                 <field name="final_qc_qty" groups="brac_production.group_brac_production_qc_user" readonly="True" invisible="production_type != 'semen_straw'"/>
             </xpath>
@@ -67,11 +74,14 @@
             </xpath>
 
             <xpath expr="//sheet/notebook/page[@name='components']" position="after">
-                <page name="processing_unit_tab" string="Processing Unit"
-                      invisible="production_type == 'semen_straw' and state not in ('semen_collection', 'processing_unit', 'filling_sealing_qc_fail', 'freezing_zone', 'processing_unit_mi', 'processing_unit_mi_fail', 'to_close', 'done', 'progress') or production_type == 'other'"
+                <page name="processing_unit_tab_one" string="Processing Unit (First Ejaculation)"
+                      invisible="production_type == 'semen_straw' and state not in ('confirmed', 'semen_collection_one', 'semen_collection_two', 'semen_collection', 'processing_unit', 'filling_sealing_qc_fail', 'freezing_zone', 'processing_unit_mi', 'processing_unit_mi_fail', 'to_close', 'done', 'progress') or production_type == 'other'"
                       groups="brac_production.group_processing_unit_user">
                     <group>
                         <group>
+                            <field name="first_ejaculation_qty"
+                                   groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"
+                                   readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
                             <field name="processing_unit_expected_straw_qty"
                                    groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="diluter_added" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
@@ -84,6 +94,31 @@
                             <field name="after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
                             <field name="concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+<!--                            <field name="progressive_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>-->
+                        </group>
+                    </group>
+                </page>
+
+                <page name="processing_unit_tab_two" string="Processing Unit (Second Ejaculation)"
+                      invisible="production_type == 'semen_straw' and state not in ('semen_collection_one', 'semen_collection_two', 'semen_collection', 'processing_unit', 'filling_sealing_qc_fail', 'freezing_zone', 'processing_unit_mi', 'processing_unit_mi_fail', 'to_close', 'done', 'progress') or production_type == 'other'"
+                      groups="brac_production.group_processing_unit_user">
+                    <group>
+                        <group>
+                            <field name="second_ejaculation_qty"
+                                   groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"
+                                   readonly="state == 'done'" invisible="production_type != 'semen_straw'"/>
+                            <field name="processing_unit_expected_straw_qty_two"
+                                   groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="second_diluter_added" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="second_semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="second_number_of_straw_printed" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="second_raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="second_raw_semen_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="second_after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="second_after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
+                            <field name="second_concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>
 <!--                            <field name="progressive_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>-->
                         </group>
                     </group>
