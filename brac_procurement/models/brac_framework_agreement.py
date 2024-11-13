@@ -141,8 +141,8 @@ class FrameworkAgreement(models.Model):
 
     @api.onchange('end_date')
     def onchange_end_date(self):
-        """Here this function will be used for Update `end_date` in Review state.
-        Note:: End Date Must replace with after current date.
+        """This function will be used for Update `end_date` in Review state.
+        Note:: End Date replace with after current date.
         """
         for rec in self:
             old_end_date = self._origin.end_date

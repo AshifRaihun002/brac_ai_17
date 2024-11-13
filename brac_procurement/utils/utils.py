@@ -1,3 +1,4 @@
+from datetime import date, datetime
 from odoo import api, fields, models, _
 
 
@@ -36,5 +37,9 @@ def get_model_field_value(obj, field_path):
         else:
             current_value = ''
             break
+
+    # Check if the final value is a date or datetime, and format it
+    if isinstance(current_value, (date, datetime)):
+        current_value = current_value.strftime('%Y-%m-%d %I:%M %p')
 
     return current_value
