@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_aisp_agm,access_aisp_agm,model_res_partner,base.group_user,1,1,1,1
+access_aisp_sent_back,access_sent_back,model_aisp_send_back_wizard,base.group_user,1,1,1,1
+access_aisp_state_change,access_aisp_state_change,model_aisp_stage_change,base.group_user,1,1,1,1

@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from datetime import datetime, timedelta
 
 
 class SaleOrder(models.Model):
@@ -11,6 +12,36 @@ class SaleOrder(models.Model):
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
+
+    week_number = fields.Selection([
+        ('week1', 1),
+        ('week2', 2),
+        ('week3', 3),
+        ('week4', 4),
+        ('week5', 5)], string='week_number', compute='_calculate_week_number', store=True)
+    month_number = fields.Integer(string='Month number', compute='_calculate_week_number', store=True)
+
+    @api.depends('date_order', 'asc_id', 'asc_id.sales_day')
+    def _calculate_week_number(self):
+        for rec in self:
+            if rec.asc_id.id:
+                day_dict = {
+                    'mon': 0,
+                    'tue': 1,
+                    'wed': 2,
+                    'thu': 3,
+                    'fri': 4,
+                    'sat': 5,
+                    'sun': 6,
+                }
+                today = fields.datetime.today()
+                # first_day = datetime(today.year, today.month, 1)
+                first_day = datetime(rec.date_order.year, rec.date_order.month, 1)
+                weekday = day_dict.get(rec.asc_id.sales_day)
+                first_weekday = first_day + timedelta(days=(weekday - first_day.weekday()) % 7)
+                week_number = max(((rec.date_order - first_weekday).days // 7),0) + 1
+                rec.week_number = f'week{week_number}'
+                rec.month_number = today.month
 
     @api.depends('user_id', 'company_id', 'asc_id', 'partner_id')
     def _compute_warehouse_id(self):
@@ -47,10 +78,10 @@ class SaleReportInherit(models.Model):
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', help="Area Sales Center(ASC)",
                              readonly=True)
-    district_id = fields.Many2one('misl.district', string='Region', related='asc_id.district_id', store=True)
-    region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
-    zone_id = fields.Many2one('misl.zone', string='Zone', readonly=True)
+    district_id = fields.Many2one('misl.district', string='District')
+    region_id = fields.Many2one('misl.region', string='Region')
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
+    zone_id = fields.Many2one('misl.zone', string='Zone')
 
     def _select_additional_fields(self):
         res = super()._select_additional_fields()

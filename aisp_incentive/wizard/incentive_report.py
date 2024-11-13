@@ -112,7 +112,8 @@ class IncentiveReportWizard(models.TransientModel):
             partner = order.partner_id
             month = order.date_order.strftime('%B').lower()
             if month in month_names:
-                report_data[zone][region][asc][partner][month] += sum(line.product_uom_qty for line in order.order_line)
+                report_data[zone][region][asc][partner][month] += sum(
+                    line.product_uom_qty for line in order.order_line if line.product_id.is_eligible_jss)
 
         # Prepare the final report data
         final_report_data = []

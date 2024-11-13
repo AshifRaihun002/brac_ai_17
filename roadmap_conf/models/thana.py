@@ -16,12 +16,14 @@ class District(models.Model):
     _name = 'misl.thana'
     _description = 'Thana or Upazila configuration in roadmap_conf'
 
-    name = fields.Char(required=True, string='Thana/Upazila')
+    name = fields.Char(required=True, string='Upazila')
     # region_id = fields.Many2one('misl.region', string='Region', required=True)
     district_id = fields.Many2one('misl.district', string='District', required=True)
     region_id = fields.Many2one('misl.region', string='Region', related='district_id.region_id', store=True)
-    zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
-
-    # division_id = fields.Many2one('misl.division', string='Division', related='district_id.division_id', store=True)
+    rsm_id = fields.Many2one('hr.employee', string='RSM', related='region_id.rsm_id', store=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='district_id.roadmap_id', store=True,
                                  required=False)
+    zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
+    zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM',store=True)
+    # division_id = fields.Many2one('misl.division', string='Division', related='district_id.division_id', store=True)
+    

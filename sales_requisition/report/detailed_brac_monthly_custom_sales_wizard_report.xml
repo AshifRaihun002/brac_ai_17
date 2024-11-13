@@ -143,13 +143,13 @@
                                                     <td class="text-center text-wrap">
                                                         <t t-esc="so_line['product_name']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['product_qty']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['unit_price']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['total_price']"/>
                                                     </td>
                                                     <td class="text-center text-wrap">
@@ -209,13 +209,13 @@
                                                     <td class="text-center text-wrap">
                                                         <t t-esc="so_line['product_name']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['product_qty']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['unit_price']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['total_price']"/>
                                                     </td>
                                                     <td class="text-center text-wrap">
@@ -256,13 +256,13 @@
                                                     <td class="text-center text-wrap">
                                                         <t t-esc="so_line['product_name']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['product_qty']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['unit_price']"/>
                                                     </td>
-                                                    <td class="text-center text-wrap">
+                                                    <td class="text-end text-wrap">
                                                         <t t-esc="so_line['total_price']"/>
                                                     </td>
                                                     <td class="text-center text-wrap">

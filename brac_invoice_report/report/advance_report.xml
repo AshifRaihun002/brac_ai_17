@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_advance_invoice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="brac_invoice_report.customer_invoice_external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <h5 style="color: #d11b94; font-weight: bold;">BRAC Artificial Insemination (AI)
+                                    Enterprise
+                                </h5>
+                                <h5 style="color: #d11b94; font-weight: bold;">66 Mohakhali, Dhaka</h5>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <h4 style="color: black; font-weight: bold;">Advance</h4>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-7">
+                                Invoice Number:
+                                <b>
+                                    <t t-esc="o.name"/>
+                                </b>
+                                <br/>
+                                Sales Order No:
+                                <b>
+
+                                </b>
+                                <br/>
+                                Customer Name:
+                                <b>
+                                    <t t-esc="o.aisp_id.name"/>
+                                </b>
+                                <br/>
+                                Customer ID:
+                                <b>
+                                    <t t-esc="o.aisp_brac_id"/>
+                                </b>
+                                <br/>
+                                Address:
+                                <b>
+                                    <t t-if="o.aisp_id.street">
+                                        <t t-esc="o.aisp_id.street"/>,
+                                    </t>
+                                    <t t-if="o.aisp_id.street2">
+                                        <t t-esc="o.aisp_id.street2"/>,
+                                    </t>
+                                    <t t-if="o.aisp_id.district_id">
+                                        <t t-esc="o.aisp_id.district_id.name"/>,
+                                    </t>
+                                    <t t-if="o.aisp_id.thana_id">
+                                        <t t-esc="o.aisp_id.thana_id.name"/>,
+                                    </t>
+                                    <t t-if="o.aisp_id.union_id">
+                                        <t t-esc="o.aisp_id.union_id.name"/>,
+                                    </t>
+                                    <t t-if="o.aisp_id.village">
+                                        <t t-esc="o.aisp_id.village"/>,
+                                    </t>
+                                    <t t-if="o.aisp_id.zip">
+                                        <t t-esc="o.aisp_id.zip"/>,
+                                    </t>
+                                    <t t-if="o.aisp_id.country_id">
+                                        <t t-esc="o.aisp_id.country_id.name"/>
+                                    </t>
+                                </b>
+                            </div>
+
+                            <div class="col-5">
+                                Invoice Date and Time:
+                                <b>
+                                    <t t-esc="o.date_of_advance"/>
+                                </b>
+                                <br/>
+                                Delivery Staff Name:
+                                <t t-if="o.asc_id">
+                                    <b>
+                                        <t t-esc="o.asc_id.asm_id.name"/>
+                                    </b>
+                                    <br/>
+                                </t>
+                                <t t-else="">
+
+                                </t>
+
+                                Designation:
+                                <t t-if="o.asc_id">
+                                    <b>
+                                        <t t-esc="o.asc_id.asm_id.job_id.name"/>
+                                    </b>
+                                    <br/>
+                                </t>
+                                <t t-else="">
+
+                                </t>
+
+                                PIN:
+                                <t t-if="o.asc_id">
+                                    <b>
+                                        <t t-esc="o.asc_id.asm_id.pin"/>
+                                    </b>
+                                    <br/>
+                                </t>
+                                <t t-else="">
+
+                                </t>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <table class="table table-bordered">
+                                <thead class="text-center" style="font-weight: bold; color: #d11b94">
+                                    <tr style="border: 1px solid black;">
+                                        <th style="border: 1px solid black;">SL</th>
+                                        <th style="border: 1px solid black;">Description</th>
+                                        <th style="border: 1px solid black;">Specification</th>
+                                        <th style="border: 1px solid black;">Unit Price</th>
+                                        <th style="border: 1px solid black;">Quantity</th>
+                                        <th style="border: 1px solid black;">Amount (Tk)</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="border: 1px solid black;">
+
+                                    <tr style="border: 1px solid black;">
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <t t-esc="1"/>
+                                        </td>
+                                        <td style="border: 1px solid black;">
+                                            <span>Advance</span>
+                                        </td>
+                                        <td style="border: 1px solid black;">
+                                        </td>
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <t t-esc="o.advance_received"/>
+                                        </td>
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <span>1</span>
+                                        </td>
+                                        <td class="text-center" style="border: 1px solid black;">
+                                            <t t-esc="o.advance_received"/>
+                                        </td>
+                                    </tr>
+                                    <tr style="border: 1px solid black;">
+                                        <td colspan="3" class="text-end" style="border: 1px solid black;">
+                                            Invoice Total
+                                        </td>
+                                        <td class="text-end" style="border: 1px solid black;">
+                                            <t t-esc="o.advance_received"/>
+                                        </td>
+                                        <td>
+
+                                        </td>
+                                        <td>
+
+                                        </td>
+                                    </tr>
+
+                                    <!--                                    <tr style="border: 1px solid black;">-->
+                                    <!--                                        <td colspan="3" class="text-end" style="border: 1px solid black;">-->
+                                    <!--                                            Total Invoice Amount in Word-->
+                                    <!--                                        </td>-->
+                                    <!--                                        <td style="border: 1px solid black;">-->
+
+                                    <!--                                        </td>-->
+                                    <!--                                        <td style="border: 1px solid black;">-->
+
+                                    <!--                                        </td>-->
+                                    <!--                                        <td class="text-end" style="border: 1px solid black;">-->
+                                    <!--                                            <t t-esc="o.currency_id.amount_to_text(o.amount_total)"/>-->
+                                    <!--                                        </td>-->
+                                    <!--                                    </tr>-->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!--                        <div class="row mt-4">-->
+                        <!--                            <b>Number of Semen:-->
+                        <!--                                <t t-esc="o.line_ids[0].sale_line_ids[0].order_id.number_of_semen"/>-->
+                        <!--                                <br/>-->
+                        <!--                            </b>-->
+                        <!--                            Others Material:-->
+                        <!--                        </div>-->
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_advance_invoice_report" model="ir.actions.report">
+        <field name="name">Advance</field>
+        <field name="model">brac.advance.management</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_invoice_report.report_advance_invoice</field>
+        <field name="report_file">brac_invoice_report.report_advance_invoice</field>
+        <field name="binding_model_id" ref="advance_for_aisp.model_brac_advance_management"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="brac_invoice_report.paperformat_customer_invoice"/>
+    </record>
+</odoo>

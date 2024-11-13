@@ -292,12 +292,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
-            <field name="margin_bottom">18</field>
+            <field name="margin_top">30</field>
+            <field name="margin_bottom">30</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
+            <field name="header_spacing">26</field>
             <field name="dpi">90</field>
         </record>
 
@@ -315,11 +315,11 @@
 
         <!--    for excel:sales_req-month-->
         <record id="action_brac_advance_report_xlxs" model="ir.actions.report">
-            <field name="name">Brac Advance Receive/Return Monthly XL-Report</field>
+            <field name="name">Brac Advance Receive/Return Monthly Excel-Report</field>
             <field name="model">advance.wizard</field>
             <field name="report_type">xlsx</field>
-            <field name="report_name">advance_for_aisp.brac_advance_daily_xlsx</field>
-            <field name="report_file">advance_for_aisp.brac_advance_daily_xlsx</field>
+            <field name="report_name">advance_for_aisp.brac_advance_for_aisp_monthly_xlsx</field>
+            <field name="report_file">advance_for_aisp.brac_advance_for_aisp_monthly_xlsx</field>
             <field name="binding_model_id" ref="advance_for_aisp.model_advance_wizard"/>
             <field name="binding_type">report</field>
         </record>

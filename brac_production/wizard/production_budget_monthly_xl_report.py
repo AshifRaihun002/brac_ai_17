@@ -18,7 +18,7 @@ class AISPWiseTargetAchieveXlsx(models.AbstractModel):
 
     def generate_xlsx_report(self, workbook, data, docs):
 
-        worksheet = workbook.add_worksheet("Production Budget Monthly Xl-report")
+        worksheet = workbook.add_worksheet("Production Budget Monthly Excel-report")
         report_data = data['default_report_data']
         month_names = data['default_month_names']
 
