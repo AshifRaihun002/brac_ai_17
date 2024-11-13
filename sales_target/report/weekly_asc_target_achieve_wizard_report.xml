@@ -29,9 +29,6 @@
                             <t t-set="no_of_months" t-value="fetch_line['data']['selected_months']"/>
                             <t t-set="obj_line" t-value="fetch_line['data']['data_lines']"/>
 
-                            <!--                            test_obj_line:<t t-esc="obj_line"/><br/><br/>-->
-                            <!--                            test_len_of_weeks:<t t-esc="fetch_line['data']['len_of_weeks']"/><br/><br/>-->
-
                             <div class="row pb-3 text-center">
                                 <div class="col-12">
                                     <h4>
@@ -310,15 +307,15 @@
 
         <!--    for weekly excel report : asc,asm -->
         <!--asc-weekly: implemented but all are : 0(hence commented: need to develop in main wizard py-file) -->
-<!--        <record id="asc_weekly_target_achieve_report_xl_action" model="ir.actions.report">-->
-<!--            <field name="name">Weekly ASC Target VS Achieve Excel-Report</field>-->
-<!--            <field name="model">sales.target.wizard</field>-->
-<!--            <field name="report_type">xlsx</field>-->
-<!--            <field name="report_name">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
-<!--            <field name="report_file">sales_target.asc_asm_weekly_target_achieve_xlsx</field>-->
-<!--            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>-->
-<!--            <field name="binding_type">report</field>-->
-<!--        </record>-->
+        <record id="asc_weekly_target_achieve_report_xl_action" model="ir.actions.report">
+            <field name="name">Weekly ASC Target VS Achieve Excel-Report</field>
+            <field name="model">sales.target.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_target.asc_asm_weekly_target_achieve_xlsx</field>
+            <field name="report_file">sales_target.asc_asm_weekly_target_achieve_xlsx</field>
+            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
 
     </data>
 </odoo>

@@ -35,7 +35,7 @@
                     <button name="print_pdf_taget_achieve" string="Print Sales vs Target" type="object"
                             class="btn-info" invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
                     <button name="print_excel_taget_achieve" string="Download Excel Report" type="object"
-                            class="btn-warning" invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
+                            class="btn-warning" invisible="report_type == 'aisp' or report_type == 'asc' and asc_type == 'weekly'"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
