@@ -7,7 +7,7 @@ class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'
 
-    asc_ids = fields.One2many('misl.area.sales.center', 'roadmap_id', string='Area Sales Centers')
+    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
     asc_count = fields.Integer('ASC Count', compute='_compute_asc_count')
 
     @api.depends('asc_ids')
@@ -57,16 +57,16 @@ class AreaSalesCenter(models.Model):
     # Relationships
     asm_id = fields.Many2one('hr.employee', string='ASM', required=True)
     asm_ident = fields.Char(string='ASM Identification', related='asm_id.employee_identification', store=True)
-    district_id = fields.Many2one('misl.district', string='District', required=True)
-    region_id = fields.Many2one('misl.region', related='district_id.region_id', string='Region', required=True)
+    district_ids = fields.Many2many('misl.district', string='District', required=True)
+    region_id = fields.Many2one('misl.region', string='Region', required=True)
     zsm_id = fields.Many2one('hr.employee', related='region_id.zone_id.zsm_id', string='ZSM', readonly=True,
                              store=True)
     rsm_id = fields.Many2one('hr.employee', related='region_id.rsm_id', string='RSM', readonly=True,
                              store=True)
-    zone_id = fields.Many2one('misl.zone', related='region_id.zone_id', string='Zone', readonly=True,
+    zone_id = fields.Many2one('misl.zone', string='Zone', readonly=True,
                               store=True)
 
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', store=True)
 
     # division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
     #                               store=True)
@@ -97,6 +97,85 @@ class AreaSalesCenter(models.Model):
 
     thana_ids = fields.Many2many('misl.thana', string='Upazilas', compute='_compute_thana_ids', store=True)
     number_of_thana = fields.Integer(string='Number of Upazilas', compute='_compute_thana_ids')
+    roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
+    region_domain = fields.Binary(string='Region Domain', compute='_compute_region_domain')
+    district_domain = fields.Binary(string='District Domain', compute='_compute_district_domain')
+    upazila_domain = fields.Binary(string='Upazila Domain', compute='_compute_upazila_domain')
+    union_domain = fields.Binary(string='Union Domain', compute='_compute_union_domain')
+
+
+
+    @api.onchange('roadmap_id')
+    def _onchange_roadmap_id(self):
+        for rec in self:
+            if rec.roadmap_id:
+                if not rec.zone_id:
+                    rec.zone_id = rec.roadmap_id.zone_id
+
+    @api.onchange('region_id')
+    def _onchange_region_id(self):
+        for rec in self:
+            if rec.region_id:
+                if not rec.zone_id:
+                    rec.zone_id = rec.region_id.zone_id
+                if not rec.roadmap_id:
+                    rec.roadmap_id = rec.region_id.roadmap_id
+
+    @api.depends('zone_id')
+    def _compute_roadmap_domain(self):
+        for rec in self:
+            if not rec.zone_id:
+                rec.roadmap_domain = []
+            else:
+                rec.roadmap_domain = [('zone_id', '=', rec.zone_id.id)]
+
+    @api.depends('zone_id', 'roadmap_id')
+    def _compute_region_domain(self):
+        for rec in self:
+            rec.region_domain = []
+            if rec.zone_id:
+                rec.region_domain.append(('zone_id', '=', rec.zone_id.id))
+            if rec.roadmap_id:
+                rec.region_domain.append(('roadmap_id', '=', rec.roadmap_id.id))
+
+    @api.depends('zone_id', 'roadmap_id', 'region_id')
+    def _compute_district_domain(self):
+        for rec in self:
+            rec.district_domain = []
+            if rec.zone_id:
+                rec.district_domain.append(('zone_id', '=', rec.zone_id.id))
+            if rec.roadmap_id:
+                rec.district_domain.append(('roadmap_id', '=', rec.roadmap_id.id))
+            if rec.region_id:
+                rec.district_domain.append(('region_id', '=', rec.region_id.id))
+
+    @api.depends('zone_id', 'roadmap_id', 'region_id', 'district_ids')
+    def _compute_upazila_domain(self):
+        for rec in self:
+            rec.upazila_domain = []
+            if rec.zone_id:
+                rec.upazila_domain.append(('zone_id', '=', rec.zone_id.id))
+            if rec.roadmap_id:
+                rec.upazila_domain.append(('roadmap_id', '=', rec.roadmap_id.id))
+            if rec.region_id:
+                rec.upazila_domain.append(('region_id', '=', rec.region_id.id))
+            if rec.district_ids:
+                rec.upazila_domain.append(('district_id', 'in', rec.district_ids.id))
+
+    @api.depends('zone_id', 'roadmap_id', 'region_id', 'district_ids', 'thana_ids')
+    def _compute_union_domain(self):
+        for rec in self:
+            rec.union_domain = []
+            if rec.zone_id:
+                rec.union_domain.append(('zone_id', '=', rec.zone_id.id))
+            if rec.roadmap_id:
+                rec.union_domain.append(('roadmap_id', '=', rec.roadmap_id.id))
+            if rec.region_id:
+                rec.union_domain.append(('region_id', '=', rec.region_id.id))
+            if rec.district_ids:
+                rec.union_domain.append(('district_id', 'in', rec.district_ids.id))
+            if rec.thana_ids:
+                rec.union_domain.append(('thana_id', 'in', rec.thana_ids.id))
 
     @api.depends('union_ids')
     def _compute_thana_ids(self):

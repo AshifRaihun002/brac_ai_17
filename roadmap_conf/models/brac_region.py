@@ -11,6 +11,8 @@ class RoadmapReg(models.Model):
     def _compute_region_count(self):
         for rec in self:
             rec.region_count = len(rec.region_ids.ids)
+
+
 class BracRegion(models.Model):
     _name = 'misl.region'
     _description = 'Region configuration in roadmap_conf'
@@ -18,5 +20,20 @@ class BracRegion(models.Model):
     name = fields.Char(required=True)
     rsm_id = fields.Many2one('hr.employee', string='RSM', required=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', required=False)
-    zone_id = fields.Many2one('misl.zone',related='roadmap_id.zone_id', string='Zone',store=True)
-    zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM',store=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone')
+    zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM', store=True)
+    roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
+
+    @api.onchange('roadmap_id')
+    def _onchange_roadmap_id(self):
+        if self.roadmap_id:
+            if not self.zone_id:
+                self.zone_id = self.roadmap_id.zone_id
+
+    @api.depends('zone_id')
+    def _compute_roadmap_domain(self):
+        for rec in self:
+            if not rec.zone_id:
+                rec.roadmap_domain = []
+            else:
+                rec.roadmap_domain = [('zone_id', '=', rec.zone_id.id)]
