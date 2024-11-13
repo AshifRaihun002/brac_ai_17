@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, date
 from markupsafe import Markup
 
 from odoo import api, fields, models, _
@@ -138,6 +138,18 @@ class FrameworkAgreement(models.Model):
         compute='_compute_is_user_approver'
     )
     is_review = fields.Boolean(string='Is Review', default=False)
+
+    @api.onchange('end_date')
+    def onchange_end_date(self):
+        """Here this function will be used for Update `end_date` in Review state.
+        Note:: End Date Must replace with after current date.
+        """
+        for rec in self:
+            old_end_date = self._origin.end_date
+            today = date.today()
+            new_end_date = rec.end_date
+            if not new_end_date > today:
+                raise ValidationError(_("Please select End date after {0} Date!".format(today)))
 
     def action_get_po(self):
         self.ensure_one()
