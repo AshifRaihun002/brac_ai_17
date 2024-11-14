@@ -169,14 +169,14 @@
                                         <td style="text-align:right;" colspan="6">
                                             <strong>Grand Total:</strong>
                                         </td>
-                                        <td style="text-align:left;" colspan="1">
+                                        <td style="text-align:left;" colspan="3">
                                             <strong>
                                                 <span t-esc="sum(line.price_subtotal for line in doc.order_line)"/>
                                             </strong>
                                         </td>
                                     </tr>
                                     <tr style="border: 1px solid #000;">
-                                        <td style="text-align:left;" colspan="7">In Word:
+                                        <td style="text-align:left;" colspan="9">In Word:
                                             <strong style="padding-left: 20px">
                                                 <t t-esc="order_line_total"/>
                                             </strong>

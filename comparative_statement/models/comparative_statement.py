@@ -291,6 +291,7 @@ class ComparativeStatement(models.Model):
                 # for show ptn button
                 record.is_pnt_show = True
 
+
             if next_stage and self.env.user in record.stage_id.user_ids:
                 # If the next stage is the final stage, mark the requisition as done
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
@@ -310,6 +311,8 @@ class ComparativeStatement(models.Model):
                 # send mail to next approver
                 if next_stage.is_email_send:
                     self.action_send_email()
+               #DECISITION FROM Upper end to approval process
+                # self._check_price_v_status()
 
             else:
                 # If no next stage, raise an error (this should technically not happen)
