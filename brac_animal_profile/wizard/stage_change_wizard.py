@@ -7,6 +7,7 @@ class StageChangeWizard(models.TransientModel):
     _description = 'Animal Stage Change Wizard'
 
     animal_id = fields.Many2one('animal.profile', string='Bull ID')
+    from_stage = fields.Selection(related='animal_id.state', string="Current Stage")
     stage = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
                               ('trial', 'Trial'),
@@ -14,7 +15,7 @@ class StageChangeWizard(models.TransientModel):
                               ('breeding', 'Breeding'),
                               ('isolation', 'Isolation'),
                               ('dry', 'Dry'),
-                              ('lactating', 'Lactating')], string="Stage")
+                              ('lactating', 'Lactating')], string="New Stage")
     lactation_start_date = fields.Date(string='Lactation Start Date')
     lactation_end_date = fields.Date(string='Lactation End Date')
 
@@ -36,9 +37,9 @@ class StageChangeWizard(models.TransientModel):
             # Update the context to pass the lactation start date to the write method
             self = self.with_context(lactation_start_date=self.lactation_start_date)
 
-        if self.animal_id.state == 'lactating' and self.stage != 'lactating' and not self.lactation_end_date:
+        if self.from_stage == 'lactating' and self.stage != 'lactating' and not self.lactation_end_date:
             raise UserError(_('Please provide the Lactation End Date!'))
-        if self.animal_id.state == 'lactating' and self.stage != 'lactating':
+        if self.from_stage == 'lactating' and self.stage != 'lactating':
             # Update the context to pass the lactation end date to the write method
             self = self.with_context(lactation_end_date=self.lactation_end_date)
 
