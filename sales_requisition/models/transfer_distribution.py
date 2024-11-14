@@ -23,7 +23,7 @@ class TransferDistributionLine(models.Model):
     _description = 'Transfer Distribution Line'
 
     transfer_id = fields.Many2one('transfer.distribution', string="Distribution Ref", required=True, ondelete='cascade')
-    product_id = fields.Many2one('product.product', string="Product", required=True, domain="[('id', 'in', product_domain_ids)]")
+    product_id = fields.Many2one('product.product', string="Product", required=True)
     name = fields.Char(string="Name", _related="product_id.name", readonly=True)
     product_uom_qty = fields.Float('UOM Quantity', digits='Product Unit of Measure', default=0.0, store=True,
                                    readonly=False,
@@ -44,15 +44,23 @@ class TransferDistributionLine(models.Model):
     transfer_date = fields.Date(related='transfer_id.transfer_date', string='Transfer Date')
     semen_requisition_id = fields.Many2one('sales.requisition', string='Semen Requisition')
     semen_requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line')
-    product_domain_ids = fields.Many2many('product.product', string='Product Domain', compute='_compute_product_domain_ids', store=True)
+    product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
 
     @api.depends('transfer_id.type')
-    def _compute_product_domain_ids(self):
+    def _compute_product_domain(self):
         for rec in self:
-            if rec.transfer_id.type == 'ln2_distribution':
-                rec.product_domain_ids = self.env['product.product'].sudo().search([('is_ln2_product', '=', True)])
-            elif rec.transfer_id.type == 'semen_distribution':
-                rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
+            if rec.transfer_id.type == 'semen_distribution':
+                rec.product_domain = [('is_eligible_jss', '=', True)]
+            else:
+                rec.product_domain = [('is_ln2_product', '=', True)]
+
+    # @api.depends('transfer_id.type')
+    # def _compute_product_domain_ids(self):
+    #     for rec in self:
+    #         if rec.transfer_id.type == 'ln2_distribution':
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([('is_ln2_product', '=', True)])
+    #         elif rec.transfer_id.type == 'semen_distribution':
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
 
     @api.depends('demand_quantity', 'sales_price')
     def _compute_total_cost(self):
