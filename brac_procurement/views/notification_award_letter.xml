@@ -24,6 +24,7 @@
                         <field name="date" widget="date"/>
                         <field name="to"/>
                         <field name="company_id" widget="many2one"/>
+                        <field name="vendor_id"/>
                     </group>
 
                     <notebook>

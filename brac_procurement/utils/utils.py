@@ -15,8 +15,8 @@ def get_model_field_value(obj, field_path):
         if not hasattr(current_value, field_name):
             current_value = ''
             break
-
-        current_value = getattr(current_value, field_name) or ''
+        data = getattr(current_value, field_name)
+        current_value = data if not isinstance(data, bool) else ''
 
         # Handle One2many or Many2many fields by recursing for each related record
         if isinstance(current_value, models.Model):

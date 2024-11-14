@@ -115,6 +115,28 @@ class QuotationOrder(models.Model):
         default=lambda self: self.env.company.currency_id, tracking=True
     )
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+    noal_count = fields.Integer(
+        string='NOAL Count',
+        default=0,
+        compute='compute_noal_count'
+    )
+
+    def compute_noal_count(self):
+        self.ensure_one()
+        self.noal_count = self.env['notification.award.letter'].search_count(
+            [('quotation_order_id', '=', self.id)]
+        )
+
+    def action_get_noal(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'NOAL',
+            'view_mode': 'tree,form',
+            'res_model': 'notification.award.letter',
+            'domain': [('quotation_order_id', '=', self.id)],
+            'context': "{'create': False}"
+        }
 
     @api.onchange('local_currency')
     def onchange_local_currency(self):
@@ -312,7 +334,7 @@ class QuotationOrder(models.Model):
         #     raise ValidationError('You have to choose Framework Purchase in RFQ.')
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Award Notification Let'),
+            'name': _('Award Notification Letter'),
             'res_model': 'notification.award.letter',
             'target': 'current',
             'view_mode': 'form',
@@ -320,7 +342,7 @@ class QuotationOrder(models.Model):
             'context': {
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
-                'default_vendor_name': self.vendor_id.id,
+                'default_vendor_id': self.vendor_id.id,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,

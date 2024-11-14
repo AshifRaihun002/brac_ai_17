@@ -145,10 +145,9 @@ class FrameworkAgreement(models.Model):
         Note:: End Date replace with after current date.
         """
         for rec in self:
-            old_end_date = self._origin.end_date
             today = date.today()
             new_end_date = rec.end_date
-            if not new_end_date > today:
+            if new_end_date and (not new_end_date > today):
                 raise ValidationError(_("Please select End date after {0} Date!".format(today)))
 
     def action_get_po(self):

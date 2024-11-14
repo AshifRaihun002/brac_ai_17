@@ -186,8 +186,10 @@ class PurchaseOrder(models.Model):
     @api.onchange('purchase_type')
     def onchange_type_id(self):
         for rec in self:
-            domain_approval_conf = [('config_id.approval_type', '=', 'po'),
-                                    ('config_id.approval_subtype', '=', rec.purchase_type)]
+            domain_approval_conf = [
+                ('config_id.approval_type', '=', 'po'),
+                ('config_id.approval_subtype', '=', rec.purchase_type)
+            ]
             rec.stage_id = (
                 self.env["approval.line"].search(domain_approval_conf, limit=1).id
             )

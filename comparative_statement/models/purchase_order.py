@@ -5,7 +5,17 @@ from odoo.exceptions import ValidationError
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
-    quotation_order_id = fields.Many2one('cs.quotation.order')
+    quotation_order_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    performance_security_ids = fields.Many2many(
+        'performance.security', string='Performance Security',
+        compute='get_noal_by_quotation_line_id'
+    )
+
+    def get_noal_by_quotation_line_id(self):
+        self.ensure_one()
+        self.performance_security_ids = self.env['performance.security'].search(
+            [('qo_id', '=', self.quotation_order_id.id)], limit=1
+        )
 
     @api.onchange('quotation_order_id')
     def onchange_quotation_order_id(self):
@@ -41,7 +51,7 @@ class PurchaseOrder(models.Model):
                 continue
             for line in rec.order_line:
                 # Check if the line is linked to a quotation and if it's not awarded
-                if line.quotation_line_id.is_award is False:
+                if not line.quotation_line_id.is_award:
                     raise ValidationError(
                         _(
                             "The line for the product '%s' is not awarded in the "
@@ -60,7 +70,7 @@ class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
     quotation_line_id = fields.Many2one('cs.quotation.order.vendor')
-    procurement_line_id = fields.Many2one('procurement.process.line', string= "procurement line")
+    procurement_line_id = fields.Many2one('procurement.process.line', string="procurement line")
 
     @api.onchange('foreign_currency')
     def onchange_foreign_price_subtotal(self):
@@ -105,9 +115,6 @@ class PurchaseOrderLine(models.Model):
         self._onchange_quotation_line_id()
         self._onchange_requisition_line_id()
 
-
-
-
     @api.onchange('requisition_line_id','product_id')
     def _onchange_requisition_line_id(self):
         for rec in self:
@@ -115,12 +122,12 @@ class PurchaseOrderLine(models.Model):
                 rec.price_unit = rec.requisition_line_id.price_unit
                 rec.product_qty = rec.requisition_line_id.product_uom_qty
 
-    # @api.onchange('product_id')
-    # def onchange_product_id(self):
-    #     super(PurchaseOrderLine, self).onchange_product_id()
-    #     self._onchange_requisition_line_id()
 
-    # @api.depends('product_uom_qty', 'product_uom', 'company_id', 'requisition_line_id')
-    # def _compute_price_unit_and_date_planned_and_name(self):
-    #     super()._compute_price_unit_and_date_planned_and_name()
-    #     self._onchange_requisition_line_id()
+class PerformanceSecurity(models.Model):
+    _name = 'performance.security'
+    _description = 'Performance Security'
+    qo_id = fields.Many2one('cs.quotation.order', string='Quotation Order')
+    noal_id = fields.Many2one('notification.award.letter', string='Notification Award Letter')
+    ps_number = fields.Char(string='Performance Security No', related='noal_id.ps_number', store=True)
+    ps_amount = fields.Float(string='Performance Security Amount', related='noal_id.ps_amount', store=True)
+    ps_date = fields.Datetime(string='Performance Security Date', related='noal_id.ps_date', store=True)
