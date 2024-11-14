@@ -255,11 +255,11 @@
                             <page string="Terms And Condition">
                                 <group>
                                     <field name="terms_condition_id" widget="many2one"
-                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                           readonly="state in ('done', 'cancel', 'closed')" force_save="1"/>
                                     <field name="company_id" widget="many2one"
-                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                           readonly="state in ('done', 'cancel', 'closed')" force_save="1"/>
                                     <field name="description" widget="html"
-                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                           readonly="state in ('done', 'cancel', 'closed')" force_save="1"/>
                                 </group>
                             </page>
 

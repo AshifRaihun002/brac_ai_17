@@ -691,7 +691,7 @@ class RequestForQuotation(models.Model):
     def action_approval_cancel(self):
         for records in self:
             if records.state in ('done', 'cancel'):
-                raise ValidationError("You cannot cancel Approval Data in Done or Draft stage")
+                raise ValidationError(_("You cannot cancel Approval Data in Done or Draft stage"))
             records.state = 'cancel'
             for pp in records.procurement_id:
                 pp.reset_lot()
@@ -809,6 +809,8 @@ class RequestForQuotation(models.Model):
         return True
 
     def time_extension_wizard(self):
+        # update terms & condition
+        # self.update_terms_and_condition_template()
         return {
             'type': 'ir.actions.act_window',
             'name': _('Time Extension'),
