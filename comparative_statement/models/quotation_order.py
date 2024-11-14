@@ -233,6 +233,26 @@ class QuotationOrder(models.Model):
             vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
         return super(QuotationOrder, self).create(vals)
 
+    @api.constrains('vendor_id', 'rfq_id', 'qo_vender_ids')
+    def _check_duplicate_vendor_product_rfq(self):
+        for record in self:
+            for line in record.qo_vender_ids:
+                # Search for an existing quotation with the same vendor, product, rfq, and rfq line
+                existing_quotation = self.env['cs.quotation.order'].search([
+                    ('vendor_id', '=', record.vendor_id.id),
+                    ('rfq_id', '=', record.rfq_id.id),
+                    ('qo_vender_ids.product_id', '=', line.product_id.id),
+                    ('qo_vender_ids.lot_id', '=', line.lot_id.id),  # Assuming `lot_id` represents `rfq_line_id`
+                    ('id', '!=', record.id)  # Exclude current record to avoid self-matching
+                ], limit=1)
+
+                if existing_quotation:
+                    raise ValidationError(
+                        _('A quotation order for vendor %s, product %s, RFQ %s, and RFQ line %s already exists. '
+                          'You cannot create multiple quotations for the same vendor, product, and RFQ line.')
+                        % (record.vendor_id.name, line.product_id.name, record.rfq_id.name, line.lot_id.id)
+                    )
+
     def confirm(self):
         for record in self:
             record.state = 'confirm'
