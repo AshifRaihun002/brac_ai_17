@@ -21,8 +21,8 @@ class ASCASMWiseTargetAchieveXlsx(models.AbstractModel):
         data_lines = report_data['data']['data_lines']
         len_of_weeks = report_data['data'].get('len_of_weeks', {})
 
-        header_bold_format = workbook.add_format(
-            {'align': 'center', 'valign': 'center', 'bold': True, 'bg_color': '#FFC000'})
+        header_bold_format_top = workbook.add_format({'align': 'center', 'valign': 'center', 'bold': True, 'bg_color': '#d8f5ff', 'border': 1})
+        header_bold_format = workbook.add_format({'align': 'center', 'valign': 'center', 'bold': True, 'bg_color': '#FFC000', 'border': 1})
         bold_format = workbook.add_format({'bold': True})
         bold_format_total = workbook.add_format({'bold': True, 'align': 'right'})
         center_format = workbook.add_format({'align': 'center', 'valign': 'vcenter'})
@@ -46,6 +46,7 @@ class ASCASMWiseTargetAchieveXlsx(models.AbstractModel):
 
     # Weekly targets if ASC type is weekly
         for month in no_of_months:
+            worksheet.merge_range(0, col, 0, col+14, month.capitalize(), header_bold_format_top)
             if data_lines and all('week_data' in line[month] for line in data_lines):
 
                 # week_count = len_of_weeks.get(month.lower(), 0)
@@ -130,11 +131,11 @@ class ASCASMWiseTargetAchieveXlsx(models.AbstractModel):
             # col += 3
 
             # Write weekly totals
-            if 'week_data' in data_lines[0]:
-                for week_num in range(1, len_of_weeks.get(month.lower(), 0) + 1):
-                    week_total_target = sum(line['week_data'].get(f'week_{week_num}_target', 0) for line in data_lines)
+            if 'week_data' in data_lines[0][month]:
+                for week_num in range(1, len(data_lines[0][month].get('week_names', []))+1):
+                    week_total_target = sum(line[month]['week_data'].get(f'week{week_num}_target', 0) for line in data_lines)
                     week_total_achieve = sum(
-                        line['week_data'].get(f'week_{week_num}_achieve', 0) for line in data_lines)
+                        line[month]['week_data'].get(f'week{week_num}_achieve', 0) for line in data_lines)
                     worksheet.write(row, col, week_total_target, bold_format)
                     worksheet.write(row, col + 1, week_total_achieve, bold_format)
                     worksheet.write(row, col + 2, 'N/A', bold_format)  # Placeholder for percentage
