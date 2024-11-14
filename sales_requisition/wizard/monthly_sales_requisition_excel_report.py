@@ -34,11 +34,12 @@ class MonthlySalesXlsx(models.AbstractModel):
         sheet.write(0, 0, 'Sl No.', bold)
         sheet.write(0, 1, 'Name of ASC', bold)
         sheet.write(0, 2, 'Name of Region', bold)
-        sheet.write(0, 3, 'Name of AISP', bold)
-        sheet.write(0, 4, 'AISP ID', bold)
-        sheet.write(0, 5, 'Product Name', bold)
+        if requisition_type == 'material_saleable':
+            sheet.write(0, 3, 'Name of AISP', bold)
+            sheet.write(0, 4, 'AISP ID', bold)
+        sheet.write(0, 5 if requisition_type == 'material_saleable' else 3, 'Product Name', bold)
 
-        col_idx = 6
+        col_idx = 6 if requisition_type == 'material_saleable' else 4
         # Loop through month data and create the columns dynamically
         for month in sales_data['month_data']:
             month_name_only = month.split('_')
@@ -61,11 +62,12 @@ class MonthlySalesXlsx(models.AbstractModel):
             sheet.write(row, 0, line['serial_no'], normal)
             sheet.write(row, 1, line['asc_name'], normal)
             sheet.write(row, 2, line['region'], normal)
-            sheet.write(row, 3, line['aisp_name'], normal)
-            sheet.write(row, 4, line['aisp_id'], normal)
-            sheet.write(row, 5, line['product_name'], normal)
+            if requisition_type == 'material_saleable':
+                sheet.write(row, 3, line['aisp_name'], normal)
+                sheet.write(row, 4, line['aisp_id'], normal)
+            sheet.write(row, 5 if requisition_type == 'material_saleable' else 3, line['product_name'], normal)
 
-            col_idx = 6
+            col_idx = 6 if requisition_type == 'material_saleable' else 4
             for month_name in sales_data['month_data']:
                 product_qty = f'{month_name}_product_qty'
                 distributed_qty = f'{month_name}_distributed_qty'

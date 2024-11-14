@@ -153,7 +153,7 @@
                                                 <td class="text-center">
                                                     <t t-esc="so_line['region']"/>
                                                 </td>
-                                                <t t-if="docs[0].requisition_type == material_saleable">
+                                                <t t-if="docs[0].requisition_type == 'material_saleable'">
                                                     <td class="text-center">
                                                         <t t-esc="so_line['aisp_name']"/>
                                                     </td>
