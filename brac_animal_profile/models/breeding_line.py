@@ -9,13 +9,14 @@ class BreedingLine(models.Model):
 
     date = fields.Datetime(string="Date & Time", required=True, help="Date and Time of the Task")
     type = fields.Selection([('natural', 'Natural'), ('ai', 'AI'), ('check_heat', 'Heat Check'),
-                             ('test_pregnancy', 'Pregnancy Test'),('medical_check', 'Medical Check-up'),
+                             ('test_pregnancy', 'Pregnancy Test'), ('medical_check', 'Medical Check-up'),
                              ('delivery', 'Delivery')], string="Type", help="Type of the task user is doing")
     heat_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Heat Result",
                                    help="Result of the Check Heat")
     pregnancy_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Pregnancy Result",
                                         help="Result of the Test Pregnancy")
-    expected_delivery_date = fields.Date(string="Expected Delivery Date (+-)", compute="_compute_expected_delivery_date",
+    expected_delivery_date = fields.Date(string="Expected Delivery Date (+-)",
+                                         compute="_compute_expected_delivery_date",
                                          store=True, help="Expected Delivery Date of the Animal")
     actual_delivery_date = fields.Date(string="Actual Delivery Date", help="Actual Delivery Date of the Animal")
     remarks = fields.Text(string="Remarks")
@@ -35,6 +36,15 @@ class BreedingLine(models.Model):
     birth_weight = fields.Float(string="Weight", help="Birth Weight of the Animal")
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", help="Gender of the Animal")
     number_of_calves = fields.Integer(string="Number of Calves", help="Number of Calves born", default=1)
+    location_id = fields.Many2one('stock.location', string="Location", domain=[('usage', '=', 'internal')])
+    straw_on_hand_qty = fields.Float(string="Straw on Hand", compute="_compute_straw_on_hand_qty", store=True)
+
+    @api.depends('location_id', 'product_id', 'straw_lot_id')
+    def _compute_straw_on_hand_qty(self):
+        for rec in self:
+            rec.straw_on_hand_qty = self.env['stock.quant'].sudo()._get_available_quantity(rec.product_id,
+                                                                                           rec.location_id,
+                                                                                           lot_id=rec.straw_lot_id) if rec.location_id and rec.product_id else 0
 
     @api.constrains('number_of_calves')
     def _check_number_of_calves(self):
@@ -62,14 +72,24 @@ class BreedingLine(models.Model):
                 rec.sier_blood_percentage_id = False
                 rec.straw_lot_id = False
 
-    @api.depends('pregnancy_result', 'date')
+    @api.depends('pregnancy_result')
     def _compute_expected_delivery_date(self):
         for rec in self:
-            if rec.pregnancy_result == 'positive' and rec.date:
-                if rec.breeding_id.animal_id.animal_type == 'bull_mother':
-                    rec.expected_delivery_date = rec.date + timedelta(days=280)
-                elif rec.breeding_id.animal_id.animal_type == 'buck_mother':
-                    rec.expected_delivery_date = rec.date + timedelta(days=150)
+            if rec.pregnancy_result == 'positive':
+                # Find the last 'ai' type breeding line for the animal
+                last_ai = self.env['breeding.line'].sudo().search([
+                    ('breeding_id', '=', rec.breeding_id.id),
+                    ('type', '=', 'ai'),
+                ], order='date desc', limit=1)
+
+                # If there is a valid AI record, calculate the expected delivery date
+                if last_ai:
+                    if rec.breeding_id.animal_id.animal_type == 'bull_mother':
+                        rec.expected_delivery_date = last_ai.date + timedelta(days=280)
+                    elif rec.breeding_id.animal_id.animal_type == 'buck_mother':
+                        rec.expected_delivery_date = last_ai.date + timedelta(days=150)
+                else:
+                    rec.expected_delivery_date = False
             else:
                 rec.expected_delivery_date = False
 
