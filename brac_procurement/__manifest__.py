@@ -5,7 +5,7 @@
 {
     'name': 'Brac Purchase Requisition',
 
-    'version': '17.0.6.8',
+    'version': '17.0.6.9',
 
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',

@@ -828,7 +828,9 @@ class RequestForQuotation(models.Model):
 
     @staticmethod
     def render_tender_criteria_table(record):
-        """Generate the HTML table for Tender Template based on all criteria."""
+        """Generate the HTML table for (evaluation_criteria,tender_submission) in
+        T&C Template based on all criteria.
+        """
         table_header = """
                 <table class="table border table-bordered text-center" border="1">
                     <thead>
@@ -843,9 +845,9 @@ class RequestForQuotation(models.Model):
 
         # Consolidate all criteria lists for iteration
         criteria_lists = [
-            record.default_evaluation_criteria_ids,
+            # record.default_evaluation_criteria_ids,
             record.additional_evaluation_criteria_ids,
-            record.default_tender_criteria_ids,
+            # record.default_tender_criteria_ids,
             record.brac_tender_submission_id,
         ]
         table_rows = ""
@@ -919,7 +921,7 @@ class RequestForQuotation(models.Model):
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
 
             # Find all table placeholders of the form {{table.line_field_name}} in the template
-            table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
+            # table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
 
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
@@ -930,13 +932,13 @@ class RequestForQuotation(models.Model):
                     f'{{{{object.{placeholder}}}}}', str(field_value)
                 )
 
-            if 'tender_criteria' in table_placeholders:
-                table_html = self.render_tender_criteria_table(record)
-
-                template_string = template_string.replace(
-                    # here use Markup module to prevent html tag assci value
-                    f'{{{{table.tender_criteria}}}}', Markup(table_html)
-                )
+            # if 'tender_criteria' in table_placeholders:
+            #     table_html = self.render_tender_criteria_table(record)
+            #
+            #     template_string = template_string.replace(
+            #         # here use Markup module to prevent html tag assci value
+            #         f'{{{{table.tender_criteria}}}}', Markup(table_html)
+            #     )
 
             # Save the rendered template to the 'rendered_template' field
             record.tender_doc = template_string
@@ -968,6 +970,14 @@ class RequestForQuotation(models.Model):
                 template_string = template_string.replace(
                     # here use Markup module to prevent html tag assci value
                     f'{{{{table.delivery_date_and_location}}}}', Markup(table_html)
+                )
+
+            if 'tender_criteria' in table_placeholders:
+                table_html = self.render_tender_criteria_table(record)
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.tender_criteria}}}}', Markup(table_html)
                 )
 
             # Save the rendered template to the 'rendered_template' field

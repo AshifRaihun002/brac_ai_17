@@ -7,7 +7,7 @@ from odoo.exceptions import UserError
 _logger = logging.getLogger(__name__)
 
 class BracAdvanceMonthlyReport(models.AbstractModel):
-    _name = "report.advance_for_aisp.brac_advance_monthly_xlsx"
+    _name = "report.advance_for_aisp.brac_advance_for_aisp_monthly_xlsx"
     _inherit = "report.report_xlsx.abstract"
 
     def generate_xlsx_report(self, workbook, data, docs):

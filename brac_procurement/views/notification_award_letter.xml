@@ -57,7 +57,7 @@
                         </page>
                         <page string="NOAL Template">
                             <group>
-                                <field name="default_percentage" widget="boolean_toggle"/>
+                                <field name="default_percentage"/>
                                 <field name="percentage" invisible="default_percentage!=True"/>
                                 <field name="grand_total"/>
                                 <field name="assign_employee_id"/>

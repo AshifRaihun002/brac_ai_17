@@ -92,10 +92,9 @@
                                             <th t-att-colspan="asc_name" class="text-center">Asc Name</th>
 
                                             <th rowspan="2" class="text-center" valign="middle">Product Name</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle"
-                                                class="text-break">Product
-                                                Replaced Quantity
-                                            </th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-wrap">Damage Quantity</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-wrap">Returned Quantity</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-wrap">Replaced Quantity</th>
 
                                             <th rowspan="2" style="text-align: center;" valign="middle">Remarks</th>
                                         </tr>
@@ -127,7 +126,13 @@
                                                 </td>
 
                                                 <td class="text-center">
-                                                    <t t-esc="damage_line['product_quantity']"/>
+                                                    <t t-esc="damage_line.get('product_quantity',  0)"/>
+                                                </td>
+                                                 <td class="text-center">
+                                                    <t t-esc="damage_line.get('returned_quantity', 0)"/>
+                                                </td>
+                                                 <td class="text-center">
+                                                    <t t-esc="damage_line.get('replaced_quantity', 0)"/>
                                                 </td>
                                                 <td class="text-center manual_signature">
                                                     <t t-esc="line['remarks']"/>

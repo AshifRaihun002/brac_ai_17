@@ -92,8 +92,8 @@
                                             <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">AISP ID</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Product Name
-                                            </th>
+<!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Product Name-->
+<!--                                            </th>-->
 
                                             <!--                                            <t t-foreach="data[0]['month_data'].keys()" t-as="dict">-->
                                             <!--                                                <t t-esc=""/>-->
@@ -172,9 +172,9 @@
                                                 <td class="text-center">
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-                                                <td class="text-center text-wrap">
-                                                    <t t-esc="so_line['product_name']"/>
-                                                </td>
+<!--                                                <td class="text-center text-wrap">-->
+<!--                                                    <t t-esc="so_line['product_name']"/>-->
+<!--                                                </td>-->
 
                                                 <t t-set="mk" t-value="data[so_line_index]['month_data']"/>
                                                 <t t-set="len_month"
@@ -186,10 +186,10 @@
                                                         <t t-if="'month_data' in data[dt]">
                                                             <t t-foreach="data[dt].get('month_data', {})" t-as="md">
                                                                 <t t-if="md not in seen_items">
-                                                                    <td class="text-center">
+                                                                    <td class="text-center text-end">
                                                                         <t t-esc="mk[md]['product_qty']"/>
                                                                     </td>
-                                                                    <td class="text-center">
+                                                                    <td class="text-center text-end">
                                                                         <t t-esc="mk[md]['sale_amount']"/>
                                                                     </td>
                                                                     <t t-set="seen_items" t-value="seen_items + [md]"/>
@@ -349,12 +349,12 @@
             <field name="page_height">0</field>
             <field name="page_width">0</field>
             <field name="orientation">Portrait</field>
-            <field name="margin_top">15</field>
+            <field name="margin_top">30</field>
             <field name="margin_bottom">18</field>
             <field name="margin_left">5</field>
             <field name="margin_right">5</field>
             <field name="header_line" eval="False"/>
-            <field name="header_spacing">0</field>
+            <field name="header_spacing">26</field>
             <field name="dpi">90</field>
         </record>
 
@@ -373,7 +373,7 @@
 
         <!--    for excel: SO(monthly)-->
         <record id="brac_sales_order_report_xl_action" model="ir.actions.report">
-            <field name="name">Sales Order(Monthly)-Report</field>
+            <field name="name">Sales Order(Monthly) Excel-Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">sales_requisition.monthly_sales_order_xlsx</field>

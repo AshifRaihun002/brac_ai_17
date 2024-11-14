@@ -28,3 +28,8 @@ class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
     has_edit_permission = fields.Boolean(string='Has edit permission', related='order_id.has_edit_permission')
+    product_uom_qty = fields.Float(
+        string="Quantity",
+        compute='_compute_product_uom_qty',
+        digits=(16, 0), default=1.0,
+        store=True, readonly=False, required=True, precompute=True)

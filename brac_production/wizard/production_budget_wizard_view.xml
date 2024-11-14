@@ -12,7 +12,7 @@
                     </group>
                     <footer>
                         <button string="Generate Report" type="object" name="action_fetch_data" class="btn-primary"/>
-                        <button string="Download Xl-Budget Report" type="object" name="print_excel_budget_report" class="btn-outline-success"/>
+                        <button string="Download Excel-Budget Report" type="object" name="print_excel_budget_report" class="btn-outline-success"/>
                         <button string="Cancel" class="btn-secondary" special="cancel"/>
                     </footer>
                 </form>

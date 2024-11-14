@@ -11,7 +11,7 @@ class DamageReplacementReportWizard(models.TransientModel):
     zone_ids = fields.Many2many('misl.zone', string='Zones')
     region_ids = fields.Many2many('misl.region', string='Regions')
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
-    bull_station_ids = fields.Many2many('bull.station', string='Bull Stations',required=True)
+    bull_station_ids = fields.Many2many('bull.station', string='Bull Stations')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     remarks = fields.Text(string='Remarks')
 
@@ -25,7 +25,7 @@ class DamageReplacementReportWizard(models.TransientModel):
         domain = [
             ('date', '>=', self.from_date),
             ('date', '<=', self.to_date),
-            ('damage_type', 'in', ['asc', 'aisp']),  # Only 'asc' and 'aisp' types
+            ('damage_type', 'in', ['damage_replacement_asc', 'damage_replacement_aisp']),  # Only 'asc' and 'aisp' types
             ('state', '=', 'approved'),  # Only approved replacements
         ]
 
@@ -42,7 +42,7 @@ class DamageReplacementReportWizard(models.TransientModel):
         damage_replacements = self.env['damage.replacement.request'].search(domain)
 
         # Prepare data for the report using nested dictionaries for grouping
-        aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(float)))))
+        aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0])))))
         bull_station_details = {}  # Store details for each bull station
 
         for request in damage_replacements:
@@ -62,12 +62,15 @@ class DamageReplacementReportWizard(models.TransientModel):
             # Aggregate the replaced products and quantities
             for line in request.damage_replacement_lines:
                 product_name = line.product_id.name
+                dmg_qty = line.quantity
                 replaced_qty = line.replaced_quantity
+                returned_quantity = line.returned_quantity
 
                 # Aggregate product quantities for each bull station, zone, region, and ASC
-                if replaced_qty > 0:
-                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name] += replaced_qty
-
+                aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][0] += dmg_qty
+                aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][1] += returned_quantity
+                aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][2] += replaced_qty
+                    
         # Flatten the aggregated data into a list for the final report
         final_report_data = []
         serial_no = 1
@@ -85,7 +88,9 @@ class DamageReplacementReportWizard(models.TransientModel):
                                 'region': region,
                                 'asc_name': asc,
                                 'product_name': product_name,
-                                'product_quantity': total_qty,
+                                'product_quantity': total_qty[0],
+                                'returned_quantity': total_qty[1],
+                                'replaced_quantity': total_qty[2],
                             }
                             final_report_data.append(row)
                             serial_no += 1
