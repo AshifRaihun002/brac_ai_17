@@ -30,7 +30,7 @@ class SalesRequisitionLine(models.Model):
     received_qty = fields.Float('Received Quantity', compute='compute_received_quantity')
     remaining_qty = fields.Float('Distribution Remaining Quantity', compute='_compute_remaining_qty', store=True)
     stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
-    today_stock = fields.Float(string="Current Stock", readonly=True)
+    today_stock = fields.Float(string="Current Stock", readonly=True, store=True)
 
     @api.depends('requisition_id.type')
     def _compute_product_domain(self):
@@ -199,7 +199,8 @@ class SalesRequisition(models.Model):
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
     transfer_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Received'),
-                                        ('full', 'Fully Received')], string='Transfer Status', compute='_compute_transfer_status')
+                                        ('full', 'Fully Received')], string='Transfer Status',
+                                       compute='_compute_transfer_status')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
 

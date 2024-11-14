@@ -8,7 +8,7 @@ class SaleOrder(models.Model):
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', compute='_compute_asc',
                              help="Area Sales Center(ASC)", readonly=False, store=True, precompute=True)
 
-    district_id = fields.Many2one('misl.district', string='Region', related='asc_id.district_id', store=True)
+    # district_id = fields.Many2one('misl.district', string='District', related='asc_id.district_id', store=True)
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)

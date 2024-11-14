@@ -108,8 +108,8 @@ class SalesRequisitionReportWizard(models.TransientModel):
             domain.append(('asc_id.region_id', 'in', self.region_ids.ids))
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
-        if self.district_ids:
-            domain.append(('asc_id', 'in', self.district_ids.ids))
+        # if self.district_ids:
+        #     domain.append(('asc_id', 'in', self.district_ids.ids))
         if self.requisition_type:
             domain.append(('type', '=', self.requisition_type))
         if self.product_category_ids:
