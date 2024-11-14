@@ -12,24 +12,28 @@
                             <field name="code"/>
                             <field name="asm_id"/>
                             <field name="asm_ident" readonly="1"/>
-                            <field name="district_ids"/>
-                            <field name="region_id"/>
-                            <field name="rsm_id"/>
-                            <field name="zone_id"/>
+                            <field name="zone_id" options="{'no_create': True}"/>
                             <field name="zsm_id"/>
                             <field name="roadmap_id" readonly="1"/>
-                            <field name="warehouse_id" readonly="1"/>
-                            <field name="sales_day"/>
+                            <field name="region_domain" invisible="1"/>
+<!--                            <field name="district_domain" invisible="1"/>-->
+<!--                            <field name="upazila_domain" invisible="1"/>-->
+<!--                            <field name="union_domain" invisible="1"/>-->
+                            <field name="region_id" domain="region_domain" options="{'no_create': True}"/>
+                            <field name="rsm_id"/>
+                            <field name="district_ids" domain="[('region_id', '=', region_id)]" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="thana_ids" domain="[('district_id', 'in', district_ids)]" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="number_of_thana" readonly="1"/>
+                            <field name="union_ids" widget="many2many_tags" domain="[('thana_id', 'in', thana_ids)]" options="{'no_create': True}"/>
+                            <field name="number_of_union" readonly="1"/>
                         </group>
                         <group string="Other Information">
+                            <field name="warehouse_id" readonly="1"/>
+                            <field name="sales_day"/>
                             <field name="number_of_ln2"/>
                             <field name="ln2_capacity"/>
                             <field name="number_of_semen_container"/>
                             <field name="number_of_semen_capacity"/>
-                            <field name="union_ids" widget="many2many_tags" readonly="1"/>
-                            <field name="number_of_union" readonly="1"/>
-                            <field name="thana_ids" widget="many2many_tags" readonly="1"/>
-                            <field name="number_of_thana" readonly="1"/>
                             <field name="creation_date"/>
                         </group>
                     </group>

@@ -30,6 +30,12 @@ class BracRegion(models.Model):
             if not self.zone_id:
                 self.zone_id = self.roadmap_id.zone_id
 
+    @api.onchange('zone_id')
+    def _onchange_zone_id(self):
+        for rec in self:
+            if rec.roadmap_id:
+                rec.roadmap_id = False
+
     @api.depends('zone_id')
     def _compute_roadmap_domain(self):
         for rec in self:

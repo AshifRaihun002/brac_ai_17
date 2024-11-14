@@ -1,5 +1,6 @@
 from odoo import models, fields, api
 
+
 class RoadmapUnion(models.Model):
     _inherit = 'misl.roadmap'
 
@@ -10,6 +11,7 @@ class RoadmapUnion(models.Model):
     def _compute_union_count(self):
         for rec in self:
             rec.union_count = len(rec.union_ids.ids)
+
 
 class Union(models.Model):
     _name = 'misl.union'
@@ -24,4 +26,4 @@ class Union(models.Model):
     roadmap_id = fields.Many2one('misl.roadmap', related='thana_id.roadmap_id', string='Roadmap', store=True,
                                  required=False)
     zone_id = fields.Many2one('misl.zone', related='thana_id.zone_id', store=True, string='Zone')
-    zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM',store=True)
+    zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM', store=True)

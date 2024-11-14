@@ -73,12 +73,13 @@ class AISP(models.Model):
         ('mcom', 'Mcom')
     ])
     education_certificate = fields.Binary(string='Education Certificate')
+    training_certificate = fields.Binary(string='Training Certificate')
     whatsapp_number = fields.Char(string='WhatsApp Number')
-    nominee_name = fields.Char(string='Nominee 1 Name')
-    nominee_nid = fields.Char(string='Nominee 1 NID')
-    nominee_relation = fields.Char(string='Nominee 1 relation')
-    nominee_pic = fields.Binary(string='Nominee 1 Picture')
-    nominee_share = fields.Integer(string='Nominee 1 Share')
+    nominee_name = fields.Char(string='1st Nominee Name')
+    nominee_nid = fields.Char(string='1st Nominee NID')
+    nominee_relation = fields.Char(string='1st Nominee relation')
+    nominee_pic = fields.Binary(string='1st Nominee Picture')
+    nominee_share = fields.Integer(string='1st Nominee Share')
 
     @api.constrains('nominee_share')
     def _check_value(self):
@@ -86,11 +87,11 @@ class AISP(models.Model):
             if rec.nominee_share > 100 or rec.nominee_share < 0:
                 raise ValidationError(_('Enter Value Between 0-100.'))
 
-    nominee1_name = fields.Char(string='Nominee 2 Name')
-    nominee1_nid = fields.Char(string='Nominee 2 NID')
-    nominee1_relation = fields.Char(string='Nominee 2 relation')
-    nominee1_pic = fields.Binary(string='Nominee 2 Picture')
-    nominee1_share = fields.Integer(string='Nominee 2 Share', compute='_compute_nominee_share', readonly=True)
+    nominee1_name = fields.Char(string='2nd Nominee Name')
+    nominee1_nid = fields.Char(string='2nd Nominee NID')
+    nominee1_relation = fields.Char(string='2nd Nominee relation')
+    nominee1_pic = fields.Binary(string='2nd Nominee Picture')
+    nominee1_share = fields.Integer(string='2nd Nominee Share', compute='_compute_nominee_share', readonly=True)
 
     @api.depends('nominee_share')
     def _compute_nominee_share(self):
