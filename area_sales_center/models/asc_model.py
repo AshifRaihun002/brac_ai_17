@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api
+from odoo.osv import expression
 
 
 class ASCRoadmapConf(models.Model):
@@ -244,23 +245,36 @@ class AreaSalesCenter(models.Model):
             else:
                 record.number_of_semen_container = 0
 
-    def name_get(self):
-        # result = super(AISP, self).name_get()
-        result = []
-        for rec in self:
-            if len(super(AreaSalesCenter, rec).name_get()) != 0:
-                name = super(AreaSalesCenter, rec).name_get()[0][1]
-                name = f"{name} ({rec.code})"
-            result.append((rec.id, name))
-        return result
+    #deprecated
+    # def name_get(self):
+    #     # result = super(AISP, self).name_get()
+    #     result = []
+    #     for rec in self:
+    #         if len(super(AreaSalesCenter, rec).name_get()) != 0:
+    #             name = super(AreaSalesCenter, rec).name_get()[0][1]
+    #             name = f"{name} ({rec.code})"
+    #         result.append((rec.id, name))
+    #     return result
         # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
 
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.name} ({rec.code})" if rec.code else f"{rec.name}"
+
+    # @api.model
+    # def name_search(self, name='', args=None, operator='ilike', limit=100):
+    #     args = args or []
+    #     domain = args + ['|', ('name', operator, name), ('code', operator, name)]
+    #     partners = self.search(domain, limit=limit)
+    #     return partners.name_get()
+
     @api.model
-    def name_search(self, name='', args=None, operator='ilike', limit=100):
-        args = args or []
-        domain = args + ['|', ('name', operator, name), ('code', operator, name)]
-        partners = self.search(domain, limit=limit)
-        return partners.name_get()
+    def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
+        domain = domain or []
+        if operator != 'ilike' or (name or '').strip():
+            name_domain = ['|', ('name', 'ilike', name), ('code', operator, name)]
+            domain = expression.AND([name_domain, domain])
+        return self._search(domain, limit=limit, order=order)
 
     # @api.depends('warehouse_id')
     # def _compute_ln2(self):

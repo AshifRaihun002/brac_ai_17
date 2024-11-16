@@ -3,6 +3,7 @@ from odoo.exceptions import UserError, ValidationError
 from markupsafe import Markup
 from odoo.http import request
 from urllib import parse
+from odoo.osv import expression
 
 
 class InheritASC(models.Model):
@@ -400,24 +401,39 @@ class AISP(models.Model):
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')
 
-    def name_get(self):
-        # result = super(AISP, self).name_get()
-        result = []
-        for rec in self:
-            if len(super(AISP, rec).name_get()) != 0:
-                name = super(AISP, rec).name_get()[0][1]
-            if rec.is_aisp:
-                name = f"{name} ({rec.aisp_id})"
-            result.append((rec.id, name))
-        return result
+    # def name_get(self):
+    #     # result = super(AISP, self).name_get()
+    #     result = []
+    #     for rec in self:
+    #         if len(super(AISP, rec).name_get()) != 0:
+    #             name = super(AISP, rec).name_get()[0][1]
+    #         if rec.is_aisp:
+    #             name = f"{name} ({rec.aisp_id})"
+    #         result.append((rec.id, name))
+    #     return result
         # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
 
+    def _compute_display_name(self):
+        for rec in self:
+            aisp_id = False
+            if rec.is_aisp:
+                aisp_id = rec.aisp_id
+            rec.display_name = f"{rec.name} ({aisp_id})" if aisp_id else f"{rec.name}"
+
+    # @api.model
+    # def name_search(self, name='', args=None, operator='ilike', limit=100):
+    #     args = args or []
+    #     domain = args + ['|', ('name', operator, name), ('aisp_id', operator, name)]
+    #     partners = self.search(domain, limit=limit)
+    #     return partners.name_get()
+
     @api.model
-    def name_search(self, name='', args=None, operator='ilike', limit=100):
-        args = args or []
-        domain = args + ['|', ('name', operator, name), ('aisp_id', operator, name)]
-        partners = self.search(domain, limit=limit)
-        return partners.name_get()
+    def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
+        domain = domain or []
+        if operator != 'ilike' or (name or '').strip():
+            name_domain = ['|', ('name', 'ilike', name), ('aisp_id', operator, name)]
+            domain = expression.AND([name_domain, domain])
+        return self._search(domain, limit=limit, order=order)
 
     @api.depends('internship_date_from', 'internship_date_to')
     def _compute_intern_duration(self):
