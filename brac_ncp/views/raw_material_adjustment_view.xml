@@ -36,18 +36,18 @@
                         <page name="raw_material_adjustment_line_tab" string="Material Adjustment Lines">
                             <field name="raw_material_adjustment_line_ids" readonly="is_approved == True">
                                 <tree editable="bottom">
-                                    <field name="location_id"/>
-                                    <field name="product_id"/>
+                                    <field name="location_id" options="{'no_create': 'True'}"/>
+                                    <field name="product_id" options="{'no_create': 'True'}"/>
                                     <field name="on_hand_qty"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
-                                    <field name="user_id"/>
+                                    <field name="user_id" options="{'no_create': 'True'}"/>
                                 </tree>
                             </field>
                         </page>
 
                         <page name="approval_history_rm" string="Approval History">
-                            <field name="approval_history_line_ids">
+                            <field name="approval_history_line_ids" readonly="True">
                                 <tree create="false" delete="false">
                                     <field name="date"/>
                                     <field name="from_stage_id"/>
