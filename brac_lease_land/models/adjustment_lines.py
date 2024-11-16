@@ -13,7 +13,7 @@ class AdjustmentLines(models.Model):
     advance_id = fields.Many2one('advance.third.party', string="Adjustment")
 
     def auto_adjust_due_lines(self):
-        due_lines = self.search([('status', '=', 'due'), ('date', '<=', fields.Date.today())])
+        due_lines = self.sudo().search([('status', '=', 'due'), ('date', '<=', fields.Date.today())])
 
         for line in due_lines:
             if not line.advance_id.journal_id or not line.advance_id.debit_account_id or not line.advance_id.expense_account_id:
@@ -24,7 +24,7 @@ class AdjustmentLines(models.Model):
                 'name': '/',
                 'state': 'draft',
                 'ref': f"Adjustment for {line.name}",
-                'date': fields.Date.today(),
+                'date': fields.Date.context_today(self),
                 'journal_id': line.advance_id.journal_id.id,
                 'advance_to_third_party_id': line.advance_id.id,
                 'line_ids': [
