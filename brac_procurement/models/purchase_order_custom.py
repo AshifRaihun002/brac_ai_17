@@ -117,6 +117,8 @@ class PurchaseOrder(models.Model):
         for rec in self:
             if rec.purchase_process == 'local_purchase':
                 continue
+            # change default currency based on
+            rec.currency_id = rec.foreign_currency_id.id
             for line in rec.order_line:
                 # for local currency
                 line.price_unit = line.foreign_currency * rec.local_currency
@@ -488,9 +490,16 @@ class PurchaseOrderLine(models.Model):
     )
 
     local_currency_id = fields.Many2one('res.currency', string='Local Currency')
-    foreign_currency = fields.Float(string='Unit Rate(Foreign)', default=0.0)
+    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0)
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
-    foreign_price_subtotal = fields.Float(string='Subtotal(Foreign)', default=0.0)
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0)
+
+    @api.onchange('price_unit')
+    def _compute_price_unit(self):
+        for rec in self:
+            if rec.order_id.purchase_process == 'local_purchase':
+                continue
+            rec.foreign_currency = rec.order_id.local_currency * rec.price_unit
 
     @api.onchange('framework_agreement_line_id', 'product_id')
     def _onchange_fw_line_id(self):
