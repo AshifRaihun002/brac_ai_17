@@ -357,6 +357,12 @@ class MrpProductionStraw(models.Model):
             if rec.state == 'semen_collection_one':
                 rec.state = 'semen_collection_two'
 
+    @api.onchange('bull_station_id')
+    def _onchange_bull_station_id(self):
+        for rec in self:
+            if rec.bull_station_id:
+                rec.location_src_id = self.env['stock.location'].sudo().search([('warehouse_id', '=', rec.bull_station_id.warehouse_id.id), ('is_lab_location', '=', True)], limit=1).id
+                rec.location_dest_id = self.env['stock.location'].sudo().search([('warehouse_id', '=', rec.bull_station_id.warehouse_id.id), ('is_lab_location', '=', True)], limit=1).id
 
 
 

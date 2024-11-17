@@ -64,7 +64,7 @@ class ASCASMWiseTargetAchieveXlsx(models.AbstractModel):
                 cumulative_target += target
                 cumulative_achieve += achieve
 
-                percent = (achieve / target) * 100 if target > 0 else 0
+                percent = (achieve / target)  if target > 0 else 0
                 worksheet.write(row, col, target, center_format)
                 worksheet.write(row, col + 1, achieve, center_format)
                 worksheet.write(row, col + 2, percent, percent_format)
@@ -74,7 +74,7 @@ class ASCASMWiseTargetAchieveXlsx(models.AbstractModel):
             # Cumulative totals
             worksheet.write(row, col, line.get('total_target', 0), center_format)
             worksheet.write(row, col + 1, line.get('total_achieve', 0), center_format)
-            cumulative_percentage = (line.get('total_achieve', 0) / line.get('total_target', 1)) * 100
+            cumulative_percentage = (line.get('total_achieve', 0) / line.get('total_target', 1))
             worksheet.write(row, col + 2, cumulative_percentage, percent_format)
 
             row += 1

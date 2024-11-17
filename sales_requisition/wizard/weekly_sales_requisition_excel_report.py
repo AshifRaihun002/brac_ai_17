@@ -69,7 +69,7 @@ class WeeklySalesRequisitionXlsx(models.AbstractModel):
             for month, weeks in sales_data['month_data'].items():
                 for week in weeks:
                     # Write Requisition Quantity and Received Quantity for each week
-                    sheet.write(row, col_idx, line.get(f"{month}_{week}_requisition_qty", 0), money)
+                    sheet.write(row, col_idx, line.get(f"{month}_{week}_product_qty", 0), money)
                     sheet.write(row, col_idx + 1, line.get(f"{month}_{week}_received_qty", 0), money)
 
                     # If it's a 'semen_requisition', write Distribution Quantity as well

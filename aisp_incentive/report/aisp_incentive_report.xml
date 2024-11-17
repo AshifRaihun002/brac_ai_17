@@ -72,13 +72,13 @@
                                             <th rowspan="2" style="text-align: center;" valign="middle">Sl No.</th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Zone</th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Region</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Area Sales
-                                                Centre (ASC)
+                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-wrap">Area Sales
+                                                Center (ASC)
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">ID of AISP</th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP
                                             </th>
-                                            <th t-att-colspan="len(no_of_months)" class="text-center">
+                                            <th t-att-colspan="len(no_of_months)" class="text-center text-wrap">
                                                 Number of Semen Sales
                                             </th>
 

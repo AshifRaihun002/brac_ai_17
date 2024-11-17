@@ -1,1 +1,1 @@
-from . import sent_back_wizard
+from . import sent_back_wizard, payment_wizard

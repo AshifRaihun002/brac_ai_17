@@ -47,7 +47,7 @@ class BracOrder(models.Model):
                                 })
                             else:
                                 existing_free_line.write({
-                                    'product_uom_qty': promo_line.free_quantity * existing_free_line.product_uom_qty,
+                                    'product_uom_qty': existing_free_line.product_uom_qty + (promo_line.free_quantity * line.product_uom_qty),
 
                                 })
 

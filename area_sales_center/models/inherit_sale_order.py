@@ -8,7 +8,7 @@ class SaleOrder(models.Model):
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', compute='_compute_asc',
                              help="Area Sales Center(ASC)", readonly=False, store=True, precompute=True)
 
-    district_id = fields.Many2one('misl.district', string='Region', related='asc_id.district_id', store=True)
+    # district_id = fields.Many2one('misl.district', string='District', related='asc_id.district_id', store=True)
     region_id = fields.Many2one('misl.region', string='Region', related='asc_id.region_id', store=True)
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='region_id.roadmap_id', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', related='region_id.zone_id', store=True)
@@ -86,7 +86,6 @@ class SaleReportInherit(models.Model):
     def _select_additional_fields(self):
         res = super()._select_additional_fields()
         res['asc_id'] = "s.asc_id"
-        res['district_id'] = "s.district_id"
         res['region_id'] = "s.region_id"
         res['roadmap_id'] = "s.roadmap_id"
         res['zone_id'] = "s.zone_id"
@@ -96,7 +95,6 @@ class SaleReportInherit(models.Model):
         res = super()._group_by_sale()
         res += """,
             s.asc_id,
-            s.district_id,
             s.region_id,
             s.roadmap_id,
             s.zone_id"""

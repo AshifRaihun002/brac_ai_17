@@ -80,8 +80,8 @@ class DistributionWizard(models.TransientModel):
         for line in self.wizard_line_ids:
             sales_requisition_line = line.requisition_line_id
             if sales_requisition_line:
-                sales_requisition_line.distribution_qty += line.distribution_qty
-                sales_requisition_line.remaining_qty = sales_requisition_line.product_qty - sales_requisition_line.distribution_qty
+                # sales_requisition_line.distribution_qty += line.distribution_qty
+                # sales_requisition_line.remaining_qty = sales_requisition_line.product_qty - sales_requisition_line.distribution_qty
 
                 distribution_line = {
                     'product_id': line.product_id.id,

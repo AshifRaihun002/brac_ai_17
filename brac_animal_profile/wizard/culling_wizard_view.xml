@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="culling_wizard_form" model="ir.ui.view">
+        <field name="name">culling.wizard.form</field>
+        <field name="model">culling.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="bull_station_id" readonly="True"/>
+                        <field name="partner_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                        <field name="animal_id" readonly="True"/>
+                        <field name="product_id"/>
+                    </group>
+
+                    <group>
+                        <field name="price"/>
+                        <field name="sale_date"/>
+                        <field name="company_id"/>
+                        <field name="culling_id" readonly="True"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="button_confirm"
+                            string="Confirm" type="object"
+                            class="btn-success"
+                            confirm="Are you sure want to confirm the Sale?"/>
+                    <button string="Cancel" class="btn-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

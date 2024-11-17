@@ -8,7 +8,7 @@ class StockPicking(models.Model):
     def button_validate(self):
         res = super(StockPicking, self).button_validate()
         for rec in self:
-            if rec.picking_type_id.code in ['internal', 'outgoing']:
+            if rec.picking_type_id.code in ['internal', 'outgoing'] and rec.location_id.usage == 'internal':
                 for line in rec.move_line_ids:
                     lot = line.lot_id
                     if not lot:

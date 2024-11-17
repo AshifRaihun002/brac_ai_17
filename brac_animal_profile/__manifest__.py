@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.34',
+    'version': '17.0.0.37',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
@@ -67,6 +67,7 @@ Long description of module's purpose
         'wizard/herd_health_report_view.xml',
         'views/stock_picking_view.xml',
         'wizard/milk_prod_report_view.xml',
+        'wizard/culling_wizard_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [

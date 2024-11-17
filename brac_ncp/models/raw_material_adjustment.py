@@ -26,6 +26,11 @@ class RawMaterialAdjustment(models.Model):
     approval_history_line_ids = fields.One2many('ncp.approval.history', 'rm_adjustment_id',
                                                 string="Approval History")
 
+    @api.constrains('from_date', 'to_date')
+    def _check_date_range(self):
+        if self.from_date > self.to_date:
+            raise UserError(_("From Date must be less than or equal to To Date"))
+
     @api.model
     def create(self, vals):
         if vals.get('name', 'New') == 'New':
@@ -33,38 +38,43 @@ class RawMaterialAdjustment(models.Model):
         return super(RawMaterialAdjustment, self).create(vals)
 
     def button_adjustment_raw_material(self):
-        destination_location = self.env['stock.location'].sudo().search(
+        inventory_location = self.env['stock.location'].sudo().search(
             [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
 
         for line in self.raw_material_adjustment_line_ids:
-            product_qty = self.env['stock.quant'].sudo().search(
-                [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id)]).quantity
+            on_hand_qty = line.on_hand_qty
+            adjustment_qty = line.quantity
 
-            if product_qty < line.quantity:
-                raise UserError(_("Not enough quantity for the product %s in location %s') % "
-                                  "(line.product_id.display_name, self.location_id.display_name"))
+            if on_hand_qty < adjustment_qty:
+                # Move product from Inventory Adjustment location to line's location
+                source_location = inventory_location.id
+                destination_location = line.location_id.id
+                quantity_diff = adjustment_qty - on_hand_qty
 
-            warehouse = line.location_id.warehouse_id
+            elif on_hand_qty > adjustment_qty:
+                # Move product from line's location to Inventory Adjustment location
+                source_location = line.location_id.id
+                destination_location = inventory_location.id
+                quantity_diff = on_hand_qty - adjustment_qty
 
-            previous_qty = product_qty
-            new_qty = line.quantity
-            quantity_diff = product_qty - new_qty
+            else:
+                continue  # Skip if on_hand_qty == adjustment_qty (no adjustment needed)
 
             move_lines = [(0, 0, {
                 'name': line.product_id.name,
                 'product_id': line.product_id.id,
                 'product_uom_qty': quantity_diff,
                 'quantity': quantity_diff,
-                'location_id': line.location_id.id,
-                'location_dest_id': destination_location.id
+                'location_id': source_location,
+                'location_dest_id': destination_location
             })]
 
             picking_vals = {
                 'move_ids_without_package': move_lines,
-                'location_id': line.location_id.id,
-                'location_dest_id': destination_location.id,
+                'location_id': source_location,
+                'location_dest_id': destination_location,
                 'picking_type_id': self.env['stock.picking.type'].sudo().search(
-                    [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                    [('code', '=', 'internal'), ('warehouse_id', '=', line.location_id.warehouse_id.id)],
                     limit=1).id,
                 'origin': self.name,
                 'scheduled_date': fields.Date.context_today(self),
@@ -74,8 +84,8 @@ class RawMaterialAdjustment(models.Model):
             picking.sudo().button_validate()
 
             self.message_post(
-                body=_("Product '%s' quantity updated from %s to %s in location '%s'.") % (
-                    line.product_id.display_name, previous_qty, new_qty, line.location_id.display_name)
+                body=_("Product '%s' quantity adjusted to %s in location '%s'.") % (
+                    line.product_id.display_name, adjustment_qty, line.location_id.display_name)
             )
 
         self.is_adjusted = True
@@ -155,11 +165,10 @@ class RawMaterialAdjustmentLine(models.Model):
     uom_id = fields.Many2one('uom.uom', related="product_id.uom_id", string="UoM")
     location_id = fields.Many2one('stock.location', string="Location", domain="[('usage', '=', 'internal')]")
     user_id = fields.Many2one('res.users', string="User", default=lambda self: self.env.user)
-    on_hand_qty = fields.Float(string="On Hand Quantity", compute="_compute_on_hand_qty")
+    on_hand_qty = fields.Float(string="On Hand Quantity", compute="_compute_on_hand_qty", store=True)
 
     @api.depends('location_id', 'product_id')
     def _compute_on_hand_qty(self):
         for line in self:
-            product_qty = self.env['stock.quant'].sudo().search(
-                [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id)]).quantity
-            line.on_hand_qty = product_qty
+            line.on_hand_qty = self.env['stock.quant'].sudo()._get_available_quantity(line.product_id,
+                                                                                      line.location_id) if line.product_id else 0

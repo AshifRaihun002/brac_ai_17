@@ -7,6 +7,7 @@ class AnimalCulling(models.Model):
     _name = 'animal.culling'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Animal Culling'
+    _order = 'name desc'
 
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
@@ -46,6 +47,17 @@ class AnimalCulling(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'culling_id', string="Approval History")
+    book_value = fields.Float(string="Book Value", compute='_compute_book_value', store=True)
+    sale_reason = fields.Text(string="Sale Reason")
+
+    @api.depends('animal_id')
+    def _compute_book_value(self):
+        for record in self:
+            if record.animal_id and record.animal_id.purchase_order_id:
+                record.book_value = record.animal_id.purchase_order_id.amount_total
+            else:
+                record.book_value = 0
+
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
         self.env['animal.approval.history'].create({
@@ -125,34 +137,19 @@ class AnimalCulling(models.Model):
         return result
 
     def button_sale_order(self):
-        if not self.is_approved:
-            raise UserError("The culling process must be approved before creating a sale order.")
-
-        if self.culling_type != 'sale':
-            raise UserError("Culling type must be 'Sale' to create a sale order.")
-
-        if not self.partner_id:
-            raise UserError("Please select a customer for the sale order.")
-
-        sale_order = self.sudo().env['sale.order'].create({
-            'partner_id': self.partner_id.id,  # Replace with appropriate customer
-            'order_line': [(0, 0, {
-                'name': self.animal_id.product_id.display_name,
-                'product_id': self.animal_id.product_id.id,
-                'product_uom': self.animal_id.product_id.uom_id.id,
-                'product_uom_qty': 1,
-            })],
-        })
-        self.write({'sale_order_id': sale_order.id})
-        self.animal_id.write({'state': 'culling'})
-
         return {
+            'name': "Sale Order",
             'type': 'ir.actions.act_window',
-            'name': 'Sale Order',
-            'res_model': 'sale.order',
+            'view_type': 'form',
             'view_mode': 'form',
-            'res_id': sale_order.id,
-            'target': 'current',
+            'res_model': 'culling.wizard',
+            'view_id': self.env.ref('brac_animal_profile.culling_wizard_form').id,
+            'target': 'new',
+            'context': {
+                'default_culling_id': self.id,
+                'default_animal_id': self.animal_id.id,
+                'default_bull_station_id': self.animal_id.bull_station_id.id
+            },
         }
 
     def button_death_dispose(self):
@@ -193,10 +190,9 @@ class AnimalCulling(models.Model):
         self.animal_id.write({'state': 'culling'})
         self.stock_picking_id = picking.id
 
-    @api.depends('sale_order_id')
     def _compute_order_count(self):
         for rec in self:
-            rec.order_count = len(rec.sale_order_id)
+            rec.order_count = len(self.env['sale.order'].sudo().search([('culling_id', '=', rec.id)]))
 
     @api.depends('stock_picking_id')
     def _compute_stock_picking_count(self):
@@ -225,3 +221,8 @@ class AnimalCulling(models.Model):
             'view_mode': 'form',
         }
 
+
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    culling_id = fields.Many2one('animal.culling', string='Culling ID')

@@ -13,6 +13,7 @@ _logger = logging.getLogger(__name__)
 class AdvanceManagement(models.Model):
     _name = 'brac.advance.management'
     _description = 'Advance'
+    _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
     name = fields.Char(string="Name", readonly=True, default='New', required=True, copy=False)

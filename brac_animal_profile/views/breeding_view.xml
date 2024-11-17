@@ -39,16 +39,68 @@
                             <field name="animal_name"/>
                             <!--                            <field name="calf_animal_id" readonly="1"/>-->
                             <field name="mark_as_repeat_breeder"/>
+                            <field name="pregnancy_day_count"/>
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Breeding" name="breeding_tab">
                             <field name="breeding_line_ids">
-                                <tree string="Breeding Lines" editable="bottom">
+                                <form string="Breeding Lines">
+                                    <group>
+                                        <group>
+                                            <field name="date"/>
+                                            <field name="eligible_for_ai" widget="boolean_toggle"/>
+                                            <field name="type" required="1"/>
+                                            <field name="location_id"
+                                                   options="{'no_create_edit': True, 'no_create':True}"
+                                                   invisible="type != 'ai'" required="type == 'ai'"/>
+                                            <field name="bull_id" domain="[('animal_type', '=', 'bull')]"
+                                                   options="{'no_create_edit': True, 'no_create':True}}"
+                                                   invisible="type != 'ai'"/>
+                                            <field name="sier_blood_percentage_id" invisible="type != 'ai'"/>
+                                            <field name="product_id"
+                                                   options="{'no_create_edit': True, 'no_create':True}}"
+                                                   invisible="type != 'ai'"/>
+                                            <field name="straw_lot_id"
+                                                   options="{'no_create_edit': True, 'no_create':True}}"
+                                                   invisible="type != 'ai'"/>
+                                            <field name="straw_on_hand_qty" optional="hide"/>
+                                        </group>
+
+                                        <group>
+                                            <field name="heat_result" invisible="type != 'check_heat'"/>
+                                            <field name="pregnancy_result" invisible="type != 'test_pregnancy'"/>
+                                            <field name="expected_delivery_date"
+                                                   invisible="type not in ('test_pregnancy', 'delivery')"/>
+                                            <field name="dry_phase_date"
+                                                   invisible="type not in ('test_pregnancy', 'delivery')"/>
+                                            <field name="actual_delivery_date"
+                                                   invisible="type not in ('test_pregnancy', 'delivery')"
+                                                   required="type == 'delivery'"/>
+                                            <field name="calving_ease" invisible="type != 'delivery'"/>
+                                            <field name="birth_weight" invisible="type != 'delivery'"
+                                                   required="type == 'delivery'"/>
+                                            <field name="gender" invisible="type != 'delivery'"
+                                                   required="type == 'delivery'"/>
+                                            <field name="number_of_calves" invisible="type != 'delivery'"
+                                                   required="type == 'delivery'"/>
+                                            <field name="remarks"/>
+                                            <button name="button_ai_done" type="object" class="btn-info"
+                                                    string="AI Done"
+                                                    invisible="type != 'ai'"/>
+                                            <field name="bull_station_warehouse_id" invisible="1"/>
+                                        </group>
+                                    </group>
+                                </form>
+
+                                <tree>
                                     <field name="date"/>
                                     <field name="eligible_for_ai" widget="boolean_toggle"/>
                                     <field name="type" required="1"/>
+                                    <field name="location_id"
+                                           options="{'no_create_edit': True, 'no_create':True}"
+                                           invisible="type != 'ai'" required="type == 'ai'"/>
                                     <field name="bull_id" domain="[('animal_type', '=', 'bull')]"
                                            options="{'no_create_edit': True, 'no_create':True}}"
                                            invisible="type != 'ai'"/>
@@ -56,8 +108,10 @@
                                     <field name="product_id"
                                            options="{'no_create_edit': True, 'no_create':True}}"
                                            invisible="type != 'ai'"/>
-                                    <field name="straw_lot_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                    <field name="straw_lot_id"
+                                           options="{'no_create_edit': True, 'no_create':True}}"
                                            invisible="type != 'ai'"/>
+                                    <field name="straw_on_hand_qty" optional="hide"/>
                                     <field name="heat_result" invisible="type != 'check_heat'"/>
                                     <field name="pregnancy_result" invisible="type != 'test_pregnancy'"/>
                                     <field name="expected_delivery_date"
@@ -70,12 +124,15 @@
                                     <field name="calving_ease" invisible="type != 'delivery'"/>
                                     <field name="birth_weight" invisible="type != 'delivery'"
                                            required="type == 'delivery'"/>
-                                    <field name="gender" invisible="type != 'delivery'" required="type == 'delivery'"/>
+                                    <field name="gender" invisible="type != 'delivery'"
+                                           required="type == 'delivery'"/>
                                     <field name="number_of_calves" invisible="type != 'delivery'"
                                            required="type == 'delivery'"/>
                                     <field name="remarks"/>
-                                    <button name="button_ai_done" type="object" class="btn-info" string="AI Done"
+                                    <button name="button_ai_done" type="object" class="btn-info"
+                                            string="AI Done"
                                             invisible="type != 'ai'"/>
+                                    <field name="bull_station_warehouse_id" column_invisible="1"/>
                                 </tree>
                             </field>
                         </page>
