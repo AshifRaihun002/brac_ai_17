@@ -33,9 +33,9 @@ class PurchaseOrder(models.Model):
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit if rec.quotation_order_id.purchase_process == 'local_purchase' else line.foreign_price_unit,
-                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    # 'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.price_unit if rec.quotation_order_id.purchase_process != 'local_purchase' else 0.0,
-                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    # 'foreign_currency_id': line.foreign_price_unit_currency_id.id,
                     # 'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                     'quotation_line_id': line.id
@@ -82,9 +82,9 @@ class PurchaseOrderLine(models.Model):
             # line.foreign_currency = line.order_id.local_currency * line.price_unit
             line.foreign_price_subtotal = line.product_qty * line.foreign_currency
             # for local currency
-            line.local_currency_id = line.order_id.local_currency_id.id
+            # line.local_currency_id = line.order_id.local_currency_id.id
             # for foreign currency
-            line.foreign_currency_id = line.order_id.foreign_currency_id.id
+            # line.foreign_currency_id = line.order_id.foreign_currency_id.id
 
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):

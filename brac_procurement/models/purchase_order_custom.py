@@ -106,25 +106,23 @@ class PurchaseOrder(models.Model):
 
     # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
     local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
-    local_currency_id = fields.Many2one(
-        'res.currency', string='Local Currency',
-        default=lambda self: self.env.company.currency_id, tracking=True
-    )
-    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+    # local_currency_id = fields.Many2one(
+    #     'res.currency', string='Local Currency',
+    #     default=lambda self: self.env.company.currency_id, tracking=True
+    # )
+    # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
-    @api.onchange('local_currency', 'local_currency_id', 'foreign_currency_id')
+    @api.onchange('local_currency')
     def get_local_and_foreign_currecy(self):
         for rec in self:
             if rec.purchase_process == 'local_purchase':
                 continue
             # change default currency based on
-            rec.currency_id = rec.foreign_currency_id.id
+            # rec.currency_id = rec.foreign_currency_id.id
             for line in rec.order_line:
                 # for local currency
-                line.price_unit = line.foreign_currency * rec.local_currency
-                line.local_currency_id = rec.local_currency_id.id
+                line.foreign_currency = line.price_unit * rec.local_currency
                 # for foreign currency
-                line.foreign_currency_id = rec.foreign_currency_id.id
 
     @api.onchange('copy_from_rfq')
     def onchange_copy_from_requisition(self):
@@ -489,10 +487,20 @@ class PurchaseOrderLine(models.Model):
         store=True
     )
 
-    local_currency_id = fields.Many2one('res.currency', string='Local Currency')
-    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0)
-    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
-    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0)
+    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0, compute='compute_foreign_currency', store=True)
+    # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency')
+
+    @api.depends('price_unit', 'order_id.currency_id', 'order_id.purchase_process', 'order_id.local_currency', 'product_qty')
+    def compute_foreign_currency(self):
+        for line in self:
+            if line.order_id.purchase_process == 'foreign_purchase':
+                line.foreign_currency = line.price_unit * line.order_id.local_currency
+                line.foreign_price_subtotal = line.foreign_currency * line.product_qty
+            else:
+                line.foreign_currency = line.price_unit * line.order_id.local_currency
+                line.foreign_price_subtotal = 0
+
 
     @api.onchange('price_unit')
     def _compute_price_unit(self):
@@ -507,9 +515,8 @@ class PurchaseOrderLine(models.Model):
             if rec.framework_agreement_line_id:
                 rec.price_unit = rec.framework_agreement_line_id.price_unit
 
-                rec.local_currency_id = rec.framework_agreement_line_id.local_price_unit_currency_id.id
                 rec.foreign_currency = rec.framework_agreement_line_id.foreign_price_unit
-                rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
+                # rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
 
     @api.onchange('product_id')
     def onchange_product_id(self):
