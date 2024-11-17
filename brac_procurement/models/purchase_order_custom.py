@@ -1,4 +1,5 @@
 import re
+from markupsafe import Markup
 
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError, UserError
@@ -116,6 +117,8 @@ class PurchaseOrder(models.Model):
         for rec in self:
             if rec.purchase_process == 'local_purchase':
                 continue
+            # change default currency based on
+            rec.currency_id = rec.foreign_currency_id.id
             for line in rec.order_line:
                 # for local currency
                 line.price_unit = line.foreign_currency * rec.local_currency
@@ -161,6 +164,56 @@ class PurchaseOrder(models.Model):
         return po
 
     """HTML template replace with dynamic value and make table"""
+
+    @api.onchange('representative_id')
+    def _onchange_representative_id(self):
+        if self.representative_id:
+            # Set the Job Position from the employee's job_id field
+            self.representative_designation_id = self.representative_id.job_id
+
+            # Set the Department from the employee's department_id field
+            self.representative_department_id = self.representative_id.department_id
+        else:
+            # Clear the Job Position and Department if no representative is selected
+            self.representative_designation_id = False
+            self.representative_department_id = False
+
+    """HTML template replace with dynamic value and make table"""
+
+    @staticmethod
+    def _render_ps_table(record, table_line):
+        """Generate the HTML table from the line_ids records."""
+        if not hasattr(record, table_line):
+            return ''
+        table_header = """
+            <table class="table border table-bordered text-center" border="1">
+                <thead>
+                    <tr>
+                        <th>PS No.</th>
+                        <th>PS Amount (BDT)</th>
+                        <th>PS Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+            """
+
+        table_rows = ""
+        for index, line in enumerate(record.performance_security_ids):
+            row = f"""
+                <tr>
+                    <td>{line.ps_number}</td>
+                    <td>{line.ps_amount}</td>
+                    <td>{line.ps_date}</td>
+                </tr>
+                """
+            table_rows += row
+
+        table_footer = """
+                </tbody>
+            </table>
+            """
+        return table_header + table_rows + table_footer
+
     @api.onchange('terms_and_condition_id')
     def update_description(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""
@@ -170,6 +223,9 @@ class PurchaseOrder(models.Model):
             # Find all placeholders of the form {{object.field_name}} in the template
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
 
+            # Find all table placeholders of the form {{table.line_field_name}} in the template
+            table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
+
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
                 field_value = utils.get_model_field_value(record, placeholder)
@@ -178,6 +234,15 @@ class PurchaseOrder(models.Model):
                 template_string = template_string.replace(
                     f'{{{{object.{placeholder}}}}}', str(field_value)
                 )
+            # Iterate over table placeholders and replace them with corresponding table values
+            if 'po_ps_table' in table_placeholders:
+                table_html = self._render_ps_table(record, 'performance_security_ids')
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.po_ps_table}}}}', Markup(table_html)
+                )
+
             # Save the rendered template to the 'rendered_template' field
             record.description = template_string
 
@@ -425,9 +490,16 @@ class PurchaseOrderLine(models.Model):
     )
 
     local_currency_id = fields.Many2one('res.currency', string='Local Currency')
-    foreign_currency = fields.Float(string='Unit Rate(Foreign)', default=0.0)
+    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0)
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
-    foreign_price_subtotal = fields.Float(string='Subtotal(Foreign)', default=0.0)
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0)
+
+    @api.onchange('price_unit')
+    def _compute_price_unit(self):
+        for rec in self:
+            if rec.order_id.purchase_process == 'local_purchase':
+                continue
+            rec.foreign_currency = rec.order_id.local_currency * rec.price_unit
 
     @api.onchange('framework_agreement_line_id', 'product_id')
     def _onchange_fw_line_id(self):
