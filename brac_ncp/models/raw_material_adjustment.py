@@ -26,6 +26,11 @@ class RawMaterialAdjustment(models.Model):
     approval_history_line_ids = fields.One2many('ncp.approval.history', 'rm_adjustment_id',
                                                 string="Approval History")
 
+    @api.constrains('from_date', 'to_date')
+    def _check_date_range(self):
+        if self.from_date > self.to_date:
+            raise UserError(_("From Date must be less than or equal to To Date"))
+
     @api.model
     def create(self, vals):
         if vals.get('name', 'New') == 'New':
