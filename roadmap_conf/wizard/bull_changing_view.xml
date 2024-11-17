@@ -1,0 +1,36 @@
+<odoo>
+    <record id="view_bull_change_roadmap_wizard_form" model="ir.ui.view">
+        <field name="name">bull.change.roadmap.wizard.form</field>
+        <field name="model">bull.change.roadmap.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change Bull Roadmap">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="animal_id" readonly="1"/>
+                            <field name="current_roadmap_id"/>
+                            <field name="current_roadmap_start_date"/>
+                            <field name="current_roadmap_end_date"/>
+                        </group>
+                        <group>
+                            <field name="new_roadmap_id"/>
+                            <field name="new_roadmap_entry_date"/>
+                            <field name="new_roadmap_end_date"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Change Roadmap" type="object" name="change_roadmap" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bull_change_roadmap_wizard" model="ir.actions.act_window">
+        <field name="name">Change Bull Roadmap</field>
+        <field name="res_model">bull.change.roadmap.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -81,6 +81,12 @@ class AISPIncentiveLine(models.Model):
     sales_quantity = fields.Integer(string='Sales Quantity', compute='_compute_sales_quantity', store=True)
     incentive_amount = fields.Integer(string='Incentive Amount', compute='_compute_incentive_amount', store=True)
 
+    @api.constrains
+    def _check_to_date(self):
+        for rec in self:
+            if rec.to_date < rec.from_date:
+                raise UserError('To Date should be greater than From Date')
+
     @api.depends('from_date', 'to_date', 'aisp_id')
     def _compute_sales_quantity(self):
         for rec in self:
@@ -157,6 +163,12 @@ class AISPIncentive(models.Model):
                                            'aisp_incentive.incentive_expense_account')), required=True)
     is_paid = fields.Boolean(string="Is Paid", default=False)
     move_id = fields.Many2one('account.move', string="Journal Entry", readonly=True)
+
+    @api.constrains
+    def _check_to_date(self):
+        for rec in self:
+            if rec.to_date < rec.from_date:
+                raise UserError('To Date should be greater than From Date')
 
     def _is_prev_record(self):
         for record in self:

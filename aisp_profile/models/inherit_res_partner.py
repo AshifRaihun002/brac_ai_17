@@ -32,7 +32,9 @@ class InheritASC(models.Model):
 class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
-
+    _sql_constraints = [
+        ('aisp_id_unique', 'unique(aisp_id)', 'AISP ID must be unique.')
+    ]
     aisp_id = fields.Char(string='AISP ID', required=True, default='New')
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
@@ -157,6 +159,21 @@ class AISP(models.Model):
 
     is_inactive_mail_sent = fields.Boolean(string='is_inactive_mail_sent', default=False)
     can_edit_aisp = fields.Boolean(string='Can edit aisp', default=True, compute='_has_edit_permission')
+
+    @api.constrains
+    def _check_joining_date(self):
+        for rec in self:
+            if rec.date_of_joining and rec.date_of_joining > fields.Date.today():
+                raise ValidationError(_('Date of Joining cannot be greater than today\'s date.'))
+            if rec.date_of_closing_aie and rec.date_of_closing_aie < rec.date_of_joining:
+                raise ValidationError(_('Date of Closing with AIE cannot be less than Date of Joining.'))
+
+    @api.constrains
+    def _check_date_of_birth(self):
+        for rec in self:
+            if rec.date_of_birth and rec.date_of_birth > fields.Date.today():
+                raise ValidationError(_('Date of Birth cannot be greater than today\'s date.'))
+
 
     def _has_edit_permission(self):
         for rec in self:

@@ -22,8 +22,8 @@ class Union(models.Model):
     thana_id = fields.Many2one('misl.thana', string='Upazila', required=True)
     district_id = fields.Many2one('misl.district', related='thana_id.district_id', store=True, string='District')
     region_id = fields.Many2one('misl.region', related='thana_id.region_id', store=True, string='Region')
-    rsm_id = fields.Many2one('hr.employee', related='thana_id.rsm_id', string='RSM')
-    roadmap_id = fields.Many2one('misl.roadmap', related='thana_id.roadmap_id', string='Roadmap', store=True,
+    rsm_id = fields.Many2one('hr.employee', related='region_id.rsm_id', string='RSM')
+    roadmap_id = fields.Many2one('misl.roadmap', related='region_id.roadmap_id', string='Roadmap', store=True,
                                  required=False)
-    zone_id = fields.Many2one('misl.zone', related='thana_id.zone_id', store=True, string='Zone')
+    zone_id = fields.Many2one('misl.zone', related='region_id.zone_id', store=True, string='Zone')
     zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM', store=True)

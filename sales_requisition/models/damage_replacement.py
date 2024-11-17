@@ -307,9 +307,9 @@ class DamageReplacement(models.Model):
             if not rec.bull_station_id:
                 raise ValidationError('You need to assign Bull Station.')
             if rec.damage_type in (
-            'damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp'):
+                    'damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp'):
                 from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type in (
-                'damage_replacement_supply_chain', 'damage_replacement_aisp') else rec.delivery_agent_location_id
+                    'damage_replacement_supply_chain', 'damage_replacement_aisp') else rec.delivery_agent_location_id
                 to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
                 return rec._create_picking(from_location_id=from_location_id.id, to_location_id=to_location_id.id,
@@ -432,7 +432,7 @@ class DamageReplacementLine(models.Model):
     damage_replacement_id = fields.Many2one('damage.replacement.request', string='Damage Replacement')
     is_approved = fields.Boolean(related='damage_replacement_id.is_approved', stored=True)
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0)
+    quantity = fields.Float(string='Quantity', digits=(16, 0), default=1.0)
     product_uom = fields.Many2one('uom.uom', related='product_id.uom_id', string='UoM')
     is_fully_replaced = fields.Boolean(string='Is Fully Replaced', default=False)
     is_fully_returned = fields.Boolean(string='Is Fully Returned', default=False)

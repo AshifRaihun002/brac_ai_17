@@ -27,6 +27,7 @@ Long description of module's purpose
         'security/ir.model.access.csv',
         'views/views.xml',
         'views/templates.xml',
+        'wizard/bull_changing_view.xml',
         'views/animal_profile_inherit.xml',
     ],
     # only loaded in demonstration mode
