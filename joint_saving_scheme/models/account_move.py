@@ -28,19 +28,34 @@ class InheritAccountMove(models.Model):
                     if len(line.sale_line_ids) == 1:
                         jss_move = self.env['account.move'].sudo().create({
                             'move_type': 'entry',
-                            'ref': 'JSS-' + line.move_name,
+                            'ref': 'JSS-' + line.move_name  + '-' + line.move_id.partner_id.display_name,
                             'journal_id': int(jss_journal),
                             'line_ids': [(0, 0, {
-                                'name': 'JSS Journal Entry AISP',
+                                'name': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
                                 'account_id': record.partner_id.property_account_payable_id.id,
                                 'credit': line.sale_line_ids.order_id.brac_contribution_jss,
+                                'partner_id': line.partner_id.id,
                                 'debit': 0,
                             }), (0, 0, {
-                                'name': 'JSS Journal Entry Expense',
+                                'name': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
                                 'account_id': int(expense_account),
                                 'debit': line.sale_line_ids.order_id.brac_contribution_jss,
                                 'credit': 0,
-                            })],
+                            }),
+                                 (0, 0, {
+                                     'name': 'JSS-' + line.move_name + line.move_id.partner_id.display_name,
+                                     'account_id': line.account_id.id,
+                                     'debit': line.price_subtotal,
+                                     'credit': 0,
+                                 }),
+                                 (0, 0, {
+                                     'name': 'JSS-' + line.move_name + line.move_id.partner_id.display_name,
+                                     'partner_id': line.partner_id.id,
+                                     'account_id': record.partner_id.property_account_payable_id.id,
+                                     'debit': 0,
+                                     'credit': line.price_subtotal,
+                                 })
+                                 ],
                         })
                         record.jss_move_id = jss_move.id
                         jss_move.action_post()
