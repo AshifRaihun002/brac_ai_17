@@ -7,9 +7,9 @@
             <form>
                 <group>
                     <group>
-                        <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                        <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
                         <field name="animal_ids" widget="many2many_tags"
-                               options="{'no_create_edit': True, 'no_create':True}}"
+                               options="{'no_create_edit': True, 'no_create':True}"
                                domain="[('bull_station_id', '=', bull_station_id)]"/>
                     </group>
                 </group>
