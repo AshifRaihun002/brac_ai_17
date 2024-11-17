@@ -10,7 +10,7 @@ class InheritASC(models.Model):
     _inherit = 'misl.area.sales.center'
 
     aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
-    number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered')
+    number_of_AISP = fields.Integer(string='Number of total AISP', compute='_calculated_aisp_covered')
     number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
     number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
 
@@ -78,6 +78,7 @@ class AISP(models.Model):
     whatsapp_number = fields.Char(string='WhatsApp Number')
     nominee_name = fields.Char(string='1st Nominee Name')
     nominee_nid = fields.Char(string='1st Nominee NID')
+    nominee_nid_attachment = fields.Binary(string='1st Nominee NID Attachment')
     nominee_relation = fields.Char(string='1st Nominee relation')
     nominee_pic = fields.Binary(string='1st Nominee Picture')
     nominee_share = fields.Integer(string='1st Nominee Share')
@@ -90,6 +91,7 @@ class AISP(models.Model):
 
     nominee1_name = fields.Char(string='2nd Nominee Name')
     nominee1_nid = fields.Char(string='2nd Nominee NID')
+    nominee1_nid_attachment = fields.Binary(string='2nd Nominee NID Attachment')
     nominee1_relation = fields.Char(string='2nd Nominee relation')
     nominee1_pic = fields.Binary(string='2nd Nominee Picture')
     nominee1_share = fields.Integer(string='2nd Nominee Share', compute='_compute_nominee_share', readonly=True)
@@ -121,7 +123,6 @@ class AISP(models.Model):
     internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration')
     training_completed = fields.Boolean(string='Training Completed')
     internship_completed = fields.Boolean(string='Internship Completed')
-    training_certificate = fields.Binary(string='Training Certificate')
     internship_certificate = fields.Binary(string='Internship Certificate')
     is_customer = fields.Boolean(string='Is Customer', default=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False)
