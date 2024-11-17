@@ -53,8 +53,8 @@ class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
     _description = 'brac area_sales_center'
 
-    code = fields.Char(string='Code', required=True)
-    name = fields.Char(string='Name', required=True)
+    code = fields.Char(string='ASC Code', required=True)
+    name = fields.Char(string='ASC Name', required=True)
     # Relationships
     asm_id = fields.Many2one('hr.employee', string='ASM', required=True)
     asm_ident = fields.Char(string='ASM Identification', related='asm_id.employee_identification', store=True)
@@ -88,13 +88,13 @@ class AreaSalesCenter(models.Model):
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',
                                                readonly=True)
-    number_of_semen_capacity = fields.Integer(string='Semen Container Capacity (doses)')
+    number_of_semen_capacity = fields.Integer(string='Number of Semen Container Capacity (dozes)')
 
-    union_ids = fields.One2many('misl.union', 'asc_id', string='Unions')
+    union_ids = fields.One2many('misl.union', 'asc_id', string='Union Names')
     # Other fields
-    number_of_union = fields.Integer(string='Number of Unions', compute='_compute_union_numbers')
+    number_of_union = fields.Integer(string='Number of Total Unions', compute='_compute_union_numbers')
 
-    thana_ids = fields.Many2many('misl.thana', string='Upazilas')
+    thana_ids = fields.Many2many('misl.thana', string='Upazila Names')
     number_of_thana = fields.Integer(string='Number of Upazilas', compute='_compute_thana_ids')
 
     # roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
