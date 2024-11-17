@@ -52,6 +52,7 @@
             <xpath expr="//field[@name='currency_id']" position="after">
                 <field name="procurement_method" widget="selection" required="True" readonly="rfq_id!=0 or state in ('purchase','done')"
                        force_save="1"/>
+                <field name="approval_config_id" readonly="state !='draft'" required="1"/>
             </xpath>
             <!--            <xpath expr="//field[@name='picking_type_id']" position="attributes">-->
             <!--                <attribute name="invisible">1</attribute>-->
@@ -64,7 +65,7 @@
                        invisible="procurement_method =='direct_purchase'"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
+                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0 or state !='draft'" force_save="1"/>
             </xpath>
             <xpath expr="//field[@name='date_order']" position="before">
 <!--                    <field name="is_foreign" readonly="state in ('done', 'cancel')"-->

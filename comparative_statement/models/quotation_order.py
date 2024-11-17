@@ -294,8 +294,8 @@ class QuotationOrder(models.Model):
         """
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
-        if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
-            raise ValidationError("CS is not Approved for all products")
+        # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+        #     raise ValidationError("CS is not Approved for all products")
         return {
             'type': 'ir.actions.act_window',
             'name': _('Framework Agreement'),
@@ -367,8 +367,8 @@ class QuotationOrder(models.Model):
         if self.procurement_method == 'framework_purchase':
             raise ValidationError("Create Framework Agreement First.")
 
-        if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
-            raise ValidationError("CS is not Approved for all products")
+        # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+        #     raise ValidationError("CS is not Approved for all products")
 
         awarded_lines = self.qo_vender_ids.filtered(lambda line: line.is_award)
         if not awarded_lines:
