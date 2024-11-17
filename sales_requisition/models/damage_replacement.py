@@ -126,14 +126,15 @@ class DamageReplacement(models.Model):
     is_fully_replaced = fields.Boolean(string='Fully Replaced')
     delivery_agent_id = fields.Many2one('hr.employee', string='Distribution Assistant Name',
                                         help='Name of the Distribution Assistant', tracking=True,
-                                        domain="[('is_delivery_agent', '=', True)]",)
+                                        domain="[('is_delivery_agent', '=', True)]", )
     delivery_agent_location_id = fields.Many2one('stock.location', related='delivery_agent_id.delivery_location_id',
                                                  string='Distribution Assistant Location', tracking=True, store=True)
     return_status = fields.Selection([('pending', 'Pending'), ('partially_returned', 'Partially Returned'),
                                       ('fully_returned', 'Fully Returned')], string='Return Status', default='pending',
                                      compute='_compute_return_status')
     replace_status = fields.Selection([('pending', 'Pending'), ('partially_replaced', 'Partially Replaced'),
-                                       ('fully_replaced', 'Fully Replaced')], string='Replace Status', default='pending',
+                                       ('fully_replaced', 'Fully Replaced')], string='Replace Status',
+                                      default='pending',
                                       compute='_compute_replace_status')
 
     @api.depends('damage_replacement_lines.replaced_quantity', 'damage_replacement_lines.quantity')
@@ -305,8 +306,10 @@ class DamageReplacement(models.Model):
         for rec in self:
             if not rec.bull_station_id:
                 raise ValidationError('You need to assign Bull Station.')
-            if rec.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp'):
-                from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_aisp') else rec.delivery_agent_location_id
+            if rec.damage_type in (
+            'damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp'):
+                from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type in (
+                'damage_replacement_supply_chain', 'damage_replacement_aisp') else rec.delivery_agent_location_id
                 to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
                 return rec._create_picking(from_location_id=from_location_id.id, to_location_id=to_location_id.id,
@@ -435,4 +438,5 @@ class DamageReplacementLine(models.Model):
     is_fully_returned = fields.Boolean(string='Is Fully Returned', default=False)
     returned_quantity = fields.Float(string='Returned Quantity', default=0.0, readonly=True)
     replaced_quantity = fields.Float(string='Replaced Quantity', default=0.0, readonly=True)
-    specification = fields.Char(string='Specification')
+    specification = fields.Char(string="Specification",
+                                related="product_id.product_specification")

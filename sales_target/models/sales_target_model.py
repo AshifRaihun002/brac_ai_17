@@ -244,7 +244,7 @@ class ProductSalesTargetLine(models.Model):
 
     name = fields.Char(string="Description")
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
-    product_id = fields.Many2one('product.product', string='Product', required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.template', string='Product', required=True, ondelete='cascade')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
                              related='sales_target_id.asc_id')
     target_value = fields.Float(string="Target Assigned", default=0.0)
@@ -309,7 +309,7 @@ class ProductSalesTargetLine(models.Model):
             total_sales_amount = 0.0
             for order in total_sales_lines:
                 for line in order.order_line:
-                    if line.product_id.id == record.product_id.id:
+                    if line.product_id.product_tmpl_id.id == record.product_id.id:
                         total_sales_amount += line.qty_invoiced if line.qty_invoiced else 0
 
             # total_sales_amount = sum(total_sales)

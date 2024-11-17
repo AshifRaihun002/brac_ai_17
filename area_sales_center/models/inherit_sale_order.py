@@ -86,7 +86,6 @@ class SaleReportInherit(models.Model):
     def _select_additional_fields(self):
         res = super()._select_additional_fields()
         res['asc_id'] = "s.asc_id"
-        res['district_id'] = "s.district_id"
         res['region_id'] = "s.region_id"
         res['roadmap_id'] = "s.roadmap_id"
         res['zone_id'] = "s.zone_id"
@@ -96,7 +95,6 @@ class SaleReportInherit(models.Model):
         res = super()._group_by_sale()
         res += """,
             s.asc_id,
-            s.district_id,
             s.region_id,
             s.roadmap_id,
             s.zone_id"""
