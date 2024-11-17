@@ -10,6 +10,7 @@
                 <field name="is_dispatch_location" invisible="usage != 'internal'"/>
                 <field name="is_da_location" invisible="usage != 'internal'"/>
                 <field name="is_damage_location" invisible="usage != 'internal'"/>
+                <field name="is_gene_bank_location" invisible="usage != 'internal'"/>
             </xpath>
         </field>
     </record>

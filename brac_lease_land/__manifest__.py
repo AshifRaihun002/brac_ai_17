@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.11',
+    'version': '17.0.0.12',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'brac_animal_profile', 'account_accountant', 'account'],
@@ -31,6 +31,7 @@ Long description of module's purpose
         'views/advance_to_third_party.xml',
         'views/account_move_view.xml',
         'wizard/sent_back_wizard_view.xml',
+        'wizard/payment_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [

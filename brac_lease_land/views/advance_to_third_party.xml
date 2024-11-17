@@ -6,19 +6,30 @@
         <field name="arch" type="xml">
             <form>
                 <header>
+                    <field name="schedule_generated" invisible="1"/>
+
                     <button name="button_generate_adjustment_schedule" string="Generate Adjustment Schedule"
-                            type="object" class="btn-outline-info" invisible="state not in ('approved', 'paid')"/>
+                            type="object" class="btn-outline-info"
+                            invisible="state not in ('approved', 'paid', 'cancel') or schedule_generated == True"/>
 
                     <button name="button_register_payment" string="Register Payment" type="object" class="btn-success"
                             invisible="state != 'approved'"/>
 
-                    <button name="button_confirm" string="Confirm" type="object" class="btn-info"
-                            invisible="state != 'draft'"/>
+                    <!--                    <button name="button_approve" string="Approve" type="object" class="btn-outline-success"-->
+                    <!--                            invisible="state != 'confirm'"/>-->
 
-                    <button name="button_approve" string="Approve" type="object" class="btn-outline-success"
-                            invisible="state != 'confirm'"/>
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="state in ('approved', 'paid', 'cancel')"/>
+
+                    <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="state in ('approved', 'paid', 'cancel')"/>
+
+                    <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
+                            invisible="state != 'cancel'" confirm="Are you sure want to Cancel?"/>
 
                     <field name="state" widget="statusbar"/>
+
+                    <field name="approval_stage_id" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -42,9 +53,11 @@
 
                     <group>
                         <group string="General Information">
-                            <field name="date"/>
-                            <field name="total_month"/>
-                            <field name="total_amount"/>
+                            <field name="date" readonly="state in ('approved', 'paid', 'cancel')"/>
+                            <field name="opening_amount" readonly="state in ('approved', 'paid', 'cancel')"/>
+                            <field name="already_adjusted_month" readonly="state in ('approved', 'paid', 'cancel')"/>
+                            <field name="total_month" readonly="state in ('approved', 'paid', 'cancel')"/>
+                            <field name="total_amount" readonly="state in ('approved', 'paid', 'cancel')"/>
                             <field name="monthly_adjustment"/>
                             <field name="total_adjusted"/>
                             <field name="total_remaining"/>
@@ -64,15 +77,27 @@
 
                     <notebook>
                         <page name="adjustment_tab" string="Adjustment Lines">
-                            <field name="adjustment_line_ids">
+                            <field name="adjustment_line_ids" readonly="1">
                                 <tree editable="bottom" decoration-success="status == 'adjusted'"
                                       decoration-info="status == 'due'">
                                     <field name="name"/>
                                     <field name="date"/>
                                     <field name="amount"/>
                                     <field name="status"/>
-<!--                                    <button name="auto_adjust_due_lines" string="Adjust" type="object" class="btn-success"-->
-<!--                                            invisible="status == 'adjusted'"/>-->
+                                    <!--                                    <button name="auto_adjust_due_lines" string="Adjust" type="object" class="btn-success"-->
+                                    <!--                                            invisible="status == 'adjusted'"/>-->
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page name="Approval History" string="Approval History">
+                            <field name="attp_approval_history_ids" readonly="1">
+                                <tree>
+                                    <field name="date"/>
+                                    <field name="from_stage_id"/>
+                                    <field name="to_stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="notes"/>
                                 </tree>
                             </field>
                         </page>

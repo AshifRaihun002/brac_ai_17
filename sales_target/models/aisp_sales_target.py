@@ -137,6 +137,7 @@ class AISPSalesTargetLine(models.Model):
                 ('date_order', '>=', start_date_time),
                 ('date_order', '<=', end_date_time),
                 ('state', '=', 'sale'),  # or 'done' if that's the final state
+                ('order_line.product_id.is_eligible_jss', '==', True),
                 ('order_line.product_id', 'not in', (int(product_id_jss), int(insurance_product)))
             ]).mapped('order_line.qty_invoiced')
             total_sales_amount = sum(total_sales)
