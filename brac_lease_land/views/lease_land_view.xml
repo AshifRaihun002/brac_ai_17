@@ -73,7 +73,7 @@
                         <page string="Payment Schedule" name="payment_schedule">
                             <field name="payment_schedule_line_ids" readonly="state == 'cancel'">
                                 <tree editable="bottom" decoration-success="status == 'paid'"
-                                      decoration-info="status == 'due'">
+                                      decoration-info="status == 'due'" delete="0">
                                     <field name="name"/>
                                     <field name="date_of_payment"/>
                                     <field name="amount"/>
@@ -111,7 +111,8 @@
         <field name="name">lease.land.tree</field>
         <field name="model">lease.land</field>
         <field name="arch" type="xml">
-            <tree decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'">
+            <tree decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"
+                  decoration-danger="state == 'cancel'">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="land_owner_name"/>
@@ -126,7 +127,7 @@
                 <field name="due_amount"/>
                 <field name="number_of_installment"/>
                 <field name="state" widget="badge" decoration-success="state == 'approved'"
-                       decoration-info="state == 'approval_pending'"/>
+                       decoration-info="state == 'approval_pending'" decoration-danger="state == 'cancel'"/>
             </tree>
         </field>
     </record>
