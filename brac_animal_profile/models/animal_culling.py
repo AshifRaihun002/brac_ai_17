@@ -137,44 +137,19 @@ class AnimalCulling(models.Model):
         return result
 
     def button_sale_order(self):
-        if not self.is_approved:
-            raise UserError("The culling process must be approved before creating a sale order.")
-
-        if self.culling_type != 'sale':
-            raise UserError("Culling type must be 'Sale' to create a sale order.")
-
-        if not self.partner_id:
-            raise UserError("Please select a customer for the sale order.")
-
-        # sale_order = self.sudo().env['sale.order'].create({
-        #     'partner_id': self.partner_id.id,  # Replace with appropriate customer
-        #     'order_line': [(0, 0, {
-        #         'name': self.animal_id.product_id.display_name,
-        #         'product_id': self.animal_id.product_id.id,
-        #         'product_uom': self.animal_id.product_id.uom_id.id,
-        #         'product_uom_qty': 1,
-        #     })],
-        # })
-        # self.write({'sale_order_id': sale_order.id})
-        # self.animal_id.write({'state': 'culling'})
-
         return {
+            'name': "Sale Order",
             'type': 'ir.actions.act_window',
-            'name': _('Sale Order'),
-            'res_model': 'sale.order',
-            'view_mode': 'form',
             'view_type': 'form',
-            'target': 'current',
+            'view_mode': 'form',
+            'res_model': 'culling.wizard',
+            'view_id': self.env.ref('brac_animal_profile.culling_wizard_form').id,
+            'target': 'new',
             'context': {
-                'default_culling_id': self.id,  # Link to the culling record
-                'default_company_id': self.env.company.id,  # Set default company
-                'default_warehouse_id': self.animal_id.bull_station_id.warehouse_id.id,
-                'default_order_line': [(0, 0, {
-                    'product_id': self.animal_id.product_id.id,  # Product ID
-                    'product_uom_qty': 1,  # Default quantity (can be adjusted)
-                    'product_uom': self.animal_id.product_id.uom_id.id,  # UOM ID
-                })],
-            }
+                'default_culling_id': self.id,
+                'default_animal_id': self.animal_id.id,
+                'default_bull_station_id': self.animal_id.bull_station_id.id
+            },
         }
 
     def button_death_dispose(self):

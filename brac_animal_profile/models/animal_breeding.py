@@ -176,4 +176,12 @@ class AnimalBreeding(models.Model):
                 else:
                     raise UserError(_('There is no asset model linked to the animal profile!!'))
 
+                    # Call the StageChangeWizard to change animal state to lactating
+                lactation_start_date = fields.Date.context_today(self)
+                self.env['animal.stage.change'].sudo().with_context(default_animal_id=record.animal_id.id).create({
+                    'animal_id': record.animal_id.id,
+                    'stage': 'lactating',
+                    'lactation_start_date': lactation_start_date,
+                }).sudo().button_confirm()
+
             return True

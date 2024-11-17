@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, fields, api
+from odoo.osv import expression
 
 
 class ASCRoadmapConf(models.Model):
@@ -52,8 +53,8 @@ class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
     _description = 'brac area_sales_center'
 
-    code = fields.Char(string='Code', required=True)
-    name = fields.Char(string='Name', required=True)
+    code = fields.Char(string='ASC Code', required=True)
+    name = fields.Char(string='ASC Name', required=True)
     # Relationships
     asm_id = fields.Many2one('hr.employee', string='ASM', required=True)
     asm_ident = fields.Char(string='ASM Identification', related='asm_id.employee_identification', store=True)
@@ -87,13 +88,13 @@ class AreaSalesCenter(models.Model):
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',
                                                readonly=True)
-    number_of_semen_capacity = fields.Integer(string='Semen Container Capacity (doses)')
+    number_of_semen_capacity = fields.Integer(string='Number of Semen Container Capacity (dozes)')
 
-    union_ids = fields.One2many('misl.union', 'asc_id', string='Unions')
+    union_ids = fields.One2many('misl.union', 'asc_id', string='Union Names')
     # Other fields
-    number_of_union = fields.Integer(string='Number of Unions', compute='_compute_union_numbers')
+    number_of_union = fields.Integer(string='Number of Total Unions', compute='_compute_union_numbers')
 
-    thana_ids = fields.Many2many('misl.thana', string='Upazilas')
+    thana_ids = fields.Many2many('misl.thana', string='Upazila Names')
     number_of_thana = fields.Integer(string='Number of Upazilas', compute='_compute_thana_ids')
 
     # roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
@@ -244,23 +245,36 @@ class AreaSalesCenter(models.Model):
             else:
                 record.number_of_semen_container = 0
 
-    def name_get(self):
-        # result = super(AISP, self).name_get()
-        result = []
-        for rec in self:
-            if len(super(AreaSalesCenter, rec).name_get()) != 0:
-                name = super(AreaSalesCenter, rec).name_get()[0][1]
-                name = f"{name} ({rec.code})"
-            result.append((rec.id, name))
-        return result
+    #deprecated
+    # def name_get(self):
+    #     # result = super(AISP, self).name_get()
+    #     result = []
+    #     for rec in self:
+    #         if len(super(AreaSalesCenter, rec).name_get()) != 0:
+    #             name = super(AreaSalesCenter, rec).name_get()[0][1]
+    #             name = f"{name} ({rec.code})"
+    #         result.append((rec.id, name))
+    #     return result
         # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
 
+    def _compute_display_name(self):
+        for rec in self:
+            rec.display_name = f"{rec.name} ({rec.code})" if rec.code else f"{rec.name}"
+
+    # @api.model
+    # def name_search(self, name='', args=None, operator='ilike', limit=100):
+    #     args = args or []
+    #     domain = args + ['|', ('name', operator, name), ('code', operator, name)]
+    #     partners = self.search(domain, limit=limit)
+    #     return partners.name_get()
+
     @api.model
-    def name_search(self, name='', args=None, operator='ilike', limit=100):
-        args = args or []
-        domain = args + ['|', ('name', operator, name), ('code', operator, name)]
-        partners = self.search(domain, limit=limit)
-        return partners.name_get()
+    def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
+        domain = domain or []
+        if operator != 'ilike' or (name or '').strip():
+            name_domain = ['|', ('name', 'ilike', name), ('code', operator, name)]
+            domain = expression.AND([name_domain, domain])
+        return self._search(domain, limit=limit, order=order)
 
     # @api.depends('warehouse_id')
     # def _compute_ln2(self):
