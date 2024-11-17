@@ -220,8 +220,8 @@ class AreaSalesCenter(models.Model):
     def _compute_union_numbers(self):
         for record in self:
             record.number_of_union = len(record.union_ids)
-            for union_id in record.union_ids:
-                union_id.asc_id = record.id
+            # for union_id in record.union_ids:
+            #     union_id.asc_id = record.id
 
     number_of_cattle = fields.Integer(string='Number of Cattle')
     number_of_goat = fields.Integer(string='Number of Goats')

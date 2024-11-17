@@ -15,7 +15,7 @@ class RoadmapUnion(models.Model):
 
 class Union(models.Model):
     _name = 'misl.union'
-    _description = 'Union configuration in roadmap_conf'
+    _description = 'Union'
 
     name = fields.Char(required=True, string='Union')
     # region_id = fields.Many2one('misl.region', string='Region', required=True)
@@ -27,3 +27,4 @@ class Union(models.Model):
                                  required=False)
     zone_id = fields.Many2one('misl.zone', related='region_id.zone_id', store=True, string='Zone')
     zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM', store=True)
+
