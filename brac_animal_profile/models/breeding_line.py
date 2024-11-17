@@ -18,6 +18,8 @@ class BreedingLine(models.Model):
     expected_delivery_date = fields.Date(string="Expected Delivery Date (+-)",
                                          compute="_compute_expected_delivery_date",
                                          store=True, help="Expected Delivery Date of the Animal")
+    bull_station_warehouse_id = fields.Many2one('stock.warehouse', related='breeding_id.bull_station_id.warehouse_id',
+                                                string="Bull Station Warehouse")
     actual_delivery_date = fields.Date(string="Actual Delivery Date", help="Actual Delivery Date of the Animal")
     remarks = fields.Text(string="Remarks")
     product_id = fields.Many2one('product.product', string="Straw/Semen", help="Straw/Semen used for AI")
@@ -36,7 +38,8 @@ class BreedingLine(models.Model):
     birth_weight = fields.Float(string="Weight", help="Birth Weight of the Animal")
     gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", help="Gender of the Animal")
     number_of_calves = fields.Integer(string="Number of Calves", help="Number of Calves born", default=1)
-    location_id = fields.Many2one('stock.location', string="Location", domain=[('usage', '=', 'internal')])
+    location_id = fields.Many2one('stock.location', string="Location",
+                                  domain="[('usage', '=', 'internal'), ('is_gene_bank_location', '=', True), ('warehouse_id', '=', bull_station_warehouse_id)]")
     straw_on_hand_qty = fields.Float(string="Straw on Hand", compute="_compute_straw_on_hand_qty", store=True)
 
     @api.depends('location_id', 'product_id', 'straw_lot_id')
@@ -117,8 +120,9 @@ class BreedingLine(models.Model):
         if self.picking_id:
             raise UserError(_('Already Straw is moved out from stock!'))
 
-        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.product_id.id), (
-            'location_id', '=', self.breeding_id.bull_station_id.warehouse_id.lot_stock_id.id)], limit=1).quantity
+        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.product_id.id),
+            ('location_id', '=', self.location_id.id),
+            ('lot_id', '=', self.straw_lot_id.id)], limit=1).quantity
 
         if quant < 1:
             raise UserError(_('Quantity is not enough in the stock!'))
@@ -127,13 +131,13 @@ class BreedingLine(models.Model):
             'product_id': self.product_id.id,
             'quantity': 1,
             'lot_id': self.straw_lot_id.id,
-            'location_id': self.breeding_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_id': self.location_id.id,
             'location_dest_id': self.env['stock.location'].sudo().search(
                 [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
         })]
 
         picking_vals = {
-            'location_id': self.breeding_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_id': self.location_id.id,
             'location_dest_id': self.env['stock.location'].sudo().search(
                 [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(

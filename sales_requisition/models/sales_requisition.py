@@ -26,11 +26,17 @@ class SalesRequisitionLine(models.Model):
     product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
-    distribution_qty = fields.Float('Distributed Quantity', readonly=True)
+    distribution_qty = fields.Float('Distributed Quantity', compute='_compute_distribution_qty', store=True)
     received_qty = fields.Float('Received Quantity', compute='compute_received_quantity')
     remaining_qty = fields.Float('Distribution Remaining Quantity', compute='_compute_remaining_qty', store=True)
     stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
     today_stock = fields.Float(string="Current Stock", readonly=True, store=True)
+    transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
+
+    @api.depends('transfer_distribution_line_ids.demand_quantity')
+    def _compute_distribution_qty(self):
+        for rec in self:
+            rec.distribution_qty = sum(rec.transfer_distribution_line_ids.mapped('demand_quantity'))
 
     @api.depends('requisition_id.type')
     def _compute_product_domain(self):

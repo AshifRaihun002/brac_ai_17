@@ -66,11 +66,11 @@
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
                                 <field name="transfer_date" readonly="1"/>
-                                <field name="zone_id" options="{'no_create_edit': True, 'no_create':True} " readonly="state in ('confirm' , 'cancel')"/>
+                                <field name="zone_id" options="{'no_create_edit': True, 'no_create':True} " readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution'"/>
                                 <field name="roadmap_id" options="{'no_create_edit': True, 'no_create':True}"
-                                       domain="[('zone_id', '=', zone_id)]" readonly="state in ('confirm' , 'cancel')"/>
+                                       domain="[('zone_id', '=', zone_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution'"/>
                                 <field name="region_id" options="{'no_create_edit': True, 'no_create':True} "
-                                       domain="[('roadmap_id', '=', roadmap_id)]" readonly="state in ('confirm' , 'cancel')"/>
+                                       domain="[('roadmap_id', '=', roadmap_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution'"/>
                             </group>
                         </group>
 
@@ -101,7 +101,7 @@
                                         <field name="region_id" options="{'no_create': True}" column_invisible="parent.type == 'ln2_distribution'"/>
                                         <field name="roadmap_id" options="{'no_create': True}" column_invisible="parent.type == 'ln2_distribution'"/>
                                         <field name="semen_requisition_id" readonly="1" force_save="1" column_invisible="parent.type != 'semen_distribution'"/>
-                                        <field name="semen_requisition_line_id" readonly="1" force_save="1" column_invisible="parent.type != 'semen_distribution'"/>
+                                        <field name="semen_requisition_line_id" readonly="1" force_save="1" column_invisible="1"/>
                                         <!--                                        <field name="source_location" invisible="1"/>-->
                                         <!--                                        <field name="destination_location" invisible="1"/>-->
                                     </tree>

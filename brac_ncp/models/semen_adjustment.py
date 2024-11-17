@@ -26,6 +26,12 @@ class SemenAdjustment(models.Model):
     approval_history_line_ids = fields.One2many('ncp.approval.history', 'semen_adjustment_id',
                                                 string="Approval History")
 
+    @api.constrains('from_date', 'to_date')
+    def _check_date_range(self):
+        for rec in self:
+            if rec.from_date > rec.to_date:
+                raise UserError(_("To Date must be greater than From Date"))
+
     @api.model
     def create(self, vals):
         if vals.get('name', 'New') == 'New':
