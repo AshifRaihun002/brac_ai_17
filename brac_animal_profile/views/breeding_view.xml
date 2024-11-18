@@ -31,11 +31,11 @@
 
                     <group>
                         <group string="General Information">
-                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
                                    required="1"/>
                             <field name="animal_id"
                                    domain="[('animal_type', 'in', ('bull_mother', 'buck_mother')), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
-                                   string="Bull / Buck Mother" options="{'no_create_edit': True, 'no_create':True}}"/>
+                                   string="Bull / Buck Mother" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="animal_name"/>
                             <!--                            <field name="calf_animal_id" readonly="1"/>-->
                             <field name="mark_as_repeat_breeder"/>
@@ -56,14 +56,14 @@
                                                    options="{'no_create_edit': True, 'no_create':True}"
                                                    invisible="type != 'ai'" required="type == 'ai'"/>
                                             <field name="bull_id" domain="[('animal_type', '=', 'bull')]"
-                                                   options="{'no_create_edit': True, 'no_create':True}}"
+                                                   options="{'no_create_edit': True, 'no_create':True}"
                                                    invisible="type != 'ai'"/>
                                             <field name="sier_blood_percentage_id" invisible="type != 'ai'"/>
                                             <field name="product_id"
-                                                   options="{'no_create_edit': True, 'no_create':True}}"
+                                                   options="{'no_create_edit': True, 'no_create':True}"
                                                    invisible="type != 'ai'"/>
                                             <field name="straw_lot_id"
-                                                   options="{'no_create_edit': True, 'no_create':True}}"
+                                                   options="{'no_create_edit': True, 'no_create':True}"
                                                    invisible="type != 'ai'"/>
                                             <field name="straw_on_hand_qty" optional="hide"/>
                                         </group>
@@ -102,14 +102,14 @@
                                            options="{'no_create_edit': True, 'no_create':True}"
                                            invisible="type != 'ai'" required="type == 'ai'"/>
                                     <field name="bull_id" domain="[('animal_type', '=', 'bull')]"
-                                           options="{'no_create_edit': True, 'no_create':True}}"
+                                           options="{'no_create_edit': True, 'no_create':True}"
                                            invisible="type != 'ai'"/>
                                     <field name="sier_blood_percentage_id" invisible="type != 'ai'"/>
                                     <field name="product_id"
-                                           options="{'no_create_edit': True, 'no_create':True}}"
+                                           options="{'no_create_edit': True, 'no_create':True}"
                                            invisible="type != 'ai'"/>
                                     <field name="straw_lot_id"
-                                           options="{'no_create_edit': True, 'no_create':True}}"
+                                           options="{'no_create_edit': True, 'no_create':True}"
                                            invisible="type != 'ai'"/>
                                     <field name="straw_on_hand_qty" optional="hide"/>
                                     <field name="heat_result" invisible="type != 'check_heat'"/>

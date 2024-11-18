@@ -43,12 +43,12 @@
                         <group string="General Information">
                             <field name="bs_animal_id"/>
                             <field name="animal_name" readonly="1"/>
-                            <field name="blood_percentage_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="blood_percentage_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]"/>
-                            <field name="species_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="species_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="animal_category" widget="selection_badge"/>
                             <field name="animal_type"/>
                             <field name="type" widget="radio"/>
@@ -61,7 +61,7 @@
                                    invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')"/>
                             <field name="straw_product_id"
                                    invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')"
-                                   options="{'no_create_edit': True, 'no_create':True}}"/>
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="production_lot_id" readonly="1"
                                    invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')"/>
                             <field name="product_id"/>
@@ -284,12 +284,12 @@
                             <group string="Quarantine Information">
                                 <field name="quarantine_start_date"/>
                                 <field name="quarantine_end_date"/>
-                                <field name="quarantine_shed_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                <field name="quarantine_shed_id" options="{'no_create_edit': True, 'no_create':True}"
                                        domain="[('bull_station_id', '=', bull_station_id)]"/>
 <!--                                <field name="quarantine_height"/>-->
                                 <field name="quarantine_bcs_score"/>
                                 <field name="transfer_regular_shed_id"
-                                       options="{'no_create_edit': True, 'no_create':True}}"
+                                       options="{'no_create_edit': True, 'no_create':True}"
                                        domain="[('bull_station_id', '=', bull_station_id)]"/>
                                 <field name="transfer_to_regular_shed_date"/>
                                 <field name="rearing_start_date"/>
