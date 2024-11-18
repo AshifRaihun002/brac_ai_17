@@ -93,8 +93,7 @@ class QuotationOrder(models.Model):
     po_count = fields.Integer(
         string='Purchase Order count',
         default=0,
-        compute='compute_po_count',
-        store=True
+        compute='compute_po_count'
     )
     is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
     need_update = fields.Boolean(string='CS Need update', default=True)
