@@ -50,6 +50,7 @@ class ProcurementPlan(models.Model):
     _name = 'procurement.plan'
     _inherit = ['mail.thread']
     _description = 'Procurement Plan'
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, tracking=True, default='/')
     initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,

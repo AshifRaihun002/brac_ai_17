@@ -12,6 +12,7 @@ class FrameworkAgreement(models.Model):
     _name = 'framework.agreement'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Framework Agreement Method'
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     purchaser_name = fields.Char(string='Purchaser Name', default='BRAC AI')
@@ -138,6 +139,7 @@ class FrameworkAgreement(models.Model):
         compute='_compute_is_user_approver'
     )
     is_review = fields.Boolean(string='Is Review', default=False)
+    has_foreign = fields.Boolean(string='Foreign Currency', default=False)
 
     @api.onchange('end_date')
     def onchange_end_date(self):
@@ -211,7 +213,6 @@ class FrameworkAgreement(models.Model):
                     'price_unit': line.price_unit,
                     # 'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.foreign_price_unit,
-                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
                     'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                 }) for line in self.line_ids],
