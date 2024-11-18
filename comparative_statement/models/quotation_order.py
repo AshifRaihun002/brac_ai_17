@@ -307,6 +307,8 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
                 'default_vendor_name': self.vendor_id.id,
+                'default_has_foreign': True if self.purchase_process != 'local_purchase' else False,
+                'default_local_currency': self.local_currency if self.purchase_process != 'local_purchase' else 0.0,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,

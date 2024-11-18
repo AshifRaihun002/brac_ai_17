@@ -49,6 +49,8 @@
                     </div>
                     <group>
                         <group readonly="state=='done'" string="Company Information">
+                            <field name="has_foreign" invisible="1"/>
+                            <field name="local_currency" invisible="1"/>
                             <field name="purchaser_name" readonly="is_review==True" force_save="1"/>
                             <field name="is_user_approver" invisible="1"/>
                             <field name="company_name" options="{'no_create': True}" readonly="1" force_save="1"

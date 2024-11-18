@@ -139,7 +139,8 @@ class FrameworkAgreement(models.Model):
         compute='_compute_is_user_approver'
     )
     is_review = fields.Boolean(string='Is Review', default=False)
-    has_foreign = fields.Boolean(string='Foreign Currency', default=False)
+    local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
+    has_foreign = fields.Boolean(string='Has Foreign Currency', default=False)
 
     @api.onchange('end_date')
     def onchange_end_date(self):
@@ -200,6 +201,8 @@ class FrameworkAgreement(models.Model):
                 'default_partner_id': self.vendor_name.id,
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
+                'default_purchase_process': 'foreign_purchase' if self.has_foreign else 'local_purchase',
+                'default_local_currency': self.local_currency if self.has_foreign else 0.0,
                 'default_framework_agreement_id': self.id,
                 'default_order_line': [(0, 0, {
                     'framework_agreement_id': self.id,
@@ -210,7 +213,7 @@ class FrameworkAgreement(models.Model):
                     # 'specification': line.specification,
                     'product_qty': line.product_uom_qty - line.total_po_qty,
                     'product_uom': line.uom_id.id,
-                    'price_unit': line.price_unit,
+                    'price_unit': line.foreign_price_unit if self.has_foreign else line.price_unit,
                     # 'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.foreign_price_unit,
                     'foreign_price_subtotal': line.foreign_price_subtotal,

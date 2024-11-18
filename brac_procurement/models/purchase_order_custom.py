@@ -117,9 +117,15 @@ class PurchaseOrder(models.Model):
     def onchange_approval_config_id(self):
         for rec in self:
             if rec.approval_config_id:
-                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
-                                                                limit=1).id
+                rec.stage_id = self.env["approval.line"].search([
+                    ('config_id', '=', rec.approval_config_id.id)
+                ], limit=1).id
 
+    @api.constrains('currency_id')
+    def currency_id_need_to_change_for_foreign_currency(self):
+        self.ensure_one()
+        if self.purchase_process == 'foreign_purchase' and self.currency_id.id == self.env.company.currency_id.id:
+            raise ValidationError("You need to change Currency!")
 
     @api.onchange('local_currency')
     def get_local_and_foreign_currecy(self):
@@ -575,7 +581,6 @@ class PurchaseOrderLine(models.Model):
                 line.foreign_currency = line.price_unit * line.order_id.local_currency
                 line.foreign_price_subtotal = 0
 
-
     @api.onchange('price_unit')
     def _compute_price_unit(self):
         for rec in self:
@@ -586,11 +591,8 @@ class PurchaseOrderLine(models.Model):
     @api.onchange('framework_agreement_line_id', 'product_id')
     def _onchange_fw_line_id(self):
         for rec in self:
-            if rec.framework_agreement_line_id:
-                rec.price_unit = rec.framework_agreement_line_id.price_unit
-
-                rec.foreign_currency = rec.framework_agreement_line_id.foreign_price_unit
-                # rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
+            if fa_line := rec.framework_agreement_line_id:
+                rec.price_unit = fa_line.foreign_price_unit if fa_line.fp_id.has_foreign else fa_line.price_unit
 
     @api.onchange('product_id')
     def onchange_product_id(self):

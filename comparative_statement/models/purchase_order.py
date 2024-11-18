@@ -123,7 +123,7 @@ class PurchaseOrderLine(models.Model):
         self._onchange_quotation_line_id()
         self._onchange_requisition_line_id()
 
-    @api.onchange('requisition_line_id','product_id')
+    @api.onchange('requisition_line_id', 'product_id')
     def _onchange_requisition_line_id(self):
         for rec in self:
             if rec.requisition_line_id and rec.order_id.procurement_method == 'direct_purchase':
