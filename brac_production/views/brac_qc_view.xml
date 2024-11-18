@@ -15,7 +15,7 @@
                         <group>
                             <field name="report_type"/>
                             <field name="date"/>
-                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="quantity"/>
                         </group>
 
@@ -23,7 +23,7 @@
                             <field name="test_name"/>
                             <field name="next_test_date"/>
                             <field name="attachment"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="remarks"/>
                         </group>
                     </group>

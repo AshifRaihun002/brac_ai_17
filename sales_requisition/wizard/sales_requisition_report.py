@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from collections import defaultdict
 from datetime import datetime, timedelta
 
@@ -43,6 +43,12 @@ class SalesRequisitionReportWizard(models.TransientModel):
         default='monthly',
         help="Select the type of report to generate"
     )
+
+    @api.constrains
+    def _check_to_date(self):
+        for rec in self:
+            if rec.to_date < rec.from_date:
+                raise UserError('To Date should be greater than From Date')
 
     def find_days_in_range(self, start_date, end_date, day):
         """Find the first occurrence of the given day in each week within the date range, grouped by month."""
@@ -209,7 +215,7 @@ class SalesRequisitionReportWizard(models.TransientModel):
                                     ).qty_available
                             if len(weeks) == 4:
                                 aggregated_data[zone][region][asc_name][product_name][month_name]['week5'] = [0, 0,
-                                                                                                                  0, 0]
+                                                                                                              0, 0]
 
                     # # Aggregate product quantity for each AISP
                     # aggregated_data[zone][region][asc_name][product_name] += product_qty

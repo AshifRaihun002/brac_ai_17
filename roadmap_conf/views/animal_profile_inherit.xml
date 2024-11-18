@@ -19,7 +19,10 @@
 
                         </field>
                     </page>
-
+                </xpath>
+                <xpath expr="//header" position="inside">
+                    <button name="button_change_roadmap" type="object" string="Change Roadmap"
+                            class="btn-primary"/>
                 </xpath>
             </field>
         </record>
