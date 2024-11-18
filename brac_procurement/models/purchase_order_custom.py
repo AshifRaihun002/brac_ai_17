@@ -80,17 +80,18 @@ class PurchaseOrder(models.Model):
         string="Delivery Schedules",
         copy=True, auto_join=True)
 
+    approval_config_id = fields.Many2one(
+        'approval.config',
+        string='Approval TOA',
+        domain="[('approval_type', '=', 'po'), ('approval_subtype', '=', purchase_type)]"
+    )
+
     stage_id = fields.Many2one(
         "approval.line",
-        "Approval Stage",
-        domain="[('config_id.approval_type', '=', 'po'),('config_id.approval_subtype','=', purchase_type)]",
+        string="Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
         copy=False,
-        tracking=True,
-        default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'po'), ('config_id.approval_subtype', '=', 'central')],
-            order="sequence asc",
-            limit=1,
-        ),
+        tracking=True
     )
 
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
@@ -112,13 +113,19 @@ class PurchaseOrder(models.Model):
     # )
     # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
+                                                                limit=1).id
+
+
     @api.onchange('local_currency')
     def get_local_and_foreign_currecy(self):
         for rec in self:
             if rec.purchase_process == 'local_purchase':
                 continue
-            # change default currency based on
-            # rec.currency_id = rec.foreign_currency_id.id
             for line in rec.order_line:
                 # for local currency
                 line.foreign_currency = line.price_unit * rec.local_currency
@@ -246,28 +253,83 @@ class PurchaseOrder(models.Model):
 
     """HTML template replace with dynamic value"""
 
-    @api.onchange('purchase_type')
-    def onchange_type_id(self):
-        for rec in self:
-            domain_approval_conf = [
-                ('config_id.approval_type', '=', 'po'),
-                ('config_id.approval_subtype', '=', rec.purchase_type)
-            ]
-            rec.stage_id = (
-                self.env["approval.line"].search(domain_approval_conf, limit=1).id
-            )
+    # @api.onchange('purchase_type')
+    # def onchange_type_id(self):
+    #     for rec in self:
+    #         domain_approval_conf = [
+    #             ('config_id.approval_type', '=', 'po'),
+    #             ('config_id.approval_subtype', '=', rec.purchase_type)
+    #         ]
+    #         rec.stage_id = (
+    #             self.env["approval.line"].search(domain_approval_conf, limit=1).id
+    #         )
+
+    # def approve_po(self):
+    #     for record in self:
+    #         # Validation: Check if there are any product lines in the requisition
+    #         if not record.order_line:
+    #             raise ValidationError(
+    #                 _("No products added to the Framework Agreement. Please add products to proceed."))
+    #
+    #         # Validation: Check if the approval config exists
+    #         approval_config = (self.env["approval.config"].search
+    #                            ([("approval_type", "=", 'po'),
+    #                             ("approval_subtype", "=", record.purchase_type)], limit=1))
+    #         if not approval_config:
+    #             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+    #
+    #         current_stage_sequence = record.stage_id.sequence
+    #
+    #         # Find the next stage based on the current stage's sequence
+    #         next_stage = self.env['approval.line'].sudo().search(
+    #             [
+    #                 ('config_id', '=', approval_config.id),
+    #                 ('sequence', '>', current_stage_sequence),
+    #             ],
+    #             order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+    #             limit=1
+    #         )
+    #
+    #         # Prepare history data
+    #         history_data = {
+    #             'action_type': 'authorized',
+    #             'po_id': record.id,
+    #             'stage_id': record.stage_id.id,
+    #             'user_id': self.env.user.id,
+    #             'date': fields.Datetime.now()
+    #         }
+    #
+    #         if next_stage and self.env.user in record.stage_id.user_ids:
+    #             # Check if the next stage is the final stage
+    #             final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
+    #
+    #             # If the next stage is the final stage, call `button_confirm` instead of just writing the state
+    #             record.write({'stage_id': next_stage.id})
+    #             record.order_line.state = 'draft'
+    #
+    #             # Create the approval history record
+    #             self.env['po.approval.history'].create(history_data)
+    #         elif next_stage and self.env.user not in next_stage.user_ids:
+    #             raise UserError("You are not allowed to approve this stage.")
+    #         elif record.state in ('draft', 'sent'):
+    #             # Call the parent class's button_confirm method if there's no next stage and it's in draft state
+    #             record.button_confirm()
+    #             self.write({'state': 'done', 'priority': '0'})
+    #
+    #             # Create the approval history record
+    #             self.env['po.approval.history'].create(history_data)
+    #         else:
+    #             # If no next stage, raise an error (this should technically not happen)
+    #             raise ValidationError(_("No Approval Remaining"))
 
     def approve_po(self):
         for record in self:
-            # Validation: Check if there are any product lines in the requisition
+            # Validation: Check if there are any product lines in the purchase order
             if not record.order_line:
-                raise ValidationError(
-                    _("No products added to the Framework Agreement. Please add products to proceed."))
+                raise ValidationError(_("No products added to the Purchase Order. Please add products to proceed."))
 
             # Validation: Check if the approval config exists
-            approval_config = (self.env["approval.config"].search
-                               ([("approval_type", "=", 'po'),
-                                ("approval_subtype", "=", record.purchase_type)], limit=1))
+            approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
@@ -293,26 +355,24 @@ class PurchaseOrder(models.Model):
             }
 
             if next_stage and self.env.user in record.stage_id.user_ids:
-                # Check if the next stage is the final stage
-                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
-
-                # If the next stage is the final stage, call `button_confirm` instead of just writing the state
+                # Move to the next stage and update the state to 'approval_pending'
                 record.write({'stage_id': next_stage.id})
                 record.order_line.state = 'draft'
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
             elif next_stage and self.env.user not in next_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage.")
+                raise UserError(_("You are not allowed to approve this stage."))
+
             elif record.state in ('draft', 'sent'):
-                # Call the parent class's button_confirm method if there's no next stage and it's in draft state
+                # Mark the purchase order as approved
                 record.button_confirm()
                 self.write({'state': 'done', 'priority': '0'})
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
             else:
-                # If no next stage, raise an error (this should technically not happen)
+                # If no next stage remains, raise an error
                 raise ValidationError(_("No Approval Remaining"))
 
     def send_back_note(self):
@@ -446,6 +506,20 @@ class PurchaseOrder(models.Model):
                     'delivery_place': schedule.delivery_place.id
                 }] for schedule in rfq_schedules]
         return True
+
+    def _prepare_invoice(self):
+        """Prepare the dict of values to create the new invoice for a purchase order."""
+        self.ensure_one()
+        move_type = self._context.get('default_move_type', 'in_invoice')
+
+        # Base invoice values
+        invoice_vals = super(PurchaseOrder, self)._prepare_invoice()
+
+        # Add custom conversion rate if applicable
+        if self.local_currency > 0 and self.currency_id != self.company_id.currency_id:
+            invoice_vals['custom_conversion_rate'] = self.local_currency
+
+        return invoice_vals
 
 
 class PurchaseOrderLine(models.Model):

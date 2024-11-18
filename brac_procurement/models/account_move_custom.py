@@ -14,21 +14,40 @@ class AccountInvoiceCustom(models.Model):
         string="Approval History",
         copy=True, auto_join=True)
 
+    approval_config_id = fields.Many2one(
+        'approval.config',
+        string='Approval TOA',
+        domain="[('approval_type', '=', 'invoice')]"
+    )
+
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
         copy=False,
         tracking=True,
-        default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'invoice')],
-            order="sequence asc",
-            limit=1,
-        ),
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]"
     )
     is_user_approver = fields.Boolean(
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
+
+    custom_conversion_rate = fields.Float(string="Conversion Rate", default=0.0)
+
+    @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
+    def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
+        """
+        Override the dynamic line recomputation to use custom_conversion_rate for price calculations.
+        """
+        for move in self:
+            if move.custom_conversion_rate > 0:
+                for line in move.invoice_line_ids:
+                    if line.purchase_line_id:
+                        # Apply the custom conversion rate
+                        line.price_unit = line.purchase_line_id.price_unit * move.custom_conversion_rate
+            # Proceed with other computations as per Odoo's standard behavior
+            super(AccountInvoiceCustom, move)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
+
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -45,16 +64,22 @@ class AccountInvoiceCustom(models.Model):
 
     def approve_invoice(self):
         for record in self:
-            # Validation: Check if there are any product lines in the requisition
+            # Validation: Check if there are any product lines in the invoice
             if not record.invoice_line_ids:
                 raise ValidationError(
-                    _("No products added to the  Account Invoice. Please add products to proceed."))
+                    _("No products added to the Account Invoice. Please add products to proceed.")
+                )
 
             # Validation: Check if the approval config exists
-            approval_config = self.env["approval.config"].search([("approval_type", "=", 'invoice')], limit=1)
+            approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
+            # Ensure that the current user is allowed to approve this stage
+            # if self.env.user not in record.stage_id.user_ids:
+            #     raise UserError(_("You are not allowed to approve this stage."))
+
+            # Current stage sequence
             current_stage_sequence = record.stage_id.sequence
 
             # Find the next stage based on the current stage's sequence
@@ -63,11 +88,11 @@ class AccountInvoiceCustom(models.Model):
                     ('config_id', '=', approval_config.id),
                     ('sequence', '>', current_stage_sequence),
                 ],
-                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+                order='sequence asc',  # Ascending order to get the immediate next stage
                 limit=1
             )
 
-            # Prepare history data
+            # Prepare history data for logging approval actions
             history_data = {
                 'action_type': 'authorized',
                 'invoice_id': record.id,
@@ -76,32 +101,25 @@ class AccountInvoiceCustom(models.Model):
                 'date': fields.Datetime.now()
             }
 
-            if next_stage and self.env.user in record.stage_id.user_ids:
-                # Check if the next stage is the final stage
-                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
-
-                # If the next stage is the final stage, call `button_confirm` instead of just writing the state
-                record.write({'stage_id': next_stage.id})
-                record.state = 'draft'
-                # if next_stage == final_stage:
-                #     record.button_confirm()  # Call the parent class method for final approval
-                # else:
-                #     # If not final, move to the next stage
-                #     record.write({'stage_id': next_stage.id, 'state': 'draft'})
-
-                # Create the approval history record
+            if next_stage:
+                # Move to the next stage
+                record.write({'stage_id': next_stage.id, 'state': 'draft'})
                 self.env['invoice.approval.history'].create(history_data)
-            elif next_stage and self.env.user not in next_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage.")
-            elif record.state == 'draft':
-                # Call the parent class's button_confirm method if there's no next stage and it's in draft state
-                record.action_post()
 
-                # Create the approval history record
-                self.env['invoice.approval.history'].create(history_data)
+                # Check if the next stage is configured to send an email
+                if next_stage.is_email_send:
+                    self._send_approval_notification(next_stage)
             else:
-                # If no next stage, raise an error (this should technically not happen)
-                raise ValidationError(_("No Approval Remaining"))
+                # If no next stage, check if it's the final stage
+                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
+                if record.stage_id == final_stage:
+                    # Final stage: Confirm the invoice
+                    record.action_post()
+                    record.write({'state': 'posted'})  # Ensure state is updated correctly
+                    self.env['invoice.approval.history'].create(history_data)
+                else:
+                    raise ValidationError(
+                        _("No next stage found, but this is not marked as the final stage. Please check the approval configuration."))
 
     def send_back_note(self):
         return {
