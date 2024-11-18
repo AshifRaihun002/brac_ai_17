@@ -56,18 +56,63 @@
                             <field name="group_id" options="{'no_create': 1}"/>
                             <field name="animal_id" options="{'no_create': 1}"/>
                             <field name="animal_state"/>
-                            <field name="calf_animal_id"/>
+<!--                            <field name="calf_animal_id"/>-->
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Embryo Transfer Lines">
                             <field name="embryo_transfer_line_ids">
-                                <tree editable="bottom">
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="date"/>
+                                            <field name="type"/>
+                                            <field name="product_id" options="{'no_create': 1}"
+                                                   invisible="type != 'hormone'"/>
+                                            <field name="location_id" options="{'no_create': 1}"
+                                                   invisible="type not in ('embryo', 'hormone')"/>
+                                            <field name="embryo_product_id" options="{'no_create': 1}"
+                                                   invisible="type != 'embryo'"/>
+                                            <field name="hormone_on_hand_qty" invisible="type != 'hormone'"/>
+                                            <field name="embryo_on_hand_qty" invisible="type != 'embryo'"/>
+                                            <field name="day_no"/>
+                                        </group>
+
+                                        <group>
+                                            <field name="heat_check"/>
+                                            <field name="selection_status"/>
+                                            <field name="ultrasound_result"/>
+                                            <field name="transfer_status" invisible="type != 'embryo'"/>
+                                            <field name="pregnancy_result" invisible="type != 'pregnancy'"/>
+                                            <field name="expected_delivery_date" invisible="type != 'pregnancy'"/>
+                                            <field name="dry_phase_date" invisible="type != 'pregnancy'"/>
+                                            <field name="actual_delivery_date" invisible="type != 'delivery'"
+                                                   required="type == 'delivery'"/>
+                                            <field name="birth_weight" invisible="type != 'delivery'"/>
+                                            <field name="gender" invisible="type != 'delivery'"/>
+                                            <field name="number_of_calves" invisible="type != 'delivery'"
+                                                   required="type == 'delivery'"/>
+                                            <field name="calving_ease" invisible="type != 'delivery'"/>
+                                            <field name="remarks"/>
+                                            <button name="button_hormone_push_done" type="object" class="btn-info"
+                                                    string="Hormone Push Done" invisible="type != 'hormone'"/>
+                                            <button name="button_embryo_transfer_done" type="object" class="btn-success"
+                                                    string="Embryo Transfer Done" invisible="type != 'embryo'"/>
+                                            <field name="bull_station_warehouse_id" invisible="1"/>
+                                        </group>
+                                    </group>
+                                </form>
+                                <tree>
                                     <field name="date"/>
                                     <field name="type"/>
                                     <field name="product_id" options="{'no_create': 1}" invisible="type != 'hormone'"/>
-                                    <field name="embryo_product_id" options="{'no_create': 1}" invisible="type != 'embryo'"/>
+                                    <field name="location_id" options="{'no_create': 1}"
+                                           invisible="type not in ('embryo', 'hormone')"/>
+                                    <field name="embryo_product_id" options="{'no_create': 1}"
+                                           invisible="type != 'embryo'"/>
+                                    <field name="hormone_on_hand_qty" invisible="type != 'hormone'"/>
+                                    <field name="embryo_on_hand_qty" invisible="type != 'embryo'"/>
                                     <field name="day_no"/>
                                     <field name="heat_check"/>
                                     <field name="selection_status"/>
@@ -75,12 +120,20 @@
                                     <field name="transfer_status" invisible="type != 'embryo'"/>
                                     <field name="pregnancy_result" invisible="type != 'pregnancy'"/>
                                     <field name="expected_delivery_date" invisible="type != 'pregnancy'"/>
-                                    <field name="actual_delivery_date" invisible="type != 'delivery'" required="type == 'delivery'"/>
+                                    <field name="dry_phase_date" invisible="type != 'pregnancy'"/>
+                                    <field name="actual_delivery_date" invisible="type != 'delivery'"
+                                           required="type == 'delivery'"/>
+                                    <field name="birth_weight" invisible="type != 'delivery'"/>
+                                    <field name="gender" invisible="type != 'delivery'"/>
+                                    <field name="number_of_calves" invisible="type != 'delivery'"
+                                           required="type == 'delivery'"/>
+                                    <field name="calving_ease" invisible="type != 'delivery'"/>
                                     <field name="remarks"/>
                                     <button name="button_hormone_push_done" type="object" class="btn-info"
                                             string="Hormone Push Done" invisible="type != 'hormone'"/>
-                                     <button name="button_embryo_transfer_done" type="object" class="btn-success"
+                                    <button name="button_embryo_transfer_done" type="object" class="btn-success"
                                             string="Embryo Transfer Done" invisible="type != 'embryo'"/>
+                                    <field name="bull_station_warehouse_id" column_invisible="1"/>
                                 </tree>
                             </field>
                         </page>
