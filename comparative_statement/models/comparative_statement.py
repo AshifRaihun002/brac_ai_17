@@ -11,6 +11,7 @@ class ComparativeStatement(models.Model):
     _name = 'comparative.statement'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Comparative Statement'
+    _order = 'id desc'
 
     def _default_example_date(self):
         return self._context.get('date') or fields.Date.today()

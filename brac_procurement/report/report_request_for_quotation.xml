@@ -148,9 +148,9 @@
                                     </t>
                                 </span>
                                 <br/>
-                                <t t-esc="dict(o._fields['state'].selection).get(o.state)"/>
-                                <br/>
-                                <t t-esc="stage_date"/>
+<!--                                <t t-esc="dict(o._fields['state'].selection).get(o.state)"/>-->
+<!--                                <br/>-->
+<!--                                <t t-esc="stage_date"/>-->
                             </div>
                         </div>
                         <div class="row">
@@ -266,6 +266,7 @@
                                     <t t-esc="o.description"/>
                                     <t t-esc="o.tender_doc"/>
                                     <t t-if="o.per_security">
+                                        <h5>Performance Security</h5>
                                         <t t-esc="o.per_security_doc"/>
                                     </t>
                                 </div>
@@ -275,7 +276,7 @@
                             <div class="col-12 pt-5">
                                 Thanking You,
                                 <br/>
-                                From BRAC
+                                From BRAC AI ENTERPRISE
                             </div>
                         </div>
                         <div class="row pt-1">
