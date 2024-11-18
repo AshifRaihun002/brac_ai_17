@@ -521,6 +521,19 @@ class PurchaseOrder(models.Model):
 
         return invoice_vals
 
+    def _prepare_account_move_line(self):
+        """
+        Override to include custom conversion rate in account move line preparation.
+        """
+        self.ensure_one()
+        line_vals = super()._prepare_account_move_line()
+
+        # Adjust price unit with custom conversion rate
+        if self.order_id.local_currency > 0:
+            line_vals['price_unit'] = line_vals['price_unit'] * self.order_id.local_currency
+
+        return line_vals
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'

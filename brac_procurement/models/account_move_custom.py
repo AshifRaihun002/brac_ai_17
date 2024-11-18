@@ -32,21 +32,42 @@ class AccountInvoiceCustom(models.Model):
         compute='_compute_is_user_approver'
     )
 
-    custom_conversion_rate = fields.Float(string="Conversion Rate", default=0.0)
+    custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
 
-    @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
+    # @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
+    # def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
+    #     """
+    #     Override the dynamic line recomputation to use custom_conversion_rate for price calculations.
+    #     """
+    #     for move in self:
+    #         if move.custom_conversion_rate > 0:
+    #             for line in move.invoice_line_ids:
+    #                 if line.purchase_line_id:
+    #                     # Apply the custom conversion rate
+    #                     line.price_unit = line.purchase_line_id.price_unit * move.custom_conversion_rate
+    #         # Proceed with other computations as per Odoo's standard behavior
+    #         super(AccountInvoiceCustom, move)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
+
+    @api.depends('custom_conversion_rate', 'line_ids.price_unit', 'line_ids.debit', 'line_ids.credit')
     def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
         """
-        Override the dynamic line recomputation to use custom_conversion_rate for price calculations.
+        Override dynamic line recomputation to use custom conversion rate.
         """
         for move in self:
             if move.custom_conversion_rate > 0:
-                for line in move.invoice_line_ids:
-                    if line.purchase_line_id:
-                        # Apply the custom conversion rate
-                        line.price_unit = line.purchase_line_id.price_unit * move.custom_conversion_rate
-            # Proceed with other computations as per Odoo's standard behavior
-            super(AccountInvoiceCustom, move)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
+                for line in move.line_ids:
+                    # Apply the custom conversion rate to debit and credit values
+                    if line.debit > 0:
+                        line.debit = line.debit * move.custom_conversion_rate
+                    if line.credit > 0:
+                        line.credit = line.credit * move.custom_conversion_rate
+
+                    # Update the price_unit if applicable
+                    if line.price_unit > 0:
+                        line.price_unit = line.price_unit * move.custom_conversion_rate
+
+        # Call the base implementation for taxes and other computations
+        super(AccountInvoiceCustom, self)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
 
 
     @api.depends('stage_id.user_ids')
@@ -166,3 +187,27 @@ class ApprovalLine(models.Model):
     _inherit = 'approval.config'
 
     approval_type = fields.Selection(selection_add=[('invoice', 'Bill')], ondelete={'invoice': 'set default'})
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    # @api.model
+    # def create(self, vals_list):
+    #     # _logger.info("Create method called with: %s", vals_list)
+    #     if not isinstance(vals_list, list):
+    #         # _logger.error("Invalid type for vals_list: %s", type(vals_list))
+    #         raise ValueError("Expected a list of dictionaries for vals_list")
+    #
+    #     for vals in vals_list:
+    #         if not isinstance(vals, dict):
+    #             # _logger.error("Invalid item in vals_list: %s", type(vals))
+    #             raise ValueError("Each item in vals_list must be a dictionary")
+    #
+    #         # Processing logic
+    #         move = self.env['account.move'].browse(vals.get('move_id'))
+    #         if move and move.custom_conversion_rate > 0:
+    #             if 'price_unit' in vals:
+    #                 vals['price_unit'] = vals['price_unit'] * move.custom_conversion_rate
+    #
+    #     return super(AccountMoveLine, self).create(vals_list)
