@@ -69,7 +69,7 @@ class PurchaseOrder(models.Model):
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
 
-    quotation_line_id = fields.Many2one('cs.quotation.order.vendor')
+    quotation_line_id = fields.Many2one('cs.quotation.order.vendor', string='Qo line')
     procurement_line_id = fields.Many2one('procurement.process.line', string="procurement line")
 
     @api.onchange('foreign_currency')
@@ -107,6 +107,7 @@ class PurchaseOrderLine(models.Model):
                 rec.foreign_currency = po.local_currency * rec.price_unit
                 rec.foreign_price_subtotal = rec.foreign_currency * rec.product_qty
                 rec.product_qty = qo_line.product_qty
+                rec.quotation_line_id = qo_line.id
 
     @api.onchange('product_id')
     def onchange_product_id(self):

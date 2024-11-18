@@ -2,7 +2,7 @@
 <odoo>
     <data>
 
-        <record id="purchase_order_form_inherit" model="ir.ui.view">
+        <record id="purchase_order_form_inherit_noal" model="ir.ui.view">
             <field name="name">brac.notification.award.form</field>
             <field name="model">notification.award.letter</field>
             <field name="inherit_id" ref="brac_procurement.view_brac_notification_award_form"/>
