@@ -33,7 +33,7 @@ class UnionInherit(models.Model):
     _description = 'Union configuration in roadmap_conf'
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
-                             domain='[("district_id", "=", district_id)]')
+                             domain='[("region_id", "=", region_id)]', readonly=True)
 
 
 class ThanaInherit(models.Model):
@@ -41,12 +41,18 @@ class ThanaInherit(models.Model):
     _description = 'Thana or Upazila configuration in roadmap_conf'
 
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)',
-                               domain='[("district_id", "=", district_id)]', compute='_compute_ascs')
+                               domain='[("region_id", "=", region_id)]', compute='_compute_ascs')
 
     def _compute_ascs(self):
         for record in self:
-            unions = self.env['misl.union'].search([('thana_id', '=', record.id)])
-            record.asc_ids = unions.mapped('asc_id')
+            query = f"""SELECT misl_area_sales_center_id
+                               FROM misl_area_sales_center_misl_thana_rel
+                               WHERE misl_thana_id = {record.ids[0]}
+                            """
+            self.env.cr.execute(query)
+            fet = self.env.cr.fetchall()
+            rec = [x[0] for x in fet]
+            record.asc_ids = [(6, 0, rec)]
 
 
 class AreaSalesCenter(models.Model):
@@ -99,6 +105,7 @@ class AreaSalesCenter(models.Model):
 
     # roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
     region_domain = fields.Binary(string='Region Domain', compute='_compute_region_domain')
+
     # district_domain = fields.Binary(string='District Domain', compute='_compute_district_domain')
     # upazila_domain = fields.Binary(string='Upazila Domain', compute='_compute_upazila_domain')
     # union_domain = fields.Binary(string='Union Domain', compute='_compute_union_domain')
@@ -143,6 +150,7 @@ class AreaSalesCenter(models.Model):
         for rec in self:
             if rec.union_ids:
                 rec.union_ids = False
+
     # @api.depends('zone_id')
     # def _compute_roadmap_domain(self):
     #     for rec in self:
@@ -204,11 +212,16 @@ class AreaSalesCenter(models.Model):
         for record in self:
             # record.thana_ids = record.union_ids.mapped('thana_id')
             record.number_of_thana = len(record.thana_ids)
+            for thana_id in record.thana_ids:
+                if record.id not in thana_id.asc_ids.ids:
+                    thana_id.asc_ids = thana_id.asc_ids + record
 
     @api.depends('union_ids')
     def _compute_union_numbers(self):
         for record in self:
             record.number_of_union = len(record.union_ids)
+            # for union_id in record.union_ids:
+            #     union_id.asc_id = record.id
 
     number_of_cattle = fields.Integer(string='Number of Cattle')
     number_of_goat = fields.Integer(string='Number of Goats')
@@ -255,7 +268,7 @@ class AreaSalesCenter(models.Model):
     #             name = f"{name} ({rec.code})"
     #         result.append((rec.id, name))
     #     return result
-        # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
+    # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
 
     def _compute_display_name(self):
         for rec in self:

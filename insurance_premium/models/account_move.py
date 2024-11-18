@@ -33,16 +33,28 @@ class InheritAccountMove(models.Model):
                             'ref': 'Insurance-' + line.move_name,
                             'journal_id': int(insurance_journal),
                             'line_ids': [(0, 0, {
-                                'name': 'Insurance Journal Entry AISP',
+                                'name': 'Insurance-' + line.move_name + '-' + line.move_id.partner_id.display_name,
+                                'partner_id': line.partner_id.id,
                                 'account_id': record.partner_id.property_account_payable_id.id,
                                 'credit': line.sale_line_ids.order_id.brac_insurance_amount,
                                 'debit': 0,
                             }), (0, 0, {
-                                'name': 'Insurance Journal Entry Expense',
+                                'name': 'Insurance-' + line.move_name + '-' + line.move_id.partner_id.display_name,
                                 'account_id': int(expense_account),
                                 'debit': line.sale_line_ids.order_id.brac_insurance_amount,
                                 'credit': 0,
-                            })],
+                            }), (0, 0, {
+                                 'name': 'Insurance-' + line.move_name + '-' + line.move_id.partner_id.display_name,
+                                 'account_id': line.account_id.id,
+                                 'debit': line.price_subtotal,
+                                 'credit': 0,
+                             }), (0, 0, {
+                                 'name': 'Insurance-' + line.move_name + '-' + line.move_id.partner_id.display_name,
+                                 'partner_id': line.partner_id.id,
+                                 'account_id': record.partner_id.property_account_payable_id.id,
+                                 'debit': 0,
+                                 'credit': line.price_subtotal,
+                             })],
                         })
                         move.action_post()
                         record.insurance_move_id = move.id

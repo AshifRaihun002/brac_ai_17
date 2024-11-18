@@ -7,7 +7,7 @@
             <form>
                 <group>
                     <field name="attp_id"/>
-                    <field name="payment_journal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                    <field name="payment_journal_id" options="{'no_create_edit': True, 'no_create':True}"/>
                     <field name="payment_date"/>
                 </group>
                 <footer>

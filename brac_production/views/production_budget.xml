@@ -25,7 +25,7 @@
                         <field name="bull_station_id"/>
                     </group>
                     <group>
-                        <field name="fiscal_year"/>
+                        <field name="fiscal_year" options="{'no_create_edit': True, 'no_create':True}"/>
                         <field name="date_from" readonly="1"/>
                         <field name="date_to" readonly="1"/>
                     </group>
@@ -68,7 +68,7 @@
         <field name="arch" type="xml">
             <tree string="Production Budgets">
                 <field name="name"/>
-                <field name="fiscal_year"/>
+                <field name="fiscal_year" options="{'no_create_edit': True, 'no_create':True}"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="bull_station_id"/>

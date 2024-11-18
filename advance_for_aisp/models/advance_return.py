@@ -7,8 +7,9 @@ class AdvanceReturn(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
     name = fields.Char(string='Advance', default='New', readonly=True, required=True)
-    advance_id = fields.Many2one('brac.advance.management', string='Advance', required=True)
     aisp_id = fields.Many2one('res.partner', string='AISP', domain=[('is_aisp', '=', True)], required=True)
+    advance_id = fields.Many2one('brac.advance.management', string='Advance', domain=[('aisp_id', '=', aisp_id)],
+                                 required=True)
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     asc_id = fields.Many2one('misl.area.sales.center', string='Asc', related='aisp_id.asc_id')
     region_id = fields.Many2one('misl.region', string='Region', related='aisp_id.region_id')

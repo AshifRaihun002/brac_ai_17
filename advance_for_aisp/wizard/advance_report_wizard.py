@@ -38,6 +38,12 @@ class AdvanceWizard(models.TransientModel):
 
     company_id = fields.Many2one('res.company', 'Company', default=lambda self: self.env.company)
 
+    @api.constrains
+    def _check_to_date(self):
+        if self.report_type == 'date_range':
+            if self.from_date > self.to_date:
+                raise ValidationError("From Date cannot be greater than To Date.")
+
     def _get_month_dates(self, fiscal_year, month):
         month_int = int(month)
         from_month_date = datetime(fiscal_year.date_from.year, month_int, 1)
