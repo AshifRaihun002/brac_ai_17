@@ -39,7 +39,7 @@
                                 <field name="ps_number"/>
                                 <field name="ps_amount"/>
                                 <field name="ps_date"/>
-                                <field name="noal_id"/>
+                                <field name="noal_id" column_invisible="1"/>
                             </tree>
                         </field>
                     </page>

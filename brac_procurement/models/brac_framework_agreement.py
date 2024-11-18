@@ -209,7 +209,7 @@ class FrameworkAgreement(models.Model):
                     'product_qty': line.product_uom_qty - line.total_po_qty,
                     'product_uom': line.uom_id.id,
                     'price_unit': line.price_unit,
-                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    # 'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.foreign_price_unit,
                     'foreign_currency_id': line.foreign_price_unit_currency_id.id,
                     'foreign_price_subtotal': line.foreign_price_subtotal,
@@ -507,6 +507,7 @@ class FrameworkAgreementLine(models.Model):
     )
     purchase_order_line_ids = fields.One2many('purchase.order.line', 'framework_agreement_line_id')
     total_po_qty = fields.Float(string='PO Quantity', compute='compute_total_po_qty', store=True)
+    has_foreign = fields.Boolean(string='Foreign Currency', default=False)
 
     def unlink(self):
         for record in self:

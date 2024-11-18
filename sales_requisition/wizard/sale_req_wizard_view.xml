@@ -16,8 +16,8 @@
                         <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
                                domain="[('zone_id', 'in', zone_ids)]"/>
-                        <field name="district_ids" widget="many2many_tags" options="{'no_create': True}"
-                               domain="[('region_id', 'in', region_ids)]"/>
+<!--                        <field name="district_ids" widget="many2many_tags" options="{'no_create': True}"-->
+<!--                               domain="[('region_id', 'in', region_ids)]"/>-->
                         <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
                                domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
                     </group>

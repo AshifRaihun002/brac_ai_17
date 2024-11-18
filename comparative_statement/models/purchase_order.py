@@ -32,11 +32,11 @@ class PurchaseOrder(models.Model):
                     # 'specification': line.specification,
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
-                    'price_unit': line.price_unit,
-                    'local_currency_id': line.local_price_unit_currency_id.id,
-                    'foreign_currency': line.foreign_price_unit,
-                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
-                    'foreign_price_subtotal': line.foreign_price_subtotal,
+                    'price_unit': line.price_unit if rec.quotation_order_id.purchase_process == 'local_purchase' else line.foreign_price_unit,
+                    # 'local_currency_id': line.local_price_unit_currency_id.id,
+                    'foreign_currency': line.price_unit if rec.quotation_order_id.purchase_process != 'local_purchase' else 0.0,
+                    # 'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    # 'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                     'quotation_line_id': line.id
                 }) for line in rec.quotation_order_id.qo_vender_ids if line.is_award is True]
@@ -74,16 +74,17 @@ class PurchaseOrderLine(models.Model):
 
     @api.onchange('foreign_currency')
     def onchange_foreign_price_subtotal(self):
+        """When change unit price in DP in PO line this method will be work."""
         for line in self:
             if line.framework_agreement_line_id or line.quotation_line_id:
                 line.foreign_price_subtotal = line.product_qty * line.foreign_currency
                 continue
-            line.price_unit = line.order_id.local_currency * line.foreign_currency
+            # line.foreign_currency = line.order_id.local_currency * line.price_unit
             line.foreign_price_subtotal = line.product_qty * line.foreign_currency
             # for local currency
-            line.local_currency_id = line.order_id.local_currency_id.id
+            # line.local_currency_id = line.order_id.local_currency_id.id
             # for foreign currency
-            line.foreign_currency_id = line.order_id.foreign_currency_id.id
+            # line.foreign_currency_id = line.order_id.foreign_currency_id.id
 
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):
@@ -98,10 +99,14 @@ class PurchaseOrderLine(models.Model):
 
     @api.onchange('quotation_line_id', 'product_id')
     def _onchange_quotation_line_id(self):
+        """Change price_unit, local_price and local_subtotal_price based on quotation_line_id"""
         for rec in self:
-            if rec.quotation_line_id:
-                rec.price_unit = rec.quotation_line_id.price_unit
-                rec.product_qty = rec.quotation_line_id.product_qty
+            if qo_line := rec.quotation_line_id:
+                po = rec.order_id
+                rec.price_unit = qo_line.price_unit if po.purchase_process == 'local_purchase' else qo_line.foreign_price_unit
+                rec.foreign_currency = po.local_currency * rec.price_unit
+                rec.foreign_price_subtotal = rec.foreign_currency * rec.product_qty
+                rec.product_qty = qo_line.product_qty
 
     @api.onchange('product_id')
     def onchange_product_id(self):
@@ -109,7 +114,10 @@ class PurchaseOrderLine(models.Model):
         self._onchange_quotation_line_id()
         self._onchange_requisition_line_id()
 
-    @api.depends('product_qty', 'product_uom', 'company_id', 'quotation_line_id', 'framework_agreement_line_id', 'requisition_line_id')
+    @api.depends(
+        'product_qty', 'product_uom', 'company_id', 'quotation_line_id',
+        'framework_agreement_line_id', 'requisition_line_id'
+    )
     def _compute_price_unit_and_date_planned_and_name(self):
         super()._compute_price_unit_and_date_planned_and_name()
         self._onchange_quotation_line_id()

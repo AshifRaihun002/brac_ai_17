@@ -9,7 +9,7 @@
                     <field name="is_approved" invisible="1"/>
 
                     <button name="button_sale_order" type="object" string="Create Sale Order"
-                            invisible="culling_type != 'sale' or is_approved == False" class="btn-outline-success"
+                            invisible="culling_type != 'sale' or is_approved == False or order_count != 0" class="btn-outline-success"
                             groups="brac_animal_profile.group_culling_disposal_user"
                             confirm="Are you sure that you want to create a sale order?"/>
 
@@ -55,7 +55,8 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="animal_id" readonly="is_approved == True" domain="[('state', '!=', 'culling')]"/>
+                            <field name="animal_id" readonly="is_approved == True" domain="[('state', '!=', 'culling')]"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="animal_name"/>
                             <field name="book_value"/>
                             <field name="culling_type" readonly="is_approved == True"/>

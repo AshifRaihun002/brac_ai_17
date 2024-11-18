@@ -3,13 +3,14 @@ from odoo.exceptions import UserError, ValidationError
 from markupsafe import Markup
 from odoo.http import request
 from urllib import parse
+from odoo.osv import expression
 
 
 class InheritASC(models.Model):
     _inherit = 'misl.area.sales.center'
 
     aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
-    number_of_AISP = fields.Integer(string='Total Number of AISP', compute='_calculated_aisp_covered')
+    number_of_AISP = fields.Integer(string='Number of total AISP', compute='_calculated_aisp_covered')
     number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
     number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
 
@@ -37,7 +38,7 @@ class AISP(models.Model):
     #                                 required=True, default='individual')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=False)
     asc_code = fields.Char(related='asc_id.code', string='Area Sales Center Code')
-    district_id = fields.Many2one('misl.district', related='asc_id.district_id', string='District',store=True,readonly=True)
+    district_id = fields.Many2one('misl.district', string='District')
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
     union_id = fields.Many2one('misl.union', string='Union')
@@ -73,12 +74,14 @@ class AISP(models.Model):
         ('mcom', 'Mcom')
     ])
     education_certificate = fields.Binary(string='Education Certificate')
+    training_certificate = fields.Binary(string='Training Certificate')
     whatsapp_number = fields.Char(string='WhatsApp Number')
-    nominee_name = fields.Char(string='Nominee 1 Name')
-    nominee_nid = fields.Char(string='Nominee 1 NID')
-    nominee_relation = fields.Char(string='Nominee 1 relation')
-    nominee_pic = fields.Binary(string='Nominee 1 Picture')
-    nominee_share = fields.Integer(string='Nominee 1 Share')
+    nominee_name = fields.Char(string='1st Nominee Name')
+    nominee_nid = fields.Char(string='1st Nominee NID')
+    nominee_nid_attachment = fields.Binary(string='1st Nominee NID Attachment')
+    nominee_relation = fields.Char(string='1st Nominee relation')
+    nominee_pic = fields.Binary(string='1st Nominee Picture')
+    nominee_share = fields.Integer(string='1st Nominee Share')
 
     @api.constrains('nominee_share')
     def _check_value(self):
@@ -86,11 +89,12 @@ class AISP(models.Model):
             if rec.nominee_share > 100 or rec.nominee_share < 0:
                 raise ValidationError(_('Enter Value Between 0-100.'))
 
-    nominee1_name = fields.Char(string='Nominee 2 Name')
-    nominee1_nid = fields.Char(string='Nominee 2 NID')
-    nominee1_relation = fields.Char(string='Nominee 2 relation')
-    nominee1_pic = fields.Binary(string='Nominee 2 Picture')
-    nominee1_share = fields.Integer(string='Nominee 2 Share', compute='_compute_nominee_share', readonly=True)
+    nominee1_name = fields.Char(string='2nd Nominee Name')
+    nominee1_nid = fields.Char(string='2nd Nominee NID')
+    nominee1_nid_attachment = fields.Binary(string='2nd Nominee NID Attachment')
+    nominee1_relation = fields.Char(string='2nd Nominee relation')
+    nominee1_pic = fields.Binary(string='2nd Nominee Picture')
+    nominee1_share = fields.Integer(string='2nd Nominee Share', compute='_compute_nominee_share', readonly=True)
 
     @api.depends('nominee_share')
     def _compute_nominee_share(self):
@@ -119,7 +123,6 @@ class AISP(models.Model):
     internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration')
     training_completed = fields.Boolean(string='Training Completed')
     internship_completed = fields.Boolean(string='Internship Completed')
-    training_certificate = fields.Binary(string='Training Certificate')
     internship_certificate = fields.Binary(string='Internship Certificate')
     is_customer = fields.Boolean(string='Is Customer', default=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False)
@@ -399,24 +402,39 @@ class AISP(models.Model):
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')
 
-    def name_get(self):
-        # result = super(AISP, self).name_get()
-        result = []
-        for rec in self:
-            if len(super(AISP, rec).name_get()) != 0:
-                name = super(AISP, rec).name_get()[0][1]
-            if rec.is_aisp:
-                name = f"{name} ({rec.aisp_id})"
-            result.append((rec.id, name))
-        return result
+    # def name_get(self):
+    #     # result = super(AISP, self).name_get()
+    #     result = []
+    #     for rec in self:
+    #         if len(super(AISP, rec).name_get()) != 0:
+    #             name = super(AISP, rec).name_get()[0][1]
+    #         if rec.is_aisp:
+    #             name = f"{name} ({rec.aisp_id})"
+    #         result.append((rec.id, name))
+    #     return result
         # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
 
+    def _compute_display_name(self):
+        for rec in self:
+            aisp_id = False
+            if rec.is_aisp:
+                aisp_id = rec.aisp_id
+            rec.display_name = f"{rec.name} ({aisp_id})" if aisp_id else f"{rec.name}"
+
+    # @api.model
+    # def name_search(self, name='', args=None, operator='ilike', limit=100):
+    #     args = args or []
+    #     domain = args + ['|', ('name', operator, name), ('aisp_id', operator, name)]
+    #     partners = self.search(domain, limit=limit)
+    #     return partners.name_get()
+
     @api.model
-    def name_search(self, name='', args=None, operator='ilike', limit=100):
-        args = args or []
-        domain = args + ['|', ('name', operator, name), ('aisp_id', operator, name)]
-        partners = self.search(domain, limit=limit)
-        return partners.name_get()
+    def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
+        domain = domain or []
+        if operator != 'ilike' or (name or '').strip():
+            name_domain = ['|', ('name', 'ilike', name), ('aisp_id', operator, name)]
+            domain = expression.AND([name_domain, domain])
+        return self._search(domain, limit=limit, order=order)
 
     @api.depends('internship_date_from', 'internship_date_to')
     def _compute_intern_duration(self):
