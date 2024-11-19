@@ -20,7 +20,7 @@
                     <group>
                         <field name="name"/>
                         <field name="initiator"/>
-                        <field name="rfq_id" widget="many2one"/>
+                        <field name="rfq_id" widget="many2one" readonly="1" force_save="1"/>
                         <field name="date" widget="date"/>
                         <field name="to"/>
                         <field name="company_id" widget="many2one"/>
