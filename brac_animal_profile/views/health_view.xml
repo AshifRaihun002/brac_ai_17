@@ -34,12 +34,12 @@
                     <group>
                         <group>
                             <field name="date" readonly="state == 'done'"/>
-                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
                             <field name="animal_stage"/>
-                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
                             <field name="doses" readonly="state == 'done'"/>
                         </group>
@@ -48,7 +48,7 @@
                             <field name="attachment" readonly="state == 'done'"/>
                             <field name="remarks" readonly="state == 'done'"/>
                             <field name="next_deworming_date" readonly="state == 'done'"/>
-                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
                         </group>
                     </group>
@@ -114,12 +114,12 @@
                         <group>
                             <field name="vaccination_due_date" readonly="state == 'done'"/>
                             <field name="date" readonly="state == 'done'"/>
-                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
                             <field name="animal_stage"/>
-                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
                             <field name="doses" readonly="state == 'done'"/>
                         </group>
@@ -128,7 +128,7 @@
                             <field name="attachment" readonly="state == 'done'"/>
                             <field name="remarks" readonly="state == 'done'"/>
                             <field name="next_vaccination_date" readonly="state == 'done'"/>
-                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
                         </group>
                     </group>
@@ -175,8 +175,8 @@
                     </div>
                     <group>
                         <group>
-                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="animal_state"/>
                             <field name="date_start"/>
@@ -234,8 +234,8 @@
                     <group>
                         <group>
                             <field name="date"/>
-                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}}"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]"/>
                             <field name="test_name"/>
                             <field name="test_result" widget="radio"/>

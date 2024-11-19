@@ -26,7 +26,7 @@
                         <field name="region_id" string="Region"/>
                         <field name="roadmap_id" string="Roadmap"/>
                         <field name="zone_id" string="Zone"/>
-                        <field name="asc_ids" widget="many2many_tags" string="Area Sales Center" readonly="False" force_save="1"/>
+                        <field name="asc_ids" widget="many2many_tags" string="Area Sales Center" readonly="1" force_save="1"/>
                     </group>
                 </sheet>
             </form>

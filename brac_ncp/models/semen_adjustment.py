@@ -44,7 +44,8 @@ class SemenAdjustment(models.Model):
 
         for line in self.semen_adjustment_line_ids:
             product_qty = self.env['stock.quant'].sudo().search(
-                [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id)]).quantity
+                [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id),
+                 ('lot_id', '=', line.lot_id.id)]).quantity
 
             if product_qty < line.quantity:
                 raise UserError(_("Not enough quantity for the product %s in location %s'") % (line.product_id.display_name, line.location_id.display_name))
@@ -59,7 +60,7 @@ class SemenAdjustment(models.Model):
                 'product_id': line.product_id.id,
                 'location_id': line.location_id.id,
                 'location_dest_id': destination_location.id,
-                'quantity': line.quantity,
+                'quantity': quantity_diff,
                 'lot_id': line.lot_id.id,
             })]
 

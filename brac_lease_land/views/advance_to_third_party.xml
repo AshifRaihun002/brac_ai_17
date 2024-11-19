@@ -69,9 +69,9 @@
                         </group>
 
                         <group string="Accounting Information">
-                            <field name="journal_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="debit_account_id" options="{'no_create_edit': True, 'no_create':True}}"/>
-                            <field name="expense_account_id" options="{'no_create_edit': True, 'no_create':True}}"/>
+                            <field name="journal_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="debit_account_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="expense_account_id" options="{'no_create_edit': True, 'no_create':True}"/>
                         </group>
                     </group>
 

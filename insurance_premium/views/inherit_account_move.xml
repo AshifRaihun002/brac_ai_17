@@ -12,7 +12,7 @@
                             name="action_view_insurance_journals"
                             type="object"
                             icon="fa-file-text-o" invisible="insurance_move_id == False">
-                        Insurance Journals
+                        Insurance Journal Entry
                     </button>
                 </xpath>
             </field>
