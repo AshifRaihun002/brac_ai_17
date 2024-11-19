@@ -67,7 +67,7 @@
                             <div class="row">
                                 <div class="col-3">
                                     <img width="120px" height="60px"
-                                         t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                         t-attf-src="/brac_procurement/static/src/logo.png"
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-5 text-center" style="display:flex; align-items:center;">

@@ -333,10 +333,12 @@ class ComparativeStatement(models.Model):
             if not selected_lines:
                 raise ValidationError(_("Please select at least one line to approve."))
 
-            # Process each selected line
-            # for line in selected_lines:
-            #     # Check if the vendor's status allows it to be awarded
-            #     line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
+            # Ensure only one line is selected
+            if len(selected_lines) > 1:
+                raise ValidationError(_("You can only select one line to approve. Please deselect others."))
+
+            # Process the selected line
+            selected_line = selected_lines[0]  # Since only one line can be selected, take the first one
 
             # Find the next stage based on the current stage's sequence
             next_stages = self.env['approval.line'].sudo().search(
@@ -376,12 +378,11 @@ class ComparativeStatement(models.Model):
                 record.write({'state': 'done'})
                 self.env['cs.approval.history'].create(history_data)
 
-
                 if next_stage.is_email_send:
                     self.action_send_email()
-                for line in selected_lines:
-                    # Check if the vendor's status allows it to be awarded
-                    line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
+
+                # Check if the vendor's status allows it to be awarded
+                selected_line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
 
             else:
                 raise ValidationError(_("No Approval Remaining"))
