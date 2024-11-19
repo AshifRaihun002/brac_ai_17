@@ -13,6 +13,28 @@ class InheritAnimalProfile(models.Model):
     roadmap_start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
     roadmap_end_date = fields.Date(string='Roadmap End Date', tracking=True)
     roadmap_history_ids = fields.One2many('animal.roadmap.history', 'animal_id', string='Roadmap Histories')
+    # current_stock = fields.Float(string='Current Stock', compute='_compute_current_stock', store=True)
+    # @api.depends('animal_id')
+    # def _compute_current_stock(self):
+    #     for record in self:
+    #         record.current_stock = record.id.with_context(
+    #             {"to_date": fields.Date.today()},).qty_available
+
+    def button_change_roadmap(self):
+        return {
+            'name': "Change Roadmap",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'bull.change.roadmap.wizard',
+            'view_id': self.env.ref('roadmap_conf.view_bull_change_roadmap_wizard_form').id,
+            'target': 'new',
+            'context': {
+                'default_current_roadmap_id': self.roadmap_id,
+                'default_animal_id': self.id,
+            },
+        }
+
 
     @api.onchange('roadmap_id')
     def _change_history(self):

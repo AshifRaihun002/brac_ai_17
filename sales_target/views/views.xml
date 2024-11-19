@@ -150,6 +150,6 @@
     <!--    />-->
 
 
-    <menuitem id="menu_sales_target" name="Sales Target Management" parent="sale.sale_menu_root"/>
+    <menuitem id="menu_sales_target" name="Sales Target Planning" parent="sale.sale_menu_root"/>
     <menuitem id="menu_sales_target_view" name="Sales Target" parent="menu_sales_target" action="action_sales_target"/>
 </odoo>

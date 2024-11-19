@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from collections import defaultdict
 from datetime import datetime, timedelta
 
@@ -13,6 +13,13 @@ class EvaporationLossReportWizard(models.TransientModel):
     is_monthly = fields.Boolean('Is Monthly', default=False)
     company_id = fields.Many2one("res.company", string="Company", readonly=True, tracking=True,
                                  default=lambda self: self.env.company)
+
+    @api.constrains
+    def _check_to_date(self):
+        for rec in self:
+            if rec.to_date < rec.from_date:
+                raise UserError('To Date should be greater than From Date')
+
     def _get_months_in_range(self, start_date, end_date):
         """Get the months between the start_date and end_date."""
         months = {}
@@ -67,7 +74,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                         ('picking_id.location_dest_id.warehouse_id', '=', warehouse.id),
                     ])
                     for line in stock_move_lines:
-                        received_ln2 += line.qty_done
+                        received_ln2 += line.quantity
                     result[month_name][warehouse.name] = {
                         'opening_stock': warehouse_opening_stock,
                         'received_ln2': received_ln2,
@@ -109,7 +116,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                     ('picking_id.location_dest_id.warehouse_id', '=', warehouse.id),
                 ])
                 for line in stock_move_lines:
-                    received_ln2 += line.qty_done
+                    received_ln2 += line.quantity
                 result[warehouse.name] = {
                     'opening_stock': warehouse_opening_stock,
                     'received_ln2': received_ln2,
@@ -141,7 +148,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                 result[warehouse.name]['Evaporation_Loss_percentage'] = ep_loss * 100 / (
                         (warehouse_opening_stock + received_ln2) - balance) if ((
                                                                                         warehouse_opening_stock + received_ln2) - balance) > 0 else 0
-        return  {
+        return {
             'data': result
         }
 

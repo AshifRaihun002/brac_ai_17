@@ -9,7 +9,7 @@
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='vendor_id']" position="after">
-                    <field name="quotation_order_id" readonly="1" force_save="1"/>
+                    <field name="quotation_order_id" domain="[('rfq_id.id', '=', rfq_id)]" readonly="1" force_save="1"/>
                     <field name="is_ps_create"/>
                 </xpath>
             </field>

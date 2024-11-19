@@ -1,3 +1,5 @@
+from cgitb import reset
+
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 
@@ -5,19 +7,17 @@ from odoo.exceptions import ValidationError
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
-    brac_contribution_jss = fields.Float(string='BRAC Contribution to JSS', compute='_compute_aisp_contribution_jss',
-                                         store=True)
+    brac_contribution_jss = fields.Float(string='BRAC Contribution to JSS',
+                                         store=True, readonly=True)
     aisp_contribution_jss = fields.Float(
         string='AISP Contribution to JSS',
-        compute='_compute_aisp_contribution_jss',
         store=True  # Consider if you need to store this for reporting purposes
     )
-    number_of_semen = fields.Integer(string='Number of Semen', compute='_compute_aisp_contribution_jss', store=True)
-    amount_of_semen_sales = fields.Integer(string='Amount of Semen Sales', compute='_compute_aisp_contribution_jss',
-                                           store=True)
+    number_of_semen = fields.Integer(string='Number of Semen', store=True, readonly=True)
+    amount_of_semen_sales = fields.Integer(string='Amount of Semen Sales',
+                                           store=True, readonly=True)
     is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
 
-    @api.depends('order_line.product_id.is_eligible_jss', 'order_line.product_uom_qty', 'state')
     def _compute_aisp_contribution_jss(self):
         for order in self:
             if order.partner_id.eligible_for_jss and order.state != 'cancel':
@@ -69,10 +69,26 @@ class SaleOrder(models.Model):
                     })
 
         res = super(SaleOrder, self).action_confirm()
+        self._compute_aisp_contribution_jss()
         for order in self:
             order.partner_id._compute_eligible_for_jss()
 
         return res
+
+    def action_cancel(self):
+        result = super().action_cancel()
+        for order in self:
+            order._compute_aisp_contribution_jss()
+            order.partner_id._compute_eligible_for_jss()
+            # order.order_line.filtered(lambda ol:ol.is_jss_line).unlink()
+
+        return result
+
+    def action_draft(self):
+        result = super().action_draft()
+        for order in self:
+            order.order_line.filtered(lambda ol:ol.is_jss_line).unlink()
+        return result
 
 
 class SaleOrderLine(models.Model):

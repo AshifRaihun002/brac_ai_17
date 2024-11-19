@@ -13,7 +13,7 @@ class PurchaseOrderCustomReport(models.AbstractModel):
     def _get_report_values(self, docids, data=None):
         docs = self.env['purchase.order'].browse(docids)
         subtotal = sum(line.price_subtotal for line in docs.order_line)
-        account_word = self.amount_to_word(subtotal)
+        account_word = self.amount_to_word(subtotal, str(docs.currency_id.name))
 
         return {
             'doc_ids': docids,
@@ -47,5 +47,7 @@ class PurchaseOrderCustomReport(models.AbstractModel):
             amount_in_words += ' TAKA ONLY.'
         elif currency == 'USD':
             amount_in_words += ' DOLLARS ONLY.'
+        else:
+            amount_in_words += f' {currency} ONLY'
         # Add more currencies as needed
         return amount_in_words

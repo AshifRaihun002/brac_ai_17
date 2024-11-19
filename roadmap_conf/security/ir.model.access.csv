@@ -7,6 +7,7 @@ access_misl_roadmap_view,misl.roadmap,model_misl_roadmap,roadmap_conf.group_road
 access_misl_thana_view,misl.thana,model_misl_thana,base.group_user,1,0,0,0
 access_misl_union_view,misl.union,model_misl_union,base.group_user,1,0,0,0
 access_animal_roadmap_history_view,animal.roadmap.history,model_animal_roadmap_history,roadmap_conf.group_roadmap_conf_only_view,1,1,1,0
+access_bull_change_roadmap_wizard,animal.bull.change.roadmap.wizard,model_bull_change_roadmap_wizard,roadmap_conf.group_roadmap_conf_only_view,1,1,1,0
 
 access_misl_zone_edit,misl.zone,model_misl_zone,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0
 access_misl_region_edit,misl.region,model_misl_region,roadmap_conf.group_roadmap_conf_view_edit,1,1,1,0

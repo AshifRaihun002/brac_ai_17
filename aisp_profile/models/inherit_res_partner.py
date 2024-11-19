@@ -32,23 +32,25 @@ class InheritASC(models.Model):
 class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
-
-    aisp_id = fields.Char(string='AISP ID', required=True, default='New')
+    _sql_constraints = [
+        ('aisp_id_unique', 'unique(aisp_id)', 'AISP ID must be unique.')
+    ]
+    aisp_id = fields.Char(string='AISP ID', required=True, default='New', copy=False)
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=False)
-    asc_code = fields.Char(related='asc_id.code', string='Area Sales Center Code')
-    district_id = fields.Many2one('misl.district', string='District')
-    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone')
-    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region')
-    union_id = fields.Many2one('misl.union', string='Union')
-    thana_id = fields.Many2one('misl.thana', string='Upazila')
-    target_value = fields.Integer(string='Target Value')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=False, copy=False)
+    asc_code = fields.Char(related='asc_id.code', string='Area Sales Center Code', copy=False)
+    district_id = fields.Many2one('misl.district', string='District', copy=False)
+    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone', copy=False)
+    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region', copy=False)
+    union_id = fields.Many2one('misl.union', string='Union', copy=False)
+    thana_id = fields.Many2one('misl.thana', string='Upazila', copy=False)
+    target_value = fields.Integer(string='Target Value', copy=False)
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
-    father_name = fields.Char(string=r"Father's/Husband's Name")
-    mother_name = fields.Char(string="Mother Name")
-    date_of_birth = fields.Date(string='Date of Birth')
-    village = fields.Char(string="Village Name")
+    father_name = fields.Char(string=r"Father's/Husband's Name", copy=False)
+    mother_name = fields.Char(string="Mother Name", copy=False)
+    date_of_birth = fields.Date(string='Date of Birth', copy=False)
+    village = fields.Char(string="Village Name", copy=False)
     blood_group = fields.Selection([
         ('a+', 'A+'),
         ('a-', 'A-'),
@@ -58,9 +60,9 @@ class AISP(models.Model):
         ('ab-', 'AB-'),
         ('o+', 'O+'),
         ('o-', 'O-'),
-    ], string='Blood Group')
-    nid = fields.Char(string='NID')
-    nid_attachment = fields.Binary(string='NID Attachment')
+    ], string='Blood Group', copy=False)
+    nid = fields.Char(string='NID', copy=False)
+    nid_attachment = fields.Binary(string='NID Attachment', copy=False)
     education = fields.Selection([
         ('ssc', 'SSC'),
         ('hsc', 'HSC'),
@@ -72,16 +74,16 @@ class AISP(models.Model):
         ('msc', 'MSC'),
         ('bcom', 'Bcom'),
         ('mcom', 'Mcom')
-    ])
-    education_certificate = fields.Binary(string='Education Certificate')
-    training_certificate = fields.Binary(string='Training Certificate')
-    whatsapp_number = fields.Char(string='WhatsApp Number')
-    nominee_name = fields.Char(string='1st Nominee Name')
-    nominee_nid = fields.Char(string='1st Nominee NID')
-    nominee_nid_attachment = fields.Binary(string='1st Nominee NID Attachment')
-    nominee_relation = fields.Char(string='1st Nominee relation')
-    nominee_pic = fields.Binary(string='1st Nominee Picture')
-    nominee_share = fields.Integer(string='1st Nominee Share')
+    ], copy=False)
+    education_certificate = fields.Binary(string='Education Certificate', copy=False)
+    training_certificate = fields.Binary(string='Training Certificate', copy=False)
+    whatsapp_number = fields.Char(string='WhatsApp Number', copy=False)
+    nominee_name = fields.Char(string='1st Nominee Name', copy=False)
+    nominee_nid = fields.Char(string='1st Nominee NID', copy=False)
+    nominee_nid_attachment = fields.Binary(string='1st Nominee NID Attachment', copy=False)
+    nominee_relation = fields.Char(string='1st Nominee relation', copy=False)
+    nominee_pic = fields.Binary(string='1st Nominee Picture', copy=False)
+    nominee_share = fields.Integer(string='1st Nominee Share', copy=False)
 
     @api.constrains('nominee_share')
     def _check_value(self):
@@ -89,12 +91,13 @@ class AISP(models.Model):
             if rec.nominee_share > 100 or rec.nominee_share < 0:
                 raise ValidationError(_('Enter Value Between 0-100.'))
 
-    nominee1_name = fields.Char(string='2nd Nominee Name')
-    nominee1_nid = fields.Char(string='2nd Nominee NID')
-    nominee1_nid_attachment = fields.Binary(string='2nd Nominee NID Attachment')
-    nominee1_relation = fields.Char(string='2nd Nominee relation')
-    nominee1_pic = fields.Binary(string='2nd Nominee Picture')
-    nominee1_share = fields.Integer(string='2nd Nominee Share', compute='_compute_nominee_share', readonly=True)
+    nominee1_name = fields.Char(string='2nd Nominee Name', copy=False)
+    nominee1_nid = fields.Char(string='2nd Nominee NID', copy=False)
+    nominee1_nid_attachment = fields.Binary(string='2nd Nominee NID Attachment', copy=False)
+    nominee1_relation = fields.Char(string='2nd Nominee relation', copy=False)
+    nominee1_pic = fields.Binary(string='2nd Nominee Picture', copy=False)
+    nominee1_share = fields.Integer(string='2nd Nominee Share', compute='_compute_nominee_share', readonly=True,
+                                    copy=False)
 
     @api.depends('nominee_share')
     def _compute_nominee_share(self):
@@ -108,27 +111,27 @@ class AISP(models.Model):
         ('inactive', 'Inactive'),
         ('drop_out', 'Drop Out'),
         ('terminated', 'Terminated'),
-    ], string='Status', default='selection', tracking=True)
-    aisp_dls_id = fields.Char(string='AISP DLS ID')
-    date_of_joining = fields.Date(string='Date of Joining', compute='_compute_sale_date')
-    date_of_closing_aie = fields.Date(string='Date of Closing with AIE')
-    age = fields.Integer(string='Age', compute='_compute_aisp_age')
-    date_of_discontinuation = fields.Date(string='Date of Discontinuation')
-    training_date_from = fields.Date(string='Training Date From')
-    training_date_to = fields.Date(string='Training Date To')
-    training_duration = fields.Char(string='Training Duration', compute='_compute_duration')
-    training_institution = fields.Char(string='Training Institution')
-    internship_date_from = fields.Date(string='Internship Date From')
-    internship_date_to = fields.Date(string='Internship Date To')
-    internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration')
-    training_completed = fields.Boolean(string='Training Completed')
-    internship_completed = fields.Boolean(string='Internship Completed')
-    internship_certificate = fields.Binary(string='Internship Certificate')
-    is_customer = fields.Boolean(string='Is Customer', default=False)
-    is_aisp = fields.Boolean(string='Is AISP', default=False)
-    total_sales = fields.Float(string='Total Sales')
-    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date')
-    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date')
+    ], string='Status', default='selection', tracking=True, copy=False)
+    aisp_dls_id = fields.Char(string='AISP DLS ID', copy=False)
+    date_of_joining = fields.Date(string='Date of Joining', compute='_compute_sale_date', copy=False)
+    date_of_closing_aie = fields.Date(string='Date of Closing with AIE', copy=False)
+    age = fields.Integer(string='Age', compute='_compute_aisp_age', copy=False)
+    date_of_discontinuation = fields.Date(string='Date of Discontinuation', copy=False)
+    training_date_from = fields.Date(string='Training Date From', copy=False)
+    training_date_to = fields.Date(string='Training Date To', copy=False)
+    training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False)
+    training_institution = fields.Char(string='Training Institution', copy=False)
+    internship_date_from = fields.Date(string='Internship Date From', copy=False)
+    internship_date_to = fields.Date(string='Internship Date To', copy=False)
+    internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration', copy=False)
+    training_completed = fields.Boolean(string='Training Completed', copy=False)
+    internship_completed = fields.Boolean(string='Internship Completed', copy=False)
+    internship_certificate = fields.Binary(string='Internship Certificate', copy=False)
+    is_customer = fields.Boolean(string='Is Customer', default=False, copy=False)
+    is_aisp = fields.Boolean(string='Is AISP', default=False, copy=False)
+    total_sales = fields.Float(string='Total Sales', copy=False)
+    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', copy=False)
+    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', copy=False)
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
         ('death', 'Due to Death'),
@@ -136,27 +139,41 @@ class AISP(models.Model):
         ('due_to_discontinuation', 'Due to Discontinuation'),
         ('due_to_disagreement', 'Due to Disagreement'),
         ('due_to_termination', 'Due to Termination'),
-    ])
-    discontinuation_note = fields.Text(string='Discontinuation Note')
+    ], copy=False)
+    discontinuation_note = fields.Text(string='Discontinuation Note', copy=False)
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', 'aisp_approval')]",
                                         readonly=True, default=lambda self: self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'aisp_approval')
-        ], order='sequence', limit=1).id, help="Current approval stage.")
+        ], order='sequence', limit=1).id, help="Current approval stage.", copy=False)
 
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
-                                 help="Indicates if the approval process is fully approved.")
+                                 help="Indicates if the approval process is fully approved.", copy=False)
     approval_status = fields.Selection([
         ('draft', 'Draft'),
         ('approval_pending', 'Approval Pending'),
         ('approved', 'Approved')
-    ], string='Approval Status', default='draft', tracking=True)
+    ], string='Approval Status', default='draft', tracking=True, copy=False)
     approval_history_line_ids = fields.One2many('aisp.activation.approval.history', 'aisp_id',
-                                                string="Approval History")
+                                                string="Approval History", copy=False)
 
-    is_inactive_mail_sent = fields.Boolean(string='is_inactive_mail_sent', default=False)
-    can_edit_aisp = fields.Boolean(string='Can edit aisp', default=True, compute='_has_edit_permission')
+    is_inactive_mail_sent = fields.Boolean(string='is_inactive_mail_sent', default=False, copy=False)
+    can_edit_aisp = fields.Boolean(string='Can edit aisp', default=True, compute='_has_edit_permission', copy=False)
+
+    @api.constrains
+    def _check_joining_date(self):
+        for rec in self:
+            if rec.date_of_joining and rec.date_of_joining > fields.Date.today():
+                raise ValidationError(_('Date of Joining cannot be greater than today\'s date.'))
+            if rec.date_of_closing_aie and rec.date_of_closing_aie < rec.date_of_joining:
+                raise ValidationError(_('Date of Closing with AIE cannot be less than Date of Joining.'))
+
+    @api.constrains
+    def _check_date_of_birth(self):
+        for rec in self:
+            if rec.date_of_birth and rec.date_of_birth > fields.Date.today():
+                raise ValidationError(_('Date of Birth cannot be greater than today\'s date.'))
 
     def _has_edit_permission(self):
         for rec in self:
@@ -361,7 +378,8 @@ class AISP(models.Model):
                     'aisp_profile.inactive_buffer_days')
                 if buffer_days:
                     last_sale_order = sale_order_obj.search(
-                        [('partner_id', '=', rec.id), ('state', 'in', ('sale', 'done'))],  # Replace 'partner_id' with the appropriate field
+                        [('partner_id', '=', rec.id), ('state', 'in', ('sale', 'done'))],
+                        # Replace 'partner_id' with the appropriate field
                         order='date_order desc',
                         limit=1
                     )
@@ -393,7 +411,8 @@ class AISP(models.Model):
             record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
             # Get the last sale date
             last_sale_order = sale_order_obj.search(
-                [('partner_id', '=', record.id), ('state', 'in', ('sale', 'done'))],  # Replace 'partner_id' with the appropriate field
+                [('partner_id', '=', record.id), ('state', 'in', ('sale', 'done'))],
+                # Replace 'partner_id' with the appropriate field
                 order='date_order desc',
                 limit=1
             )
@@ -412,7 +431,7 @@ class AISP(models.Model):
     #             name = f"{name} ({rec.aisp_id})"
     #         result.append((rec.id, name))
     #     return result
-        # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
+    # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
 
     def _compute_display_name(self):
         for rec in self:
