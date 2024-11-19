@@ -65,16 +65,24 @@ class AISP(models.Model):
     nid_attachment = fields.Binary(string='NID Attachment', copy=False)
     education = fields.Selection([
         ('ssc', 'SSC'),
+        ('dakil', 'DAKIL'),
         ('hsc', 'HSC'),
+        ('diploma', 'Deploma Degree'),
+        ('alim', 'ALIM'),
         ('ba', 'BA'),
-        ('bba', 'BBA'),
-        ('ma', 'MA'),
-        ('mba', 'MBA'),
-        ('bsc', 'BSC'),
-        ('msc', 'MSC'),
+        ('bsc', 'BSc Honours'),
+        ('bss', 'BSS'),
+        ('fazil', 'Fazil/Kamil'),
         ('bcom', 'Bcom'),
-        ('mcom', 'Mcom')
+        ('ma', 'MA'),
+        ('msc', 'MSc Honours'),
+        ('mcom', 'Mcom'),
+        ('mba', 'MBA'),
+        ('dvm', 'DVM'),
+        ('bsc_ah', 'Bsc in AH'),
+        ('mss', 'MSS'),
     ], copy=False)
+
     education_certificate = fields.Binary(string='Education Certificate', copy=False)
     training_certificate = fields.Binary(string='Training Certificate', copy=False)
     whatsapp_number = fields.Char(string='WhatsApp Number', copy=False)
@@ -120,13 +128,24 @@ class AISP(models.Model):
     training_date_from = fields.Date(string='Training Date From', copy=False)
     training_date_to = fields.Date(string='Training Date To', copy=False)
     training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False)
-    training_institution = fields.Char(string='Training Institution', copy=False)
+    training_institution = fields.Selection([
+        ('bau', 'Bangladesh Agricultual University (BAU)'),
+        ('sau', 'Sylhet Agricultual University (SAU)'),
+        ('pstu', 'Potuakhali Science & Technology University (PSTU)'),
+        ('ru', 'Rajshahi University (RU)'),
+        ('cvasu', 'Chattogram Veterinary & Animal Science University (CVASU)'),
+        ('hstu', 'Hazi Danish Sicence & Technology University (HSTU)'),
+        ('sba', 'Sher-E Bangla Agricultual University (SBAU)'),
+        ('bmr', 'Bangobandu Seikh Mojibur Rahman Agricultual University (BMRAU)'),
+        ('ccbf', 'Cental Cattle Breeding Farm & AI Lab (CCBF) Savar')
+    ], string='Training Institution', copy=False)
     internship_date_from = fields.Date(string='Internship Date From', copy=False)
     internship_date_to = fields.Date(string='Internship Date To', copy=False)
     internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration', copy=False)
     training_completed = fields.Boolean(string='Training Completed', copy=False)
     internship_completed = fields.Boolean(string='Internship Completed', copy=False)
     internship_certificate = fields.Binary(string='Internship Certificate', copy=False)
+    application_file = fields.Binary(string='Application File', copy=False)
     is_customer = fields.Boolean(string='Is Customer', default=False, copy=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False, copy=False)
     total_sales = fields.Float(string='Total Sales', copy=False)

@@ -8,11 +8,11 @@
                 <form string="Advance Management">
                     <header>
                         <!--                    <field name="is_approved" invisible="1"/>-->
-                        <button name="confirm" type="object" string="confirm" class="oe_highlight"
+                        <button name="confirm" type="object" string="Confirm" class="oe_highlight"
                                 invisible="state in ('approved', 'cancel')"/>
                         <field name="move_id" invisible="1"/>
                         <button name="cancel" type="object" string="Cancel" class="oe_highlight"
-                                invisible="state in ('draft', 'cancel')" confirm="Are you sure to cancel the advance?"/>
+                                invisible="state in ('approved', 'cancel')" confirm="Are you sure to cancel the advance?"/>
 
                         <field name="state" widget="statusbar"/>
 
@@ -57,9 +57,9 @@
                                 <field name="aisp_id" readonly="state in ('approved', 'cancel')"
                                        options="{'no_create': True, 'no_edit':True}"/>
                                 <field name="aisp_brac_id"/>
-                                <field name="zone"/>
-                                <field name="region"/>
                                 <field name="asc_id"/>
+                                <field name="region"/>
+                                <field name="zone"/>
                                 <field name="account_id" readonly="1" force_save="1"/>
                                 <field name="journal_id" readonly="state in ('approved', 'cancel')"
                                        options="{'no_create': True, 'no_edit':True}"/>

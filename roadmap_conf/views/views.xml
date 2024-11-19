@@ -18,7 +18,7 @@
                         </group>
                         <group>
                             <!--                            <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>-->
-                            <field name="total_semen_straw" readonly="1" string="Total Quantity Semen Straw (Dosage)"/>
+                            <field name="total_semen_straw" readonly="1" string="Total Quantity Semen Straw (Doze)"/>
                             <field name="thana_count" string="Number of Upazila"/>
                             <field name="union_count" string="Number of Union"/>
                         </group>
@@ -31,6 +31,7 @@
                                     <field name="animal_name"/>
                                     <field name="breed_id" string="Breed"/>
                                     <field name="blood_percentage_id" string="Blood Percentage"/>
+                                    <field name="onhand_qty" string="Current Stock (Dozes)"/>
                                     <field name="animal_type" string="Animal Type"/>
                                     <field name="roadmap_start_date" string="Entry Date"/>
                                     <field name="roadmap_end_date" string="Exit Date"/>
@@ -241,15 +242,15 @@
               action="action_roadmap_conf"/>
     <menuitem id="menu_misl_zone" name="Zone Configuration" parent="menu_roadmap_conf" sequence="12"
               action="action_roadmap_zone"/>
-    <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="12"
+    <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="13"
               action="action_roadmap_region"/>
     <!--    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"-->
     <!-- action="action_misl_division" />-->
-    <menuitem id="menu_misl_district" name="District" parent="menu_roadmap_conf" sequence="12"
+    <menuitem id="menu_misl_district" name="District" parent="menu_roadmap_conf" sequence="18"
               action="action_misl_district"/>
-    <menuitem id="menu_misl_thana" name="Upazila" parent="menu_roadmap_conf" sequence="12"
+    <menuitem id="menu_misl_thana" name="Upazila" parent="menu_roadmap_conf" sequence="19"
               action="action_misl_thana"/>
-    <menuitem id="menu_misl_union" name="Union" parent="menu_roadmap_conf" sequence="12"
+    <menuitem id="menu_misl_union" name="Union" parent="menu_roadmap_conf" sequence="20"
               action="action_misl_union"/>
 
 </odoo>

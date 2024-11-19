@@ -1,6 +1,6 @@
 <!-- data/ir_sequence_data.xml -->
 <odoo>
-    <data>
+    <data noupdate="1">
         <record id="sales_target_seq" model="ir.sequence">
             <field name="name">Sales Target</field>
             <field name="code">sales.target.sequence</field>

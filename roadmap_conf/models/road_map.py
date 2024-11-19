@@ -13,6 +13,8 @@ class InheritAnimalProfile(models.Model):
     roadmap_start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
     roadmap_end_date = fields.Date(string='Roadmap End Date', tracking=True)
     roadmap_history_ids = fields.One2many('animal.roadmap.history', 'animal_id', string='Roadmap Histories')
+    onhand_qty = fields.Float(string='Onhand Quantity', related='production_lot_id.product_qty')
+
     # current_stock = fields.Float(string='Current Stock', compute='_compute_current_stock', store=True)
     # @api.depends('animal_id')
     # def _compute_current_stock(self):
@@ -34,7 +36,6 @@ class InheritAnimalProfile(models.Model):
                 'default_animal_id': self.id,
             },
         }
-
 
     @api.onchange('roadmap_id')
     def _change_history(self):
