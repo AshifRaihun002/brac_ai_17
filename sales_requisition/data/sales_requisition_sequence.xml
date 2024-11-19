@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <data>
+    <data noupdate="1">
         <record id="seq_requisition_id" model="ir.sequence">
             <field name="name">Requisition ID</field>
             <field name="code">sales.requisition.number</field>

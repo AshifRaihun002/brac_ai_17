@@ -8,17 +8,17 @@ class AdvanceReturn(models.Model):
 
     name = fields.Char(string='Advance', default='New', readonly=True, required=True)
     aisp_id = fields.Many2one('res.partner', string='AISP', domain=[('is_aisp', '=', True)], required=True)
-    advance_id = fields.Many2one('brac.advance.management', string='Advance', domain=[('aisp_id', '=', aisp_id)],
+    advance_id = fields.Many2one('brac.advance.management', string='Advance', domain="""[('aisp_id', '=', aisp_id)]""",
                                  required=True)
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Asc', related='aisp_id.asc_id')
+    asc_id = fields.Many2one('misl.area.sales.center', string='ASC', related='aisp_id.asc_id')
     region_id = fields.Many2one('misl.region', string='Region', related='aisp_id.region_id')
     zone_id = fields.Many2one('misl.zone', string='Zone', related='aisp_id.zone_id')
-    advance_amount = fields.Float(string='Advance amount', related='advance_id.advance_received',
+    advance_amount = fields.Float(string='Advance Amount', related='advance_id.advance_received',
                                   domain="""[('aisp_id', '=', aisp_id)]""")
-    adjusted_amount = fields.Float(string='Adjusted amount', related='advance_id.adjusted_amount')
-    remaining_amount = fields.Float(string='Remaining amount', related='advance_id.remaining_amount')
-    return_amount = fields.Float(string='Return amount', required=True, tracking=True)
+    adjusted_amount = fields.Float(string='Adjusted Amount', related='advance_id.adjusted_amount')
+    remaining_amount = fields.Float(string='Remaining Balance', related='advance_id.remaining_amount')
+    return_amount = fields.Float(string='Return Amount', required=True, tracking=True)
     move_id = fields.Many2one('account.move', string='Journal Entry', ondelete='restrict', readonly=True)
     return_date = fields.Datetime(string='Return date', default=fields.Datetime.now, required=True, tracking=True)
     state = fields.Selection([('draft', 'Draft'),
@@ -29,8 +29,10 @@ class AdvanceReturn(models.Model):
         for ar in self:
             if ar.return_amount > ar.advance_amount:
                 raise ValidationError(_('Advance amount cannot be greater than Advance amount'))
-            if ar.return_amount < 0.0:
-                raise ValidationError(_('Advance amount cannot be Negative amount'))
+            if ar.return_amount < ar.remaining_amount:
+                raise ValidationError(_('Advance amount cannot be greater than remaining advance amount'))
+            if ar.return_amount <= 0.0:
+                raise ValidationError(_('Advance amount cannot be 0 or Negative amount'))
 
     @api.model
     def create(self, vals):
