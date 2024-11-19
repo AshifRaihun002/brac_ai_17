@@ -62,10 +62,10 @@
                                 <field name="asc_id" required="sales_requisition_type == 'asc'"
                                        readonly="is_approved == True or state == 'canceled'"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
-                                       options="{'no_create_edit': True, 'no_create':True}}"/>
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
                                 <!--                                <field name="aisp_id" domain="[('is_aisp', '=', True)]"-->
                                 <!--                                       invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"-->
-                                <!--                                       options="{'no_create_edit': True, 'no_create':True}}"/>-->
+                                <!--                                       options="{'no_create_edit': True, 'no_create':True}"/>-->
                                 <field name="requested_by" readonly="1"/>
                             </group>
                             <group>
@@ -79,7 +79,7 @@
                                 <!--                                <field name="received_amount"/>-->
                                 <!--                                <field name="received_amount"/>-->
                                 <field name="remaining_amount" readonly="1" invisible="type != 'material_saleable'"/>
-                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}}"
+                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
                                        required="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        groups="sales_requisition.generate_transfer_group"
                                        invisible="type == 'semen_requisition' or type == 'material_non_saleable' and sales_requisition_type == 'asc' and state != 'approved'"

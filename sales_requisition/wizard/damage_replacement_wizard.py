@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError,UserError
 from collections import defaultdict
 
 class DamageReplacementReportWizard(models.TransientModel):
@@ -14,7 +14,11 @@ class DamageReplacementReportWizard(models.TransientModel):
     bull_station_ids = fields.Many2many('bull.station', string='Bull Stations')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     remarks = fields.Text(string='Remarks')
-
+    @api.constrains
+    def _check_to_date(self):
+        for rec in self:
+            if rec.to_date < rec.from_date:
+                raise UserError('To Date should be greater than From Date')
     def action_fetch_data(self):
         """Fetch damage replacement data based on the given filters and group by bull_station, zone, region, and ASC."""
         self.ensure_one()

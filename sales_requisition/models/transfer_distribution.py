@@ -341,8 +341,8 @@ class TransferDistribution(models.Model):
         if not self.source_location:
             raise UserError(_("Please select Source location!"))
 
-        if not self.destination_location:
-            raise UserError(_('Please select Destination location!'))
+        # if not self.destination_location:
+        #     raise UserError(_('Please select Destination location!'))
         # Prepare picking order line data based on requisition lines
 
         if self.type == 'semen_distribution':

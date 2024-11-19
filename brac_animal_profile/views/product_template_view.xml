@@ -15,7 +15,7 @@
             <xpath expr="//sheet/notebook/page[@name='general_information']/group[1]/group[1]/field[@name='detailed_type']"
                    position="after">
                 <field name="blood_percentage_id" invisible="is_animal_product == False" required="is_animal_product == True"
-                       options="{'no_create_edit': True, 'no_create':True}}"/>
+                       options="{'no_create_edit': True, 'no_create':True}"/>
                 <field name="breed_id" invisible="is_animal_product == False" required="is_animal_product == True"/>
             </xpath>
         </field>

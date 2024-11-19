@@ -9,7 +9,7 @@
                     <group string="Report Details">
                         <field name="report_type" required="1"/>
                         <field name="fiscal_year" invisible="report_type == 'date_range'"/>
-                        <field name="month_selection" invisible="report_type == 'date_range'"/>
+                        <field name="month_selection" invisible="report_type == 'date_range'" options="{'no_create_edit': True, 'no_create':True}"/>
                         <field name="from_date" invisible="report_type == 'month'"/>
                         <field name="to_date" invisible="report_type == 'month'"/>
 
