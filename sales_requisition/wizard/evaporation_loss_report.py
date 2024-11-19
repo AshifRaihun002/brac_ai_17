@@ -74,7 +74,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                         ('picking_id.location_dest_id.warehouse_id', '=', warehouse.id),
                     ])
                     for line in stock_move_lines:
-                        received_ln2 += line.qty_done
+                        received_ln2 += line.quantity
                     result[month_name][warehouse.name] = {
                         'opening_stock': warehouse_opening_stock,
                         'received_ln2': received_ln2,
@@ -116,7 +116,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                     ('picking_id.location_dest_id.warehouse_id', '=', warehouse.id),
                 ])
                 for line in stock_move_lines:
-                    received_ln2 += line.qty_done
+                    received_ln2 += line.quantity
                 result[warehouse.name] = {
                     'opening_stock': warehouse_opening_stock,
                     'received_ln2': received_ln2,
