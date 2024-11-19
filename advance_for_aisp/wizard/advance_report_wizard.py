@@ -92,7 +92,9 @@ class AdvanceWizard(models.TransientModel):
             if aisp_name not in advance_data[zone_name][region_name][asc_name]:
                 advance_data[zone_name][region_name][asc_name][aisp_name] = {}
             opening_balance = sum(
-                advance_sudo.search([('date_of_advance', '<', self.from_date)]).mapped('remaining_amount'))
+                advance_sudo.search(
+                    [('date_of_advance', '<', self.from_date), ('aisp_id', '=', advance.aisp_id.id)]).mapped(
+                    'remaining_amount'))
             advance_data[zone_name][region_name][asc_name][aisp_name]['opening_balance'] = opening_balance
             if 'deposit' not in advance_data[zone_name][region_name][asc_name][aisp_name]:
                 advance_data[zone_name][region_name][asc_name][aisp_name]['deposit'] = 0

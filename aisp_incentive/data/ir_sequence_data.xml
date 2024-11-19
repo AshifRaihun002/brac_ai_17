@@ -1,5 +1,5 @@
 <odoo>
-    <data noupdate="0">
+    <data noupdate="1">
         <record id="seq_aisp_incentive" model="ir.sequence">
             <field name="name">Incentive</field>
             <field name="code">aisp.incentive.name</field>
