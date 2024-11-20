@@ -14,7 +14,7 @@
                             <field name="asm_ident" readonly="1"/>
                             <field name="zone_id" options="{'no_create': True}"/>
                             <field name="zsm_id"/>
-                            <field name="roadmap_id" readonly="1"/>
+                            <field name="roadmap_id" readonly="1" force_save="1"/>
                             <field name="region_domain" invisible="1"/>
                             <!--                            <field name="district_domain" invisible="1"/>-->
                             <!--                            <field name="upazila_domain" invisible="1"/>-->

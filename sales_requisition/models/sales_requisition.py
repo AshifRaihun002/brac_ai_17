@@ -60,7 +60,7 @@ class SalesRequisitionLine(models.Model):
                                       ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
                                       ('is_vehicle_cost', '=', False)]
 
-    @api.onchange('product_id', 'requisition_id.asc_id')
+    @api.onchange('product_id', 'product_variant_id', 'requisition_id.asc_id')
     def _compute_today_stock(self):
         for line in self:
             # Ensure we have a product and an ASC linked to a warehouse
@@ -71,11 +71,24 @@ class SalesRequisitionLine(models.Model):
                 # If the ASC has a warehouse associated
                 if warehouse:
                     stock = line.product_id.with_context(
-                        {"to_date": fields.Date.today(), 'warehouse': warehouse.id}, ).qty_available
+                        {'warehouse': warehouse.id}, ).qty_available
                     # Get today's stock quantity from stock.quant based on warehouse and produc
                     line.today_stock = stock if stock else 0.0
                 else:
-                    line.today_stock = 0.0  # No warehouse associated
+                    line.today_stock = 0.0
+
+            elif line.product_variant_id and line.requisition_id.asc_id:
+                warehouse = line.requisition_id.asc_id.warehouse_id  # Replace 'warehouse_id' if field name differs
+
+                # If the ASC has a warehouse associated
+                if warehouse:
+                    stock = line.product_variant_id.with_context(
+                        {'warehouse': warehouse.id}, ).qty_available
+                    # Get today's stock quantity from stock.quant based on warehouse and produc
+                    line.today_stock = stock if stock else 0.0
+                else:
+                    line.today_stock = 0.0
+            # No warehouse associated
             else:
                 line.today_stock = 0.0  # No product or ASC associated
 
