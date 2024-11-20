@@ -1,0 +1,15 @@
+<odoo>
+    <data noupdate="0">
+        <!-- Cron Job for iou Return Date -->
+        <record id="ir_cron_action_iou_return_date" model="ir.cron">
+            <field name="name">Cron IOU Return Date</field>
+            <field name="model_id" ref="employee_iou.model_employee_iou_management"/>
+            <field name="state">code</field>
+            <field name="code">model.action_cron_iou_return_date()</field>
+            <field name="active" eval="True"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+        </record>
+    </data>
+</odoo>

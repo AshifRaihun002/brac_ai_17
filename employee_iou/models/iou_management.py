@@ -1,7 +1,9 @@
+from datetime import datetime, timedelta
+from markupsafe import Markup
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
-from datetime import datetime
 
 
 class EmployeeIouManagement(models.Model):
@@ -79,6 +81,46 @@ class EmployeeIouManagement(models.Model):
     iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
     analytic_account_id = fields.Many2one('account.analytic.account', string='Analytic Account')
+    return_date = fields.Date(string='Return Date', default=datetime.today() + timedelta(days=7))
+    is_send_mail = fields.Boolean(string='Is send mail', default=False)
+    created_by = fields.Many2one('hr.employee', string="Created By", default=lambda self: self.env.user.employee_id)
+
+    def action_cron_iou_return_date(self):
+        """Employee IOU Send mail if state_id is disbursed and return_date Exceed"""
+        for rec in self.search([
+            '&', ('state', '=', 'disbursed'), ('return_date', '<=', fields.Date.today()), ('return_date', '!=', False)
+        ]):
+            rec.action_send_email()
+            print('Send mail main method')
+
+    def action_send_email(self):
+        """Send mail for iou for return date"""
+        self.ensure_one()
+        print('testing send mail second method')
+        template = self.env.ref('employee_iou.employee_iou_mail_template')
+
+        if not template:
+            raise UserError("Email template not found!")
+
+        if not self.employee_id.work_email and self.created_by.work_email:
+            return
+        self.is_send_mail = True
+        template.send_mail(
+            self.id,
+            email_values={
+                'email_to': self.employee_id.work_email,
+                'email_cc': self.created_by.work_email,
+                'subject': "Employee IOU Return date mail",
+                'body_html': Markup(
+                    f"""Dear Sir / Madam,  
+                        <p>
+                            Your Employee IOU Return Date Over today!
+                        </p>
+                    """
+                ),
+            },
+            force_send=True
+        )
 
     @api.depends('line_ids', 'line_ids.account_id', 'line_ids.expense_amount')
     def _compute_total_expense(self):
@@ -113,15 +155,12 @@ class EmployeeIouManagement(models.Model):
         return iou_manage
 
     def action_confirm(self):
+        if self.borrow_amount == 0.0:
+            raise ValidationError(_("You need to input Borrow Amount!"))
         self.state = 'confirm'
 
     def approve_iou(self):
         for record in self:
-            # Validation: Check if there are any product lines in the requisition
-            # if not record.line_ids:
-            #     raise ValidationError(
-            #         _("No products added to the Employee Loan Approval. Please add loan to proceed."))
-
             # Validation: Check if the approval config exists
             approval_config = self.env["approval.config"].search([("approval_type", "=", 'iou')], limit=1)
             if not approval_config:
@@ -193,12 +232,12 @@ class EmployeeIouManagement(models.Model):
 
             if self.borrow_amount < self.total_expense:
                 payment_line = {
-                'name': self.name,
-                'account_id': self.repayment_journal_id.default_account_id.id,
-                'date': fields.Date.context_today(self),
-                'debit': 0,
-                'credit': self.total_expense - self.borrow_amount,
-            }
+                    'name': self.name,
+                    'account_id': self.repayment_journal_id.default_account_id.id,
+                    'date': fields.Date.context_today(self),
+                    'debit': 0,
+                    'credit': self.total_expense - self.borrow_amount,
+                }
                 lines += [(0, 0, payment_line)]
 
             elif self.borrow_amount > self.total_expense:
@@ -316,7 +355,6 @@ class IouApproval(models.Model):
         index=True,
         copy=False
     )
-
     note = fields.Text('Note', translate=True)
 
 
@@ -327,16 +365,16 @@ class ApprovalLine(models.Model):
 
 
 class EmpIouLine(models.Model):
-
     _name = 'employee.iou.line'
+    _description = 'EmpIouLine'
 
     account_id = fields.Many2one('account.account', string='Expense Account')
     expense_date = fields.Date(string='Expense Date')
     expense_amount = fields.Float(string='Expense Amount')
     remarks = fields.Text(string='Remarks')
-
-    # Relational fields
-    iou_id = fields.Many2one(comodel_name='employee.iou.management', ondelete='cascade', required=True, index=True,
-                              copy=False, tracking=True)
+    iou_id = fields.Many2one(
+        comodel_name='employee.iou.management', ondelete='cascade',
+        required=True, index=True, copy=False, tracking=True
+    )
 
 
