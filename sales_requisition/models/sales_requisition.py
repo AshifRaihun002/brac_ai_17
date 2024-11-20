@@ -12,7 +12,12 @@ _logger = logging.getLogger(__name__)
 class SalesRequisitionLine(models.Model):
     _name = 'sales.requisition.line'
     _description = 'Sales Requisition Line'
-
+    _sql_constraints = [
+        ('unique_semen_requisition', 'unique(requisition_id, product_id)',
+         'A semen can only be in requisition for once at a time!'),
+        ('unique_material_requisition', 'unique(requisition_id, product_variant_id)',
+         'A material can only be in requisition for once at a time!'),
+    ]
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
     product_id = fields.Many2one('product.template', string="Product", required=False)
     product_variant_id = fields.Many2one('product.product', string="Product", required=False)

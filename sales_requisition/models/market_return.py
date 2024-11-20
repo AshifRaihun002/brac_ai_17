@@ -184,6 +184,10 @@ class MarketReturnLine(models.Model):
     _name = 'market.return.line'
     _description = 'Market Return Line'
 
+    _sql_constraints = [
+        ('unique_product_market_return', 'unique(market_return_id, product_id)',
+         'A product can only be in market return for once at a time!'),
+    ]
     market_return_id = fields.Many2one('market.return', string='Market Return')
     product_id = fields.Many2one('product.product', string='Product')
     quantity = fields.Float(string='Quantity', default=1.0)
