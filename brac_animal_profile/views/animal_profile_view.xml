@@ -45,6 +45,7 @@
                             <field name="animal_name" readonly="1"/>
                             <field name="blood_percentage_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="animal_coat_color"/>
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]"/>

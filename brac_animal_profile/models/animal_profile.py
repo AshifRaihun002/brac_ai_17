@@ -25,6 +25,7 @@ class AnimalProfile(models.Model):
                               ], string="State", tracking=True)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     animal_name = fields.Char(string="Name", help="Name of the Animal", tracking=True)
+    animal_coat_color = fields.Char(string="Coat Color", help="Coat Color of the Animal", tracking=True)
     breed_id = fields.Many2one('animal.breed', string="Breed", tracking=True, help="Breed of the Animal")
     shed_id = fields.Many2one('animal.shed', string="Shed", help="Shed of the Animal", tracking=True)
     species_id = fields.Many2one('animal.species', string="Species", help="Species of the Animal", tracking=True)
