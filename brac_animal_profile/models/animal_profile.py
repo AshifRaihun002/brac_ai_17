@@ -8,7 +8,7 @@ class AnimalProfile(models.Model):
     _name = 'animal.profile'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Animal Profile'
-    _rec_names_search = ['animal_name', 'name']
+    _rec_names_search = ['animal_name', 'name', 'bs_animal_id']
 
     name = fields.Char(string="Animal ID", default='New', required=True, copy=False)
     bs_animal_id = fields.Char(string='Bull Station ID', tracking=True, help='ID of the Animal at Bull Station')
@@ -284,6 +284,8 @@ class AnimalProfile(models.Model):
     et_count = fields.Integer(string="ET Count", compute="_compute_et_count")
     breeding_id = fields.Many2one('animal.breeding', string="Breeding Process",
                                   help="The breeding process that generated this animal")
+    in_dry_stage = fields.Boolean(string="In Dry Stage", tracking=True)
+    in_lactating_stage = fields.Boolean(string="In Lactating Stage", tracking=True)
 
     def _compute_et_count(self):
         for record in self:
