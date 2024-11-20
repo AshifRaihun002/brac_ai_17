@@ -38,7 +38,7 @@ class ASCRoadmapConf(models.Model):
 #     asc_ids = fields.One2many('misl.area.sales.center', 'roadmap_id', string='Area Sales Centers', store=True)
 class UnionInherit(models.Model):
     _inherit = 'misl.union'
-    _description = 'Union configuration in roadmap_conf'
+    _description = 'Union configuration'
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
                              domain='[("region_id", "=", region_id)]', readonly=True)
@@ -145,19 +145,19 @@ class AreaSalesCenter(models.Model):
                 if rec.region_id:
                     rec.region_id = False
 
-    @api.onchange('district_ids')
-    def _onchange_zone_id(self):
-        for rec in self:
-            if rec.thana_ids:
-                rec.thana_ids = False
-            if rec.union_ids:
-                rec.union_ids = False
+    # @api.onchange('district_ids')
+    # def _onchange_zone_id(self):
+    #     for rec in self:
+    #         if rec.thana_ids:
+    #             rec.thana_ids = False
+    #         if rec.union_ids:
+    #             rec.union_ids = False
 
-    @api.onchange('thana_ids')
-    def _onchange_thana_ids(self):
-        for rec in self:
-            if rec.union_ids:
-                rec.union_ids = False
+    # @api.onchange('thana_ids')
+    # def _onchange_thana_ids(self):
+    #     for rec in self:
+    #         if rec.union_ids:
+    #             rec.union_ids = False
 
     # @api.depends('zone_id')
     # def _compute_roadmap_domain(self):
