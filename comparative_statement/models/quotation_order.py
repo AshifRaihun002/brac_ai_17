@@ -42,7 +42,7 @@ class QuotationOrder(models.Model):
     _name = 'cs.quotation.order'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Quotation Order'
-    _order = 'name desc'
+    _order = 'id desc'
 
     name = fields.Char(
         string='Quotation ID',
@@ -93,8 +93,7 @@ class QuotationOrder(models.Model):
     po_count = fields.Integer(
         string='Purchase Order count',
         default=0,
-        compute='compute_po_count',
-        store=True
+        compute='compute_po_count'
     )
     is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
     need_update = fields.Boolean(string='CS Need update', default=True)
@@ -115,6 +114,28 @@ class QuotationOrder(models.Model):
         default=lambda self: self.env.company.currency_id, tracking=True
     )
     foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+    noal_count = fields.Integer(
+        string='NOAL Count',
+        default=0,
+        compute='compute_noal_count'
+    )
+
+    def compute_noal_count(self):
+        self.ensure_one()
+        self.noal_count = self.env['notification.award.letter'].search_count(
+            [('quotation_order_id', '=', self.id)]
+        )
+
+    def action_get_noal(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'NOAL',
+            'view_mode': 'tree,form',
+            'res_model': 'notification.award.letter',
+            'domain': [('quotation_order_id', '=', self.id)],
+            'context': "{'create': False}"
+        }
 
     @api.onchange('local_currency')
     def onchange_local_currency(self):
@@ -211,6 +232,26 @@ class QuotationOrder(models.Model):
             vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
         return super(QuotationOrder, self).create(vals)
 
+    @api.constrains('vendor_id', 'rfq_id', 'qo_vender_ids')
+    def _check_duplicate_vendor_product_rfq(self):
+        for record in self:
+            for line in record.qo_vender_ids:
+                # Search for an existing quotation with the same vendor, product, rfq, and rfq line
+                existing_quotation = self.env['cs.quotation.order'].search([
+                    ('vendor_id', '=', record.vendor_id.id),
+                    ('rfq_id', '=', record.rfq_id.id),
+                    ('qo_vender_ids.product_id', '=', line.product_id.id),
+                    ('qo_vender_ids.lot_id', '=', line.lot_id.id),  # Assuming `lot_id` represents `rfq_line_id`
+                    ('id', '!=', record.id)  # Exclude current record to avoid self-matching
+                ], limit=1)
+
+                if existing_quotation:
+                    raise ValidationError(
+                        _('A quotation order for vendor %s, product %s, RFQ %s, and RFQ line %s already exists. '
+                          'You cannot create multiple quotations for the same vendor, product, and RFQ line.')
+                        % (record.vendor_id.name, line.product_id.name, record.rfq_id.name, line.lot_id.id)
+                    )
+
     def confirm(self):
         for record in self:
             record.state = 'confirm'
@@ -252,8 +293,8 @@ class QuotationOrder(models.Model):
         """
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
-        if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
-            raise ValidationError("CS is not Approved for all products")
+        # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+        #     raise ValidationError("CS is not Approved for all products")
         return {
             'type': 'ir.actions.act_window',
             'name': _('Framework Agreement'),
@@ -265,6 +306,8 @@ class QuotationOrder(models.Model):
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
                 'default_vendor_name': self.vendor_id.id,
+                'default_has_foreign': True if self.purchase_process != 'local_purchase' else False,
+                'default_local_currency': self.local_currency if self.purchase_process != 'local_purchase' else 0.0,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,
@@ -273,6 +316,7 @@ class QuotationOrder(models.Model):
                         'product_uom_qty': line.product_qty,
                         'price_unit': line.price_unit,
                         'local_price_unit_currency_id': line.local_price_unit_currency_id.id,
+                        'has_foreign': True if self.purchase_process != 'local_purchase' else False,
                         'foreign_price_unit': line.foreign_price_unit,
                         'foreign_price_unit_currency_id': line.foreign_price_unit_currency_id.id,
                         'foreign_price_subtotal': line.foreign_price_subtotal,
@@ -292,7 +336,7 @@ class QuotationOrder(models.Model):
         #     raise ValidationError('You have to choose Framework Purchase in RFQ.')
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Award Notification Let'),
+            'name': _('Award Notification Letter'),
             'res_model': 'notification.award.letter',
             'target': 'current',
             'view_mode': 'form',
@@ -300,7 +344,7 @@ class QuotationOrder(models.Model):
             'context': {
                 'default_quotation_order_id': self.id,
                 'default_rfq_id': self.rfq_id.id,
-                'default_vendor_name': self.vendor_id.id,
+                'default_vendor_id': self.vendor_id.id,
                 'default_line_ids': [
                     (0, 0, {
                         'lot_id': line.lot_id.id,
@@ -325,8 +369,8 @@ class QuotationOrder(models.Model):
         if self.procurement_method == 'framework_purchase':
             raise ValidationError("Create Framework Agreement First.")
 
-        if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
-            raise ValidationError("CS is not Approved for all products")
+        # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+        #     raise ValidationError("CS is not Approved for all products")
 
         awarded_lines = self.qo_vender_ids.filtered(lambda line: line.is_award)
         if not awarded_lines:
@@ -351,8 +395,7 @@ class QuotationOrder(models.Model):
                 'default_rfq_id': self.rfq_id.id,
                 'default_purchase_process': self.purchase_process,
                 'default_local_currency': self.local_currency,
-                'default_local_currency_id': self.local_currency_id.id,
-                'default_foreign_currency_id': self.foreign_currency_id.id,
+                'default_currency_id': self.foreign_currency_id.id if self.purchase_process == 'foreign_purchase' else self.env.user.company_id.currency_id.id,
                 'default_quotation_order_id': self.id,
                 'default_purchase_type': self.qo_vender_ids.requisition_line_id.mapped('requisition_id')[0].purchase_type,
                 'default_order_line': [(0, 0, {
@@ -362,10 +405,8 @@ class QuotationOrder(models.Model):
                     # 'specification': line.specification,
                     'product_qty': line.product_qty,
                     'product_uom': line.unit_of_measure.id,
-                    'price_unit': line.price_unit,
-                    'local_currency_id': line.local_price_unit_currency_id.id,
-                    'foreign_currency': line.foreign_price_unit,
-                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
+                    'price_unit': line.price_unit if self.purchase_process == 'local_purchase' else line.foreign_price_unit,
+                    # 'foreign_currency': line.foreign_price_unit if self.purchase_process == 'local_purchase' else line.price_unit,
                     'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                     'quotation_line_id': line.id,

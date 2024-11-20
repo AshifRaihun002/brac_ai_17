@@ -14,7 +14,7 @@
     # for the full list
     'category': 'comparative_statement',
 
-    'version': '17.0.5.5',
+    'version': '17.0.5.8',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement', 'brac_approval'],
@@ -26,7 +26,6 @@
         'security/ir.model.access.csv',
         'data/cs_sequence.xml',
         'data/qo_sequence.xml',
-
         'wizard/price_negotiation.xml',
         'views/res_framework_agreement.xml',
         'views/quotation_order_views.xml',
@@ -38,7 +37,8 @@
         'report/comparative_statement_action.xml',
         'report/comparative_statement_report_template.xml',
         'data/comparative_statement_mail_template.xml',
-        'views/purchase_order.xml'
+        'views/purchase_order.xml',
+        'views/noal_process_brac.xml',
     ],
 
     'assets': {

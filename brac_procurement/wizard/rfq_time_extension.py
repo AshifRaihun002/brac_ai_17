@@ -41,18 +41,23 @@ class RFQTimeExtensionWizard(models.TransientModel):
         # Find the relevant RFQ record(s) to update
         rfq_record = self.env['request.for.quotation'].search([('id', '=', self.rfq_id.id)], limit=1)
 
-        if rfq_record:
-            # Prepare values to update only if new data is provided
-            values_to_update = {}
+        if not rfq_record:
+            raise ValidationError(_("RFQ not found!"))
 
-            # Check if submission_date is provided (not blank)
-            if self.proposal_submission_date:
-                values_to_update['tender_submission_date'] = self.proposal_submission_date
+        # Prepare values to update only if new data is provided
+        values_to_update = {}
 
-            # Check if opening_date is provided (not blank)
-            if self.proposal_opening_date:
-                values_to_update['tender_opening_date'] = self.proposal_opening_date
+        # Check if submission_date is provided (not blank)
+        if self.proposal_submission_date:
+            values_to_update['tender_submission_date'] = self.proposal_submission_date
 
-            # Update only if there's something to update
-            if values_to_update:
-                rfq_record.write(values_to_update)
+        # Check if opening_date is provided (not blank)
+        if self.proposal_opening_date:
+            values_to_update['tender_opening_date'] = self.proposal_opening_date
+
+        # Update only if there's something to update
+        if values_to_update:
+            rfq_record.write(values_to_update)
+
+        # update terms & condition
+        rfq_record.update_terms_and_condition_template()

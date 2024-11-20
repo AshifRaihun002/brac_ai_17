@@ -1,7 +1,8 @@
-from odoo import api, models
-from num2words import num2words
-from datetime import datetime
 import pytz
+from datetime import datetime
+from num2words import num2words
+
+from odoo import api, models
 
 
 class NotificationAwardReport(models.AbstractModel):

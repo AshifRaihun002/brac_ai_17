@@ -18,6 +18,8 @@
 
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="is_user_approver"  invisible="1"/>
+                <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
+                <field name="custom_conversion_rate" readonly="state in ('cancel','posted')"/>
             </xpath>
 
             <!-- Add a new notebook page to display approval history -->
@@ -51,7 +53,6 @@
 
             <header>
                 <field name="stage_id"
-                       domain="[('config_id.approval_type','=','invoice')]"
                        widget="statusbar" invisible="move_type != 'in_invoice'"/>
             </header>
 <!--            <xpath expr="//sheet/header/button[@name='action_post']" position="before">-->

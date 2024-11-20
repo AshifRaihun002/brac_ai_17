@@ -57,7 +57,7 @@
                                 <tree editable="bottom" create="false" delete="false"
                                       decoration-danger="vendor_status == 'non_responsive'"
                                       decoration-success="parent.lowest_price == price_subtotal">
-                                    <field name="select" widget="boolean" readonly="parent.is_pnt_show!=True"/>
+                                    <field name="select" widget="boolean" readonly="parent.state in ('done','cancel','draft')"/>
                                     <field name="vendor_id" widget="many2one_avatar_user" readonly="1"/>
                                     <field name="partner_ref" readonly="1"/>
                                     <field name="expected_delivery_date" readonly="1"/>
@@ -76,8 +76,8 @@
                                     <field name="award_status" column_invisible="0" readonly="1" force_save="1"/>
                                     <button name="view_quotation" type="object" class="oe_highlight"
                                             string="View Quotation"/>
-                                    <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"
-                                            invisible="award_status == 'is_awarded' or parent.state != 'done'"/>
+<!--                                    <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"-->
+<!--                                            invisible="award_status == 'is_awarded' or parent.state != 'done'"/>-->
                                 </tree>
                             </field>
                         </page>

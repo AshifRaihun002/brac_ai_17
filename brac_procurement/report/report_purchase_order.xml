@@ -21,7 +21,10 @@
                                     <t t-esc="current_time.strftime('%d/%m/%Y %I:%M %p')"/>
                                 </td>
                                 <td>
-                                    Page: <span class="page"/> of <span class="topage"/>
+                                    Page:
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
                                 </td>
                             </tr>
                         </tbody>
@@ -47,9 +50,9 @@
             </t>
         </t>
 
-<!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
-<!--            <t t-out="0"/>-->
-<!--        </t>-->
+        <!--        <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+        <!--            <t t-out="0"/>-->
+        <!--        </t>-->
         <t t-else="else" t-call="brac_procurement.custom_purchase_order_external_layout_standard">
             <t t-out="0"/>
         </t>
@@ -65,7 +68,8 @@
                             <div class="row">
                                 <div class="col-3 pb-2">
                                     <img width="120px" height="60px"
-                                         t-attf-src="/brac_procurement/static/src/logo.png" alt="Logo"/><br/>
+                                         t-attf-src="/brac_procurement/static/src/logo.png" alt="Logo"/>
+                                    <br/>
                                 </div>
                             </div>
                             <p>
@@ -117,15 +121,24 @@
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">UOM</th>
                                         <th style="border: 1px solid #000; padding: 8px; text-align: left;">Quantity
                                         </th>
+                                        <t t-if="doc.purchase_process == 'foreign_purchase'">
+                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">Unit Price (<t t-esc="doc.currency_id.name"/>)</th>
+                                        </t>
+                                        <t t-if="doc.purchase_process == 'local_purchase'">
+                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">Unit Price (BDT)</th>
+                                        </t>
+                                        <t t-if="doc.purchase_process == 'foreign_purchase'">
+                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">Total Price (<t t-esc="doc.currency_id.name"/>)</th>
+                                        </t>
+                                        <t t-if="doc.purchase_process == 'local_purchase'">
+                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">Total Price (<t t-esc="doc.currency_id.name"/>)</th>
+                                        </t>
 
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Unit Price
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Unit Price(USD)
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Total Price(USD)
-                                        </th>
-                                        <th style="border: 1px solid #000; padding: 8px; text-align: left;">Total Price
-                                        </th>
+                                        <t t-if="doc.purchase_process == 'foreign_purchase'">
+                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">UnitPrice(BDT)</th>
+
+                                            <th style="border: 1px solid #000; padding: 8px; text-align: left;">Total Price(BDT)</th>
+                                        </t>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -152,14 +165,16 @@
                                                 <t t-esc="line.price_unit"/>
                                             </td>
                                             <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="line.foreign_currency"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px;">
-                                                <t t-esc="line.foreign_price_subtotal"/>
-                                            </td>
-                                            <td style="border: 1px solid #000; padding: 8px;">
                                                 <t t-esc="line.price_subtotal"/>
                                             </td>
+                                            <t t-if="doc.purchase_process == 'foreign_purchase'">
+                                                <td style="border: 1px solid #000; padding: 8px;">
+                                                    <t t-esc="line.foreign_currency"/>
+                                                </td>
+                                                <td style="border: 1px solid #000; padding: 8px;">
+                                                    <t t-esc="line.foreign_price_subtotal"/>
+                                                </td>
+                                            </t>
                                         </tr>
 
                                         <t t-set="serial_no" t-value="serial_no + 1"/>
@@ -169,14 +184,14 @@
                                         <td style="text-align:right;" colspan="6">
                                             <strong>Grand Total:</strong>
                                         </td>
-                                        <td style="text-align:left;" colspan="1">
+                                        <td style="text-align:left;" colspan="3">
                                             <strong>
                                                 <span t-esc="sum(line.price_subtotal for line in doc.order_line)"/>
                                             </strong>
                                         </td>
                                     </tr>
                                     <tr style="border: 1px solid #000;">
-                                        <td style="text-align:left;" colspan="7">In Word:
+                                        <td style="text-align:left;" colspan="9">In Word:
                                             <strong style="padding-left: 20px">
                                                 <t t-esc="order_line_total"/>
                                             </strong>

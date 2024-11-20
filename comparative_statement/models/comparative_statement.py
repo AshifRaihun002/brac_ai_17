@@ -11,6 +11,7 @@ class ComparativeStatement(models.Model):
     _name = 'comparative.statement'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Comparative Statement'
+    _order = 'id desc'
 
     def _default_example_date(self):
         return self._context.get('date') or fields.Date.today()
@@ -257,6 +258,67 @@ class ComparativeStatement(models.Model):
                 )
             records.state = 'cancel'
 
+    # def approve_cs(self):
+    #     for record in self:
+    #         # Validation: Check if the approval config exists
+    #         approval_config = record.approval_config_id
+    #         if not approval_config:
+    #             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+    #
+    #         current_stage_sequence = record.stage_id.sequence
+    #
+    #         # Find the next stage based on the current stage's sequence
+    #         next_stages = self.env['approval.line'].sudo().search(
+    #             [
+    #                 ('config_id', '=', approval_config.id),
+    #                 ('sequence', '>', current_stage_sequence),
+    #             ],
+    #             order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+    #             # limit=1
+    #         )
+    #         # Set next_stage to the first result, and check if a second stage exists for has_next_stage
+    #         next_stage = next_stages[0] if next_stages else next_stages
+    #         has_next_stage = True if len(next_stages) == 1 else False
+    #
+    #         # Prepare history data
+    #         history_data = {
+    #             'action_type': 'authorized',
+    #             'cs_id': record.id,
+    #             'stage_id': record.stage_id.id,
+    #             'user_id': self.env.user.id
+    #         }
+    #
+    #         if has_next_stage and self.env.user in record.stage_id.user_ids:
+    #             # for show ptn button
+    #             record.is_pnt_show = True
+    #
+    #
+    #         if next_stage and self.env.user in record.stage_id.user_ids:
+    #             # If the next stage is the final stage, mark the requisition as done
+    #             record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
+    #
+    #             # Create the approval history record
+    #             self.env['cs.approval.history'].create(history_data)
+    #             # send mail to next approver
+    #             if next_stage.is_email_send:
+    #                 self.action_send_email()
+    #
+    #         elif next_stage and self.env.user not in next_stage.user_ids:
+    #             raise UserError("You are not allowed to approve this stage.")
+    #         elif record.state == 'approval_pending':
+    #             record.write({'state': 'done'})
+    #             # record.line_ids.state = 'done'
+    #             self.env['cs.approval.history'].create(history_data)
+    #             # send mail to next approver
+    #             if next_stage.is_email_send:
+    #                 self.action_send_email()
+    #            #DECISITION FROM Upper end to approval process
+    #             # self._check_price_v_status()
+    #
+    #         else:
+    #             # If no next stage, raise an error (this should technically not happen)
+    #             raise ValidationError(_("No Approval Remaining"))
+
     def approve_cs(self):
         for record in self:
             # Validation: Check if the approval config exists
@@ -266,18 +328,28 @@ class ComparativeStatement(models.Model):
 
             current_stage_sequence = record.stage_id.sequence
 
+            # Get only selected quotation lines for approval
+            selected_lines = record.quotation_ids.filtered(lambda line: line.select)
+            if not selected_lines:
+                raise ValidationError(_("Please select at least one line to approve."))
+
+            # Ensure only one line is selected
+            if len(selected_lines) > 1:
+                raise ValidationError(_("You can only select one line to approve. Please deselect others."))
+
+            # Process the selected line
+            selected_line = selected_lines[0]  # Since only one line can be selected, take the first one
+
             # Find the next stage based on the current stage's sequence
             next_stages = self.env['approval.line'].sudo().search(
                 [
                     ('config_id', '=', approval_config.id),
                     ('sequence', '>', current_stage_sequence),
                 ],
-                order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-                # limit=1
+                order='sequence asc',
             )
-            # Set next_stage to the first result, and check if a second stage exists for has_next_stage
             next_stage = next_stages[0] if next_stages else next_stages
-            has_next_stage = True if len(next_stages) == 1 else False
+            has_next_stage = len(next_stages) > 1
 
             # Prepare history data
             history_data = {
@@ -288,31 +360,31 @@ class ComparativeStatement(models.Model):
             }
 
             if has_next_stage and self.env.user in record.stage_id.user_ids:
-                # for show ptn button
-                record.is_pnt_show = True
+                record.is_pnt_show = True  # Show PTN button if applicable
 
             if next_stage and self.env.user in record.stage_id.user_ids:
-                # If the next stage is the final stage, mark the requisition as done
+                # Move to the next stage and mark state as approval_pending
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
-
-                # Create the approval history record
                 self.env['cs.approval.history'].create(history_data)
-                # send mail to next approver
+
+                # Send email if configured to do so
                 if next_stage.is_email_send:
                     self.action_send_email()
 
             elif next_stage and self.env.user not in next_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage.")
+                raise UserError(_("You are not allowed to approve this stage."))
+
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
-                # record.line_ids.state = 'done'
                 self.env['cs.approval.history'].create(history_data)
-                # send mail to next approver
+
                 if next_stage.is_email_send:
                     self.action_send_email()
 
+                # Check if the vendor's status allows it to be awarded
+                selected_line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
+
             else:
-                # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
 
     def _compute_user_requisition_can_approve(self):
