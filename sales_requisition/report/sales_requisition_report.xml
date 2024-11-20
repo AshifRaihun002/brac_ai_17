@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_brac_sales_requisition">
+            <t t-call="web.html_container">
+                <!--                <t t-foreach="docs" t-as="o">-->
+                <!--                <t t-call="sales_requisition.report_brac_sales_requisition_external_layout">-->
+                <t t-call="web.external_layout">
+                    <style>
+                        .page{
+                        font-size: 12pt;
+                        }
+                        table{
+                        border: 1px solid black !important;
+                        }
+                        thead{
+                        background-color: aliceblue !important;
+                        }
+                    </style>
+                    <div class="page">
+                        <t t-if="docs">
+                            <!--                            <t t-set="menu_name" t-value="docs[0].report_menu_name()"/>-->
+                            <div class="col-12 text-center" style="font-weight: bold !important;">
+                                <h4>
+                                    <strong>
+                                        <span t-field="docs[0].company_id.name"/>
+                                    </strong>
+                                </h4>
+                                <h6>
+                                    <strong>
+                                        <t t-esc="docs[0].company_id.street"/>
+                                    </strong>
+                                </h6>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 text-center">
+                                    <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                        <t t-if="docs[0].sales_requisition_type == 'lab'">
+                                            <span>Material Requisition (Lab)</span>
+                                        </t>
+                                        <t t-if="docs[0].sales_requisition_type == 'asc'">
+                                            <span>Material Requisition (ASC)</span>
+                                        </t>
+
+                                        <t t-if="docs[0].type == 'semen_requisition'">
+                                            <span>Semen Requisition</span>
+                                        </t>
+                                        <t t-if="docs[0].type == 'material_saleable'">
+                                            <span>Material Requisition(Saleable)</span>
+                                        </t>
+                                        <!--                                        <span t-field="docs[0].name"/>-->
+                                    </h5>
+                                </div>
+                            </div>
+
+                            <div class="row text-center text-muted">
+                                <!--                                <t t-set="month" t-value="relativedelta(docs[0].trial_line_ids.date, date.today())"/>-->
+                                <div class="col-4 text-start">
+                                    Bull Station Name:
+                                    <span t-field="docs[0].bull_station_id"/>
+                                </div>
+                                <div class="col-4 text-center">
+                                    Req:
+                                    <span t-field="docs[0].name"/>
+                                    <!--                                    <span t-if="docs[0].trial_line_ids.date" t-esc="docs[0].trial_line_ids.date.strftime('%B')"/>-->
+                                </div>
+                                <div class="col-4 text-end">
+                                    Date:
+                                    <span t-field="docs[0].requisition_date"/>
+                                </div>
+                            </div>
+                        </t>
+
+                        <table class="table table-bordered" style="font-size: 11px;">
+                            <thead>
+                                <tr valign="middle">
+                                    <th class="text-center">SL. NO
+                                    </th>
+                                    <th class="text-center">Zone
+                                    </th>
+                                    <th class="text-center">Region</th>
+                                    <t t-if="docs[0].sales_requisition_type == 'asc'">
+                                        <th class="text-center">ASC</th>
+                                    </t>
+                                    <!--                                    <th class="text-center">AISP Name</th>-->
+                                    <!--                                    <th class="text-center">AISP ID</th>-->
+                                    <th class="text-center">Product Name</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-center">UoM</th>
+                                    <!--                                    <th class="text-center">Remarks</th>-->
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <t t-foreach="docs" t-as="sr">
+                                    <!--                                    <t t-set="sale_req" t-value="sr.requisition_line_ids"/>-->
+                                    <t t-foreach="sr.requisition_line_ids" t-as="line">
+                                        <tr>
+                                            <td style="text-align: center;">
+                                                <t t-esc="line_index+1"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="sr.zone_id.name"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="sr.region_id.name"/>
+                                            </td>
+                                            <t t-if="docs[0].sales_requisition_type == 'asc'">
+                                                <td style="text-align: center;">
+                                                    <t t-esc="sr.asc_id.name"/>
+                                                </td>
+                                            </t>
+                                            <!--                                            <td style="text-align: center;">-->
+                                            <!--                                                <t t-if="sr.aisp_id">-->
+                                            <!--                                                    <span t-field="sr.aisp_id.name"/>-->
+                                            <!--                                                </t>-->
+                                            <!--                                            </td>-->
+
+                                            <!--                                            <td style="text-align: center;">-->
+                                            <!--                                                <t t-esc="sr.aisp_id.name"/>-->
+                                            <!--                                            </td>-->
+                                            <!--                                            <td style="text-align: center;">-->
+                                            <!--                                                <t t-esc="sr.aisp_id.id"/>-->
+                                            <!--                                            </td>-->
+
+                                            <td style="text-align: center;">
+                                                <t t-esc="line.product_id.name"/>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <t t-esc="line.product_qty"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-esc="line.product_uom_id.name"/>
+                                            </td>
+
+                                            <!--                                            <td style="text-align: center;">-->
+                                            <!--                                                <span>Yes / No</span>-->
+                                            <!--                                            </td>-->
+                                        </tr>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </t>
+                <!--                </t>-->
+            </t>
+        </template>
+
+
+<!--        <template id="report_brac_sales_requisition_external_layout">-->
+<!--            <t t-if="not o" t-set="o" t-value="doc"/>-->
+
+<!--            <t t-if="not company">-->
+<!--                &lt;!&ndash; Multicompany &ndash;&gt;-->
+<!--                <t t-if="company_id">-->
+<!--                    <t t-set="company" t-value="company_id"/>-->
+<!--                </t>-->
+<!--                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">-->
+<!--                    <t t-set="company" t-value="o.company_id.sudo()"/>-->
+<!--                </t>-->
+<!--                <t t-else="else">-->
+<!--                    <t t-set="company" t-value="res_company"/>-->
+<!--                </t>-->
+<!--            </t>-->
+
+<!--            <t t-call="sales_requisition.report_brac_sales_requisition_external_layout_standard">-->
+<!--                <t t-out="0"/>-->
+<!--            </t>-->
+
+<!--        </template>-->
+
+<!--        <template id="report_brac_sales_requisition_external_layout_standard">-->
+<!--            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">-->
+<!--                <div class="row  pt-2">-->
+<!--                    <div class="col-4 mb2">-->
+<!--                        <img t-att-src="'/report/barcode/Code128/'+docs[0].name" alt="Sales Requisition Report Barcode"-->
+<!--                             style="width: 220px; max-height: 50px;"/>-->
+<!--                    </div>-->
+<!--                    <div class="col-8 mb2" style="text-align: end;">-->
+<!--                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 40px;"-->
+<!--                             alt="Logo"/>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"-->
+<!--                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"-->
+<!--                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"-->
+<!--                 t-att-data-oe-lang="o and o.env.context.get('lang')">-->
+<!--                <div class="pt-2">-->
+<!--                    &lt;!&ndash; This div ensures that the address is not cropped by the header. &ndash;&gt;-->
+<!--                    <t t-call="web.address_layout"/>-->
+<!--                </div>-->
+<!--                <t t-out="0"/>-->
+<!--            </div>-->
+
+<!--            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">-->
+<!--                <div class="row" style="font-size: 9pt;">-->
+<!--                    <div class="col-6">-->
+<!--                        <strong>Printing Date &amp; Time:</strong>-->
+<!--                        <t t-esc="(datetime.datetime.now()+relativedelta(hours=6)).strftime('%d-%m-%Y %H:%M:%S')"/>-->
+<!--                    </div>-->
+<!--                    &lt;!&ndash;                    <div class="col-6 text-end" style="color: red !important;">&ndash;&gt;-->
+<!--                    &lt;!&ndash;                        This is System Generated Report No Signature Required&ndash;&gt;-->
+<!--                    &lt;!&ndash;                    </div>&ndash;&gt;-->
+<!--                </div>-->
+<!--                <div class="row text-end" style="font-size: 9pt;">-->
+<!--                    <div class="col-9">-->
+
+<!--                    </div>-->
+<!--                    <div class="col-3 text-end">-->
+<!--                        Page:-->
+<!--                        <span class="page"/>-->
+<!--                        /-->
+<!--                        <span class="topage"/>-->
+<!--                    </div>-->
+
+<!--                </div>-->
+<!--            </div>-->
+<!--        </template>-->
+
+
+        <record id="paperformat_brac_sales_requisition_report" model="report.paperformat">
+            <field name="name">Brac Sales Requisition Report Paper Format</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">30</field>
+            <field name="margin_bottom">30</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">26</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="action_report_custom_brac_sales_requisition" model="ir.actions.report">
+            <field name="name">Brac Sales Requisition Report</field>
+            <field name="model">sales.requisition</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">sales_requisition.report_brac_sales_requisition</field>
+            <field name="report_file">sales_requisition.report_brac_sales_requisition</field>
+            <field name="binding_model_id" ref="sales_requisition.model_sales_requisition"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="sales_requisition.paperformat_brac_sales_requisition_report"/>
+        </record>
+
+    </data>
+</odoo>

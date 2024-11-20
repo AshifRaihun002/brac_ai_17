@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="fleet_vehicle_view_tax_expiry" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.tax.expiry</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/div[@name='button_box']" position="inside">
+                <button name="button_cost_maintenance" type="object" class="oe_stat_button" icon="fa-car"
+                        invisible="cost_maintenance_count == 0">
+                    <field name="cost_maintenance_count" widget="statinfo" string="Cost Maintenance"/>
+                </button>
+            </xpath>
+            <xpath expr="//sheet/group/group[2]/field[@name='location']" position="after">
+                <field name="tax_token_expiry_date"/>
+                <field name="fitness_expiry_date"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_with_carrier" model="ir.ui.view">
+        <field name="name">delivery.sale.order.form.view.with_insurance</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group[@name='sale_header']/group[@name='order_details']" position="before">
+                <group name="area_sales_center">
+                    <field name="asc_id" readonly="state !='draft'" force_save="1"/>
+                    <field name="week_number" invisible="1"/>
+<!--                    <field name="district_id"/>-->
+                    <field name="region_id"/>
+                    <field name="roadmap_id"/>
+                    <field name="zone_id"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_order_tree_with_asc" model="ir.ui.view">
+        <field name="name">jss.sale.order.tree.view.asc</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='activity_ids']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//tree/field[@name='user_id']" position="after">
+                <field name="asc_id" force_save="1"/>
+<!--                <field name="district_id"/>-->
+                <field name="region_id"/>
+                <field name="roadmap_id"/>
+                <field name="zone_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

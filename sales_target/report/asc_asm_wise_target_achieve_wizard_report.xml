@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_brac_asc_asm_target_achivement_wizard">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="sales_target.brac_sales_external_layout">
+                        <style>
+                            .page {
+                            font-family: Arial;
+                            }
+                            th,tr,td{
+                            padding: 2px 4px 2px 4px !important;
+                            white-space: nowrap;
+                            }
+                            tr td:last-child {
+                            width: 1%;
+                            white-space: nowrap;
+                            }
+                            table{
+                            margin-left: auto;
+                            margin-right: auto;
+                            font-size: 10px;
+                            width: 100%;
+                            white-space: nowrap;
+                            }
+                            thead, tbody {
+                            border: 1px solid black !important;
+                            }
+                        </style>
+                        <div class="page">
+                            <t t-set="line" t-value="o.action_fetch_data()"/>
+                            <t t-set="no_of_months" t-value="line['data']['selected_months']"/>
+
+                            <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
+                                <div class="col-12 text-center" style="font-weight: bold !important;">
+                                    <h4>
+                                        <strong>
+                                            <span t-field="docs[0].company_id.name"/>
+                                        </strong>
+                                    </h4>
+                                    <h6>
+                                        <strong>
+                                            <t t-esc="docs[0].company_id.street"/>
+                                        </strong>
+                                    </h6>
+                                </div>
+                            </div>
+
+                            <div class="row mt-3">
+                                <div class="col-12 text-center">
+                                    <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                        Region ASC-ASM Wise Target &amp; Achievement Report
+                                        <!--                                        <span class="text-capitalize">-->
+                                        <!--                                             <t t-if="len(no_of_months)>0">-->
+                                        <!--                                                - <t t-esc="no_of_months[-1]"/>-->
+                                        <!--                                            </t>-->
+                                        <!--                                        </span>-->
+                                        <!--                                        <span class="text-capitalize">-->
+                                        <!--                                            - -->
+                                        <!--                                            <t t-esc="o.fiscal_year.date_from.strftime('%G')"/>-->
+                                        <!--                                        </span>-->
+                                    </h5>
+                                </div>
+                            </div>
+
+
+                            <div class="row mt-4">
+                                <table class="table table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Sl No.</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Name of ASM</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Name of ASC</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Name of Region
+                                            </th>
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP</th>-->
+                                            <th rowspan="2" style="text-align: center;" valign="middle">AISP ID</th>
+
+
+                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">
+                                                <th colspan="3" class="text-center text-capitalize">
+                                                    <t t-esc="no_of_months[targets]"/>
+                                                </th>
+                                            </t>
+                                            <th colspan="3" class="text-center">Cumulative</th>
+<!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Remarks</th>-->
+                                        </tr>
+                                        <tr class="text-center">
+                                            <t t-foreach="range(0, len(no_of_months))" t-as="targets">
+                                                <th class="text-center text-wrap" valign="middle">Target-
+                                                    <t t-esc="no_of_months[targets]"/>
+                                                </th>
+                                                <th class="text-center text-wrap" valign="middle">Achieve-
+                                                    <t t-esc="no_of_months[targets]"/>
+                                                </th>
+                                                <th class="text-center text-wrap" valign="middle">%-
+                                                    <t t-esc="no_of_months[targets]"/>
+                                                </th>
+                                            </t>
+
+                                            <th valign="middle">Target</th>
+                                            <th valign="middle">Achieve</th>
+                                            <th valign="middle">%</th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody style="text-align: left;">
+                                        <t t-set="cum_total_target_row" t-value="0"/>
+                                        <t t-set="cum_total_achieve_row" t-value="0"/>
+
+                                        <t t-foreach="line['data']['data_lines']" t-as="sale_line">
+                                            <tr>
+                                                <td class="text-center">
+                                                    <t t-if="sale_line['sl_no']">
+                                                        <t t-esc="sale_line['sl_no']"/>
+                                                    </t>
+                                                </td>
+
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['asm_name']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['asc_name']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['region']"/>
+                                                </td>
+                                                <!--                                                <td class="text-center">-->
+                                                <!--                                                    <t t-esc="sale_line['aisp_name']"/>-->
+                                                <!--                                                </td>-->
+                                                <td class="text-center">
+                                                    <t t-esc="sale_line['aisp_no']"/>
+                                                </td>
+
+                                                <t t-foreach="range(0, len(no_of_months))" t-as="targets">
+                                                    <td class="text-end">
+                                                        <t t-set="target_col"
+                                                           t-value="no_of_months[targets]+'_target'"/>
+                                                        <t t-esc="sale_line[target_col]"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-set="achieve_col"
+                                                           t-value="no_of_months[targets]+'_achieve'"/>
+                                                        <t t-esc="sale_line[achieve_col]"/>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <t t-if="sale_line[target_col] == 0">
+                                                            <t t-esc="sale_line[target_col]"/>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <t t-set="percent_col"
+                                                               t-value="(sale_line[achieve_col]/sale_line[target_col])*100"/>
+                                                            <t t-esc="'%.2f' % percent_col"/>
+                                                        </t>
+                                                    </td>
+
+
+                                                    <!--cumulative -->
+                                                </t>
+
+
+                                                <td class="text-end">
+                                                    <t t-esc="sale_line.get('total_target', 0)"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="sale_line.get('total_achieve', 0)"/>
+                                                </td>
+                                                <td class="text-end">
+                                                    <t t-esc="'%.2f' % sale_line.get('cumulative_percentage', 0)"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="brac_sales_asc_asm_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+
+                <div class="row">
+                    <div class="col-6" name="company_address">
+                        <ul class="list-unstyled" name="company_address_list">
+                            <li t-if="company.is_company_details_empty">
+                                <span t-field="company.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'>
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company address block</strong>
+                                        <div>Contains the company address.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-else="">
+                                <span t-field="company.company_details">
+                                    <div class="bg-light border-1 rounded h-100 d-flex flex-column align-items-center justify-content-center p-4 w-100 opacity-75 text-muted text-center">
+                                        <strong>Company details block</strong>
+                                        <div>Contains the company details.</div>
+                                    </div>
+                                </span>
+                            </li>
+                            <li t-if="not forced_vat"/>
+                            <li t-else="">
+                                <t t-esc="company.country_id.vat_label or 'Tax ID'">Tax ID</t>:
+                                <span t-esc="forced_vat">US12345671</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-3 mb4">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 45px;"
+                             alt="Logo"/>
+                    </div>
+                    <div class="col-9 text-end" style="margin-top:22px;" t-if="company.report_header"
+                         t-field="company.report_header" name="moto">Company tagline
+                    </div>
+                </div>
+                <div t-if="company.logo or company.report_header" class="row zero_min_height">
+                    <div class="col-12">
+                        <div style="border-bottom: 1px solid black;"/>
+                    </div>
+                </div>
+
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-5">
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div class="text-center" style="border-top: 1px solid black;">
+                    <ul class="list-inline mb4">
+                        <div t-field="company.report_footer"/>
+                    </ul>
+
+                    <div t-if="report_type == 'pdf'" class="text-muted">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+                    <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                        <span t-out="o.name">(document name)</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <!-- Public api: layout to t-call from reports -->
+
+        <template id="brac_sales_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">
+                <t t-out="0"/>
+            </t>
+            <t t-else="else" t-call="sales_target.brac_sales_asc_asm_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+        </template>
+
+        <record id="paperformat_brac_asc_asm_target_achievement_wizard" model="report.paperformat">
+            <field name="name">ASC and ASM Wise Target vs Achievement</field>
+            <field name="default" eval="True"/>
+            <field name="format">A4</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">30</field>
+            <field name="margin_bottom">18</field>
+            <field name="margin_left">5</field>
+            <field name="margin_right">5</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">26</field>
+            <field name="dpi">90</field>
+        </record>
+
+
+        <record id="action_report_asc_asm_brac_target_achievement_wizard" model="ir.actions.report">
+            <field name="name">ASC and ASM Wise Target VS Achievement Report</field>
+            <field name="model">sales.target.wizard</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">sales_target.report_brac_asc_asm_target_achivement_wizard</field>
+            <field name="report_file">sales_target.report_brac_asc_asm_target_achivement_wizard</field>
+
+            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="sales_target.paperformat_brac_asc_asm_target_achievement_wizard"/>
+        </record>
+
+        <!--    for monthly excel report : asc,asm-->
+        <record id="asc_target_achieve_report_xl_action" model="ir.actions.report">
+            <field name="name">ASC Target VS Achieve Excel-Report</field>
+            <field name="model">sales.target.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_target.asc_asm_wise_target_achieve_xlsx</field>
+            <field name="report_file">sales_target.asc_asm_wise_target_achieve_xlsx</field>
+            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,42 @@
+<odoo>
+    <data>
+        <!-- Inherit the sales requisition form view -->
+        <record id="view_sales_requisition_form_inherit_advanced" model="ir.ui.view">
+            <field name="name">sales.requisition.form.inherit.advance</field>
+            <field name="model">sales.requisition</field>
+            <field name="inherit_id"
+                   ref="sales_requisition.view_sale_requisition_form"/> <!-- Use the correct original view ID -->
+            <field name="arch" type="xml">
+                <xpath expr="//header" position="inside">
+                    <button name="action_generate_advance" type="object" string="Generate Advance"
+                            class="btn-primary" groups="advance_for_aisp.group_advance_only_view"
+                            invisible="state == 'cancel' or type != 'material_saleable'"/>
+                </xpath>
+                <div name="button_box" position="inside">
+                    <button name="view_advance" type="object" class="oe_stat_button"
+                            icon="fa-money" groups="advance_for_aisp.group_advance_only_view"
+                            invisible="advanced_amount == 0">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value">
+                                <field name="advanced_amount"/>
+                            </span>
+                            <span class="o_stat_text">Advanced Amount</span>
+                        </div>
+                    </button>
+                </div>
+
+
+                <!-- Optionally add the advance_id field to the form -->
+                <xpath expr="//field[@name='total_amount']" position="after">
+                    <field name="advanced_amount" readonly="1"
+                           invisible="advance_ids == False or type != 'material_saleable'"/>
+                    <field name="total_advance_amount" invisible="type != 'material_saleable'"/>
+                </xpath>
+                <xpath expr="//field[@name='remaining_amount']" position="after">
+                    <field name="advance_ids" readonly="1"
+                           invisible="advance_ids == False or type != 'material_saleable'" widget="many2many_tags"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

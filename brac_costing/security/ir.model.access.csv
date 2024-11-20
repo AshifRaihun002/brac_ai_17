@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+brac_costing.access_bom_landed_cost_lines,access_bom_landed_cost_lines,brac_costing.model_bom_landed_cost_lines,base.group_user,1,1,1,1
+brac_costing.access_landed_cost_difference,access_landed_cost_difference,brac_costing.model_landed_cost_difference,base.group_user,1,1,1,1
+brac_costing.access_diff_landed_cost_lines,access_diff_landed_cost_lines,brac_costing.model_diff_landed_cost_lines,base.group_user,1,1,1,1

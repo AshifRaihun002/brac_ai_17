@@ -1,0 +1,61 @@
+<odoo>
+    <record id="view_sales_requisition_report_wizard_form" model="ir.ui.view">
+        <field name="name">sales.requisition.report.wizard.form</field>
+        <field name="model">sales.requisition.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Sales Requisition Report Wizard">
+                <group>
+                    <group string="Report Details">
+                        <field name="from_date" required="1"/>
+                        <field name="to_date" required="1"/>
+                        <field name="remarks"/>
+                        <field name="company_id" invisible="1"/>
+                    </group>
+
+                    <group string="Geographical Filters">
+                        <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('zone_id', 'in', zone_ids)]"/>
+<!--                        <field name="district_ids" widget="many2many_tags" options="{'no_create': True}"-->
+<!--                               domain="[('region_id', 'in', region_ids)]"/>-->
+                        <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
+                    </group>
+
+                    <group string="Product Filters">
+                        <field name="product_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('categ_id', 'in', product_category_ids)]"/>
+                        <field name="requisition_type"/>
+                        <field name="is_details"/>
+                        <field name="report_type"/>
+
+                    </group>
+                </group>
+
+                <footer>
+<!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
+                    <button name="preview_pdf_report" string="Preview Report" type="object" class="btn-secondary"/>
+                    <button name="print_pdf_report" string="Print Report" type="object" class="btn-info"/>
+                    <button name="download_sr_excel_report" string="Download Excel- Report" type="object" class="btn-warning"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sales_requisition_report_wizard" model="ir.actions.act_window">
+        <field name="name">Sales Requisition Report Wizard</field>
+        <field name="res_model">sales.requisition.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_sales_requisition_report_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_sales_requisition_report_wizard"
+              name="Sales Requisition Report"
+              parent="sale.menu_sale_report"
+              action="action_sales_requisition_report_wizard"
+              groups="sales_team.group_sale_salesman_all_leads"
+              sequence="6"/>
+</odoo>

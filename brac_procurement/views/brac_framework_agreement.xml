@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View for Framework Agreement -->
+    <record id="view_framework_agreement_form" model="ir.ui.view">
+        <field name="name">framework.agreement.form</field>
+        <field name="model">framework.agreement</field>
+        <field name="arch" type="xml">
+            <form string="Framework Agreement" version="7.0">
+                <header>
+                    <field name="stage_id"
+                           domain="[('config_id.approval_type','=','fp')]"
+                           widget="statusbar"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirm,approval_pending,done" readonly="1"/>
+                    <button string="Confirm" name="confirm" type="object" class="oe_highlight btn btn-success"
+                            invisible="state in ('confirm','approval_pending','done')"/>
+                    <button string="Approve"
+                            name="approve_fp"
+                            type="object"
+                            class="oe_highlight" invisible="state in ('done','cancel') or not is_user_approver"/>
+
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight btn btn-warning"
+                            invisible="state in ('confirm','done')"/>
+                    <button string="Cancel"
+                            invisible="state in ('confirm','approval_pending','done') or not is_user_approver"
+                            name="action_approval_cancel"
+                            type="object"
+                            class="oe_highlight btn-warning" status="confirm"/>
+                    <button string="Review"
+                            invisible="state in ('confirm','approval_pending','draft') or not is_user_approver"
+                            name="review"
+                            type="object"
+                            class="oe_highlight btn-warning" status="done"
+                            groups="brac_procurement.group_framework_agreement_manager"/>
+                    <button string="PO Generate" name="po_generate" type="object" class="oe_highlight"
+                            invisible="state not in ('done')"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button string="PO" class="oe_stat_button" type="object" name="action_get_po"
+                                icon="fa-list-ul">
+                            <!--                                <field string="Purchase Order" name="po_count" widget="statinfo"/>-->
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group readonly="state=='done'" string="Company Information">
+                            <field name="purchaser_name" readonly="is_review==True" force_save="1"/>
+                            <field name="is_user_approver" invisible="1"/>
+                            <field name="company_name" options="{'no_create': True}" readonly="1" force_save="1"
+                                   widget="company"/>
+                            <field name="company_address" readonly="1" force_save="1"/>
+                            <field name="contract_person_name" options="{'no_create': True}"
+                                   widget="many2one_avatar_user" readonly="is_review==True" force_save="1"/>
+                            <field name="designation" readonly="1" force_save="1"/>
+                            <field name="department_name" readonly="1" force_save="1"/>
+                            <field name="extension" readonly="state =='done' or is_review==True" force_save="1"/>
+                            <field name="rfq_id" options="{'no_create': True}"
+                                   readonly="state=='done' or is_review==True" force_save="1"/>
+                            <field name="is_review" invisible="1"/>
+                            <label for="delivery_validity_period" string="Delivery Validity Period"
+                                   readonly="is_review==True" force_save="1"/>
+                            <div>
+                                <field name="delivery_validity_period" style="width: 3rem;" readonly="is_review==True"
+                                       force_save="1"/>
+                                <field name="period_type" class="oe_inline" readonly="is_review==True" force_save="1"/>
+                            </div>
+                        </group>
+                        <group readonly="state =='done'" string="Vendor Information">
+                            <field name="phone" widget="phone" readonly="state=='done' or is_review==True"
+                                   force_save="1"/>
+                            <field name="email" widget="email" readonly="state=='done' or is_review==True"
+                                   force_save="1"/>
+                            <field name="procurement_method" readonly="state=='done' or is_review==True"
+                                   force_save="1"/>
+                            <field name="contract_date" readonly="state=='done'" force_save="1"
+                                   widget="date"/>
+                            <field name="start_date" readonly="state=='done'" force_save="1" widget="date"/>
+                            <field name="end_date" readonly="state=='done'" force_save="1" widget="date"/>
+                            <field name="vendor_name" options="{'no_create': True}" widget="vendor"
+                                   readonly="state=='done' or is_review==True" force_save="1"
+                                   domain="[('is_vendor', '=', 1)]"/>
+                            <field name="vendor_address" readonly="1" force_save="1"/>
+                            <field name="vendor_contract_person" options="{'no_create': True}"
+                                   domain="[('parent_id', '=', vendor_name)]" widget="many2one_avatar_user"
+                                   readonly="state=='done' or is_review==True" force_save="1"/>
+                            <field name="vendor_contract_person_email" readonly="1" force_save="1"/>
+                            <field name="vendor_contract_person_phone" readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Framework Agreement Lines">
+                            <field name="line_ids" context="{'default_fp_id': active_id}"
+                                   readonly="state=='done' or (state =='approval_pending' and not is_user_approver)">
+                                <tree editable="bottom">
+                                    <field name="rfq_line_ids" column_invisible="1"/>
+                                    <field name="rfq_id" column_invisible="1"/>
+                                    <field name="lot_id" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="product_id" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="specification" required="1" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="product_uom_qty" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="total_po_qty" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="uom_id" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="price_unit" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="local_price_unit_currency_id" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="foreign_price_unit" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="foreign_price_unit_currency_id" readonly="parent.is_review==True" force_save="1"/>
+                                    <field name="foreign_price_subtotal" readonly="parent.is_review==True" force_save="1"/>
+                                    <!--                                    <field name="qo_id" column_invisible="1"/>-->
+                                    <!--                                    <field name="qo_line_id" column_invisible="1"/>-->
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Approval History">
+                            <field name="fp_approval_history_ids" readonly="state == 'done' or is_review==True"
+                                   force_save="1">
+                                <tree create="false" edit="true" delete="false">
+                                    <field name="date"/>
+                                    <!--                                        <field name="from_stage"/>-->
+                                    <field name="stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="user_id"/>
+                                    <field name="action_type"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Framework Template">
+                            <group>
+                                <field name="fp_template_id" widget="many2one"
+                                       readonly="state=='done' or is_review==True" force_save="1"/>
+                                <field name="company_id" widget="many2one" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                                <label for="agreement_validity_days" string="Validity Period"/>
+                                <div>
+                                    <field name="agreement_validity_days" style="width: 3rem;"
+                                           readonly="is_review==True" force_save="1"/>
+                                    <field name="period_type" class="oe_inline" readonly="is_review==True"
+                                           force_save="1"/>
+                                </div>
+                                <!--                                <field name="agreement_validity_days" style="width:2rem;"/>-->
+                                <field name="Performance_security" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                                <field name="currency_id" invisible="0" readonly="is_review==True" force_save="1"/>
+                                <field name="fp_template" widget="html" readonly="is_review==True" force_save="1"/>
+                            </group>
+                        </page>
+
+                        <page string="Witness">
+                            <field name="witness_ids" readonly="state == 'done' or is_review==True" force_save="1">
+                                <tree editable="button" create="true" edit="true" delete="false">
+                                    <field name="partner_id"/>
+                                    <field name="fp_id" column_invisible="1"/>
+                                    <field name="designation"/>
+                                    <field name="witness_type"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Payment Information">
+                            <group>
+                                <field name="service_mode" readonly="state=='done' or is_review==True" force_save="1"/>
+                                <field name="payment_submit_place" widget="text_markdown"
+                                       readonly="state=='done' or is_review==True" force_save="1"/>
+                                <label for="payment_validity" string="Validity Period"/>
+                                <div>
+                                    <field name="payment_validity" style="width: 3rem;" readonly="is_review==True"
+                                           force_save="1"/>
+                                    <field name="period_type" class="oe_inline" readonly="is_review==True"
+                                           force_save="1"/>
+                                </div>
+                                <!--                                <field name="agreement_validity_days" style="width:2rem;"/>-->
+                                <field name="warranty" widget="textarea" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                                <field name="payment_term" widget="html" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                            </group>
+                        </page>
+                        <page string="Representative">
+                            <group>
+                                <field name="representative_id" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                                <field name="representative_designation_id" widget="many2one"
+                                       readonly="state=='done' or is_review==True" force_save="1"/>
+                                <field name="representative_department_id" widget="many2one"
+                                       readonly="state=='done' or is_review==True" force_save="1"/>
+                                <field name="company_id" widget="many2one" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                            </group>
+                            <group>
+                                <field name="v_representative" widget="text" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                                <field name="v_designation" widget="text" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                                <field name="v_department" widget="text" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                                <field name="vendor_company" widget="text" readonly="state=='done' or is_review==True"
+                                       force_save="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Framework Agreement -->
+    <record id="view_framework_agreement_tree" model="ir.ui.view">
+        <field name="name">framework.agreement.tree</field>
+        <field name="model">framework.agreement</field>
+        <field name="arch" type="xml">
+            <tree string="Framework Agreement">
+                <field name="name"/>
+                <field name="purchaser_name"/>
+                <field name="company_name"/>
+                <field name="contract_person_name"/>
+                <field name="vendor_name"/>
+                <field name="procurement_method"/>
+                <field name="contract_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Search View for Framework Agreement -->
+    <record id="view_framework_agreement_search" model="ir.ui.view">
+        <field name="name">framework.agreement.search</field>
+        <field name="model">framework.agreement</field>
+        <field name="arch" type="xml">
+            <search string="Framework Agreement">
+                <field name="name"/>
+                <field name="purchaser_name"/>
+                <field name="company_name"/>
+                <field name="contract_person_name"/>
+                <field name="vendor_name"/>
+                <field name="procurement_method"/>
+                <field name="contract_date"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tree View for Framework Agreement Line -->
+    <record id="view_framework_agreement_line_tree" model="ir.ui.view">
+        <field name="name">framework.agreement.line.tree</field>
+        <field name="model">framework.agreement.line</field>
+        <field name="arch" type="xml">
+            <tree string="Framework Agreement Line">
+                <field name="lot_number"/>
+                <field name="product_id"/>
+                <field name="specification"/>
+                <field name="product_uom_qty"/>
+                <field name="price_unit"/>
+                <field name="uom_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action for Framework Agreement -->
+    <record id="action_framework_agreement" model="ir.actions.act_window">
+        <field name="name">Framework Agreements</field>
+        <field name="res_model">framework.agreement</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Framework Agreement
+            </p>
+        </field>
+    </record>
+
+    <record id="action_fp_approval" model="ir.actions.act_window">
+        <field name="name">FP Approval</field>
+        <field name="res_model">approval.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_approval_type': 'fp','default_has_employee_id': 1}</field>
+        <field name="domain">[('approval_type', '=', 'fp')]</field>
+    </record>
+
+    <!-- Menu Item for Framework Agreement -->
+    <!--    <menuitem id="menu_framework_agreement_root" name="Framework Agreements" sequence="10"/>-->
+    <menuitem id="menu_framework_agreement" name="Framework Agreements" parent="purchase.menu_purchase_root"
+              action="action_framework_agreement" sequence="21"/>
+    <!--    <menuitem id="menu_fp_approval_config" name="FP Approval Config" parent="purchase.menu_purchase_config"-->
+    <!--              action="action_fp_approval" sequence="15"/>-->
+</odoo>

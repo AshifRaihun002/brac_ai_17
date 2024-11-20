@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="brac_reordering_rule_email_template" model="mail.template">
+        <field name="name">Reordering Rule Mail Template</field>
+        <field name="model_id" ref="stock.model_stock_warehouse_orderpoint"/>
+        <field name="subject">Minimum Stock Reminder</field>
+        <field name="description">Minimum Stock Reminder</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                The stock for the product
+                <strong>
+                    <t t-out="object.product_id.display_name"/>
+                </strong>
+                at location
+                <strong>
+                    <t t-out="object.location_id.warehouse_id.display_name"/>
+                </strong>
+                has dropped below the minimum quantity.
+                <br/>
+                <strong>Current Stock:
+                    <t t-out="object.qty_on_hand"/>
+                </strong>
+                <br/>
+                <strong>Minimum Required:
+                    <t t-out="object.product_min_qty"/>
+                </strong>
+                <br/>
+                Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards,
+                <br/>
+                <strong>
+                    <t t-out="object.company_id.name"/>
+                </strong>
+            </div>
+        </field>
+    </record>
+</odoo>

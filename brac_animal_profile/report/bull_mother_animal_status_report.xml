@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_bull_mother_herd_status">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="col-12 text-center mb-3" style="font-weight: bold !important;">
+                            <h2 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                Bull Mother Herd Animal Status
+                            </h2>
+                        </div>
+
+                        <table class="table table-bordered" style="width: 100%">
+                            <thead class="text-center" style="color: black;">
+                                <tr style="background-color: #a1d1f0;">
+                                    <th>Breed</th>
+                                    <th>Blood</th>
+                                    <th>Lactating</th>
+                                    <th>Pregnant</th>
+                                    <th>Both (Lactating &amp; Pregnant)</th>
+                                    <th>Dry</th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="text-center">
+                                <t t-foreach="doc.get_detailed_report_data()" t-as="breed_data">
+                                    <tr>
+                                        <td>
+                                            <t t-esc="breed_data['breed']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data['blood_level']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data['lactating_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data['pregnant_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data['both_count']"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data['dry_count']"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_bull_mother_herd_status_report" model="ir.actions.report">
+        <field name="name">Bull Mother Herd Animal Status</field>
+        <field name="model">bull.mother.animal.status.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_animal_profile.report_bull_mother_herd_status</field>
+        <field name="report_file">brac_animal_profile.report_bull_mother_herd_status</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_bull_mother_animal_status_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

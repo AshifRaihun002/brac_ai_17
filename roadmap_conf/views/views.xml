@@ -1,0 +1,256 @@
+<odoo>
+    <record id="view_roadmap_conf_form" model="ir.ui.view">
+        <field name="name">roadmap.conf.form</field>
+        <field name="model">misl.roadmap</field>
+        <field name="arch" type="xml">
+            <form string="Roadmap">
+                <sheet>
+                    <group>
+                        <field name="name" string="Name"/>
+                        <group>
+                            <field name="code" string="Roadmap code"/>
+                            <field name="zone_id" string="Zone"/>
+                            <field name="region_ids" widget="many2many_tags" string="Region"/>
+                            <field name="region_count" string="Number of Region"/>
+                            <field name="district_ids" widget="many2many_tags" string="District"/>
+                            <field name="district_count" string="Number of District"/>
+                            <!--                            <field name="division_ids" widget="many2many_tags" string="Division"/>-->
+                        </group>
+                        <group>
+                            <!--                            <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>-->
+                            <field name="total_semen_straw" readonly="1" string="Total Quantity Semen Straw (Doze)"/>
+                            <field name="thana_count" string="Number of Upazila"/>
+                            <field name="union_count" string="Number of Union"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Bull Information">
+                            <field name="animal_profile_ids" nolabel="1">
+                                <tree string="Bull Information" editable="bottom">
+                                    <field name="name"/>
+                                    <field name="animal_name"/>
+                                    <field name="breed_id" string="Breed"/>
+                                    <field name="blood_percentage_id" string="Blood Percentage"/>
+                                    <field name="onhand_qty" string="Current Stock (Dozes)"/>
+                                    <field name="animal_type" string="Animal Type"/>
+                                    <field name="roadmap_start_date" string="Entry Date"/>
+                                    <field name="roadmap_end_date" string="Exit Date"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_roadmap_tree" model="ir.ui.view">
+        <field name="name">roadmap.tree</field>
+        <field name="model">misl.roadmap</field>
+        <field name="arch" type="xml">
+            <tree string="Roadmap">
+                <field name="name" string="Roadmap Code"/>
+                <field name="zone_id" string="Zone"/>
+                <field name="total_semen_straw" string="Total Quantity (semen straw)"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_zone_tree" model="ir.ui.view">
+        <field name="name">zone.tree</field>
+        <field name="model">misl.zone</field>
+        <field name="arch" type="xml">
+            <tree string="Zone">
+                <field name="name" string="Zone Name"/>
+                <field name="zsm_id" string="Zone Sales Manager"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_region_tree" model="ir.ui.view">
+        <field name="name">region.tree</field>
+        <field name="model">misl.region</field>
+        <field name="arch" type="xml">
+            <tree string="Region">
+                <field name="name" string="Region Name"/>
+                <field name="zone_id" string="Zone"/>
+                <field name="rsm_id" string="Regional Manager"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_region_form" model="ir.ui.view">
+        <field name="name">region.form</field>
+        <field name="model">misl.region</field>
+        <field name="arch" type="xml">
+            <form string="Region">
+                <sheet>
+                    <group>
+                        <field name="name" string="Region Name"/>
+                        <field name="rsm_id" string="Regional Manager"/>
+                        <field name="zone_id" string="Zone"/>
+                        <field name="zsm_id" string="Zone Sales Manager" readonly="1"/>
+                        <field name="roadmap_domain" invisible="1"/>
+                        <field name="roadmap_id" domain="roadmap_domain" string="Roadmap"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_region_form" model="ir.ui.view">
+        <field name="name">region.form</field>
+        <field name="model">misl.region</field>
+        <field name="arch" type="xml">
+            <form string="Region">
+                <sheet>
+                    <group>
+                        <field name="name" string="Region Name"/>
+                        <field name="rsm_id" string="Regional Manager"/>
+                        <field name="roadmap_id" required="1"/>
+                        <field name="zone_id" string="Zone"/>
+                        <field name="zsm_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_division_tree" model="ir.ui.view">
+        <field name="name">division.tree</field>
+        <field name="model">misl.division</field>
+        <field name="arch" type="xml">
+            <tree string="Division">
+                <field name="name" string="Division Name"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_district_tree" model="ir.ui.view">
+        <field name="name">district.tree</field>
+        <field name="model">misl.district</field>
+        <field name="arch" type="xml">
+            <tree string="District">
+                <field name="name" string="District Name"/>
+                <!--                <field name="division_id" string="Division"/>-->
+                <field name="region_id" string="Region"/>
+                <field name="rsm_id" string="RSM"/>
+                <field name="roadmap_id" string="Roadmap"/>
+                <field name="zone_id" string="Zone"/>
+                <field name="zsm_id" string="ZSM"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_district_form" model="ir.ui.view">
+        <field name="name">district.form</field>
+        <field name="model">misl.district</field>
+        <field name="arch" type="xml">
+            <form string="District">
+                <sheet>
+                    <group>
+                        <field name="name" string="District Name"/>
+                        <field name="zone_id" string="Zone"/>
+                        <!-- Inline domain to filter region_id based on selected zone_id -->
+                        <field name="zsm_id" string="Zone Sales Manager" readonly="1"/>
+                        <field name="roadmap_domain" invisible="1"/>
+                        <field name="region_domain" invisible="1"/>
+                        <field name="roadmap_id" string="Roadmap" domain="roadmap_domain"/>
+                        <field name="region_id" string="Region" domain="region_domain"/>
+                        <field name="rsm_id" string="Regional Manager" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_thana_tree" model="ir.ui.view">
+        <field name="name">thana.tree</field>
+        <field name="model">misl.thana</field>
+        <field name="arch" type="xml">
+            <tree string="Upazila">
+                <field name="name" string="Upazila Name"/>
+                <field name="district_id" string="District"/>
+                <field name="region_id" string="Region"/>
+                <field name="rsm_id" string="RSM"/>
+                <field name="roadmap_id" string="Roadmap"/>
+                <field name="zone_id" string="Zone"/>
+                <field name="zsm_id" string="ZSM"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_union_tree" model="ir.ui.view">
+        <field name="name">union.tree</field>
+        <field name="model">misl.union</field>
+        <field name="arch" type="xml">
+            <tree string="Union">
+                <field name="name" string="Union Name"/>
+                <field name="thana_id" string="Upazilla"/>
+                <field name="district_id" string="District"/>
+                <field name="region_id" string="Region"/>
+                <field name="rsm_id" string="RSM"/>
+                <field name="roadmap_id" string="Roadmap"/>
+                <field name="zone_id" string="Zone"/>
+                <field name="zsm_id" string="ZSM"/>
+            </tree>
+        </field>
+    </record>
+
+    <menuitem id="menu_roadmap_conf" name="Roadmap Configuration" sequence="15"
+              web_icon="roadmap_conf,static/img/icon.png"/>
+    <record id="action_roadmap_conf" model="ir.actions.act_window">
+        <field name="name">Roadmaps</field>
+        <field name="res_model">misl.roadmap</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_roadmap_tree"/>
+    </record>
+    <record id="action_roadmap_region" model="ir.actions.act_window">
+        <field name="name">Regions</field>
+        <field name="res_model">misl.region</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_region_tree"/>
+    </record>
+    <record id="action_misl_district" model="ir.actions.act_window">
+        <field name="name">Districts</field>
+        <field name="res_model">misl.district</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_district_tree"/>
+    </record>
+    <record id="action_misl_division" model="ir.actions.act_window">
+        <field name="name">Divisions</field>
+        <field name="res_model">misl.division</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_division_tree"/>
+    </record>
+    <record id="action_misl_thana" model="ir.actions.act_window">
+        <field name="name">Upazila</field>
+        <field name="res_model">misl.thana</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_thana_tree"/>
+    </record>
+    <record id="action_misl_union" model="ir.actions.act_window">
+        <field name="name">Unions</field>
+        <field name="res_model">misl.union</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_union_tree"/>
+    </record>
+    <record id="action_roadmap_zone" model="ir.actions.act_window">
+        <field name="name">Zones</field>
+        <field name="res_model">misl.zone</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_zone_tree"/>
+    </record>
+    <menuitem id="menu_roadmap_configuration" name="Roadmap Configuration" parent="menu_roadmap_conf" sequence="10"
+              action="action_roadmap_conf"/>
+    <menuitem id="menu_misl_zone" name="Zone Configuration" parent="menu_roadmap_conf" sequence="12"
+              action="action_roadmap_zone"/>
+    <menuitem id="menu_misl_region" name="Region Configuration" parent="menu_roadmap_conf" sequence="13"
+              action="action_roadmap_region"/>
+    <!--    <menuitem id="menu_misl_Division" name="Division Configuration" parent="menu_roadmap_conf" sequence="12"-->
+    <!-- action="action_misl_division" />-->
+    <menuitem id="menu_misl_district" name="District" parent="menu_roadmap_conf" sequence="18"
+              action="action_misl_district"/>
+    <menuitem id="menu_misl_thana" name="Upazila" parent="menu_roadmap_conf" sequence="19"
+              action="action_misl_thana"/>
+    <menuitem id="menu_misl_union" name="Union" parent="menu_roadmap_conf" sequence="20"
+              action="action_misl_union"/>
+
+</odoo>

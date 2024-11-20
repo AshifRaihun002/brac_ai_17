@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="module_category_ncp" model="ir.module.category">
+            <field name="name">NCP</field>
+            <field name="description">Helps you handle your ncp menu.</field>
+        </record>
+
+        <record id="group_ncp_user" model="res.groups">
+            <field name="name">NCP User</field>
+            <field name="category_id" ref="module_category_ncp"/>
+        </record>
+
+        <record id="group_ncp_adjustment" model="res.groups">
+            <field name="name">NCP Adjustment</field>
+            <field name="category_id" ref="module_category_ncp"/>
+        </record>
+
+
+        <record id="module_category_material_adjustment" model="ir.module.category">
+            <field name="name">Material Adjustment</field>
+            <field name="description">Helps you handle your material adjustment menu.</field>
+        </record>
+
+        <record id="group_material_adjustment_user" model="res.groups">
+            <field name="name">Material Adjustment User</field>
+            <field name="category_id" ref="module_category_material_adjustment"/>
+        </record>
+
+        <record id="group_material_adjustment_button" model="res.groups">
+            <field name="name">Material Adjustment Button</field>
+            <field name="category_id" ref="module_category_material_adjustment"/>
+        </record>
+
+        <record id="module_category_semen_adjustment" model="ir.module.category">
+            <field name="name">Semen Adjustment</field>
+            <field name="description">Helps you handle your semen adjustment menu.</field>
+        </record>
+
+        <record id="group_semen_adjustment_user" model="res.groups">
+            <field name="name">Semen Adjustment User</field>
+            <field name="category_id" ref="module_category_semen_adjustment"/>
+        </record>
+
+        <record id="group_semen_adjustment_button" model="res.groups">
+            <field name="name">Semen Adjustment Button</field>
+            <field name="category_id" ref="module_category_semen_adjustment"/>
+        </record>
+    </data>
+</odoo>

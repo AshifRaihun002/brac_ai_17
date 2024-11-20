@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="report_animal_quarantine">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <div class="col-12 text-center mb-3" style="font-weight: bold !important;">
+                                <h2 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                    Quarantine Report
+                                </h2>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-12 text-center">
+                                    <h4 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                        Bull Station:
+                                        <span t-field="o.bull_station_id"/>
+                                    </h4>
+                                </div>
+                            </div>
+
+                            <table class="table table-bordered" style="width: 100%">
+                                <t t-set="animal_list" t-value="o.get_detailed_report_data()"/>
+                                <thead class="text-center" style="color: black;">
+                                    <tr style="background-color: #a1d1f0;">
+                                        <th rowspan="2">Date of Quarantine Start</th>
+                                        <th rowspan="2">Quarantine Shed</th>
+                                        <th rowspan="2">Bull Name</th>
+                                        <th rowspan="2">Bull Id</th>
+                                        <th rowspan="2">Breed</th>
+                                        <th rowspan="2">Date Of Birth</th>
+                                        <th rowspan="2">Body Weight</th>
+                                        <th rowspan="2">Height</th>
+                                        <th rowspan="2">End of Quarantine and Rearing start date</th>
+                                        <th colspan="2">Transfer to Regular shed</th>
+                                        <th rowspan="2">Checked By QC</th>
+                                        <th rowspan="2">Remarks</th>
+                                    </tr>
+                                    <tr style="background-color: #a1b3f0">
+                                        <th>Date</th>
+                                        <th>Shed No.</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody class="text-center">
+                                    <t t-foreach="animal_list" t-as="animal">
+                                        <tr>
+                                            <td>
+                                                <t t-esc="animal.get('date_of_quarantine_start')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('quarantine_shed')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('animal_name')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('animal_id')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('breed')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('dob')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('body_weight')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('height')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('rearing_start_date')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('transfer_to_regular_shed_date')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('transfer_regular_shed')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('checked_by')"/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="animal.get('remarks')"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <record id="action_report_custom_quarantine" model="ir.actions.report">
+            <field name="name">Quarantine Report</field>
+            <field name="model">quarantine.report.wizard</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">brac_animal_profile.report_animal_quarantine</field>
+            <field name="report_file">brac_animal_profile.report_animal_quarantine</field>
+            <field name="binding_model_id" ref="brac_animal_profile.model_quarantine_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

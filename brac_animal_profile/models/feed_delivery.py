@@ -1,0 +1,122 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
+
+
+class FeedDelivery(models.Model):
+    _name = 'feed.delivery'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
+    _description = "Feed Delivery"
+
+    name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    from_date = fields.Date(string="From Date", required=True, help="From Date of the Feed Delivery", tracking=True)
+    to_date = fields.Date(string="To Date", required=True, help="To Date of the Feed Delivery", tracking=True)
+    days = fields.Float(string="Days", compute="_compute_days", help="Days between From Date and To Date")
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True, tracking=True)
+    shed_ids = fields.Many2many('animal.shed', string="Shed", help="Shed of the Animal", tracking=True)
+    stage = fields.Selection([('quarantine', 'Quarantine'),
+                              ('rearing', 'Rearing'),
+                              ('trial', 'Trial'),
+                              ('production', 'Production'),
+                              ('isolation', 'Isolation'),
+                              ('dry', 'Dry'),
+                              ('lactating', 'Lactating')], string="Stage", tracking=True)
+    is_delivered = fields.Boolean(string='Is Delivered', default=False, readonly=True)
+    feed_delivery_line_ids = fields.One2many('feed.delivery.line', 'feed_delivery_id', string="Feed Delivery Line")
+    picking_id = fields.Many2one('stock.picking', string='Picking Ref')
+    state = fields.Selection([('draft', 'Draft'), ('delivered', 'Delivered')], string='Status', readonly=True,
+                             default='draft')
+
+    @api.model
+    def create(self, values):
+        values['name'] = self.env['ir.sequence'].next_by_code('feed.delivery') or _('New')
+        return super(FeedDelivery, self).create(values)
+
+    @api.depends('from_date', 'to_date')
+    def _compute_days(self):
+        for record in self:
+            if record.from_date and record.to_date:
+                date_start = fields.Datetime.from_string(record.from_date)
+                date_end = fields.Datetime.from_string(record.to_date)
+                record.days = abs((date_end - date_start).days) + 1
+            else:
+                record.days = 0
+
+    def button_generate_delivery_lines(self):
+        self.ensure_one()
+        self.feed_delivery_line_ids.unlink()
+
+        planning_records = self.env['feed.planning'].sudo().search([
+            ('from_date', '<=', self.from_date),
+            ('to_date', '>=', self.to_date),
+            ('bull_station_id', '=', self.bull_station_id.id), ('state', '=', 'confirm')
+        ])
+
+        if not planning_records:
+            raise UserError(_('There is no planning for this date range selected. Please ensure there is a planning '
+                              'made for the selected date range!'))
+
+        for planning in planning_records:
+            for planning_line in planning.feeding_planning_line_ids:
+                if self.stage and planning_line.animal_id.state != self.stage:
+                    # Skip animals that do not match the selected stage
+                    continue
+
+                delivery_line_vals = {
+                    'feed_delivery_id': self.id,
+                    'animal_id': planning_line.animal_id.id,
+                    'product_id': planning_line.product_id.id,
+                    'quantity': planning_line.quantity * self.days,
+                    'uom_id': planning_line.uom_id.id,
+                }
+                self.env['feed.delivery.line'].sudo().create(delivery_line_vals)
+
+    def button_delivery_feed(self):
+        if not self.feed_delivery_line_ids:
+            raise UserError(_("No delivery line is added for delivery!"))
+
+        source_warehouse = self.bull_station_id.warehouse_id
+        destination_location = self.env['stock.location'].sudo().search(
+            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+
+        picking_vals = {
+            'origin': self.name,
+            'scheduled_date': fields.Date.context_today(self),
+            'location_id': source_warehouse.lot_stock_id.id,
+            'location_dest_id': destination_location.id,
+            'feed_delivery_id': self.id,
+            'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                [('code', '=', 'internal'), ('warehouse_id', '=', source_warehouse.id)], limit=1).id,
+            'move_ids_without_package': [(0, 0, {
+                'name': 'Feed Delivery Line',
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.quantity,
+                'quantity': line.quantity,
+                'location_id': source_warehouse.lot_stock_id.id,
+                'location_dest_id': destination_location.id,
+            }) for line in self.feed_delivery_line_ids]
+        }
+
+        picking = self.env['stock.picking'].sudo().create(picking_vals)
+        picking.sudo().button_validate()
+
+        self.picking_id = picking.id
+        self.sudo().write({'is_delivered': True,
+                           'state': 'delivered'})
+
+
+class FeedDeliveryLine(models.Model):
+    _name = 'feed.delivery.line'
+    _description = "Feed Delivery Line"
+
+    feed_delivery_id = fields.Many2one('feed.delivery', string="Feed Delivery")
+    animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, help="Animal ID of the Animal")
+    animal_name = fields.Char(related="animal_id.animal_name", string="Name", help="Name of the Animal")
+    bull_station_id = fields.Many2one('bull.station', related='animal_id.bull_station_id', string="Bull Station")
+    blood_percentage_id = fields.Many2one('blood.percentage', related='animal_id.blood_percentage_id',
+                                          string="Blood Percentage")
+    breed_id = fields.Many2one('animal.breed', related="animal_id.breed_id", string="Breed", help="Breed of the Animal")
+    shed_id = fields.Many2one('animal.shed', related="animal_id.shed_id", string="Shed", help="Shed of the Animal")
+    stage = fields.Selection(related="animal_id.state", string="Stage", help="Stage of the Animal")
+    product_id = fields.Many2one('product.product', string="Product", required=True, help="Feed you want to Delivery")
+    quantity = fields.Float(string="Quantity", required=True, help="Quantity of the Feed")
+    uom_id = fields.Many2one('uom.uom', string="UoM", required=True, help="UoM of the Feed")

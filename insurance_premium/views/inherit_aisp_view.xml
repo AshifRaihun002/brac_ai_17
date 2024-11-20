@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_res_partner_form_inherit_jss" model="ir.ui.view">
+        <field name="name">aisp.form.jss</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
+                    <page string="Insurance Premium" invisible="is_aisp != True">
+                        <group>
+                            <field name="total_insurance_amount"/>
+                        </group>
+                    </page>
+                </xpath>
+            </data>
+        </field>
+    </record>
+    <record id="action_view_aisp_sales_orders_insurance" model="ir.actions.act_window">
+        <field name="name">Sales Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('partner_id', '=', active_id), ('aisp_insurance_amount', '!=', 0)]</field>
+        <field name="context">{'default_partner_id': active_id}</field>
+    </record>
+    <record id="view_insurance_premium_smart_button_view" model="ir.ui.view">
+        <field name="name">view.insurance.smart.button.partner</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field eval="6" name="priority"/>
+        <field name="arch" type="xml">
+            <data>
+                <div name="button_box" position="inside">
+                    <button name="%(action_view_aisp_sales_orders_insurance)d" type="action"
+                            class="oe_stat_button" icon="fa-money" invisible="is_aisp != True">
+                        <div class="o_field_widget o_stat_info">
+                            <span class="o_stat_value">
+                                <field string="Total JSS" name="total_insurance_amount" widget="monetary"/>
+                            </span>
+                            <span class="o_stat_text">Insurance Amount</span>
+                        </div>
+                    </button>
+                </div>
+            </data>
+        </field>
+    </record>
+</odoo>

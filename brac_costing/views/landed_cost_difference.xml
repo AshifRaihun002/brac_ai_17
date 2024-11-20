@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View for Landed Cost Difference -->
+    <record id="view_landed_cost_difference_form" model="ir.ui.view">
+        <field name="name">landed.cost.difference.form</field>
+        <field name="model">landed.cost.difference</field>
+        <field name="arch" type="xml">
+            <form string="Landed Cost Difference">
+                <header>
+
+
+                    <button name="apply_actual_cost" type="object" string="Apply Actual Cost"
+                            class="oe_highlight" invisible="state  in ['done','actual_cost','landed_cost','canceled']"/>
+                    <button name="button_apply_landed_cost" type="object" string="Apply Landed Cost"
+                            class="oe_highlight" invisible="state  in ['draft','landed_cost','canceled']"/>
+                    <button name="button_apply_landed_cost_cancel" type="object" string="Cancel" class="btn-secondary"
+                            invisible="state  in ['draft','landed_cost','canceled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,actual_cost,landed_cost"/>
+                    <field name="is_applied" invisible="1"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_related_records"
+                                type="object"
+                                string="Applied Landed Cost"
+                                class="oe_stat_button"
+                                icon="fa-plus-square"
+                                invisible="state in ['draft','actual_cost', 'canceled']"/>
+                    </div>
+                    <widget name="web_ribbon"
+                            title="Applied"
+                            invisible="state in ['draft','canceled']"/>
+                    <group>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                    </group>
+                        <group>
+
+                        <field name="product_id"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="manufacturing_ids" widget="many2many_tags"/>
+                        </group>
+
+
+                    <notebook>
+                        <page string="Cost Lines">
+                            <field name="cost_lines">
+                                <tree editable="bottom">
+                                    <field name="product_id"
+                                           domain="[('landed_cost_ok', '=', True)]"
+                                           context="{'default_landed_cost_ok': True}"/>
+                                    <field name="name"/>
+                                    <field name="split_method"/>
+                                    <field name="account_id"/>
+                                    <field name="manufacturing_ids" widget="many2many_tags" />
+                                    <field name="manufactured_qty"/>
+                                    <field name="lc_ids" string="Landed Costs" widget="many2many_tags" />
+                                    <field name="planned_price_unit"/>
+                                    <field name="actual_price_unit"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Landed Cost Difference -->
+    <record id="view_landed_cost_difference_tree" model="ir.ui.view">
+        <field name="name">landed.cost.difference.tree</field>
+        <field name="model">landed.cost.difference</field>
+        <field name="arch" type="xml">
+            <tree string="Landed Cost Difference">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="manufacturing_ids" widget="many2many_tags" />
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action for Landed Cost Difference -->
+    <record id="action_landed_cost_difference" model="ir.actions.act_window">
+        <field name="name">Landed Cost Difference</field>
+        <field name="res_model">landed.cost.difference</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+  <!-- Menu Item for Landed Cost Difference -->
+    <menuitem id="menu_landed_cost_difference" name="Landed Cost Difference" parent="mrp.menu_mrp_manufacturing"
+              action="action_landed_cost_difference"/>
+    <!-- Menu Item for Landed Cost in Manufacturing -->
+    <menuitem id="menu_landed_cost_mrp" name="Landed Cost" parent="mrp.menu_mrp_manufacturing"
+              action="stock_landed_costs.action_stock_landed_cost"/>
+</odoo>

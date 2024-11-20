@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_comparative_statement_form" model="ir.ui.view">
+        <field name="name">comparative.statement.form</field>
+        <field name="model">comparative.statement</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="stage_id"
+                           widget="statusbar"/>
+                    <button string="Approve" name="approve_cs" type="object" class="oe_highlight"
+                            invisible="state in ('draft', 'done','cancel') or not is_user_approver"
+                            groups="comparative_statement.group_cs_manager"/>
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight btn btn-info"
+                            invisible="state in ('draft','done', 'cancel') or not is_user_approver"
+                            groups="comparative_statement.group_cs_manager"/>
+                    <button string="Confirm" name="confirm" type="object" class="oe_highlight"
+                            invisible="state in ('approval_pending','done', 'cancel')"/>
+                    <button string="Cancel" invisible="state not in ('draft', 'approval_pending')"
+                            name="action_approval_cancel" type="object" class="oe_highlight btn-warning"/>
+                    <button string="PTN"
+                            invisible="is_pnt_show != True or state in ('draft', 'closed', 'cancel')" name="add_ptn" type="object"
+                            class="oe_highlight btn-warning" groups="comparative_statement.group_cs_manager"/>
+<!--                    <button string="Send Mail" name="action_cs_send_email" type="object" class="oe_highlight"-->
+<!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"-->
+<!--                                groups="comparative_statement.group_cs_manager"/>-->
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="draft,approval_pending,done"
+                           readonly="1"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="is_pnt_show" invisible="1"/>
+                            <field name="name" readonly="1"/>
+                            <field name="request_by_id" widget="many2one_avatar_user" readonly="1"/>
+                            <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
+                            <field name="date" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="is_user_approver" invisible="1"/>
+                            <field name="rfq_id" readonly="1"/>
+                            <field name="rfq_line_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="lowest_price" readonly="1"/>
+                            <field name="lowest_bidder" readonly="1"/>
+                            <field name="awarded_partner_ids" readonly="1" force_save="1" widget="many2many_tags"/>
+                            <field name="product_qty" readonly="1"/>
+                            <field name="requisition_unit_price" readonly="1" force_save="1"/>
+                            <field name="specification" readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Quotation">
+                            <field name="quotation_ids">
+                                <tree editable="bottom" create="false" delete="false"
+                                      decoration-danger="vendor_status == 'non_responsive'"
+                                      decoration-success="parent.lowest_price == price_subtotal">
+                                    <field name="select" widget="boolean" readonly="parent.is_pnt_show!=True"/>
+                                    <field name="vendor_id" widget="many2one_avatar_user" readonly="1"/>
+                                    <field name="partner_ref" readonly="1"/>
+                                    <field name="expected_delivery_date" readonly="1"/>
+                                    <field name="payment_terms" readonly="1"/>
+                                    <field name="vat_and_ait" readonly="1"/>
+                                    <field name="price_unit" readonly="1"/>
+                                    <field name="local_price_unit_currency_id" readonly="1" optional="hide"/>
+                                    <field name="price_subtotal" readonly="1"/>
+                                    <field name="foreign_price_unit" readonly="1" optional="show"/>
+                                    <field name="foreign_price_unit_currency_id" readonly="1" optional="hide"/>
+                                    <field name="foreign_price_subtotal" readonly="1" optional="show"/>
+                                    <field name="vendor_specification" readonly="1" optional="hide"/>
+                                    <field name="position" readonly="1"/>
+                                    <field name="line_state" readonly="1" force_save="1"/>
+                                    <field name="vendor_status" readonly="parent.state in ('done', 'cancel')"/>
+                                    <field name="award_status" column_invisible="0" readonly="1" force_save="1"/>
+                                    <button name="view_quotation" type="object" class="oe_highlight"
+                                            string="View Quotation"/>
+                                    <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"
+                                            invisible="award_status == 'is_awarded' or parent.state != 'done'"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Approval History">
+                            <field name="cs_approval_history_ids" readonly="1">
+                                <tree editable="bottom" create="false" delete="false">
+                                    <field name="create_date" string="Date"/>
+                                    <field name="stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="action_type"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Post Tender Negotiations">
+                            <field name="ptn_ids" readonly="1">
+                                <tree create="false" edit="false" delete="false">
+                                    <field name="user_id"/>
+                                    <field name="vendor_id"/>
+                                    <field name="product_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    <record id="view_comparative_statement_tree" model="ir.ui.view">
+        <field name="name">comparative.statement.tree</field>
+        <field name="model">comparative.statement</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="request_by_id"/>
+                <field name="date"/>
+                <field name="quotation_ids"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+    <!-- Action -->
+    <record id="comparative_statement_action" model="ir.actions.act_window">
+        <field name="name">Comparative Statement</field>
+        <field name="res_model">comparative.statement</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_comparative_statement_tree"/>
+    </record>
+    <!-- action menu for cs approve   -->
+    <record id="cs_approval_history_action" model="ir.actions.act_window">
+        <field name="name">CS Approval</field>
+        <field name="res_model">approval.config</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_approval_type': 'cs','default_has_employee_id': 1}</field>
+        <field name="domain">[('approval_type', '=', 'cs')]</field>
+    </record>
+
+</odoo>

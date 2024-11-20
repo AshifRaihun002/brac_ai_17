@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_calve_summary_report_wizard" model="ir.ui.view">
+        <field name="name">calve.summary.report.wizard.form</field>
+        <field name="model">calve.summary.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Calve Summary Report Wizard">
+                <group>
+                    <field name="breed_ids" widget="many2many_tags" options="{'no_create_edit': True, 'no_create':True}"/>
+                </group>
+                <footer>
+                    <button name="preview_pdf" type="object" string="Preview" class="btn-outline-info"/>
+                    <button name="print_pdf" type="object" string="Download PDF" class="btn-outline-success"/>
+                    <button string="Cancel" class="btn-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_calve_summary_report_wizard" model="ir.actions.act_window">
+        <field name="name">Calve Summary Report</field>
+        <field name="res_model">calve.summary.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_calve_summary_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="claf_summary_report_wizard_menu"
+              name="Calve Summary Report"
+              action="brac_animal_profile.action_calve_summary_report_wizard"
+              parent="brac_animal_profile.root_brac_animal_reporting"/>
+</odoo>

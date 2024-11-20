@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+        <record id="view_blood_configuration_form" model="ir.ui.view">
+        <field name="name">blood.percentage.form</field>
+        <field name="model">blood.percentage</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="breed_id" required="True" options="{'no_create_edit': True, 'no_create':True}"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_blood_configuration_tree" model="ir.ui.view">
+        <field name="name">blood.percentage.tree</field>
+        <field name="model">blood.percentage</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="breed_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_blood_conf" model="ir.actions.act_window">
+        <field name="name">Genotype / Blood Level</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">blood.percentage</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+
+    <menuitem id="animal_blood_menu"
+              parent="brac_animal_profile.root_brac_animal_configuration"
+              action="action_blood_conf"
+              name="Genotype / Blood Level"
+              sequence="35"/>
+</odoo>

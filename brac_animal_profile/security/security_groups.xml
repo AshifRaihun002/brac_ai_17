@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="module_category_animal_profile" model="ir.module.category">
+            <field name="name">Animal Profile</field>
+            <field name="description">Helps you handle your animal Profile menu.</field>
+        </record>
+
+        <record id="group_animal_profile_user_only_view" model="res.groups">
+            <field name="name">Only View</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_profile_user" model="res.groups">
+            <field name="name">Animal Profile User</field>
+            <field name="implied_ids" eval="[(4, ref('brac_animal_profile.group_animal_profile_user_only_view'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_culling_user" model="res.groups">
+            <field name="name">Culling User</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_culling_sale_user" model="res.groups">
+            <field name="name">Culling Sale Order</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_culling_disposal_user" model="res.groups">
+            <field name="name">Culling Disposal / Death</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_feeding_user" model="res.groups">
+            <field name="name">Feeding User</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_health_user" model="res.groups">
+            <field name="name">Health User</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_reporting_user" model="res.groups">
+            <field name="name">Animal Reporting</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_configuration_user" model="res.groups">
+            <field name="name">Animal Configuration</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_name_approval_user" model="res.groups">
+            <field name="name">Name Approval</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_embryo_transfer_user" model="res.groups">
+            <field name="name">Embryo Transfer</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_breeding_user" model="res.groups">
+            <field name="name">Breeding</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+
+        <record id="group_animal_milk_production_user" model="res.groups">
+            <field name="name">Milk Production</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
+    </data>
+</odoo>

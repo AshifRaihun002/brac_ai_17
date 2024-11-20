@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_requisition_id" model="ir.sequence">
+            <field name="name">Requisition ID</field>
+            <field name="code">sales.requisition.number</field>
+            <field name="prefix">S-REQ-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_requisition_name_id" model="ir.sequence">
+            <field name="name">Requisition Name</field>
+            <field name="code">sales.requisition.name</field>
+            <field name="prefix">S-REQ-</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_requisition_id_material_salable" model="ir.sequence">
+            <field name="name">Requisition ID</field>
+            <field name="code">sales.requisition.number.ms</field>
+            <field name="prefix">MS-REQ-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_requisition_name_id_material_salable" model="ir.sequence">
+            <field name="name">Requisition Name</field>
+            <field name="code">sales.requisition.name.ms</field>
+            <field name="prefix">MS-REQ-</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="seq_requisition_id_material_non_salable" model="ir.sequence">
+            <field name="name">Requisition ID</field>
+            <field name="code">sales.requisition.number.mns</field>
+            <field name="prefix">MNS-REQ-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="seq_requisition_name_id_material_non_salable" model="ir.sequence">
+            <field name="name">Requisition Name</field>
+            <field name="code">sales.requisition.name.mns</field>
+            <field name="prefix">MNS-REQ-</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="aisp_loan_name_id" model="ir.sequence">
+            <field name="name">Loan Name</field>
+            <field name="code">aisp.loan.name</field>
+            <field name="prefix">LN-</field>
+            <field name="padding">5</field>
+        </record>
+        <record id="lone_installment_name_id" model="ir.sequence">
+            <field name="name">Installment Name</field>
+            <field name="code">aisp.loan.installment.name</field>
+            <field name="prefix">IN-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="lone_installment_id" model="ir.sequence">
+            <field name="name">Installment ID</field>
+            <field name="code">aisp.loan.installment.id</field>
+            <field name="prefix">Inst-</field>
+            <field name="padding">5</field>
+        </record>
+        <record id="sales_distribution" model="ir.sequence">
+            <field name="name">Distribution Name</field>
+            <field name="code">sales.distribution.name</field>
+            <field name="prefix">Dist-</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="damage_replacement" model="ir.sequence">
+            <field name="name">Damage Replacement</field>
+            <field name="code">damage.replacement.request</field>
+            <field name="prefix">DMG/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="market_return" model="ir.sequence">
+            <field name="name">Market Return</field>
+            <field name="code">market.return</field>
+            <field name="prefix">RET-</field>
+            <field name="padding">4</field>
+        </record>
+
+        <record id="evaporation_loss_sequence" model="ir.sequence">
+            <field name="name">Evaporation Loss</field>
+            <field name="code">evaporation.loss</field>
+            <field name="prefix">EL-</field>
+            <field name="padding">5</field>
+        </record>
+    </data>
+</odoo>

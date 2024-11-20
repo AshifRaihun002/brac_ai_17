@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bm_animal_status_report_wizard_view" model="ir.ui.view">
+        <field name="name">bull.mother.animal.status.wizard.view</field>
+        <field name="model">bull.mother.animal.status.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="breed_ids" widget="many2many_tags"
+                               options="{'no_create_edit': True, 'no_create':True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="preview_pdf" string="Preview" type="object" class="btn-outline-success"/>
+                    <button name="print_pdf" string="Download PDF" icon="fa-print" type="object"
+                            class="btn-outline-info"/>
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bm_animal_status_report_wizard" model="ir.actions.act_window">
+        <field name="name">Bull Mother Herd Animal Status</field>
+        <field name="res_model">bull.mother.animal.status.wizard</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="bm_animal_status_report_wizard_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="bm_animal_status_report_wizard"
+              name="Bull Mother Herd Animal Status"
+              action="action_bm_animal_status_report_wizard"
+              parent="brac_animal_profile.root_brac_animal_reporting"/> 
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_misl_area_sales_center_view,misl.area_sales_center,model_misl_area_sales_center,area_sales_center.group_asc_only_view,1,0,0,0
+access_misl_area_sales_center_edit,misl.area_sales_center,model_misl_area_sales_center,area_sales_center.group_asc_view_edit,1,1,1,0

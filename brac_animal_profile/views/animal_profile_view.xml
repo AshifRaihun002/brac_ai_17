@@ -1,0 +1,597 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_animal_profile_form" model="ir.ui.view">
+        <field name="name">animal.profile.form</field>
+        <field name="model">animal.profile</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="marked_as_bull" invisible="1"/>
+                    <field name="marked_as_heifer" invisible="1"/>
+
+                    <button name="button_mark_bull" type="object" string="Mark as Bull" class="btn-info"
+                            invisible="animal_type != 'calf' or marked_as_bull == True or marked_as_heifer == True"
+                            confirm="Are you sure want to mark the calf as Bull?"/>
+
+                    <button name="button_mark_heifer" type="object" string="Mark as Heifer" class="btn-primary"
+                            invisible="animal_type != 'calf' or marked_as_heifer == True or marked_as_bull == True"
+                            confirm="Are you sure want to mark the calf as Heifer?"/>
+
+                    <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_et_history" type="object" class="oe_stat_button" icon="fa-gift"
+                                invisible="et_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="et_count"/>
+                                </span>
+                                <span class="o_stat_text">Embryo Transfer</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="General Information">
+                            <field name="bs_animal_id"/>
+                            <field name="animal_name" readonly="1"/>
+                            <field name="blood_percentage_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
+                            <field name="species_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="animal_category" widget="selection_badge"/>
+                            <field name="animal_type"/>
+                            <field name="type" widget="radio"/>
+                            <field name="date_of_birth"/>
+                            <field name="dob_weight"/>
+                            <field name="age"/>
+                            <field name="gender"/>
+                            <field name="calf_id"/>
+                            <field name="mark_as_repeat_breeder"
+                                   invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')"/>
+                            <field name="straw_product_id"
+                                   invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="production_lot_id" readonly="1"
+                                   invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')"/>
+                            <field name="product_id"/>
+                        </group>
+
+                        <group string="Purchase Information" invisible="type == 'in_situ'">
+                            <field name="purchase_order_id"/>
+                            <field name="purchase_date"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Types &amp; Components (Bull)" name="type_and_component"
+                              invisible="animal_type != 'bull'">
+                            <group string="Type and Component">
+                                <group>
+                                    <field name="stature"/>
+                                    <field name="head"/>
+                                    <field name="foreend"/>
+                                    <field name="back"/>
+                                    <field name="rump"/>
+                                </group>
+
+                                <group>
+                                    <field name="heel"/>
+                                    <field name="feet"/>
+                                    <field name="hoof"/>
+                                    <field name="locomotion"/>
+                                    <field name="temp"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Body Conformation &amp; Udder Quality (Cow)" name="body_conformation"
+                              invisible="animal_type != 'bull_mother'">
+                            <group>
+                                <group string="Frame (15 Points)">
+                                    <field name="bm_rump"/>
+                                    <field name="front_ends"/>
+                                    <field name="back_loin"/>
+                                    <field name="stature_bm"/>
+                                    <field name="breed_characteristic"/>
+                                    <field name="total_frame_point"/>
+                                </group>
+
+                                <group string="Dairy Strength (25 Points)">
+                                    <field name="ribs"/>
+                                    <field name="chest"/>
+                                    <field name="barrel"/>
+                                    <field name="thigh"/>
+                                    <field name="neck"/>
+                                    <field name="skin"/>
+                                    <field name="withers"/>
+                                    <field name="total_dairy_strength"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Rear Feets and legs(20 points)">
+                                    <field name="movements"/>
+                                    <field name="rear_legs_side_view"/>
+                                    <field name="rear_legs_rear_view"/>
+                                    <field name="feets"/>
+                                    <field name="thirl_position"/>
+                                    <field name="hocks"/>
+                                    <field name="bone"/>
+                                    <field name="pastern"/>
+                                    <field name="total_rear_feets_legs"/>
+                                </group>
+                                <group string="Udder (40 Points)">
+                                    <field name="udder_depth"/>
+                                    <field name="udder_rear"/>
+                                    <field name="teat_placement"/>
+                                    <field name="fore_udder"/>
+                                    <field name="teats_shape_size"/>
+                                    <field name="udder_balance_texture"/>
+                                    <field name="total_udder_point"/>
+                                </group>
+                            </group>
+
+                            <group string="Total Points (Out of 100)">
+                                <field name="total_body_conformation_point" widget="progressbar"/>
+                            </group>
+                        </page>
+
+                        <page string="Pedigree Information" name="pedigree_tab">
+                            <group>
+                                <group string="Sire Information">
+                                    <field name="sire_id"/>
+                                    <field name="sire_name"/>
+                                    <field name="animal_profile_sire_id"/>
+                                    <field name="sire_breed_id"/>
+                                    <field name="sire_blood_percentage_id"/>
+                                    <field name="sire_source"/>
+                                    <field name="sire_coat_color"/>
+                                    <field name="sire_tpi"/>
+                                    <field name="sire_pta_milk"/>
+                                    <field name="sire_fertility_index"/>
+                                    <field name="sire_daughter_fertility_index"/>
+                                    <field name="sire_flc"/>
+                                    <field name="sire_pta_type"/>
+                                    <field name="sire_beta_casein"/>
+                                </group>
+
+                                <group string="Dam Information">
+                                    <field name="dam_id"/>
+                                    <field name="dam_name"/>
+                                    <field name="animal_profile_dam_id"/>
+                                    <field name="dam_breed_id"/>
+                                    <field name="dam_blood_percentage_id"/>
+                                    <field name="dam_source"/>
+                                    <field name="dam_coat_color"/>
+                                    <field name="dam_tpi"/>
+                                    <field name="dam_milk_yield"/>
+                                    <field name="dam_pta_milk"/>
+                                    <field name="dam_fat"/>
+                                    <field name="dam_protein"/>
+                                    <field name="dam_scs"/>
+                                    <field name="dam_pl"/>
+                                    <field name="dam_fertility_index"/>
+                                    <field name="dam_flc"/>
+                                    <field name="dam_pta_type"/>
+                                    <field name="dam_beta_casein"/>
+                                    <field name="dam_l1_milk_yield"/>
+                                    <field name="dam_l2_milk_yield"/>
+                                    <field name="dam_l3_milk_yield"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Paternal Grand Sire Information">
+                                    <field name="p_grand_sire_id"/>
+                                    <field name="p_grand_sire_name"/>
+                                    <field name="p_grand_sire_breed_id"/>
+                                    <field name="p_grand_sire_blood_percentage_id"/>
+                                    <field name="p_grand_sire_source"/>
+                                    <field name="p_grand_sire_tpi"/>
+                                    <field name="p_grand_sire_pta_milk"/>
+                                    <field name="p_grand_sire_fat"/>
+                                    <field name="p_grand_sire_protein"/>
+                                    <field name="p_grand_sire_scs"/>
+                                    <field name="p_grand_sire_pl"/>
+                                    <field name="p_grand_sire_fertility_index"/>
+                                    <field name="p_grand_sire_daughter_fertility_index"/>
+                                    <field name="p_grand_sire_beta_casein"/>
+                                    <field name="p_grand_sire_flc"/>
+                                    <field name="p_grand_sire_pta_type"/>
+                                </group>
+
+                                <group string="Paternal Grand Dam Information">
+                                    <field name="p_grand_dam_id"/>
+                                    <field name="p_grand_dam_name"/>
+                                    <field name="p_grand_dam_breed_id"/>
+                                    <field name="p_grand_dam_blood_percentage_id"/>
+                                    <field name="p_grand_dam_source"/>
+                                    <field name="p_grand_dam_coat_color"/>
+                                    <field name="p_grand_dam_tpi"/>
+                                    <field name="p_grand_dam_milk_yield"/>
+                                    <field name="p_grand_dam_pta_milk"/>
+                                    <field name="p_grand_dam_fat"/>
+                                    <field name="p_grand_dam_protein"/>
+                                    <field name="p_grand_dam_scs"/>
+                                    <field name="p_grand_dam_pl"/>
+                                    <field name="p_grand_dam_fertility_index"/>
+                                    <field name="p_grand_dam_flc"/>
+                                    <field name="p_grand_dam_pta_type"/>
+                                    <field name="p_grand_dam_beta_casein"/>
+                                    <field name="p_grand_dam_l1_milk_yield"/>
+                                    <field name="p_grand_dam_l2_milk_yield"/>
+                                    <field name="p_grand_dam_l3_milk_yield"/>
+                                </group>
+                            </group>
+
+                            <group>
+                                <group string="Maternal Grand Sire Information">
+                                    <field name="m_grand_sire_id"/>
+                                    <field name="m_grand_sire_name"/>
+                                    <field name="m_grand_sire_breed_id"/>
+                                    <field name="m_grand_sire_blood_percentage_id"/>
+                                    <field name="m_grand_sire_source"/>
+                                    <field name="m_grand_sire_tpi"/>
+                                    <field name="m_grand_sire_pta_milk"/>
+                                    <field name="m_grand_sire_fat"/>
+                                    <field name="m_grand_sire_protein"/>
+                                    <field name="m_grand_sire_scs"/>
+                                    <field name="m_grand_sire_pl"/>
+                                    <field name="m_grand_sire_fertility_index"/>
+                                    <field name="m_grand_sire_daughter_fertility_index"/>
+                                    <field name="m_grand_sire_beta_casein"/>
+                                    <field name="m_grand_sire_flc"/>
+                                    <field name="m_grand_sire_pta_type"/>
+                                </group>
+
+                                <group string="Maternal Grand Dam Information">
+                                    <field name="m_grand_dam_id"/>
+                                    <field name="m_grand_dam_name"/>
+                                    <field name="m_grand_dam_breed_id"/>
+                                    <field name="m_grand_dam_blood_percentage_id"/>
+                                    <field name="m_grand_dam_source"/>
+                                    <field name="m_grand_dam_coat_color"/>
+                                    <field name="m_grand_dam_tpi"/>
+                                    <field name="m_grand_dam_milk_yield"/>
+                                    <field name="m_grand_dam_pta_milk"/>
+                                    <field name="m_grand_dam_fat"/>
+                                    <field name="m_grand_dam_protein"/>
+                                    <field name="m_grand_dam_scs"/>
+                                    <field name="m_grand_dam_pl"/>
+                                    <field name="m_grand_dam_fertility_index"/>
+                                    <field name="m_grand_dam_flc"/>
+                                    <field name="m_grand_dam_pta_type"/>
+                                    <field name="m_grand_dam_beta_casein"/>
+                                    <field name="m_grand_dam_l1_milk_yield"/>
+                                    <field name="m_grand_dam_l2_milk_yield"/>
+                                    <field name="m_grand_dam_l3_milk_yield"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Quarantine" name="quarantine_tab" invisible="type == 'in_situ'">
+                            <group string="Quarantine Information">
+                                <field name="quarantine_start_date"/>
+                                <field name="quarantine_end_date"/>
+                                <field name="quarantine_shed_id" options="{'no_create_edit': True, 'no_create':True}"
+                                       domain="[('bull_station_id', '=', bull_station_id)]"/>
+<!--                                <field name="quarantine_height"/>-->
+                                <field name="quarantine_bcs_score"/>
+                                <field name="transfer_regular_shed_id"
+                                       options="{'no_create_edit': True, 'no_create':True}"
+                                       domain="[('bull_station_id', '=', bull_station_id)]"/>
+                                <field name="transfer_to_regular_shed_date"/>
+                                <field name="rearing_start_date"/>
+                                <field name="quarantine_remarks"/>
+                            </group>
+                        </page>
+
+                        <page string="Rearing" name="rearing_tab">
+                            <field name="rearing_line_ids">
+                                <tree string="Rearing Lines" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="body_weight"/>
+                                    <field name="height"/>
+                                    <field name="testicular_size" column_invisible="parent.animal_type == 'bull_mother'"/>
+                                    <field name="body_structure" column_invisible="parent.animal_type == 'bull'"/>
+                                    <field name="bcs_score"/>
+                                    <field name="first_heat_date" column_invisible="parent.animal_type != 'heifer'"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Trial" name="trial_tab"
+                              invisible="animal_type in ('bull_mother', 'buck_mother', 'cow')">
+                            <group>
+                                <field name="is_ntrc_approved"/>
+                            </group>
+                            <field name="trial_line_ids">
+                                <tree string="Trial Lines" editable="bottom">
+                                    <field name="date"/>
+                                    <field name="trial_type"/>
+                                    <field name="ejaculation_number"/>
+                                    <field name="reaction_score"/>
+                                    <field name="mounting_score"/>
+                                    <field name="thrusting_score"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Breeding" invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
+                            <field name="animal_breeding_line_ids">
+                                <tree create="0" delete="0">
+                                    <field name="name" string="Breeding Reference"/>
+                                    <field name="animal_id" string="Bull Mother ID"/>
+                                    <field name="animal_name" string="Bull Mother Name"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Isolation" name="isolation_tab">
+                            <field name="isolation_line_ids">
+                                <tree editable="bottom">
+                                    <field name="start_date"/>
+                                    <!--                                    <field name="end_date"/>-->
+                                    <!--                                    <field name="height"/>-->
+                                    <!--                                    <field name="weight"/>-->
+                                    <!--                                    <field name="uom_id"/>-->
+                                    <field name="bcs_score"/>
+                                    <field name="findings"/>
+                                    <field name="tentative_diagnosis"/>
+                                    <field name="treatment"/>
+                                    <field name="recovery_date"/>
+                                    <field name="remarks"/>
+                                </tree>
+                            </field>
+                        </page>
+
+<!--                        <page string="Feeding" name="feeding_tab">-->
+<!--                            <field name="feeding_line_ids">-->
+<!--                                <tree editable="bottom">-->
+<!--                                    <field name="date"/>-->
+<!--                                    <field name="product_id"/>-->
+<!--                                    <field name="quantity"/>-->
+<!--                                    <field name="uom_id"/>-->
+<!--                                </tree>-->
+<!--                            </field>-->
+<!--                        </page>-->
+
+                        <!--                        <page string="Milk Production" name="milk_production_tab"-->
+                        <!--                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">-->
+                        <!--                            <field name="milk_production_line_ids">-->
+                        <!--                                <tree editable="bottom">-->
+                        <!--                                    <field name="date"/>-->
+                        <!--                                    <field name="period"/>-->
+                        <!--                                    <field name="quantity"/>-->
+                        <!--                                    <field name="uom_id"/>-->
+                        <!--                                </tree>-->
+                        <!--                            </field>-->
+                        <!--                        </page>-->
+
+                        <page string="Lactation History" name="lactation_tab"
+                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
+                            <field name="lactating_history_line_ids">
+                                <tree string="Lactation History" editable="bottom">
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="day_count"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Milk Composition" name="milk_composition_tab"
+                              invisible="animal_type not in ('bull_mother', 'buck_mother', 'cow')">
+                            <field name="milk_composition_test_line_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="fat"/>
+                                    <field name="total_solid"/>
+                                    <field name="snf"/>
+                                    <field name="protein"/>
+                                    <field name="temperature"/>
+                                    <field name="density"/>
+                                    <field name="lactose"/>
+                                    <field name="added_water"/>
+                                    <field name="scc"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Body Weight" name="body_weight_tab">
+                            <field name="body_weight_line_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="body_weight"/>
+                                    <field name="uom_id"/>
+                                    <field name="stage"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_animal_profile_tree" model="ir.ui.view">
+        <field name="name">animal.profile.tree</field>
+        <field name="model">animal.profile</field>
+        <field name="arch" type="xml">
+            <tree string="Animal Profile">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="animal_name"/>
+                <field name="bs_animal_id"/>
+                <field name="breed_id"/>
+                <field name="bull_station_id"/>
+                <field name="shed_id"/>
+                <field name="species_id"/>
+                <field name="blood_percentage_id"/>
+                <field name="animal_category"/>
+                <field name="animal_type"/>
+                <field name="date_of_birth"/>
+                <field name="gender"/>
+                <field name="type"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_animal_profile" model="ir.actions.act_window">
+        <field name="name">All Animal Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_animal_profile_bull" model="ir.actions.act_window">
+        <field name="name">Bull Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="domain">[('animal_type', '=', 'bull')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_animal_profile_bull_mother" model="ir.actions.act_window">
+        <field name="name">Bull Mother Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="domain">[('animal_type', '=', 'bull_mother')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_animal_profile_calf" model="ir.actions.act_window">
+        <field name="name">Calf Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="domain">[('animal_type', '=', 'calf')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_animal_profile_buck" model="ir.actions.act_window">
+        <field name="name">Buck Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="domain">[('animal_type', '=', 'buck')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_animal_profile_buck_mother" model="ir.actions.act_window">
+        <field name="name">Buck Mother Profile</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">animal.profile</field>
+        <field name="domain">[('animal_type', '=', 'buck_mother')]</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="animal_profile_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Animal Profile"
+              sequence="20"/>
+
+    <menuitem id="animal_profile_menu_animal_profile"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="All Animal Profile"
+              action="action_animal_profile"
+              sequence="10"/>
+
+    <menuitem id="bull_animal_profile_menu"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="Bull Profile"
+              action="action_animal_profile_bull"
+              sequence="20"/>
+
+    <menuitem id="bull_mother_animal_profile_menu"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="Bull Mother Profile"
+              action="action_animal_profile_bull_mother"
+              sequence="30"/>
+
+    <menuitem id="calf_animal_profile_menu"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="Calf Profile"
+              action="action_animal_profile_calf"
+              sequence="40"/>
+
+    <menuitem id="buck_profile_menu"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="Buck Profile"
+              action="action_animal_profile_buck"
+              sequence="50"/>
+
+    <menuitem id="buck_mother_profile_menu"
+              parent="brac_animal_profile.animal_profile_menu"
+              name="Buck Mother Profile"
+              action="action_animal_profile_buck_mother"
+              sequence="60"/>
+
+    <record id="product_template_action_animal_product" model="ir.actions.act_window">
+        <field name="name">Animal Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('is_animal_product', '=', True)]</field>
+    </record>
+
+    <menuitem id="animal_product_menu_product_template"
+              name="Animal Products"
+              action="brac_animal_profile.product_template_action_animal_product"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              sequence="190"/>
+
+    <record id="animal_profile_search_view" model="ir.ui.view">
+        <field name="name">animal.profile.search</field>
+        <field name="model">animal.profile</field>
+        <field name="arch" type="xml">
+            <search string="Animals">
+                <field name="name" string="ID"/>
+                <field name="animal_name" string="Name"/>
+                <field name="bs_animal_id" string="Bull Station ID"/>
+                <field name="bull_station_id" string="Bull Station"/>
+                <field name="shed_id" string="Shed"/>
+                <field name="breed_id" string="Breed"/>
+                <field name="blood_percentage_id" string="Blood Percentage"/>
+                <field name="purchase_order_id" string="Purchase Order"/>
+                <separator/>
+                <filter string="Bull" name="bull" domain="[('animal_type', '=', 'bull')]"/>
+                <filter string="Bull Mother" name="bull_mother" domain="[('animal_type', '=', 'bull_mother')]"/>
+                <filter string="Cow" name="cow" domain="[('animal_type', '=', 'cow')]"/>
+                <filter string="Buck" name="buck" domain="[('animal_type', '=', 'buck')]"/>
+                <filter string="Buck Mother" name="buck_mother" domain="[('animal_type', '=', 'buck_mother')]"/>
+                <filter string="Calf" name="calf" domain="[('animal_type', '=', 'calf')]"/>
+                <filter string="Buffalo" name="buffalo" domain="[('animal_type', '=', 'buffalo')]"/>
+                <separator/>
+                <filter string="Ex-Situ" name="ex_situ" domain="[('type', '=', 'ex_situ')]"/>
+                <filter string="In-Situ" name="in_situ" domain="[('type', '=', 'in_situ')]"/>
+                <separator/>
+                <filter string="Quarantine" name="quarantine" domain="[('state', '=', 'quarantine')]"/>
+                <filter string="Rearing" name="rearing" domain="[('state', '=', 'rearing')]"/>
+                <filter string="Trial" name="trial" domain="[('state', '=', 'trial')]"/>
+                <filter string="Production" name="production" domain="[('state', '=', 'production')]"/>
+                <filter string="Breeding" name="breeding" domain="[('state', '=', 'breeding')]"/>
+                <filter string="Isolation" name="isolation" domain="[('state', '=', 'isolation')]"/>
+                <filter string="Culling" name="culling" domain="[('state', '=', 'culling')]"/>
+                <filter string="Dry" name="dry" domain="[('state', '=', 'dry')]"/>
+                <filter string="Lactating" name="lactating" domain="[('state', '=', 'lactating')]"/>
+            </search>
+        </field>
+    </record>
+</odoo>

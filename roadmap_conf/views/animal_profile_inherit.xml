@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="roadmap_history_inherit_view" model="ir.ui.view">
+            <field name="name">roadmap.form.inherit.animal</field>
+            <field name="model">animal.profile</field>
+            <field name="inherit_id"
+                   ref="brac_animal_profile.view_animal_profile_form"/> <!-- Use the correct original view ID -->
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='body_weight_tab']" position="after">
+                    <page string="Roadmap History" name="roadmap_history_tab">
+                        <field name="roadmap_history_ids" readonly="1">
+                            <tree editable="bottom">
+                                <field name="animal_id"/>
+                                <field name="roadmap_id"/>
+                                <field name="start_date"/>
+                                <field name="end_date"/>
+                            </tree>
+
+                        </field>
+                    </page>
+                </xpath>
+                <xpath expr="//header" position="inside">
+                    <button name="button_change_roadmap" type="object" string="Change Roadmap"
+                            class="btn-primary"/>
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[2]" position="after">
+                    <group string="Roadmap Information">
+                        <field name="roadmap_id"/>
+                        <field name="roadmap_start_date"/>
+                        <field name="roadmap_end_date"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

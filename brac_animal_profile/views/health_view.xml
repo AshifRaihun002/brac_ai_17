@@ -1,0 +1,359 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_deworming_schedule_form" model="ir.ui.view">
+        <field name="name">deworming.schedule.form</field>
+        <field name="model">deworming.schedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="picking_id" invisible="1"/>
+
+                    <button name="button_deworming_done" type="object" string="Deworming Done" class="btn-info"
+                            invisible="picking_id != False or state != 'done'"/>
+
+                    <button name="button_confirm" type="object" string="Confirm" class="btn-success"
+                            invisible="state != 'draft'"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_stock_picking" type="object" class="oe_stat_button" icon="fa-bitbucket"
+                                invisible="picking_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Stock Picking</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
+                            <field name="animal_stage"/>
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'"/>
+                            <field name="doses" readonly="state == 'done'"/>
+                        </group>
+
+                        <group>
+                            <field name="attachment" readonly="state == 'done'"/>
+                            <field name="remarks" readonly="state == 'done'"/>
+                            <field name="next_deworming_date" readonly="state == 'done'"/>
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_deworming_schedule_tree" model="ir.ui.view">
+        <field name="name">deworming.schedule.tree</field>
+        <field name="model">deworming.schedule</field>
+        <field name="arch" type="xml">
+            <tree decoration-success="state == 'done'" decoration-info="state == 'draft'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="bull_station_id"/>
+                <field name="animal_id"/>
+                <field name="product_id"/>
+                <field name="remarks"/>
+                <field name="next_deworming_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_vaccination_schedule_form" model="ir.ui.view">
+        <field name="name">vaccination.schedule.form</field>
+        <field name="model">vaccination.schedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="picking_id" invisible="1"/>
+
+                    <button name="button_vaccination_done" type="object" string="Vaccination Done" class="btn-info"
+                            invisible="picking_id != False or state != 'done'"/>
+
+                    <button name="button_confirm" type="object" string="Confirm" class="btn-success"
+                            invisible="state != 'draft'"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_stock_picking" type="object" class="oe_stat_button" icon="fa-bitbucket"
+                                invisible="picking_id == False">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Stock Picking</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="vaccination_due_date" readonly="state == 'done'"/>
+                            <field name="date" readonly="state == 'done'"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
+                            <field name="animal_stage"/>
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'"/>
+                            <field name="doses" readonly="state == 'done'"/>
+                        </group>
+
+                        <group>
+                            <field name="attachment" readonly="state == 'done'"/>
+                            <field name="remarks" readonly="state == 'done'"/>
+                            <field name="next_vaccination_date" readonly="state == 'done'"/>
+                            <field name="user_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_vaccination_schedule_tree" model="ir.ui.view">
+        <field name="name">vaccination.schedule.tree</field>
+        <field name="model">vaccination.schedule</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'draft'" decoration-success="state == 'done'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="bull_station_id"/>
+                <field name="animal_id"/>
+                <field name="animal_stage"/>
+                <field name="product_id"/>
+                <field name="doses"/>
+                <field name="remarks"/>
+                <field name="next_vaccination_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_disease_history_form" model="ir.ui.view">
+        <field name="name">disease.history.form</field>
+        <field name="model">disease.history</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
+                            <field name="animal_state"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="findings"/>
+                            <field name="tentative_diagnosis"/>
+                            <field name="treatment"/>
+                            <field name="prognosis"/>
+                            <field name="attachment"/>
+                            <field name="remarks"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_disease_history_tree" model="ir.ui.view">
+        <field name="name">disease.history.tree</field>
+        <field name="model">disease.history</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="bull_station_id"/>
+                <field name="animal_id"/>
+                <field name="animal_state"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="findings"/>
+                <field name="treatment"/>
+                <field name="prognosis"/>
+                <field name="remarks"/>
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_test_history_form" model="ir.ui.view">
+        <field name="name">test.history.form</field>
+        <field name="model">test.history</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   domain="[('bull_station_id', '=', bull_station_id)]"/>
+                            <field name="test_name"/>
+                            <field name="test_result" widget="radio"/>
+                            <field name="attachment"/>
+                            <field name="remarks"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_test_history_tree" model="ir.ui.view">
+        <field name="name">test.history.tree</field>
+        <field name="model">test.history</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="bull_station_id"/>
+                <field name="animal_id"/>
+                <field name="test_name"/>
+                <field name="test_result"/>
+                <field name="remarks"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="deworming_search_view" model="ir.ui.view">
+        <field name="name">deworming.schedule.search</field>
+        <field name="model">deworming.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter string="Quarantine" name="quarantine" domain="[('animal_stage', '=', 'quarantine')]"/>
+                <filter string="Rearing" name="rearing" domain="[('animal_stage', '=', 'rearing')]"/>
+                <filter string="Trial" name="trial" domain="[('animal_stage', '=', 'trial')]"/>
+                <filter string="Production" name="production" domain="[('animal_stage', '=', 'production')]"/>
+                <filter string="Breeding" name="breeding" domain="[('animal_stage', '=', 'breeding')]"/>
+                <filter string="Isolation" name="isolation" domain="[('animal_stage', '=', 'isolation')]"/>
+                <filter string="Dry" name="dry" domain="[('animal_stage', '=', 'dry')]"/>
+                <filter string="Lactating" name="lactating" domain="[('animal_stage', '=', 'lactating')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="vaccination_search_view" model="ir.ui.view">
+        <field name="name">vaccination.schedule.search</field>
+        <field name="model">vaccination.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <filter string="Quarantine" name="quarantine" domain="[('animal_stage', '=', 'quarantine')]"/>
+                <filter string="Rearing" name="rearing" domain="[('animal_stage', '=', 'rearing')]"/>
+                <filter string="Trial" name="trial" domain="[('animal_stage', '=', 'trial')]"/>
+                <filter string="Production" name="production" domain="[('animal_stage', '=', 'production')]"/>
+                <filter string="Breeding" name="breeding" domain="[('animal_stage', '=', 'breeding')]"/>
+                <filter string="Isolation" name="isolation" domain="[('animal_stage', '=', 'isolation')]"/>
+                <filter string="Dry" name="dry" domain="[('animal_stage', '=', 'dry')]"/>
+                <filter string="Lactating" name="lactating" domain="[('animal_stage', '=', 'lactating')]"/>
+            </search>
+        </field>
+    </record>
+
+
+    <record id="action_deworming_schedule" model="ir.actions.act_window">
+        <field name="name">Deworming Schedule</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">deworming.schedule</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_vaccination_schedule" model="ir.actions.act_window">
+        <field name="name">Vaccination Schedule</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">vaccination.schedule</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_disease_history" model="ir.actions.act_window">
+        <field name="name">Disease History</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">disease.history</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_test_history" model="ir.actions.act_window">
+        <field name="name">Test History</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">test.history</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="deworming_schedule_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_deworming_schedule"
+              name="Deworming Schedule"
+              sequence="10"/>
+
+    <menuitem id="vaccination_schedule_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_vaccination_schedule"
+              name="Vaccination Schedule"
+              sequence="20"/>
+
+    <menuitem id="disease_history_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_disease_history"
+              name="Disease History"
+              sequence="30"/>
+
+    <menuitem id="test_history_menu"
+              parent="brac_animal_profile.root_animal_health_menu"
+              action="action_test_history"
+              name="Test History"
+              sequence="34"/>
+</odoo>

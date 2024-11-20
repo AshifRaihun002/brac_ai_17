@@ -1,0 +1,27 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_loan_management_manager,brac.loan.management manager,model_employee_loan_management,loan_management.group_loan_manager,1,1,1,1
+access_loan_management_account,brac.loan.management account,model_employee_loan_management,loan_management.group_loan_accountant,1,1,1,1
+access_loan_management_user,brac.loan.management user,model_employee_loan_management,loan_management.group_loan_user,1,0,0,0
+
+access_loan_management_request,access_loan_management_request,loan_management.model_employee_loan_management,loan_management.group_loan_request,1,0,1,0
+access_loan_management_request_line,access_loan_management_request_line,loan_management.model_employee_loan_management_line,loan_management.group_loan_request,1,0,1,0
+
+access_loan_line_management_manager,brac.loan.line.management manager,model_employee_loan_management_line,loan_management.group_loan_manager,1,1,1,1
+
+access_loan_line_management_account,brac.loan.line.management account,model_employee_loan_management_line,loan_management.group_loan_accountant,1,1,1,1
+
+access_loan_line_management_user,brac.loan.line.management user,model_employee_loan_management_line,loan_management.group_loan_user,1,0,0,0
+
+
+
+access_loan_approval_history_manager,brac.loan.approval.history.manager,model_loan_approval_history,base.group_user,1,1,1,0
+
+access_employee_loan_wizard,access_employee_loan_wizard,model_sent_back_wizard_loan,base.group_user,1,1,1,1
+
+
+
+
+
+
+

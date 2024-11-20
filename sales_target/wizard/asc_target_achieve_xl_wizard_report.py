@@ -1,0 +1,108 @@
+# -*- coding: utf-8 -*-
+
+import logging
+from datetime import datetime
+from odoo import fields, models
+from odoo.exceptions import UserError
+import io
+import xlsxwriter
+
+class ASCASMWiseTargetAchieveXlsx(models.AbstractModel):
+    _name = 'report.sales_target.asc_asm_wise_target_achieve_xlsx'
+    _inherit = 'report.report_xlsx.abstract'
+
+    def generate_xlsx_report(self, workbook, data, docs):
+        worksheet = workbook.add_worksheet("ASC ASM Wise Target & Achievement Report")
+
+        report_data = docs[0].action_fetch_data()
+
+        no_of_months = report_data['data']['selected_months']
+        data_lines = report_data['data']['data_lines']
+
+        header_bold_format = workbook.add_format({'align': 'center', 'valign': 'center', 'bold': True, 'bg_color': '#FFC000'})
+        bold_format = workbook.add_format({'bold': True})
+        center_format = workbook.add_format({'align': 'center', 'valign': 'vcenter'})
+        header_format = workbook.add_format({'bold': True, 'bg_color': '#FFC000', 'align': 'center'})
+        percent_format = workbook.add_format({'num_format': '0.00%'})
+
+        worksheet.merge_range(0, 0, 1, 0, 'Sl No.', header_bold_format)
+        worksheet.merge_range(0, 1, 1, 1, 'Name of ASM', header_bold_format)
+        worksheet.merge_range(0, 2, 1, 2, 'Name of ASC', header_bold_format)
+        worksheet.merge_range(0, 3, 1, 3, 'Name of Region', header_bold_format)
+        worksheet.merge_range(0, 4, 1, 4, 'AISP ID', header_bold_format)
+
+
+
+        # month-wise targets and achievements
+        col = 5
+        for month in no_of_months:
+            worksheet.write(1, col, f'Target-{month}', header_format)
+            worksheet.write(1, col + 1, f'Achieve-{month}', header_format)
+            worksheet.write(1, col + 2, f'%-{month}', header_format)
+            col += 3
+
+        # Cumulative target, achieve
+        worksheet.write(1, col, 'Target', header_format)
+        worksheet.write(1, col + 1, 'Achieve', header_format)
+        worksheet.write(1, col + 2, '%', header_format)
+
+        # Write data lines
+        row = 3
+        for line in data_lines:
+            worksheet.write(row, 0, line['sl_no'], center_format)
+            worksheet.write(row, 1, line['asm_name'], center_format)
+            worksheet.write(row, 2, line['asc_name'], center_format)
+            worksheet.write(row, 3, line['region'], center_format)
+            worksheet.write(row, 4, line['aisp_no'], center_format)
+
+            col = 5
+            cumulative_target = 0
+            cumulative_achieve = 0
+            for month in no_of_months:
+                target = line.get(f'{month}_target', 0)
+                achieve = line.get(f'{month}_achieve', 0)
+                cumulative_target += target
+                cumulative_achieve += achieve
+
+                percent = (achieve / target)  if target > 0 else 0
+                worksheet.write(row, col, target, center_format)
+                worksheet.write(row, col + 1, achieve, center_format)
+                worksheet.write(row, col + 2, percent, percent_format)
+
+                col += 3
+
+            # Cumulative totals
+            worksheet.write(row, col, line.get('total_target', 0), center_format)
+            worksheet.write(row, col + 1, line.get('total_achieve', 0), center_format)
+            cumulative_percentage = (line.get('total_achieve', 0) / line.get('total_target', 1))
+            worksheet.write(row, col + 2, cumulative_percentage, percent_format)
+
+            row += 1
+
+        # Set column widths
+        for col in range(col + 3):  # +3 for the cumulative columns
+            worksheet.set_column(col, col, 20)
+
+        # Optionally write totals at the bottom
+        worksheet.write(row, 0, 'Total', bold_format)
+        col = 5
+
+        for month in no_of_months:
+            worksheet.merge_range(0, col, 0, col + 2, f'{month.capitalize()}', header_bold_format)
+
+            total_target = sum(line.get(f'{month}_target', 0) for line in data_lines)
+            total_achieve = sum(line.get(f'{month}_achieve', 0) for line in data_lines)
+            worksheet.write(row, col, total_target, bold_format)
+            worksheet.write(row, col + 1, total_achieve, bold_format)
+            worksheet.write(row, col + 2, 'N/A', bold_format)  # Placeholder for percentage
+            col += 3
+
+        total_g_target = sum(line.get('total_target', 0) for line in data_lines)
+        total_g_achieve = sum(line.get('total_achieve', 0) for line in data_lines)
+
+        worksheet.merge_range(0, col, 0, col + 2, 'Cumulative', header_bold_format)
+
+        worksheet.write(row, col, total_g_target, bold_format)
+        worksheet.write(row, col + 1, total_g_achieve, bold_format)
+        worksheet.write(row, col + 2, 'N/A', bold_format)  # Placeholder for cumulative percentage
+

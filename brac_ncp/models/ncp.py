@@ -1,0 +1,223 @@
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
+
+
+class NCP(models.Model):
+    _name = 'ncp.ncp'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _description = 'NCP'
+
+    name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
+    ncp_type = fields.Selection([('frozen_straw', 'Frozen Straw'), ('others', 'Others')], string="NCP Type",
+                                tracking=True, help="Type of NCP")
+    date = fields.Date(string="Date", required=True, tracking=True)
+    animal_id = fields.Many2one('animal.profile', string="Animal", help="Bull of the NCP", tracking=True)
+    animal_name = fields.Char(related="animal_id.animal_name", string="Animal Name")
+    location_id = fields.Many2one('stock.location', string="Location", tracking=True)
+    ncp_line_ids = fields.One2many('ncp.line', 'ncp_id', string="NCP Line")
+    approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
+                                        domain="[('config_id.approval_type', '=', 'ncp')]", readonly=True,
+                                        help="Current approval stage.",
+                                        default=lambda self: self.env["approval.line"].search(
+                                            [('config_id.approval_type', '=', 'ncp')],
+                                            order="sequence asc", limit=1))
+    is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
+                                 help="Indicates if the ncp process is fully approved.")
+    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
+                             string='State', readonly=True, default='draft', tracking=True)
+    approval_history_line_ids = fields.One2many('ncp.approval.history', 'ncp_id', string="Approval History")
+    is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
+    picking_id = fields.Many2one('stock.picking', string='Picking Ref')
+
+    @api.model
+    def create(self, vals):
+        if vals.get('name', 'New') == 'New':
+            vals['name'] = self.env['ir.sequence'].next_by_code('ncp.ncp') or 'New'
+        return super(NCP, self).create(vals)
+
+    def _log_approval_history(self, from_stage, to_stage, notes=''):
+        self.env['ncp.approval.history'].create({
+            'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
+            'date': fields.Datetime.now(),
+            'from_stage_id': from_stage.id,
+            'to_stage_id': to_stage.id,
+            'user_id': self.env.user.id,
+            'ncp_id': self.id,
+            'notes': notes
+        })
+
+    def action_approve_stage(self):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+        next_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'ncp'),
+            ('sequence', '>', current_stage.sequence)
+        ], order='sequence', limit=1)
+
+        if next_stage and self.env.user in current_stage.user_ids:
+            self._log_approval_history(current_stage, next_stage)
+            self.approval_stage_id = next_stage.id
+            self.state = 'approval_pending'
+        elif next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        else:
+            self.write({
+                'is_approved': True,
+                'state': 'approved'
+            })
+
+    def action_sent_back(self, notes=''):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+
+        # Find the previous stage
+        previous_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', 'ncp'),
+            ('sequence', '<', current_stage.sequence)
+        ], order='sequence DESC', limit=1)
+
+        if not previous_stage:
+            raise UserError(_("This is the first stage, you cannot send it back further."))
+
+        # Check if the user is allowed to send back to the previous stage
+        if previous_stage and self.env.user in current_stage.user_ids:
+            self._log_approval_history(current_stage, previous_stage, notes=notes)
+            self.approval_stage_id = previous_stage.id
+            self.is_approved = False
+            self.state = 'approval_pending'
+        else:
+            raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    def button_sent_back(self):
+        return {
+            'name': "Approval Send Back",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'approval.sent.back.wizard.ncp',
+            'view_id': self.env.ref('brac_ncp.sent_back_wizard_form').id,
+            'target': 'new',
+        }
+
+    def button_adjustment(self):
+        source_location = self.location_id
+        destination_location = self.env['stock.location'].sudo().search(
+            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+
+        for line in self.ncp_line_ids:
+            if not source_location:
+                raise UserError(_("Please select location!"))
+
+            warehouse = self.location_id.warehouse_id
+
+            if self.ncp_type == 'frozen_straw':
+                if not line.lot_id:
+                    raise UserError(_("Please select a lot for straw products!"))
+
+                move_line_ids = [(0, 0, {
+                    'product_id': line.product_id.id,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id,
+                    'quantity': line.quantity,
+                    'lot_id': line.lot_id.id,
+                })]
+
+                picking_vals = {
+                    'move_line_ids': move_line_ids,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id,
+                    'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                        [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                        limit=1).id,
+                    'origin': self.name,
+                    'scheduled_date': fields.Date.context_today(self),
+                }
+
+                picking = self.env['stock.picking'].sudo().create(picking_vals)
+                picking.sudo().button_validate()
+                picking.ncp_id = self.id
+                self.picking_id = picking.id
+                move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
+                for move_line in move_lines:
+                    move_line.is_ncp_move = True
+
+            elif self.ncp_type == 'others':
+                move_lines = [(0, 0, {
+                    'name': line.product_id.name,
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.quantity,
+                    'quantity': line.quantity,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id
+                })]
+
+                picking_vals = {
+                    'move_ids_without_package': move_lines,
+                    'location_id': source_location.id,
+                    'location_dest_id': destination_location.id,
+                    'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                        [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                        limit=1).id,
+                    'origin': self.name,
+                    'scheduled_date': fields.Date.context_today(self),
+                }
+
+                picking = self.env['stock.picking'].sudo().create(picking_vals)
+                picking.sudo().button_validate()
+                picking.ncp_id = self.id
+                self.picking_id = picking.id
+                move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
+                for move_line in move_lines:
+                    move_line.is_ncp_move = True
+
+        self.is_adjusted = True
+
+    def action_view_ncp_picking(self):
+        self.ensure_one()
+        action = {
+            'name': _('Stock Picking'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'view_mode': 'tree,form',
+            'domain': [('ncp_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
+
+
+class NCPLine(models.Model):
+    _name = 'ncp.line'
+    _description = 'NCP Line'
+
+    name = fields.Char(string="Reference", readonly=True, copy=False)
+    ncp_id = fields.Many2one('ncp.ncp', string="NCP")
+    product_id = fields.Many2one('product.product', string="Product", help="Product of the NCP",
+                                 domain="[('id', 'in', product_domain_ids)]")
+    lot_id = fields.Many2one('stock.lot', string='Lot', domain="[('product_id', '=', product_id)]",
+                             help='Lot of the straw you want to select for NCP')
+    quantity = fields.Integer(string="Quantity", help="Quantity of the NCP")
+    uom_id = fields.Many2one('uom.uom', string="UoM", related="product_id.uom_id", help="UoM of the NCP")
+    remarks = fields.Text(string="Cause of NCP", help="Cause of the NCP")
+    product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
+
+    @api.depends('ncp_id.ncp_type')
+    def _compute_product_domain_ids(self):
+        for rec in self:
+            ncp_id = rec.ncp_id or self.env.context.get('default_ncp_id')
+
+            if ncp_id and ncp_id.ncp_type:
+                if ncp_id.ncp_type == 'frozen_straw':
+                    rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
+                elif ncp_id.ncp_type == 'others':
+                    rec.product_domain_ids = self.env['product.product'].sudo().search(
+                        [('is_eligible_jss', '=', False)])
+                else:
+                    rec.product_domain_ids = self.env['product.product'].sudo().search([])
+            else:
+                rec.product_domain_ids = self.env['product.product'].sudo().search([])
+
+
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    ncp_id = fields.Many2one('ncp.ncp', string="NCP")

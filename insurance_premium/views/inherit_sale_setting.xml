@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--    <record id="view_sales_settings_inherit_jss" model="ir.ui.view">-->
+    <!--        <field name="name">sale.config.settings.insurance</field>-->
+    <!--        <field name="model">res.config.settings</field>-->
+    <!--        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>-->
+    <!--        <field name="arch" type="xml">-->
+    <!--            <xpath expr="//div[hasclass('settings')]" position="inside">-->
+    <!--                <h2>Insurance Premium</h2>-->
+    <!--                <div class="row mt16 o_settings_container" id="connectors_setting_container">-->
+    <!--                    <div class="col-12 col-lg-6 o_setting_box" id="amazon_connector">-->
+    <!--                        <setting id="insurance_product_id" string="Insurance Premium" help="Set insurance premiums.">-->
+    <!--                            <field name="insurance_product_id"/>-->
+    <!--                        </setting>-->
+    <!--                        <setting id="insurance_product_id" string="Insurance Premium" help="Set insurance premiums.">-->
+    <!--                            <field name="insurance_product_id"/>-->
+    <!--                        </setting>-->
+    <!--                        <setting id="insurance_aisp_price" string="Insurance Premium Amount (AISP)"-->
+    <!--                                 help="Set the amount for the aisp insurance premium.">-->
+    <!--                            <field name="aisp_insurance_price"/>-->
+    <!--                        </setting>-->
+    <!--                        <setting id="insurance_brac_price" string="Insurance Premium Amount (BRAC)"-->
+    <!--                                 help="Set the amount for the brac insurance premium.">-->
+    <!--                            <field name="brac_insurance_price"/>-->
+    <!--                        </setting>-->
+    <!--                    </div>-->
+    <!--                </div>-->
+    <!--            </xpath>-->
+    <!--        </field>-->
+    <!--    </record>-->
+
+    <record id="view_sales_settings_inherit_insurance" model="ir.ui.view">
+        <field name="name">sale.config.settings.insurance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <block id="connectors_setting_container" position="after">
+                <block title="Insurance Premium" name="insurance_premium_setting_container">
+                    <setting id="insurance_product_id" string="Insurance Premium"
+                             help="Set insurance premiums.">
+                        <field name="insurance_product_id"/>
+                    </setting>
+                    <setting id="insurance_aisp_price" string="Insurance Premium Amount (AISP)"
+                             help="Set the amount for the aisp insurance premium.">
+                        <field name="aisp_insurance_price"/>
+                    </setting>
+                    <setting id="insurance_brac_price" string="Insurance Premium Amount (BRAC)"
+                             help="Set the amount for the brac insurance premium.">
+                        <field name="brac_insurance_price"/>
+                    </setting>
+                    <setting id="insurance_journal" string="Insurance Premium Journal"
+                             help="Set the journal for the brac insurance premium.">
+                        <field name="insurance_journal"/>
+                    </setting>
+                    <setting id="insurance_expense_account" string="Insurance Premium Expense Accouunt"
+                             help="Set the expense account for the brac insurance premium.">
+                        <field name="insurance_expense_account"/>
+                    </setting>
+
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

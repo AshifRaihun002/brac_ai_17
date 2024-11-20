@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="inherited_quality_check_form_view" model="ir.ui.view">
+        <field name="name">inherit.quality.check.form.view</field>
+        <field name="model">quality.check</field>
+        <field name="inherit_id" ref="quality_control.quality_check_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='do_fail'][2]" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@name='do_fail'][1]" position="attributes">
+                <attribute name="confirm">Are you sure want to Proceed?</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@name='do_pass'][1]" position="attributes">
+                <attribute name="confirm">Are you sure want to Proceed?</attribute>
+            </xpath>
+
+            <xpath expr="//header/button[@name='do_pass'][2]" position="attributes">
+                <attribute name="confirm">Are you sure want to Proceed?</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='measure_on']" position="after">
+                <field name="qc_type"/>
+                <field name="planning_qc_attachment" invisible="qc_type != 'planning_qc'"/>
+                <field name="planning_qc_result" invisible="qc_type != 'planning_qc'"/>
+                <field name="animal_id" invisible="qc_type == 'planning_qc'" readonly="1"/>
+                <field name="animal_name" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="bull_station_id" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="date_of_filling_sealing_qc" invisible="qc_type != 'filling_sealing_qc'" readonly="True"/>
+                <field name="processing_unit_expected_qty" invisible="qc_type != 'filling_sealing_qc'" readonly="True"/>
+                <field name="filling_qty" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="sealing_qty" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="printing_qty" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="fsp_total_loss" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="fsp_final_qty" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="remarks" invisible="qc_type != 'filling_sealing_qc'"/>
+                <field name="filling_qc_user_id" invisible="qc_type != 'filling_sealing_qc'"/>
+
+                <field name="qc_motility_qty" invisible="qc_type != 'motility_qc'"/>
+                <field name="qc_intensity_qty" invisible="qc_type != 'motility_qc'"/>
+                <field name="filling_sealing_qty_for_motility" invisible="qc_type != 'motility_qc'" readonly="True"/>
+                <field name="freezing_zone_damage_straw" invisible="qc_type != 'motility_qc'"/>
+                <field name="qc_related_straw_loss" invisible="qc_type != 'motility_qc'"/>
+                <field name="other_freezing_straw_loss" invisible="qc_type != 'motility_qc'"/>
+
+                <field name="straw_loss_qty" invisible="qc_type != 'motility_qc'"/>
+                <field name="straw_stored_qty" invisible="qc_type != 'motility_qc'"/>
+
+                <field name="breed_id" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_date" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="production_date" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_percentage" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_intensity" invisible="qc_type != 'post_thaw_motility'"/>
+
+                <field name="post_thaw_initial_qty" invisible="qc_type != 'post_thaw_motility'" readonly="True"/>
+                <field name="post_thaw_qc_loss" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_other_loss" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_total_loss" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_total_stored" invisible="qc_type != 'post_thaw_motility'"/>
+
+                <field name="post_thaw_user_id" invisible="qc_type != 'post_thaw_motility'"/>
+                <field name="post_thaw_remarks" invisible="qc_type != 'post_thaw_motility'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="inherited_quality_mrp_check_form_view_brac" model="ir.ui.view">
+        <field name="name">inherit.quality.map.check.form.view.brac</field>
+        <field name="model">quality.check</field>
+        <field name="inherit_id" ref="quality_mrp.quality_check_view_form_inherit_mrp"/>
+        <field name="arch" type="xml">
+            <field name="production_id" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </field>
+        </field>
+    </record>
+
+    <record id="inherited_quality_control_list_view_brac" model="ir.ui.view">
+        <field name="name">inherit.quality.control.list.view.brac</field>
+        <field name="model">quality.check</field>
+        <field name="inherit_id" ref="quality_control.quality_check_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="company_id" position="after">
+                <field name="qc_type"/>
+            </field>
+        </field>
+    </record>
+</odoo>

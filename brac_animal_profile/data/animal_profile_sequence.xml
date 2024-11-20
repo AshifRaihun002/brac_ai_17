@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_animal_profile" model="ir.sequence">
+            <field name="name">Animal Profile Sequence</field>
+            <field name="code">animal.profile</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_animal_profile_insitu" model="ir.sequence">
+            <field name="name">Calf Sequence</field>
+            <field name="code">animal.profile.calf</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_embryo_transfer" model="ir.sequence">
+            <field name="name">Embryo Transfer Sequence</field>
+            <field name="code">embryo.transfer</field>
+            <field name="prefix">ET-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_animal_culling" model="ir.sequence">
+            <field name="name">Animal Culling Sequence</field>
+            <field name="code">animal.culling</field>
+            <field name="prefix">CULL-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_animal_breeding" model="ir.sequence">
+            <field name="name">Animal Breeding Sequence</field>
+            <field name="code">animal.breeding</field>
+            <field name="prefix">BREEDING-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_name_approval" model="ir.sequence">
+            <field name="name">Name Approval Sequence</field>
+            <field name="code">name.approval</field>
+            <field name="prefix">NA-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_feed_planning" model="ir.sequence">
+            <field name="name">Feed Planning Sequence</field>
+            <field name="code">feed.planning</field>
+            <field name="prefix">PLAN-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_feed_delivery" model="ir.sequence">
+            <field name="name">Feed Delivery Sequence</field>
+            <field name="code">feed.delivery</field>
+            <field name="prefix">FD-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_milk_production" model="ir.sequence">
+            <field name="name">Milk Production Sequence</field>
+            <field name="code">milk.production</field>
+            <field name="prefix">MP-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem id="root_brac_animal_menu"
+              name="Animal Profile"
+              web_icon="brac_animal_profile,static/description/icon.png"
+              groups="brac_animal_profile.group_animal_profile_user_only_view"
+              sequence="30"/>
+
+    <menuitem id="root_brac_animal_configuration"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Configuration"
+              groups="brac_animal_profile.group_animal_configuration_user"
+              sequence="200"/>
+
+    <menuitem id="root_animal_health_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Health"
+              groups="brac_animal_profile.group_animal_health_user"
+              sequence="50"/>
+
+    <menuitem id="root_feeding_menu"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Feeding"
+              groups="brac_animal_profile.group_animal_feeding_user"
+              sequence="25"/>
+
+    <menuitem id="root_brac_animal_reporting"
+              parent="brac_animal_profile.root_brac_animal_menu"
+              name="Reporting"
+              groups="brac_animal_profile.group_animal_reporting_user"
+              sequence="195"/>
+</odoo>

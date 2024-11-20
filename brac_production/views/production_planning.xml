@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="production_planning_form" model="ir.ui.view">
+        <field name="name">production.planning.form</field>
+        <field name="model">production.planning</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="bull_station_id" options="{'no_create': True}"/>
+                            <field name="month"/>
+                            <field name="year"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Planning Lines" name="planning_tab">
+                            <field name="production_line_ids">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="group_id" domain="[('bull_station_id', '=', parent.bull_station_id)]"
+                                           options="{'no_create': True}"/>
+                                    <field name="breed_id" options="{'no_create': True}"/>
+                                    <field name="target"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="production_planning_tree" model="ir.ui.view">
+        <field name="name">production.planning.tree</field>
+        <field name="model">production.planning</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="bull_station_id"/>
+                <field name="month"/>
+                <field name="year"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_production_planning" model="ir.actions.act_window">
+        <field name="name">Production Planning</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">production.planning</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="production_planning_menu"
+              parent="mrp.menu_mrp_root"
+              action="action_production_planning"
+              name="Production Planning"
+              sequence="11"/>
+</odoo>

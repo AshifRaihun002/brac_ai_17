@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="roadmap_form_inherit" model="ir.ui.view">
+            <field name="name">asc.roadmap.form</field>
+            <field name="model">misl.roadmap</field>
+            <field name="inherit_id" ref="roadmap_conf.view_roadmap_conf_form"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='total_semen_straw']" position="after">
+                    <field name="asc_ids" widget="many2many_tags" string="Area Sales Center"/>
+                    <field name="asc_count" string="Number of ASC"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_thana_form" model="ir.ui.view">
+        <field name="name">thana.form</field>
+        <field name="model">misl.thana</field>
+        <field name="arch" type="xml">
+            <form string="Upazilla">
+                <sheet>
+                    <group>
+                        <field name="name" string="Thana Name"/>
+                        <field name="district_id" string="District"/>
+                        <field name="region_id" string="Region"/>
+                        <field name="roadmap_id" string="Roadmap"/>
+                        <field name="zone_id" string="Zone"/>
+                        <field name="asc_ids" widget="many2many_tags" string="Area Sales Center" readonly="1" force_save="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    </data>
+</odoo>

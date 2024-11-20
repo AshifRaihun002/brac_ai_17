@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_asset_wip,access_asset_wip,brac_fixed_asset.model_asset_wip,account.group_account_readonly,1,1,1,0
+brac_fixed_asset.access_asset_transfer,access_asset_transfer,brac_fixed_asset.model_asset_transfer,base.group_user,1,1,1,0

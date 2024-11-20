@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_transfer_distribution_line_tree" model="ir.ui.view">
+        <field name="name">transfer.distribution.line.tree</field>
+        <field name="model">transfer.distribution.line</field>
+        <field name="arch" type="xml">
+            <tree string="DA Distribution Lines" edit="0" delete="0" create="0">
+                <field name="transfer_id"/>
+                <field name="transfer_date"/>
+                <field name="product_id"/>
+                <field name="demand_quantity"/>
+                <field name="product_uom_id"/>
+                <field name="transfer_quantity"/>
+                <field name="asc_id" optional="hide"/>
+                <field name="zone_id" optional="hide"/>
+                <field name="region_id" optional="hide"/>
+                <field name="roadmap_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_distribution_line_da" model="ir.actions.act_window">
+        <field name="name">DA Distribution</field>
+        <field name="res_model">transfer.distribution.line</field>
+        <field name="domain">[('transfer_id.type', '=', 'semen_distribution'), ('transfer_id.semen_distribution_type',
+            '=', 'to_da')]
+        </field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="action_distribution_line_asc" model="ir.actions.act_window">
+        <field name="name">Field Distribution</field>
+        <field name="res_model">transfer.distribution.line</field>
+        <field name="domain">[('transfer_id.type', '=', 'semen_distribution'), ('transfer_id.semen_distribution_type',
+            '=', 'to_asc')]
+        </field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="action_ln2_distribution_line_to_da" model="ir.actions.act_window">
+        <field name="name">To DA</field>
+        <field name="res_model">transfer.distribution.line</field>
+        <field name="domain">[('transfer_id.type', '=', 'ln2_distribution'), ('transfer_id.ln2_distribution_type',
+            '=', 'to_da')]
+        </field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="action_ln2_distribution_line_to_asc" model="ir.actions.act_window">
+        <field name="name">To ASC</field>
+        <field name="res_model">transfer.distribution.line</field>
+        <field name="domain">[('transfer_id.type', '=', 'ln2_distribution'), ('transfer_id.ln2_distribution_type',
+            '=', 'to_asc')]
+        </field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="action_ln2_distribution_line_asc_to_aisp" model="ir.actions.act_window">
+        <field name="name">To AISP</field>
+        <field name="res_model">transfer.distribution.line</field>
+        <field name="domain">[('transfer_id.type', '=', 'ln2_distribution'), ('transfer_id.ln2_distribution_type',
+            '=', 'asc_to_aisp')]
+        </field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem id="menu_distribution_lines"
+              name="Semen Distribution Report"
+              parent="sales_requisition.menu_distribution"
+              groups="sales_requisition.group_distribution_report_semen"
+              sequence="40"/>
+
+    <menuitem id="menu_ln2_distribution_lines"
+              name="LN2 Distribution Report"
+              parent="sales_requisition.menu_distribution"
+              groups="sales_requisition.group_distribution_report_ln2"
+              sequence="50"/>
+
+    <menuitem id="menu_distribution_line_to_da"
+              name="DA Distribution"
+              parent="sales_requisition.menu_distribution_lines"
+              sequence="10"
+              action="action_distribution_line_da"/>
+
+<!--    <menuitem id="menu_distribution_line_to_asc"-->
+<!--              name="Field Distribution"-->
+<!--              parent="sales_requisition.menu_distribution_lines"-->
+<!--              sequence="20"-->
+<!--              action="action_distribution_line_asc"/>-->
+
+    <menuitem id="menu_ln2_distribution_line_to_da"
+              name="To DA"
+              parent="sales_requisition.menu_ln2_distribution_lines"
+              sequence="30"
+              action="action_ln2_distribution_line_to_da"/>
+
+    <menuitem id="menu_ln2_distribution_line_to_asc"
+              name="To ASC"
+              parent="sales_requisition.menu_ln2_distribution_lines"
+              sequence="40"
+              action="action_ln2_distribution_line_to_asc"/>
+
+<!--    <menuitem id="menu_ln2_distribution_line_asc_to_aisp"-->
+<!--              name="To AISP"-->
+<!--              parent="sales_requisition.menu_ln2_distribution_lines"-->
+<!--              sequence="40"-->
+<!--              action="action_ln2_distribution_line_asc_to_aisp"/>-->
+</odoo>

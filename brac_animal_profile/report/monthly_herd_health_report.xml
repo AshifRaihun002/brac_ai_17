@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <template id="report_brac_animal_monthly_herd_health">
+            <t t-call="web.html_container">
+                <t t-call="brac_animal_profile.brac_animal_external_layout">
+                    <style>
+                        .page{
+                        font-size: 11pt;
+                        }
+                        .anim_name, .disease_name{
+                        min-width: 140px;
+                        }
+                    </style>
+                    <div class="page">
+                        <div class="row mb-5">
+                            <div class="col-12 text-center">
+                                <h1 style="color: #ff169d; font-weight:bold">Monthly Herd Health Report</h1>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-4">
+                                <span style="color: #ff169d;">Monthly Herd Health Report For the Month of:</span>
+                                <span style="color: #ff169d;" t-if="docs" t-esc="docs[0].date_start.strftime('%B')"/>
+
+                                <br/>
+                                <t t-if="docs">
+                                    <div class="bull-Station-name-and-address">
+                                        <p>
+                                            <span style="color: #ff169d;">
+                                                Name of Bull Station:
+                                                <t t-esc="docs[0].animal_id.bull_station_id.name"/>
+                                            </span>
+                                            <br/>
+                                        </p>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <div class="col-4">
+                                <p>
+                                    <!--                                    <span style="color: #ff169d;">Project Name</span>-->
+                                    <!--                                    <br/>-->
+                                    <!--                                    <t t-if="docs">-->
+                                    <!--                                        <t t-esc="docs[0].sale_id.project_name"/>-->
+                                    <!--                                    </t>-->
+                                </p>
+
+                            </div>
+
+                            <div class="col-2" style="color:#ff169d">
+                                <span>Herd Health Reporting Date</span>
+                                <br/>
+                            </div>
+
+                            <div class="col-2">
+                                <span>
+                                    <t t-if="docs">
+                                        <t t-esc="docs[0].date_end"/>
+                                    </t>
+                                </span>
+                                <br/>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <table t-attf-style="border-color: black; color: black; border: none;"
+                                       class="table table-bordered table-sm text-center">
+                                    <thead style="color: #ff169d;" class="font-weight-bold">
+                                        <tr>
+                                            <th>Sl. No.</th>
+                                            <th>Sick Animal Name &amp; Id</th>
+                                            <th>Type/name of Diseases</th>
+                                            <th>Prognosis</th>
+                                            <th>Remarks</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <t t-foreach="docs" t-as="herds">
+                                                <!--                                                <t t-set="product_description"-->
+                                                <!--                                                   t-value="invoice_line.get_product_description()"/>-->
+                                                <tr>
+                                                    <td>
+                                                        <span t-esc="herds_index+1"/>
+                                                    </td>
+                                                    <td class="anim_name">
+                                                        <span t-field="herds.animal_id.name"/>
+                                                    </td>
+                                                    <td class="disease_name">
+                                                        <span t-field="herds.findings"/>
+                                                    </td>
+
+                                                    <td class="disease_name">
+                                                        <span t-field="herds.prognosis"/>
+                                                    </td>
+                                                    <td>
+                                                        <span t-field="herds.remarks"/>
+                                                    </td>
+
+                                                </tr>
+
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <p>
+                                    <strong>Terms and Conditions</strong>
+                                </p>
+                                <p>
+                                    <t t-if="docs">
+                                        <div class="terms-and-conditions">
+                                            <p>
+                                                <!--                                                <t t-esc="docs[0].narration"/>-->
+                                            </p>
+                                        </div>
+                                    </t>
+                                </p>
+                            </div>
+
+                            <div class="col-6" style="text-align: right;">
+                                <p>
+                                    <strong>Herd Health Report Printed By</strong>
+                                </p>
+                                <p>
+                                    <span t-esc="user.name"/>
+                                </p>
+                                <p>
+                                    <span t-esc="user.phone"/>
+                                </p>
+                                <p>
+                                    <span t-esc="user.email"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="row text-center">
+                            <div class="col-12">
+                                <h5>Original Copy</h5>
+                                <p>This is a computer generated document. It requires no signature</p>
+                            </div>
+
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+        <template id="brac_animal_external_layout">
+            <t t-if="not o" t-set="o" t-value="doc"/>
+
+            <t t-if="not company">
+                <!-- Multicompany -->
+                <t t-if="company_id">
+                    <t t-set="company" t-value="company_id"/>
+                </t>
+                <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                    <t t-set="company" t-value="o.company_id.sudo()"/>
+                </t>
+                <t t-else="else">
+                    <t t-set="company" t-value="res_company"/>
+                </t>
+            </t>
+
+            <!--            <t t-if="company.external_report_layout_id" t-call="{{company.external_report_layout_id.sudo().key}}">-->
+            <!--                <t t-out="0"/>-->
+            <!--            </t>-->
+            <t t-call="brac_animal_profile.brac_animal_external_layout_standard">
+                <t t-out="0"/>
+            </t>
+
+        </template>
+
+        <template id="brac_animal_external_layout_standard">
+            <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+                <div class="row">
+                    <div class="col-3 mb4">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 100px;"
+                             alt="Logo"/>
+                    </div>
+                    <div t-if="company.logo or company.report_header" class="col-9 zero_min_height text-end">
+                        <div name="company_address">
+                            <ul class="list-unstyled">
+                                <li t-if="company.is_company_details_empty">
+                                    <t t-esc="company.partner_id"
+                                       t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": true}'/>
+                                </li>
+                                <li t-else="">
+                                    <t t-esc="company.company_details"/>
+                                </li>
+                                <li t-if="forced_vat">
+                                    <t t-esc="company.country_id.vat_label or 'Tax ID'"/>:
+                                    <span t-esc="forced_vat"/>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+                 t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+                 t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+                 t-att-data-oe-lang="o and o.env.context.get('lang')">
+                <div class="pt-2">
+                    <!-- This div ensures that the address is not cropped by the header. -->
+                    <t t-call="web.address_layout"/>
+                </div>
+                <t t-out="0"/>
+            </div>
+
+            <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+                <div class="text-center" style="border-top: 1px solid black;">
+                    <ul class="list-inline mb4">
+                        <div t-field="company.report_footer"/>
+                    </ul>
+
+                    <div t-if="report_type == 'pdf'" class="text-muted">
+                        Page:
+                        <span class="page"/>
+                        /
+                        <span class="topage"/>
+                    </div>
+                    <div t-if="report_type == 'pdf' and display_name_in_footer" class="text-muted">
+                        <span t-field="o.name"/>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <record id="action_brac_animal_herd_health_report" model="ir.actions.report">
+            <field name="name">Monthly Herd Health Report</field>
+            <field name="model">disease.history</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">brac_animal_profile.report_brac_animal_monthly_herd_health</field>
+            <field name="report_file">brac_animal_profile.report_brac_animal_monthly_herd_health</field>
+            <field name="binding_model_id" ref="model_disease_history"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

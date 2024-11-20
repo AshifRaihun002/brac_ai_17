@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crossovered_budget_account_head_form_view" model="ir.ui.view">
+        <field name="name">crossovered.budget.account.head.form</field>
+        <field name="model">crossovered.budget.account.head</field>
+        <field name="arch" type="xml">
+            <form string="Budget Account Head">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="budget_type" readonly="False"/>
+                        <field name="account_head_name" invisible="budget_type != 'budget_profitloss'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="crossovered_budget_account_head_tree_view" model="ir.ui.view">
+        <field name="name">crossovered.budget.account.head.tree</field>
+        <field name="model">crossovered.budget.account.head</field>
+        <field name="arch" type="xml">
+            <tree string="Budget Account Head">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="budget_type" readonly="False"/>
+                <field name="account_head_name" required="1" invisible="budget_type != 'budget_profitloss'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="crossovered_budget_account_head_search_view" model="ir.ui.view">
+        <field name="name">crossovered.budget.account.head.search</field>
+        <field name="model">crossovered.budget.account.head</field>
+        <field name="arch" type="xml">
+            <search string="Budget Account Head">
+                <group expand="1" string="Group By">
+                    <filter string="Code" name="code" domain="[]" context="{'group_by':'code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="crossovered_budget_account_head_act_window" model="ir.actions.act_window">
+        <field name="name">Budget Account Head</field>
+        <field name="res_model">crossovered.budget.account.head</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_profit_loss" model="ir.actions.act_window">
+        <field name="name">Profit Loss Budget</field>
+        <field name="res_model">crossovered.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('budget_type', '=', 'budget_profitloss')]</field>
+        <field name="context">{'default_budget_type': 'budget_profitloss'}</field>
+    </record>
+
+    <record id="action_capex_budget" model="ir.actions.act_window">
+        <field name="name">CAPEX Budget</field>
+        <field name="res_model">crossovered.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('budget_type', '=', 'budget_capex')]</field>
+        <field name="context">{'default_budget_type': 'budget_capex'}</field>
+    </record>
+
+    <record id="action_opex_budget" model="ir.actions.act_window">
+        <field name="name">Opex Budget</field>
+        <field name="res_model">crossovered.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('budget_type', '=', 'budget_opex')]</field>
+        <field name="context">{'default_budget_type': 'budget_opex'}</field>
+    </record>
+
+</odoo>

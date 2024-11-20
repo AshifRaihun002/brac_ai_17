@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_sales_settings_inherit_incentive" model="ir.ui.view">
+            <field name="name">sale.config.settings.incentive</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="sale.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <block id="connectors_setting_container" position="after">
+                    <block title="Incentive Configuration" name="incentive_setting_container">
+                        <setting id="incentive_sales_quantity" string="Minimum Sales Number for incentive"
+                                 help="Set the minimum number sales required for Incentive eligibility.">
+                            <field name="minimum_sales_quantity"/>
+                        </setting>
+                        <setting id="incentive_rule" string="Incentive Rule"
+                                 help="Incentive rule configured for slab ">
+                            <field name="incentive_rule_id"/>
+                        </setting>
+                        <setting id="incentive_journal" string="Incentive Journal"
+                                 help="journal associated with Incentive configuration.">
+                            <field name="incentive_journal"/>
+                        </setting>
+                        <setting id="incentive_expense_account" string="Incentive Debit Account"
+                                 help="Expense account for Incentive Management">
+                            <field name="incentive_expense_account"/>
+                        </setting>
+                    </block>
+                </block>
+            </field>
+        </record>
+    </data>
+</odoo>

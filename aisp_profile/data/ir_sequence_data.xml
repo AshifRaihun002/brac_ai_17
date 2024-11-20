@@ -1,0 +1,10 @@
+<odoo>
+    <data noupdate="1">
+        <record id="seq_aisp" model="ir.sequence">
+            <field name="name">AISP</field>
+            <field name="code">aisp.sequence</field>
+            <field name="prefix">AISP-</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+</odoo>

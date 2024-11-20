@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="seq_ncp" model="ir.sequence">
+            <field name="name">NCP Sequence</field>
+            <field name="code">ncp.ncp</field>
+            <field name="prefix">NCP-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="raw_material_sequence" model="ir.sequence">
+            <field name="name">Raw Material Sequence</field>
+            <field name="code">raw.material.adjustment</field>
+            <field name="prefix">RMA-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="semen_adjustment_sequence" model="ir.sequence">
+            <field name="name">Semen Adjustment Sequence</field>
+            <field name="code">semen.adjustment</field>
+            <field name="prefix">SA-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

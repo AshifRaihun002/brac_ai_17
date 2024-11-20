@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <!-- Tree View -->
+        <record id="view_request_for_quotation_tree" model="ir.ui.view">
+            <field name="name">request.for.quotation.tree</field>
+            <field name="model">request.for.quotation</field>
+            <field name="arch" type="xml">
+                <tree string="Requests for Quotation">
+                    <field name="name"/>
+                    <field name="initiator"/>
+                    <field name="purchase_type"/>
+                    <field name="department_name"/>
+                    <field name="requisition_date"/>
+                    <field name="state"/>
+                    <field name="procurement_method"/>
+                    <field name="company_id" widget="many2one"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="view_request_for_quotation_form" model="ir.ui.view">
+            <field name="name">request.for.quotation.form</field>
+            <field name="model">request.for.quotation</field>
+            <field name="arch" type="xml">
+                <form string="Request for Quotation" readonly="state in ('done', 'cancel', 'closed')">
+                    <header>
+                        <field name="stage_id"
+                               widget="statusbar"/>
+                        <button string="Approve"
+                                name="approve_rfq"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="state in ('draft', 'done','cancel', 'closed') or not is_user_approver"
+                                groups="brac_procurement.group_rfq_manager"/>
+
+                        <button string="Confirm" name="confirm" type="object" class="oe_highlight"
+                                invisible="state in ('approval_pending','done', 'cancel', 'closed')"
+                                groups="brac_procurement.group_rfq_request"
+                                confirm="Are you sure you want to confirm this RFQ?"/>
+                        <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
+                                invisible="state in ('draft', 'done', 'cancel', 'closed') or not is_user_approver"
+                                groups="brac_procurement.group_rfq_manager"/>
+                        <button string="Send Mail" name="action_send_rfq_email" type="object" class="oe_highlight"
+                                groups="brac_procurement.group_rfq_manager" invisible="state in ('draft','approval_pending','cancel')"/>
+
+                        <button string="Cancel"
+                                invisible="state in ('done','cancel', 'closed') or not is_user_approver"
+                                name="action_approval_cancel"
+                                type="object"
+                                class="oe_highlight btn-warning" groups="brac_procurement.group_rfq_manager"
+                                confirm="Are you sure you want to cancel this RFQ?"/>
+                        <button name="review_rfq"
+                                string="Review"
+                                type="object"
+                                class="btn btn-warning"
+                                invisible="state not in ('done') or not is_user_approver"
+                                groups="brac_procurement.group_rfq_manager"/>
+
+                        <field name="state" widget="statusbar"
+                               statusbar_visible="draft,approval_pending,receive,done" readonly="1"/>
+                        <button string="Time Extention" name="time_extension_wizard" type="object" class="oe_highlight"
+                                invisible="state in ('cancel','draft','approval_pending', 'closed')"
+                                groups="brac_procurement.group_rfq_manager"/>
+                    </header>
+                    <sheet readonly="state == 'done'" force_save="1">
+                        <group readonly="state in ('done', 'cancel', 'closed')">
+                            <field name="name"/>
+                            <field name="initiator"/>
+                            <field name="is_review" invisible="1"/>
+                            <field name="purchase_type" widget="radio" readonly="true" force_save="1"/>
+                            <field name="is_user_approver" invisible="1"/>
+                            <field name="department_name" readonly="true" force_save="1"/>
+                            <field name="procurement_id" readonly="1"/>
+                            <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
+                        </group>
+                        <group>
+                            <field name="req_ids" widget="many2many_tags"/>
+                        </group>
+
+                        <group readonly="state in ('done', 'cancel', 'closed')">
+                            <field name="requisition_date" readonly="true"/>
+                            <field name="procurement_method" readonly="true" force_save="1"/>
+                        </group>
+                        <group readonly="state in ('done', 'cancel', 'closed')">
+                            <field name="remarks" readonly="state in ('done', 'cancel', 'closed')"/>
+                            <field name="subject" readonly="state in ('done', 'cancel', 'closed')"/>
+                            <field name="body" readonly="state in ('done', 'cancel', 'closed')"/>
+                            <field name="copy_from_requisition" readonly="state in ('done', 'cancel', 'closed')"/>
+                        </group>
+                        <notebook>
+                            <page string="RFQ Lines">
+                                <field name="line_ids" widget="section_and_note_one2many" readonly="state in ('done','close','cancel') or (state == 'approval_pending' and not is_user_approver)">
+                                    <tree editable="bottom" create="true" edit="true" delete="false">
+                                        <field name="rfq_id" column_invisible="True"/>
+                                        <field name="lot_number" readonly="1" force_save="1"/>
+                                        <field name="budget_code" column_invisible="1"/>
+                                        <field name="product_id" readonly="1" force_save="1"/>
+                                        <field name="specification"
+                                               readonly="parent.state in ('draft','done','close','cancel') or parent.is_review != True"
+                                               force_save="1"/>
+                                        <field name="product_uom_qty" readonly="1" force_save="1"/>
+                                        <field name="selected_qty" optional="hide" readonly="1" force_save="1"/>
+                                        <field name="remaining_qty" optional="hide" readonly="1" force_save="1"/>
+                                        <field name="price_unit" readonly="1" force_save="1"/>
+                                        <field name="uom_id" readonly="1" force_save="1"/>
+                                        <field name="remarks" readonly="1" force_save="1"/>
+                                        <field name="subtotal" readonly="1" force_save="1"/>
+                                        <field name="requisition_id" readonly="1" force_save="1"/>
+                                        <field name="requisition_line_id" column_invisible="1"/>
+                                        <field name="state" column_invisible="True"/>
+                                        <button name="delivery_schedule_wizard" string="Delivery Schedule" type="object"
+                                                icon="fa-building"
+                                                invisible="parent.copy_from_requisition != False or (parent.state =='approval_pending' and not parent.is_user_approver)"/>
+                                    </tree>
+                                    <form>
+                                        <group>
+                                            <field name="budget_code"/>
+                                            <field name="product_id"/>
+                                            <field name="specification"/>
+                                            <field name="product_uom_qty"/>
+                                            <field name="price_unit"/>
+                                            <field name="uom_id"/>
+                                            <field name="remarks"/>
+                                            <field name="subtotal" readonly="1"/>
+                                        </group>
+                                        <notebook>
+                                            <page string="Chatter">
+                                                <field name="message_follower_ids" widget="many2many_tags"/>
+                                                <field name="message_ids" widget="mail_thread"
+                                                       options="{'disable_message_subtypes': ['mail.mt_note']}"/>
+                                            </page>
+                                        </notebook>
+                                    </form>
+                                </field>
+
+                            </page>
+                            <page string="Delivery Schedule">
+                                <field name="delivery_schedule_ids"
+                                       readonly="state in ('done', 'cancel', 'closed') or (state =='approval_pending' and not is_user_approver)"
+                                       force_save="1">
+                                    <tree create="false">
+                                        <field name="product_id"/>
+                                        <field name="rfq_line_id" column_invisible="1"/>
+                                        <field name="assign_person"/>
+                                        <field name="assigned_date" column_invisible="1"/>
+                                        <field name="accepted_date" column_invisible="1"/>
+                                        <field name="delivery_qty"/>
+                                        <field name="uom_id" required="1"/>
+                                        <field name="receive_date" required="1"/>
+                                        <field name="delivery_place" required="1"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Approval History">
+                                <field name="rfq_approval_history_ids" readonly="1">
+                                    <tree create="false" edit="true" delete="false">
+                                        <field name="date"/>
+                                        <!-- <field name="from_stage"/>-->
+                                        <field name="stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="action_type"/>
+                                        <field name="note"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="RFQ Evaluation Criteria">
+                                <!--                                <label for="default_evaluation_criteria_ids"/>-->
+                                <group>
+                                    <field name="per_security" widget="boolean_toggle"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="default_evaluation_criteria_ids" widget="many2many_checkboxes"
+                                           string="Default Evaluation Criteria"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="additional_evaluation_criteria_ids"
+                                           readonly="state in ('done', 'cancel', 'closed')">
+                                        <tree string="Evaluation Criteria" editable="bottom">
+                                            <field name="name"/>
+                                            <field name="evaluation_type"/>
+                                        </tree>
+                                    </field>
+                                    <field name="per_security_doc" invisible="not per_security"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                </group>
+
+                            </page>
+                            <page string="Tender Submission Criteria">
+                                <group>
+                                    <field name="default_tender_criteria_ids"
+                                           widget="many2many_checkboxes" string="Default Tender Submission Criteria"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="brac_tender_submission_id"
+                                           readonly="state in ('done', 'cancel', 'closed')">
+                                        <tree string="Tender Submission Criteria" editable="bottom">
+                                            <field name="name"/>
+                                            <field name="tender_submission_type"/>
+                                        </tree>
+                                    </field>
+                                </group>
+                            </page>
+
+                            <page string="Tender Template">
+                                <group>
+                                    <field name="brac_tender_template_id"
+                                           options="{'no_create': False, 'no_open': False}" widget=""
+                                           domain="[('tender_template_type', '=', procurement_method)]"
+                                           readonly="state in ('done', 'cancel', 'closed')"
+                                    />
+                                    <field name="tender_type" invisible="1"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="tender_doc" readonly="state in ('done', 'cancel', 'closed')"/>
+                                </group>
+
+                            </page>
+
+                            <page string="Tender Submission Dates">
+
+                                <group>
+                                    <field name="tender_submission_date" widget="date"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="tender_opening_date" options="{'no_create': False, 'no_open': False}"
+                                           widget="date" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="submission_place" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="opening_place" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"
+                                           widget="boolean_toggle" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <label for="offer_validity_date" string="Offer Validity Days"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <div>
+                                        <field name="offer_validity_date" style="width: 3rem;"
+                                               readonly="state in ('done', 'cancel', 'closed')"/>
+                                        <field name="period_type" class="oe_inline"
+                                               readonly="state in ('done', 'cancel', 'closed')"/>
+                                    </div>
+                                </group>
+
+
+                            </page>
+                            <page string="Tender Documents Fees and Security Money">
+
+                                <group>
+                                    <field name="tender_doc_fees_money"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="tender_security_amount"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="advance_amount" readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="tender_see_amount"
+                                           class="oe_inline" widget="percentage"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <!--<field name="is_alternative_offer" options="{'no_create': False, 'no_open': False}"/>-->
+                                </group>
+
+                            </page>
+                            <page string="Terms And Condition">
+                                <group>
+                                    <field name="terms_condition_id" widget="many2one"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="company_id" widget="many2one"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="description" widget="html"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                </group>
+                            </page>
+
+                            <page string="Award Notification Template"
+                                  invisible="procurement_method not in ('ltm', 'otm')">
+                                <group>
+                                    <field name="is_noal" readonly="state in ('done', 'cancel', 'closed')"
+                                           widget="boolean_toggle"/>
+                                    <field name="noal_template_id" widget="many2one" invisible="is_noal == 0"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="noal_template" widget="html"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                </group>
+                            </page>
+
+                            <page string="Performance Security" invisible="procurement_method not in ('ltm', 'otm')">
+                                <group>
+                                    <field name="performance_template_id" widget="many2one"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                    <field name="security_description" widget="html"
+                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                </group>
+                            </page>
+                            <page string="Tender Committee Formation Information">
+                                <field name="tender_committee_id" readonly="state in ('done', 'cancel', 'closed')">
+                                    <tree editable="bottom">
+                                        <field name="member_type"/>
+                                        <field name="request_type"/>
+                                        <field name="committee_type"/>
+                                        <field name="employee_id" widget="many2one"/>
+                                        <!--                                        <field name="approver" widget="many2one"/>-->
+                                        <field name="com_email" widget="email"/>
+                                        refq_time_ext_id
+                                        <field name="com_contract" widget="phone"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids" widget="mail_thread"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Search View -->
+        <record id="view_request_for_quotation_search" model="ir.ui.view">
+            <field name="name">request.for.quotation.search</field>
+            <field name="model">request.for.quotation</field>
+            <field name="arch" type="xml">
+                <search string="Search Requests for Quotation">
+                    <field name="name"/>
+                    <field name="initiator"/>
+                    <field name="purchase_type"/>
+                    <field name="department_name"/>
+                    <field name="requisition_date"/>
+                    <field name="state"/>
+                    <field name="procurement_method"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_request_for_quotation" model="ir.actions.act_window">
+            <field name="name">Requests for Quotation</field>
+            <field name="res_model">request.for.quotation</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <record id="action_rfq_approval" model="ir.actions.act_window">
+            <field name="name">RFQ Approval</field>
+            <field name="res_model">approval.config</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{'default_approval_type': 'rfq','default_has_employee_id': 1}</field>
+            <field name="domain">[('approval_type', '=', 'rfq')]</field>
+        </record>
+
+        <!-- Menu Item -->
+        <!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
+        <menuitem id="menu_request_for_quotation" name="Requests for Quotation"
+                  parent="brac_procurement.menu_procurement"
+                  action="action_request_for_quotation" sequence="15"/>
+
+        <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
+
+        <!-- Submenu for RFQ Approval Config under Configuration -->
+        <!--        <menuitem id="menu_rfq_approval_config" name="RFQ Approval Config" parent="purchase.menu_purchase_config"-->
+        <!--                  action="action_rfq_approval" sequence="13"/>-->
+    </data>
+</odoo>

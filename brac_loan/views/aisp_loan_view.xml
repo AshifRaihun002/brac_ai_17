@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="view_aisp_loan_form" model="ir.ui.view">
+            <field name="name">aisp.loan.form</field>
+            <field name="model">aisp.loan</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="is_approved" invisible="1"/>
+                        <button name="action_approve_stage" type="object" string="Approve"
+                                class="btn-success" invisible="is_approved == True"/>
+                        <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                                invisible="is_approved == True or state in ('draft','cancel')"/>
+
+                        <field name="state" widget="statusbar"/>
+                        <field name="approval_stage_id" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <h1>
+                                <field name="name" class="oe_inline"/>
+                            </h1>
+                        </group>
+
+                        <group>
+                            <group name="aisp_info" string="AISP Information">
+                                <field name="aisp_id" readonly="state in ('approved', 'cancelled') or requisition_id != False"/>
+                                <field name="aisp_brac_id"/>
+                                <field name="asc_id" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="id_no"/>
+                                <field name="fathers_name"/>
+                                <field name="mothers_name"/>
+                                <field name="mobile"/>
+                                <field name="nid_no"/>
+                                <field name="union_id"/>
+                                <field name="thana_id"/>
+                                <field name="district_id"/>
+<!--                                <field name="division_id"/>-->
+                                <field name="aisp_emp_type" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="is_settled"/>
+                            </group>
+                            <group name="loan_info" string="Loan Information">
+                                <field name="requisition_id" invisible="requisition_id == False"/>
+                                <field name="package_price_total"/>
+                                <field name="advance_deposit"/>
+                                <field name="total_advance_remaining"/>
+                                <field name="loan_amount" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="installment_amount"/>
+                                <field name="paid_amount"/>
+                                <field name="remaining_amount"/>
+                                <field name="loan_purpose" required="1" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="date" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="installment_qty" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="installment_category" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="due_day" readonly="state in ('approved', 'cancelled')"/>
+                                <field name="sale_order_id" invisible="sale_order_id == False"/>
+                                <field name="invoice_id"/>
+                            </group>
+                        </group>
+
+                        <group class="mt-3">
+                            <field name="is_approved" invisible="1"/>
+                            <button name="button_installment" type="object" string="Generate Installment"
+
+                                    class="btn-outline-success" invisible="state in ('approved', 'cancelled')"/>
+                        </group>
+
+                        <notebook class="mt-4">
+                            <page id="loan_tab_product" string="Product Details">
+                                <field name="order_line_ids" readonly="requisition_id != False">
+                                    <tree editable="bottom">
+                                        <field name="product_id"/>
+                                        <field name="product_uom_id"/>
+                                        <field name="product_qty"/>
+                                        <field name="price_unit"/>
+                                        <field name="price_subtotal"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <page id="installment" string="Installment">
+                                <field name="installment_line_ids" readonly="1">
+                                    <tree editable="bottom" decoration-success="status == 'paid'"
+                                          decoration-danger="status == 'due'" decoration-info="status == 'draft'">
+                                        <field name="name"/>
+                                        <field name="from_date"/>
+                                        <field name="due_date"/>
+                                        <field name="payment_date"/>
+                                        <field name="amount"/>
+                                        <field name="status"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <page id="others" string="Others">
+                                <group>
+                                    <field name="extra_description"/>
+                                </group>
+                            </page>
+                            <page name="approval_history" string="Approval History">
+                                <field name="approval_history_line_ids" readonly="1">
+                                    <tree create="false" delete="false" edit="false">
+                                        <field name="date"/>
+                                        <field name="from_stage_id"/>
+                                        <field name="to_stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="notes"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+
+        <record id="view_aisp_loan_tree" model="ir.ui.view">
+            <field name="name">aisp.loan.tree</field>
+            <field name="model">aisp.loan</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="aisp_id"/>
+                    <field name="aisp_brac_id"/>
+                    <field name="id_no"/>
+                    <field name="fathers_name" optional="hide"/>
+                    <field name="mothers_name" optional="hide"/>
+                    <field name="mobile"/>
+                    <field name="nid_no"/>
+                    <field name="aisp_emp_type"/>
+                    <field name="package_price_total"/>
+                    <field name="loan_amount"/>
+                    <field name="advance_deposit"/>
+                    <field name="state" decoration-success="state == 'rsm'"
+                           decoration-info="state == 'asm'"
+                           widget="badge"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_aisp_loan" model="ir.actions.act_window">
+            <field name="name">AISP Loan</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">aisp.loan</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+
+        <menuitem id="aisp_loan"
+                  name="AISP Loan"
+                  parent="aisp_profile.root_aisp_profile_menu"
+                  action="action_aisp_loan"
+                  sequence="20"/>
+    </data>
+</odoo>

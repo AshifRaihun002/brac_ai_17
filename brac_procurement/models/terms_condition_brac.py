@@ -1,0 +1,91 @@
+from odoo import api, fields, models, _
+from datetime import datetime
+
+
+class BracTermsCondition(models.Model):
+    _name = 'brac.terms.condition'
+    _inherit = ['mail.thread']
+    _description = 'Brac Terms And Condition'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    subject = fields.Char(string='Report Subject')
+    body = fields.Text(string='Report body')
+    assign_user_id = fields.Many2many('hr.employee', string='Assign Employee')
+    brac_terms_condition = fields.Html(
+        'Terms And Conditions',
+        help="This field is used to set company terms and conditions",
+        store=True
+    )
+    terms_type = fields.Selection(
+        [
+            ('quotation_method', 'Quotation Method'),
+            ('framework_purchase', 'Framework Purchase'),
+            ('direct_purchase', 'Direct Purchase'),
+            ('ltm', 'LTM'),
+            ('dp-ss', 'DP-SS'),
+            ('otm', 'OTM'),
+        ],
+        default='ltm', string="Term And Condition Type", required=True
+    )
+
+
+class PerformanceSecurityTemplate(models.Model):
+    _name = 'performance.security.template'
+    _inherit = ['mail.thread']
+    _description = 'Brac Performance Security Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    performace_security_template = fields.Html(
+        'Performance Security Template',
+        help="This field is used to set Performance Security Template",
+        store=True
+    )
+
+
+class Frameworktemplate(models.Model):
+    _name = 'framework.template'
+    _inherit = ['mail.thread']
+    _description = 'Brac Framework Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    framework_template = fields.Html(
+        'Framework Template',
+        help="This field is used to set Framework Template",
+        store=True
+    )
+
+
+class PurchaseTermstemplate(models.Model):
+    _name = 'po.terms.condition'
+    _inherit = ['mail.thread']
+    _description = 'Purchase Terms And Condition Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    purchase_terms_condition = fields.Html(
+        'Purchase Terms & Condition',
+        help="This field is used to set Purchase Order Template",
+        store=True
+    )
+
+
+class SingleSourcetemplate(models.Model):
+    _name = 'ssdp.template'
+    _inherit = ['mail.thread']
+    _description = 'Single Source Template'
+
+    name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
+    company_id = fields.Many2one('res.company', string='Select Company')
+    single_source_template = fields.Html(
+        'Single Source Template',
+        help="This field is used to single source Template",
+        store=True
+    )
+    justification_document = fields.Html(
+        'Single Source Justification Documents',
+        help="This field is used to Justification Template",
+        store=True
+    )

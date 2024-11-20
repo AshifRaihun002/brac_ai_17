@@ -1,0 +1,79 @@
+from odoo import models, fields, api, _
+from datetime import timedelta
+
+from odoo.exceptions import ValidationError
+
+
+class InheritAccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    is_jss_line = fields.Boolean(string='Is a JSS Line', default=False)
+
+
+class InheritAccountMove(models.Model):
+    _inherit = 'account.move'
+    jss_move_id = fields.Many2one('account.move', string='JSS Journal Entry')
+
+    def _check_has_jss_line(self):
+        for record in self:
+            for line in record.line_ids:
+                if line.is_jss_line:
+                    jss_journal = self.env['ir.config_parameter'].sudo().get_param('joint_saving_scheme.jss_journal')
+                    expense_account = self.env['ir.config_parameter'].sudo().get_param(
+                        'joint_saving_scheme.jss_expense_account')
+                    if not (jss_journal and expense_account):
+                        raise ValidationError(
+                            "Please set the JSS Journal and Expense Account in the JSS Configuration.")
+                    # Journal Entry for Customer's Account
+                    if len(line.sale_line_ids) == 1:
+                        jss_move = self.env['account.move'].sudo().create({
+                            'move_type': 'entry',
+                            'ref': 'JSS-' + line.move_name  + '-' + line.move_id.partner_id.display_name,
+                            'journal_id': int(jss_journal),
+                            'line_ids': [(0, 0, {
+                                'name': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
+                                'account_id': record.partner_id.property_account_payable_id.id,
+                                'credit': line.sale_line_ids.order_id.brac_contribution_jss,
+                                'partner_id': line.partner_id.id,
+                                'debit': 0,
+                            }), (0, 0, {
+                                'name': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
+                                'account_id': int(expense_account),
+                                'debit': line.sale_line_ids.order_id.brac_contribution_jss,
+                                'credit': 0,
+                            }),
+                                 (0, 0, {
+                                     'name': 'JSS-' + line.move_name + line.move_id.partner_id.display_name,
+                                     'account_id': line.account_id.id,
+                                     'debit': line.price_subtotal,
+                                     'credit': 0,
+                                 }),
+                                 (0, 0, {
+                                     'name': 'JSS-' + line.move_name + line.move_id.partner_id.display_name,
+                                     'partner_id': line.partner_id.id,
+                                     'account_id': record.partner_id.property_account_payable_id.id,
+                                     'debit': 0,
+                                     'credit': line.price_subtotal,
+                                 })
+                                 ],
+                        })
+                        record.jss_move_id = jss_move.id
+                        jss_move.action_post()
+
+    def action_post(self):
+        res = super().action_post()
+        self._check_has_jss_line()
+        return res
+
+    def action_view_jss_journals(self):
+        # jss_journal = self.env['ir.config_parameter'].sudo().get_param('joint_saving_scheme.jss_journal')
+        # journals = self.env['account.move'].search(
+        #     [('move_type', '=', 'entry'), ('journal_id', '=', int(jss_journal)), ('ref', '=', self.display_name)])
+        return {
+            'name': 'JSS Journal Entries',
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', self.jss_move_id.ids)],
+            'context': {'default_type': 'entry'},
+        }

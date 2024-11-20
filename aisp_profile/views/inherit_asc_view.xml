@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_asc_form_inherit" model="ir.ui.view">
+            <field name="name">view.asc.form</field>
+            <field name="model">misl.area.sales.center</field>
+            <field name="inherit_id" ref="area_sales_center.view_area_sales_center_form"/>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='number_of_semen_capacity']" position="after">
+                    <field name="number_of_AISP" string="Number of AISP"/>
+                </xpath>
+                <xpath expr="//field[@name='number_of_union']" position="after">
+                    <field name="number_of_union_covered" string="Number of Unions Covered"/>
+                    <field name="number_of_union_not_covered" string="Blank Union"/>
+                </xpath>
+
+            </field>
+        </record>
+    </data>
+</odoo>

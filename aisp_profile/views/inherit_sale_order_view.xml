@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_order_form_inherit_sale" model="ir.ui.view">
+            <field name="name">sale.order.form.inherit.sale</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="domain">['|','&amp;', '&amp;', ('is_aisp', '=', True), ('aisp_status', '=',
+                        'active'),('asc_id','=',asc_id),('is_customer', '=', True)]
+                    </attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='action_confirm'][2]" position="attributes">
+                    <attribute name="class">oe_highlight</attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='action_confirm'][1]" position="attributes">
+                    <attribute name="class">oe_highlight</attribute>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="aisp_id"/>
+                    <field name="has_edit_permission" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='validity_date']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='tax_id']"
+                       position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='price_unit']"
+                       position="before">
+                    <field name="has_edit_permission" column_invisible="1"/>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='price_unit']"
+                       position="attributes">
+                    <attribute name="readonly">has_edit_permission == False</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='discount']"
+                       position="attributes">
+                    <attribute name="column_invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="sale_advance_payment_inv_wizard_inherit_view" model="ir.ui.view">
+            <field name="name">aisp_profile.wizard.sale.advance.payment.inv.view.form</field>
+            <field name="model">sale.advance.payment.inv</field>
+            <field name="inherit_id" ref="sale.view_sale_advance_payment_inv"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form" position="inside">
+                    <div>Do you want to proceed?</div>
+                </xpath>
+                <xpath expr="//field[@name='advance_payment_method']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="sale_order_aisp_filter_inherit" model="ir.ui.view">
+            <field name="name">sale.order.aisp.filter.inherit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+            <field name="arch" type="xml">
+                <filter name="my_sale_orders_filter" position="after">
+                    <separator/>
+                    <filter name="filter_today" string="Today"
+                            domain="[('date_order', '&gt;=', (context_today())), ('date_order', '&lt;', (context_today() + relativedelta(days=1)))]"/>
+                    <filter name="filter_this_week" string="Last Week (7days)"
+                            domain="[('date_order', '&gt;=', context_today() - relativedelta(days=7)), ('date_order', '&lt;=', context_today())]"
+                            />
+                    <filter name="filter_this_month" string="Last Month (30days)"
+                            domain="[('date_order', '&gt;=', context_today() - relativedelta(days=30)), ('date_order', '&lt;=', context_today())]"/>
+                </filter>
+                <filter name="order_month" position="after">
+                     <filter name="group_by_area_sales_center" string="Area Sales Center" context="{'group_by': 'asc_id'}"/>
+                     <filter name="group_by_region" string="Region" context="{'group_by': 'region_id'}"/>
+                     <filter name="group_by_zone" string="Zone" context="{'group_by': 'zone_id'}"/>
+                </filter>
+            </field>
+        </record>
+    </data>
+</odoo>

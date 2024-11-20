@@ -1,0 +1,547 @@
+# -*- coding: utf-8 -*-
+from odoo import models, fields, api, _
+from odoo.exceptions import UserError
+
+import logging
+
+from odoo.exceptions import ValidationError
+
+_logger = logging.getLogger(__name__)
+
+
+class SalesRequisitionLine(models.Model):
+    _name = 'sales.requisition.line'
+    _description = 'Sales Requisition Line'
+    _sql_constraints = [
+        ('unique_semen_requisition', 'unique(requisition_id, product_id)',
+         'A semen can only be in requisition for once at a time!'),
+        ('unique_material_requisition', 'unique(requisition_id, product_variant_id)',
+         'A material can only be in requisition for once at a time!'),
+    ]
+    requisition_id = fields.Many2one('sales.requisition', string="Requisition", required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.template', string="Product", required=False)
+    product_variant_id = fields.Many2one('product.product', string="Product", required=False)
+    product_specification = fields.Char(string="Product Specification",
+                                        related="product_variant_id.product_specification")
+    # product_uom_qty = fields.Float(string="Quantity", required=True)
+    product_qty = fields.Float('Demand Quantity', digits='Product Unit of Measure', default=1.0, store=True,
+                               readonly=False,
+                               required=True)
+    product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
+    product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
+    price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
+    price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+    distribution_qty = fields.Float('Distributed Quantity', compute='_compute_distribution_qty', store=True)
+    received_qty = fields.Float('Received Quantity', compute='compute_received_quantity')
+    remaining_qty = fields.Float('Distribution Remaining Quantity', compute='_compute_remaining_qty', store=True)
+    stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
+    today_stock = fields.Float(string="Current Stock", readonly=True, store=True)
+    transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
+
+    @api.depends('transfer_distribution_line_ids.demand_quantity')
+    def _compute_distribution_qty(self):
+        for rec in self:
+            rec.distribution_qty = sum(rec.transfer_distribution_line_ids.mapped('demand_quantity'))
+
+    @api.depends('requisition_id.type')
+    def _compute_product_domain(self):
+        for rec in self:
+            if rec.requisition_id.type == 'semen_requisition':
+                rec.product_domain = [('is_eligible_jss', '=', True), ('is_animal_product', '=', False),
+                                      ('is_vehicle_cost', '=', False), ('is_driver_cost', '=', False),
+                                      ('is_insurance', '=', False), ('is_ln2_product', '=', False),
+                                      ('is_semen_container', '=', False)]
+            elif rec.requisition_id.type == 'material_non_saleable':
+                rec.product_domain = [('sale_ok', '=', False), ('is_animal_product', '=', False),
+                                      ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
+                                      ('is_driver_cost', '=', False)]
+            else:
+                rec.product_domain = [('sale_ok', '=', True), ('is_animal_product', '=', False),
+                                      ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
+                                      ('is_vehicle_cost', '=', False)]
+
+    @api.onchange('product_id', 'requisition_id.asc_id')
+    def _compute_today_stock(self):
+        for line in self:
+            # Ensure we have a product and an ASC linked to a warehouse
+            if line.product_id and line.requisition_id.asc_id:
+                # Get the ASC's warehouse, assuming you have a field in ASC model linking to a warehouse
+                warehouse = line.requisition_id.asc_id.warehouse_id  # Replace 'warehouse_id' if field name differs
+
+                # If the ASC has a warehouse associated
+                if warehouse:
+                    stock = line.product_id.with_context(
+                        {"to_date": fields.Date.today(), 'warehouse': warehouse.id}, ).qty_available
+                    # Get today's stock quantity from stock.quant based on warehouse and produc
+                    line.today_stock = stock if stock else 0.0
+                else:
+                    line.today_stock = 0.0  # No warehouse associated
+            else:
+                line.today_stock = 0.0  # No product or ASC associated
+
+    @api.depends('stock_move_ids')
+    def compute_received_quantity(self):
+        for rec in self:
+            rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state == 'done')
+
+    @api.depends('product_qty', 'distribution_qty')
+    def _compute_remaining_qty(self):
+        for line in self:
+            line.remaining_qty = line.product_qty - line.distribution_qty
+
+    # product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
+
+    # @api.depends('requisition_id.type')
+    # def _compute_product_domain_ids(self):
+    #     for rec in self:
+    #         if rec.requisition_id.type == 'semen_requisition':
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
+    #         else:
+    #             rec.product_domain_ids = self.env['product.product'].sudo().search([])
+
+    @api.onchange('product_id')
+    def onchange_product_id(self):
+        for rec in self:
+            if rec.product_id:
+                rec.product_specification = rec.product_id.product_specification
+            else:
+                rec.product_specification = ''
+
+    @api.constrains('product_qty')
+    def constraint_product(self):
+        for rec in self:
+            if rec.product_qty <= 0:
+                raise UserError('Product quantity must be greater than 0')
+
+    @api.depends('product_qty', 'product_variant_id', 'product_id', 'requisition_id.type')
+    def _compute_subtotal(self):
+        for rec in self:
+            if rec.requisition_id.type == 'semen_requisition':
+                rec.price_unit = rec.product_id.list_price
+            else:
+                rec.price_unit = rec.product_variant_id.lst_price
+            rec.price_subtotal = rec.product_qty * rec.price_unit
+
+    @api.onchange('product_id', 'product_variant_id')
+    def onchange_product_id(self):
+        for rec in self:
+            if rec.product_variant_id:
+                rec.product_uom_id = rec.product_variant_id.uom_id.id
+            else:
+                rec.product_uom_id = rec.product_id.uom_id.id
+
+
+class SalesRequisition(models.Model):
+    _name = 'sales.requisition'
+    _description = 'Sales Requisition'
+    _order = 'final_approval_time desc'
+
+    # def _get_default_type(self):
+    #     self.env.registry.clear_cache()
+    #     # Retrieve the default type from the context, or use 'material_saleable' as a fallback
+    #     return self.env.context.get('default_type')
+
+    requisition_number = fields.Char(string="Requisition Number", readonly=True, default='New', required=True,
+                                     copy=False)
+    name = fields.Char(string="Requisition Name", readonly=True, default='New', required=True,
+                       copy=False)
+    requested_by = fields.Many2one('res.users', string='Requested By', default=lambda self: self.env.user, )
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", ondelete='restrict',
+                             tracking=True)
+    asc_code = fields.Char('ASC Code', related='asc_id.code')
+    aisp_id = fields.Many2one('res.partner', string="AISP", ondelete='restrict', domain="""[('asc_id', '=', asc_id)]""",
+                              tracking=True)
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', readonly=True, store=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', related='asc_id.roadmap_id', store=True)
+    region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True, readonly=True)
+    requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True, tracking=True)
+    received_amount = fields.Float(string="Received Amount", tracking=True)
+    remaining_amount = fields.Float(string="Remaining Amount", compute='compute_remaining_amount')
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+    total_semen = fields.Integer(string="Total Semen", compute='_compute_total_semen', store=True, readonly=True)
+    total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
+
+    type = fields.Selection([('semen_requisition', 'Semen Requisition'),
+                             ('material_saleable', 'Material Saleable'),
+                             ('material_non_saleable', 'Material Non Saleable')],
+                            string="Type", required=True, readonly=False)
+
+    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
+                                              tracking=True)
+
+    payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
+                                    required=True,
+                                    default='cash')
+    state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
+                              ('canceled', 'Canceled')], string='Status', readonly=True, default='draft', tracking=True)
+
+    approval_stage_id = fields.Many2one(
+        'approval.line',
+        string="Approval Stage",
+        readonly=False,
+        domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
+        help="Current approval stage."
+    )
+
+    is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
+                                 help="Indicates if the approval process is fully approved.")
+    final_approval_time = fields.Datetime(string="Final Approval Time", readonly=True)
+    approval_history_line_ids = fields.One2many('sales.requisition.approval.history', 'req_id',
+                                                string="Approval History")
+
+    requisition_line_ids = fields.One2many('sales.requisition.line', 'requisition_id', string="Requisition Lines",
+                                           copy=True, auto_join=True)
+    requisition_month = fields.Selection([
+        ('1', 'January'),
+        ('2', 'February'),
+        ('3', 'March'),
+        ('4', 'April'),
+        ('5', 'May'),
+        ('6', 'June'),
+        ('7', 'July'),
+        ('8', 'August'),
+        ('9', 'September'),
+        ('10', 'October'),
+        ('11', 'November'),
+        ('12', 'December')
+    ], string="For the Month", required=True, default=str(fields.Date.today().month))
+    distribution_id = fields.Many2one('transfer.distribution', string="Distribute", readonly=True)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
+    transfer_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Received'),
+                                        ('full', 'Fully Received')], string='Processing Status',
+                                       compute='_compute_transfer_status', default='pending')
+    picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
+    distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+
+    @api.depends('requisition_line_ids.product_qty', 'requisition_line_ids.received_qty')
+    def _compute_transfer_status(self):
+        for rec in self:
+            if all(line.received_qty == line.product_qty for line in rec.requisition_line_ids):
+                rec.transfer_status = 'full'
+            elif any(line.received_qty == 0 for line in rec.requisition_line_ids):
+                rec.transfer_status = 'pending'
+            else:
+                rec.transfer_status = 'partial'
+
+    @api.model
+    def default_get(self, fields):
+        res = super().default_get(fields)
+        domain = []
+        if 'type' in res:
+            domain.append(('config_id.approval_type', '=', res['type']))
+            if res['type'] == 'material_non_saleable' and 'sales_requisition_type' in res:
+                domain.append(('config_id.material_non_salable_subtype', '=', res['sales_requisition_type']))
+            res['approval_stage_id'] = self.env['approval.line'].search(domain, order='sequence', limit=1).id
+        return res
+
+    def button_cancel(self):
+        for rec in self:
+            rec.state = 'canceled'
+
+    @api.depends('picking_id')
+    def _compute_picking_count(self):
+        for requisition in self:
+            requisition.picking_count = self.env['stock.picking'].search_count(
+                [('sales_requisition_id', '=', requisition.id)])
+
+    @api.depends('distribution_id')
+    def _compute_distribution_count(self):
+        for distribution in self:
+            distribution.distribution_count = self.env['transfer.distribution'].search_count(
+                [('requisition_id', '=', distribution.id)])
+
+    def action_view_picking(self):
+        self.ensure_one()
+        action = {
+            'name': _('Stock Picking'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.picking',
+            'view_mode': 'tree,form',
+            'domain': [('sales_requisition_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
+
+    def action_view_distribution(self):
+        self.ensure_one()
+        action = {
+            'name': _('Transfer Distribution'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'transfer.distribution',
+            'view_mode': 'tree,form',
+            'domain': [('requisition_id', '=', self.id)],
+            'context': dict(self._context, create=False),
+        }
+        return action
+
+    @api.onchange('aisp_id')
+    def _set_asc_id(self):
+        if self.aisp_id:
+            self.asc_id = self.aisp_id.asc_id.id
+
+    @api.depends('requisition_line_ids.price_subtotal')
+    def _compute_total_amount(self):
+        for rec in self:
+            rec.total_amount = sum(line.price_subtotal for line in rec.requisition_line_ids)
+
+        # for record in self:
+        #     record.total_amount = sum(
+        #         line.product_id.lst_price * line.product_qty for line in record.requisition_line_ids)
+
+    @api.depends('requisition_line_ids.product_id')
+    def _compute_total_semen(self):
+        for rec in self:
+            product_qtys = [line.product_qty for line in rec.requisition_line_ids if
+                            line.product_id.is_eligible_jss]
+            rec.total_semen = sum(product_qtys)
+
+    @api.depends('total_amount')
+    def compute_remaining_amount(self):
+        for rec in self:
+            rec.remaining_amount = rec.total_amount
+
+    @api.constrains('requisition_line_ids')
+    def _check_requisition_line_ids(self):
+        for rec in self:
+            if len(rec.requisition_line_ids) < 1:
+                raise ValidationError(_('Requisition line is empty.'))
+
+    @api.model
+    def create(self, vals):
+        if self.env.context.get('default_type') == 'semen_requisition':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+        elif self.env.context.get('default_type') == 'material_non_saleable':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number.mns') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name.mns') or 'New'
+        elif self.env.context.get('default_type') == 'material_saleable':
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number.ms') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name.ms') or 'New'
+        else:
+            vals['requisition_number'] = self.env['ir.sequence'].next_by_code('sales.requisition.number') or 'New'
+            vals['name'] = self.env['ir.sequence'].next_by_code('sales.requisition.name') or 'New'
+
+        return super(SalesRequisition, self).create(vals)
+
+    @api.onchange('type')
+    def _onchange_type(self):
+        if self.type == 'semen_requisition':
+            self.payment_type = 'cash'
+        elif self.type == 'material_non_saleable':
+            self.payment_type = 'none'
+        else:
+            if self.payment_type == 'none':
+                raise ValidationError("You can't select 'Saleable' material type with 'None' payment type")
+        # if self.type == 'material' and self.material_type == 'non_saleable':
+        #     # self.payment_type = fields.Selection(selection_add=[('none', 'None')])
+        #     self.payment_type = 'none'
+        # if self.type == 'material' and self.material_type == 'saleable' and self.payment_type == 'none':
+        #     self.payment_type = 'cash'
+        #     # raise ValidationError("You can't select 'Saleable' material type with 'None' payment type")
+
+    def _check_is_valid_payment_type(self):
+        if self.payment_type == 'none' and self.type == 'material_saleable':
+            raise ValidationError("You can't select 'None' payment type with 'Material Saleable' type")
+
+    # @api.depends('total_amount', 'received_amount')
+    # def _compute_remaining_quantity(self):
+    #     for record in self:
+    #         record.remaining_amount = record.total_amount - record.received_amount
+
+    def action_approve_stage(self):
+        self.ensure_one()
+        self._check_is_valid_payment_type()
+        current_stage = self.approval_stage_id
+        next_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', self.type),
+            ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type),
+            ('sequence', '>', current_stage.sequence)
+        ], order='sequence', limit=1)
+        if not self.requisition_line_ids.ids:
+            raise ValidationError("You can't Approve an empty requisition line")
+        if next_stage and self.env.user in current_stage.user_ids:
+            self._log_approval_history(current_stage, next_stage)
+            self.approval_stage_id = next_stage.id
+            self.state = 'approval_pending'
+        elif next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        else:
+            self._log_approval_history(current_stage, next_stage)
+            self.write({
+                'is_approved': True,
+                'state': 'approved',
+                'final_approval_time': fields.Datetime.now()
+            })
+
+        # if next_stage.is_final():
+        #     self.approval_stage_id = next_stage.id
+        #     self._check_is_valid_payment_type()
+        #     self.is_approved = True
+        #     self.state = 'approved'
+        # elif next_stage and self.env.user in next_stage.user_ids:
+        #     self._log_approval_history(current_stage, next_stage)
+        #     self.approval_stage_id = next_stage.id
+        #     self.state = 'approval_pending'
+        # elif next_stage and not self.env.user in next_stage.user_ids:
+        #     raise UserError("You are not allowed to approve this stage.")
+
+    def action_send_back(self):
+        return {
+            'name': "Approval Send Back",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'requisition.send.back.wizard',
+            'view_id': self.env.ref('sales_requisition.send_back_wizard_form_requisition').id,
+            'target': 'new',
+        }
+
+    def sent_back(self, notes=''):
+        self.ensure_one()
+        current_stage = self.approval_stage_id
+        previous_stage = self.env['approval.line'].search([
+            ('config_id.approval_type', '=', self.type),
+            ('config_id.material_non_salable_subtype', '=', self.sales_requisition_type),
+            ('sequence', '<', current_stage.sequence)
+        ], order='sequence DESC', limit=1)
+        if not previous_stage:
+            raise UserError(_("This is the first stage, you cannot send it back further."))
+        if previous_stage and self.env.user in current_stage.user_ids:
+            self._log_approval_history(current_stage, previous_stage, notes=notes)
+            self.approval_stage_id = previous_stage.id
+            self.is_approved = False
+            self.state = 'approval_pending'
+        else:
+            raise UserError(_("You are not allowed to send this record back to the previous stage."))
+
+    def _log_approval_history(self, from_stage, to_stage, notes=''):
+        self.env['sales.requisition.approval.history'].sudo().create({
+            'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
+            'date': fields.Datetime.now(),
+            'from_stage_id': from_stage.id,
+            'to_stage_id': to_stage.id,
+            'user_id': self.env.user.id,
+            'req_id': self.id,
+            'notes': notes
+        })
+
+    def action_generate_transfer(self):
+        self.ensure_one()
+        picking_vals = {}
+
+        if self.state != 'approved':
+            raise UserError(_("You can only generate a transfer from an approved requisition!"))
+
+        if self.picking_id:
+            raise UserError(_("Transfer has already been generated for this requisition!"))
+
+        if self.distribution_id:
+            raise UserError(_("Distribution has already been generated for this requisition!"))
+
+        if self.type == 'semen_requisition':
+            distribution_lines = []
+            for line in self.requisition_line_ids:
+                distribution_lines.append((0, 0, {
+                    'name': line.product_id.name,
+                    'product_id': line.product_id.id,
+                    'demand_quantity': line.product_qty,
+                }))
+
+                distribution_vals = {
+                    'asc_id': self.asc_id.id,
+                    'destination_location': self.asc_id.warehouse_id.lot_stock_id.id,
+                    'distribution_line_ids': distribution_lines,
+                    'requisition_id': self.id,
+                    'type': 'semen_distribution',
+                    'request_date': fields.Datetime.now(),
+                }
+
+                transfer_distribution = self.env['transfer.distribution'].sudo().create(distribution_vals)
+                # Link the generated transfer to the requisition
+                self.distribution_id = transfer_distribution.id
+                return {
+                    'name': _('Transfer Distribution'),
+                    'view_type': 'form',
+                    'view_mode': 'form',
+                    'res_model': 'transfer.distribution',
+                    'type': 'ir.actions.act_window',
+                    'res_id': transfer_distribution.id,
+                }
+
+        if self.type == 'material_non_saleable' and self.sales_requisition_type == 'lab':
+            picking_vals = {
+                'bull_station_id': self.bull_station_id.id,
+                'move_ids_without_package': [(0, 0, {
+                    'name': line.product_variant_id.name,
+                    'product_id': line.product_variant_id.id,
+                    'product_uom_qty': line.product_qty,
+                    'quantity': line.product_qty,
+                    'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
+                    'location_dest_id': line.requisition_id.bull_station_id.warehouse_id.lab_location_id.id,
+                }) for line in self.requisition_line_ids],
+                'sales_requisition_id': self.id,
+                'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
+                'location_dest_id': self.bull_station_id.warehouse_id.lab_location_id.id,
+                'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                    [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
+                    limit=1).id,
+                'origin': self.name,
+                'scheduled_date': fields.Datetime.now(),
+            }
+
+        elif self.type == 'material_non_saleable' and self.sales_requisition_type == 'asc' or self.type == 'material_saleable':
+            if not self.bull_station_id:
+                raise UserError(_("Please select a Bull station to create Transfer!"))
+            move_lines = [(0, 0, {
+                'name': line.product_variant_id.name,
+                'product_id': line.product_variant_id.id,
+                'product_uom_qty': line.product_qty,
+                'quantity': line.product_qty,
+                'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
+                'location_dest_id': line.requisition_id.asc_id.warehouse_id.lot_stock_id.id,
+                'requisition_line_id': line.id,
+            }) for line in self.requisition_line_ids]
+
+            picking_vals = {
+                'move_ids_without_package': move_lines,
+                'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
+                'location_dest_id': self.asc_id.warehouse_id.lot_stock_id.id,
+                'sales_requisition_id': self.id,
+                'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                    [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
+                    limit=1).id,
+                'origin': self.name,
+                'scheduled_date': fields.Datetime.now(),
+            }
+
+        transfer = self.env['stock.picking'].sudo().create(picking_vals)
+        self.picking_id = transfer.id
+
+        return {
+            'name': _('Stock Picking'),
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'stock.picking',
+            'type': 'ir.actions.act_window',
+            'res_id': transfer.id,
+        }
+
+    def generate_da_distribution(self):
+        if any(requisition.state != 'approved' for requisition in self):
+            raise UserError(_("You can only generate a distribution for approved requisitions!"))
+
+        return {
+            'name': _('Distribution Wizard'),
+            'type': 'ir.actions.act_window',
+            'view_mode': 'form',
+            'res_model': 'distribution.wizard',
+            'target': 'new',  # Opens in a modal popup
+            'context': {
+                'default_semen_requisition_ids': [(6, 0, self.ids)],
+                'active_ids': self.ids,
+            },
+        }

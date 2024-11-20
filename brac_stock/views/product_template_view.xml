@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_template_form_inherit_semen_container" model="ir.ui.view">
+        <field name="name">product.template.semen.container</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//sheet/div[@name='options']" position="inside">
+                    <span class="d-inline-block">
+                        <field name="is_semen_container"/>
+                        <label for="is_semen_container"/>
+                    </span>
+
+                    <span class="d-inline-block">
+                        <field name="is_ln2_product"/>
+                        <label for="is_ln2_product"/>
+                    </span>
+                </xpath>
+
+                <xpath expr="//sheet/notebook/page[1]/group[1]/group[2]/field[@name='categ_id']" position="after">
+                    <field name="product_code"/>
+                    <field name="country_of_origin"/>
+                    <field name="product_specification"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+<!--    <record id="view_product_product_form_country_origin_view" model="ir.ui.view">-->
+<!--        <field name="name">product.product.country.origin.form</field>-->
+<!--        <field name="model">product.product</field>-->
+<!--        <field name="inherit_id" ref="product.product_normal_form_view"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <field name="barcode" position="after">-->
+<!--                <field name="product_code"/>-->
+<!--                <field name="country_of_origin"/>-->
+<!--                <field name="product_specification"/>-->
+<!--            </field>-->
+<!--        </field>-->
+<!--    </record>-->
+</odoo>

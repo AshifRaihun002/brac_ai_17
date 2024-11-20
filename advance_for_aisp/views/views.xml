@@ -1,0 +1,121 @@
+<odoo>
+    <data>
+
+        <record model="ir.ui.view" id="view_brac_advance_management_form">
+            <field name="name">brac.advance.management.form</field>
+            <field name="model">brac.advance.management</field>
+            <field name="arch" type="xml">
+                <form string="Advance Management">
+                    <header>
+                        <!--                    <field name="is_approved" invisible="1"/>-->
+                        <button name="confirm" type="object" string="Confirm" class="oe_highlight"
+                                invisible="state in ('approved', 'cancel')"/>
+                        <field name="move_id" invisible="1"/>
+                        <button name="cancel" type="object" string="Cancel" class="oe_highlight"
+                                invisible="state in ('approved', 'cancel')" confirm="Are you sure to cancel the advance?"/>
+
+                        <field name="state" widget="statusbar"/>
+
+
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button"
+                                    name="view_journal_entry"
+                                    type="object"
+                                    icon="fa-file-text-o">
+                                Journal Entry
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="view_invoice"
+                                    type="object"
+                                    icon="fa-file-text-o" invisible="invoice_count == 0">
+                                <field name="invoice_count"/>
+                            </button>
+
+                            <button class="oe_stat_button"
+                                    name="view_returns"
+                                    type="object"
+                                    icon="fa-file-text-o">
+                                Returns
+                            </button>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="date_of_advance" readonly="state in ('approved', 'cancel')"/>
+                                <field name="advance_received" readonly="state in ('approved', 'cancel')"/>
+                                <field name="adjusted_amount"/>
+                                <field name="returned_amount"/>
+                                <field name="remaining_amount"/>
+                                <field name="requisition_id" invisible="requisition_id == False"/>
+                                <field name="note"/>
+
+                            </group>
+                            <group>
+                                <field name="aisp_id" readonly="state in ('approved', 'cancel')"
+                                       options="{'no_create': True, 'no_edit':True}"/>
+                                <field name="aisp_brac_id"/>
+                                <field name="asc_id"/>
+                                <field name="region"/>
+                                <field name="zone"/>
+                                <field name="account_id" readonly="1" force_save="1"/>
+                                <field name="journal_id" readonly="state in ('approved', 'cancel')"
+                                       options="{'no_create': True, 'no_edit':True}"/>
+                            </group>
+
+                        </group>
+                        <notebook>
+                            <page name="adjustment" string="Adjustments">
+                                <field name="adjustment_lines">
+                                    <tree create="false" delete="false">
+                                        <field name="sale_order_ids" widget="many2many_tags"/>
+                                        <field name="invoice_id"/>
+                                        <field name="amount"/>
+                                        <field name="adjustment_date"/>
+                                        <field name="invoice_state"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+        <record id="view_brac_advance_management_tree" model="ir.ui.view">
+            <field name="name">brac.advance.management.tree</field>
+            <field name="model">brac.advance.management</field>
+            <field name="arch" type="xml">
+                <tree string="Advance Management">
+                    <field name="name"/>
+                    <field name="aisp_id"/>
+                    <field name="aisp_brac_id"/>
+                    <field name="date_of_advance"/>
+                    <field name="asc_id"/>
+                    <field name="zone"/>
+                    <field name="region"/>
+                    <field name="advance_received"/>
+                    <field name="adjusted_amount"/>
+                    <field name="remaining_amount"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+        <record id="action_advance_management" model="ir.actions.act_window">
+            <field name="name">Advance Management</field>
+            <field name="res_model">brac.advance.management</field>
+            <field name="view_mode">tree,form</field>
+            <!--            <field name="view_id" ref="view_brac_advance_management_tree"/>-->
+        </record>
+        <menuitem id="menu_advance_root" name="Advance" parent="aisp_profile.root_aisp_profile_menu"/>
+
+        <menuitem id="menu_advance_management" name="Advance Receive" parent="menu_advance_root"
+                  action="action_advance_management" groups="advance_for_aisp.group_advance_only_view"/>
+    </data>
+</odoo>

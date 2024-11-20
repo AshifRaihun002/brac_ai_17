@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_evaporation_loss_form" model="ir.ui.view">
+        <field name="name">evaporation.loss.form</field>
+        <field name="model">evaporation.loss</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="is_evaporation_loss_done" invisible="1"/>
+
+                    <button name="button_evaporation_loss" type="object" string="Evaporation Loss Done"
+                            class="btn-info" invisible="state != 'confirm' or picking_id != False"
+                            groups="sales_requisition.group_evaporation_loss_done"/>
+
+                    <button name="button_confirm" type="object" string="Confirm" class="btn-success"
+                            invisible="state == 'confirm'" groups="sales_requisition.group_evaporation_loss_confirm"/>
+
+                    <field name="state" widget="statusbar" readonly="1"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_stock_picking"
+                                type="object" string="Stock Picking"
+                                class="oe_stat_button"
+                                icon="fa-car" invisible="picking_id == False">
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h2>
+                            <field name="name"/>
+                        </h2>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="date" readonly="state == 'confirm'"/>
+                            <field name="location_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   domain="[('usage', '=', 'internal')]" readonly="state == 'confirm'"/>
+                            <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   domain="[('is_ln2_product', '=', True)]" readonly="state == 'confirm'"/>
+                            <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="quantity" readonly="state == 'confirm'"/>
+                            <field name="picking_id" invisible="1" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_evaporation_loss_tree" model="ir.ui.view">
+        <field name="name">evaporation.loss.tree</field>
+        <field name="model">evaporation.loss</field>
+        <field name="arch" type="xml">
+            <tree string="Evaporation Loss">
+                <field name="name"/>
+                <field name="location_id"/>
+                <field name="product_id"/>
+                <field name="uom_id"/>
+                <field name="quantity"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_evaporation_loss" model="ir.actions.act_window">
+        <field name="name">Evaporation Loss</field>
+        <field name="res_model">evaporation.loss</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_evaporation_loss"
+              name="Evaporation Loss"
+              parent="sales_requisition.menu_distribution"
+              sequence="30"
+              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
+              action="action_evaporation_loss"/>
+</odoo>

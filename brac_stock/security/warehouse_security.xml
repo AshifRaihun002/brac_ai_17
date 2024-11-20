@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+<!--        <record id="warehouse_wise_brac_stock_rule" model="ir.rule">-->
+<!--            <field name="name">Warehouse Wise Stock Rule</field>-->
+<!--            <field name="model_id" ref="stock.model_stock_warehouse"/>-->
+<!--            <field name="groups" eval="[Command.set([ref('base.group_user')])]"/>-->
+<!--            <field name="domain_force">[('id','in', warehouse_ids)]</field>-->
+<!--        </record>-->
+
+<!--        <record id="warehouse_rule_erp_manager" model="ir.rule">-->
+<!--            <field name="name">Warehouse rule erp manager</field>-->
+<!--            <field name="model_id" ref="stock.model_stock_warehouse"/>-->
+<!--            <field name="groups" eval="[Command.set([ref('base.group_erp_manager')])]"/>-->
+<!--            <field name="domain_force">[(1,'=',1)]</field>-->
+<!--        </record>-->
+
+        <record id="location_wise_picking_access_rule" model="ir.rule">
+            <field name="name">Location Wise Picking Access Rule</field>
+            <field name="model_id" ref="stock.model_stock_picking" />
+            <field eval="True" name="global" />
+            <field name="domain_force">[ '|', '&amp;', ('location_id.usage', '=', 'internal'), ('location_id.warehouse_id', 'in', warehouse_ids), '&amp;', ('location_dest_id.usage', '=', 'internal'), ('location_dest_id.warehouse_id', 'in', warehouse_ids) ]</field>
+        </record>
+
+        <record id="rule_accountant_stock_picking" model="ir.rule">
+            <field name="name">Accountant Stock Picking</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="groups" eval="[(4, ref('account.group_account_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+    </data>
+</odoo>

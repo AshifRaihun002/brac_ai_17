@@ -1,0 +1,22 @@
+from odoo import api, fields, models
+
+
+class AispInstallment(models.Model):
+    _name = 'aisp.installment'
+    _description = 'AISP Installment'
+
+    name = fields.Char(string="Installment No.", readonly=True)
+    sequence = fields.Char(string='Installment')
+    aisp_loan_id = fields.Many2one("aisp.loan")
+    account_move_id = fields.Many2one("account.move")
+    payment_id = fields.Many2one("account.payment")
+    amount = fields.Float(string="Amount", readonly=True)
+    status = fields.Selection([('draft', 'Draft'), ('due', 'Due'), ('paid', 'Paid')], default='draft')
+    from_date = fields.Date(string='Installment Date')
+    due_date = fields.Date(string='Due Date')
+    to_date = fields.Date(string='End Date')
+    payment_date = fields.Date(string='Payment Date')
+    payment_ids = fields.Many2many('account.payment', string='Payments', readonly=True)
+
+    def pay(self):
+        return self.with_context(loan_installment_id=self.id).aisp_loan_id.invoice_id.line_ids.action_register_payment()

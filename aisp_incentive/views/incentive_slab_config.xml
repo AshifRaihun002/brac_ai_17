@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_aisp_incentive_rule_form" model="ir.ui.view">
+            <field name="name">aisp.incentive.rule.form</field>
+            <field name="model">aisp.incentive.rule</field>
+            <field name="arch" type="xml">
+                <form string="Incentive Rule Configuration">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                        <notebook>
+                            <page string="Incentive Slabs">
+                                <field name="incentive_slab_ids">
+                                    <tree editable="bottom" string="Incentive Slabs">
+                                        <field name="from_amount"/>
+                                        <field name="to_amount"/>
+                                        <field name="incentive_amount"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Tree View for aisp.incentive.rule -->
+        <record id="view_aisp_incentive_rule_tree" model="ir.ui.view">
+            <field name="name">aisp.incentive.rule.tree</field>
+            <field name="model">aisp.incentive.rule</field>
+            <field name="arch" type="xml">
+                <tree string="Incentive Rules">
+                    <field name="name"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Form View for aisp.incentive.slab -->
+        <record id="view_aisp_incentive_slab_form" model="ir.ui.view">
+            <field name="name">aisp.incentive.slab.form</field>
+            <field name="model">aisp.incentive.slab</field>
+            <field name="arch" type="xml">
+                <form string="Incentive Slab">
+                    <sheet>
+                        <group>
+                            <field name="incentive_rule_id"/>
+                            <field name="from_amount"/>
+                            <field name="to_amount"/>
+                            <field name="incentive_amount"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Tree View for aisp.incentive.slab -->
+        <record id="view_aisp_incentive_slab_tree" model="ir.ui.view">
+            <field name="name">aisp.incentive.slab.tree</field>
+            <field name="model">aisp.incentive.slab</field>
+            <field name="arch" type="xml">
+                <tree string="Incentive Slabs">
+                    <field name="incentive_rule_id"/>
+                    <field name="from_amount"/>
+                    <field name="to_amount"/>
+                    <field name="incentive_amount"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Action for incentive_slab_config -->
+        <record id="action_incentive_slab_config" model="ir.actions.act_window">
+            <field name="name">Incentive Slab Configuration</field>
+            <field name="res_model">aisp.incentive.rule</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <!-- Menu item for incentive_slab_config under aisp_incentive -->
+        <menuitem id="menu_incentive_slab_config" name="Incentive Slab Config"
+                  parent="menu_aisp_incentive" action="action_incentive_slab_config" sequence="30"/>
+
+    </data>
+</odoo>

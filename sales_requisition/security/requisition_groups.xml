@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.module.category" id="module_category_sales_req_app">
+            <field name="name">Material Requisition</field>
+            <field name="sequence">60</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_sales_requisition">
+            <field name="name">Material Requisition</field>
+            <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
+            <field name="sequence">60</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_sales_distribution">
+            <field name="name">Distribution</field>
+            <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
+            <field name="sequence">60</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_damage_replacement">
+            <field name="name">Damage Replacement</field>
+            <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
+            <field name="sequence">60</field>
+        </record>
+
+        <record id="damage_return_group" model="res.groups">
+            <field name="name">Damage Return</field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+
+        <record id="damage_replacement_group" model="res.groups">
+            <field name="name">Damage Replace</field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+
+        <record model="ir.module.category" id="module_category_damage_management">
+            <field name="name">Damage Management</field>
+            <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
+            <field name="sequence">60</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_market_return">
+            <field name="name">Market Return</field>
+            <field name="parent_id" ref="sales_requisition.module_category_sales_req_app"/>
+            <field name="sequence">60</field>
+        </record>
+
+        <record id="group_requisition_only_view" model="res.groups">
+            <field name="name"> Only View</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">the user will have only read access to the sales requisition application.</field>
+        </record>
+
+        <record id="generate_transfer_group" model="res.groups">
+            <field name="name">Generate Transfer</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_view_edit" model="res.groups">
+            <field name="name"> View and Edit </field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.group_requisition_only_view'))]"/>
+            <field name="comment">The user will have view and Edit access to the sales requisition application.</field>
+        </record>
+
+
+        <record id="group_requisition_own_document" model="res.groups">
+            <field name="name"> See Only Own Document </field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.group_requisition_only_view'))]"/>
+        </record>
+
+        <record id="group_sale_requisition_all_document" model="res.groups">
+            <field name="name"> See All Document </field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.group_requisition_only_view'))]"/>
+        </record>
+
+        <record id="group_requisition_non_salable_to_asc" model="res.groups">
+            <field name="name">Material (Non-Salable) To ASC</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_non_salable_to_lab" model="res.groups">
+            <field name="name">Material (Non-Salable) To Lab</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_semen" model="res.groups">
+            <field name="name">Semen Requisition</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+        <record id="group_requisition_material_salable" model="res.groups">
+            <field name="name">Material Requisition (Salable)</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_requisition"/>
+        </record>
+
+
+        <record id="group_distribution_only_view" model="res.groups">
+            <field name="name"> Only View</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">the user will have only read access to the sales distribution application.</field>
+        </record>
+
+        <record id="group_distribution_view_edit" model="res.groups">
+            <field name="name"> View and Edit </field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.group_distribution_only_view'))]"/>
+            <field name="comment">The user will have view and Edit access to the sales requisition application.</field>
+        </record>
+
+        <record id="group_distribution_own_document" model="res.groups">
+            <field name="name"> See Only Own Document </field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.group_distribution_only_view'))]"/>
+        </record>
+
+        <record id="group_distribution_all_document" model="res.groups">
+            <field name="name"> See All Document </field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.group_distribution_only_view'))]"/>
+        </record>
+
+        <record id="group_distribution_asc" model="res.groups">
+            <field name="name">ASC Distribution</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
+        <record id="group_distribution_asc_aisp" model="res.groups">
+            <field name="name">ASC to AISP Distribution</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
+
+        <record id="group_distribution_da" model="res.groups">
+            <field name="name">DA Distribution</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
+        <record id="group_distribution_report_semen" model="res.groups">
+            <field name="name">Distribution Report Semen</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
+        <record id="group_distribution_report_ln2" model="res.groups">
+            <field name="name">Distribution Report LN2</field>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
+        <record id="damage_replacement_only_view" model="res.groups">
+            <field name="name"> Only View</field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">the user will have only read access to the sales distribution application.</field>
+        </record>
+
+        <record id="damage_replacement_view_edit" model="res.groups">
+            <field name="name"> View and Edit </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_replacement_only_view'))]"/>
+            <field name="comment">The user will have view and Edit access to the sales requisition application.</field>
+        </record>
+
+        <record id="damage_replacement_own_document" model="res.groups">
+            <field name="name"> See Only Own Document </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_replacement_only_view'))]"/>
+        </record>
+
+        <record id="damage_replacement_all_document" model="res.groups">
+            <field name="name"> See All Document </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_replacement_only_view'))]"/>
+        </record>
+
+        <record id="damage_replacement_accountant" model="res.groups">
+            <field name="name"> Accountant </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_replacement_all_document'))]"/>
+        </record>
+        <record id="damage_replacement_supply_chain" model="res.groups">
+            <field name="name"> Supply Chain </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+        <record id="damage_replacement_da" model="res.groups">
+            <field name="name"> Delivery Agent </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+        <record id="damage_replacement_asc" model="res.groups">
+            <field name="name"> Area Sales Center </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+        <record id="damage_replacement_aisp" model="res.groups">
+            <field name="name"> AISP </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
+
+        <!--        <record id="damage_management_only_view" model="res.groups">-->
+        <!--            <field name="name"> Only View</field>-->
+        <!--            <field name="category_id" ref="sales_requisition.module_category_damage_management"/>-->
+        <!--            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>-->
+        <!--            <field name="comment">the user will have only read access to the sales distribution application.</field>-->
+        <!--        </record>-->
+
+        <!--        <record id="damage_management_view_edit" model="res.groups">-->
+        <!--            <field name="name"> View and Edit </field>-->
+        <!--            <field name="category_id" ref="sales_requisition.module_category_damage_management"/>-->
+        <!--            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_management_only_view'))]"/>-->
+        <!--            <field name="comment">The user will have view and Edit access to the sales requisition application.</field>-->
+        <!--        </record>-->
+
+        <!--        <record id="damage_management_own_document" model="res.groups">-->
+        <!--            <field name="name"> See Only Own Document </field>-->
+        <!--            <field name="category_id" ref="sales_requisition.module_category_damage_management"/>-->
+        <!--            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_management_only_view'))]"/>-->
+        <!--        </record>-->
+
+        <!--        <record id="damage_management_all_document" model="res.groups">-->
+        <!--            <field name="name"> See All Document </field>-->
+        <!--            <field name="category_id" ref="sales_requisition.module_category_damage_management"/>-->
+        <!--            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_management_only_view'))]"/>-->
+        <!--        </record>-->
+
+        <!--        <record id="damage_management_accountant" model="res.groups">-->
+        <!--            <field name="name"> Accountant </field>-->
+        <!--            <field name="category_id" ref="sales_requisition.module_category_damage_management"/>-->
+        <!--            <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_management_only_view'))]"/>-->
+        <!--        </record>-->
+
+        <record id="market_return_own_document" model="res.groups">
+            <field name="name">See Only Own Document</field>
+            <field name="category_id" ref="sales_requisition.module_category_market_return"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="market_return_all_document" model="res.groups">
+            <field name="name">See All Document</field>
+            <field name="category_id" ref="sales_requisition.module_category_market_return"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+        <record id="market_return_only_view" model="res.groups">
+            <field name="name">Only View</field>
+            <field name="category_id" ref="sales_requisition.module_category_market_return"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="market_return_view_edit" model="res.groups">
+            <field name="name">View Edit</field>
+            <field name="category_id" ref="sales_requisition.module_category_market_return"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+
+        <record model="ir.module.category" id="module_category_evaporation_loss">
+            <field name="name">Evaporation Loss</field>
+            <field name="sequence">60</field>
+        </record>
+
+        <record id="group_evaporation_loss_confirm" model="res.groups">
+            <field name="name">Confirm</field>
+            <field name="category_id" ref="sales_requisition.module_category_evaporation_loss"/>
+        </record>
+
+        <record id="group_evaporation_loss_done" model="res.groups">
+            <field name="name">Evaporation Loss Done</field>
+            <field name="category_id" ref="sales_requisition.module_category_evaporation_loss"/>
+        </record>
+
+
+        <record model="ir.module.category" id="module_category_internal_transfer">
+            <field name="name">Internal Transfer</field>
+            <field name="sequence">70</field>
+        </record>
+
+        <record id="group_source_confirm" model="res.groups">
+            <field name="name">Source Confirm</field>
+            <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
+        </record>
+
+        <record id="group_destination_confirm" model="res.groups">
+            <field name="name">Destination Confirm</field>
+            <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
+        </record>
+
+        <record id="group_post_thaw_motility" model="res.groups">
+            <field name="name">Post Thaw Motility</field>
+            <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,78 @@
+<!-- views/area_sales_center_views.xml -->
+<odoo>
+    <record id="view_area_sales_center_form" model="ir.ui.view">
+        <field name="name">area.sales.center.form</field>
+        <field name="model">misl.area.sales.center</field>
+        <field name="arch" type="xml">
+            <form string="Area Sales Center">
+                <sheet>
+                    <group>
+                        <group string="ASC Information">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="asm_id"/>
+                            <field name="asm_ident" readonly="1"/>
+                            <field name="zone_id" options="{'no_create': True}"/>
+                            <field name="zsm_id"/>
+                            <field name="roadmap_id" readonly="1"/>
+                            <field name="region_domain" invisible="1"/>
+                            <!--                            <field name="district_domain" invisible="1"/>-->
+                            <!--                            <field name="upazila_domain" invisible="1"/>-->
+                            <!--                            <field name="union_domain" invisible="1"/>-->
+                            <field name="region_id" domain="region_domain" options="{'no_create': True}"/>
+                            <field name="rsm_id"/>
+                            <field name="district_ids" domain="[('region_id', '=', region_id)]" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="thana_ids" domain="[('district_id', 'in', district_ids)]" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="number_of_thana" readonly="1"/>
+                            <field name="union_ids" widget="many2many_tags" domain="[('thana_id', 'in', thana_ids),('asc_id','=',False)]" options="{'no_create': True}"/>
+                            <field name="number_of_union" readonly="1"/>
+                        </group>
+                        <group string="Other Information">
+                            <field name="warehouse_id" readonly="1"/>
+                            <field name="sales_day"/>
+                            <field name="number_of_ln2"/>
+                            <field name="ln2_capacity"/>
+                            <field name="number_of_semen_container"/>
+                            <field name="number_of_semen_capacity"/>
+                            <field name="creation_date"/>
+                        </group>
+                    </group>
+                    <!-- Adding notebook for Animal Information -->
+                    <notebook>
+                        <page string="Animal Information">
+                            <group>
+                                <field name="number_of_cattle"/>
+                                <field name="number_of_goat"/>
+                                <field name="number_of_buffalo"/>
+                                <field name="number_of_breedable_cow"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_area_sales_center_tree" model="ir.ui.view">
+        <field name="name">area.sales.center.tree</field>
+        <field name="model">misl.area.sales.center</field>
+        <field name="arch" type="xml">
+            <tree string="Area Sales Center">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="region_id"/>
+                <field name="zone_id"/>
+                <field name="sales_day"/>
+
+            </tree>
+        </field>
+    </record>
+    <!--    <menuitem id="menu_asc_management" name="ASC Management" sequence="10"/>-->
+    <record id="action_area_sales_center" model="ir.actions.act_window">
+        <field name="name">Area Sales Centers</field>
+        <field name="res_model">misl.area.sales.center</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="view_area_sales_center_tree"/>
+    </record>
+    <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="roadmap_conf.menu_roadmap_conf" sequence="14" action="action_area_sales_center"/>
+</odoo>

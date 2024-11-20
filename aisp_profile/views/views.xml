@@ -1,0 +1,205 @@
+<odoo>
+    <data>
+        <record id="view_res_partner_form_inherit" model="ir.ui.view">
+            <field name="name">aisp.form</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_partner_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='warning_tax']" position="before">
+                    <header>
+                        <field name="is_aisp" invisible="1"/>
+                        <field name="is_approved" invisible="1"/>
+                        <button name="action_approve_stage" type="object" string="Approve"
+                                class="btn-success"
+                                invisible="is_approved == True or is_aisp != True or aisp_status != 'selection'"/>
+                        <button name="action_send_back" type="object" string="Send Back"
+                                class="btn-info"
+                                invisible="is_approved == True or is_aisp != True or aisp_status != 'selection'"/>
+                        <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"
+                                invisible="not is_aisp or aisp_status == 'selection'"
+                                groups="aisp_profile.group_aisp_edit"/>
+                        <field name="approval_stage_id" widget="statusbar" invisible="not is_aisp"/>
+                        <field name="aisp_status" widget="statusbar" invisible="not is_aisp"/>
+                    </header>
+
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
+                    <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
+                    <!--                           options="{'no_quick_create': True}"/>-->
+                    <field name="district_id" class="o_address_state" placeholder="District"
+                           domain="[('region_id', '=', region_id)]"
+                           options="{'no_quick_create': True}"/>
+                    <field name="thana_id" class="o_address_state" placeholder="Upazila"
+                           options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]"/>
+                    <field name="union_id" class="o_address_state" placeholder="Union"
+                           options="{'no_quick_create': True}" domain="[('thana_id', '=', thana_id)]"/>
+
+                    <field name="village" class="o_address_state" placeholder="Village"
+                           options="{'no_quick_create': True}"/>
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="after">
+                    <field name="whatsapp_number"/>
+                    <field name="aisp_status" invisible="1"/>
+                    <field name="is_customer" invisible="is_aisp==True"/>
+                    <field name="is_aisp" readonly="aisp_status != 'selection'" invisible="is_customer==True"/>
+                </xpath>
+                <!--                <xpath expr="//sheet/group[1]/group[2]/field[@name='website']" position="attributes">-->
+                <!--                    <attribute name="invisible">1</attribute>-->
+                <!--                </xpath>-->
+                <xpath expr="//sheet/group[1]/group[2]/field[@name='title']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//sheet/group[1]/group[2]/field[@name='phone']" position="attributes">
+                    <attribute name="string">ABCD</attribute>
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[2]/field[@name='mobile']" position="attributes">
+                    <attribute name="required">1</attribute>
+                </xpath>
+
+                <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
+                    <field name="is_aisp" invisible="1"/>
+                    <page string="AISP Profile" invisible="is_aisp != True">
+                        <group>
+                            <group>
+                                <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
+                                <field name="aisp_status" invisible="1"/>
+                                <field name="can_edit_aisp" invisible="1"/>
+                                <!--                                <field name="division_id" invisible="is_aisp != True"/>-->
+                                <!--                                <field name="district_id" invisible="is_aisp != True"/>-->
+                                <!--                                <field name="thana_id" invisible="is_aisp != True"/>-->
+                                <!--                                <field name="union_id" invisible="is_aisp != True"/>-->
+                                <field name="date_of_birth" invisible="is_aisp != True" required="is_aisp == True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="father_name" invisible="is_aisp != True" required="is_aisp == True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="mother_name" invisible="is_aisp != True" required="is_aisp == True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="blood_group" invisible="is_aisp != True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="age" invisible="is_aisp != True"
+                                       readonly="1"/>
+                                <field name="nid" invisible="is_aisp != True" required="is_aisp == True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp" widget="pdf_viewer"/>
+                                <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee_nid" invisible="is_aisp != True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee_nid_attachment" invisible="is_aisp != True" widget="pdf_viewer"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee_pic" widget="image" options='{"size": [64, 64]}' invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_name" invisible="is_aisp != True" required="is_aisp != True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee1_relation" invisible="is_aisp != True" required="is_aisp != True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget="pdf_viewer"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee1_pic" widget="image" options='{"size": [64, 64]}' invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                            </group>
+                            <group>
+                                <field name="aisp_status" invisible="1"/>
+                                <field name="education" invisible="is_aisp != True" required="is_aisp == True"/>
+                                <field name="education_certificate" invisible="is_aisp != True" required="is_aisp == True" widget="pdf_viewer"/>
+                                <field name="application_file" invisible="is_aisp != True" required="is_aisp == True" widget="pdf_viewer"/>
+                                <field name="aisp_dls_id" invisible="is_aisp != True"/>
+                                <field name="date_of_joining" readonly="1" invisible="is_aisp != True"/>
+                                <field name="date_of_discontinuation" invisible="is_aisp != True"/>
+                                <field name="discontinuation_reason" invisible="is_aisp != True"/>
+                                <field name="discontinuation_note" invisible="is_aisp != True"/>
+
+                                <field name="date_of_closing_aie" invisible="is_aisp != True"/>
+                                <field name="training_date_from" invisible="is_aisp != True"
+                                       required="aisp_status=='training'"/>
+                                <field name="training_date_to" invisible="is_aisp != True"
+                                       required="aisp_status=='training'"/>
+                                <field name="training_certificate" invisible="is_aisp != True" widget="pdf_viewer"
+                                       required="aisp_status=='training'"/>
+                                <field name="training_institution" invisible="is_aisp != True"
+                                       required="aisp_status=='training'"/>
+                                <field name="training_duration" invisible="is_aisp != True"/>
+                                <field name="internship_date_from" invisible="is_aisp != True"
+                                       required="aisp_status=='training'"/>
+                                <field name="internship_date_to" invisible="is_aisp != True"
+                                       required="aisp_status=='training'"/>
+                                <field name="internship_duration" invisible="aisp_status != 'training'"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+
+                <xpath expr="//sheet/group[1]/group[1]/span[@name='address_name']" position="before">
+                    <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
+                    <field name="asc_id" invisible="is_aisp != True and is_customer != True"
+                           required="is_aisp == True"/>
+                    <field name="asc_code" invisible="is_aisp != True and is_customer != True"
+                           required="is_aisp == True"/>
+                    <field name="region_id" invisible="is_aisp != True and is_customer != True"/>
+                    <field name="zone_id" invisible="is_aisp != True and is_customer != True"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="aisp_tree_view" model="ir.ui.view">
+            <field name="name">aisp.tree.view</field>
+            <field name="model">res.partner</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="aisp_id"/>
+                    <field name="asc_id"/>
+                    <field name="zone_id"/>
+                    <field name="region_id"/>
+                    <field name="district_id"/>
+                    <field name="thana_id"/>
+                    <field name="union_id"/>
+                    <field name="village"/>
+                    <field name="aisp_status"/>
+                </tree>
+
+            </field>
+        </record>
+
+        <record id="aisp_id_search_view" model="ir.ui.view">
+            <field name="name">aisp.id.search</field>
+            <field name="model">res.partner</field>
+            <field name="inherit_id" ref="base.view_res_partner_filter"/>
+            <field name="arch" type="xml">
+                <field name="name" position="after">
+                    <field name="aisp_id"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="aisp_profile_menu" model="ir.actions.act_window">
+            <field name="name">AISP Profile</field>
+            <field name="res_model">res.partner</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('is_aisp', '=', True)]</field>
+            <field name="context">{'default_is_aisp':
+                True,'default_website':'https://bracai.net/'}
+            </field>
+            <field name="view_ids"
+                   eval="[(5, 0, 0),
+                          (0, 0, {'view_mode': 'tree', 'view_id': ref('aisp_tree_view')})]"/>
+        </record>
+
+        <menuitem id="root_aisp_profile_menu"
+                  name="AISP Profile"
+                  web_icon="aisp_profile,static/img/aisp_icon.png"
+                  sequence="30"/>
+        <menuitem id="aisp_profile"
+                  name="AISP"
+                  parent="root_aisp_profile_menu"
+                  action="aisp_profile_menu"
+                  sequence="5"/>
+    </data>
+</odoo>
