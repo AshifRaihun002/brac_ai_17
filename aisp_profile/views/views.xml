@@ -84,29 +84,32 @@
                                        readonly="1"/>
                                 <field name="nid" invisible="is_aisp != True" required="is_aisp == True"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp" widget="pdf_viewer"/>
                                 <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee_nid_attachment" invisible="is_aisp != True"
+                                <field name="nominee_nid_attachment" invisible="is_aisp != True" widget="pdf_viewer"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee_pic" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee_pic" widget="image" options='{"size": [64, 64]}' invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_name" invisible="is_aisp != True" required="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee1_relation" invisible="is_aisp != True" required="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee1_pic" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget="pdf_viewer"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee1_pic" widget="image" options='{"size": [64, 64]}' invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                             </group>
                             <group>
                                 <field name="aisp_status" invisible="1"/>
                                 <field name="education" invisible="is_aisp != True" required="is_aisp == True"/>
-                                <field name="education_certificate" invisible="is_aisp != True" required="is_aisp == True"/>
+                                <field name="education_certificate" invisible="is_aisp != True" required="is_aisp == True" widget="pdf_viewer"/>
+                                <field name="application_file" invisible="is_aisp != True" required="is_aisp == True" widget="pdf_viewer"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" readonly="1" invisible="is_aisp != True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
@@ -118,7 +121,7 @@
                                        required="aisp_status=='training'"/>
                                 <field name="training_date_to" invisible="is_aisp != True"
                                        required="aisp_status=='training'"/>
-                                <field name="training_certificate" invisible="is_aisp != True"
+                                <field name="training_certificate" invisible="is_aisp != True" widget="pdf_viewer"
                                        required="aisp_status=='training'"/>
                                 <field name="training_institution" invisible="is_aisp != True"
                                        required="aisp_status=='training'"/>
@@ -177,7 +180,7 @@
         </record>
 
         <record id="aisp_profile_menu" model="ir.actions.act_window">
-            <field name="name">Aisp Management</field>
+            <field name="name">AISP Profile</field>
             <field name="res_model">res.partner</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('is_aisp', '=', True)]</field>

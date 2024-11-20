@@ -429,6 +429,11 @@ class DamageReplacementLine(models.Model):
     _name = 'damage.replacement.request.line'
     _description = 'Damage Replacement Line'
 
+    _sql_constraints = [
+        ('unique_product_damage', 'unique(damage_replacement_id, product_id)',
+         'A product can only be in damage replacement for once at a time!'),
+    ]
+
     damage_replacement_id = fields.Many2one('damage.replacement.request', string='Damage Replacement')
     is_approved = fields.Boolean(related='damage_replacement_id.is_approved', stored=True)
     product_id = fields.Many2one('product.product', string='Product')

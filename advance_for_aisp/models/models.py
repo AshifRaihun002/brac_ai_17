@@ -35,7 +35,7 @@ class AdvanceManagement(models.Model):
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
     adjusted_amount = fields.Float(string="Adjusted Amount", readonly=True, compute='_compute_adjusted_amount',
                                    store=True)
-    remaining_amount = fields.Float(string="Remaining Amount", readonly=True, compute='_compute_remaining_amount',
+    remaining_amount = fields.Float(string="Remaining Balance", readonly=True, compute='_compute_remaining_amount',
                                     store=True)
     adjustment_lines = fields.One2many('advance.adjustment', 'advance_id', readonly=True)
     move_id = fields.Many2one('account.move', string='Journal Entry', readonly=True)
