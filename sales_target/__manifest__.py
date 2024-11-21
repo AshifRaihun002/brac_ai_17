@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.19',
+    'version': '17.0.0.20',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'hr', 'area_sales_center', 'sale', 'aisp_profile', 'digest', 'account_accountant',

@@ -32,9 +32,6 @@ class InheritASC(models.Model):
 class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
-    _sql_constraints = [
-        ('aisp_id_unique', 'unique(aisp_id)', 'AISP ID must be unique.')
-    ]
 
     country_id = fields.Many2one(default=lambda self: self.env['res.country'].search([('code', '=', 'BD')], limit=1))
     aisp_id = fields.Char(string='AISP ID', required=True, default='New', copy=False)

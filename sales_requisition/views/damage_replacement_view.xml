@@ -87,7 +87,7 @@
                                         <field name="product_id" readonly="is_approved == True"
                                                options="{'no_create_edit': True, 'no_create':True}"
                                                domain="[('detailed_type', '!=', 'service')]"/>
-                                        <field name="specification" readonly="is_approved == True"/>
+                                        <field name="specification" readonly="1"/>
                                         <field name="quantity" readonly="is_approved == True"/>
                                         <field name="product_uom" readonly="1"/>
                                         <field name="replaced_quantity" readonly="1"/>

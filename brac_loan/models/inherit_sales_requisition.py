@@ -46,7 +46,7 @@ class SalesRequisition(models.Model):
             'default_package_price_total': self.total_amount,
             'default_loan_amount': self.credit_amount,  # or some other logic to determine the loan amount
             #'default_advance_deposit': self.advanced_amount,
-            'default_loan_purpose': self.loan_purpose,
+            'default_loan_purpose': self.loan_purpose if self.loan_purpose else "Materials",
             'default_requisition_id': self.id,
             'default_order_line_ids': loan_order_lines,
             # 'default_installment_qty': 10,  # Example: Set default number of installments
