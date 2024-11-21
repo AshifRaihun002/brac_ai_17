@@ -1,9 +1,9 @@
 {
     'name': 'Brac Delivery Chalan',
-    'version': '17.0.0.1',
+    'version': '17.0.0.2',
     'category': 'Inventory',
     'summary': 'Brac Delivery Chalan Report',
-    'depends': ['stock'],
+    'depends': ['stock', 'sales_requisition'],
     'data': [
         'report/stock_chalan_report.xml',
         'report/stock_chalan_report_template.xml',
