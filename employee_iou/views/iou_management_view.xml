@@ -72,7 +72,7 @@
                             <field name="analytic_account_id" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')" force_save="1"/>
                             <field name="disbursed_date" widget="datetime" readonly="state in ('disbursed', 'cancel', 'adjusted')" force_save="1"/>
                             <field name="reason_of_iou" widget="text" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')" force_save="1"/>
-                            <field name="return_date" widget="date" readonly="state in ('done', 'cancel')" force_save="1"/>
+                            <field name="return_date" widget="date" readonly="state not in ('draft', 'confirm', 'approval_pending')" force_save="1"/>
                             <field name="is_send_mail" invisible="1"/>
                             <field name="created_by" invisible="1"/>
                         </group>
@@ -162,13 +162,13 @@
     </record>
 
     <!-- Loan Management Menu -->
-    <menuitem id="menu_employee_iou_management_root" name="Employee Iou Management" parent="hr.menu_hr_root" sequence="10"/>
-    <menuitem id="menu_iou_config" name="Configuration" parent="menu_employee_iou_management_root" sequence="20"/>
+<!--    <menuitem id="menu_employee_iou_management_root" name="Employee Iou Management" parent="hr.menu_hr_root" sequence="10"/>-->
+<!--    <menuitem id="menu_iou_config" name="Configuration" parent="menu_employee_iou_management_root" sequence="20"/>-->
 <!--    <menuitem id="menu_iou_approval_config" name="Iou Approval Config" parent="menu_iou_config"-->
 <!--              action="action_iou_approval" sequence="15"/>-->
 
-    <menuitem id="menu_employee_iou_management" name="Employee Iou" parent="menu_employee_iou_management_root"
+    <menuitem id="menu_employee_iou_management" name="Employee IOU" parent="hr.menu_hr_root"
               action="action_employee_iou_management" sequence="10"/>
-    <menuitem id="menu_employee_iou_management_accounting" name="Employee Iou" parent="account_accountant.menu_accounting"
+    <menuitem id="menu_employee_iou_management_accounting" name="Employee IOU" parent="account_accountant.menu_accounting"
               action="action_employee_iou_management" sequence="21"/>
 </odoo>
