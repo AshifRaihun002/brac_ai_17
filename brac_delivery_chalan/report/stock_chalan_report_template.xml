@@ -196,7 +196,7 @@
                                     </td>
                                     <td style="width: 50%; text-align: center;">
                                         <h2>
-                                            <t style="padding-top:40px; padding-right:-40px;" t-raw="'ব্র্যাক'"/>
+                                            <t style="padding-top:40px; padding-right:-40px;" t-raw="'BRAC AI Enterprise'"/>
                                             <br/>
                                         </h2>
                                         <span>
@@ -206,9 +206,12 @@
                                     <td style="width: 30%; text-align: right; padding-top: 40px;">
                                         <span>Date:</span>
                                         <span style="display: inline-block; width: 80px; border-bottom: 1px solid black; margin-left: 5px;">
-                                           <t t-if="doc.date_done">
-                                                 <t t-esc="doc.date_done.strftime('%d/%m/%y')"/>
+                                           <t t-if="doc.source_confirm_date">
+                                                 <t t-esc="doc.source_confirm_date.strftime('%d/%m/%y')"/>
                                            </t>
+                                            <t t-else="">
+
+                                            </t>
                                         </span>
                                     </td>
                                 </tr>
