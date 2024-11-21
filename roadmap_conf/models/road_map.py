@@ -5,12 +5,12 @@ from odoo import models, fields, api
 
 class InheritAnimalProfile(models.Model):
     _inherit = 'animal.profile'
-    _sql_constraints = [
-        ('unique_animal_roadmap', 'unique(roadmap_id, id)',
-         'An animal profile can only be assigned to one roadmap at a time!')
-    ]
+    # _sql_constraints = [
+    #     ('unique_animal_roadmap', 'unique(roadmap_id, id)',
+    #      'An animal profile can only be assigned to one roadmap at a time!')
+    # ]
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
-    roadmap_start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
+    roadmap_start_date = fields.Date(string='Roadmap Start Date')
     roadmap_end_date = fields.Date(string='Roadmap End Date', tracking=True)
     roadmap_history_ids = fields.One2many('animal.roadmap.history', 'animal_id', string='Roadmap Histories')
     onhand_qty = fields.Float(string='Onhand Quantity', related='production_lot_id.product_qty')
@@ -32,22 +32,26 @@ class InheritAnimalProfile(models.Model):
             'view_id': self.env.ref('roadmap_conf.view_bull_change_roadmap_wizard_form').id,
             'target': 'new',
             'context': {
-                'default_current_roadmap_id': self.roadmap_id,
+                'default_current_roadmap_id': self.roadmap_id.id if self.roadmap_id else False,
+                'default_current_roadmap_start_date': self.roadmap_start_date if self.roadmap_start_date else False,
+                'default_current_roadmap_end_date': self.roadmap_end_date if self.roadmap_end_date else False,
                 'default_animal_id': self.id,
             },
         }
 
-    @api.onchange('roadmap_id')
-    def _change_history(self):
-        for record in self:
-            record.roadmap_end_date = fields.Date.today()
-            road_map_history = self.env['animal.roadmap.history'].sudo()
-            road_map_history.create({
-                'animal_id': record.id,
-                'roadmap_id': record.roadmap_id,
-                'start_date': record.roadmap_end_date,
-                'end_date': record.roadmap_end_date,
-            })
+    # @api.onchange('roadmap_id')
+    # def _change_history(self):
+    #     for record in self:
+    #         record.roadmap_end_date = fields.Date.today()
+    #         road_map_history = self.env['animal.roadmap.history'].sudo()
+    #         road_map_history.create({
+    #             'animal_id': record.id,
+    #             'roadmap_id': record.roadmap_id,
+    #             'start_date': record.roadmap_end_date,
+    #             'end_date': record.roadmap_end_date,
+    #         })
+
+
 
 
 class AnimalRoadmapHistory(models.Model):
