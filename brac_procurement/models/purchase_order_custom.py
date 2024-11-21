@@ -192,6 +192,49 @@ class PurchaseOrder(models.Model):
     """HTML template replace with dynamic value and make table"""
 
     @staticmethod
+    def _render_delivery_date_and_location_table(record):
+        """Generate the HTML table from the line_ids records."""
+        table_header = """
+                <table class="table border table-bordered text-center" border="1">
+                    <thead>
+                        <tr>
+                            <th>Lot</th>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Warehouse</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                """
+
+        table_rows = ""
+        for index, line in enumerate(record.delivery_schedule_ids, start=1):
+            row = f"""
+                    <tr>
+                        <td>{line.purchase_order_line.lot_id.lot_number}</td>
+                        <td>{line.product_id.name}</td>
+                        <td>{line.quantity}</td>
+                        <td>{line.date}</td>
+                        <td>
+                        {line.delivery_place.company_id.name}, {line.delivery_place.company_id.street}.
+                        {line.assign_person.name}, Mobile No: {line.assign_person.mobile_phone}
+                        </td>
+                        <td>
+                        {line.delivery_place.name}
+                        </td>
+                    </tr>
+                    """
+            table_rows += row
+
+        table_footer = """
+                    </tbody>
+                </table>
+                """
+        return table_header + table_rows + table_footer
+
+    @staticmethod
     def _render_ps_table(record, table_line):
         """Generate the HTML table from the line_ids records."""
         if not hasattr(record, table_line):
@@ -252,6 +295,14 @@ class PurchaseOrder(models.Model):
                 template_string = template_string.replace(
                     # here use Markup module to prevent html tag assci value
                     f'{{{{table.po_ps_table}}}}', Markup(table_html)
+                )
+
+            if 'delivery_schedule' in table_placeholders:
+                table_html = self._render_delivery_date_and_location_table(record)
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.delivery_schedule}}}}', Markup(table_html)
                 )
 
             # Save the rendered template to the 'rendered_template' field
