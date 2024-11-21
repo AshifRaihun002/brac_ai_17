@@ -527,18 +527,18 @@ class PurchaseOrder(models.Model):
 
         return invoice_vals
 
-    def _prepare_account_move_line(self):
-        """
-        Override to include custom conversion rate in account move line preparation.
-        """
-        self.ensure_one()
-        line_vals = super()._prepare_account_move_line()
-
-        # Adjust price unit with custom conversion rate
-        if self.order_id.local_currency > 0:
-            line_vals['price_unit'] = line_vals['price_unit'] * self.order_id.local_currency
-
-        return line_vals
+    # def _prepare_account_move_line(self):
+    #     """
+    #     Override to include custom conversion rate in account move line preparation.
+    #     """
+    #     self.ensure_one()
+    #     line_vals = super()._prepare_account_move_line()
+    #
+    #     # Adjust price unit with custom conversion rate
+    #     if self.order_id.local_currency > 0:
+    #         line_vals['price_unit'] = line_vals['price_unit'] * self.order_id.local_currency
+    #
+    #     return line_vals
 
 
 class PurchaseOrderLine(models.Model):
@@ -857,3 +857,27 @@ class PurchaseDeliverySchedule(models.Model):
                 'default_po_receive_date': self.date,
             },
         }
+
+
+class CurrencyRateInherited(models.Model):
+    _inherit = 'res.currency'
+
+    def _convert(self, from_amount, to_currency, company=None, date=None,
+                 round=True):  # noqa: A002 builtin-argument-shadowing
+        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
+
+        if self.env.context.get('active_model', None) == 'purchase.order':
+            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
+
+            if from_amount:
+                if to_currency.id == po.company_id.currency_id.id:
+                    to_amount = from_amount * po.local_currency
+
+                    res = to_currency.round(to_amount) if round else to_amount
+            else:
+                return 0.0
+
+                # apply rounding
+
+        return res
+

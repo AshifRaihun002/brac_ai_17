@@ -200,7 +200,7 @@
                                 </group>
                             </page>
 
-                            <page string="Tender Template">
+                            <page string="Tender Template" invisible="1">
                                 <group>
                                     <field name="brac_tender_template_id"
                                            options="{'no_create': False, 'no_open': False}" widget=""
