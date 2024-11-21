@@ -1,5 +1,5 @@
 <odoo>
-    <data noupdate="1">
+    <data noupdate="0">
         <!-- Define the module category for Purchase Requisitions -->
         <record id="module_category_iou_management" model="ir.module.category">
             <field name="name">Iou Management</field>
@@ -16,6 +16,16 @@
         <!-- Define a group for purchase requisition users -->
         <record id="group_iou_user" model="res.groups">
             <field name="name">Iou User</field>
+            <field name="category_id" ref="module_category_iou_management"/>
+        </record>
+
+        <record id="group_iou_only_view_own" model="res.groups">
+            <field name="name">Only View Own Documents</field>
+            <field name="category_id" ref="module_category_iou_management"/>
+        </record>
+
+        <record id="group_iou_only_view_all" model="res.groups">
+            <field name="name">Only View All Documents</field>
             <field name="category_id" ref="module_category_iou_management"/>
         </record>
 

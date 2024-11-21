@@ -364,7 +364,7 @@ class RequestForQuotation(models.Model):
     offer_validity_date = fields.Integer(string='Offer Validity Days', default=1)
     submission_place = fields.Char(
         string='Tender Submission Place',
-        default="Brac at 66, bir uttom A K Khandorkar Road, Mohakhalid Dhaka 1212"
+        default="BRAC at 66, Bir Uttom A K Khandorkar Road, Mohakhalid Dhaka 1212"
     )
     opening_place = fields.Char(string='Tender Opening Place')
 

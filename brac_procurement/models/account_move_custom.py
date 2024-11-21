@@ -192,6 +192,25 @@ class ApprovalLine(models.Model):
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
 
+    @api.depends('currency_id', 'company_id', 'move_id.date')
+    def _compute_currency_rate(self):
+        super()._compute_currency_rate()
+
+        for line in self:
+            #[TODO]
+            if line.purchase_order_id and line.purchase_order_id.local_currency>0:
+                line.currency_rate = 1/line.purchase_order_id.local_currency
+                # if line.currency_id:
+                #     # line.currency_rate = self.env['res.currency']._get_conversion_rate(
+                #     #     from_currency=line.company_currency_id,
+                #     #     to_currency=line.currency_id,
+                #     #     company=line.company_id,
+                #     #     date=line.move_id.invoice_date or line.move_id.date or fields.Date.context_today(line),
+                #     # )
+                #     line.currency_rate =
+                # else:
+                #     line.currency_rate = 1
+
     # @api.model
     # def create(self, vals_list):
     #     # _logger.info("Create method called with: %s", vals_list)

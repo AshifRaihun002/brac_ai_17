@@ -208,9 +208,9 @@
                     <div class="row pb-2">
                         <div class="call-12">
                             <div>
-                                <h5>
-                                    Terms &amp; Condition
-                                </h5>
+<!--                                <h5>-->
+<!--                                    Terms &amp; Condition-->
+<!--                                </h5>-->
                                 <t t-esc="doc.description"/>
                             </div>
                         </div>
