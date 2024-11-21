@@ -45,20 +45,21 @@
                                 Address:
                                 <b>
                                     <t>
-                                        <t t-esc="o.partner_id.asc_id.name"/> ASC
+                                        <t t-esc="o.partner_id.asc_id.name"/>
+                                        ASC
                                     </t>
-<!--                                    <t t-if="o.partner_id.union_id">-->
-<!--                                        <t t-esc="o.partner_id.union_id.name"/>,-->
-<!--                                    </t>-->
-<!--                                    <t t-if="o.partner_id.village">-->
-<!--                                        <t t-esc="o.partner_id.village"/>,-->
-<!--                                    </t>-->
-<!--                                    <t t-if="o.partner_id.zip">-->
-<!--                                        <t t-esc="o.partner_id.zip"/>,-->
-<!--                                    </t>-->
-<!--                                    <t t-if="o.partner_id.country_id">-->
-<!--                                        <t t-esc="o.partner_id.country_id.name"/>-->
-<!--                                    </t>-->
+                                    <!--                                    <t t-if="o.partner_id.union_id">-->
+                                    <!--                                        <t t-esc="o.partner_id.union_id.name"/>,-->
+                                    <!--                                    </t>-->
+                                    <!--                                    <t t-if="o.partner_id.village">-->
+                                    <!--                                        <t t-esc="o.partner_id.village"/>,-->
+                                    <!--                                    </t>-->
+                                    <!--                                    <t t-if="o.partner_id.zip">-->
+                                    <!--                                        <t t-esc="o.partner_id.zip"/>,-->
+                                    <!--                                    </t>-->
+                                    <!--                                    <t t-if="o.partner_id.country_id">-->
+                                    <!--                                        <t t-esc="o.partner_id.country_id.name"/>-->
+                                    <!--                                    </t>-->
                                 </b>
                             </div>
 
@@ -108,61 +109,62 @@
                                 <thead class="text-center" style="font-weight: bold; color: #d11b94">
                                     <tr style="border: 1px solid black;">
                                         <th style="border: 1px solid black;">SL</th>
+                                        <th style="border: 1px solid black;">Product Template</th>
                                         <th style="border: 1px solid black;">Description</th>
-                                        <th style="border: 1px solid black;">Specification</th>
+                                        <th style="border: 1px solid black;">Total Quantity</th>
                                         <th style="border: 1px solid black;">Unit Price</th>
-                                        <th style="border: 1px solid black;">Quantity</th>
-                                        <th style="border: 1px solid black;">Invoice Amount (Tk)</th>
+                                        <th style="border: 1px solid black;">Total Amount (Tk)</th>
                                     </tr>
                                 </thead>
                                 <tbody style="border: 1px solid black;">
-                                    <t t-foreach="o.invoice_line_ids" t-as="line">
-                                        <tr style="border: 1px solid black;">
-                                            <td class="text-center" style="border: 1px solid black;">
-                                                <t t-esc="line_index + 1"/>
-                                            </td>
-                                            <td style="border: 1px solid black;">
-                                                <t t-esc="line.name"/>
-                                            </td>
-                                            <td style="border: 1px solid black;">
-                                                <t t-esc="line.product_id.product_specification"/>
-                                            </td>
-                                            <td class="text-center" style="border: 1px solid black;">
-                                                <t t-esc="line.price_unit"/>
-                                            </td>
-                                            <td class="text-center" style="border: 1px solid black;">
-                                                <t t-esc="line.quantity"/>
-                                            </td>
-                                            <td class="text-end" style="border: 1px solid black;">
-                                                <t t-esc="line.price_subtotal"/>
-                                            </td>
-                                        </tr>
+                                    <!-- Group by product template -->
+                                    <t t-set="product_templates"
+                                       t-value="o.invoice_line_ids.mapped('product_id.product_tmpl_id').filtered(lambda t: t)"/>
+                                    <t t-if="product_templates">
+                                        <t t-foreach="product_templates" t-as="product_template" t-index="line_index">
+                                            <tr style="border: 1px solid black;">
+                                                <!-- Line Number -->
+                                                <td class="text-center" style="border: 1px solid black;">
+                                                    <t t-esc="(line_index or 0) + 1"/>
+                                                </td>
+                                                <!-- Product Template Name -->
+                                                <td style="border: 1px solid black;">
+                                                    <t t-esc="product_template.name"/>
+                                                </td>
+                                                <!-- Product Template Description -->
+                                                <td style="border: 1px solid black;">
+                                                    <t t-esc="product_template.description_sale or ''"/>
+                                                </td>
+                                                <!-- Total Quantity -->
+                                                <td class="text-center" style="border: 1px solid black;">
+                                                    <t t-esc="sum(o.invoice_line_ids.filtered(lambda l: l.product_id and l.product_id.product_tmpl_id == product_template).mapped('quantity') or [0])"/>
+                                                </td>
+                                                <!-- Unit Price -->
+                                                <td class="text-center" style="border: 1px solid black;">
+                                                    <t t-esc="(o.invoice_line_ids.filtered(lambda l: l.product_id and l.product_id.product_tmpl_id == product_template)[0].price_unit if o.invoice_line_ids.filtered(lambda l: l.product_id and l.product_id.product_tmpl_id == product_template) else 0.0)"/>
+                                                </td>
+                                                <!-- Total Price -->
+                                                <td class="text-end" style="border: 1px solid black;">
+                                                    <t t-esc="sum(o.invoice_line_ids.filtered(lambda l: l.product_id and l.product_id.product_tmpl_id == product_template).mapped('price_subtotal') or [0])"/>
+                                                </td>
+                                            </tr>
+                                        </t>
                                     </t>
 
+                                    <!-- Invoice Total -->
                                     <tr style="border: 1px solid black;">
-                                        <td colspan="3" class="text-end" style="border: 1px solid black;">
+                                        <td colspan="5" class="text-end" style="border: 1px solid black;">
                                             Invoice Total
-                                        </td>
-                                        <td style="border: 1px solid black;">
-
-                                        </td>
-                                        <td style="border: 1px solid black;">
-
                                         </td>
                                         <td class="text-end" style="border: 1px solid black;">
                                             <t t-esc="o.amount_total"/>
                                         </td>
                                     </tr>
 
+                                    <!-- Total Invoice Amount in Words -->
                                     <tr style="border: 1px solid black;">
-                                        <td colspan="3" class="text-end" style="border: 1px solid black;">
-                                            Total Invoice Amount in Word
-                                        </td>
-                                        <td style="border: 1px solid black;">
-
-                                        </td>
-                                        <td style="border: 1px solid black;">
-
+                                        <td colspan="5" class="text-end" style="border: 1px solid black;">
+                                            Total Invoice Amount in Words
                                         </td>
                                         <td class="text-end" style="border: 1px solid black;">
                                             <t t-esc="o.currency_id.amount_to_text(o.amount_total)"/>
@@ -177,7 +179,15 @@
                                 <t t-esc="o.line_ids[0].sale_line_ids[0].order_id.number_of_semen"/>
                                 <br/>
                             </b>
-                            Others Material:
+                            <b>Other Materials:
+                                <t t-esc="
+                                        sum(
+                                            line.product_uom_qty for line in o.line_ids[0].sale_line_ids[0].order_id.order_line
+                                            if line.product_id.sale_ok and not line.product_id.is_eligible_jss and not line.is_jss_line and not line.is_insurance_line
+                                        )
+                                    "/>
+                                <br/>
+                            </b>
                         </div>
                     </div>
                 </t>

@@ -1,11 +1,17 @@
 <!-- views/area_sales_center_views.xml -->
 <odoo>
+
     <record id="view_area_sales_center_form" model="ir.ui.view">
         <field name="name">area.sales.center.form</field>
         <field name="model">misl.area.sales.center</field>
         <field name="arch" type="xml">
             <form string="Area Sales Center">
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_stock_quant" icon="fa-cubes" type="object" class="oe_stat_button">
+                            <span>View Stock</span>
+                        </button>
+                    </div>
                     <group>
                         <group string="ASC Information">
                             <field name="name"/>
@@ -21,10 +27,14 @@
                             <!--                            <field name="union_domain" invisible="1"/>-->
                             <field name="region_id" domain="region_domain" options="{'no_create': True}"/>
                             <field name="rsm_id"/>
-                            <field name="district_ids" domain="[('region_id', '=', region_id)]" widget="many2many_tags" options="{'no_create': True}"/>
-                            <field name="thana_ids" domain="[('district_id', 'in', district_ids)]" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="district_ids" domain="[('region_id', '=', region_id)]" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="thana_ids" domain="[('district_id', 'in', district_ids)]"
+                                   widget="many2many_tags" options="{'no_create': True}"/>
                             <field name="number_of_thana" readonly="1"/>
-                            <field name="union_ids" widget="many2many_tags" domain="[('thana_id', 'in', thana_ids),('asc_id','=',False)]" options="{'no_create': True}"/>
+                            <field name="union_ids" widget="many2many_tags"
+                                   domain="[('thana_id', 'in', thana_ids),('asc_id','=',False)]"
+                                   options="{'no_create': True}"/>
                             <field name="number_of_union" readonly="1"/>
                         </group>
                         <group string="Other Information">
@@ -74,5 +84,6 @@
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_area_sales_center_tree"/>
     </record>
-    <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="roadmap_conf.menu_roadmap_conf" sequence="14" action="action_area_sales_center"/>
+    <menuitem id="menu_area_sales_center" name="Area Sales Centers" parent="roadmap_conf.menu_roadmap_conf"
+              sequence="14" action="action_area_sales_center"/>
 </odoo>
