@@ -38,3 +38,9 @@ class HrEmployee(models.Model):
     #         name_domain = ['|', ('name', 'ilike', name), ('employee_identification', operator, name)]
     #         domain = expression.AND([name_domain, domain])
     #     return self._search(domain, limit=limit, order=order)
+
+
+class HrEmployeePublic(models.Model):
+    _inherit = 'hr.employee.public'
+
+    employee_identification = fields.Char(string='Employee ID')
