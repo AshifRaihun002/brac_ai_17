@@ -1,5 +1,5 @@
 <odoo>
-    <data noupdate="1">
+    <data noupdate="0">
         <!-- Define the module category for Purchase Requisitions -->
         <record id="module_category_iou_management" model="ir.module.category">
             <field name="name">Iou Management</field>

@@ -10,6 +10,7 @@ class EmployeeIouManagement(models.Model):
     _name = 'employee.iou.management'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Employee IOU Management Process'
+    _order = 'name desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     employee_id = fields.Many2one(
@@ -80,7 +81,7 @@ class EmployeeIouManagement(models.Model):
     repayment_journal_id = fields.Many2one('account.journal', string='Repayment Journal', domain="[('type', 'in', ('bank', 'cash'))]")
     iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
-    analytic_account_id = fields.Many2one('account.analytic.account', string='Analytic Account')
+    analytic_account_id = fields.Many2one('account.analytic.account', string='Cost Center')
     return_date = fields.Date(string='Return Date', default=datetime.today() + timedelta(days=7))
     is_send_mail = fields.Boolean(string='Is send mail', default=False)
     created_by = fields.Many2one('hr.employee', string="Created By", default=lambda self: self.env.user.employee_id)
@@ -91,18 +92,16 @@ class EmployeeIouManagement(models.Model):
             '&', ('state', '=', 'disbursed'), ('return_date', '<=', fields.Date.today()), ('return_date', '!=', False)
         ]):
             rec.action_send_email()
-            print('Send mail main method')
 
     def action_send_email(self):
         """Send mail for iou for return date"""
         self.ensure_one()
-        print('testing send mail second method')
         template = self.env.ref('employee_iou.employee_iou_mail_template')
 
         if not template:
             raise UserError("Email template not found!")
 
-        if not self.employee_id.work_email and self.created_by.work_email:
+        if not (self.employee_id.work_email and self.created_by.work_email) and self.is_send_mail:
             return
         self.is_send_mail = True
         template.send_mail(
@@ -114,7 +113,7 @@ class EmployeeIouManagement(models.Model):
                 'body_html': Markup(
                     f"""Dear Sir / Madam,  
                         <p>
-                            Your Employee IOU Return Date Over today!
+                            Your Employee IOU Return Date Over ({self.return_date})!
                         </p>
                     """
                 ),
@@ -132,6 +131,7 @@ class EmployeeIouManagement(models.Model):
         """Automatically update the designation (job position) based on the selected employee."""
         if self.employee_id:
             self.designation = self.employee_id.job_id.id
+            self.department_name = self.employee_id.department_id.id
         else:
             self.designation = False  # Clear the field if no employee is selected
 
@@ -149,10 +149,15 @@ class EmployeeIouManagement(models.Model):
             custom_string = 'loan-year-'  # Example custom string
             vals['name'] = new_seq
 
-        # Create the loan
-        iou_manage = super(EmployeeIouManagement, self).create(vals)
+        # Here IOU can create if already iou not in (adjusted and cancel) state
+        iou_objs = self.env['employee.iou.management'].search(
+            ["&", ("created_by", "=", vals.get('created_by')), ("state", "not in", ["adjusted", "cancel"])], limit=1
+        )
+        if iou_objs:
+            raise ValidationError(_("Already a IOU is pending for Adjusted!"))
 
-        return iou_manage
+        # Create the loan
+        return super(EmployeeIouManagement, self).create(vals)
 
     def action_confirm(self):
         if self.borrow_amount == 0.0:
@@ -206,7 +211,10 @@ class EmployeeIouManagement(models.Model):
                 raise ValidationError(_("No Approval Remaining"))
 
     def action_adjust(self):
-        if self.state == 'disbursed':
+        if self.state == 'disbursed' and not self.analytic_account_id:
+            raise ValidationError(_("You need to add Const Center."))
+
+        if self.state == 'disbursed' and self.analytic_account_id:
             if not self.repayment_journal_id:
                 raise ValidationError(_('Input Repayment Journal First!!!'))
             lines = []
@@ -230,24 +238,33 @@ class EmployeeIouManagement(models.Model):
 
             lines += [(0, 0, iou_credit)]
 
+            payment_line = {
+                'name': self.name,
+                'account_id': self.repayment_journal_id.default_account_id.id,
+                'date': fields.Date.context_today(self),
+                'debit': 0,
+                'credit': 0
+            }
             if self.borrow_amount < self.total_expense:
-                payment_line = {
-                    'name': self.name,
-                    'account_id': self.repayment_journal_id.default_account_id.id,
-                    'date': fields.Date.context_today(self),
-                    'debit': 0,
-                    'credit': self.total_expense - self.borrow_amount,
-                }
+                # payment_line = {
+                #     'name': self.name,
+                #     'account_id': self.repayment_journal_id.default_account_id.id,
+                #     'date': fields.Date.context_today(self),
+                #     'debit': 0,
+                #     'credit': self.total_expense - self.borrow_amount,
+                # }
+                payment_line.update({'credit': self.total_expense - self.borrow_amount})
                 lines += [(0, 0, payment_line)]
 
             elif self.borrow_amount > self.total_expense:
-                payment_line = {
-                    'name': self.name,
-                    'account_id': self.repayment_journal_id.default_account_id.id,
-                    'date': fields.Date.context_today(self),
-                    'debit': self.borrow_amount - self.total_expense,
-                    'credit': 0,
-                }
+                # payment_line = {
+                #     'name': self.name,
+                #     'account_id': self.repayment_journal_id.default_account_id.id,
+                #     'date': fields.Date.context_today(self),
+                #     'debit': self.borrow_amount - self.total_expense,
+                #     'credit': 0,
+                # }
+                payment_line.update({'debit': self.borrow_amount - self.total_expense})
                 lines += [(0, 0, payment_line)]
             elif self.borrow_amount == self.total_expense:
                 pass
