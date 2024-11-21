@@ -349,7 +349,7 @@ class ComparativeStatement(models.Model):
                 order='sequence asc',
             )
             next_stage = next_stages[0] if next_stages else next_stages
-            has_next_stage = len(next_stages) > 1
+            has_next_stage = True if len(next_stages) == 1 else False
 
             # Prepare history data
             history_data = {

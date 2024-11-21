@@ -30,13 +30,17 @@
                 </group>
 
                 <footer>
+<!--                    <button name="action_fetch_data" string="Generate Report" type="object" class="btn-primary" groups="base.group_no_one"/>-->
                     <button name="preview_pdf_taget_achieve" string="Preview Target vs Achievement" type="object"
-                            class="btn-secondary" invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
+                            class="btn-secondary" invisible="(report_type == 'aisp' and asc_type == 'weekly') or
+                             (report_type == 'product' and asc_type == 'weekly')"/>
                     <button name="print_pdf_taget_achieve" string="Print Target vs Achievement" type="object"
-                            class="btn-info" invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
+                            class="btn-info" invisible="(report_type == 'aisp' and asc_type == 'weekly') or
+                             (report_type == 'product' and asc_type == 'weekly')"/>
 <!--                    <button name="print_excel_taget_achieve" string="Download Excel Report" type="object" class="btn-warning" invisible="report_type == 'aisp' or report_type == 'asc' and asc_type == 'weekly'"/>-->
                     <button name="print_excel_taget_achieve" string="Download Excel Report" type="object" class="btn-warning"
-                            invisible="report_type == 'aisp' and asc_type == 'weekly'"/>
+                            invisible="(report_type == 'aisp' and asc_type == 'weekly') or
+                             (report_type == 'product' and asc_type == 'weekly')"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

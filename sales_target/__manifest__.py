@@ -34,6 +34,7 @@ Long description of module's purpose
         # 'report/aisp_target_achivement_report.xml',
         'report/sales_target_achieve_wizard_report.xml',
         'report/asc_asm_wise_target_achieve_wizard_report.xml',
+        'report/product_wise_asc_target_achieve_wizard_report.xml',
         'report/weekly_asc_target_achieve_wizard_report.xml',
         'report/weekly_aisp_target_achieve_wizard_report.xml',
         'views/views.xml',

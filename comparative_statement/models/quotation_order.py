@@ -242,7 +242,8 @@ class QuotationOrder(models.Model):
                     ('rfq_id', '=', record.rfq_id.id),
                     ('qo_vender_ids.product_id', '=', line.product_id.id),
                     ('qo_vender_ids.lot_id', '=', line.lot_id.id),  # Assuming `lot_id` represents `rfq_line_id`
-                    ('id', '!=', record.id)  # Exclude current record to avoid self-matching
+                    ('id', '!=', record.id),
+                    ('state', '!=', 'cancel')  # Exclude current record to avoid self-matching
                 ], limit=1)
 
                 if existing_quotation:
@@ -265,6 +266,36 @@ class QuotationOrder(models.Model):
             record.state = 'cancel'
 
     def price_negotiation(self):
+        """Handles the Price Negotiation wizard, excluding lines with CS in 'done' state."""
+        # Gather lines eligible for price negotiation
+        negotiable_lines = []
+        non_negotiable_products = []
+
+        for qo_line in self.qo_vender_ids:
+            cs = self.env['comparative.statement'].search(
+                [('rfq_line_id', '=', qo_line.lot_id.id), ('state', '!=', 'cancel')]
+            )
+            if cs and cs.state == 'done':
+                # Collect non-negotiable product names for validation
+                non_negotiable_products.append(qo_line.product_id.name)
+            else:
+                # Add negotiable lines to context
+                negotiable_lines.append(qo_line.id)
+
+        # If no negotiable lines are found, raise a validation error
+        if not negotiable_lines:
+            raise ValidationError(
+                _('Price negotiation cannot proceed because all comparative statements are already approved for this quotation order.')
+            )
+
+        # Optionally warn about excluded products (not mandatory)
+        if non_negotiable_products:
+            warning_message = _(
+                "The following products have approved comparative statements and are excluded from price negotiation: %s."
+            ) % ", ".join(non_negotiable_products)
+            # Optionally, you can log or notify the user about these exclusions
+
+        # Open the Price Negotiation wizard with negotiable lines only
         return {
             'type': 'ir.actions.act_window',
             'name': _('Price Negotiation'),
@@ -274,9 +305,9 @@ class QuotationOrder(models.Model):
             'view_type': 'form',
             'context': {
                 'default_qo_id': self.id,
+                'negotiable_lines': negotiable_lines,  # Pass negotiable line IDs to the wizard
             },
         }
-
     def fa_get_action(self):
         return {
             'type': 'ir.actions.act_window',
@@ -334,6 +365,12 @@ class QuotationOrder(models.Model):
         """
         # if self.rfq_id.procurement_method != 'framework_purchase':
         #     raise ValidationError('You have to choose Framework Purchase in RFQ.')
+
+        # Check if at least one line has is_award = True
+        if not any(line.is_award for line in self.qo_vender_ids):
+            raise ValidationError(
+                _('You cannot create the Award Notification Letter because no line is marked as awarded.'))
+
         return {
             'type': 'ir.actions.act_window',
             'name': _('Award Notification Letter'),
@@ -397,7 +434,8 @@ class QuotationOrder(models.Model):
                 'default_local_currency': self.local_currency,
                 'default_currency_id': self.foreign_currency_id.id if self.purchase_process == 'foreign_purchase' else self.env.user.company_id.currency_id.id,
                 'default_quotation_order_id': self.id,
-                'default_purchase_type': self.qo_vender_ids.requisition_line_id.mapped('requisition_id')[0].purchase_type,
+                'default_purchase_type': self.qo_vender_ids.requisition_line_id.mapped('requisition_id')[
+                    0].purchase_type,
                 'default_order_line': [(0, 0, {
                     'lot_id': line.lot_id.id,
                     'requisition_line_id': line.requisition_line_id.id,
@@ -415,18 +453,122 @@ class QuotationOrder(models.Model):
             }
         }
 
+    # def update_cs(self):
+    #     # Flag to check if all associated CS lines are in 'done' state
+    #     all_cs_done = True
+    #
+    #     for qo_line in self.qo_vender_ids:
+    #         cs = self.env['comparative.statement'].search(
+    #             [('rfq_line_id', '=', qo_line.lot_id.id), ('state', '!=', 'cancel')]
+    #         )
+    #         if cs:
+    #             if cs.state != 'done':
+    #                 all_cs_done = False  # At least one CS is not 'done'
+    #
+    #             existing_cs_line = self.env['cs.quotation.line'].search(
+    #                 [('vendor_id', '=', self.vendor_id.id), ('cs_id', '=', cs.id)]
+    #             )
+    #             if existing_cs_line:
+    #                 # Update the existing CS line
+    #                 existing_cs_line.write(
+    #                     {
+    #                         'partner_ref': self.partner_ref,
+    #                         'expected_delivery_date': self.expected_delivery_date,
+    #                         'payment_terms': self.payment_terms,
+    #                         'vat_and_ait': qo_line.vat_and_ait,
+    #                         'vendor_specification': qo_line.vendor_specification,
+    #                         'price_unit': qo_line.price_unit,
+    #                         'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+    #                         'foreign_price_unit': qo_line.foreign_price_unit,
+    #                         'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
+    #                         'price_subtotal': qo_line.price_subtotal,
+    #                         'foreign_price_subtotal': qo_line.foreign_price_subtotal,
+    #                         'product_qty': qo_line.product_qty,
+    #                         'qo_line': qo_line.id
+    #                     }
+    #                 )
+    #             else:
+    #                 # Add a new quotation line to the existing CS
+    #                 cs.quotation_ids = [
+    #                     (0, 0, {
+    #                         'vendor_id': self.vendor_id.id,
+    #                         'partner_ref': self.partner_ref,
+    #                         'expected_delivery_date': self.expected_delivery_date,
+    #                         'payment_terms': self.payment_terms,
+    #                         'vat_and_ait': qo_line.vat_and_ait,
+    #                         'vendor_specification': qo_line.vendor_specification,
+    #                         'price_unit': qo_line.price_unit,
+    #                         'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+    #                         'foreign_price_unit': qo_line.foreign_price_unit,
+    #                         'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
+    #                         'price_subtotal': qo_line.price_subtotal,
+    #                         'foreign_price_subtotal': qo_line.foreign_price_subtotal,
+    #                         'product_qty': qo_line.product_qty,
+    #                         'qo_line': qo_line.id
+    #                     })
+    #                 ]
+    #             cs.update_position()
+    #         else:
+    #             # Create a new comparative statement
+    #             quotation_lines = [
+    #                 (0, 0, {
+    #                     'vendor_id': self.vendor_id.id,
+    #                     'partner_ref': self.partner_ref,
+    #                     'expected_delivery_date': self.expected_delivery_date,
+    #                     'payment_terms': self.payment_terms,
+    #                     'vat_and_ait': qo_line.vat_and_ait,
+    #                     'vendor_specification': qo_line.vendor_specification,
+    #                     'price_unit': qo_line.price_unit,
+    #                     'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
+    #                     'foreign_price_unit': qo_line.foreign_price_unit,
+    #                     'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
+    #                     'price_subtotal': qo_line.price_subtotal,
+    #                     'foreign_price_subtotal': qo_line.foreign_price_subtotal,
+    #                     'product_qty': qo_line.product_qty,
+    #                     'qo_line': qo_line.id
+    #                 })
+    #             ]
+    #             cs_vals = {
+    #                 'request_by_id': self.env.user.id,
+    #                 'product_id': qo_line.product_id.id,
+    #                 'specification': qo_line.specification,
+    #                 'product_qty': qo_line.product_qty,
+    #                 'quotation_ids': quotation_lines,
+    #                 'rfq_id': qo_line.rfq_id.id,
+    #                 'rfq_line_id': qo_line.lot_id.id,
+    #             }
+    #             new_cs = self.env['comparative.statement'].create(cs_vals)
+    #             new_cs.update_position()
+    #             all_cs_done = False  # Newly created CS is not 'done'
+    #
+    #     # Raise validation error if all CS lines are 'done'
+    #     if all_cs_done:
+    #         raise ValidationError(_('All comparative statements are already approved. Cannot update.'))
+    #
+    #     # Set the `need_update` flag to False after successful update
+    #     self.need_update = False
+
     def update_cs(self):
+        """Update or create comparative statements (CS), ensuring no CS with state 'done' is updated."""
         for qo_line in self.qo_vender_ids:
-            cs = self.env['comparative.statement'].search([('rfq_line_id', '=', qo_line.lot_id.id), ('state', '!=', 'cancel')])
+            # Search for an associated CS
+            cs = self.env['comparative.statement'].search(
+                [('rfq_line_id', '=', qo_line.lot_id.id), ('state', '!=', 'cancel')]
+            )
             if cs:
+                # Raise an error if the CS is in 'done' state
                 if cs.state == 'done':
                     raise ValidationError(
-                        _('Cs is already approved for the product {}'.format(qo_line.product_id.name))
+                        _('Cannot update comparative statement for product "%s" because it is already approved.')
+                        % qo_line.product_id.name
                     )
+
+                # Check for existing CS line for this vendor
                 existing_cs_line = self.env['cs.quotation.line'].search(
                     [('vendor_id', '=', self.vendor_id.id), ('cs_id', '=', cs.id)]
                 )
                 if existing_cs_line:
+                    # Update the existing CS line
                     existing_cs_line.write(
                         {
                             'partner_ref': self.partner_ref,
@@ -444,8 +586,8 @@ class QuotationOrder(models.Model):
                             'qo_line': qo_line.id
                         }
                     )
-
                 else:
+                    # Add a new quotation line to the existing CS
                     cs.quotation_ids = [
                         (0, 0, {
                             'vendor_id': self.vendor_id.id,
@@ -462,9 +604,11 @@ class QuotationOrder(models.Model):
                             'foreign_price_subtotal': qo_line.foreign_price_subtotal,
                             'product_qty': qo_line.product_qty,
                             'qo_line': qo_line.id
-                        })]
+                        })
+                    ]
                 cs.update_position()
             else:
+                # Create a new comparative statement if none exists
                 quotation_lines = [
                     (0, 0, {
                         'vendor_id': self.vendor_id.id,
@@ -495,5 +639,5 @@ class QuotationOrder(models.Model):
                 new_cs = self.env['comparative.statement'].create(cs_vals)
                 new_cs.update_position()
 
+        # Set the `need_update` flag to False after a successful update
         self.need_update = False
-

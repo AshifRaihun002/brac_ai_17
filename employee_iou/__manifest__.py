@@ -1,6 +1,6 @@
 {
     'name': 'Employee IOU Management',
-    'version': '17.0.0.5',
+    'version': '17.0.0.6',
     'category': 'Human Resources',
     'sequence': 1,
     'summary': 'Manage Employee IOU',
@@ -10,6 +10,7 @@
     'data': [
         'security/iou_management_security.xml',
         'security/ir.model.access.csv',
+        'security/ir.rule.xml',
         'wizard/iou_send_back_wizard_view.xml',
         'data/employee_iou_management_mail_template.xml',
         'data/iou_management_seq.xml',

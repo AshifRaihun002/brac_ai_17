@@ -32,7 +32,7 @@
                             invisible="noal_count!=0 or state != 'done' or procurement_method not in ('ltm', 'otm','dp-ss')"
                             groups="comparative_statement.group_qo_manager"/>
                     <button string="Update CS" name="update_cs" type="object" class="oe_highlight btn-info"
-                            invisible="state not in ('done') or not need_update"
+                            invisible="state not in ('done')"
                             groups="comparative_statement.group_cs_request"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done" readonly="1"/>
                 </header>

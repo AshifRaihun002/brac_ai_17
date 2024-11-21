@@ -255,6 +255,18 @@ class AreaSalesCenter(models.Model):
 
         return asc
 
+    def action_open_stock_quant(self):
+        self.ensure_one()
+        return {
+            'name': 'Current Stock',
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.quant',
+            'view_mode': 'tree',
+            'view_id': self.env.ref('stock.view_stock_quant_tree').id,
+            'domain': [('location_id', 'child_of', self.warehouse_id.lot_stock_id.id)],
+            'context': {'search_default_productgroup': 1, 'create': False, 'edit': False, 'delete': False},
+        }
+
     @api.depends('warehouse_id')
     def _compute_semen_container(self):
         for record in self:

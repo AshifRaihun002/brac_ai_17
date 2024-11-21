@@ -10,7 +10,7 @@
                         <field name="name"/>
                         <field name="code"/>
                         <field name="budget_type" readonly="False"/>
-                        <field name="account_head_name" invisible="budget_type != 'budget_profitloss'"/>
+<!--                        <field name="account_head_name" invisible="budget_type != 'budget_profitloss'"/>-->
                     </group>
                 </sheet>
             </form>
@@ -25,7 +25,7 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="budget_type" readonly="False"/>
-                <field name="account_head_name" required="1" invisible="budget_type != 'budget_profitloss'"/>
+<!--                <field name="account_head_name" required="1" invisible="budget_type != 'budget_profitloss'"/>-->
             </tree>
         </field>
     </record>
