@@ -31,7 +31,7 @@
                         invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and is_semen_distribution_to_da == False and state != 'assigned' or picking_type_code == 'internal' and is_semen_distribution_to_da == True and state != 'qc_passed'"
                         groups="sales_requisition.group_source_confirm"/>
 
-                <button name="confirm_destination" string="Destination Confirm" class="btn-success" type="object"
+                <button name="confirm_destination" string="Receive" class="btn-success" type="object"
                         invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and state != 'src_confirm'"
                         groups="sales_requisition.group_destination_confirm"/>
 
