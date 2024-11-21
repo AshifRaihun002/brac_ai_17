@@ -53,10 +53,11 @@ class SaleOrder(models.Model):
         return res
 
     def action_confirm(self):
-        for rec in self:
-            for line in rec.order_line:
-                if line.product_uom_qty == 0:
-                    raise UserError(_('Product quantity must be greater than 0'))
+        #TODO 
+        # for rec in self:
+        #     for line in rec.order_line:
+        #         if line.product_uom_qty == 0 and not (line.is_jss_line or line.is_insurance_line):
+        #             raise UserError(_('Product quantity must be greater than 0'))
 
         return super().action_confirm()
 
