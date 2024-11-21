@@ -119,7 +119,7 @@ class FrameworkAgreement(models.Model):
     payment_term = fields.Html(string='Payment Term', store=True)
     payment_submit_place = fields.Char(
         string='Payment Submit Place',
-        default='Brac at 66, bir uttom A K Khandorkar Road, Mohakhalid Dhaka 1212'
+        default='BRAC at 66, Bir Uttom A K Khandorkar Road, Mohakhalid Dhaka 1212'
     )
     payment_validity = fields.Integer(string='Payment Validity(days)', store=True)
     warranty = fields.Text(string='Warranty', translate=True)
