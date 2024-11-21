@@ -15,7 +15,7 @@ class BreedingLine(models.Model):
                                    help="Result of the Check Heat")
     pregnancy_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Pregnancy Result",
                                         help="Result of the Test Pregnancy")
-    expected_delivery_date = fields.Date(string="Expected Delivery Date (+-)",
+    expected_delivery_date = fields.Date(string="Expected Delivery Date (+- 10)",
                                          compute="_compute_expected_delivery_date",
                                          store=True, help="Expected Delivery Date of the Animal")
     bull_station_warehouse_id = fields.Many2one('stock.warehouse', related='breeding_id.bull_station_id.warehouse_id',
@@ -35,8 +35,8 @@ class BreedingLine(models.Model):
                                      ('c_section', 'C Section')], string="Calving Ease")
     picking_id = fields.Many2one('stock.picking', string="Picking")
     dry_phase_date = fields.Date(string="Dry Phase Date", help="Dry Phase Date of the Animal")
-    birth_weight = fields.Float(string="Weight", help="Birth Weight of the Animal")
-    gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Gender", help="Gender of the Animal")
+    birth_weight = fields.Float(string="Calf Birth Weight", help="Birth Weight of the Animal")
+    gender = fields.Selection([('male', 'Male'), ('female', 'Female')], string="Calf Sex", help="Gender of the Animal")
     number_of_calves = fields.Integer(string="Number of Calves", help="Number of Calves born", default=1)
     location_id = fields.Many2one('stock.location', string="Location",
                                   domain="[('usage', '=', 'internal'), ('is_gene_bank_location', '=', True), ('warehouse_id', '=', bull_station_warehouse_id)]")

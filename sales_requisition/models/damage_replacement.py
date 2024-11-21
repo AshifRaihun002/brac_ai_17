@@ -441,7 +441,7 @@ class DamageReplacementLine(models.Model):
     product_uom = fields.Many2one('uom.uom', related='product_id.uom_id', string='UoM')
     is_fully_replaced = fields.Boolean(string='Is Fully Replaced', default=False)
     is_fully_returned = fields.Boolean(string='Is Fully Returned', default=False)
-    returned_quantity = fields.Float(string='Returned Quantity', default=0.0, readonly=True)
-    replaced_quantity = fields.Float(string='Replaced Quantity', default=0.0, readonly=True)
+    returned_quantity = fields.Float(string='Returned Quantity', digits=(16, 0), default=0.0, readonly=True)
+    replaced_quantity = fields.Float(string='Replaced Quantity', digits=(16, 0), default=0.0, readonly=True)
     specification = fields.Char(string="Specification",
                                 related="product_id.product_specification")
