@@ -195,6 +195,8 @@ class AnimalProfile(models.Model):
     animal_type = fields.Selection([('none', 'None'), ('bull', 'Bull'),
                                     ('bull_mother', 'Bull Mother'),
                                     ('calf', 'Calf'),
+                                    ('calf_male', 'Calf Male'),
+                                    ('calf_female', 'Calf Female'),
                                     ('heifer', 'Heifer'),
                                     ('cow', 'Cow'),
                                     ('buck', 'Buck'),
