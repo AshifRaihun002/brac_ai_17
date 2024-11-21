@@ -46,12 +46,13 @@
             <!--            <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="attributes">-->
             <!--                <attribute name="domain">[('id', 'in', product_domain_ids)]</attribute>-->
             <!--            </xpath>-->
-            <xpath expr="//field[@name='currency_id']" position="attributes">
-                <attribute name="invisible">True</attribute>
-            </xpath>
+<!--            <xpath expr="//field[@name='currency_id']" position="attributes">-->
+<!--                <attribute name="force_save">1</attribute>-->
+<!--            </xpath>-->
             <xpath expr="//field[@name='currency_id']" position="after">
                 <field name="procurement_method" widget="selection" required="True" readonly="rfq_id!=0 or state in ('purchase','done')"
                        force_save="1"/>
+                <field name="approval_config_id" readonly="state !='draft'" required="1"/>
             </xpath>
             <!--            <xpath expr="//field[@name='picking_type_id']" position="attributes">-->
             <!--                <attribute name="invisible">1</attribute>-->
@@ -64,19 +65,18 @@
                        invisible="procurement_method =='direct_purchase'"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0" force_save="1"/>
+                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0 or state !='draft'" force_save="1"/>
             </xpath>
-            <xpath expr="//field[@name='date_order']" position="before">
+<!--            <xpath expr="//field[@name='date_order']" position="before">-->
 <!--                    <field name="is_foreign" readonly="state in ('done', 'cancel')"-->
 <!--                           force_save="1"/>-->
-                    <field string="Conversion Rate" name="local_currency" invisible="purchase_process == 'local_purchase'"
-                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
-                    <field name="local_currency_id" invisible="purchase_process == 'local_purchase'"
-                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
-                    <field name="foreign_currency_id" invisible="purchase_process == 'local_purchase'"
-                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
 
-            </xpath>
+<!--                    <field name="local_currency_id" invisible="purchase_process == 'local_purchase'"-->
+<!--                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>-->
+<!--                    <field name="foreign_currency_id" invisible="purchase_process == 'local_purchase'"-->
+<!--                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>-->
+
+<!--            </xpath>-->
 
 
             <xpath expr="//field[@name='partner_id']" position="attributes">
@@ -86,6 +86,8 @@
             <xpath expr="//field[@name='date_order']" position="before">
                 <field name="purchase_process" widget="selection" required="True"
                        readonly="state in('purchase','cancel','done')" force_save="1"/>
+                <field string="Conversion Rate" name="local_currency" invisible="purchase_process == 'local_purchase'"
+                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
             </xpath>
 
             <xpath expr="//field[@name='origin']" position="before">
@@ -142,10 +144,10 @@
             <xpath expr="//field[@name='order_line']/tree//field[@name='name']" position="attributes">
                 <attribute name="string">Specification</attribute>
             </xpath>
-            <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="attributes">
-                <attribute name="readonly">parent.rfq_id or parent.purchase_process != 'local_purchase' or parent.procurement_method != 'direct_purchase'</attribute>
-                <attribute name="force_save">1</attribute>
-            </xpath>
+<!--            <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="attributes">-->
+<!--                <attribute name="readonly">parent.rfq_id or parent.purchase_process != 'local_purchase' or parent.procurement_method != 'direct_purchase'</attribute>-->
+<!--                <attribute name="force_save">1</attribute>-->
+<!--            </xpath>-->
 
 
             <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">
@@ -155,10 +157,10 @@
                 <field name="framework_agreement_line_id" column_invisible="1" force_save="1"/>
             </xpath>
 
-            <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="before">
-                <field name="local_currency_id" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'"/>
-                <field name="foreign_currency" column_invisible="parent.purchase_process == 'local_purchase'" optional="show"/>
-                <field name="foreign_currency_id" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'"/>
+            <xpath expr="//field[@name='order_line']/tree//field[@name='price_unit']" position="after">
+<!--                <field name="local_currency_id" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'"/>-->
+                <field name="foreign_currency" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'" optional="show"/>
+<!--                <field name="foreign_currency_id" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'"/>-->
                 <field name="foreign_price_subtotal" readonly="1" force_save="1" column_invisible="parent.purchase_process == 'local_purchase'" optional="show"/>
             </xpath>
 

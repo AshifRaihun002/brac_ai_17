@@ -25,7 +25,7 @@ class QOVendor(models.Model):
     foreign_price_unit_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
     vat_and_ait = fields.Selection(
-        [('included', 'Included'), ('excluded', 'Excluded')], default='excluded', string='VAT & AIT'
+        [('included', 'Included'), ('excluded', 'Excluded')], default='included', string='VAT & AIT'
     )
     price_subtotal = fields.Float(string='Subtotal', compute='onchange_price_subtotal')
     foreign_price_subtotal = fields.Float(string='Foreign Subtotal', default=0.0, tracking=True)

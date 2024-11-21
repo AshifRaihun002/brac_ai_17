@@ -10,7 +10,7 @@ class ProductTemplate(models.Model):
     product_code = fields.Char(
         'Product Code', compute='_compute_product_code',
         inverse='_set_product_code', store=True)
-    country_of_origin = fields.Char(
+    country_of_origin = fields.Many2one('res.country',
         'Country of Origin', compute='_compute_country_of_origin',
         inverse='_set_country_of_origin', store=True)
     product_specification = fields.Char(
@@ -43,5 +43,5 @@ class ProductProduct(models.Model):
     _inherit = 'product.product'
 
     product_code = fields.Char(string='Product Code')
-    country_of_origin = fields.Char(string='Country of Origin')
+    country_of_origin = fields.Many2one('res.country', string='Country of Origin')
     product_specification = fields.Char(string='Product Specification')

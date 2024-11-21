@@ -49,6 +49,8 @@
                     </div>
                     <group>
                         <group readonly="state=='done'" string="Company Information">
+                            <field name="has_foreign" invisible="1"/>
+                            <field name="local_currency" invisible="1"/>
                             <field name="purchaser_name" readonly="is_review==True" force_save="1"/>
                             <field name="is_user_approver" invisible="1"/>
                             <field name="company_name" options="{'no_create': True}" readonly="1" force_save="1"
@@ -77,9 +79,9 @@
                                    force_save="1"/>
                             <field name="procurement_method" readonly="state=='done' or is_review==True"
                                    force_save="1"/>
-                            <field name="contract_date" readonly="state=='done'" force_save="1"
+                            <field name="contract_date" readonly="state=='done' or is_review==True" force_save="1"
                                    widget="date"/>
-                            <field name="start_date" readonly="state=='done'" force_save="1" widget="date"/>
+                            <field name="start_date" readonly="state=='done' or is_review==True" force_save="1" widget="date"/>
                             <field name="end_date" readonly="state=='done'" force_save="1" widget="date"/>
                             <field name="vendor_name" options="{'no_create': True}" widget="vendor"
                                    readonly="state=='done' or is_review==True" force_save="1"
@@ -99,6 +101,7 @@
                                 <tree editable="bottom">
                                     <field name="rfq_line_ids" column_invisible="1"/>
                                     <field name="rfq_id" column_invisible="1"/>
+                                    <field name="has_foreign" column_invisible="1"/>
                                     <field name="lot_id" readonly="parent.is_review==True" force_save="1"/>
                                     <field name="product_id" readonly="parent.is_review==True" force_save="1"/>
                                     <field name="specification" required="1" readonly="parent.is_review==True" force_save="1"/>

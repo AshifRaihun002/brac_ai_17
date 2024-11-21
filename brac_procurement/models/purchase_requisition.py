@@ -161,6 +161,7 @@ class PurchaseRequisitionLine(models.Model):
         self.mapped('ids').unlink()
 
         return super(PurchaseRequisitionLine, self).unlink()
+
     @api.depends('requisition_id.budget_code')
     def _compute_budget_code(self):
         for line in self:
@@ -693,6 +694,8 @@ class PurchaseRequisition(models.Model):
             raise ValidationError(
                 _('You cannot create a Procurement Process for a requisition that is not in the "Done" state.')
             )
+        if len(self.process_ids) > 0:
+            raise ValidationError(_("Requisition already created for this Procurement Process."))
 
         # Reference to the form view for the procurement process
         res = self.env.ref('brac_procurement.view_procurement_process_form')

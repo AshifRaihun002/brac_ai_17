@@ -8,6 +8,7 @@ class SingleSourceREQ(models.Model):
     _name = 'single.source.req'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Single Source Requisition'
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     initiator = fields.Many2one(
