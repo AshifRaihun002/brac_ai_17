@@ -143,7 +143,7 @@ class SalesTargetWizard(models.TransientModel):
         # Iterate over each sale order and sum up quantities where product type == 'is_eligible_jss'
         for order in sale_orders:
             for line in order.order_line:
-                if product_id == line.product_id.id:
+                if product_id == line.product_id.product_tmpl_id.id:
                     if line.product_id.is_eligible_jss:
                         total_achieved_quantity += line.product_uom_qty
 
