@@ -20,15 +20,16 @@
                     <group>
                         <field name="name"/>
                         <field name="initiator"/>
-                        <field name="rfq_id" widget="many2one"/>
+                        <field name="rfq_id" widget="many2one" readonly="1" force_save="1"/>
                         <field name="date" widget="date"/>
                         <field name="to"/>
                         <field name="company_id" widget="many2one"/>
+                        <field name="vendor_id"/>
                     </group>
 
                     <notebook>
                         <page string="Notification Award Line">
-                            <field name="line_ids">
+                            <field name="line_ids" readonly="1" force_save="1">
                                 <tree editable="bottom">
                                     <field name="lot_id"/>
                                     <field name="rfq_line_ids" column_invisible="True"/>

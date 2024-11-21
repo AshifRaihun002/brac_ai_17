@@ -99,9 +99,9 @@
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-6 text-center" style="display:flex; align-items:center;">
-                                    <p>BRAC AI Enterprise</p>
+                                    <h4>BRAC AI ENTERPRISE</h4>
                                     <br/>
-                                    <h4>Single Source Selection Request Form</h4>
+                                    <P>Single Source Selection Request Form</P>
                                 </div>
                                 <div class="col-3" style="font-size: 12px;text-align: center;">
                                     <img t-if="doc.name" class="float-right"

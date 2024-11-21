@@ -14,8 +14,8 @@
                 <xpath expr="//field[@name='partner_id']" position="attributes">
                     <attribute name="readonly">state in ['cancel', 'done', 'purchase'] or quotation_order_id!= False</attribute>
                 </xpath>
-                <xpath expr="//field[@name='order_line']/tree/field[@name='company_id']" position="after">
-                    <field name="quotation_line_id" column_invisible="1" force_save="1"/>
+                <xpath expr="//field[@name='order_line']/tree//field[@name='product_id']" position="before">
+                    <field name="quotation_line_id" column_invisible="1"/>
                 </xpath>
 
             </field>
@@ -28,9 +28,23 @@
             <field name="model">purchase.order</field>
             <field name="inherit_id" ref="brac_procurement.view_purchase_order_form_inherit"/>
             <field name="arch" type="xml">
-                <xpath expr="//field[@name='rfq_id']" position="attributes">
-                    <attribute name="readonly">quotation_order_id!=False</attribute>
+<!--                <xpath expr="//field[@name='rfq_id']" position="attributes">-->
+<!--                    <attribute name="readonly">quotation_order_id!=False</attribute>-->
+<!--                </xpath>-->
+
+                <xpath expr="//notebook" position="inside">
+                    <page string="Performance Security">
+                        <field name="performance_security_ids">
+                            <tree editable="bottom" create="false" edit="false" delete="false">
+                                <field name="ps_number"/>
+                                <field name="ps_amount"/>
+                                <field name="ps_date"/>
+                                <field name="noal_id" column_invisible="1"/>
+                            </tree>
+                        </field>
+                    </page>
                 </xpath>
+
             </field>
         </record>
     </data>

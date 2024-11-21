@@ -1,5 +1,5 @@
 <odoo>
-    <data noupdate="1">
+    <data noupdate="0">
         <!-- Cron job definition to adjust loans -->
         <record id="cron_adjust_loan_lines" model="ir.cron">
             <field name="name">Loan Line Adjustment</field>
