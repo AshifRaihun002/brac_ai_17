@@ -59,6 +59,7 @@
                             <field name="total_cost"/>
                             <field name="cost_per_km"/>
                             <field name="mileage_per_km"/>
+                            <field name="kpl"/>
                         </group>
                     </group>
 
