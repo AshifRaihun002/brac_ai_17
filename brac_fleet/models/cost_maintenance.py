@@ -25,6 +25,7 @@ class FleetCostMaintenance(models.Model):
     cost_per_km = fields.Float(string='Cost (Per KM)', compute='_compute_cost_per_km')
     mileage_per_km = fields.Float(string='Mileage (Per KM)', compute='_compute_mileage_per_km')
     cost_maintenance_line_ids = fields.One2many('cost.maintenance.line', 'cost_maintenance_id')
+    kpl = fields.Float(string='KPL', compute='_compute_kpl')
 
     # approval_history_line_ids = fields.One2many('fleet.approval.history', 'fleet_cost_maintenance_id',
     #                                             string="Approval History")
@@ -212,11 +213,22 @@ class FleetCostMaintenance(models.Model):
     @api.depends('cost_maintenance_line_ids.cost', 'total_km')
     def _compute_mileage_per_km(self):
         for rec in self:
-            fuel_cost = rec.cost_maintenance_line_ids.filtered(lambda  line: line.product_id.is_fuel_cost == True).cost
+            fuel_cost_lines = rec.cost_maintenance_line_ids.filtered(lambda  line: line.product_id.is_fuel_cost == True)
+            fuel_cost = sum(line.cost for line in fuel_cost_lines)
             if rec.total_km and rec.total_km > 0:
                 rec.mileage_per_km = fuel_cost / rec.total_km
             else:
                 rec.mileage_per_km = 0
+
+    @api.depends('cost_maintenance_line_ids.quantity', 'total_km')
+    def _compute_kpl(self):
+        for rec in self:
+            fuel_consumption_lines = rec.cost_maintenance_line_ids.filtered(lambda  line: line.product_id.is_fuel_consumption == True)
+            fuel_consumption = sum(line.quantity for line in fuel_consumption_lines)
+            if rec.total_km and rec.total_km > 0:
+                rec.kpl = fuel_consumption / rec.total_km
+            else:
+                rec.kpl = 0
 
 
 
