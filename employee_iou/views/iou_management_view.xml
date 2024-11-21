@@ -14,8 +14,6 @@
                 <field name="state"/>
                 <field name="stage_id"/>
                 <field name="return_date"/>
-                <field name="is_send_mail"/>
-                <field name="created_by"/>
             </tree>
         </field>
     </record>
@@ -75,8 +73,8 @@
                             <field name="disbursed_date" widget="datetime" readonly="state in ('disbursed', 'cancel', 'adjusted')"/>
                             <field name="reason_of_iou" widget="text" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')"/>
                             <field name="return_date" widget="date" readonly="state in ('done', 'cancel')" force_save="1"/>
-                            <field name="is_send_mail"/>
-                            <field name="created_by"/>
+                            <field name="is_send_mail" invisible="1"/>
+                            <field name="created_by" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
