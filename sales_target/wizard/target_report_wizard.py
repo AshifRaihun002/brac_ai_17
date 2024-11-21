@@ -533,6 +533,14 @@ class SalesTargetWizard(models.TransientModel):
             # return report.report_action(self, data=data)
             return report.report_action(self)
 
+        elif self.report_type == 'product' and self.asc_type == 'monthly':
+            report = self.env.ref("sales_target.action_product_report_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": "qweb-pdf"})
+
+            # data = self.action_fetch_data()
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
+
         elif self.report_type == 'aisp' and self.asc_type == 'weekly':
             report = self.env.ref("sales_target.action_report_aisp_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
@@ -563,6 +571,14 @@ class SalesTargetWizard(models.TransientModel):
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
             return action
+
+        elif self.report_type == 'product' and self.asc_type == 'monthly':
+            report = self.env.ref("sales_target.asc_product_target_achieve_report_excel_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
+
 
         # aisp-weekly: not implemented (hence commented)
         # elif self.report_type == 'aisp' and self.asc_type == 'weekly':
