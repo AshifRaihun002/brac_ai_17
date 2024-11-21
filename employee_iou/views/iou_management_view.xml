@@ -5,13 +5,15 @@
         <field name="name">employee.iou.management.tree</field>
         <field name="model">employee.iou.management</field>
         <field name="arch" type="xml">
-            <tree string="Employee Loans">
+            <tree string="Employee Loans" decoration-danger="state in ('disbursed') and (current_date &gt; return_date)">
                 <field name="name"/>
                 <field name="employee_id"/>
                 <field name="department_name"/>
                 <field name="designation"/>
 <!--                <field name="number_of_installment"/>-->
                 <field name="state"/>
+                <field name="stage_id"/>
+                <field name="return_date"/>
             </tree>
         </field>
     </record>
@@ -23,11 +25,8 @@
         <field name="arch" type="xml">
             <form string="Employee Loan Management" create="true" edit="true">
                 <header>
-                    <field name="state" widget="statusbar"
-                           statusbar_visible="draft,confirm,approval_pending,disbursed,done,cancel" readonly="1"/>
-
                     <field name="stage_id"
-                           domain="[('config_id.approval_type','=','loan')]"
+                           domain="[('config_id.approval_type','=','iou')]"
                            widget="statusbar"/>
 
                     <button string="Confirm"
@@ -51,7 +50,7 @@
                     <button string="Disbursed" name="action_create_journal_entry" type="object" class="oe_highlight"
                             invisible="state in ('confirm','approval_pending','cancel','draft','disbursed', 'adjusted')"/>
                     <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"/>
-
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,disbursed,done,cancel"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -61,19 +60,21 @@
                     </div>
                     <group>
                         <group>
-                            <field name="employee_id" readonly="state not in ('draft')"/>
+                            <field name="employee_id" readonly="state not in ('draft', 'confirm')" force_save="1"/>
                             <field name="employee_identification"/>
-                            <field name="department_name" readonly="1"/>
-                            <field name="designation" readonly="1"/>
-                            <field name="borrow_amount" readonly="state not in ('draft')"/>
+                            <field name="department_name" readonly="1" force_save="1"/>
+                            <field name="designation" readonly="1" force_save="1"/>
+                            <field name="borrow_amount" readonly="state not in ('draft')" force_save="1"/>
                             <field name="total_expense"/>
 
                         </group>
                         <group>
-                            <field name="analytic_account_id" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')"/>
-                            <field name="disbursed_date" widget="datetime" readonly="state in ('disbursed', 'cancel', 'adjusted')"/>
-                            <field name="reason_of_iou" widget="text" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')"/>
-
+                            <field name="analytic_account_id" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')" force_save="1"/>
+                            <field name="disbursed_date" widget="datetime" readonly="state in ('disbursed', 'cancel', 'adjusted')" force_save="1"/>
+                            <field name="reason_of_iou" widget="text" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')" force_save="1"/>
+                            <field name="return_date" widget="date" readonly="state in ('done', 'cancel')" force_save="1"/>
+                            <field name="is_send_mail" invisible="1"/>
+                            <field name="created_by" invisible="1"/>
                         </group>
                     </group>
                     <notebook>
@@ -107,7 +108,7 @@
                                 <field name="iou_account_id" widget="many2one"
                                        readonly="state in ('disbursed','cancel')"/>
                                 <field name="payment_journal_id" widget="many2one"
-                                       readonly="state in ('disbursed','cancel')" domain="[('type', 'in', ('bank', 'cash'))]"/>
+                                       readonly="state in ('disbursed','cancel')" domain="[('type', 'in', ('bank', 'cash'))]" force_save="1"/>
                                 <field name="adjustment_account_id" widget="many2one"
                                        readonly="state in ('disbursed','cancel')" invisible="1"/>
                                 <field name="repayment_journal_id" readonly="state in ('adjusted', 'cancel')"/>
@@ -163,9 +164,11 @@
     <!-- Loan Management Menu -->
     <menuitem id="menu_employee_iou_management_root" name="Employee Iou Management" parent="hr.menu_hr_root" sequence="10"/>
     <menuitem id="menu_iou_config" name="Configuration" parent="menu_employee_iou_management_root" sequence="20"/>
-    <menuitem id="menu_iou_approval_config" name="Iou Approval Config" parent="menu_iou_config"
-              action="action_iou_approval" sequence="15"/>
+<!--    <menuitem id="menu_iou_approval_config" name="Iou Approval Config" parent="menu_iou_config"-->
+<!--              action="action_iou_approval" sequence="15"/>-->
 
     <menuitem id="menu_employee_iou_management" name="Employee Iou" parent="menu_employee_iou_management_root"
               action="action_employee_iou_management" sequence="10"/>
+    <menuitem id="menu_employee_iou_management_accounting" name="Employee Iou" parent="account_accountant.menu_accounting"
+              action="action_employee_iou_management" sequence="21"/>
 </odoo>

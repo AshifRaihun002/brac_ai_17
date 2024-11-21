@@ -247,8 +247,8 @@ class ProductSalesTargetLine(models.Model):
     product_id = fields.Many2one('product.template', string='Product', required=True, ondelete='cascade')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
                              related='sales_target_id.asc_id')
-    target_value = fields.Float(string="Target Assigned", default=0.0)
-    target_achieved = fields.Float(string="Achieved Target", store=True)
+    target_value = fields.Float(string="Target (Dozes)", default=0.0)
+    target_achieved = fields.Float(string="Sales", store=True)
     month = fields.Selection(
         selection=lambda self: self._get_month_selection(),
         string='Month',
@@ -259,8 +259,7 @@ class ProductSalesTargetLine(models.Model):
     weekly_target_quantity = fields.Integer(string="Weekly Target", default=0,
                                             compute='_calculate_weekly_target_quantity')
     weekly_target_lines = fields.One2many('brac.weekly.target', 'target_line_id', string="Weekly Target")
-    completion_percentage = fields.Float(string="Completion Percentage",
-                                         store=True)
+    completion_percentage = fields.Float(string="Achievement (%)", store=True)
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):

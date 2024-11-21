@@ -24,6 +24,13 @@
                     <button name="button_change_roadmap" type="object" string="Change Roadmap"
                             class="btn-primary"/>
                 </xpath>
+                <xpath expr="//sheet/group[1]/group[2]" position="after">
+                    <group string="Roadmap Information">
+                        <field name="roadmap_id" readonly="1" force_save="1"/>
+                        <field name="roadmap_start_date" readonly="1" force_save="1"/>
+                        <field name="roadmap_end_date" readonly="1" force_save="1"/>
+                    </group>
+                </xpath>
             </field>
         </record>
 

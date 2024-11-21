@@ -4,16 +4,27 @@ from odoo import models, fields, api
 from odoo.osv import expression
 
 
+# class ASCHrEmployee(models.Model):
+#     _name = 'hr.employee'
+#     _inherit = ['hr.employee', 'model.signature']
+#     is_sales_team = fields.Boolean(string='Sales Team', default=False)
+#     zone_id = fields.Many2one('misl.zone', string='Zone')
+#     region_id = fields.Many2one('misl.region', domain="""[("zone_id", "=", zone_id)]""", string='Region')
+
+
 class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'
 
-    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
-    asc_count = fields.Integer('ASC Count', compute='_compute_asc_count')
+    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers')
+    asc_count = fields.Integer('ASC Count', compute='_compute_asc')
 
     @api.depends('asc_ids')
-    def _compute_asc_count(self):
+    def _compute_asc(self):
+        asc_sudo = self.env['misl.area.sales.center'].sudo()
         for rec in self:
+            ascs = asc_sudo.search([('roadmap_id', '=', rec.id)])
+            rec.asc_ids = ascs.ids
             rec.asc_count = len(rec.asc_ids.ids)
 
     # asm_ids = fields.One2many('hr.employee', 'roadmap_id', string='ASMs', compute='_compute_asm_ids', store=True)
@@ -30,7 +41,7 @@ class ASCRoadmapConf(models.Model):
 #     asc_ids = fields.One2many('misl.area.sales.center', 'roadmap_id', string='Area Sales Centers', store=True)
 class UnionInherit(models.Model):
     _inherit = 'misl.union'
-    _description = 'Union configuration in roadmap_conf'
+    _description = 'Union configuration'
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
                              domain='[("region_id", "=", region_id)]', readonly=True)
@@ -62,7 +73,8 @@ class AreaSalesCenter(models.Model):
     code = fields.Char(string='ASC Code', required=True)
     name = fields.Char(string='ASC Name', required=True)
     # Relationships
-    asm_id = fields.Many2one('hr.employee', string='ASM', required=True)
+    asm_id = fields.Many2one('hr.employee', string='ASM',
+                             required=True)
     asm_ident = fields.Char(string='ASM Identification', related='asm_id.employee_identification', store=True)
     zone_id = fields.Many2one('misl.zone', string='Zone', required=True)
     zsm_id = fields.Many2one('hr.employee', related='region_id.zone_id.zsm_id', string='ZSM', readonly=True,
@@ -92,9 +104,8 @@ class AreaSalesCenter(models.Model):
     ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', default=0)
     # number_of_ln2 = fields.Integer(string='Number of LN2')
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
-    number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container',
-                                               readonly=True)
-    number_of_semen_capacity = fields.Integer(string='Number of Semen Container Capacity (dozes)')
+    number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container')
+    number_of_semen_capacity = fields.Integer(string='Number of Semen Container Capacity (Dozes)')
 
     union_ids = fields.One2many('misl.union', 'asc_id', string='Union Names')
     # Other fields
@@ -137,19 +148,19 @@ class AreaSalesCenter(models.Model):
                 if rec.region_id:
                     rec.region_id = False
 
-    @api.onchange('district_ids')
-    def _onchange_zone_id(self):
-        for rec in self:
-            if rec.thana_ids:
-                rec.thana_ids = False
-            if rec.union_ids:
-                rec.union_ids = False
+    # @api.onchange('district_ids')
+    # def _onchange_zone_id(self):
+    #     for rec in self:
+    #         if rec.thana_ids:
+    #             rec.thana_ids = False
+    #         if rec.union_ids:
+    #             rec.union_ids = False
 
-    @api.onchange('thana_ids')
-    def _onchange_thana_ids(self):
-        for rec in self:
-            if rec.union_ids:
-                rec.union_ids = False
+    # @api.onchange('thana_ids')
+    # def _onchange_thana_ids(self):
+    #     for rec in self:
+    #         if rec.union_ids:
+    #             rec.union_ids = False
 
     # @api.depends('zone_id')
     # def _compute_roadmap_domain(self):
@@ -258,7 +269,7 @@ class AreaSalesCenter(models.Model):
             else:
                 record.number_of_semen_container = 0
 
-    #deprecated
+    # deprecated
     # def name_get(self):
     #     # result = super(AISP, self).name_get()
     #     result = []

@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.8',
+    'version': '17.0.0.9',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'fleet', 'account', 'account_accountant', 'hr', 'brac_approval', 'stock'],
@@ -25,6 +25,8 @@ Long description of module's purpose
         'security/cost_maintenance_groups.xml',
         'security/ir.model.access.csv',
         'data/cost_maintenance_sequence.xml',
+        'data/fleet_cron_data.xml',
+        'data/mail_template.xml',
         'views/cost_maintenance_view.xml',
         'views/account_move_view.xml',
         'views/product_template_view.xml',

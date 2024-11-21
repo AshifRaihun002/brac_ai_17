@@ -31,7 +31,7 @@ class MarketReturn(models.Model):
                                       domain=lambda self: self._get_distribution_domain())
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
     asc_code = fields.Char('ASC Code', related='asc_id.code')
-    quantity = fields.Float(string='Quantity', compute='_compute_quantity', store=True)
+    quantity = fields.Float(string='Quantity', digits=(16, 0), compute='_compute_quantity', store=True)
     return_type = fields.Selection([('low_storage', 'Low Storage'), ('improper_packaging', 'Improper Packaging')],
                                    string='Return Type')
     date = fields.Datetime(default=fields.Datetime.now())
@@ -184,7 +184,11 @@ class MarketReturnLine(models.Model):
     _name = 'market.return.line'
     _description = 'Market Return Line'
 
+    _sql_constraints = [
+        ('unique_product_market_return', 'unique(market_return_id, product_id)',
+         'A product can only be in market return for once at a time!'),
+    ]
     market_return_id = fields.Many2one('market.return', string='Market Return')
     product_id = fields.Many2one('product.product', string='Product')
-    quantity = fields.Float(string='Quantity', default=1.0)
+    quantity = fields.Float(string='Quantity', digits=(16, 0), default=1.0)
     product_uom = fields.Many2one('uom.uom', related='product_id.uom_id', string='UoM')

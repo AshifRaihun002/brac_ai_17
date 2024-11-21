@@ -14,6 +14,9 @@
                     <field name="loan_installment_id" invisible="not is_loan" required="is_loan != False"
                            domain="[('id', 'in', installment_line_ids), ('status', 'in', ('draft', 'due'))]"/>
                 </xpath>
+                <xpath expr="//field[@name='amount']" position="attributes">
+                    <attribute name="readonly">is_loan</attribute>
+                </xpath>
             </field>
         </record>
     </data>

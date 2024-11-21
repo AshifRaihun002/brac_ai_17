@@ -5,6 +5,7 @@ from odoo.osv import expression
 class HrEmployee(models.Model):
     _name = 'hr.employee'
     _inherit = ['hr.employee', 'model.signature']
+    _rec_names_search = ['name', 'employee_identification']
 
     employee_identification = fields.Char(string='Employee ID')
 
@@ -30,10 +31,16 @@ class HrEmployee(models.Model):
     #     partners = self.search(domain, limit=limit)
     #     return partners.name_get()
 
-    @api.model
-    def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
-        domain = domain or []
-        if operator != 'ilike' or (name or '').strip():
-            name_domain = ['|', ('name', 'ilike', name), ('employee_identification', operator, name)]
-            domain = expression.AND([name_domain, domain])
-        return self._search(domain, limit=limit, order=order)
+    # @api.model
+    # def _name_search(self, name, domain=None, operator='ilike', limit=None, order=None):
+    #     domain = domain or []
+    #     if operator != 'ilike' or (name or '').strip():
+    #         name_domain = ['|', ('name', 'ilike', name), ('employee_identification', operator, name)]
+    #         domain = expression.AND([name_domain, domain])
+    #     return self._search(domain, limit=limit, order=order)
+
+
+class HrEmployeePublic(models.Model):
+    _inherit = 'hr.employee.public'
+
+    employee_identification = fields.Char(string='Employee ID')

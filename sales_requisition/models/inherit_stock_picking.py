@@ -16,6 +16,7 @@ class StockPicking(models.Model):
                                             ("done",)], ondelete={'qc_passed': 'cascade', 'qc_failed': 'cascade',
                                                                   'src_confirm': 'cascade', 'dst_confirm': 'cascade'})
     evaporation_loss_id = fields.Many2one('evaporation.loss', string='Evaporation Loss Ref.')
+    source_confirm_date = fields.Date(string='Source Confirm Date', tracking=True)
 
     def button_post_thaw_motility(self):
         quality_check_obj = self.env['quality.check']
@@ -53,8 +54,11 @@ class StockPicking(models.Model):
 
             if rec.is_semen_distribution_to_da and rec.state == 'qc_passed':
                 rec.state = 'src_confirm'
+                rec.source_confirm_date = fields.Date.context_today(self)
             elif not rec.is_semen_distribution_to_da or rec.state == 'assigned':
                 rec.state = 'src_confirm'
+                rec.source_confirm_date = fields.Date.context_today(self)
+
 
 
     def confirm_destination(self):

@@ -44,30 +44,33 @@
                                 <br/>
                                 Address:
                                 <b>
-                                    <t t-if="o.aisp_id.street">
-                                        <t t-esc="o.aisp_id.street"/>,
+                                    <t>
+                                        <t t-esc="o.asc_id.name"/> ASC
                                     </t>
-                                    <t t-if="o.aisp_id.street2">
-                                        <t t-esc="o.aisp_id.street2"/>,
-                                    </t>
-                                    <t t-if="o.aisp_id.district_id">
-                                        <t t-esc="o.aisp_id.district_id.name"/>,
-                                    </t>
-                                    <t t-if="o.aisp_id.thana_id">
-                                        <t t-esc="o.aisp_id.thana_id.name"/>,
-                                    </t>
-                                    <t t-if="o.aisp_id.union_id">
-                                        <t t-esc="o.aisp_id.union_id.name"/>,
-                                    </t>
-                                    <t t-if="o.aisp_id.village">
-                                        <t t-esc="o.aisp_id.village"/>,
-                                    </t>
-                                    <t t-if="o.aisp_id.zip">
-                                        <t t-esc="o.aisp_id.zip"/>,
-                                    </t>
-                                    <t t-if="o.aisp_id.country_id">
-                                        <t t-esc="o.aisp_id.country_id.name"/>
-                                    </t>
+<!--                                    <t t-if="o.aisp_id.street">-->
+<!--                                        <t t-esc="o.aisp_id.street"/>,-->
+<!--                                    </t>-->
+<!--                                    <t t-if="o.aisp_id.street2">-->
+<!--                                        <t t-esc="o.aisp_id.street2"/>,-->
+<!--                                    </t>-->
+<!--                                    <t t-if="o.aisp_id.district_id">-->
+<!--                                        <t t-esc="o.aisp_id.district_id.name"/>,-->
+<!--                                    </t>-->
+<!--                                    <t t-if="o.aisp_id.thana_id">-->
+<!--                                        <t t-esc="o.aisp_id.thana_id.name"/>,-->
+<!--                                    </t>-->
+<!--                                    <t t-if="o.aisp_id.union_id">-->
+<!--                                        <t t-esc="o.aisp_id.union_id.name"/>,-->
+<!--                                    </t>-->
+<!--                                    <t t-if="o.aisp_id.village">-->
+<!--                                        <t t-esc="o.aisp_id.village"/>,-->
+<!--                                    </t>-->
+<!--                                    <t t-if="o.aisp_id.zip">-->
+<!--                                        <t t-esc="o.aisp_id.zip"/>,-->
+<!--                                    </t>-->
+<!--                                    <t t-if="o.aisp_id.country_id">-->
+<!--                                        <t t-esc="o.aisp_id.country_id.name"/>-->
+<!--                                    </t>-->
                                 </b>
                             </div>
 
@@ -134,6 +137,7 @@
                                             <span>Advance</span>
                                         </td>
                                         <td style="border: 1px solid black;">
+                                            <t t-esc="o.note"/>
                                         </td>
                                         <td class="text-center" style="border: 1px solid black;">
                                             <t t-esc="o.advance_received"/>

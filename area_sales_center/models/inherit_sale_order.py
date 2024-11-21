@@ -1,4 +1,5 @@
-from odoo import models, fields, api
+from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 from datetime import datetime, timedelta
 
 
@@ -39,7 +40,7 @@ class SaleOrder(models.Model):
                 first_day = datetime(rec.date_order.year, rec.date_order.month, 1)
                 weekday = day_dict.get(rec.asc_id.sales_day)
                 first_weekday = first_day + timedelta(days=(weekday - first_day.weekday()) % 7)
-                week_number = max(((rec.date_order - first_weekday).days // 7),0) + 1
+                week_number = max(((rec.date_order - first_weekday).days // 7), 0) + 1
                 rec.week_number = f'week{week_number}'
                 rec.month_number = today.month
 
@@ -50,6 +51,14 @@ class SaleOrder(models.Model):
             if order.asc_id:
                 order.warehouse_id = order.asc_id.warehouse_id
         return res
+
+    def action_confirm(self):
+        for rec in self:
+            for line in rec.order_line:
+                if line.product_uom_qty == 0:
+                    raise UserError(_('Product quantity must be greater than 0'))
+
+        return super().action_confirm()
 
     def _compute_asc(self):
         user = self.env.user
