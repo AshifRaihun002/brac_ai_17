@@ -23,7 +23,7 @@ class EmbryoTransferLine(models.Model):
                                        help="Embryo Transfer Status")
     pregnancy_result = fields.Selection([('positive', 'Positive'), ('negative', 'Negative')], string="Pregnancy Result",
                                         help="Result of the Test Pregnancy")
-    expected_delivery_date = fields.Date(string="Expected Delivery Date", help="Expected Delivery Date of the Animal")
+    expected_delivery_date = fields.Date(string="Expected Delivery Date (+- 10)", help="Expected Delivery Date of the Animal")
     actual_delivery_date = fields.Date(string="Actual Delivery Date", help="Actual Delivery Date of the Animal")
     ultrasound_result = fields.Text(string="Ultrasound Result")
     embryo_transfer_id = fields.Many2one('embryo.transfer', string="Embryo Transfer", index=True, ondelete='cascade')
