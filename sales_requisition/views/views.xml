@@ -55,7 +55,8 @@
                                 <field name="requisition_number" string="Requisition Number" required="1"/>
                                 <field name="aisp_id" string="AISP" domain="[('is_aisp', '=', True)]"
                                        invisible="type in ('semen_requisition', 'material_non_saleable')"
-                                       readonly="is_approved == True or state == 'canceled'" />
+                                       readonly="is_approved == True or state == 'canceled'"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
                                 <field name="aisp_brac_id"  invisible="type in ('semen_requisition', 'material_non_saleable')" readonly="1"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
                                        widget="selection_badge" required="1" readonly="1"/>
@@ -79,7 +80,7 @@
                                 <!--                                <field name="received_amount"/>-->
                                 <!--                                <field name="received_amount"/>-->
                                 <field name="remaining_amount" readonly="1" invisible="type != 'material_saleable'"/>
-                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
+                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create': True}"
                                        required="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        groups="sales_requisition.generate_transfer_group"
                                        invisible="type == 'semen_requisition' or type == 'material_non_saleable' and sales_requisition_type == 'asc' and state != 'approved'"
@@ -115,9 +116,11 @@
                                         <!--                                        <field name="product_uom_qty" string="Quantity" required="1"/>-->
                                         <field name="product_domain" column_invisible="1"/>
                                         <field name="product_id" column_invisible="parent.type != 'semen_requisition'" required="parent.type == 'semen_requisition'" domain="product_domain"/>
-                                        <field name="product_variant_id" column_invisible="parent.type == 'semen_requisition'" required="parent.type != 'semen_requisition'" domain="product_domain"/>
+                                        <field name="product_variant_id" column_invisible="parent.type == 'semen_requisition'"
+                                               required="parent.type != 'semen_requisition'" domain="product_domain"
+                                               options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="product_specification" column_invisible="parent.type != 'material_saleable'" readonly="1"/>
-                                        <field name="product_uom_id"/>
+                                        <field name="product_uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
                                         <field name="today_stock" column_invisible="parent.type == 'material_saleable'" force_save="1"/>
                                         <field name="product_qty"/>
                                         <field name="distribution_qty" column_invisible="parent.type != 'semen_requisition'" force_save="1"/>
