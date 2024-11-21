@@ -435,7 +435,7 @@ class PurchaseOrder(models.Model):
                     for schedule in line.delivery_schedule_ids:
                         picking_vals = {
                             'partner_id': order.partner_id.id,
-                            'picking_type_id': order.picking_type_id.id,
+                            'picking_type_id': schedule.delivery_place.in_type_id.id,
                             'location_dest_id': schedule.delivery_place.lot_stock_id.id,
                             'location_id': order.partner_id.property_stock_supplier.id,
                             # 'state':'assigned',
