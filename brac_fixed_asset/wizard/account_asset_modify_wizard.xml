@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="inherit_account_asset_modify_form" model="ir.ui.view">
+        <field name="name">inherit.account.asset.modify.form</field>
+        <field name="model">asset.modify</field>
+        <field name="inherit_id" ref="account_asset.asset_modify_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/group[2]/group[1]/field[@name='value_residual']" position="before">
+                <field name="gross_increase_value" invisible="modify_action != 'modify'"/>
+            </xpath>
+
+            <xpath expr="//form/group[2]/group[1]/field[@name='value_residual']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="force_save">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

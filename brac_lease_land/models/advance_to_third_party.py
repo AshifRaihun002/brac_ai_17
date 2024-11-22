@@ -7,6 +7,7 @@ class AdvanceToThirdParty(models.Model):
     _name = 'advance.third.party'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Advance To Third Party'
+    _order = 'name desc'
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")

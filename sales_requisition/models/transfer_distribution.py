@@ -134,6 +134,9 @@ class TransferDistribution(models.Model):
     type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
                             string="Type", required=True, tracking=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", tracking=True)
+    asc_zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string="ASC Zone", tracking=True)
+    asc_region_id = fields.Many2one('misl.region', related='asc_id.region_id', string="ASC Region", tracking=True)
+    asc_roadmap_id = fields.Many2one('misl.roadmap', related='asc_id.roadmap_id', string="ASC Roadmap", tracking=True)
     asc_code = fields.Char('ASC Code', related='asc_id.code')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True)
 

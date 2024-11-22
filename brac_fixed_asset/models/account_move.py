@@ -44,6 +44,21 @@ class InheritAccountMove(models.Model):
                 ):
                     move_line.asset_wip_id.move_line_ids = [(4, move_line.id)]
 
+    def action_register_payment(self):
+        res = super(InheritAccountMove, self).action_register_payment()
+
+        for move in self:
+            # Check if there are associated assets in vendor bill
+            if move.asset_ids and move.move_type == 'in_invoice':
+                # Verify that all assets are in the 'running' state
+                non_open_assets = move.asset_ids.filtered(lambda asset: asset.state != 'open')
+                if non_open_assets:
+                    raise UserError(_(
+                        "You cannot register a payment for this move because the following assets are not in the 'Running' stage:\n%s"
+                    ) % ", ".join(non_open_assets.mapped('name')))
+
+        return res
+
 
 
 

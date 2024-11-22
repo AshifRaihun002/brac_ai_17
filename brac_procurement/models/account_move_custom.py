@@ -91,6 +91,19 @@ class AccountInvoiceCustom(models.Model):
                     _("No products added to the Account Invoice. Please add products to proceed.")
                 )
 
+            if record.move_type == 'in_invoice' and not record.invoice_date:
+                raise ValidationError(
+                    _("Please Select the Bill Date!")
+                )
+
+            if record.move_type == 'in_invoice' and record.invoice_line_ids:
+                for line in record.invoice_line_ids:
+                    if line.account_id.account_type == 'asset_fixed':
+                        if not line.asset_user_id or not line.asset_location_id:
+                            raise ValidationError(
+                                _("Please Select Asset Location and Asset User!")
+                            )
+
             # Validation: Check if the approval config exists
             approval_config = record.approval_config_id
             if not approval_config:
