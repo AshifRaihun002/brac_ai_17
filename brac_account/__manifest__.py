@@ -17,7 +17,7 @@
     'version': '17.0.0.3',
 
     # any module necessary for this one to work correctly
-    'depends': ['account', 'account_accountant', 'stock_account', 'portal', 'brac_animal_profile', 'purchase_stock', 'stock_account'],
+    'depends': ['account', 'account_accountant', 'stock_account', 'portal', 'brac_animal_profile', 'purchase_stock', 'stock_account', 'brac_production'],
 
     # always loaded
     'data': [
@@ -28,7 +28,9 @@
         'views/debit_note_views.xml',
         'views/credit_note_views.xml',
         'views/bull_station_view.xml',
-        'views/purchase_order_view.xml'
+        'views/purchase_order_view.xml',
+        'views/stock_warehouse_view.xml',
+        # 'views/res_config_settings.xml'
     ],
     # only loaded in demonstration mode
     'demo': [

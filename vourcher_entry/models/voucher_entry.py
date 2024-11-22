@@ -10,6 +10,7 @@ class VoucherEntry(models.Model):
     _name = 'voucher.entry'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Vouchers'
+    _order = 'id desc'
 
     VOUCHER_TYPES = [
         ('debit_voucher', 'Debit Voucher'),
@@ -511,6 +512,8 @@ class VoucherEntry(models.Model):
                 record.amount = sum(line.amount for line in record.deb_account_id)
             elif record.voucher_type == 'credit_voucher':
                 record.amount = sum(line.amount for line in record.account_id)
+            elif record.voucher_type == 'transfer_voucher':
+                record.amount = record.amount
             else:
                 record.amount = 0.0
 

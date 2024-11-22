@@ -6,9 +6,26 @@ class StockMove(models.Model):
 
     def _generate_valuation_lines_data(self, partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description):
         result = super()._generate_valuation_lines_data(partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description)
-        if self.purchase_line_id and self.purchase_line_id.order_id.analytic_account_id:
+
+        if self.purchase_line_id and self._is_out() and self._is_returned(valued_type='out') and self.location_id.warehouse_id.analytic_account_id:
             for line in result:
-                result[line]['analytic_distribution'] = {self.purchase_line_id.order_id.analytic_account_id.id: 100}
+                result[line]['analytic_distribution'] = {self.location_id.warehouse_id.analytic_account_id.id: 100}
+
+        if self.purchase_line_id and self._is_in() and self.location_dest_id.warehouse_id.analytic_account_id:
+            for line in result:
+                result[line]['analytic_distribution'] = {self.location_dest_id.warehouse_id.analytic_account_id.id: 100}
+
+        elif self.raw_material_production_id:
+            for line in result:
+                result[line]['analytic_distribution'] = self.raw_material_production_id.analytic_distribution
+
+        elif self.production_id:
+            for line in result:
+                result[line]['analytic_distribution'] = self.production_id.analytic_distribution
+
+        elif self.unbuild_id:
+            for line in result:
+                result[line]['analytic_distribution'] = self.unbuild_id.mo_id.analytic_distribution
 
         return result
 

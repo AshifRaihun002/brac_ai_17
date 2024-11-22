@@ -8,7 +8,7 @@
             <field name="arch" type="xml">
 
                 <xpath expr="//notebook/page[@id='aml_tab']" position="after">
-                    <page id="installment_tab" string="Installment" invisible="move_type != 'out_invoice'">
+                    <page id="installment_tab" string="Installment" invisible="move_type != 'out_invoice' or not loan_id">
                         <group>
                             <group>
                                 <field name="loan_id"/>
