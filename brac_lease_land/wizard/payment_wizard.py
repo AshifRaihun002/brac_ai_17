@@ -43,12 +43,14 @@ class PaymentWizard(models.TransientModel):
                         'name': f"Payment for {rec.attp_id.name} - {rec.attp_id.payment_schedule_id.name}",
                         'debit': due_amount,
                         'credit': 0.0,
+                        'analytic_distribution': {rec.attp_id.analytic_account_id.id: 100}
                     }),
                     (0, 0, {
                         'account_id': rec.payment_journal_id.default_account_id.id,
                         'name': f"Payment for {rec.attp_id.name} - {rec.attp_id.payment_schedule_id.name}",
                         'debit': 0.0,
                         'credit': due_amount,
+                        'analytic_distribution': {rec.attp_id.analytic_account_id.id: 100}
                     }),
                 ],
             }

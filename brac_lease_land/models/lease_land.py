@@ -199,6 +199,7 @@ class PaymentScheduleLine(models.Model):
             {
                 'total_amount': self.amount,
                 'lease_land_id': self.lease_land_id.id,
+                'bull_station_id': self.lease_land_id.bull_station_id.id,
                 'payment_schedule_id': self.id,
                 'date': self.date_of_payment,
             }
