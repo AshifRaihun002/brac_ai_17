@@ -6,5 +6,4 @@ brac_lease_land.access_advance_third_party,access_advance_third_party,brac_lease
 brac_lease_land.access_adjustment_line,access_adjustment_line,brac_lease_land.model_adjustment_line,base.group_user,1,1,1,1
 brac_lease_land.access_attp_approval_history,access_attp_approval_history,brac_lease_land.model_attp_approval_history,base.group_user,1,1,1,1
 brac_lease_land.access_payment_wizard,access_payment_wizard,brac_lease_land.model_payment_wizard,base.group_user,1,1,1,1
-
-
+brac_lease_land.access_lease_land_approval_history,access_lease_land_approval_history,brac_lease_land.model_lease_land_approval_history,base.group_user,1,1,1,1
