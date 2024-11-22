@@ -28,3 +28,16 @@ class AccountMoveLine(models.Model):
             if arguments not in cache:
                 cache[arguments] = self.env['account.analytic.distribution.model']._get_distribution(arguments)
             line.analytic_distribution = cache[arguments] or line.analytic_distribution
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    # @api.model
+    # def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
+    #     res = super(AccountMove, self).fields_view_get(view_id=view_id, view_type=view_type, toolbar=toolbar,
+    #                                                     submenu=submenu)
+    #     # Add your condition here
+    #     if view_type == 'form' and not self.move_type == 'entry':  # Example condition
+    #         res['arch'] = res['arch'].replace('create="true"', 'create="false"')
+    #     return res
