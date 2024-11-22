@@ -177,6 +177,8 @@ class BracOrder(models.Model):
                 # ('lot_id', '=', first_quant.lot_id.id)
             ], limit=1)
 
+            if round(need_to_move) <= 0: #This is for handling after rounding if order line is 0
+                continue
             if existing_order_line:
                 # Update the existing line's quantity by adding the new quantity
                 existing_order_line.write({
@@ -212,4 +214,4 @@ class BracOrder(models.Model):
                     rec._create_sale_order_lines(sol_id)
             rec._apply_promotion()
 
-        return super().action_confirm()
+        # return super().action_confirm()
