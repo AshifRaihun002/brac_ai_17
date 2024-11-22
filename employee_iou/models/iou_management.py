@@ -244,7 +244,7 @@ class EmployeeIouManagement(models.Model):
             lines = []
             for expense_line in self.line_ids:
                 lines += [(0, 0, {
-                    'name': self.name + self.employee_id.name + expense_line.remarks,
+                    'name': "{}-{}-{}".format(self.name, self.employee_id.name, expense_line.remarks),
                     'account_id': expense_line.account_id.id,
                     'journal_id': self.iou_journal_id.id,
                     'date': expense_line.expense_date,
@@ -253,7 +253,7 @@ class EmployeeIouManagement(models.Model):
                 })]
 
             iou_credit = {
-                'name': self.name + self.employee_id.name + self.reason_of_iou or '',
+                'name': "{}-{}-{}".format(self.name, self.employee_id.name, self.reason_of_iou or ''),
                 'account_id': self.iou_account_id.id,
                 'date': fields.Datetime.now(),
                 'debit': 0,
@@ -263,8 +263,8 @@ class EmployeeIouManagement(models.Model):
             lines += [(0, 0, iou_credit)]
 
             payment_line = {
-                'name': self.name,
-                'account_id': 'IOU Adjustment' + self.name + self.employee_id.name + self.reason_of_iou or '',
+                'name': 'IOU Adjustment-' + "{}-{}-{}".format(self.name, self.employee_id.name, self.reason_of_iou or ''),
+                'account_id': self.repayment_journal_id.default_account_id.id,
                 'date': fields.Date.context_today(self),
                 'debit': 0,
                 'credit': 0
@@ -332,14 +332,14 @@ class EmployeeIouManagement(models.Model):
                     # Debit entry for the Loan Account
                     (0, 0, {
                         'account_id': iou.iou_account_id.id,
-                        'name': iou.name + iou.employee_id.name + iou.reason_of_iou or '',
+                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
                         'debit': iou.borrow_amount,  # Debit the loan amount with interest
                         'credit': 0.0,
                     }),
                     # Credit entry for the Payment Journal
                     (0, 0, {
                         'account_id': iou.payment_journal_id.default_account_id.id,
-                        'name': iou.name + iou.employee_id.name + iou.reason_of_iou or '',
+                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
                         'credit': iou.borrow_amount,  # Credit the loan amount with interest
                         'debit': 0.0,
                     }),

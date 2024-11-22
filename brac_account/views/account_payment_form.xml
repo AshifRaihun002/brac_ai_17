@@ -23,21 +23,21 @@
                 <field name="approval_stage_id" widget="statusbar" invisible="payment_type == 'inbound'"/>
             </xpath>
 
-            <xpath expr="//sheet/group[2]" position="after">
-                <notebook invisible="payment_type == 'inbound'">
-                    <page name="approval_history" string="Approval History" invisible="payment_type == 'inbound'">
-                        <field name="approval_history_line_ids" readonly="1" invisible="payment_type == 'inbound'">
-                            <tree>
-                                <field name="date"/>
-                                <field name="from_stage_id"/>
-                                <field name="to_stage_id"/>
-                                <field name="user_id"/>
-                                <field name="notes"/>
-                            </tree>
-                        </field>
-                    </page>
-                </notebook>
-            </xpath>
+<!--            <xpath expr="//sheet/group[2]" position="after">-->
+<!--                <notebook invisible="payment_type == 'inbound'">-->
+<!--                    <page name="approval_history" string="Approval History" invisible="payment_type == 'inbound'">-->
+<!--                        <field name="approval_history_line_ids" readonly="1" invisible="payment_type == 'inbound'">-->
+<!--                            <tree>-->
+<!--                                <field name="date"/>-->
+<!--                                <field name="from_stage_id"/>-->
+<!--                                <field name="to_stage_id"/>-->
+<!--                                <field name="user_id"/>-->
+<!--                                <field name="notes"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+<!--                    </page>-->
+<!--                </notebook>-->
+<!--            </xpath>-->
         </field>
     </record>
 </odoo>

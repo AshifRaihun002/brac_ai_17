@@ -98,20 +98,20 @@ class AccountPayment(models.Model):
             'target': 'new',
         }
 
-    # def action_post(self):
-    #     res = super().action_post()
-    #     for rec in self:
-    #         if rec.bill_reconcile_move_line_ids:
-    #             domain = [
-    #                 ('parent_state', '=', 'posted'),
-    #                 ('account_type', 'in', ('asset_receivable', 'liability_payable')),
-    #                 ('reconciled', '=', False),
-    #             ]
-    #             payment_lines = rec.line_ids.filtered_domain(domain)
-    #             lines = rec.bill_reconcile_move_line_ids
-    #             for account in payment_lines.account_id:
-    #                 (payment_lines + lines) \
-    #                     .filtered_domain([('account_id', '=', account.id), ('reconciled', '=', False)]) \
-    #                     .reconcile()
-    #
-    #     return res
+    def action_post(self):
+        res = super().action_post()
+        for rec in self:
+            if rec.bill_reconcile_move_line_ids:
+                domain = [
+                    ('parent_state', '=', 'posted'),
+                    ('account_type', 'in', ('asset_receivable', 'liability_payable')),
+                    ('reconciled', '=', False),
+                ]
+                payment_lines = rec.line_ids.filtered_domain(domain)
+                lines = rec.bill_reconcile_move_line_ids
+                for account in payment_lines.account_id:
+                    (payment_lines + lines) \
+                        .filtered_domain([('account_id', '=', account.id), ('reconciled', '=', False)]) \
+                        .reconcile()
+
+        return res

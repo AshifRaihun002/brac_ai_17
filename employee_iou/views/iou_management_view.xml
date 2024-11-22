@@ -52,7 +52,7 @@
                             invisible="state in ('confirm','approval_pending','cancel','draft','disbursed', 'adjusted')"
                             confirm="Are you sure you want to disburse this IOU?"/>
                     <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"
-                            groups="employee_iou.group_iou_accountant"/>
+                            groups="employee_iou.group_iou_accountant" confirm="are you sure you want to adjust the IOU?"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,disbursed,done,cancel"/>
                 </header>
                 <sheet>
