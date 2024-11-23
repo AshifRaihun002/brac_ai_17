@@ -8,7 +8,14 @@ class EvaporationLoss(models.Model):
     _description = 'Location wise Evaporation Loss'
 
     name = fields.Char(string="Reference", default='New', required=True, copy=False, readonly=True)
-    location_id = fields.Many2one('stock.location', string='Location', tracking=True)
+    type = fields.Selection([('vie', 'VIE Loss'), ('da', 'DA Loss'), ('asc', 'ASC Loss')], string='Type',
+                            tracking=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', tracking=True)
+    asc_warehouse_id = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id',
+                                       string="ASC Warehouse", store=True)
+    warehouse_id = fields.Many2one('stock.warehouse', string='Warehouse', tracking=True)
+    location_id = fields.Many2one('stock.location', string='Location', tracking=True,
+                                  domain="[('id', 'in', location_domain_ids)]")
     date = fields.Date(string='Date', tracking=True)
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='Unit of Measure')
@@ -17,6 +24,32 @@ class EvaporationLoss(models.Model):
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm')], default='draft', string='Status',
                              tracking=True)
+    on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=True)
+    evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
+    location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
+
+    @api.depends('quantity', 'on_hand_quantity')
+    def _compute_evaporation_loss(self):
+        for rec in self:
+            if rec.quantity and rec.on_hand_quantity:
+                rec.evaporation_loss = rec.on_hand_quantity - rec.quantity
+
+    @api.depends('location_id', 'product_id')
+    def _compute_on_hand_quantity(self):
+        for rec in self:
+            if rec.location_id and rec.product_id:
+                rec.on_hand_quantity = self.env['stock.quant'].sudo().search(
+                    [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)]).quantity
+
+    @api.depends('asc_warehouse_id', 'warehouse_id')
+    def _compute_location_domain_ids(self):
+        for rec in self:
+            if self.env.context.get('default_type') == 'asc':
+                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),
+                                                                                    ('warehouse_id', '=', rec.asc_warehouse_id.id)]).ids
+            else:
+                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),
+                                                                                    ('warehouse_id', '=', rec.warehouse_id.id)]).ids
 
     def button_confirm(self):
         for rec in self:

@@ -19,7 +19,7 @@ class EvaporationLossReportWizard(models.TransientModel):
         tracking=True,
         default=lambda self: self.env.company,
     )
-    report_type = fields.selection(
+    report_type = fields.Selection(
         [("supply_chain", "Supply Chain"), ("sales", "Sales")],
         default="supply_chain",
         string="Report Type",
@@ -237,8 +237,8 @@ class EvaporationLossReportWizard(models.TransientModel):
             "closing_balance": 0.0,
             "loss_percentage": 0.0,
         }
-        if not self.warehouse_ids:
-            raise ValidationError("Please select warehouse.")
+        if not self.asc_ids:
+            raise ValidationError("Please select Area Sales Center.")
         for asc_id in self.asc_ids:
             # Get opening stock of each warehouse
             warehouse_opening_stock = 0
