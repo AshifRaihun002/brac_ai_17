@@ -61,6 +61,8 @@ class AccountPayment(models.Model):
             self.approval_stage_id = next_stage.id
         elif next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             self.write({
                 'is_approved': True,

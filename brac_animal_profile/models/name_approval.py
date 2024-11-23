@@ -51,6 +51,8 @@ class NameApproval(models.Model):
             self._log_approval_history(current_stage, next_stage)
         elif next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             self.is_approved = True
             self._apply_selected_name()

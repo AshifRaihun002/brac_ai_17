@@ -1,0 +1,132 @@
+<odoo>
+    <data>
+
+        <record id="cheque_payment_form_view" model="ir.ui.view">
+            <field name="name">cheque.payment.form.view</field>
+            <field name="model">account.payment</field>
+            <field name="inherit_id" ref="account.view_account_payment_form"/>
+            <field name="arch" type="xml">
+
+                <field name="payment_method_line_id" position="after">
+                    <field name="payment_method_code" invisible="1"/>
+
+                    <field name="cheque_type"
+                           invisible="payment_method_code != 'check_printing'"/>
+
+                    <field name="cheque_number"
+                           invisible="cheque_number == False" required="payment_method_code == 'check_printing'"
+                           force_save="1"/>
+
+                    <field name="cheque_reference"
+                           invisible="cheque_reference == False" required="payment_method_code == 'check_printing' and payment_type == 'inbound'"
+                           force_save="1"/>
+
+                    <field name="cheque_page_id"
+                           invisible="cheque_page_id == False" required="payment_method_code == 'check_printing' and payment_type == 'outbound'"
+                           force_save="1"/>
+
+                    <field name="pay_to" invisible="cheque_type != 'cash'"/>
+                </field>
+
+                <field name="date" position="after">
+                    <field name="payment_date"
+                           invisible="payment_date == False"/>
+                </field>
+
+<!--                <xpath expr="//header" position="inside">-->
+<!--                    <button name="button_approve_payment" string="Approve" type="object" class="oe_highlight"-->
+<!--                            invisible="payment_type != 'outbound' or status != 'confirm'"/>-->
+<!--                </xpath>-->
+
+<!--                <xpath expr="//sheet/group[1]/group[1]/field[@name='partner_id'][2]" position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly':[('status', 'in', ('posted', 'approved'))], 'invisible':['|',-->
+<!--                        ('partner_type','!=','supplier'), ('is_internal_transfer', '=', True)]}-->
+<!--                    </attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[1]/div[@name='amount_div']/field[@name='amount']"-->
+<!--                       position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[1]/div[@name='amount_div']/field[@name='currency_id']"-->
+<!--                       position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[1]/div[@name='amount_div']/field[@name='currency_id']"-->
+<!--                       position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[2]/field[@name='journal_id']" position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[2]/field[@name='payment_method_line_id']" position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[2]/field[@name='partner_bank_id'][2]" position="attributes">-->
+<!--                    <attribute name="attrs">{'invisible': ['|', '|', '|', ('show_partner_bank_account', '=', False),-->
+<!--                        ('partner_type','!=','supplier'), ('is_internal_transfer', '=', True), ('payment_type', '=',-->
+<!--                        'inbound')], 'required': [('require_partner_bank_account', '=', True), ('is_internal_transfer',-->
+<!--                        '=', False)], 'readonly': [('status', 'in', ('posted', 'approved'))]}-->
+<!--                    </attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[1]/field[@name='payment_type']" position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[1]/field[@name='is_internal_transfer']" position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//sheet/group[1]/group[1]/field[@name='ref']" position="attributes">-->
+<!--                    <attribute name="attrs">{'readonly': [('status', 'in', ('posted', 'approved'))]}</attribute>-->
+<!--                </xpath>-->
+            </field>
+        </record>
+
+<!--        <record id="inherited_view_account_payment_tree" model="ir.ui.view">-->
+<!--            <field name="name">inherit.account.payment.tree</field>-->
+<!--            <field name="model">account.payment</field>-->
+<!--            <field name="inherit_id" ref="account.view_account_payment_tree"/>-->
+<!--            <field name="arch" type="xml">-->
+<!--                <xpath expr="//field[@name='state']" position="attributes">-->
+<!--                    <attribute name="optional">hide</attribute>-->
+<!--                </xpath>-->
+<!--            </field>-->
+<!--        </record>-->
+
+        <!-- PAYMENT REGISTER -->
+        <record id="cheque_payment_register_form_view" model="ir.ui.view">
+            <field name="name">cheque.payment.register.form.view</field>
+            <field name="model">account.payment.register</field>
+            <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+            <field name="arch" type="xml">
+
+                <field name="payment_method_line_id" position="after">
+                    <field name="payment_method_code" invisible="1"/>
+                </field>
+
+                <group name="group1" position="inside">
+                    <field name="cheque_type" invisible="payment_method_code != 'check_printing'"/>
+                    <field name="cheque_number"
+                           invisible="cheque_number == False" required="payment_method_code == 'check_printing'"
+                           force_save="1"/>
+                    <field name="cheque_page_id"
+                           invisible="cheque_page_id == False"
+                           required="payment_method_code == 'check_printing' and payment_type == 'outbound'"
+                           force_save="1"/>
+                </group>
+            </field>
+        </record>
+
+        <!--        <record id="action_batch_vendor_payment_approve" model="ir.actions.server">-->
+        <!--            <field name="name">APPROVE</field>-->
+        <!--            <field name="model_id" ref="mir_cheque.model_account_payment"/>-->
+        <!--            <field name="binding_model_id" ref="mir_cheque.model_account_payment"/>-->
+        <!--            <field name='groups_id' eval="[(4, ref('mir_account.group_validate_vendor_payment_approve'))]"/>-->
+        <!--            <field name="state">code</field>-->
+        <!--            <field name="code">-->
+        <!--                if records:-->
+        <!--                action = records.batch_payment_approve()-->
+        <!--            </field>-->
+        <!--        </record>-->
+
+    </data>
+</odoo>
+

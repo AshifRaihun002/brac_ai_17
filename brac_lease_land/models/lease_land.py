@@ -78,6 +78,8 @@ class LeaseLand(models.Model):
             self.state = 'approval_pending'
         elif next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
         else:
             self.write({
                 'is_approved': True,
@@ -199,6 +201,7 @@ class PaymentScheduleLine(models.Model):
             {
                 'total_amount': self.amount,
                 'lease_land_id': self.lease_land_id.id,
+                'bull_station_id': self.lease_land_id.bull_station_id.id,
                 'payment_schedule_id': self.id,
                 'date': self.date_of_payment,
             }
