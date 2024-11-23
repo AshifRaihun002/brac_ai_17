@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<odoo>
+    <data noupdate="0">
+        <record id="default_cheque_print_config" model="cheque.print.config">
+            <field name="name">Default Cheque Print Configuration</field>
+            <field name="page_width">865</field>
+            <field name="page_height">420</field>
+            <field name="cheque_type_top">45</field>
+            <field name="cheque_type_left">350</field>
+            <field name="date_top">65</field>
+            <field name="date_left">618</field>
+            <field name="date_gap">3</field>
+            <field name="pay_to_top">155</field>
+            <field name="pay_to_left">105</field>
+            <field name="pay_to_width">350</field>
+            <field name="amount_in_words_top">200</field>
+            <field name="amount_in_words_left">160</field>
+            <field name="amount_in_words_width">350</field>
+            <field name="amount_top">225</field>
+            <field name="amount_left">640</field>
+        </record>
+    </data>
+</odoo>
+

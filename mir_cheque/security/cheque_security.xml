@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<odoo>
+
+  <data noupdate="0">
+
+    <!-- CHEQUE Info RECORD RULES -->
+    <record id="cheque_multi_company_rule" model="ir.rule">
+      <field name="name">Multi-Company Cheque</field>
+      <field name="model_id" search="[('model','=','cheque.info')]" model="ir.model"/>
+      <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="cheque_owner_rule" model="ir.rule">
+      <field name="name">Personal Cheque</field>
+      <field name="model_id" search="[('model','=','cheque.info')]" model="ir.model"/>
+      <field name="groups" eval="[Command.set([ref('mir_cheque.group_cheque_own')])]" />
+      <field name="domain_force">[('user_id','=?', user.id)]</field>
+    </record>
+
+    <record id="cheque_user_rule" model="ir.rule">
+      <field name="name">All Cheque</field>
+      <field name="model_id" search="[('model','=','cheque.info')]" model="ir.model"/>
+      <field name="groups" eval="[Command.set([ref('mir_cheque.group_cheque_user')])]" />
+      <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- CHEQUE Receive RECORD RULES -->
+    <record id="cheque_receive_multi_company_rule" model="ir.rule">
+      <field name="name">Multi-Company Cheque Receive</field>
+      <field name="model_id" search="[('model','=','cheque.receive')]" model="ir.model"/>
+      <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="cheque_receive_owner_rule" model="ir.rule">
+      <field name="name">Personal Cheque Receive</field>
+      <field name="model_id" search="[('model','=','cheque.receive')]" model="ir.model"/>
+      <field name="groups" eval="[Command.set([ref('mir_cheque.group_cheque_own')])]" />
+      <field name="domain_force">[('user_id','=?', user.id)]</field>
+    </record>
+
+    <record id="cheque_receive_user_rule" model="ir.rule">
+      <field name="name">All Cheque Receive</field>
+      <field name="model_id" search="[('model','=','cheque.receive')]" model="ir.model"/>
+      <field name="groups" eval="[Command.set([ref('mir_cheque.group_cheque_user')])]" />
+      <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+  </data>
+</odoo>

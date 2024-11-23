@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+cheque_access,cheque_access,model_cheque_info,mir_cheque.group_cheque_own,1,1,1,0
+cheque_manager_access,cheque_manager_access,model_cheque_info,mir_cheque.group_cheque_manager,1,1,1,1
+
+cheque_line_access,cheque_line_access,model_cheque_info_line,mir_cheque.group_cheque_own,1,1,1,0
+cheque_line_manager_access,cheque_line_manager_access,model_cheque_info_line,mir_cheque.group_cheque_manager,1,1,1,1
+
+cheque_receive_read_only_access,cheque_receive_read_only_access,model_cheque_receive,mir_cheque.group_cheque_read_only,1,0,0,0
+cheque_receive_access,cheque_receive_access,model_cheque_receive,mir_cheque.group_cheque_own,1,1,1,0
+cheque_receive_manager_access,cheque_receive_manager_access,model_cheque_receive,mir_cheque.group_cheque_manager,1,1,1,1
+
+mir_cheque.access_cheque_print_config,access_cheque_print_config,mir_cheque.model_cheque_print_config,mir_cheque.group_cheque_manager,1,1,1,1

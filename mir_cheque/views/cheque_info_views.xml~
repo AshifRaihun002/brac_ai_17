@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <data>
+
+    <record id="cheque_view_tree" model="ir.ui.view" >
+      <field name="name">Cheque Info View Tree</field>
+      <field name="model">cheque.info</field>
+      <field name="arch" type="xml">
+        <tree string="Cheque Info" default_order="id desc" decoration-info="state == 'activated'" decoration-muted="state == 'deactivated'">
+          <field name="company_id" invisible="1"/>
+          <field name="name" string="Reference"/>
+          <field name="bank_name" string="Bank Name"/>
+          <field name="total_page" optional="show"/>
+          <field name="serial_no" optional="hide"/>
+          <field name="user_id" optional="show" widget='many2one_avatar_user'/>
+          <field name="company_id" groups="base.group_multi_company" readonly="1" optional="hide"/>
+          <field name="state" widget='badge' decoration-success="state == 'activated'" decoration-danger="state == 'deactivated'" decoration-muted="state == 'draft'" decoration-primary="state == 'done'"/>
+        </tree>
+      </field>
+    </record>
+
+    <record id="cheque_view_form" model="ir.ui.view" >
+      <field name="name">Cheque Info View Form</field>
+      <field name="model">cheque.info</field>
+      <field name="arch" type="xml">
+        <form string="Cheque Info">
+          <header>
+            <button name="action_active" groups="mir_cheque.group_cheque_user" states="draft,deactivated" type="object" string="Activate" class="oe_highlight" data-hotkey="a"/>
+            <button name="action_deactive" groups="mir_cheque.group_cheque_user" states="activated" type="object" string="Deactivate" class="btn btn-warning" data-hotkey="d"/>
+            <button name="action_cancel_cheque_pages" groups="mir_cheque.group_cheque_manager" states="activated,deactivated" type="object" string="Cancel Pages" class="btn btn-danger" data-hotkey="r" confirm="This will cancel all selected cheque pages. Do you still want to proceed ?" />
+
+            <field name="state" widget="statusbar" statusbar_visible="draft,activated,done"/>
+          </header>
+
+          <sheet string="Cheque Info">
+
+            <!-- SMART BUTTON -->
+            <!-- <div class="oe_button_box" name="button_box"> -->
+            <!---->
+            <!--   <button name="action_view_landed_cost" type="object" class="oe_stat_button" icon="fa-dollar" groups="stock.group_stock_user"> -->
+            <!--     <field name="landed_cost_count" widget="statinfo" string="Landed Cost" help="Landed Cost"/> -->
+            <!--   </button> -->
+            <!---->
+            <!--   <button name="action_view_landed_cost" type="object" class="oe_stat_button" icon="fa-dollar" groups="stock.group_stock_user"> -->
+            <!--     <div class="o_field_widget o_stat_info mr4"> -->
+            <!--       <span class="o_stat_text">Posted:</span> -->
+            <!--       <span class="o_stat_text">Actual:</span> -->
+            <!--     </div> -->
+            <!--     <div class="o_field_widget o_stat_info"> -->
+            <!--       <span class="o_stat_value"><field name="landed_cost_posted_count"/></span> -->
+            <!--       <span class="o_stat_value"><field name="landed_cost_actual_count"/></span> -->
+            <!--     </div> -->
+            <!--   </button> -->
+            <!---->
+            <!---->
+            <!-- </div> -->
+
+            <div class="oe_title mb-3">
+              <label class="o_form_label" for="name"/>
+              <h1 class="d-flex">
+                <field name="name"/>
+              </h1>
+            </div>
+
+            <field name="company_id" invisible="1" />
+            <group name="main">
+              <group name="cheque_info">
+                <field name="bank_name" />
+                <field name="total_page" />
+                <field name="serial_no" />
+              </group>
+              <group name="additional_details">
+                <field name="posting_date" attrs="{'invisible': [('posting_date', '=', False)]}" />
+                <field name="ready_cheque_count" attrs="{'invisible': [('ready_cheque_count', '=', 0)]}" />
+                <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}"/>
+                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
+              </group>
+            </group>
+
+            <notebook>
+              <page string="Cheque Pages" name="cheque_pages">
+                <field name="line_ids">
+                  <form string="Cheque Pages">
+                    <div class="oe_title mb-3">
+                      <label class="o_form_label" for="cheque_no"/>
+                      <h1 class="d-flex">
+                        <field name="cheque_no"/>
+                      </h1>
+                    </div>
+                    <group name="cheque_pages_info">
+                      <group name="payment_info">
+                        <field name="cheque_id" invisible="1" force_save="1" />
+                        <field name="pay_date" />
+                        <field name="payment_id" />
+                        <field name="partner_id" />
+                      </group>
+                      <group name="cheque_pages_additional_info">
+                        <field name="pay_to" />
+                        <field name="record_state" />
+                        <field name="state" decoration-success="state == 'activated'" decoration-danger="state == 'deactivated'" decoration-info="state == 'draft'"/>
+                      </group>
+                    </group>
+                  </form>
+
+                  <tree string="Cheque Pages" editable="bottom" delete="0">
+                    <field name="line_selection" widget="boolean_toggle" width="10"/>
+                    <field name="cheque_id" invisible="1" force_save="1"/>
+                    <field name="cheque_no"/>
+                    <field name="pay_date" widget="remaining_days" optional="hide"/>
+                    <field name="payment_id" optional="show"/>
+                    <field name="partner_id" optional="show" />
+                    <field name="requisition_id" optional="show" />
+                    <field name="pay_to" optional="show"/>
+                    <field name="record_state" optional="hide"/>
+                    <field name="state" decoration-success="state == 'draft'" decoration-muted="state == 'reserved'" decoration-danger="state == 'cancel'" decoration-info="state == 'use'"/>
+                  </tree>
+                </field>
+                <div class="clearfix"/>
+              </page>
+              <page string="Internal Notes">
+                <field name="internal_notes" placeholder="Add Internal Notes"/>
+              </page>
+            </notebook>
+          </sheet>
+          <div class="oe_chatter">
+            <field name="message_follower_ids" groups="base.group_user"/>
+            <field name="activity_ids"/>
+            <field name="message_ids"/>
+          </div>
+        </form>
+      </field>
+    </record>
+
+    <record id="cheque_info_view_form_filter" model="ir.ui.view">
+      <field name="name">cheque.info.select</field>
+      <field name="model">cheque.info</field>
+      <field name="arch" type="xml">
+        <search string="Search Cheque Info">
+          <field name="name" string="Cheque Info" filter_domain="['|', ('name', 'ilike', self), ('bank_name', 'ilike', self)]"/>
+          <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+          <filter string="Activated" domain="[('state', '=', 'activated')]" name="activated" />
+          <filter string="Deactivated" name="done" domain="[('state', '=', 'deactivated')]"/>
+          <separator/>
+          <filter name="filter_posting_date" date="posting_date"/>
+          <separator/>
+          <filter invisible="1" string="Late Activities" name="activities_overdue"
+            domain="[('my_activity_date_deadline', '&lt;', context_today().strftime('%Y-%m-%d'))]"
+            help="Show all records which has next action date is before today"/>
+          <filter invisible="1" string="Today Activities" name="activities_today"
+            domain="[('my_activity_date_deadline', '=', context_today().strftime('%Y-%m-%d'))]"/>
+          <filter invisible="1" string="Future Activities" name="activities_upcoming_all"
+            domain="[('my_activity_date_deadline', '&gt;', context_today().strftime('%Y-%m-%d'))]"/>
+          <group expand="0" string="Group By">
+            <filter string="Responsible User" name="user" domain="[]" context="{'group_by': 'user_id'}"/>
+            <filter string="Bank Name" name="group_bank_name" domain="[]" context="{'group_by': 'bank_name'}"/>
+            <filter string="Status" name="status" domain="[]" context="{'group_by': 'state'}"/>
+            <filter string="Company" name="company" domain="[]" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+          </group>
+        </search>
+      </field>
+    </record>
+
+    <record id="cheque_page_view_form" model="ir.ui.view" >
+      <field name="name">Cheque Page View Form</field>
+      <field name="model">cheque.info.line</field>
+      <field name="arch" type="xml">
+        <form string="Cheque Page">
+
+          <header>
+            <field name="state" widget="statusbar" statusbar_visible="draft,reserved,use"/>
+          </header>
+          <sheet string="Cheque Page">
+
+            <div class="oe_title mb-3">
+              <label class="o_form_label" for="cheque_no"/>
+              <h1 class="d-flex">
+                <field name="cheque_no"/>
+              </h1>
+            </div>
+
+            <group name="main">
+              <group name="cheque_page">
+                <field name="cheque_id" />
+                <field name="partner_id" />
+                <field name="pay_to" />
+              </group>
+              <group name="payment_details">
+                <field name="payment_id" attrs="{'invisible': [('payment_id', '=', False)]}" />
+                <field name="requisition_id" attrs="{'invisible': [('requisition_id', '=', False)]}" />
+                <field name="pay_date" />
+                <field name="record_state" />
+              </group>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+    <!-- window action  -->
+    <record id="cheque_action_window" model="ir.actions.act_window" >
+      <field name="name">Cheque Info</field>
+      <field name="res_model">cheque.info</field>
+      <field name="type">ir.actions.act_window</field>
+      <field name="search_view_id" ref="cheque_info_view_form_filter"/>
+      <field name="view_mode">tree,form</field>
+      <field name="help" type="html">
+        <p class="o_view_nocontent_smiling_face">
+          No Cheque Info Found. Let's create one!
+        </p>
+      </field>
+    </record>
+
+    <menuitem
+      id="cheque_menu"
+      name="Cheque Info"
+      parent="mir_cheque.menu_root"
+      groups="mir_cheque.group_cheque_own"
+      action="cheque_action_window"
+      sequence="20"
+      />
+
+  </data>
+</odoo>
