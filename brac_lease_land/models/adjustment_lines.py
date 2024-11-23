@@ -33,12 +33,14 @@ class AdjustmentLines(models.Model):
                         'name': f"Adjustment for {line.name}",
                         'debit': line.amount,
                         'credit': 0.0,
+                        'analytic_distribution': {line.advance_id.analytic_account_id.id: 100}
                     }),
                     (0, 0, {
                         'account_id': line.advance_id.debit_account_id.id,
                         'name': f"Adjustment for {line.name}",
                         'debit': 0.0,
                         'credit': line.amount,
+                        'analytic_distribution': {line.advance_id.analytic_account_id.id: 100}
                     }),
                 ],
             }

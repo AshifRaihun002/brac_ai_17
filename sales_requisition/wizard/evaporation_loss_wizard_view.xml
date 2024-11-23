@@ -10,8 +10,9 @@
                     <group>
                         <field name="from_date"/>
                         <field name="to_date"/>
-                        <field name="warehouse_ids" widget="many2many_tags"/>
-                        <field name="is_monthly"/>
+                        <field name="warehouse_ids" widget="many2many_tags" invisible="1"/>
+                        <field name="asc_ids" widget="many2many_tags"/>
+                        <field name="is_monthly" invisible="1"/>
                     </group>
                     <footer>
 <!--                        <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->

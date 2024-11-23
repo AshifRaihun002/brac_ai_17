@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cheque_mail_res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">cheque.mail.res.config.settings.view.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <div id='signature_delivery_orders' position="after">
+                <div class="col-12 col-lg-6 o_setting_box" id="cheque_mail">
+                    <div class="o_setting_left_pane">
+                        <field name="cheque_mail"/>
+                    </div>
+                    <div class="o_setting_right_pane">
+                        <label for="cheque_mail"/>
+                        <span class="fa fa-lg fa-building-o" title="Values set here are company-specific."
+                              aria-label="Values set here are company-specific." groups="base.group_multi_company"
+                              role="img"/>
+                        <div class="text-muted">
+                            This template will be used to send expiration of cheque guarantee
+                        </div>
+                        <div class="content-group" attrs="{'invisible': [('cheque_mail', '=', False)]}">
+                            <div class="row mt16">
+                                <label for="cheque_mail_template_id" string="Email Template"
+                                       class="col-lg-4 o_light_label"/>
+                                <field name="cheque_mail_template_id"
+                                       attrs="{'required': [('cheque_mail', '=', True)]}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </field>
+    </record>
+</odoo>

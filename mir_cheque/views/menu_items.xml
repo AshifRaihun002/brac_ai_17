@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+  <data>
+
+    <menuitem
+      id="menu_root"
+      name="Cheque"
+      web_icon="mir_cheque,static/description/icon.png"
+      sequence="85"
+      groups="mir_cheque.group_cheque_read_only"
+      />
+
+    <!-- <menuitem -->
+    <!--   id="menu_config" -->
+    <!--   name="Configuration" -->
+    <!--   parent="menu_root" -->
+    <!--   sequence="100" -->
+    <!--   groups="mir_lc.group_lc_manager" -->
+    <!--   /> -->
+
+  </data>
+</odoo>

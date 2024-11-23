@@ -31,8 +31,7 @@
         'views/purchase_order_view.xml',
         'views/stock_warehouse_view.xml',
         'views/account_payment_form.xml',
-        'wizard/sent_back_wizard_view.xml',
-        'views/account_move.xml'
+        'wizard/sent_back_wizard_view.xml'
         # 'views/res_config_settings.xml'
     ],
     # only loaded in demonstration mode

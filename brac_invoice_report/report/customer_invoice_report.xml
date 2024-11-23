@@ -125,7 +125,7 @@
                                             <tr style="border: 1px solid black;">
                                                 <!-- Line Number -->
                                                 <td class="text-center" style="border: 1px solid black;">
-                                                    <t t-esc="(line_index or 0) + 1"/>
+                                                    <t t-esc="line_index + 1"/>
                                                 </td>
                                                 <!-- Product Template Name -->
                                                 <td style="border: 1px solid black;">
