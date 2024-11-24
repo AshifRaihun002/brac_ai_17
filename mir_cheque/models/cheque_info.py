@@ -24,7 +24,6 @@ class ChequeInfo(models.Model):
         string="Bank Name",
         tracking=True,
         required=True,
-        readonly=True,
         copy=True,
         domain=[("type", "=", "bank")],
     )
@@ -32,13 +31,11 @@ class ChequeInfo(models.Model):
         string="Total Page",
         copy=True,
         required=True,
-        readonly=True,
     )
     serial_no = fields.Integer(
         string="Cheque Serial No",
         copy=False,
         required=True,
-        readonly=True,
         default=0,
     )
     posting_date = fields.Datetime(default=datetime.now(), readonly=True)
@@ -214,13 +211,13 @@ class ChequeInfoLine(models.Model):
     payment_id = fields.Many2one("account.payment", string="Payment No", readonly=True)
     partner_id = fields.Many2one("res.partner", string="Vendor", readonly=True)
 
-    requisition_id = fields.Many2one(
-        "requisition.master",
-        string="Expense No",
-        readonly=True,
-        store=True,
-        domain=[("requisition_type", "=", "money"), ("journal_id.type", "=", "bank")],
-    )
+    # requisition_id = fields.Many2one(
+    #     "requisition.master",
+    #     string="Expense No",
+    #     readonly=True,
+    #     store=True,
+    #     domain=[("requisition_type", "=", "money"), ("journal_id.type", "=", "bank")],
+    # )
     pay_to = fields.Char(string="Expense Pay To", readonly=True)
 
     line_selection = fields.Boolean(
