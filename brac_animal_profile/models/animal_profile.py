@@ -289,6 +289,7 @@ class AnimalProfile(models.Model):
                                   help="The breeding process that generated this animal")
     in_dry_stage = fields.Boolean(string="In Dry Stage", tracking=True)
     in_lactating_stage = fields.Boolean(string="In Lactating Stage", tracking=True)
+    embryo_transfer_id = fields.Many2one('embryo.transfer', string="Embryo Transfer")
 
     def _compute_et_count(self):
         for record in self:
