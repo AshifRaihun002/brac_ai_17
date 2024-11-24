@@ -11,4 +11,3 @@ from . import damage_replace_report_xl
 from . import ln2_transfer_wizard
 from . import monthly_sales_requisition_excel_report
 from . import weekly_sales_requisition_excel_report
-from . import distribution_report_wizard
