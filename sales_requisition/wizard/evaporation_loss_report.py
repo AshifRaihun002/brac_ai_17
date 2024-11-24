@@ -288,7 +288,8 @@ class EvaporationLossReportWizard(models.TransientModel):
                 if (warehouse_opening_stock + received_ln2) > 0
                 else 0
             )
-            return result
+
+        return {"data": result}
 
     def action_preview_el_report(self, report_type: str = "qweb-html"):
 
