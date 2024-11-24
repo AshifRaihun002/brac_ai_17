@@ -8,7 +8,7 @@
     "author": "Mir Info Systems Ltd.",
     "website": "https://www.mirinfosys.com",
     "category": "Accounting/Accounting",
-    "version": "17.0.0.2",
+    "version": "17.0.0.3",
     "depends": ["account", "account_check_printing"],
     # always loaded
     "data": [
