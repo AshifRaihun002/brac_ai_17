@@ -20,7 +20,7 @@ class DebitNote(models.Model):
                               ('received', 'Received'),
                               ('cancel', 'Cancelled')], string='State', default='draft')
 
-    journal_id = fields.Many2one('account.journal', string='Journal')
+    journal_id = fields.Many2one('account.journal', string='Journal', default=lambda self: self.env['account.journal'].search([('type', '=', 'general')], limit=1))
     is_send = fields.Boolean(default=True)
     credit_note_id = fields.Many2one('credit.note', string='Credit Note')
     from_ho_account_id = fields.Many2one('account.account', string='From C/A')
