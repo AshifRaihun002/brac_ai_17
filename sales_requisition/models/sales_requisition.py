@@ -228,6 +228,9 @@ class SalesRequisition(models.Model):
                                        compute='_compute_transfer_status', default='pending')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+    processing_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Transferred'),
+                                          ('full', 'Fully Transferred')], string='Transfer Status',
+                                         compute='_compute_processing_status', default='pending')
 
     @api.depends('requisition_line_ids.product_qty', 'requisition_line_ids.received_qty')
     def _compute_transfer_status(self):
@@ -238,6 +241,25 @@ class SalesRequisition(models.Model):
                 rec.transfer_status = 'pending'
             else:
                 rec.transfer_status = 'partial'
+
+    @api.depends('requisition_line_ids.transfer_distribution_line_ids.transfer_quantity',
+                 'requisition_line_ids.product_qty')
+    def _compute_processing_status(self):
+        """Might be incomplete"""
+        for rec in self:
+            total_transferred = 0.0
+            total_demand = 0.0
+
+            for line in rec.requisition_line_ids:
+                total_transferred += sum(line.transfer_distribution_line_ids.mapped('transfer_quantity'))
+                total_demand += line.product_qty
+
+            if total_transferred == total_demand:
+                rec.processing_status = 'full'
+            elif total_transferred == 0.0:
+                rec.processing_status = 'pending'
+            else:
+                rec.processing_status = 'partial'
 
     @api.model
     def default_get(self, fields):

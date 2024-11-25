@@ -103,6 +103,7 @@
                                        readonly="state == 'approved'"/>
 
                                 <field name="transfer_status"/>
+                                <field name="processing_status"/>
                             </group>
                         </group>
                         <notebook>
@@ -176,6 +177,8 @@
                            decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
                     <field name="transfer_status" optional="hide" widget="badge" decoration-success="transfer_status == 'full'"
                            decoration-info="transfer_status == 'partial'" decoration-warning="transfer_status == 'pending'"/>
+                    <field name="processing_status" optional="hide" widget="badge" decoration-success="processing_status == 'full'"
+                           decoration-info="processing_status == 'partial'" decoration-warning="processing_status == 'pending'"/>
                     <field name="approval_stage_id"/>
                     <field name="final_approval_time" optional="hide"/>
                 </tree>

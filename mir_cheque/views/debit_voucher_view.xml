@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="inherited_debit_voucher_view" model="ir.ui.view">
+        <field name="name">inherit.debit.voucher.form</field>
+        <field name="model">voucher.entry</field>
+        <field name="inherit_id" ref="vourcher_entry.view_voucher_entry_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group[4]" position="after">
+                <group>
+                    <field name="payment_method" invisible="voucher_type not in ('debit_voucher', 'transfer_voucher')"/>
+                    <field name="cheque_type" invisible="payment_method != 'cheque'" force_save="1"
+                           required="payment_method == 'cheque'"/>
+                    <field name="cheque_page_id" invisible="payment_method != 'cheque'" force_save="1"
+                           required="payment_method == 'cheque'"/>
+                    <field name="cheque_number" invisible="payment_method != 'cheque'" force_save="1"
+                           required="payment_method == 'cheque'"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

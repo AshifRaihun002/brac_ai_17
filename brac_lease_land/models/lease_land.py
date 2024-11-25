@@ -47,6 +47,31 @@ class LeaseLand(models.Model):
     advance_to_third_party_count = fields.Integer(string='Advance to Third Party Count',
                                                   compute='_compute_advance_to_third_party')
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", tracking=True)
+    installment_generated = fields.Boolean(string="Installment Generated", default=False, tracking=True)
+
+    @api.constrains('leasing_from', 'leasing_to')
+    def _check_leasing_period(self):
+        for rec in self:
+            if rec.leasing_from > rec.leasing_to:
+                raise ValidationError(_("Leasing From Date must be less than Leasing To Date!"))
+
+    @api.constrains('number_of_installment')
+    def _check_number_of_installment(self):
+        for rec in self:
+            if rec. number_of_installment and rec.number_of_installment <= 0:
+                raise ValidationError(_("Number of Installment must be greater than 0!"))
+
+    @api.constrains('total_price')
+    def _check_total_price(self):
+        for rec in self:
+            if rec. total_price and rec.total_price <= 0:
+                raise ValidationError(_("Total Price must be greater than 0!"))
+
+    @api.constrains('advance_amount')
+    def _check_advance_amount(self):
+        for rec in self:
+            if rec. advance_amount and rec.advance_amount <= 0:
+                raise ValidationError(_("Advance Amount must be greater than 0!"))
 
     def _compute_advance_to_third_party(self):
         for rec in self:
@@ -162,6 +187,8 @@ class LeaseLand(models.Model):
                     'lease_land_id': self.id,
                 })
                 installment_date = installment_date + relativedelta(years=1)
+
+            self.installment_generated = True
 
     def action_view_advance_to_third_party(self):
         self.ensure_one()
