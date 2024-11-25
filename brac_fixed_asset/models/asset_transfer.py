@@ -3,6 +3,7 @@ from odoo import models, fields, api, _
 
 class AssetTransfer(models.Model):
     _name = 'asset.transfer'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Asset Transfer'
 
     name = fields.Char(string='Transfer Reference', required=True, copy=False, readonly=True, index=True, default='New')
@@ -35,6 +36,7 @@ class AssetTransfer(models.Model):
                 rec.from_location = rec.asset_id.asset_location_id
                 rec.from_department_id = rec.asset_id.department_id
                 rec.from_user_id = rec.asset_id.asset_user_id
+                rec.book_value = rec.asset_id.book_value
 
     @api.model
     def create(self, vals):
