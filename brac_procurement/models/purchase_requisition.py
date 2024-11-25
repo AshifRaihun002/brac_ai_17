@@ -172,10 +172,9 @@ class PurchaseRequisitionLine(models.Model):
         create_note = ''
         if vals.get('product_id'):
             product_name = self.env['product.product'].browse(vals['product_id']).name
-            create_note = u'\u2022' + " Product Added. Name: {}, Requesting Qty: {}, Unit Price: {} ".format(product_name,
-                                                                                             str(vals.get('product_uom_qty',
-                                                                                                          0)), str(vals.get('price_unit',
-                                                                                                          0)))
+            create_note = u'\u2022' + " Product Added. Name: {}, Requesting Qty: {}, Unit Price: {} ".format(
+                product_name, str(vals.get('product_uom_qty', 0)), str(vals.get('price_unit', 0))
+            )
         result = super(PurchaseRequisitionLine, self).create(vals)
         if len(create_note) > 0:
             result.requisition_id.message_post(body=create_note)
@@ -269,9 +268,6 @@ class PurchaseRequisitionLine(models.Model):
             rec.po_rec_qty = sum(
                 line.qty_received for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
             )
-            # rec.po_product_qty = sum(
-            #     line.product_qty for line in rec.purchase_order_line_ids if line.product_id.id == rec.product_id.id
-            # )
 
     def _compute_display_name(self):
         for rec in self:
@@ -506,12 +502,6 @@ class PurchaseRequisition(models.Model):
     )
     bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True)
 
-    # user_can_approve = fields.Boolean(
-    #     "Can Approve",
-    #     default=False,
-    #     compute="_compute_user_requisition_can_approve",
-    # )
-
     is_user_approver = fields.Boolean(
         string='Is User Approver',
         compute='_compute_is_user_approver'
@@ -611,8 +601,7 @@ class PurchaseRequisition(models.Model):
                             </p>
                         """
                     ),
-                },
-                force_send=True,
+                }, force_send=True,
             )
 
     @api.onchange('approval_config_id')

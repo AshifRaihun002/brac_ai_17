@@ -31,22 +31,7 @@ class AccountInvoiceCustom(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-
     custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
-
-    # @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
-    # def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
-    #     """
-    #     Override the dynamic line recomputation to use custom_conversion_rate for price calculations.
-    #     """
-    #     for move in self:
-    #         if move.custom_conversion_rate > 0:
-    #             for line in move.invoice_line_ids:
-    #                 if line.purchase_line_id:
-    #                     # Apply the custom conversion rate
-    #                     line.price_unit = line.purchase_line_id.price_unit * move.custom_conversion_rate
-    #         # Proceed with other computations as per Odoo's standard behavior
-    #         super(AccountInvoiceCustom, move)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
 
     @api.depends('custom_conversion_rate', 'line_ids.price_unit', 'line_ids.debit', 'line_ids.credit')
     def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
@@ -54,21 +39,21 @@ class AccountInvoiceCustom(models.Model):
         Override dynamic line recomputation to use custom conversion rate.
         """
         for move in self:
-            if move.custom_conversion_rate > 0:
-                for line in move.line_ids:
-                    # Apply the custom conversion rate to debit and credit values
-                    if line.debit > 0:
-                        line.debit = line.debit * move.custom_conversion_rate
-                    if line.credit > 0:
-                        line.credit = line.credit * move.custom_conversion_rate
+            if not (move.custom_conversion_rate > 0):
+                continue
+            for line in move.line_ids:
+                # Apply the custom conversion rate to debit and credit values
+                if line.debit > 0:
+                    line.debit = line.debit * move.custom_conversion_rate
+                if line.credit > 0:
+                    line.credit = line.credit * move.custom_conversion_rate
 
-                    # Update the price_unit if applicable
-                    if line.price_unit > 0:
-                        line.price_unit = line.price_unit * move.custom_conversion_rate
+                # Update the price_unit if applicable
+                if line.price_unit > 0:
+                    line.price_unit = line.price_unit * move.custom_conversion_rate
 
         # Call the base implementation for taxes and other computations
         super(AccountInvoiceCustom, self)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
-
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -108,10 +93,6 @@ class AccountInvoiceCustom(models.Model):
             approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-
-            # Ensure that the current user is allowed to approve this stage
-            # if self.env.user not in record.stage_id.user_ids:
-            #     raise UserError(_("You are not allowed to approve this stage."))
 
             # Current stage sequence
             current_stage_sequence = record.stage_id.sequence
@@ -170,7 +151,7 @@ class AccountInvoiceCustom(models.Model):
         }
 
 
-class PurchaseinvoiceApproval(models.Model):
+class PurchaseInvoiceApproval(models.Model):
     _name = 'invoice.approval.history'
     _rec_name = 'invoice_id'
     _description = 'Approval History'
@@ -210,36 +191,6 @@ class AccountMoveLine(models.Model):
         super()._compute_currency_rate()
 
         for line in self:
-            #[TODO]
-            if line.purchase_order_id and line.purchase_order_id.local_currency>0:
+            # [TODO]
+            if line.purchase_order_id and line.purchase_order_id.local_currency > 0:
                 line.currency_rate = 1/line.purchase_order_id.local_currency
-                # if line.currency_id:
-                #     # line.currency_rate = self.env['res.currency']._get_conversion_rate(
-                #     #     from_currency=line.company_currency_id,
-                #     #     to_currency=line.currency_id,
-                #     #     company=line.company_id,
-                #     #     date=line.move_id.invoice_date or line.move_id.date or fields.Date.context_today(line),
-                #     # )
-                #     line.currency_rate =
-                # else:
-                #     line.currency_rate = 1
-
-    # @api.model
-    # def create(self, vals_list):
-    #     # _logger.info("Create method called with: %s", vals_list)
-    #     if not isinstance(vals_list, list):
-    #         # _logger.error("Invalid type for vals_list: %s", type(vals_list))
-    #         raise ValueError("Expected a list of dictionaries for vals_list")
-    #
-    #     for vals in vals_list:
-    #         if not isinstance(vals, dict):
-    #             # _logger.error("Invalid item in vals_list: %s", type(vals))
-    #             raise ValueError("Each item in vals_list must be a dictionary")
-    #
-    #         # Processing logic
-    #         move = self.env['account.move'].browse(vals.get('move_id'))
-    #         if move and move.custom_conversion_rate > 0:
-    #             if 'price_unit' in vals:
-    #                 vals['price_unit'] = vals['price_unit'] * move.custom_conversion_rate
-    #
-    #     return super(AccountMoveLine, self).create(vals_list)

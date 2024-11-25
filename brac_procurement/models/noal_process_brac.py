@@ -1,7 +1,7 @@
 import re
 import base64
-from datetime import datetime
 from base64 import b85decode
+from datetime import datetime
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
@@ -138,10 +138,6 @@ class NotificationAwardLetter(models.Model):
         template = self.env.ref('brac_procurement.notification_rejection_letter_email_template')
         if not template:
             raise UserError("Rejection email template not found!")
-
-        # Send email
-        # template.send_mail(self.id, force_send=True)
-        # self.state = 'reject'
 
         # Compose the context for the email compose wizard
         context = dict(self.env.context or {})

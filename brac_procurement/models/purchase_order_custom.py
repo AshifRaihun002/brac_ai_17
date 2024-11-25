@@ -107,11 +107,6 @@ class PurchaseOrder(models.Model):
 
     # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
     local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
-    # local_currency_id = fields.Many2one(
-    #     'res.currency', string='Local Currency',
-    #     default=lambda self: self.env.company.currency_id, tracking=True
-    # )
-    # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
     @api.onchange('approval_config_id')
     def onchange_approval_config_id(self):
@@ -310,75 +305,6 @@ class PurchaseOrder(models.Model):
 
     """HTML template replace with dynamic value"""
 
-    # @api.onchange('purchase_type')
-    # def onchange_type_id(self):
-    #     for rec in self:
-    #         domain_approval_conf = [
-    #             ('config_id.approval_type', '=', 'po'),
-    #             ('config_id.approval_subtype', '=', rec.purchase_type)
-    #         ]
-    #         rec.stage_id = (
-    #             self.env["approval.line"].search(domain_approval_conf, limit=1).id
-    #         )
-
-    # def approve_po(self):
-    #     for record in self:
-    #         # Validation: Check if there are any product lines in the requisition
-    #         if not record.order_line:
-    #             raise ValidationError(
-    #                 _("No products added to the Framework Agreement. Please add products to proceed."))
-    #
-    #         # Validation: Check if the approval config exists
-    #         approval_config = (self.env["approval.config"].search
-    #                            ([("approval_type", "=", 'po'),
-    #                             ("approval_subtype", "=", record.purchase_type)], limit=1))
-    #         if not approval_config:
-    #             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-    #
-    #         current_stage_sequence = record.stage_id.sequence
-    #
-    #         # Find the next stage based on the current stage's sequence
-    #         next_stage = self.env['approval.line'].sudo().search(
-    #             [
-    #                 ('config_id', '=', approval_config.id),
-    #                 ('sequence', '>', current_stage_sequence),
-    #             ],
-    #             order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-    #             limit=1
-    #         )
-    #
-    #         # Prepare history data
-    #         history_data = {
-    #             'action_type': 'authorized',
-    #             'po_id': record.id,
-    #             'stage_id': record.stage_id.id,
-    #             'user_id': self.env.user.id,
-    #             'date': fields.Datetime.now()
-    #         }
-    #
-    #         if next_stage and self.env.user in record.stage_id.user_ids:
-    #             # Check if the next stage is the final stage
-    #             final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
-    #
-    #             # If the next stage is the final stage, call `button_confirm` instead of just writing the state
-    #             record.write({'stage_id': next_stage.id})
-    #             record.order_line.state = 'draft'
-    #
-    #             # Create the approval history record
-    #             self.env['po.approval.history'].create(history_data)
-    #         elif next_stage and self.env.user not in next_stage.user_ids:
-    #             raise UserError("You are not allowed to approve this stage.")
-    #         elif record.state in ('draft', 'sent'):
-    #             # Call the parent class's button_confirm method if there's no next stage and it's in draft state
-    #             record.button_confirm()
-    #             self.write({'state': 'done', 'priority': '0'})
-    #
-    #             # Create the approval history record
-    #             self.env['po.approval.history'].create(history_data)
-    #         else:
-    #             # If no next stage, raise an error (this should technically not happen)
-    #             raise ValidationError(_("No Approval Remaining"))
-
     def approve_po(self):
         for record in self:
             # Validation: Check if there are any product lines in the purchase order
@@ -447,8 +373,8 @@ class PurchaseOrder(models.Model):
         }
 
     def _create_picking(self):
-        """custom the _create_picking based on delivery schedule for brac odoo purchase order if the order has delivery
-        schedule then create picking based on the schedule
+        """custom the _create_picking based on delivery schedule for brac odoo purchase order
+        if the order has delivery schedule then create picking based on the schedule
         """
         StockPicking = self.env['stock.picking']
 
@@ -577,19 +503,6 @@ class PurchaseOrder(models.Model):
             invoice_vals['custom_conversion_rate'] = self.local_currency
 
         return invoice_vals
-
-    # def _prepare_account_move_line(self):
-    #     """
-    #     Override to include custom conversion rate in account move line preparation.
-    #     """
-    #     self.ensure_one()
-    #     line_vals = super()._prepare_account_move_line()
-    #
-    #     # Adjust price unit with custom conversion rate
-    #     if self.order_id.local_currency > 0:
-    #         line_vals['price_unit'] = line_vals['price_unit'] * self.order_id.local_currency
-    #
-    #     return line_vals
 
 
 class PurchaseOrderLine(models.Model):

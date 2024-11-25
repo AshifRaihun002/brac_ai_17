@@ -175,19 +175,23 @@ class QuotationOrder(models.Model):
                 rec.evaluation_criteria_ids = [
                     [
                         0, 0, {'name': a.name, 'evaluation_type': a.brac_evaluation_type}
-                    ] for a in rec.rfq_id.default_evaluation_criteria_ids]
+                    ] for a in rec.rfq_id.default_evaluation_criteria_ids
+                ]
 
                 rec.evaluation_criteria_ids = [
                     [0, 0, {'name': a.name, 'evaluation_type': a.evaluation_type}
-                     ] for a in rec.rfq_id.additional_evaluation_criteria_ids]
+                     ] for a in rec.rfq_id.additional_evaluation_criteria_ids
+                ]
 
                 rec.tender_submission_criteria_ids = [
                     [0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
-                     ] for a in rec.rfq_id.default_tender_criteria_ids]
+                     ] for a in rec.rfq_id.default_tender_criteria_ids
+                ]
 
                 rec.tender_submission_criteria_ids = [
                     [0, 0, {'name': a.name, 'tender_submission_type': a.tender_submission_type}
-                     ] for a in rec.rfq_id.brac_tender_submission_id]
+                     ] for a in rec.rfq_id.brac_tender_submission_id
+                ]
 
     @api.depends('is_create_po')
     def compute_po_count(self):
@@ -308,6 +312,7 @@ class QuotationOrder(models.Model):
                 'negotiable_lines': negotiable_lines,  # Pass negotiable line IDs to the wizard
             },
         }
+
     def fa_get_action(self):
         return {
             'type': 'ir.actions.act_window',
@@ -452,101 +457,6 @@ class QuotationOrder(models.Model):
                 }) for line in self.qo_vender_ids if line.is_award is True],
             }
         }
-
-    # def update_cs(self):
-    #     # Flag to check if all associated CS lines are in 'done' state
-    #     all_cs_done = True
-    #
-    #     for qo_line in self.qo_vender_ids:
-    #         cs = self.env['comparative.statement'].search(
-    #             [('rfq_line_id', '=', qo_line.lot_id.id), ('state', '!=', 'cancel')]
-    #         )
-    #         if cs:
-    #             if cs.state != 'done':
-    #                 all_cs_done = False  # At least one CS is not 'done'
-    #
-    #             existing_cs_line = self.env['cs.quotation.line'].search(
-    #                 [('vendor_id', '=', self.vendor_id.id), ('cs_id', '=', cs.id)]
-    #             )
-    #             if existing_cs_line:
-    #                 # Update the existing CS line
-    #                 existing_cs_line.write(
-    #                     {
-    #                         'partner_ref': self.partner_ref,
-    #                         'expected_delivery_date': self.expected_delivery_date,
-    #                         'payment_terms': self.payment_terms,
-    #                         'vat_and_ait': qo_line.vat_and_ait,
-    #                         'vendor_specification': qo_line.vendor_specification,
-    #                         'price_unit': qo_line.price_unit,
-    #                         'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
-    #                         'foreign_price_unit': qo_line.foreign_price_unit,
-    #                         'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
-    #                         'price_subtotal': qo_line.price_subtotal,
-    #                         'foreign_price_subtotal': qo_line.foreign_price_subtotal,
-    #                         'product_qty': qo_line.product_qty,
-    #                         'qo_line': qo_line.id
-    #                     }
-    #                 )
-    #             else:
-    #                 # Add a new quotation line to the existing CS
-    #                 cs.quotation_ids = [
-    #                     (0, 0, {
-    #                         'vendor_id': self.vendor_id.id,
-    #                         'partner_ref': self.partner_ref,
-    #                         'expected_delivery_date': self.expected_delivery_date,
-    #                         'payment_terms': self.payment_terms,
-    #                         'vat_and_ait': qo_line.vat_and_ait,
-    #                         'vendor_specification': qo_line.vendor_specification,
-    #                         'price_unit': qo_line.price_unit,
-    #                         'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
-    #                         'foreign_price_unit': qo_line.foreign_price_unit,
-    #                         'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
-    #                         'price_subtotal': qo_line.price_subtotal,
-    #                         'foreign_price_subtotal': qo_line.foreign_price_subtotal,
-    #                         'product_qty': qo_line.product_qty,
-    #                         'qo_line': qo_line.id
-    #                     })
-    #                 ]
-    #             cs.update_position()
-    #         else:
-    #             # Create a new comparative statement
-    #             quotation_lines = [
-    #                 (0, 0, {
-    #                     'vendor_id': self.vendor_id.id,
-    #                     'partner_ref': self.partner_ref,
-    #                     'expected_delivery_date': self.expected_delivery_date,
-    #                     'payment_terms': self.payment_terms,
-    #                     'vat_and_ait': qo_line.vat_and_ait,
-    #                     'vendor_specification': qo_line.vendor_specification,
-    #                     'price_unit': qo_line.price_unit,
-    #                     'local_price_unit_currency_id': qo_line.local_price_unit_currency_id.id,
-    #                     'foreign_price_unit': qo_line.foreign_price_unit,
-    #                     'foreign_price_unit_currency_id': qo_line.foreign_price_unit_currency_id.id,
-    #                     'price_subtotal': qo_line.price_subtotal,
-    #                     'foreign_price_subtotal': qo_line.foreign_price_subtotal,
-    #                     'product_qty': qo_line.product_qty,
-    #                     'qo_line': qo_line.id
-    #                 })
-    #             ]
-    #             cs_vals = {
-    #                 'request_by_id': self.env.user.id,
-    #                 'product_id': qo_line.product_id.id,
-    #                 'specification': qo_line.specification,
-    #                 'product_qty': qo_line.product_qty,
-    #                 'quotation_ids': quotation_lines,
-    #                 'rfq_id': qo_line.rfq_id.id,
-    #                 'rfq_line_id': qo_line.lot_id.id,
-    #             }
-    #             new_cs = self.env['comparative.statement'].create(cs_vals)
-    #             new_cs.update_position()
-    #             all_cs_done = False  # Newly created CS is not 'done'
-    #
-    #     # Raise validation error if all CS lines are 'done'
-    #     if all_cs_done:
-    #         raise ValidationError(_('All comparative statements are already approved. Cannot update.'))
-    #
-    #     # Set the `need_update` flag to False after successful update
-    #     self.need_update = False
 
     def update_cs(self):
         """Update or create comparative statements (CS), ensuring no CS with state 'done' is updated."""
