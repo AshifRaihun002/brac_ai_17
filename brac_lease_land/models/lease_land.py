@@ -8,6 +8,7 @@ class LeaseLand(models.Model):
     _name = 'lease.land'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Lease Land Module'
+    _order = 'name desc'
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
@@ -40,10 +41,37 @@ class LeaseLand(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
                               ('cancel', 'Cancelled')],
                              string='Status', readonly=True, default='draft', tracking=True)
-    approval_history_line_ids = fields.One2many('animal.approval.history', 'lease_land_id', string="Approval History")
+    approval_history_line_ids = fields.One2many('lease.land.approval.history', 'lease_land_id',
+                                                string="Approval History")
 
     advance_to_third_party_count = fields.Integer(string='Advance to Third Party Count',
                                                   compute='_compute_advance_to_third_party')
+    bull_station_id = fields.Many2one('bull.station', string="Bull Station", tracking=True)
+    installment_generated = fields.Boolean(string="Installment Generated", default=False, tracking=True)
+
+    @api.constrains('leasing_from', 'leasing_to')
+    def _check_leasing_period(self):
+        for rec in self:
+            if rec.leasing_from > rec.leasing_to:
+                raise ValidationError(_("Leasing From Date must be less than Leasing To Date!"))
+
+    @api.constrains('number_of_installment')
+    def _check_number_of_installment(self):
+        for rec in self:
+            if rec. number_of_installment and rec.number_of_installment <= 0:
+                raise ValidationError(_("Number of Installment must be greater than 0!"))
+
+    @api.constrains('total_price')
+    def _check_total_price(self):
+        for rec in self:
+            if rec. total_price and rec.total_price <= 0:
+                raise ValidationError(_("Total Price must be greater than 0!"))
+
+    @api.constrains('advance_amount')
+    def _check_advance_amount(self):
+        for rec in self:
+            if rec. advance_amount and rec.advance_amount <= 0:
+                raise ValidationError(_("Advance Amount must be greater than 0!"))
 
     def _compute_advance_to_third_party(self):
         for rec in self:
@@ -51,7 +79,7 @@ class LeaseLand(models.Model):
                 [('lease_land_id', '=', rec.id)])
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
-        self.env['animal.approval.history'].create({
+        self.env['lease.land.approval.history'].create({
             'name': f"Approval moved from {from_stage.name} to {to_stage.name}",
             'date': fields.Datetime.now(),
             'from_stage_id': from_stage.id,
@@ -74,6 +102,8 @@ class LeaseLand(models.Model):
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
         elif next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             self.write({
@@ -158,6 +188,8 @@ class LeaseLand(models.Model):
                 })
                 installment_date = installment_date + relativedelta(years=1)
 
+            self.installment_generated = True
+
     def action_view_advance_to_third_party(self):
         self.ensure_one()
         action = {
@@ -196,6 +228,7 @@ class PaymentScheduleLine(models.Model):
             {
                 'total_amount': self.amount,
                 'lease_land_id': self.lease_land_id.id,
+                'bull_station_id': self.lease_land_id.bull_station_id.id,
                 'payment_schedule_id': self.id,
                 'date': self.date_of_payment,
             }

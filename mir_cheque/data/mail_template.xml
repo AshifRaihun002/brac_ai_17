@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="mir_cheque_email_template" model="mail.template">
+        <field name="name">Expiration of Bank Guarantee (Mir Cement Ltd.)</field>
+        <field name="model_id" ref="mir_cheque.model_cheque_receive"/>
+        <field name="subject">Bank Guarantee Expiry Reminder for {{ object.partner_id.name }}</field>
+        <field name="description">Expiration of Bank Guarantee</field>
+        <field name="body_html" type="html">
+            <div>
+                Dear Sir / Concern,
+                <br/>
+                <br/>
+                This is to remind you of the impending expiration of Bank Guarantee
+                <strong>
+                    <t t-out="object.cheque_number"/>
+                </strong>
+                <br/>
+                issued by
+                <strong><t t-out="object.bank_id.name"/>,
+                    <t t-out="object.bank_branch"/>
+                    branch
+                </strong>
+                .
+                <br/>
+                <br/>
+                <strong>Below are the details of the Bank Guarantee:</strong>
+                <br/>
+                Odoo Reference:
+                <strong><t t-out="object.name"/></strong>
+                <br/>
+                Bank Guarantee Number:
+                <strong><t t-out="object.cheque_number"/></strong>
+                <br/>
+                Issuing Bank:
+                <strong><t t-out="object.bank_id.name"/></strong>
+                <br/>
+                Branch Name:
+                <strong><t t-out="object.bank_branch"/></strong>
+                <br/>
+                Bank Guarantee Date:
+                <strong><t t-out="object.cheque_date"/></strong>
+                <br/>
+                Amount:
+                <strong><t t-out="object.amount"/></strong>
+                <br/>
+                Expiry Date:
+                <strong><t t-out="object.expiry_date"/></strong>
+                <br/>
+                Zone:
+                <strong><t t-out="object.zone.name"/></strong>
+                <br/>
+                <br/>
+                As per our records, the Bank Guarantee is set to expire on <t t-out="object.expiry_date"/>. Please
+                initiate the renewal process or issue the renewal/encashment letter.
+                <br/>
+                Thank you for your attention to this matter.
+                <br/>
+                <br/>
+                Warm Regards, <br/>
+                <strong><t t-out="object.company_id.name"/> </strong>
+            </div>
+        </field>
+    </record>
+</odoo>

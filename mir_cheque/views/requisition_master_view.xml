@@ -1,0 +1,41 @@
+<odoo>
+    <data>
+        <!-- MONEY REQUISITON -->
+        <record id="cheque_payment_money_requisition_form_view" model="ir.ui.view">
+            <field name="name">cheque.payment.money.requisition.form.view</field>
+            <field name="model">requisition.master</field>
+            <field name="inherit_id" ref="misl_requisition.requisition_master_form"/>
+            <field name="arch" type="xml">
+
+                <page id="approval_tab" position="before">
+                    <field name="journal_type" invisible="1"/>
+                    <page name="cheque_info" string="Cheque Info"
+                          attrs="{'invisible': ['|', ('requisition_type', '!=', 'money'), ('journal_type', '!=', 'bank')]}">
+                        <group>
+                            <field name="cheque_type"
+                                   attrs="{'invisible': ['|', ('requisition_type', '!=', 'money'), ('journal_type', '!=', 'bank')], 'required': [('requisition_type', '=', 'money'), ('journal_type', '=', 'bank')]}"/>
+                            <field name="cheque_number"
+                                   attrs="{'invisible': [('cheque_number', '=', False)], 'required': [('requisition_type', '=', 'money'), ('journal_type', '=', 'bank')]}"
+                                   force_save="1"/>
+                            <field name="cheque_page_id"
+                                   attrs="{'invisible': [('cheque_page_id', '=', False)], 'required': [('requisition_type', '=', 'money'), ('journal_type', '=', 'bank')]}"
+                                   force_save="1"/>
+                        </group>
+                    </page>
+                </page>
+
+                <group name="date" position="inside">
+                    <field name="payment_date" attrs="{'invisible': [('requisition_type', '!=', 'money')]}"/>
+                </group>
+
+                <xpath expr="//button[@name='action_cancel']" position="before">
+                    <button name="custom_cheque_print" type="object" string="Print Cheque"
+                            attrs="{'invisible': ['|', ('state', 'in', ('draft', 'confirmed', 'cancel')), ('requisition_type', '!=', 'money')]}" class="oe_highlight"/>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>
+

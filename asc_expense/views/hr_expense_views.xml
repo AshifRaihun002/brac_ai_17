@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="inherit_hr_expense_views" model="ir.ui.view">
+        <field name="name">inherit.hr.expense.views</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='product_id']" position="before">
+                <field name="asc_id" readonly="not is_editable"/>
+                <field name="asm_id" readonly="not is_editable"/>
+            </xpath>
+<!--            <xpath expr="//field[@name='sale_order_id']" position="attributes">-->
+<!--                <attribute name="invisible">1</attribute>-->
+<!--            </xpath>-->
+        </field>
+    </record>
+
+    <record id="inherit_hr_expense_tree_views" model="ir.ui.view">
+        <field name="name">inherit.hr.expense.tree.views</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_expenses_analysis_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="before">
+                <field name="asc_id" readonly="not is_editable"/>
+                <field name="asm_id" readonly="not is_editable"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="inherit_hr_expense_sheet_views" model="ir.ui.view">
+        <field name="name">inherit.hr.expense.sheet.views</field>
+        <field name="model">hr.expense.sheet</field>
+        <field name="inherit_id" ref="hr_expense.view_hr_expense_sheet_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="before">
+                <field name="asc_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

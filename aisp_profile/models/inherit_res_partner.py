@@ -88,7 +88,10 @@ class AISP(models.Model):
     nominee_name = fields.Char(string='1st Nominee Name', copy=False)
     nominee_nid = fields.Char(string='1st Nominee NID', copy=False)
     nominee_nid_attachment = fields.Binary(string='1st Nominee NID/BRC Attachment', copy=False)
-    nominee_relation = fields.Char(string='1st Nominee relation', copy=False)
+    nominee_relation = fields.Selection(
+        [('mother', 'Mother'), ('father', 'Father'), ('husband', 'Husband'), ('wife', 'Wife'), ('son', 'Son'),
+         ('daughter', 'Daughter'), ('sister', 'Sister'), ('brother', 'Brother'), ('other', 'Other')],
+        string='1st Nominee Relation', copy=False)
     nominee_pic = fields.Binary(string='1st Nominee Picture', copy=False)
     nominee_share = fields.Integer(string='1st Nominee Share', copy=False)
 
@@ -101,7 +104,10 @@ class AISP(models.Model):
     nominee1_name = fields.Char(string='2nd Nominee Name', copy=False)
     nominee1_nid = fields.Char(string='2nd Nominee NID', copy=False)
     nominee1_nid_attachment = fields.Binary(string='2nd Nominee NID/BRC Attachment', copy=False)
-    nominee1_relation = fields.Char(string='2nd Nominee relation', copy=False)
+    nominee1_relation = fields.Selection(
+        [('mother', 'Mother'), ('father', 'Father'), ('husband', 'Husband'), ('wife', 'Wife'), ('son', 'Son'),
+         ('daughter', 'Daughter'), ('sister', 'Sister'), ('brother', 'Brother'), ('other', 'Other')],
+        string='2nd Nominee Relation', copy=False)
     nominee1_pic = fields.Binary(string='2nd Nominee Picture', copy=False)
     nominee1_share = fields.Integer(string='2nd Nominee Share', compute='_compute_nominee_share', readonly=True,
                                     copy=False)

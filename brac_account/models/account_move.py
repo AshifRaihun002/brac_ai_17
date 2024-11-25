@@ -1,0 +1,43 @@
+from odoo import models, fields, api, _
+from odoo.tools import frozendict, format_date, float_compare, Query
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    # def _get_default_analytic_distribution(self):
+    #     return {self.env.company_id.analytic_account_id.id: 100} if self.env.company_id.analytic_account_id else {}
+
+    # analytic_distribution = fields.Json(
+    #     default="_get_default_analytic_distribution",
+    # )
+
+    @api.depends('account_id', 'partner_id', 'product_id')
+    def _compute_analytic_distribution(self):
+        cache = {}
+        for line in self:
+            # if line.display_type == 'product' or not line.move_id.is_invoice(include_receipts=True):
+            arguments = frozendict({
+                "product_id": line.product_id.id,
+                "product_categ_id": line.product_id.categ_id.id,
+                "partner_id": line.partner_id.id,
+                "partner_category_id": line.partner_id.category_id.ids,
+                "account_prefix": line.account_id.code,
+                "company_id": line.company_id.id,
+            })
+            if arguments not in cache:
+                cache[arguments] = self.env['account.analytic.distribution.model']._get_distribution(arguments)
+            line.analytic_distribution = cache[arguments] or line.analytic_distribution
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    # @api.model
+    # def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
+    #     res = super(AccountMove, self).fields_view_get(view_id=view_id, view_type=view_type, toolbar=toolbar,
+    #                                                     submenu=submenu)
+    #     # Add your condition here
+    #     if view_type == 'form' and not self.move_type == 'entry':  # Example condition
+    #         res['arch'] = res['arch'].replace('create="true"', 'create="false"')
+    #     return res

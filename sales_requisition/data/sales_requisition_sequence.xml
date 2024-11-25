@@ -83,5 +83,12 @@
             <field name="prefix">EL-</field>
             <field name="padding">5</field>
         </record>
+
+        <record id="material_consumption_sequence" model="ir.sequence">
+            <field name="name">Material Consumption</field>
+            <field name="code">material.consumption</field>
+            <field name="prefix">MA-C-</field>
+            <field name="padding">5</field>
+        </record>
     </data>
 </odoo>

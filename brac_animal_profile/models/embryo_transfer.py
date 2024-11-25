@@ -46,8 +46,27 @@ class EmbryoTransfer(models.Model):
     embryo_transfer_line_ids = fields.One2many('embryo.transfer.line', 'embryo_transfer_id',
                                                string="Embryo Transfer Line")
     calf_animal_id = fields.Many2one('animal.profile', string="Calf Animal", readonly=True)
+    calf_animal_ids = fields.One2many('animal.profile', 'embryo_transfer_id',
+                                      string="Calf Animal")
+    calf_count = fields.Integer(compute='_compute_calf_count', store=True, string="Calf Count")
 
     group_animal_ids = fields.Many2many('animal.profile', compute='_compute_group_animals')
+
+    @api.depends('calf_animal_ids')
+    def _compute_calf_count(self):
+        for record in self:
+            record.calf_count = len(record.calf_animal_ids)
+
+    def action_view_calves(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Calves'),
+            'view_mode': 'tree,form',
+            'res_model': 'animal.profile',
+            'domain': [('embryo_transfer_id', '=', self.id)],  # Filter by this specific breeding ID
+            'context': {'create': False},
+        }
 
     @api.depends('group_id')
     def _compute_group_animals(self):
@@ -113,10 +132,9 @@ class EmbryoTransfer(models.Model):
                     'bull_station_id': record.animal_id.bull_station_id.id,
                     'shed_id': record.animal_id.shed_id.id,
                     'animal_type': 'calf',  # Set animal_type to 'calf'
-                    'dam_id': f"{record.animal_id.name}-{record.animal_id.animal_name}",
-                    'animal_profile_dam_id': record.animal_id.id,
                     'animal_category': record.animal_id.animal_category,
                     'type': 'in_situ',  # Automatically set to in-situ
+                    'embryo_transfer_id': record.id
                 }
                 calf = self.env['animal.profile'].sudo().create(calf_values)
 

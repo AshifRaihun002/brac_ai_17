@@ -36,12 +36,22 @@
                     <group>
                         <group>
                             <field name="date" readonly="state == 'confirm'"/>
+                            <field name="type" readonly="1" force_save="1"/>
+                            <field name="asc_id" invisible="type != 'asc'" readonly="state == 'confirm'"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="asc_warehouse_id" invisible="type != 'asc'" readonly="state == 'confirm'"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="warehouse_id" invisible="type == 'asc'" readonly="state == 'confirm'"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="location_domain_ids" invisible="1"/>
                             <field name="location_id" options="{'no_create_edit': True, 'no_create':True}"
-                                   domain="[('usage', '=', 'internal')]" readonly="state == 'confirm'"/>
+                                   readonly="state == 'confirm'"/>
                             <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('is_ln2_product', '=', True)]" readonly="state == 'confirm'"/>
                             <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="on_hand_quantity" force_save="1"/>
                             <field name="quantity" readonly="state == 'confirm'"/>
+                            <field name="evaporation_loss" force_save="1"/>
                             <field name="picking_id" invisible="1" readonly="1"/>
                         </group>
                     </group>
@@ -62,6 +72,10 @@
         <field name="arch" type="xml">
             <tree string="Evaporation Loss">
                 <field name="name"/>
+                <field name="type"/>
+                <field name="asc_id" optional="hide"/>
+                <field name="asc_warehouse_id" optional="hide"/>
+                <field name="warehouse_id" optional="hide"/>
                 <field name="location_id"/>
                 <field name="product_id"/>
                 <field name="uom_id"/>
@@ -70,16 +84,54 @@
         </field>
     </record>
 
-    <record id="action_evaporation_loss" model="ir.actions.act_window">
-        <field name="name">Evaporation Loss</field>
+    <record id="action_evaporation_loss_asc" model="ir.actions.act_window">
+        <field name="name">ASC Evaporation Loss</field>
         <field name="res_model">evaporation.loss</field>
         <field name="view_mode">tree,form</field>
+        <field name="context">{'default_type': 'asc'}</field>
+        <field name="domain">[('type', '=', 'asc')]</field>
+    </record>
+
+    <record id="action_evaporation_loss_vie" model="ir.actions.act_window">
+        <field name="name">VIE Evaporation Loss</field>
+        <field name="res_model">evaporation.loss</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_type': 'vie'}</field>
+        <field name="domain">[('type', '=', 'vie')]</field>
+    </record>
+
+    <record id="action_evaporation_loss_da" model="ir.actions.act_window">
+        <field name="name">DA Evaporation Loss</field>
+        <field name="res_model">evaporation.loss</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'default_type': 'da'}</field>
+        <field name="domain">[('type', '=', 'da')]</field>
     </record>
 
     <menuitem id="menu_evaporation_loss"
               name="Evaporation Loss"
               parent="sales_requisition.menu_distribution"
               sequence="30"
+              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"/>
+
+    <menuitem id="evaporation_loss_asc"
+              name="ASC Evaporation Loss"
+              parent="sales_requisition.menu_evaporation_loss"
+              sequence="10"
               groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
-              action="action_evaporation_loss"/>
+              action="action_evaporation_loss_asc"/>
+
+    <menuitem id="evaporation_loss_vie"
+              name="VIE Evaporation Loss"
+              parent="sales_requisition.menu_evaporation_loss"
+              sequence="20"
+              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
+              action="action_evaporation_loss_vie"/>
+
+    <menuitem id="evaporation_loss_da"
+              name="DA Evaporation Loss"
+              parent="sales_requisition.menu_evaporation_loss"
+              sequence="20"
+              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
+              action="action_evaporation_loss_da"/>
 </odoo>

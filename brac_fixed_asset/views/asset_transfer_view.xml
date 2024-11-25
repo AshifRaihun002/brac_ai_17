@@ -6,8 +6,8 @@
         <field name="arch" type="xml">
             <form string="Asset Transfer">
                 <header>
-                    <button name="action_transfer" type="object" string="Create Transfer" invisible="state != 'draft'"
-                            class="btn-primary"/>
+                    <button name="action_transfer" type="object" string="Create Transfer" invisible="state != 'draft' or picking_id!=False"
+                            class="btn-primary" />
                     <button name="create_debit_note" type="object" string="Create Debit Note" invisible="state != 'draft'"
                             class="btn-primary"/>
                     <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"
@@ -17,24 +17,42 @@
                 </header>
                 <sheet>
                     <group>
-                        <field name="name" readonly="1"/>
-                        <field name="asset_id"/>
-                        <field name="book_value"/>
-                        <field name="product_id"/>
-                        <field name="from_location"/>
-                        <field name="to_location"/>
-                        <field name="from_user_id"/>
-                        <field name="to_user_id"/>
-                        <field name="from_department_id"/>
-                        <field name="to_department_id"/>
-                        <field name="transfer_date"/>
-                        <field name="picking_id" readonly="1"/>
-                        <field name="inter_cost_center"/>
-                        <field name="from_analytic_account_id"/>
-                        <field name="to_analytic_account_id"/>
-                        <field name="debit_note_id"/>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="asset_id"/>
+                            <field name="book_value"/>
+                            <field name="product_id"/>
+                            <field name="from_location"/>
+                            <field name="from_user_id"/>
+                            <field name="from_department_id"/>
+                        </group>
+
+                        <group>
+                            <field name="to_location"/>
+                            <field name="to_user_id"/>
+                            <field name="to_department_id"/>
+                        </group>
+
+                        <group>
+                            <field name="transfer_date"/>
+                            <field name="picking_id" readonly="1"/>
+                            <field name="inter_cost_center"/>
+                            <field name="from_analytic_account_id" invisible="not inter_cost_center"/>
+                            <field name="to_analytic_account_id" invisible="not inter_cost_center"/>
+                            <field name="debit_note_id" readonly="1" invisible="not inter_cost_center"/>
+                        </group>
+
+
+
+
+
                     </group>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>

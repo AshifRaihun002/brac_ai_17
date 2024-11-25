@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.61',
+    'version': '17.0.0.65',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
@@ -50,6 +50,7 @@ Long description of module's purpose
         'views/evaporation_loss_view.xml',
         'views/approval_view_inherit.xml',
         'views/hr_employee_view.xml',
+        'views/material_consumption_view.xml',
         'wizard/send_back_view.xml',
         'wizard/sale_order_wizard_view.xml',
         'wizard/sale_req_wizard_view.xml',
