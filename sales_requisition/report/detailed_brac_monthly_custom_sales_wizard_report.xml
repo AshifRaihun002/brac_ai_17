@@ -55,12 +55,12 @@
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
                                         <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'aisp'">Detailed
-                                            AISP-wise Monthly Brac Sales
+                                            AISP-wise Monthly BRAC Sales
                                             Report
                                         </t>
-                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'asc'">Detailed ASC-wise Monthly Brac Sales Report
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'asc'">Detailed ASC-wise Monthly BRAC Sales Report
                                         </t>
-                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'product'">Detailed Product-wise Monthly Brac Sales Report
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'product'">Detailed Product-wise Monthly BRAC Sales Report
                                         </t>
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
@@ -388,7 +388,7 @@
 
 
         <record id="paperformat_detailed_monthly_brac_sales_report_wizard" model="report.paperformat">
-            <field name="name">Detailed Brac Monthly Sales Report Paper format</field>
+            <field name="name">Detailed BRAC Monthly Sales Report Paper format</field>
             <field name="default" eval="True"/>
             <field name="format">A4</field>
             <field name="page_height">0</field>
@@ -403,9 +403,9 @@
             <field name="dpi">90</field>
         </record>
 
-        <!--        Detailed - Brac Monthly  report:(below) -->
+        <!--        Detailed - BRAC Monthly  report:(below) -->
         <record id="action_detailed_monthly_sales_order_report" model="ir.actions.report">
-            <field name="name">Brac Detailed Monthly Sales Report</field>
+            <field name="name">BRAC Detailed Monthly Sales Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_detailed_brac_monthly_sales_report_wizard</field>

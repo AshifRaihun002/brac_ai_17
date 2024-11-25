@@ -25,7 +25,7 @@
     </record>
 
     <record id="action_report_brac_purchase_order" model="ir.actions.report">
-        <field name="name"> Brac Purchase Order</field>
+        <field name="name"> BRAC Purchase Order</field>
         <field name="model">purchase.order</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">brac_procurement.report_purchase_order</field>
