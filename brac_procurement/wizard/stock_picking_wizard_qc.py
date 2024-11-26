@@ -29,9 +29,11 @@ class StockPickingQCWizard(models.TransientModel):
         return res
 
     def apply_qc(self):
-        total_pass_qty = 0
-        total_fail_qty = 0
-        total_hold_qty = 0
+        self.ensure_one()
+
+        total_pass_qty = total_fail_qty = total_hold_qty = 0
+        # total_fail_qty = 0
+        # total_hold_qty = 0
         picking_total_qty = sum(self.picking_id.move_ids.mapped('product_uom_qty'))  # Get the total quantity of the picking
         # Loop through QC lines to calculate totals and update picking record
         for line in self.qc_line_ids:

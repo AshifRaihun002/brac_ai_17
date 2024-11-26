@@ -57,7 +57,7 @@
                                 <tree editable="bottom" create="false" delete="false"
                                       decoration-danger="vendor_status == 'non_responsive'"
                                       decoration-success="parent.lowest_price == price_subtotal">
-                                    <field name="select" widget="boolean" readonly="parent.state in ('done','cancel','draft')"/>
+                                    <field name="select" widget="boolean" readonly="parent.is_pnt_show!=True"/>
                                     <field name="vendor_id" widget="many2one_avatar_user" readonly="1"/>
                                     <field name="partner_ref" readonly="1"/>
                                     <field name="expected_delivery_date" readonly="1"/>
