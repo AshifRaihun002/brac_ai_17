@@ -272,14 +272,19 @@ class MrpProductionStraw(models.Model):
 
         return res
 
-    @api.depends('animal_id')
+    @api.depends('animal_id', 'production_type')
     def _compute_straw_product_domain_ids(self):
         for rec in self:
-            if rec.animal_id:
-                rec.straw_product_domain_ids = self.env['animal.profile'].sudo().search(
-                    [('straw_product_id', '=', rec.animal_id.straw_product_id.id)]).straw_product_id
+            if rec.production_type == 'semen_straw':
+                if rec.animal_id:
+                    rec.straw_product_domain_ids = self.env['animal.profile'].sudo().search(
+                        [('straw_product_id', '=', rec.animal_id.straw_product_id.id)]).straw_product_id
+                else:
+                    rec.straw_product_domain_ids = self.env['product.product'].sudo().search(
+                        [('is_eligible_jss', '=', True)])
             else:
-                rec.straw_product_domain_ids = self.env['product.product'].sudo().search([('type', 'in', ('product', 'consu'))])
+                rec.straw_product_domain_ids = self.env['product.product'].sudo().search(
+                    [('type', 'in', ('product', 'consu')), ('is_eligible_jss', '=', False)])
 
     @api.depends('first_ejaculation_qty', 'second_ejaculation_qty')
     def _compute_total_ejaculation_qty(self):
@@ -407,6 +412,9 @@ class MrpProductionStraw(models.Model):
         return res
 
 
+class MrpBomLine(models.Model):
+    _inherit = 'mrp.bom.line'
 
-
-
+    product_qty = fields.Float(
+        'Quantity', default=1.0,
+        digits=(16, 10), required=True)
