@@ -1,7 +1,7 @@
 import re
 import base64
-from datetime import datetime
 from base64 import b85decode
+from datetime import datetime
 
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
@@ -62,7 +62,7 @@ class NotificationAwardLetter(models.Model):
     default_percentage = fields.Boolean(string='Default Percentage', default=False)
     percentage = fields.Float(string="Percentage", default=5.00)
     grand_total = fields.Float(string="Grand Total", compute="_get_grand_tatal_amount")
-    grand_total_percentage = fields.Float(string="Grand Total Percentage")
+    grand_total_percentage = fields.Float(string="Grand Total Percentage", compute='_get_grand_tatal_amount')
     assign_employee_id = fields.Many2one('hr.employee', string="Assign Person")
 
     @api.onchange('default_percentage')
@@ -76,12 +76,13 @@ class NotificationAwardLetter(models.Model):
         # update noal template
         self.render_template()
 
+    @api.depends('percentage', 'line_ids.grand_total')
     def _get_grand_tatal_amount(self):
         for rec in self:
             rec.grand_total = sum(line.grand_total for line in rec.line_ids)
             rec.grand_total_percentage = rec.grand_total*(rec.percentage/100) if rec.percentage else 0.0
             # update noal template
-            rec.render_template()
+            rec.sudo().render_template()
 
     @api.model
     def create(self, vals):
@@ -138,10 +139,6 @@ class NotificationAwardLetter(models.Model):
         template = self.env.ref('brac_procurement.notification_rejection_letter_email_template')
         if not template:
             raise UserError("Rejection email template not found!")
-
-        # Send email
-        # template.send_mail(self.id, force_send=True)
-        # self.state = 'reject'
 
         # Compose the context for the email compose wizard
         context = dict(self.env.context or {})
