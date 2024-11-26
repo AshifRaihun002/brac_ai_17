@@ -212,11 +212,20 @@ class ComparativeStatement(models.Model):
 
     def confirm(self):
         for record in self:
+            # Check if the record is in draft state
             if record.state == 'draft':
-                record.sudo().write({"state": "approval_pending"})
+                # Validate if approval_config_id is set
+                if record.approval_config_id:
+                    # Proceed to change the state to 'approval_pending'
+                    record.sudo().write({"state": "approval_pending"})
+                else:
+                    # Raise an error if approval_config_id is not set
+                    raise ValidationError(
+                        _("Invalid Fields: Approval Config ID is required to confirm your CS.")
+                    )
             else:
                 raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")
+                    _("Invalid State: Only records in draft state can be confirmed.")
                 )
 
     @api.depends('quotation_ids.price_unit', 'quotation_ids.vendor_status')
@@ -328,17 +337,21 @@ class ComparativeStatement(models.Model):
 
             current_stage_sequence = record.stage_id.sequence
 
-            # Get only selected quotation lines for approval
+            # # Get only selected quotation lines for approval
             selected_lines = record.quotation_ids.filtered(lambda line: line.select)
-            if not selected_lines:
-                raise ValidationError(_("Please select at least one line to approve."))
-
-            # Ensure only one line is selected
-            if len(selected_lines) > 1:
-                raise ValidationError(_("You can only select one line to approve. Please deselect others."))
-
-            # Process the selected line
-            selected_line = selected_lines[0]  # Since only one line can be selected, take the first one
+            # if not selected_lines:
+            #     raise ValidationError(_("Please select at least one line to approve."))
+            #
+            # # Ensure only one line is selected
+            # if len(selected_lines) > 1:
+            #     raise ValidationError(_("You can only select one line to approve. Please deselect others."))
+            #
+            # # Process the selected line
+            if selected_lines:
+                # Example: Process all selected lines
+                for line in selected_lines:
+                    line.select
+            # selected_line = selected_lines[0]  # Since only one line can be selected, take the first one
 
             # Find the next stage based on the current stage's sequence
             next_stages = self.env['approval.line'].sudo().search(
@@ -362,6 +375,9 @@ class ComparativeStatement(models.Model):
             if has_next_stage and self.env.user in record.stage_id.user_ids:
                 record.is_pnt_show = True  # Show PTN button if applicable
 
+                # Add validation when PTN button is shown
+
+
             if next_stage and self.env.user in record.stage_id.user_ids:
                 # Move to the next stage and mark state as approval_pending
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
@@ -377,12 +393,19 @@ class ComparativeStatement(models.Model):
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 self.env['cs.approval.history'].create(history_data)
+                if record.is_pnt_show:
+                    if not selected_lines:
+                        raise ValidationError(_("You must select at least one line to proceed to the next stage."))
+                    if len(selected_lines) > 1:
+                        raise ValidationError(_("Only one line can be selected for PTN. Please deselect other lines."))
 
                 if next_stage.is_email_send:
                     self.action_send_email()
 
                 # Check if the vendor's status allows it to be awarded
-                selected_line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
+                if selected_lines:
+                    for line in selected_lines:
+                        line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
 
             else:
                 raise ValidationError(_("No Approval Remaining"))

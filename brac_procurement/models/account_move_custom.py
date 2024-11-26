@@ -6,7 +6,7 @@ from datetime import datetime
 
 class AccountInvoiceCustom(models.Model):
     _inherit = 'account.move'
-    _description = 'Account Move Modification For Brac'
+    # _description = 'Account Move Modification For Brac'
 
     invoice_approval_history_ids = fields.One2many(
         comodel_name='invoice.approval.history',
@@ -223,23 +223,3 @@ class AccountMoveLine(models.Model):
                 #     line.currency_rate =
                 # else:
                 #     line.currency_rate = 1
-
-    # @api.model
-    # def create(self, vals_list):
-    #     # _logger.info("Create method called with: %s", vals_list)
-    #     if not isinstance(vals_list, list):
-    #         # _logger.error("Invalid type for vals_list: %s", type(vals_list))
-    #         raise ValueError("Expected a list of dictionaries for vals_list")
-    #
-    #     for vals in vals_list:
-    #         if not isinstance(vals, dict):
-    #             # _logger.error("Invalid item in vals_list: %s", type(vals))
-    #             raise ValueError("Each item in vals_list must be a dictionary")
-    #
-    #         # Processing logic
-    #         move = self.env['account.move'].browse(vals.get('move_id'))
-    #         if move and move.custom_conversion_rate > 0:
-    #             if 'price_unit' in vals:
-    #                 vals['price_unit'] = vals['price_unit'] * move.custom_conversion_rate
-    #
-    #     return super(AccountMoveLine, self).create(vals_list)

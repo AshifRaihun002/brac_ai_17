@@ -9,7 +9,7 @@ from ..utils import utils
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
-    _description = 'Purchase Order Modification For Brac'
+    # _description = 'Purchase Order Modification For Brac'
 
     procurement_method = fields.Selection([
         ('quotation_method', 'Quotation Method'),
@@ -107,6 +107,7 @@ class PurchaseOrder(models.Model):
 
     # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
     local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
+
     # local_currency_id = fields.Many2one(
     #     'res.currency', string='Local Currency',
     #     default=lambda self: self.env.company.currency_id, tracking=True
@@ -125,7 +126,7 @@ class PurchaseOrder(models.Model):
     def currency_id_need_to_change_for_foreign_currency(self):
         self.ensure_one()
         if self.purchase_process == 'foreign_purchase' and self.currency_id.id == self.env.company.currency_id.id:
-            raise ValidationError("You need to change Currency!")
+            raise ValidationError("Foreign Currency Can not be Company Currency!")
 
     @api.onchange('local_currency')
     def get_local_and_foreign_currecy(self):
@@ -631,11 +632,13 @@ class PurchaseOrderLine(models.Model):
         store=True
     )
 
-    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0, compute='compute_foreign_currency', store=True)
+    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0, compute='compute_foreign_currency',
+                                    store=True)
     # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
     foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency')
 
-    @api.depends('price_unit', 'order_id.currency_id', 'order_id.purchase_process', 'order_id.local_currency', 'product_qty')
+    @api.depends('price_unit', 'order_id.currency_id', 'order_id.purchase_process', 'order_id.local_currency',
+                 'product_qty')
     def compute_foreign_currency(self):
         for line in self:
             if line.order_id.purchase_process == 'foreign_purchase':
@@ -931,4 +934,170 @@ class CurrencyRateInherited(models.Model):
                 # apply rounding
 
         return res
+
+
+class AccountPaymentRegisterInherit(models.TransientModel):
+    _inherit = 'account.payment.register'
+
+    custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
+
+    @api.model
+    def default_get(self, fields):
+        res = super(AccountPaymentRegisterInherit, self).default_get(fields)
+        if 'line_ids' in res:
+            # Fetch the account move from the context using `line_ids`
+            lines = self.env['account.move.line'].browse(res['line_ids'][0][2])
+            moves = lines.mapped('move_id')
+            in_invoice_move = moves.filtered(lambda m: m.move_type == 'in_invoice')
+            if in_invoice_move and in_invoice_move.custom_conversion_rate:
+                res['custom_conversion_rate'] = in_invoice_move.custom_conversion_rate
+        return res
+
+
+    def _create_payments(self):
+        """
+        Override to pass the custom_conversion_rate to account.payment.
+        """
+        payments = super(AccountPaymentRegisterInherit, self)._create_payments()
+
+        # Update the custom_currency_rate on payments
+        for payment in payments:
+            if self.custom_conversion_rate and self.custom_conversion_rate != 1.0:
+                payment.custom_currency_rate = self.custom_conversion_rate
+
+        return payments
+
+    def _apply_custom_conversion_rate(self, payment_vals):
+        """
+        Adjust payment values based on custom conversion rate for foreign currency transactions.
+        """
+        self.ensure_one()
+
+        # Get the adjusted amount using the custom conversion rate
+        adjusted_amount = self.source_amount_currency * self.custom_conversion_rate
+
+        # Update the payment values
+        payment_vals.update({
+            'amount': adjusted_amount,
+            'custom_conversion_rate': self.custom_conversion_rate,
+        })
+
+        # Create a journal entry to account for the currency adjustment
+        self._create_conversion_rate_journal_entry(adjusted_amount, payment_vals)
+
+    def _create_conversion_rate_journal_entry(self, adjusted_amount, payment_vals):
+        """
+        Create a journal entry to account for the custom conversion rate adjustment.
+        """
+        self.ensure_one()
+
+        # Calculate the difference due to the custom conversion rate
+        original_amount = self.source_amount_currency
+        rate_difference = adjusted_amount - original_amount
+
+        if not rate_difference:
+            return
+
+        def _create_payment_vals_from_wizard(self, batch_result):
+            """
+            Override the method to include custom_conversion_rate in the payment values.
+            """
+            payment_vals = super(AccountPaymentRegisterInherit, self)._create_payment_vals_from_wizard(batch_result)
+
+            # Apply custom conversion rate if set
+            if self.custom_conversion_rate != 1.0 and self.currency_id != self.company_currency_id:
+                # Adjust the amount using the custom conversion rate
+                adjusted_amount = self.amount * self.custom_conversion_rate
+
+                # Update the payment values with the adjusted amount and custom conversion rate
+                payment_vals.update({
+                    'amount': adjusted_amount,
+                    'custom_currency_rate': self.custom_conversion_rate,
+                })
+
+            return payment_vals
+
+
+class AccountPaymentInherit(models.Model):
+    _inherit = 'account.payment'
+
+    custom_currency_rate = fields.Float(string="Custom Conversion Rate", default=1.0)
+
+    def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
+        """
+        Override the method to apply custom logic after calling the super method.
+        """
+        self.ensure_one()
+
+        # Call the super method
+        line_vals_list = super(AccountPaymentInherit, self)._prepare_move_line_default_vals(write_off_line_vals,
+                                                                                            force_balance)
+        account_move_line_id = self.env.context.get('active_id',)
+        if not account_move_line_id:
+            return line_vals_list
+
+
+        account_move_obj = self.env['account.move'].browse(account_move_line_id)
+        # account_move = account_move_line_obj
+
+        for line_vals in line_vals_list:
+            if account_move_obj.move_type =='in_invoice' and account_move_obj.line_ids.purchase_line_id.order_id.purchase_process =='foreign_purchase':
+
+                if account_move_obj.custom_conversion_rate != 1.0 and self.currency_id != self.company_id.currency_id:
+                    if (abs(line_vals['amount_currency']) not in [0.0,line_vals['debit']] and abs(line_vals['amount_currency']) not in [0.0,line_vals['credit']] ):
+                        if line_vals['debit'] > 0.0:
+                            line_vals['debit'] = abs(line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
+                        if line_vals['credit'] > 0.0:
+                            line_vals['credit'] = abs(line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
+                    else:
+                        line_vals['debit'] *=  account_move_obj.custom_conversion_rate #line_vals['debit'] = line_vals['debit']*account_move_obj.custom_conversion_rate
+                        line_vals['credit'] *=  account_move_obj.custom_conversion_rate
+
+        return line_vals_list
+
+    # move.purchase_order_count = len(move.line_ids.purchase_line_id.order_id)
+
+    # def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
+    #     """
+    #     Override the method to apply custom currency rate logic.
+    #     """
+    #     self.ensure_one()
+    #
+    #     # Call the original method to get default move line values
+    #     line_vals_list = super(AccountPaymentInherit, self)._prepare_move_line_default_vals(write_off_line_vals,
+    #                                                                                         force_balance)
+    #
+    #     # Get the active account move ID from the context
+    #     account_move_id = self.env.context.get('active_id')
+    #     if not account_move_id:
+    #         return line_vals_list
+    #
+    #     # Fetch the account.move record
+    #     account_move_obj = self.env['account.move'].browse(account_move_id)
+    #
+    #     # Check if the custom conversion rate is set
+    #     custom_rate = account_move_obj.custom_conversion_rate or 1.0
+    #
+    #     # Fetch the inverse_company_rate from the currency's rate_ids
+    #     inverse_company_rate = 1.0  # Default value if not found
+    #     if self.currency_id and self.currency_id.rate_ids:
+    #         # Assuming you want the latest rate record
+    #         latest_rate = self.currency_id.rate_ids.sorted('name', reverse=True)[:1]
+    #         if latest_rate:
+    #             inverse_company_rate = latest_rate.inverse_company_rate or 1.0
+    #
+    #     # Apply custom conversion rate logic if necessary
+    #     for line_vals in line_vals_list:
+    #         if self.currency_id != self.company_id.currency_id:  # Only apply for foreign currencies
+    #             # Check if inverse_company_rate should be used
+    #             if inverse_company_rate != 1.0:
+    #                 # Apply the custom conversion rate using the inverse_company_rate
+    #                 line_vals['debit'] *= custom_rate / inverse_company_rate
+    #                 line_vals['credit'] *= custom_rate / inverse_company_rate
+    #             else:
+    #                 # Apply only the custom conversion rate
+    #                 line_vals['debit'] *= custom_rate
+    #                 line_vals['credit'] *= custom_rate
+    #
+    #     return line_vals_list
 
