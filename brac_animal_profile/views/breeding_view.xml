@@ -86,9 +86,9 @@
                                             <field name="number_of_calves" invisible="type != 'delivery'"
                                                    required="type == 'delivery'"/>
                                             <field name="remarks"/>
-                                            <button name="button_ai_done" type="object" class="btn-info"
-                                                    string="AI Done"
-                                                    invisible="type != 'ai'"/>
+<!--                                            <button name="button_ai_done" type="object" class="btn-info"-->
+<!--                                                    string="AI Done"-->
+<!--                                                    invisible="type != 'ai'"/>-->
                                             <field name="bull_station_warehouse_id" invisible="1"/>
                                         </group>
                                     </group>

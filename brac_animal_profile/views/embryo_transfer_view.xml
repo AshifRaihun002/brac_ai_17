@@ -111,8 +111,8 @@
                                             <field name="remarks"/>
                                             <button name="button_hormone_push_done" type="object" class="btn-info"
                                                     string="Hormone Push Done" invisible="type != 'hormone'"/>
-                                            <button name="button_embryo_transfer_done" type="object" class="btn-success"
-                                                    string="Embryo Transfer Done" invisible="type != 'embryo'"/>
+<!--                                            <button name="button_embryo_transfer_done" type="object" class="btn-success"-->
+<!--                                                    string="Embryo Transfer Done" invisible="type != 'embryo'"/>-->
                                             <field name="bull_station_warehouse_id" invisible="1"/>
                                         </group>
                                     </group>
