@@ -109,5 +109,5 @@ class RFQOrders(models.Model):
                     'price_subtotal': 0.0,
                     'requisition_line_id': line.requisition_line_id.id
                 }) for line in self.line_ids]
-            },
+            }
         }

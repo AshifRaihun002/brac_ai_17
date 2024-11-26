@@ -1,6 +1,7 @@
+from datetime import datetime
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
-from datetime import datetime
+
 
 class ProcurementApprovalHistory(models.Model):
     _name = 'pp.approval.history'

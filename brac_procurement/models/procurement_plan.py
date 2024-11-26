@@ -250,4 +250,4 @@ class PurchaseGRNApproval(models.Model):
 class ApprovalLine(models.Model):
     _inherit = 'approval.config'
 
-    approval_type = fields.Selection(selection_add=[('pplan', 'PPlan')], ondelete={'pplan': 'set default'})
+    approval_type = fields.Selection(selection_add=[('pplan', 'Procurement Plan')], ondelete={'pplan': 'set default'})
