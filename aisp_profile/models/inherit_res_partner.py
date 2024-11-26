@@ -457,12 +457,12 @@ class AISP(models.Model):
     #     return result
     # return [(rec.id, f"{rec.sequence}. {rec.name}") for rec in result]
 
-    def _compute_display_name(self):
-        for rec in self:
-            aisp_id = False
-            if rec.is_aisp:
-                aisp_id = rec.aisp_id
-            rec.display_name = f"{rec.name} ({aisp_id})" if aisp_id else f"{rec.name}"
+    # def _compute_display_name(self):
+    #     for rec in self:
+    #         aisp_id = False
+    #         if rec.is_aisp:
+    #             aisp_id = rec.aisp_id
+    #         rec.display_name = f"{rec.name} ({aisp_id})" if aisp_id else f"{rec.name}"
 
     # @api.model
     # def name_search(self, name='', args=None, operator='ilike', limit=100):

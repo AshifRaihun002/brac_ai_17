@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError
 
 
 class AccountPaymentRegister(models.TransientModel):
@@ -26,11 +27,42 @@ class AccountPaymentRegister(models.TransientModel):
         self._onchange_installment_lines()
 
     def _create_payments(self):
+        move_ids = self.line_ids.mapped('move_id')
+        if len(move_ids) > 1:
+            for line in move_ids.line_ids:
+                if line.is_loan_line:
+                    raise ValidationError(_('There is a loan adjustment in any of the selected invoice!'))
+        for line in move_ids.line_ids:
+            if line.is_loan_line:
+                if self.amount < line.price_subtotal:
+                    raise ValidationError(_('You must at lease make payment of loan amount'))
+
         payments = super()._create_payments()
         if self.is_loan and self.loan_installment_id:
             self.loan_installment_id.write({'status': 'paid',
                                             'payment_date': self.payment_date,
                                             'payment_ids': [[6, 0, payments.ids]]})
+
+        move_ids = self.line_ids.mapped('move_id')
+        if len(move_ids) == 1:
+            for line in move_ids.line_ids:
+                if line.is_loan_line:
+
+                    reconciled_lines = self.env['account.move.line']
+                    adjust_move_line = line.loan_installment_id.aisp_loan_id.invoice_id.line_ids.filtered(lambda line: line.account_id.account_type == 'asset_receivable' and line.account_id == self.partner_id.property_account_receivable_id)
+                    loan_move_line = line.loan_installment_id.adjustment_move_id.line_ids.filtered(lambda line: line.account_id.account_type == 'asset_receivable' and line.account_id == self.partner_id.property_account_receivable_id)
+                    reconciled_lines += loan_move_line
+                    reconciled_lines += adjust_move_line
+
+                    wizard = self.env['account.reconcile.wizard'].with_context(
+                        active_model='account.move.line',
+                        active_ids=reconciled_lines.ids,
+                    ).new({'allow_partials': True})
+                    res = wizard.reconcile()
+
+                    line.loan_installment_id.write({'status': 'paid',
+                                                    'payment_date': self.payment_date,
+                                                    'payment_ids': [[6, 0, payments.ids]]})
 
 
         return payments

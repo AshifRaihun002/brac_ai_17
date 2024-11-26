@@ -81,7 +81,7 @@
                                        readonly="not can_edit_aisp"/>
                                 <field name="age" invisible="is_aisp != True"
                                        readonly="1"/>
-                                <field name="nid" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"
                                        widget="pdf_viewer"/>
