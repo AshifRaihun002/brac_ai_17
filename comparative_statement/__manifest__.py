@@ -24,6 +24,7 @@
 
         'security/comparative_statement_security.xml',
         'security/ir.model.access.csv',
+        # 'security/ir.rule.xml',
         'data/cs_sequence.xml',
         'data/qo_sequence.xml',
         'wizard/price_negotiation.xml',

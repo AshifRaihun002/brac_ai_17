@@ -95,7 +95,7 @@ class QuotationOrder(models.Model):
         default=0,
         compute='compute_po_count'
     )
-    is_create_po = fields.Boolean(string="Create Purchase Order", default=False)
+    is_create_po = fields.Boolean(string="Create Purchase Order", compute='compute_po_count')
     need_update = fields.Boolean(string='CS Need update', default=True)
 
     purchase_process = fields.Selection(

@@ -66,6 +66,7 @@ access_brac_performance_security_manager,brac.performance.security manager,model
 access_brac_framework_purchase_history_manager,brac.framework.purchase.history manager,model_fp_approval_history,group_framework_agreement_manager,1,1,1,1
 access_brac_framework_template_manager,brac.framework.template manager,model_framework_template,group_rfq_manager,1,1,1,1
 access_brac_noal_template_manager,brac.noal.template manager,model_noal_template,group_rfq_manager,1,1,1,1
+access_brac_noal_template_user,brac.noal.template user,model_noal_template,group_rfq_user,1,0,0,0
 access_brac_notification_award_manager,brac.notification.award manager,model_notification_award_letter,group_rfq_manager,1,1,1,1
 access_brac_notification_award_line_manager,brac.notification.award.line manager,model_notification_award_letter_line,group_rfq_manager,1,1,1,1
 
@@ -82,7 +83,8 @@ access_brac_noal_template_request,access_brac_noal_template_request,brac_procure
 access_brac_notification_award_request,access_brac_notification_award_request,brac_procurement.model_notification_award_letter,group_rfq_request,1,0,1,0
 access_brac_tender_committee_formation_request,access_brac_tender_committee_formation_request,brac_procurement.model_tender_committee_formation,group_rfq_request,1,1,1,1
 
-
+access_brac_notification_award_user,access_brac_notification_award_user,brac_procurement.model_notification_award_letter,group_rfq_user,1,0,0,0
+access_brac_notification_award_line_user,brac.notification.award.line user,model_notification_award_letter_line,group_rfq_user,1,0,0,0
 
 access_rfq_line_user,request.for.quotation.line user,model_request_for_quotation_line,group_rfq_user,1,0,0,0
 access_rfq_delivery_schedule_user,request.for.quotation.delivery.schedule user,model_request_for_quotation_delivery_schedule,brac_procurement.group_rfq_user,1,0,0,0
@@ -207,3 +209,11 @@ access_stock_pending_report_all,access_stock_pending_report_all,brac_procurement
 access_po_delivery_time_extension,access_po_delivery_time_extension,brac_procurement.model_po_delivery_schedule_wizard,base.group_user,1,1,1,1
 
 access_rfq_review_wizard,access_rfq_review_wizrd,brac_procurement.model_rfq_review_wizard,base.group_user,1,1,1,1
+
+access_crossovered_budget_req,crossovered.budget.req,account_budget.model_crossovered_budget,budget_view_user,1,0,0,0
+
+
+access_purchase_order_line_user,access_purchase_order_line_user,purchase.model_purchase_order_line,brac_procurement.group_po_view,1,0,0,0
+access_stock_move_user,access_stock_move_user,stock.model_stock_move,brac_procurement.group_po_view,1,0,0,0
+acccess_account_move_line_po_view,acccess_account_move_line_po_view,account.model_account_move_line,brac_procurement.group_po_view,1,0,0,0
+acccess_account_move_line_mrp_view,acccess_account_move_line_mrp_view,mrp.model_mrp_bom,brac_procurement.group_po_view,1,0,0,0

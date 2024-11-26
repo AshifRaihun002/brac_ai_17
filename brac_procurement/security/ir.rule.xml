@@ -8,15 +8,6 @@
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
 
-            <!-- to do-->
-<!--         Rule for procurement users: can access their own procurement plans-->
-<!--        <record id="rule_purchase_requsition_user" model="ir.rule">-->
-<!--            <field name="name">Purchase Requsition User</field>-->
-<!--            <field name="model_id" ref="model_brac_purchase_requisition"/>-->
-<!--            <field name="groups" eval="[(4, ref('group_purchase_requisition_user'))]"/>-->
-<!--            <field name="domain_force">[('warehouse_id','in', warehouse_ids)]</field>-->
-<!--        </record>-->
-
         <record id="access_procurement_manager" model="ir.model.access">
             <field name="name">access_procurement_manager</field>
             <field name="model_id" ref="model_procurement_process"/>
@@ -159,6 +150,61 @@
             <field name="name">Manager Access - Product</field>
             <field name="model_id" ref="product.model_product_product"/>
             <field name="group_id" ref="brac_procurement.group_purchase_requisition_manager"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <!-- Rule for Read-Only Access to Purchase Register -->
+        <record id="product_product_assistant_access" model="ir.rule">
+            <field name="name">Assistant Access - Product</field>
+            <field name="model_id" ref="product.model_product_product"/>
+            <field name="domain_force">[]</field>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+            <field name="groups" eval="[(4, ref('brac_procurement.group_purchase_requisition_user'))]"/>
+        </record>
+
+        <record id="access_custom_view_po" model="ir.model.access">
+            <field name="name">PO only View</field>
+            <field name="model_id" ref="purchase.model_purchase_order"/>
+            <field name="group_id" ref="brac_procurement.group_po_view"/>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="rule_po_view_only" model="ir.rule">
+            <field name="name">Purchase Order View Only</field>
+            <field name="model_id" ref="purchase.model_purchase_order"/>
+            <field name="groups" eval="[(4, ref('brac_procurement.group_po_view'))]"/>
+            <field name="domain_force">[]</field>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="rule_po_line_view_only" model="ir.rule">
+            <field name="name">Purchase Order Line View Only</field>
+            <field name="model_id" ref="purchase.model_purchase_order_line"/>
+            <field name="groups" eval="[(4, ref('brac_procurement.group_po_view'))]"/>
+            <field name="domain_force">[]</field>
+            <field name="perm_read" eval="1"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+        </record>
+
+        <record id="rule_budget_view_user" model="ir.rule">
+            <field name="name">Purchase Order View Only</field>
+            <field name="model_id" ref="account_budget.model_crossovered_budget"/>
+            <field name="groups" eval="[(4, ref('brac_procurement.budget_view_user'))]"/>
+            <field name="domain_force">[]</field>
             <field name="perm_read" eval="1"/>
             <field name="perm_write" eval="0"/>
             <field name="perm_create" eval="0"/>
