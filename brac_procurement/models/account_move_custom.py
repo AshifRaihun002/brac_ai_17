@@ -6,7 +6,7 @@ from datetime import datetime
 
 class AccountInvoiceCustom(models.Model):
     _inherit = 'account.move'
-    _description = 'Account Move Modification For Brac'
+    # _description = 'Account Move Modification For Brac'
 
     invoice_approval_history_ids = fields.One2many(
         comodel_name='invoice.approval.history',
@@ -33,24 +33,37 @@ class AccountInvoiceCustom(models.Model):
     )
     custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
 
+    # @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
+    # def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
+    #     """
+    #     Override the dynamic line recomputation to use custom_conversion_rate for price calculations.
+    #     """
+    #     for move in self:
+    #         if move.custom_conversion_rate > 0:
+    #             for line in move.invoice_line_ids:
+    #                 if line.purchase_line_id:
+    #                     # Apply the custom conversion rate
+    #                     line.price_unit = line.purchase_line_id.price_unit * move.custom_conversion_rate
+    #         # Proceed with other computations as per Odoo's standard behavior
+    #         super(AccountInvoiceCustom, move)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
+
     @api.depends('custom_conversion_rate', 'line_ids.price_unit', 'line_ids.debit', 'line_ids.credit')
     def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
         """
         Override dynamic line recomputation to use custom conversion rate.
         """
         for move in self:
-            if not (move.custom_conversion_rate > 0):
-                continue
-            for line in move.line_ids:
-                # Apply the custom conversion rate to debit and credit values
-                if line.debit > 0:
-                    line.debit = line.debit * move.custom_conversion_rate
-                if line.credit > 0:
-                    line.credit = line.credit * move.custom_conversion_rate
+            if move.custom_conversion_rate > 0:
+                for line in move.line_ids:
+                    # Apply the custom conversion rate to debit and credit values
+                    if line.debit > 0:
+                        line.debit = line.debit * move.custom_conversion_rate
+                    if line.credit > 0:
+                        line.credit = line.credit * move.custom_conversion_rate
 
-                # Update the price_unit if applicable
-                if line.price_unit > 0:
-                    line.price_unit = line.price_unit * move.custom_conversion_rate
+                    # Update the price_unit if applicable
+                    if line.price_unit > 0:
+                        line.price_unit = line.price_unit * move.custom_conversion_rate
 
         # Call the base implementation for taxes and other computations
         super(AccountInvoiceCustom, self)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
@@ -151,7 +164,7 @@ class AccountInvoiceCustom(models.Model):
         }
 
 
-class PurchaseInvoiceApproval(models.Model):
+class PurchaseinvoiceApproval(models.Model):
     _name = 'invoice.approval.history'
     _rec_name = 'invoice_id'
     _description = 'Approval History'
@@ -191,6 +204,16 @@ class AccountMoveLine(models.Model):
         super()._compute_currency_rate()
 
         for line in self:
-            # [TODO]
-            if line.purchase_order_id and line.purchase_order_id.local_currency > 0:
+            #[TODO]
+            if line.purchase_order_id and line.purchase_order_id.local_currency>0:
                 line.currency_rate = 1/line.purchase_order_id.local_currency
+                # if line.currency_id:
+                #     # line.currency_rate = self.env['res.currency']._get_conversion_rate(
+                #     #     from_currency=line.company_currency_id,
+                #     #     to_currency=line.currency_id,
+                #     #     company=line.company_id,
+                #     #     date=line.move_id.invoice_date or line.move_id.date or fields.Date.context_today(line),
+                #     # )
+                #     line.currency_rate =
+                # else:
+                #     line.currency_rate = 1

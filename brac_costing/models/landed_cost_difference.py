@@ -96,6 +96,7 @@ class LandCostDiff(models.Model):
                                     'split_method': line.split_method or 'by_quantity',
                                     'planned_price_unit': line.price_unit,
                                     'account_id': line.account_id.id,
+                                    'expense_account_id': line.product_id.property_account_expense_id.id or line.product_id.categ_id.property_account_expense_categ_id or False,
                                     'manufacturing_ids': mrp_orders.ids,
                                     'manufactured_qty': sum(mrp_orders.mapped('product_qty')),
                                     'lc_ids': [lc.id],
@@ -109,7 +110,7 @@ class LandCostDiff(models.Model):
 
     def apply_actual_cost(self):
         for line in self.cost_lines:
-            acc = line.product_id.property_account_expense_id.id if line.product_id.property_account_expense_id else line.product_id.categ_id.property_account_expense_categ_id.id
+            acc = line.expense_account_id.id
             domain = [("account_id","=",acc),('date', '>=', self.date_from),('date', '<=', self.date_to),('move_id.state', '=', 'posted')]
             line.actual_price_unit=sum(self.env["account.move.line"].search(domain).mapped('debit'))
             self.state = 'actual_cost'
@@ -220,6 +221,7 @@ class BoMLandedCostLine(models.Model):
         help="Equal: Cost will be equally divided.\n"
              "By Quantity: Cost will be divided according to product's quantity.")
     account_id = fields.Many2one('account.account', 'Account', domain=[('deprecated', '=', False)])
+    expense_account_id = fields.Many2one('account.account', 'Expense Account')
     currency_id = fields.Many2one('res.currency')
 
     @api.onchange('product_id')
@@ -229,3 +231,4 @@ class BoMLandedCostLine(models.Model):
         self.planned_price_unit = self.product_id.standard_price or 0.0
         accounts_data = self.product_id.product_tmpl_id.get_product_accounts()
         self.account_id = accounts_data['stock_input']
+        self.expense_account_id = self.product_id.property_account_expense_id or self.product_id.categ_id.property_account_expense_categ_id or False

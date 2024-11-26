@@ -125,7 +125,7 @@
                                         <field name="pay_date" widget="remaining_days" optional="hide"/>
                                         <field name="payment_id" optional="show"/>
                                         <field name="partner_id" optional="show"/>
-                                        <field name="requisition_id" optional="show"/>
+<!--                                        <field name="requisition_id" optional="show"/>-->
                                         <field name="pay_to" optional="show"/>
                                         <field name="record_state" optional="hide"/>
                                         <field name="state" decoration-success="state == 'draft'"
@@ -207,7 +207,7 @@
                             </group>
                             <group name="payment_details">
                                 <field name="payment_id" invisible="payment_id == False"/>
-                                <field name="requisition_id" invisible="requisition_id == False"/>
+<!--                                <field name="requisition_id" invisible="requisition_id == False"/>-->
                                 <field name="pay_date"/>
                                 <field name="record_state"/>
                             </group>

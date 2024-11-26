@@ -5,11 +5,11 @@
     "description": """
         Manage your cheques for payments and expenses (money requisitions).
     """,
-    "author": "Mir Info Systems Ltd.",
+    "author": "Farhan",
     "website": "https://www.mirinfosys.com",
     "category": "Accounting/Accounting",
-    "version": "17.0.0.1",
-    "depends": ["account", "account_check_printing"],
+    "version": "17.0.0.4",
+    "depends": ["account", "account_check_printing", "vourcher_entry"],
     # always loaded
     "data": [
         "security/cheque_groups.xml",
@@ -27,6 +27,7 @@
         "views/cheque_config_view.xml",
         "reports/report_account_payment_cheque.xml",
         "reports/report_cheque_print.xml",
+        "views/debit_voucher_view.xml"
         # "reports/money_requisition_cheque.xml",
         # "data/mail_template.xml",
         # "data/mir_block_mail_template.xml",

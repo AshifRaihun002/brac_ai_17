@@ -20,6 +20,27 @@ class AnimalBreeding(models.Model):
     pregnancy_day_count = fields.Integer(string="Pregnancy Day Count", help="Pregnancy Day Count",
                                          compute='_compute_pregnancy_day_count')
 
+    def update_sire_and_dam_info(self, calf, sire_id, dam_id):
+        """
+        Updates sire and dam-related fields for the given calf.
+        :param calf: The animal.profile record representing the calf.
+        :param sire_id: The sire (bull) animal.profile record.
+        :param dam_id: The dam (mother) animal.profile record.
+        """
+        if sire_id:
+            calf.sire_name = sire_id.animal_name
+            calf.sire_breed_id = sire_id.breed_id.id if sire_id.breed_id else False
+            calf.sire_blood_percentage_id = sire_id.blood_percentage_id.id if sire_id.blood_percentage_id else False
+            calf.sire_source = sire_id.type
+            calf.sire_coat_color = sire_id.animal_coat_color
+
+        if dam_id:
+            calf.dam_name = dam_id.animal_name
+            calf.dam_breed_id = dam_id.breed_id.id if dam_id.breed_id else False
+            calf.dam_blood_percentage_id = dam_id.blood_percentage_id.id if dam_id.blood_percentage_id else False
+            calf.dam_source = dam_id.type
+            calf.dam_coat_color = dam_id.animal_coat_color
+
     @api.depends('breeding_line_ids')
     def _compute_pregnancy_day_count(self):
         for record in self:
@@ -108,7 +129,7 @@ class AnimalBreeding(models.Model):
                 random_sequence = self.env['ir.sequence'].next_by_code('animal.profile.calf') or '000'
 
                 # Construct the calf sequence name
-                calf_sequence = f"B{current_year}{breed_name}{random_sequence}"
+                calf_sequence = f"B{current_year}-{breed_name}-{random_sequence}"
 
                 # Create a new animal profile for the calf
                 calf_values = {
@@ -130,7 +151,7 @@ class AnimalBreeding(models.Model):
                 }
 
                 calf = self.env['animal.profile'].sudo().create(calf_values)
-                # self.write({'calf_animal_id': calf.id})
+                self.update_sire_and_dam_info(calf, sire_id, record.animal_id)
 
                 # Check if there is a product linked to the animal profile
                 if record.animal_id.product_id:
