@@ -1,3 +1,5 @@
+from email.policy import default
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
@@ -82,27 +84,47 @@ class MrpProductionStraw(models.Model):
                                                                              'Straw Qty',
                                                                       compute='_compute_total_number_of_processing_unit_expected_straw_qty',
                                                                       store=True)
-    first_ejaculation_status = fields.Selection([('done', 'Done'), ('cancel', 'Cancel')],
-                                                string='First Ejaculation Status', tracking=True)
-    second_ejaculation_status = fields.Selection([('done', 'Done'), ('cancel', 'Cancel')],
-                                                 string='Second Ejaculation Status', tracking=True)
+    first_ejaculation_status = fields.Selection([('draft', 'Draft'), ('done', 'Done'), ('cancel', 'Cancel')],
+                                                string='First Ejaculation Status', tracking=True, default='draft',
+                                                compute='_compute_first_ejaculation_status', store=True)
+    second_ejaculation_status = fields.Selection([('draft', 'Draft'), ('done', 'Done'), ('cancel', 'Cancel')],
+                                                 string='Second Ejaculation Status', tracking=True, default='draft',
+                                                 compute='_compute_second_ejaculation_status', store=True)
     mo_cancel_reason = fields.Char(string='MO Cancel Reason', tracking=True)
 
-    @api.onchange('concentration_raw_semen')
-    def _onchange_concentration_raw_semen(self):
+    @api.depends('concentration_raw_semen','raw_semen_motility','after_dilution_motility')
+    def _compute_first_ejaculation_status(self):
         for rec in self:
-            if rec.concentration_raw_semen and rec.concentration_raw_semen < 500:
-                rec.first_ejaculation_status = 'cancel'
-            else:
-                rec.first_ejaculation_status = 'done'
+            if rec.concentration_raw_semen or rec.raw_semen_motility or rec.after_dilution_motility:
+                if rec.concentration_raw_semen < 500 or rec.raw_semen_motility < 70 or rec.after_dilution_motility < 70:
+                    rec.first_ejaculation_status = 'cancel'
+                else:
+                    rec.first_ejaculation_status = 'done'
 
-    @api.onchange('second_concentration_raw_semen')
-    def _onchange_second_concentration_raw_semen(self):
+    @api.depends('second_concentration_raw_semen','second_raw_semen_motility','second_after_dilution_motility')
+    def _compute_second_ejaculation_status(self):
         for rec in self:
-            if rec.second_concentration_raw_semen and rec.second_concentration_raw_semen < 500:
-                rec.second_ejaculation_status = 'cancel'
-            else:
-                rec.second_ejaculation_status = 'done'
+            if rec.second_concentration_raw_semen or rec.second_raw_semen_motility or rec.second_after_dilution_motility:
+                if rec.second_concentration_raw_semen < 500 or rec.second_raw_semen_motility < 70 or rec.second_after_dilution_motility < 70:
+                    rec.second_ejaculation_status = 'cancel'
+                else:
+                    rec.second_ejaculation_status = 'done'
+
+    # @api.onchange('concentration_raw_semen')
+    # def _onchange_concentration_raw_semen(self):
+    #     for rec in self:
+    #         if rec.concentration_raw_semen and rec.concentration_raw_semen < 500:
+    #             rec.first_ejaculation_status = 'cancel'
+    #         else:
+    #             rec.first_ejaculation_status = 'done'
+
+    # @api.onchange('second_concentration_raw_semen')
+    # def _onchange_second_concentration_raw_semen(self):
+    #     for rec in self:
+    #         if rec.second_concentration_raw_semen and rec.second_concentration_raw_semen < 500:
+    #             rec.second_ejaculation_status = 'cancel'
+    #         else:
+    #             rec.second_ejaculation_status = 'done'
 
     @api.constrains('raw_semen_motility')
     def _check_raw_semen_motility(self):
@@ -122,13 +144,13 @@ class MrpProductionStraw(models.Model):
             if rec.raw_semen_motility and rec.raw_semen_motility < 70:
                 rec.processing_unit_expected_straw_qty = 0
                 rec.raw_semen_intensity = '3'
-                rec.first_ejaculation_status = 'cancel'
+                # rec.first_ejaculation_status = 'cancel'
             elif rec.raw_semen_motility and rec.raw_semen_motility in range(70, 80):
                 rec.raw_semen_intensity = '4'
-                rec.first_ejaculation_status = 'done'
+                # rec.first_ejaculation_status = 'done'
             elif rec.raw_semen_motility and rec.raw_semen_motility > 80:
                 rec.raw_semen_intensity = '5'
-                rec.first_ejaculation_status = 'done'
+                # rec.first_ejaculation_status = 'done'
 
     @api.onchange('second_raw_semen_motility')
     def _onchange_second_raw_semen_motility(self):
@@ -136,13 +158,13 @@ class MrpProductionStraw(models.Model):
             if rec.second_raw_semen_motility and rec.second_raw_semen_motility < 70:
                 rec.processing_unit_expected_straw_qty_two = 0
                 rec.second_raw_semen_intensity = '3'
-                rec.second_ejaculation_status = 'cancel'
+                # rec.second_ejaculation_status = 'cancel'
             elif rec.second_raw_semen_motility and rec.second_raw_semen_motility in range(70, 80):
                 rec.second_raw_semen_intensity = '4'
-                rec.second_ejaculation_status = 'done'
+                # rec.second_ejaculation_status = 'done'
             elif rec.second_raw_semen_motility and rec.second_raw_semen_motility > 80:
                 rec.second_raw_semen_intensity = '5'
-                rec.second_ejaculation_status = 'done'
+                # rec.second_ejaculation_status = 'done'
 
     @api.depends('diluter_added', 'first_ejaculation_qty')
     def _compute_semen_diluter_qty(self):
@@ -173,26 +195,26 @@ class MrpProductionStraw(models.Model):
         for rec in self:
             if rec.after_dilution_motility and rec.after_dilution_motility < 70:
                 rec.after_dilution_intensity = '3'
-                rec.first_ejaculation_status = 'cancel'
+                # rec.first_ejaculation_status = 'cancel'
             elif rec.after_dilution_motility and rec.after_dilution_motility in range(70, 80):
                 rec.after_dilution_intensity = '4'
-                rec.first_ejaculation_status = 'done'
+                # rec.first_ejaculation_status = 'done'
             elif rec.after_dilution_motility and rec.after_dilution_motility > 80:
                 rec.after_dilution_intensity = '5'
-                rec.first_ejaculation_status = 'done'
+                # rec.first_ejaculation_status = 'done'
 
     @api.onchange('second_after_dilution_motility')
     def _onchange_second_after_dilution_motility(self):
         for rec in self:
             if rec.second_after_dilution_motility and rec.second_after_dilution_motility < 70:
                 rec.second_after_dilution_intensity = '3'
-                rec.second_ejaculation_status = 'cancel'
+                # rec.second_ejaculation_status = 'cancel'
             elif rec.second_after_dilution_motility and rec.second_after_dilution_motility in range(70, 80):
                 rec.second_after_dilution_intensity = '4'
-                rec.second_ejaculation_status = 'done'
+                # rec.second_ejaculation_status = 'done'
             elif rec.second_after_dilution_motility and rec.second_after_dilution_motility > 80:
                 rec.second_after_dilution_intensity = '5'
-                rec.second_ejaculation_status = 'done'
+                # rec.second_ejaculation_status = 'done'
 
     # @api.constrains('raw_semen_motility', 'after_dilution_motility', 'concentration_raw_semen')
     # def _check_motility_concentration(self):
@@ -272,14 +294,19 @@ class MrpProductionStraw(models.Model):
 
         return res
 
-    @api.depends('animal_id')
+    @api.depends('animal_id', 'production_type')
     def _compute_straw_product_domain_ids(self):
         for rec in self:
-            if rec.animal_id:
-                rec.straw_product_domain_ids = self.env['animal.profile'].sudo().search(
-                    [('straw_product_id', '=', rec.animal_id.straw_product_id.id)]).straw_product_id
+            if rec.production_type == 'semen_straw':
+                if rec.animal_id:
+                    rec.straw_product_domain_ids = self.env['animal.profile'].sudo().search(
+                        [('straw_product_id', '=', rec.animal_id.straw_product_id.id)]).straw_product_id
+                else:
+                    rec.straw_product_domain_ids = self.env['product.product'].sudo().search(
+                        [('is_eligible_jss', '=', True)])
             else:
-                rec.straw_product_domain_ids = self.env['product.product'].sudo().search([('type', 'in', ('product', 'consu'))])
+                rec.straw_product_domain_ids = self.env['product.product'].sudo().search(
+                    [('type', 'in', ('product', 'consu')), ('is_eligible_jss', '=', False)])
 
     @api.depends('first_ejaculation_qty', 'second_ejaculation_qty')
     def _compute_total_ejaculation_qty(self):
@@ -407,6 +434,9 @@ class MrpProductionStraw(models.Model):
         return res
 
 
+class MrpBomLine(models.Model):
+    _inherit = 'mrp.bom.line'
 
-
-
+    product_qty = fields.Float(
+        'Quantity', default=1.0,
+        digits=(16, 10), required=True)

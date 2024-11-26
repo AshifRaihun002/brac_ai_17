@@ -88,7 +88,7 @@
                             <field name="diluter_added" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
                             <field name="semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
                             <field name="number_of_straw_printed" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"
-                                   invisible="first_ejaculation_status == 'cancel'"/>
+                                   invisible="first_ejaculation_status != 'done'"/>
                         </group>
                         <group>
                             <field name="raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
@@ -115,7 +115,7 @@
                             <field name="second_diluter_added" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
                             <field name="second_semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
                             <field name="second_number_of_straw_printed" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"
-                                   invisible="second_ejaculation_status == 'cancel'"/>
+                                   invisible="second_ejaculation_status != 'done'"/>
                         </group>
                         <group>
                             <field name="second_raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
