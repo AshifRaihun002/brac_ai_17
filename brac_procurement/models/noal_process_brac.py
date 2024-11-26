@@ -23,6 +23,7 @@ class NotificationAwardLetter(models.Model):
     _name = 'notification.award.letter'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Award Notification Letter'
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     initiator = fields.Many2one('res.users', string='Initiator', default=lambda self: self.env.user, auto_join=True,
@@ -55,7 +56,7 @@ class NotificationAwardLetter(models.Model):
         ('accept', "Accept"),
         ('reject', "Rejected"),
     ], default='draft', string="State", tracking=True, required=True, readonly=True)
-
+    vendor_id = fields.Many2one('res.partner', string='Vendor', required=True, tracking=True)
     noal_template_id = fields.Many2one('noal.template', string="NOAL Template")
     template_doc = fields.Html('NOAL Dcoument', help="This field is used to set NOAL Template", store=True)
     default_percentage = fields.Boolean(string='Default Percentage', default=False)
@@ -72,11 +73,15 @@ class NotificationAwardLetter(models.Model):
             self.grand_total_percentage = 0.0
         else:
             self.percentage = 5.0
+        # update noal template
+        self.render_template()
 
     def _get_grand_tatal_amount(self):
         for rec in self:
             rec.grand_total = sum(line.grand_total for line in rec.line_ids)
-            rec.grand_total_percentage = rec.grand_total*(rec.percentage/100)
+            rec.grand_total_percentage = rec.grand_total*(rec.percentage/100) if rec.percentage else 0.0
+            # update noal template
+            rec.render_template()
 
     @api.model
     def create(self, vals):
@@ -250,22 +255,6 @@ class NotificationAwardLetterLine(models.Model):
     def _compute_subtotal(self):
         for line in self:
             line.subtotal = line.product_uom_qty * line.price_unit
-
-    # @api.depends('product_id')
-    # def _compute_price_unit(self):
-    #     for line in self:
-    #         if line.product_id:
-    #             line.price_unit = line.lot_id.price_unit
-    #         else:
-    #             line.price_unit = 0.0
-
-    # @api.depends('product_id')
-    # def _compute_uom_id(self):
-    #     for line in self:
-    #         if line.product_id:
-    #             line.uom_id = line.lot_id.uom_id.id
-    #         else:
-    #             line.uom_id = False
 
     @api.depends('subtotal', 'other_cost')
     def _compute_grand_total(self):

@@ -170,9 +170,9 @@ class StockPendingReportWizard(models.TransientModel):
         headers = [
             'Project Name', 'Requisition ID', 'Requisition Name', 'Requisition Date', 'PO Name',
             'Procurement Method', 'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name',
-            'Product UOM', 'Product Quantity', 'Unit Price', 'Subtotal', 'Delivery Date',
+            'Product UOM', 'PO Quantity', 'Unit Price', 'Subtotal', 'Delivery Date',
             'Company Person Name', 'Category Name', 'State','Assigned Person Name','Delivery Quantity Based On Schedule','Receiving Date Based On Schedule',
-            'Delivery Location','Final Approve Date','Final Approver Name', 'Received Qty', 'Pending Qty'
+            'Delivery Location','Final Approve Date','Final Approver Name', 'Received Qty', 'Pending Qty','Receipt Status'
         ]
 
         # Write header
@@ -209,3 +209,5 @@ class StockPendingReportWizard(models.TransientModel):
             sheet.write(row, 23, record['approval_user_name'], text_format)
             sheet.write(row, 24, record['received_qty'], number_format)
             sheet.write(row, 25, record['pending_qty'], number_format)
+            sheet.write(row, 26, record['receipt_status'], text_format)
+

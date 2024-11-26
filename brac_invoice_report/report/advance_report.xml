@@ -45,7 +45,7 @@
                                 Address:
                                 <b>
                                     <t>
-                                        <t t-esc="o.asc_id.name"/> (ASC)
+                                        <t t-esc="o.asc_id.name"/> ASC
                                     </t>
 <!--                                    <t t-if="o.aisp_id.street">-->
 <!--                                        <t t-esc="o.aisp_id.street"/>,-->

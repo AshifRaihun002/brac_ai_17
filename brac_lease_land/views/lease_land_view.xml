@@ -7,8 +7,9 @@
             <form>
                 <header>
                     <field name="is_approved" invisible="1"/>
+                    <field name="installment_generated" invisible="1"/>
                     <button name="button_generate_payment_schedule" type="object" class="btn-outline-success"
-                            string="Generate Payment Schedule" invisible="is_approved == False or state == 'cancel'"/>
+                            string="Generate Payment Schedule" invisible="is_approved == False or state == 'cancel' or installment_generated == True"/>
 
                     <!--                    <button name="button_register_payment" type="object" string="Register Payment" class="btn-success"-->
                     <!--                            invisible="is_approved == False"/>-->
@@ -50,28 +51,30 @@
 
                     <group>
                         <group string="General Information">
-                            <field name="land_owner_name" readonly="state == 'cancel'"/>
-                            <field name="land_area" readonly="state == 'cancel'"/>
-                            <field name="amount_of_land" readonly="state == 'cancel'"/>
-                            <field name="uom_id" readonly="state == 'cancel'"/>
-                            <field name="plot" readonly="state == 'cancel'"/>
+                            <field name="bull_station_id" readonly="state in ('cancel','approved')" required="1"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="land_owner_name" readonly="state in ('cancel','approved')"/>
+                            <field name="land_area" readonly="state in ('cancel','approved')"/>
+                            <field name="amount_of_land" readonly="state in ('cancel','approved')"/>
+                            <field name="uom_id" readonly="state in ('cancel','approved')"/>
+                            <field name="plot" readonly="state in ('cancel','approved')"/>
                         </group>
                         <group string="Leasing Period and Amount">
-                            <field name="leasing_from" readonly="state == 'cancel'"/>
-                            <field name="leasing_to" readonly="state == 'cancel'"/>
+                            <field name="leasing_from" readonly="state in ('cancel','approved')"/>
+                            <field name="leasing_to" readonly="state in ('cancel','approved')"/>
                             <field name="leasing_period"/>
-                            <field name="total_price" readonly="state == 'cancel'"/>
-                            <field name="advance_amount" readonly="state == 'cancel'"/>
-                            <field name="advance_period" readonly="state == 'cancel'"/>
+                            <field name="total_price" readonly="state in ('cancel','approved')" required="1"/>
+                            <field name="advance_amount" readonly="state in ('cancel','approved')"/>
+                            <field name="advance_period" readonly="state in ('cancel','approved')"/>
                             <field name="due_amount"/>
-                            <field name="number_of_installment" readonly="state == 'cancel'"/>
-                            <field name="installment_start_date" readonly="state == 'cancel'"/>
+                            <field name="number_of_installment" readonly="state in ('cancel','approved')"/>
+                            <field name="installment_start_date" readonly="state in ('cancel','approved')"/>
                         </group>
                     </group>
 
                     <notebook>
                         <page string="Payment Schedule" name="payment_schedule">
-                            <field name="payment_schedule_line_ids" readonly="state == 'cancel'">
+                            <field name="payment_schedule_line_ids" readonly="state in ('cancel','approved')">
                                 <tree editable="bottom" decoration-success="status == 'paid'"
                                       decoration-info="status == 'due'" delete="0">
                                     <field name="name"/>
@@ -151,4 +154,11 @@
               action="action_lease_land"
               groups="brac_lease_land.group_lease_land_user"
               sequence="100"/>
+
+    <menuitem id="lease_land_accounting_menu"
+              name="Lease Land"
+              parent="account_accountant.menu_accounting"
+              action="action_lease_land"
+              groups="brac_lease_land.group_lease_land_user"
+              sequence="20"/>
 </odoo>

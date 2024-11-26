@@ -18,7 +18,7 @@
                             class="oe_hightlight btn btn-warning" invisible="state in ('cancel') or not need_update"
                             groups="comparative_statement.group_qo_manager"/>
                     <button string="Price Negotiation" name="price_negotiation" type="object"
-                            class="oe_hightlight btn btn-info" invisible="state in ('draft','cancel')"
+                            class="oe_hightlight btn btn-info" invisible="state in ('draft','cancel') or all_line_done==1"
                             groups="comparative_statement.group_qo_request"/>
                     <button string="PO Generate" name="po_generate" type="object"
                             class="oe_hightlight btn btn-primary"
@@ -29,12 +29,13 @@
                             invisible="state != 'done' or procurement_method != 'framework_purchase'"/>
                     <button string="Create NOAL" name="create_noal" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state != 'done' or procurement_method not in ('ltm', 'otm','dp-ss')"
+                            invisible="noal_count!=0 or state != 'done' or procurement_method not in ('ltm', 'otm','dp-ss')"
                             groups="comparative_statement.group_qo_manager"/>
                     <button string="Update CS" name="update_cs" type="object" class="oe_highlight btn-info"
-                            invisible="state not in ('done') or not need_update"
+                            invisible="state not in ('done') or all_line_done ==1"
                             groups="comparative_statement.group_cs_request"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirm,done" readonly="1"/>
+
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -47,6 +48,10 @@
                                 invisible="state != 'done' or procurement_method != 'framework_purchase'">
                             <!--                            <field string="PO Count" name="po_count" widget="statinfo"/>-->
                         </button>
+                        <button string="NOAL" class="oe_stat_button" type="object" icon="fa-file-text"
+                                name="action_get_noal" invisible="noal_count==0">
+                            <field string="NOAL" name="noal_count" widget="statinfo"/>
+                        </button>
                     </div>
                     <group>
                         <group>
@@ -54,6 +59,7 @@
                             <field name="rfq_id" readonly="1" force_save="1"/>
                             <field name="vendor_id" widget="many2one_avatar_user" domain="[('is_vendor', '=', True)]"
                                    readonly="state in ('done', 'cancel')"/>
+                            <field name="all_line_done" invisible="1" force_save="1" readonly="0"/>
                             <field name="partner_ref" readonly="state in ('done', 'cancel')"/>
                             <field name="expected_delivery_date" readonly="state in ('done', 'cancel')"/>
                             <field name="payment_terms" readonly="state in ('done', 'cancel')"/>
@@ -65,8 +71,9 @@
 <!--                            <field name="is_foreign" readonly="state in ('done', 'cancel')" force_save="1"/>-->
                             <field name="purchase_process" readonly="state in ('done', 'cancel')" force_save="1"/>
                             <field string="Conversion Rate" name="local_currency" invisible="purchase_process == 'local_purchase'" readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
-                            <field name="local_currency_id" invisible="purchase_process == 'local_purchase'" readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
+                            <field name="local_currency_id" invisible="purchase_process == 'local_purchase'" readonly="1" force_save="1"/>
                             <field name="foreign_currency_id" invisible="purchase_process == 'local_purchase'" readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
+                            <field name="noal_count" invisible="1"/>
                         </group>
                     </group>
                     <notebook>

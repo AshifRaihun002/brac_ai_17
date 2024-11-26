@@ -22,22 +22,23 @@ class BracAccountBudgetHead(models.Model):
     name = fields.Char(string='Name')
     code = fields.Char(string='Code')
 
-    acc_head_names = [
-        ('revenue', 'Revenue'),
-        ('direct_cost', 'Direct Cost'),
-        ('cogs', 'CoGS'),
-        ('sade', 'Selling & Administrative Expenses'),
-        ('interest_income__ci', 'Interest Income / (Expense) on Capital Investment'),
-        ('itp', 'Income Tax Provision '),
-        ('others', 'Others'),
-    ]
-
-    account_head_name = fields.Selection(acc_head_names, default='revenue', string="Account Head-Name", required=True)
-    cross_budget_id= fields.Many2one(
+    # acc_head_names = [
+    #     ('revenue', 'Revenue'),
+    #     ('direct_cost', 'Direct Cost'),
+    #     ('cogs', 'CoGS'),
+    #     ('sade', 'Selling & Administrative Expenses'),
+    #     ('interest_income__ci', 'Interest Income / (Expense) on Capital Investment'),
+    #     ('itp', 'Income Tax Provision '),
+    #     ('others', 'Others'),
+    # ]
+    #
+    # account_head_name = fields.Selection(acc_head_names, default='revenue', string="Account Head-Name", store=True)
+    cross_budget_id = fields.Many2one(
         'crossovered.budget',
         string='Corss Over Budget'
     )
     budget_type = fields.Selection(related='cross_budget_id.budget_type', store=True)
+
 
 class BracAccountBudget(models.Model):
     _inherit = 'crossovered.budget'
@@ -71,9 +72,11 @@ class BracAccountBudget(models.Model):
         # col_total_revenue_var_per_percent = 0
 
         # This for Revenue(Head) total month wise
-        rev_month_wise_totals = {month: {'planned': 0, 'planned_post_percent':0, 'practical': 0, 'difference': 0, 'var_percent': 0} for month
-                                 in
-                                 month_data}
+        rev_month_wise_totals = {
+            month: {'planned': 0, 'planned_post_percent': 0, 'practical': 0, 'difference': 0, 'var_percent': 0} for
+            month
+            in
+            month_data}
 
         for coa, months in total_head_item.items():
             worksheet.write(row, 0, coa, center_format)
@@ -89,18 +92,27 @@ class BracAccountBudget(models.Model):
             for month_index, month in enumerate(month_data):
                 month_num = month.split('_')[0]
                 if month_num in months:
-                    planned_amount = abs(months[month_num].get('planned_amount', 0)) if head_type == 'positive' else months[month_num].get('planned_amount', 0)
-                    budget_post_percent = (planned_amount / rev_month_wise_totals[month]['planned'] * 100) if (rev_month_wise_totals[month]['planned'] > 0 and head_name != 'Revenue') else 0
+                    planned_amount = abs(months[month_num].get('planned_amount', 0)) if head_type == 'positive' else \
+                    months[month_num].get('planned_amount', 0)
+                    budget_post_percent = (
+                                planned_amount / rev_month_wise_totals.get(month, {}).get('planned', 0) * 100) if (
+                                rev_month_wise_totals.get(month, {}).get('planned',
+                                                                         0) > 0 and head_name != 'Revenue') else 0
 
-                    practical_amount = abs(months[month_num].get('practical_amount', 0))  if head_type == 'positive' else months[month_num].get('practical_amount', 0)
-                    actual_post_percent = (practical_amount / rev_month_wise_totals[month]['practical'] * 100) if (rev_month_wise_totals[month]['practical'] > 0 and head_name != 'Revenue') else 0
-                    percentage = abs(months[month_num].get('percentage', 0))  if head_type == 'positive' else months[month_num].get('percentage', 0)
+                    practical_amount = abs(months[month_num].get('practical_amount', 0)) if head_type == 'positive' else \
+                    months[month_num].get('practical_amount', 0)
+                    actual_post_percent = (
+                                practical_amount / rev_month_wise_totals.get(month, {}).get('planned', 0) * 100) if (
+                                rev_month_wise_totals.get(month, {}).get('planned',
+                                                                         0) > 0 and head_name != 'Revenue') else 0
+                    percentage = abs(months[month_num].get('percentage', 0)) if head_type == 'positive' else months[
+                        month_num].get('percentage', 0)
 
                     difference = practical_amount - planned_amount
                     var_percent = (difference / planned_amount) * 100 if planned_amount > 0 else 0
 
                     worksheet.write(row, col, planned_amount, currency_format)
-                    worksheet.write(row, col+1, f'{budget_post_percent} %', currency_format)
+                    worksheet.write(row, col + 1, f'{budget_post_percent} %', currency_format)
 
                     worksheet.write(row, col + 2, practical_amount, currency_format)
                     worksheet.write(row, col + 3, percentage, currency_format)
@@ -129,7 +141,7 @@ class BracAccountBudget(models.Model):
 
             # Write the row-wise grand total after the months
             worksheet.write(row, col, row_total_revenue_planned, bold_format)
-            worksheet.write(row, col+1, row_total_revenue_planned_post_percent, bold_format)
+            worksheet.write(row, col + 1, row_total_revenue_planned_post_percent, bold_format)
 
             worksheet.write(row, col + 2, row_total_revenue_practical, bold_format)
             worksheet.write(row, col + 4, row_total_revenue_difference, bold_format)
@@ -146,17 +158,17 @@ class BracAccountBudget(models.Model):
         row_total_grand_revenue_difference = 0
         row_total_grand_revenue_var_per_percent = 0
 
-        #(Ex: A.Total) head wise: rows sum after rows data ends
+        # (Ex: A.Total) head wise: rows sum after rows data ends
         for month in month_data:
             total_planned = rev_month_wise_totals[month]['planned']
             total_planned_post_percent = rev_month_wise_totals[month]['planned_post_percent']
 
-            total_practical = rev_month_wise_totals[month]['practical']
+            total_practical = rev_month_wise_totals.get(month, {}).get('planned', 0)
             total_difference = total_practical - total_planned
             total_variance = round((total_difference / total_planned) * 100, 2) if total_planned > 0 else 0
 
             worksheet.write(row, col, total_planned, bold_format)
-            worksheet.write(row, col+1, total_planned_post_percent, bold_format)
+            worksheet.write(row, col + 1, total_planned_post_percent, bold_format)
 
             worksheet.write(row, col + 2, total_practical, bold_format)
             worksheet.write(row, col + 4, total_difference, bold_format)
@@ -171,7 +183,7 @@ class BracAccountBudget(models.Model):
 
             col += 6
         worksheet.write(row, col, row_total_grand_revenue_planned, bold_format)
-        worksheet.write(row, col+1, row_total_grand_revenue_planned_post_percent, bold_format)
+        worksheet.write(row, col + 1, row_total_grand_revenue_planned_post_percent, bold_format)
 
         worksheet.write(row, col + 2, row_total_grand_revenue_practical, bold_format)
         worksheet.write(row, col + 4, row_total_grand_revenue_difference, bold_format)
@@ -185,7 +197,7 @@ class BracAccountBudget(models.Model):
 
     def _format_xls(self, data, worksheet, workbook):
         bold_format = workbook.add_format({'bold': True, 'text_wrap': True})
-        bold_format_key = workbook.add_format({'bold': True, 'text_wrap': True, 'bg_color': 'cyan',})
+        bold_format_key = workbook.add_format({'bold': True, 'text_wrap': True, 'bg_color': 'cyan', })
         center_format = workbook.add_format({
             'align': 'center',
             'valign': 'vcenter',
@@ -264,10 +276,10 @@ class BracAccountBudget(models.Model):
         """""
         Head type means either head is expense or revenue.
         Our purpose is to show negative data as positive.
-        
+
         Example: 
             Expense is negative but we are going to show as positive
-            
+
         So head_type should be "positive" or as it is. If positive given the we will use abs. 
         """
 
@@ -282,7 +294,7 @@ class BracAccountBudget(models.Model):
                 currency_format=currency_format
             )
             row = revenue_data['end_row']
-            rev_month_wise_totals = revenue_data['month_wise_totals']
+            rev_month_wise_totals = revenue_data.get('month_wise_totals', {})
 
         # total_direct_cost = budget.get('Direct Cost', '')
         total_direct_cost = budget.get('direct_cost', '')
@@ -460,7 +472,6 @@ class BracAccountBudget(models.Model):
             net_profit_difference = net_profit_practical - net_profit_planned
             net_profit_var_percent = (net_profit_difference / net_profit_planned) * 100 if net_profit_planned > 0 else 0
 
-
             # store interest income-the npbt
             gross_interest_income_month_wise_npbt_totals[month]['planned'] += interest_income_planned
 
@@ -548,24 +559,47 @@ class BracAccountBudget(models.Model):
             gross_net_profit_after_tax_month_wise_totals[month]['difference'] += net_profit_after_tax_difference
             gross_net_profit_after_tax_month_wise_totals[month]['var_percent'] += net_profit_after_tax_var_percent
 
-
             # Margin data place
             # gross_profit_margin = Gross Profit/ total revenue
-            gross_profit__budget_margin = (gross_profit_month_wise_totals[month]['planned'] / (rev_month_wise_totals[month]['planned'])*100) if (rev_month_wise_totals[month]['planned']) > 0  else 0
-            operating_profit__budget_margin = (gross_operating_profit_month_wise_totals[month]['planned']  / rev_month_wise_totals[month]['planned'])*100 if rev_month_wise_totals[month]['planned']  else 0
+            gross_profit__budget_margin = (
+                (gross_profit_month_wise_totals.get(month, {}).get('planned', 0) /
+                 rev_month_wise_totals.get(month, {}).get('planned', 1)) * 100
+                if rev_month_wise_totals.get(month, {}).get('planned', 0) > 0 else 0
+            )
 
-            gross_net_profit_before_ta__budget_margin = (gross_net_profit_before_tax_month_wise_totals[month]['planned'] / rev_month_wise_totals[month]['planned'])*100 if rev_month_wise_totals[month]['planned'] > 0  else 0
-            gross_net_profit_after_tax__budget_margin = (gross_net_profit_after_tax_month_wise_totals[month]['planned'] / rev_month_wise_totals[month]['planned'])*100 if rev_month_wise_totals[month]['planned'] > 0 else 0
-            gross_interest_income__budget_margin = (gross_interest_income_month_wise_npbt_totals[month]['planned'] / gross_net_profit_before_tax_month_wise_totals[month]['planned'])*100 if gross_net_profit_before_tax_month_wise_totals[month]['planned'] > 0 else 0
-            gross_effective_tax_rate__budget_margin = (gross_net_effective_tax_rate_month_wise_totals[month]['planned'] / gross_net_profit_before_tax_month_wise_totals[month]['planned']) * 100 if gross_net_profit_before_tax_month_wise_totals[month]['planned'] > 0 else 0
+            operating_profit__budget_margin = (gross_operating_profit_month_wise_totals.get(month, {}).get('planned',
+                                                                                                           0) / rev_month_wise_totals.get(
+                month, {}).get('planned', 1)) * 100 if rev_month_wise_totals.get(month, {}).get('planned', 0) > 0 else 0
+
+            gross_net_profit_before_ta__budget_margin = (gross_net_profit_before_tax_month_wise_totals.get(month,
+                                                                                                           {}).get(
+                'planned', 0) / rev_month_wise_totals.get(month, {}).get('planned',
+                                                                         1)) * 100 if rev_month_wise_totals.get(month,
+                                                                                                                {}).get(
+                'planned', 0) > 0 else 0
+            gross_net_profit_after_tax__budget_margin = (gross_net_profit_after_tax_month_wise_totals.get(month,
+                                                                                                          {}).get(
+                'planned', 0) / rev_month_wise_totals.get(month, {}).get('planned',
+                                                                         1)) * 100 if rev_month_wise_totals.get(month,
+                                                                                                                {}).get(
+                'planned', 0) > 0 else 0
+            gross_interest_income__budget_margin = (gross_interest_income_month_wise_npbt_totals.get(month, {}).get(
+                'planned', 0) / gross_net_profit_before_tax_month_wise_totals.get(month, {}).get('planned',
+                                                                                                 1)) * 100 if gross_net_profit_before_tax_month_wise_totals.get(
+                month, {}).get('planned', 0) > 0 else 0
+            gross_effective_tax_rate__budget_margin = (gross_net_effective_tax_rate_month_wise_totals.get(month,
+                                                                                                          {}).get(
+                'planned', 0) / gross_net_profit_before_tax_month_wise_totals.get(month, {}).get('planned',
+                                                                                                 1)) * 100 if gross_net_profit_before_tax_month_wise_totals.get(
+                month, {}).get('planned', 0) > 0 else 0
 
             gp_row = row + 2
-            worksheet.write(gp_row+1, col, f'{"%.2f" % gross_profit__budget_margin} %', currency_format)
-            worksheet.write(gp_row+2, col, f'{"%.2f" % operating_profit__budget_margin} %', currency_format)
-            worksheet.write(gp_row+3, col, f'{"%.2f" % gross_net_profit_before_ta__budget_margin} %', currency_format)
-            worksheet.write(gp_row+4, col, f'{"%.2f" % gross_net_profit_after_tax__budget_margin} %', currency_format)
-            worksheet.write(gp_row+5, col, f'{"%.2f" % gross_interest_income__budget_margin} %', currency_format)
-            worksheet.write(gp_row+6, col, f'{"%.2f" % gross_effective_tax_rate__budget_margin} %', currency_format)
+            worksheet.write(gp_row + 1, col, f'{"%.2f" % gross_profit__budget_margin} %', currency_format)
+            worksheet.write(gp_row + 2, col, f'{"%.2f" % operating_profit__budget_margin} %', currency_format)
+            worksheet.write(gp_row + 3, col, f'{"%.2f" % gross_net_profit_before_ta__budget_margin} %', currency_format)
+            worksheet.write(gp_row + 4, col, f'{"%.2f" % gross_net_profit_after_tax__budget_margin} %', currency_format)
+            worksheet.write(gp_row + 5, col, f'{"%.2f" % gross_interest_income__budget_margin} %', currency_format)
+            worksheet.write(gp_row + 6, col, f'{"%.2f" % gross_effective_tax_rate__budget_margin} %', currency_format)
             col += 6
 
         # Write the grand total for Net Profit After Tax
@@ -577,16 +611,16 @@ class BracAccountBudget(models.Model):
         row += 1  # Increment row for further calculations
 
         margin_col = 0
-        worksheet.write(row+1, margin_col, 'Key Ratios:', bold_format_key)
+        worksheet.write(row + 1, margin_col, 'Key Ratios:', bold_format_key)
 
-        worksheet.write(row+2, margin_col, 'Gross Profit Margin', bold_format)
-        worksheet.write(row+3, margin_col,  'Operating Profit Margin', bold_format)
-        worksheet.write(row+4, margin_col,  'Net Profit before Tax Margin', bold_format)
-        worksheet.write(row+5, margin_col,  'Net Profit after Tax Margin', bold_format)
-        worksheet.write(row+6, margin_col,  'Interest Income/(Expense) as a % of NPBT', bold_format)
-        worksheet.write(row+7, margin_col,  'Effective Tax Rate', bold_format)
+        worksheet.write(row + 2, margin_col, 'Gross Profit Margin', bold_format)
+        worksheet.write(row + 3, margin_col, 'Operating Profit Margin', bold_format)
+        worksheet.write(row + 4, margin_col, 'Net Profit before Tax Margin', bold_format)
+        worksheet.write(row + 5, margin_col, 'Net Profit after Tax Margin', bold_format)
+        worksheet.write(row + 6, margin_col, 'Interest Income/(Expense) as a % of NPBT', bold_format)
+        worksheet.write(row + 7, margin_col, 'Effective Tax Rate', bold_format)
 
-        #Till Now updated Row:
+        # Till Now updated Row:
         row = row + 7
         # row and col size adjusting:
         for down_row in range(0, row + 1):
@@ -594,8 +628,6 @@ class BracAccountBudget(models.Model):
 
         for each_col in range(0, col):
             worksheet.set_column(each_col, each_col, 12)
-
-
 
     def _get_budget_data(self):
         budget_lines = self.crossovered_budget_line
@@ -624,7 +656,7 @@ class BracAccountBudget(models.Model):
         # Populate the nested dictionary
         for line in budget_lines:
             # head = line.account_head.name
-            head = line.account_head.account_head_name
+            head = line.account_head_name
             coa = line.account_id.name
             month = line.month
 
@@ -697,7 +729,7 @@ class BracAccountBudget(models.Model):
                         'month': line.month,
                         'year': line.year,
                         # 'account_head': line.account_head.name,
-                        'account_head': line.account_head.account_head_name,
+                        'account_head': line.account_head_name,
                         'budget': line.planned_amount,
                         'budget_percentage': 0,
                         'actual': line.practical_amount,
@@ -768,7 +800,7 @@ class BracAccountBudget(models.Model):
         row_index = 1
         for index, row_data in enumerate(data, start=4):
             sheet.write(index, col_index, row_index)
-            sheet.write(index, col_index+1, data.get(row_data, {}).get('account_head', 'N/A'))
+            sheet.write(index, col_index + 1, data.get(row_data, {}).get('account_head', 'N/A'))
             row_index += 1
 
         """Writes budget-related 
@@ -821,16 +853,26 @@ class BracAccountBudgetLines(models.Model):
         ('09', 'September'), ('10', 'October'), ('11', 'November'), ('12', 'December')
     ]
 
-    account_head = fields.Many2one('crossovered.budget.account.head')
+    account_head = fields.Many2one('crossovered.budget.account.head', string="Account Head")
     # account_head_id = fields.Many2one('crossovered.budget.account.head')
-    account_head_name = fields.Selection(related='account_head.account_head_name', store=True)
-    # budget_type = fields.Selection(related='account_head.budget_type', store=True)
+    # account_head_name = fields.Selection(related='account_head.account_head_name', store=True)
+    acc_head_names = [
+        ('revenue', 'Revenue'),
+        ('direct_cost', 'Direct Cost'),
+        ('cogs', 'CoGS'),
+        ('sade', 'Selling & Administrative Expenses'),
+        ('interest_income__ci', 'Interest Income / (Expense) on Capital Investment'),
+        ('itp', 'Income Tax Provision '),
+        ('others', 'Others'),
+    ]
+
+    account_head_name = fields.Selection(acc_head_names, default='revenue', string="Account Head-Name", store=True)
 
     account_id = fields.Many2one('account.account', "Account",
                                  # check_company=True,
                                  domain="[('deprecated', '=', False)]")
 
-    month = fields.Selection(MONTH_SELECTION, string="Month",default=datetime.now().strftime("%m"), required=True)
+    month = fields.Selection(MONTH_SELECTION, string="Month", default=datetime.now().strftime("%m"), required=True)
     year = fields.Integer(string="Year", default=lambda self: datetime.now().year)
 
     @api.onchange('month', 'year')

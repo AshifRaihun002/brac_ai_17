@@ -24,18 +24,19 @@ class SalesRequisitionLine(models.Model):
     product_specification = fields.Char(string="Product Specification",
                                         related="product_variant_id.product_specification")
     # product_uom_qty = fields.Float(string="Quantity", required=True)
-    product_qty = fields.Float('Demand Quantity', digits='Product Unit of Measure', default=1.0, store=True,
+    product_qty = fields.Float('Demand Quantity', digits=(16, 0), default=1.0, store=True,
                                readonly=False,
                                required=True)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
-    distribution_qty = fields.Float('Distributed Quantity', compute='_compute_distribution_qty', store=True)
-    received_qty = fields.Float('Received Quantity', compute='compute_received_quantity')
-    remaining_qty = fields.Float('Distribution Remaining Quantity', compute='_compute_remaining_qty', store=True)
+    distribution_qty = fields.Float('Distributed Quantity', digits=(16, 0), compute='_compute_distribution_qty',
+                                    store=True)
+    received_qty = fields.Float('Received Quantity', digits=(16, 0), compute='compute_received_quantity')
+    remaining_qty = fields.Float('Distribution Remaining Quantity', digits=(16, 0), compute='_compute_remaining_qty')
     stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
-    today_stock = fields.Float(string="Current Stock", readonly=True, store=True)
+    today_stock = fields.Float(string="Current Stock", digits=(16, 0), readonly=True, store=True)
     transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
 
     @api.depends('transfer_distribution_line_ids.demand_quantity')
@@ -60,7 +61,7 @@ class SalesRequisitionLine(models.Model):
                                       ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
                                       ('is_vehicle_cost', '=', False)]
 
-    @api.onchange('product_id', 'requisition_id.asc_id')
+    @api.onchange('product_id', 'product_variant_id', 'requisition_id.asc_id')
     def _compute_today_stock(self):
         for line in self:
             # Ensure we have a product and an ASC linked to a warehouse
@@ -71,11 +72,24 @@ class SalesRequisitionLine(models.Model):
                 # If the ASC has a warehouse associated
                 if warehouse:
                     stock = line.product_id.with_context(
-                        {"to_date": fields.Date.today(), 'warehouse': warehouse.id}, ).qty_available
+                        {'warehouse': warehouse.id}, ).qty_available
                     # Get today's stock quantity from stock.quant based on warehouse and produc
                     line.today_stock = stock if stock else 0.0
                 else:
-                    line.today_stock = 0.0  # No warehouse associated
+                    line.today_stock = 0.0
+
+            elif line.product_variant_id and line.requisition_id.asc_id:
+                warehouse = line.requisition_id.asc_id.warehouse_id  # Replace 'warehouse_id' if field name differs
+
+                # If the ASC has a warehouse associated
+                if warehouse:
+                    stock = line.product_variant_id.with_context(
+                        {'warehouse': warehouse.id}, ).qty_available
+                    # Get today's stock quantity from stock.quant based on warehouse and produc
+                    line.today_stock = stock if stock else 0.0
+                else:
+                    line.today_stock = 0.0
+            # No warehouse associated
             else:
                 line.today_stock = 0.0  # No product or ASC associated
 
@@ -84,7 +98,7 @@ class SalesRequisitionLine(models.Model):
         for rec in self:
             rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state == 'done')
 
-    @api.depends('product_qty', 'distribution_qty')
+    @api.depends('product_qty', 'distribution_qty', 'received_qty')
     def _compute_remaining_qty(self):
         for line in self:
             line.remaining_qty = line.product_qty - line.distribution_qty
@@ -214,6 +228,9 @@ class SalesRequisition(models.Model):
                                        compute='_compute_transfer_status', default='pending')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+    processing_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Transferred'),
+                                          ('full', 'Fully Transferred')], string='Transfer Status',
+                                         compute='_compute_processing_status', default='pending')
 
     @api.depends('requisition_line_ids.product_qty', 'requisition_line_ids.received_qty')
     def _compute_transfer_status(self):
@@ -224,6 +241,25 @@ class SalesRequisition(models.Model):
                 rec.transfer_status = 'pending'
             else:
                 rec.transfer_status = 'partial'
+
+    @api.depends('requisition_line_ids.transfer_distribution_line_ids.transfer_quantity',
+                 'requisition_line_ids.product_qty')
+    def _compute_processing_status(self):
+        """Might be incomplete"""
+        for rec in self:
+            total_transferred = 0.0
+            total_demand = 0.0
+
+            for line in rec.requisition_line_ids:
+                total_transferred += sum(line.transfer_distribution_line_ids.mapped('transfer_quantity'))
+                total_demand += line.product_qty
+
+            if total_transferred == total_demand:
+                rec.processing_status = 'full'
+            elif total_transferred == 0.0:
+                rec.processing_status = 'pending'
+            else:
+                rec.processing_status = 'partial'
 
     @api.model
     def default_get(self, fields):

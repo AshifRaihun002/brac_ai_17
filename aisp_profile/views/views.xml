@@ -38,10 +38,12 @@
                            options="{'no_quick_create': True}"/>
                 </xpath>
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="after">
-                    <field name="whatsapp_number"/>
                     <field name="aisp_status" invisible="1"/>
                     <field name="is_customer" invisible="is_aisp==True"/>
                     <field name="is_aisp" readonly="aisp_status != 'selection'" invisible="is_customer==True"/>
+                </xpath>
+                <xpath expr="//sheet/group[1]/group[2]/field[@name='website']" position="before">
+                    <field name="whatsapp_number"/>
                 </xpath>
                 <!--                <xpath expr="//sheet/group[1]/group[2]/field[@name='website']" position="attributes">-->
                 <!--                    <attribute name="invisible">1</attribute>-->
@@ -53,9 +55,6 @@
                     <attribute name="invisible">1</attribute>
                 </xpath>
 
-                <xpath expr="//sheet/group[1]/group[2]/field[@name='phone']" position="attributes">
-                    <attribute name="string">ABCD</attribute>
-                </xpath>
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='mobile']" position="attributes">
                     <attribute name="required">1</attribute>
                 </xpath>
@@ -84,7 +83,8 @@
                                        readonly="1"/>
                                 <field name="nid" invisible="is_aisp != True" required="is_aisp == True"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp" widget="pdf_viewer"/>
+                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"
+                                       widget="pdf_viewer"/>
                                 <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True"
@@ -93,7 +93,8 @@
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid_attachment" invisible="is_aisp != True" widget="pdf_viewer"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee_pic" widget="image" options='{"size": [64, 64]}' invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee_pic" widget="image" options='{"size": [64, 64]}'
+                                       invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_name" invisible="is_aisp != True" required="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
@@ -102,14 +103,17 @@
                                 <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget="pdf_viewer"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee1_pic" widget="image" options='{"size": [64, 64]}' invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_pic" widget="image" options='{"size": [64, 64]}'
+                                       invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                             </group>
                             <group>
                                 <field name="aisp_status" invisible="1"/>
                                 <field name="education" invisible="is_aisp != True" required="is_aisp == True"/>
-                                <field name="education_certificate" invisible="is_aisp != True" required="is_aisp == True" widget="pdf_viewer"/>
-                                <field name="application_file" invisible="is_aisp != True" required="is_aisp == True" widget="pdf_viewer"/>
+                                <field name="education_certificate" invisible="is_aisp != True"
+                                       required="is_aisp == True" widget="pdf_viewer"/>
+                                <field name="application_file" invisible="is_aisp != True" required="is_aisp == True"
+                                       widget="pdf_viewer"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" readonly="1" invisible="is_aisp != True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
@@ -185,7 +189,7 @@
             <field name="view_mode">tree,form</field>
             <field name="domain">[('is_aisp', '=', True)]</field>
             <field name="context">{'default_is_aisp':
-                True,'default_website':'https://bracai.net/'}
+                True,'default_website':'https://bracai.net/','default_function':'AISP'}
             </field>
             <field name="view_ids"
                    eval="[(5, 0, 0),

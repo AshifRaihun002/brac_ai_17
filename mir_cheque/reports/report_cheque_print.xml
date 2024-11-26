@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="paperformat_cheque" model="report.paperformat">
+        <field name="name">Cheque Format</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_cheque_print" model="ir.actions.report">
+        <field name="name">Print Cheque</field>
+        <field name="model">account.payment</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">mir_cheque.report_cheque_print</field>
+        <field name="report_file">mir_cheque.report_cheque_print</field>
+        <field name="binding_model_id" ref="model_account_payment"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="mir_cheque.paperformat_cheque"/>
+    </record>
+
+<!--    <record id="action_money_requisition_cheque" model="ir.actions.report">-->
+<!--        <field name="name">Print Cheque</field>-->
+<!--        <field name="model">requisition.master</field>-->
+<!--        <field name="report_type">qweb-html</field>-->
+<!--        <field name="report_name">mir_cheque.money_requisition_cheque</field>-->
+<!--        <field name="report_file">mir_cheque.money_requisition_cheque</field>-->
+<!--        <field name="binding_model_id" ref="model_requisition_master"/>-->
+<!--        <field name="binding_type">report</field>-->
+<!--        <field name="paperformat_id" ref="mir_cheque.paperformat_cheque"/>-->
+<!--    </record>-->
+</odoo>

@@ -200,7 +200,7 @@
                                 </group>
                             </page>
 
-                            <page string="Tender Template">
+                            <page string="Tender Template" invisible="1">
                                 <group>
                                     <field name="brac_tender_template_id"
                                            options="{'no_create': False, 'no_open': False}" widget=""
@@ -255,11 +255,11 @@
                             <page string="Terms And Condition">
                                 <group>
                                     <field name="terms_condition_id" widget="many2one"
-                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                           readonly="state in ('done', 'cancel', 'closed')" force_save="1"/>
                                     <field name="company_id" widget="many2one"
-                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                           readonly="state in ('done', 'cancel', 'closed')" force_save="1"/>
                                     <field name="description" widget="html"
-                                           readonly="state in ('done', 'cancel', 'closed')"/>
+                                           readonly="state in ('done', 'cancel', 'closed')" force_save="1"/>
                                 </group>
                             </page>
 

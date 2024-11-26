@@ -109,13 +109,9 @@
                         <div t-attf-class="page">
                             <div class="row mb-3">
                                 <div class="col-12 text-center">
-                                    <p>
-                                        <b>
-                                            BRAC AI Enterprise
-                                            <br/>
-                                            Framework Agreement
-                                        </b>
-                                    </p>
+
+                                    <h4>BRAC AI ENTERPRISE</h4>
+                                    <p>Framework Agreement</p>
                                 </div>
                             </div>
                             <div class="row">

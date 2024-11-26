@@ -1,13 +1,16 @@
+from datetime import datetime, timedelta
+from markupsafe import Markup
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
-from datetime import datetime
 
 
 class EmployeeIouManagement(models.Model):
     _name = 'employee.iou.management'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Employee IOU Management Process'
+    _order = 'name desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     employee_id = fields.Many2one(
@@ -15,7 +18,8 @@ class EmployeeIouManagement(models.Model):
         string='Employee Name',
         default=lambda self: self.env['hr.employee'].search([('user_id', '=', self.env.user.id)], limit=1),
         auto_join=True,
-        readonly=False
+        readonly=False,
+        required=True
     )
     employee_identification = fields.Char(related='employee_id.employee_identification', string='Employee ID')
     department_name = fields.Many2one(
@@ -78,7 +82,46 @@ class EmployeeIouManagement(models.Model):
     repayment_journal_id = fields.Many2one('account.journal', string='Repayment Journal', domain="[('type', 'in', ('bank', 'cash'))]")
     iou_journal_id = fields.Many2one('account.journal', string='IOU Journal', domain="[('type', '=', 'general')]")
     adjustment_move_id = fields.Many2one('account.move', string='Adjustment Journal Entry')
-    analytic_account_id = fields.Many2one('account.analytic.account', string='Analytic Account')
+    analytic_account_id = fields.Many2one('account.analytic.account', string='Cost Center')
+    return_date = fields.Date(string='Return Date', default=datetime.today() + timedelta(days=7))
+    is_send_mail = fields.Boolean(string='Is send mail', default=False)
+    created_by = fields.Many2one('hr.employee', string="Created By", default=lambda self: self.env.user.employee_id)
+    is_user_approver = fields.Boolean(compute='_compute_is_user_approver')
+
+    def action_cron_iou_return_date(self):
+        """Employee IOU Send mail if state_id is disbursed and return_date Exceed"""
+        for rec in self.search([
+            '&', ('state', '=', 'disbursed'), ('return_date', '<=', fields.Date.today()), ('return_date', '!=', False)
+        ]):
+            rec.action_send_email()
+
+    def action_send_email(self):
+        """Send mail for iou for return date"""
+        self.ensure_one()
+        template = self.env.ref('employee_iou.employee_iou_mail_template')
+
+        if not template:
+            raise UserError("Email template not found!")
+
+        if not (self.employee_id.work_email and self.created_by.work_email) and self.is_send_mail:
+            return
+        self.is_send_mail = True
+        template.send_mail(
+            self.id,
+            email_values={
+                'email_to': self.employee_id.work_email,
+                'email_cc': self.created_by.work_email,
+                'subject': "Employee IOU Return date mail",
+                'body_html': Markup(
+                    f"""Dear Sir / Madam,  
+                        <p>
+                            Your Employee IOU Return Date Over ({self.return_date})!
+                        </p>
+                    """
+                ),
+            },
+            force_send=True
+        )
 
     @api.depends('line_ids', 'line_ids.account_id', 'line_ids.expense_amount')
     def _compute_total_expense(self):
@@ -90,6 +133,7 @@ class EmployeeIouManagement(models.Model):
         """Automatically update the designation (job position) based on the selected employee."""
         if self.employee_id:
             self.designation = self.employee_id.job_id.id
+            self.department_name = self.employee_id.department_id.id
         else:
             self.designation = False  # Clear the field if no employee is selected
 
@@ -107,21 +151,45 @@ class EmployeeIouManagement(models.Model):
             custom_string = 'loan-year-'  # Example custom string
             vals['name'] = new_seq
 
-        # Create the loan
-        iou_manage = super(EmployeeIouManagement, self).create(vals)
+        # Here IOU can create if already iou not in (adjusted and cancel) state
+        # iou_objs = self.env['employee.iou.management'].search(
+        #     ["&", ("created_by", "=", vals.get('created_by')), ("state", "not in", ["adjusted", "cancel"])], limit=1
+        # )
+        # if iou_objs:
+        #     raise ValidationError(_("Already a IOU is pending for Adjusted!"))
 
-        return iou_manage
+        # Create the loan
+        return super(EmployeeIouManagement, self).create(vals)
+
+    @api.constrains('employee_id')
+    def _check_employee_id(self):
+        for rec in self:
+            existing_iou = self.env['employee.iou.management'].sudo().search([('employee_id', '=', rec.employee_id.id),
+                                                                              ('id', '!=', rec.id),
+                                                                              ("state", "not in", ["adjusted", "cancel"])])
+            if len(existing_iou) > 0:
+                raise ValidationError(_("Already a IOU is pending for Adjusted!"))
+
 
     def action_confirm(self):
+        if self.borrow_amount == 0.0:
+            raise ValidationError(_("You need to input Borrow Amount!"))
         self.state = 'confirm'
+
+    def _compute_is_user_approver(self):
+        for rec in self:
+            is_erp_manager = False
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+
+            # Check if the current user is in the 'erp_manager' group
+            erp_manager_group = self.env.ref('base.group_erp_manager')
+            if erp_manager_group and self.env.user in erp_manager_group.users:
+                is_erp_manager = True
+
+            rec.is_user_approver = has_approval_access or is_erp_manager
 
     def approve_iou(self):
         for record in self:
-            # Validation: Check if there are any product lines in the requisition
-            # if not record.line_ids:
-            #     raise ValidationError(
-            #         _("No products added to the Employee Loan Approval. Please add loan to proceed."))
-
             # Validation: Check if the approval config exists
             approval_config = self.env["approval.config"].search([("approval_type", "=", 'iou')], limit=1)
             if not approval_config:
@@ -167,13 +235,16 @@ class EmployeeIouManagement(models.Model):
                 raise ValidationError(_("No Approval Remaining"))
 
     def action_adjust(self):
-        if self.state == 'disbursed':
+        if self.state == 'disbursed' and not self.analytic_account_id:
+            raise ValidationError(_("You need to add Const Center."))
+
+        if self.state == 'disbursed' and self.analytic_account_id:
             if not self.repayment_journal_id:
                 raise ValidationError(_('Input Repayment Journal First!!!'))
             lines = []
             for expense_line in self.line_ids:
                 lines += [(0, 0, {
-                    'name': self.name,
+                    'name': "{}-{}-{}".format(self.name, self.employee_id.name, expense_line.remarks),
                     'account_id': expense_line.account_id.id,
                     'journal_id': self.iou_journal_id.id,
                     'date': expense_line.expense_date,
@@ -182,7 +253,7 @@ class EmployeeIouManagement(models.Model):
                 })]
 
             iou_credit = {
-                'name': self.name,
+                'name': "{}-{}-{}".format(self.name, self.employee_id.name, self.reason_of_iou or ''),
                 'account_id': self.iou_account_id.id,
                 'date': fields.Datetime.now(),
                 'debit': 0,
@@ -191,24 +262,33 @@ class EmployeeIouManagement(models.Model):
 
             lines += [(0, 0, iou_credit)]
 
-            if self.borrow_amount < self.total_expense:
-                payment_line = {
-                'name': self.name,
+            payment_line = {
+                'name': 'IOU Adjustment-' + "{}-{}-{}".format(self.name, self.employee_id.name, self.reason_of_iou or ''),
                 'account_id': self.repayment_journal_id.default_account_id.id,
                 'date': fields.Date.context_today(self),
                 'debit': 0,
-                'credit': self.total_expense - self.borrow_amount,
+                'credit': 0
             }
+            if self.borrow_amount < self.total_expense:
+                # payment_line = {
+                #     'name': self.name,
+                #     'account_id': self.repayment_journal_id.default_account_id.id,
+                #     'date': fields.Date.context_today(self),
+                #     'debit': 0,
+                #     'credit': self.total_expense - self.borrow_amount,
+                # }
+                payment_line.update({'credit': self.total_expense - self.borrow_amount})
                 lines += [(0, 0, payment_line)]
 
             elif self.borrow_amount > self.total_expense:
-                payment_line = {
-                    'name': self.name,
-                    'account_id': self.repayment_journal_id.default_account_id.id,
-                    'date': fields.Date.context_today(self),
-                    'debit': self.borrow_amount - self.total_expense,
-                    'credit': 0,
-                }
+                # payment_line = {
+                #     'name': self.name,
+                #     'account_id': self.repayment_journal_id.default_account_id.id,
+                #     'date': fields.Date.context_today(self),
+                #     'debit': self.borrow_amount - self.total_expense,
+                #     'credit': 0,
+                # }
+                payment_line.update({'debit': self.borrow_amount - self.total_expense})
                 lines += [(0, 0, payment_line)]
             elif self.borrow_amount == self.total_expense:
                 pass
@@ -252,14 +332,14 @@ class EmployeeIouManagement(models.Model):
                     # Debit entry for the Loan Account
                     (0, 0, {
                         'account_id': iou.iou_account_id.id,
-                        'name': _('Iou disbursement for %s') % iou.employee_id.name,
+                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
                         'debit': iou.borrow_amount,  # Debit the loan amount with interest
                         'credit': 0.0,
                     }),
                     # Credit entry for the Payment Journal
                     (0, 0, {
                         'account_id': iou.payment_journal_id.default_account_id.id,
-                        'name': _('Iou disbursement for %s') % iou.employee_id.name,
+                        'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
                         'credit': iou.borrow_amount,  # Credit the loan amount with interest
                         'debit': 0.0,
                     }),
@@ -316,7 +396,6 @@ class IouApproval(models.Model):
         index=True,
         copy=False
     )
-
     note = fields.Text('Note', translate=True)
 
 
@@ -327,16 +406,16 @@ class ApprovalLine(models.Model):
 
 
 class EmpIouLine(models.Model):
-
     _name = 'employee.iou.line'
+    _description = 'EmpIouLine'
 
     account_id = fields.Many2one('account.account', string='Expense Account')
     expense_date = fields.Date(string='Expense Date')
     expense_amount = fields.Float(string='Expense Amount')
     remarks = fields.Text(string='Remarks')
-
-    # Relational fields
-    iou_id = fields.Many2one(comodel_name='employee.iou.management', ondelete='cascade', required=True, index=True,
-                              copy=False, tracking=True)
+    iou_id = fields.Many2one(
+        comodel_name='employee.iou.management', ondelete='cascade',
+        required=True, index=True, copy=False, tracking=True
+    )
 
 

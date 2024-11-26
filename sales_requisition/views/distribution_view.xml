@@ -62,15 +62,18 @@
                                 <field name="asc_id"
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
+                                <field name="asc_zone_id" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_da'"/>
+                                <field name="asc_region_id" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_da'"/>
+                                <field name="asc_roadmap_id" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_da'"/>
                                 <field name="asc_warehouse"
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
                                 <field name="transfer_date" readonly="1"/>
-                                <field name="zone_id" options="{'no_create_edit': True, 'no_create':True} " readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution'"/>
+                                <field name="zone_id" options="{'no_create_edit': True, 'no_create':True} " readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_asc'"/>
                                 <field name="roadmap_id" options="{'no_create_edit': True, 'no_create':True}"
-                                       domain="[('zone_id', '=', zone_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution'"/>
+                                       domain="[('zone_id', '=', zone_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_asc'"/>
                                 <field name="region_id" options="{'no_create_edit': True, 'no_create':True} "
-                                       domain="[('roadmap_id', '=', roadmap_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution'"/>
+                                       domain="[('roadmap_id', '=', roadmap_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_asc'"/>
                             </group>
                         </group>
 
@@ -126,6 +129,7 @@
                     <field name="name"/>
                     <field name="type"/>
                     <field name="bull_station_id"/>
+                    <field name="asc_id"/>
 <!--                    <field name="source_location"/>-->
                     <field name="zone_id"/>
                     <field name="region_id"/>

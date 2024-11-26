@@ -67,12 +67,12 @@
                             <div class="row">
                                 <div class="col-3">
                                     <img width="120px" height="60px"
-                                         t-attf-src="/brac_procurement/static/src/brac_logo.png"
+                                         t-attf-src="/brac_procurement/static/src/logo.png"
                                          alt="Logo"/>
                                 </div>
                                 <div class="col-5 text-center" style="display:flex; align-items:center;">
-                                    <p>BRAC AI Enterprise</p>
-                                    <h4>Notification of Award Letter</h4>
+                                    <h4>BRAC AI ENTERPRISE</h4>
+                                    <P>Notification of Award Letter</P>
                                 </div>
                                 <div class="col-4 text-right" style="font-size: 12px;">
                                     <span>NOAL Reference No:

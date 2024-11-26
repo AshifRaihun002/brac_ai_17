@@ -45,6 +45,7 @@
                             <field name="animal_name" readonly="1"/>
                             <field name="blood_percentage_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="breed_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="animal_coat_color"/>
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="shed_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]"/>
@@ -70,6 +71,11 @@
                         <group string="Purchase Information" invisible="type == 'in_situ'">
                             <field name="purchase_order_id"/>
                             <field name="purchase_date"/>
+                        </group>
+
+                        <group string="Additional Information">
+                            <field name="in_dry_stage" widget="boolean_toggle"/>
+                            <field name="in_lactating_stage" widget="boolean_toggle"/>
                         </group>
                     </group>
 

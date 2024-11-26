@@ -1,6 +1,6 @@
 {
     'name': 'Employee IOU Management',
-    'version': '17.0.0.4',
+    'version': '17.0.0.8',
     'category': 'Human Resources',
     'sequence': 1,
     'summary': 'Manage Employee IOU',
@@ -10,15 +10,12 @@
     'data': [
         'security/iou_management_security.xml',
         'security/ir.model.access.csv',
+        'security/ir.rule.xml',
         'wizard/iou_send_back_wizard_view.xml',
-        'data/loan_management_seq.xml',
-        # 'data/loan_ir_cron_data.xml',
+        'data/employee_iou_management_mail_template.xml',
+        'data/iou_management_seq.xml',
+        'data/iou_ir_cron_data.xml',
         'views/iou_management_view.xml',
-        # 'report/employee_loan_management_report_template.xml',
-        # 'report/report_loan_summary.xml',
-        # 'report/loan_report_action.xml',
-        # 'views/employee_loan_management_line_views.xml',
-
     ],
     'application': True,
 }

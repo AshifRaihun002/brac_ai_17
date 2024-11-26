@@ -19,7 +19,7 @@
                     <button string="Cancel" invisible="state not in ('draft', 'approval_pending')"
                             name="action_approval_cancel" type="object" class="oe_highlight btn-warning"/>
                     <button string="PTN"
-                            invisible="is_pnt_show != True or state in ('draft', 'closed', 'cancel')" name="add_ptn" type="object"
+                            invisible="is_pnt_show != True or state in ('draft', 'closed', 'cancel') or state =='done'" name="add_ptn" type="object"
                             class="oe_highlight btn-warning" groups="comparative_statement.group_cs_manager"/>
 <!--                    <button string="Send Mail" name="action_cs_send_email" type="object" class="oe_highlight"-->
 <!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"-->
@@ -76,8 +76,8 @@
                                     <field name="award_status" column_invisible="0" readonly="1" force_save="1"/>
                                     <button name="view_quotation" type="object" class="oe_highlight"
                                             string="View Quotation"/>
-                                    <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"
-                                            invisible="award_status == 'is_awarded' or parent.state != 'done'"/>
+<!--                                    <button name="is_awarded" type="object" class="oe_highlight" string="Awarded"-->
+<!--                                            invisible="award_status == 'is_awarded' or parent.state != 'done'"/>-->
                                 </tree>
                             </field>
                         </page>

@@ -1,4 +1,5 @@
 import re
+from markupsafe import Markup
 
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError, UserError
@@ -8,7 +9,7 @@ from ..utils import utils
 
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
-    _description = 'Purchase Order Modification For Brac'
+    # _description = 'Purchase Order Modification For Brac'
 
     procurement_method = fields.Selection([
         ('quotation_method', 'Quotation Method'),
@@ -79,17 +80,18 @@ class PurchaseOrder(models.Model):
         string="Delivery Schedules",
         copy=True, auto_join=True)
 
+    approval_config_id = fields.Many2one(
+        'approval.config',
+        string='Approval TOA',
+        domain="[('approval_type', '=', 'po'), ('approval_subtype', '=', purchase_type)]"
+    )
+
     stage_id = fields.Many2one(
         "approval.line",
-        "Approval Stage",
-        domain="[('config_id.approval_type', '=', 'po'),('config_id.approval_subtype','=', purchase_type)]",
+        string="Approval Stage",
+        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
         copy=False,
-        tracking=True,
-        default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'po'), ('config_id.approval_subtype', '=', 'central')],
-            order="sequence asc",
-            limit=1,
-        ),
+        tracking=True
     )
 
     framework_agreement_id = fields.Many2one('framework.agreement', string='Framework Agreement')
@@ -105,23 +107,36 @@ class PurchaseOrder(models.Model):
 
     # is_foreign = fields.Boolean(string='Foreign Purchase/Vendor', default=False, tracking=True)
     local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
-    local_currency_id = fields.Many2one(
-        'res.currency', string='Local Currency',
-        default=lambda self: self.env.company.currency_id, tracking=True
-    )
-    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
 
-    @api.onchange('local_currency', 'local_currency_id', 'foreign_currency_id')
+    # local_currency_id = fields.Many2one(
+    #     'res.currency', string='Local Currency',
+    #     default=lambda self: self.env.company.currency_id, tracking=True
+    # )
+    # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([
+                    ('config_id', '=', rec.approval_config_id.id)
+                ], limit=1).id
+
+    @api.constrains('currency_id')
+    def currency_id_need_to_change_for_foreign_currency(self):
+        self.ensure_one()
+        if self.purchase_process == 'foreign_purchase' and self.currency_id.id == self.env.company.currency_id.id:
+            raise ValidationError("Foreign Currency Can not be Company Currency!")
+
+    @api.onchange('local_currency')
     def get_local_and_foreign_currecy(self):
         for rec in self:
             if rec.purchase_process == 'local_purchase':
                 continue
             for line in rec.order_line:
                 # for local currency
-                line.price_unit = line.foreign_currency * rec.local_currency
-                line.local_currency_id = rec.local_currency_id.id
+                line.foreign_currency = line.price_unit * rec.local_currency
                 # for foreign currency
-                line.foreign_currency_id = rec.foreign_currency_id.id
 
     @api.onchange('copy_from_rfq')
     def onchange_copy_from_requisition(self):
@@ -161,6 +176,99 @@ class PurchaseOrder(models.Model):
         return po
 
     """HTML template replace with dynamic value and make table"""
+
+    @api.onchange('representative_id')
+    def _onchange_representative_id(self):
+        if self.representative_id:
+            # Set the Job Position from the employee's job_id field
+            self.representative_designation_id = self.representative_id.job_id
+
+            # Set the Department from the employee's department_id field
+            self.representative_department_id = self.representative_id.department_id
+        else:
+            # Clear the Job Position and Department if no representative is selected
+            self.representative_designation_id = False
+            self.representative_department_id = False
+
+    """HTML template replace with dynamic value and make table"""
+
+    @staticmethod
+    def _render_delivery_date_and_location_table(record):
+        """Generate the HTML table from the line_ids records."""
+        table_header = """
+                <table class="table border table-bordered text-center" border="1">
+                    <thead>
+                        <tr>
+                            <th>Lot</th>
+                            <th>Item</th>
+                            <th>Quantity</th>
+                            <th>Date</th>
+                            <th>Location</th>
+                            <th>Warehouse</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                """
+
+        table_rows = ""
+        for index, line in enumerate(record.delivery_schedule_ids, start=1):
+            row = f"""
+                    <tr>
+                        <td>{line.purchase_order_line.lot_id.lot_number}</td>
+                        <td>{line.product_id.name}</td>
+                        <td>{line.quantity}</td>
+                        <td>{line.date}</td>
+                        <td>
+                        {line.delivery_place.company_id.name}, {line.delivery_place.company_id.street}.
+                        {line.assign_person.name}, Mobile No: {line.assign_person.mobile_phone}
+                        </td>
+                        <td>
+                        {line.delivery_place.name}
+                        </td>
+                    </tr>
+                    """
+            table_rows += row
+
+        table_footer = """
+                    </tbody>
+                </table>
+                """
+        return table_header + table_rows + table_footer
+
+    @staticmethod
+    def _render_ps_table(record, table_line):
+        """Generate the HTML table from the line_ids records."""
+        if not hasattr(record, table_line):
+            return ''
+        table_header = """
+            <table class="table border table-bordered text-center" border="1">
+                <thead>
+                    <tr>
+                        <th>PS No.</th>
+                        <th>PS Amount (BDT)</th>
+                        <th>PS Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+            """
+
+        table_rows = ""
+        for index, line in enumerate(record.performance_security_ids):
+            row = f"""
+                <tr>
+                    <td>{line.ps_number}</td>
+                    <td>{line.ps_amount}</td>
+                    <td>{line.ps_date}</td>
+                </tr>
+                """
+            table_rows += row
+
+        table_footer = """
+                </tbody>
+            </table>
+            """
+        return table_header + table_rows + table_footer
+
     @api.onchange('terms_and_condition_id')
     def update_description(self):
         """Method to extract placeholders, find corresponding field values, and replace them."""
@@ -170,6 +278,9 @@ class PurchaseOrder(models.Model):
             # Find all placeholders of the form {{object.field_name}} in the template
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
 
+            # Find all table placeholders of the form {{table.line_field_name}} in the template
+            table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
+
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
                 field_value = utils.get_model_field_value(record, placeholder)
@@ -178,31 +289,105 @@ class PurchaseOrder(models.Model):
                 template_string = template_string.replace(
                     f'{{{{object.{placeholder}}}}}', str(field_value)
                 )
+            # Iterate over table placeholders and replace them with corresponding table values
+            if 'po_ps_table' in table_placeholders:
+                table_html = self._render_ps_table(record, 'performance_security_ids')
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.po_ps_table}}}}', Markup(table_html)
+                )
+
+            if 'delivery_schedule' in table_placeholders:
+                table_html = self._render_delivery_date_and_location_table(record)
+
+                template_string = template_string.replace(
+                    # here use Markup module to prevent html tag assci value
+                    f'{{{{table.delivery_schedule}}}}', Markup(table_html)
+                )
+
             # Save the rendered template to the 'rendered_template' field
             record.description = template_string
 
     """HTML template replace with dynamic value"""
 
-    @api.onchange('purchase_type')
-    def onchange_type_id(self):
-        for rec in self:
-            domain_approval_conf = [('config_id.approval_type', '=', 'po'),
-                                    ('config_id.approval_subtype', '=', rec.purchase_type)]
-            rec.stage_id = (
-                self.env["approval.line"].search(domain_approval_conf, limit=1).id
-            )
+    # @api.onchange('purchase_type')
+    # def onchange_type_id(self):
+    #     for rec in self:
+    #         domain_approval_conf = [
+    #             ('config_id.approval_type', '=', 'po'),
+    #             ('config_id.approval_subtype', '=', rec.purchase_type)
+    #         ]
+    #         rec.stage_id = (
+    #             self.env["approval.line"].search(domain_approval_conf, limit=1).id
+    #         )
+
+    # def approve_po(self):
+    #     for record in self:
+    #         # Validation: Check if there are any product lines in the requisition
+    #         if not record.order_line:
+    #             raise ValidationError(
+    #                 _("No products added to the Framework Agreement. Please add products to proceed."))
+    #
+    #         # Validation: Check if the approval config exists
+    #         approval_config = (self.env["approval.config"].search
+    #                            ([("approval_type", "=", 'po'),
+    #                             ("approval_subtype", "=", record.purchase_type)], limit=1))
+    #         if not approval_config:
+    #             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+    #
+    #         current_stage_sequence = record.stage_id.sequence
+    #
+    #         # Find the next stage based on the current stage's sequence
+    #         next_stage = self.env['approval.line'].sudo().search(
+    #             [
+    #                 ('config_id', '=', approval_config.id),
+    #                 ('sequence', '>', current_stage_sequence),
+    #             ],
+    #             order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+    #             limit=1
+    #         )
+    #
+    #         # Prepare history data
+    #         history_data = {
+    #             'action_type': 'authorized',
+    #             'po_id': record.id,
+    #             'stage_id': record.stage_id.id,
+    #             'user_id': self.env.user.id,
+    #             'date': fields.Datetime.now()
+    #         }
+    #
+    #         if next_stage and self.env.user in record.stage_id.user_ids:
+    #             # Check if the next stage is the final stage
+    #             final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
+    #
+    #             # If the next stage is the final stage, call `button_confirm` instead of just writing the state
+    #             record.write({'stage_id': next_stage.id})
+    #             record.order_line.state = 'draft'
+    #
+    #             # Create the approval history record
+    #             self.env['po.approval.history'].create(history_data)
+    #         elif next_stage and self.env.user not in next_stage.user_ids:
+    #             raise UserError("You are not allowed to approve this stage.")
+    #         elif record.state in ('draft', 'sent'):
+    #             # Call the parent class's button_confirm method if there's no next stage and it's in draft state
+    #             record.button_confirm()
+    #             self.write({'state': 'done', 'priority': '0'})
+    #
+    #             # Create the approval history record
+    #             self.env['po.approval.history'].create(history_data)
+    #         else:
+    #             # If no next stage, raise an error (this should technically not happen)
+    #             raise ValidationError(_("No Approval Remaining"))
 
     def approve_po(self):
         for record in self:
-            # Validation: Check if there are any product lines in the requisition
+            # Validation: Check if there are any product lines in the purchase order
             if not record.order_line:
-                raise ValidationError(
-                    _("No products added to the Framework Agreement. Please add products to proceed."))
+                raise ValidationError(_("No products added to the Purchase Order. Please add products to proceed."))
 
             # Validation: Check if the approval config exists
-            approval_config = (self.env["approval.config"].search
-                               ([("approval_type", "=", 'po'),
-                                ("approval_subtype", "=", record.purchase_type)], limit=1))
+            approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
@@ -228,26 +413,24 @@ class PurchaseOrder(models.Model):
             }
 
             if next_stage and self.env.user in record.stage_id.user_ids:
-                # Check if the next stage is the final stage
-                final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
-
-                # If the next stage is the final stage, call `button_confirm` instead of just writing the state
+                # Move to the next stage and update the state to 'approval_pending'
                 record.write({'stage_id': next_stage.id})
                 record.order_line.state = 'draft'
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
             elif next_stage and self.env.user not in next_stage.user_ids:
-                raise UserError("You are not allowed to approve this stage.")
+                raise UserError(_("You are not allowed to approve this stage."))
+
             elif record.state in ('draft', 'sent'):
-                # Call the parent class's button_confirm method if there's no next stage and it's in draft state
+                # Mark the purchase order as approved
                 record.button_confirm()
                 self.write({'state': 'done', 'priority': '0'})
 
                 # Create the approval history record
                 self.env['po.approval.history'].create(history_data)
             else:
-                # If no next stage, raise an error (this should technically not happen)
+                # If no next stage remains, raise an error
                 raise ValidationError(_("No Approval Remaining"))
 
     def send_back_note(self):
@@ -304,7 +487,7 @@ class PurchaseOrder(models.Model):
                     for schedule in line.delivery_schedule_ids:
                         picking_vals = {
                             'partner_id': order.partner_id.id,
-                            'picking_type_id': order.picking_type_id.id,
+                            'picking_type_id': schedule.delivery_place.in_type_id.id,
                             'location_dest_id': schedule.delivery_place.lot_stock_id.id,
                             'location_id': order.partner_id.property_stock_supplier.id,
                             # 'state':'assigned',
@@ -382,6 +565,33 @@ class PurchaseOrder(models.Model):
                 }] for schedule in rfq_schedules]
         return True
 
+    def _prepare_invoice(self):
+        """Prepare the dict of values to create the new invoice for a purchase order."""
+        self.ensure_one()
+        move_type = self._context.get('default_move_type', 'in_invoice')
+
+        # Base invoice values
+        invoice_vals = super(PurchaseOrder, self)._prepare_invoice()
+
+        # Add custom conversion rate if applicable
+        if self.local_currency > 0 and self.currency_id != self.company_id.currency_id:
+            invoice_vals['custom_conversion_rate'] = self.local_currency
+
+        return invoice_vals
+
+    # def _prepare_account_move_line(self):
+    #     """
+    #     Override to include custom conversion rate in account move line preparation.
+    #     """
+    #     self.ensure_one()
+    #     line_vals = super()._prepare_account_move_line()
+    #
+    #     # Adjust price unit with custom conversion rate
+    #     if self.order_id.local_currency > 0:
+    #         line_vals['price_unit'] = line_vals['price_unit'] * self.order_id.local_currency
+    #
+    #     return line_vals
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'
@@ -422,20 +632,34 @@ class PurchaseOrderLine(models.Model):
         store=True
     )
 
-    local_currency_id = fields.Many2one('res.currency', string='Local Currency')
-    foreign_currency = fields.Float(string='Unit Rate(Foreign)', default=0.0)
-    foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
-    foreign_price_subtotal = fields.Float(string='Subtotal(Foreign)', default=0.0)
+    foreign_currency = fields.Float(string='Unit Rate(Local)', default=0.0, compute='compute_foreign_currency',
+                                    store=True)
+    # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency')
+    foreign_price_subtotal = fields.Float(string='Subtotal(Local)', default=0.0, compute='compute_foreign_currency')
+
+    @api.depends('price_unit', 'order_id.currency_id', 'order_id.purchase_process', 'order_id.local_currency',
+                 'product_qty')
+    def compute_foreign_currency(self):
+        for line in self:
+            if line.order_id.purchase_process == 'foreign_purchase':
+                line.foreign_currency = line.price_unit * line.order_id.local_currency
+                line.foreign_price_subtotal = line.foreign_currency * line.product_qty
+            else:
+                line.foreign_currency = line.price_unit * line.order_id.local_currency
+                line.foreign_price_subtotal = 0
+
+    @api.onchange('price_unit')
+    def _compute_price_unit(self):
+        for rec in self:
+            if rec.order_id.purchase_process == 'local_purchase':
+                continue
+            rec.foreign_currency = rec.order_id.local_currency * rec.price_unit
 
     @api.onchange('framework_agreement_line_id', 'product_id')
     def _onchange_fw_line_id(self):
         for rec in self:
-            if rec.framework_agreement_line_id:
-                rec.price_unit = rec.framework_agreement_line_id.price_unit
-
-                rec.local_currency_id = rec.framework_agreement_line_id.local_price_unit_currency_id.id
-                rec.foreign_currency = rec.framework_agreement_line_id.foreign_price_unit
-                rec.foreign_currency_id = rec.framework_agreement_line_id.foreign_price_unit_currency_id.id
+            if fa_line := rec.framework_agreement_line_id:
+                rec.price_unit = fa_line.foreign_price_unit if fa_line.fp_id.has_foreign else fa_line.price_unit
 
     @api.onchange('product_id')
     def onchange_product_id(self):
@@ -687,3 +911,193 @@ class PurchaseDeliverySchedule(models.Model):
                 'default_po_receive_date': self.date,
             },
         }
+
+
+class CurrencyRateInherited(models.Model):
+    _inherit = 'res.currency'
+
+    def _convert(self, from_amount, to_currency, company=None, date=None,
+                 round=True):  # noqa: A002 builtin-argument-shadowing
+        res = super()._convert(from_amount, to_currency, company=company, date=date, round=round)
+
+        if self.env.context.get('active_model', None) == 'purchase.order':
+            po = self.env['purchase.order'].browse(self.env.context.get('active_id', None))
+
+            if from_amount:
+                if to_currency.id == po.company_id.currency_id.id:
+                    to_amount = from_amount * po.local_currency
+
+                    res = to_currency.round(to_amount) if round else to_amount
+            else:
+                return 0.0
+
+                # apply rounding
+
+        return res
+
+
+class AccountPaymentRegisterInherit(models.TransientModel):
+    _inherit = 'account.payment.register'
+
+    custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
+
+    @api.model
+    def default_get(self, fields):
+        res = super(AccountPaymentRegisterInherit, self).default_get(fields)
+        if 'line_ids' in res:
+            # Fetch the account move from the context using `line_ids`
+            lines = self.env['account.move.line'].browse(res['line_ids'][0][2])
+            moves = lines.mapped('move_id')
+            in_invoice_move = moves.filtered(lambda m: m.move_type == 'in_invoice')
+            if in_invoice_move and in_invoice_move.custom_conversion_rate:
+                res['custom_conversion_rate'] = in_invoice_move.custom_conversion_rate
+        return res
+
+
+    def _create_payments(self):
+        """
+        Override to pass the custom_conversion_rate to account.payment.
+        """
+        payments = super(AccountPaymentRegisterInherit, self)._create_payments()
+
+        # Update the custom_currency_rate on payments
+        for payment in payments:
+            if self.custom_conversion_rate and self.custom_conversion_rate != 1.0:
+                payment.custom_currency_rate = self.custom_conversion_rate
+
+        return payments
+
+    def _apply_custom_conversion_rate(self, payment_vals):
+        """
+        Adjust payment values based on custom conversion rate for foreign currency transactions.
+        """
+        self.ensure_one()
+
+        # Get the adjusted amount using the custom conversion rate
+        adjusted_amount = self.source_amount_currency * self.custom_conversion_rate
+
+        # Update the payment values
+        payment_vals.update({
+            'amount': adjusted_amount,
+            'custom_conversion_rate': self.custom_conversion_rate,
+        })
+
+        # Create a journal entry to account for the currency adjustment
+        self._create_conversion_rate_journal_entry(adjusted_amount, payment_vals)
+
+    def _create_conversion_rate_journal_entry(self, adjusted_amount, payment_vals):
+        """
+        Create a journal entry to account for the custom conversion rate adjustment.
+        """
+        self.ensure_one()
+
+        # Calculate the difference due to the custom conversion rate
+        original_amount = self.source_amount_currency
+        rate_difference = adjusted_amount - original_amount
+
+        if not rate_difference:
+            return
+
+        def _create_payment_vals_from_wizard(self, batch_result):
+            """
+            Override the method to include custom_conversion_rate in the payment values.
+            """
+            payment_vals = super(AccountPaymentRegisterInherit, self)._create_payment_vals_from_wizard(batch_result)
+
+            # Apply custom conversion rate if set
+            if self.custom_conversion_rate != 1.0 and self.currency_id != self.company_currency_id:
+                # Adjust the amount using the custom conversion rate
+                adjusted_amount = self.amount * self.custom_conversion_rate
+
+                # Update the payment values with the adjusted amount and custom conversion rate
+                payment_vals.update({
+                    'amount': adjusted_amount,
+                    'custom_currency_rate': self.custom_conversion_rate,
+                })
+
+            return payment_vals
+
+
+class AccountPaymentInherit(models.Model):
+    _inherit = 'account.payment'
+
+    custom_currency_rate = fields.Float(string="Custom Conversion Rate", default=1.0)
+
+    def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
+        """
+        Override the method to apply custom logic after calling the super method.
+        """
+        self.ensure_one()
+
+        # Call the super method
+        line_vals_list = super(AccountPaymentInherit, self)._prepare_move_line_default_vals(write_off_line_vals,
+                                                                                            force_balance)
+        account_move_line_id = self.env.context.get('active_id',)
+        if not account_move_line_id:
+            return line_vals_list
+
+
+        account_move_obj = self.env['account.move'].browse(account_move_line_id)
+        # account_move = account_move_line_obj
+
+        for line_vals in line_vals_list:
+            if account_move_obj.move_type =='in_invoice' and account_move_obj.line_ids.purchase_line_id.order_id.purchase_process =='foreign_purchase':
+
+                if account_move_obj.custom_conversion_rate != 1.0 and self.currency_id != self.company_id.currency_id:
+                    if (abs(line_vals['amount_currency']) not in [0.0,line_vals['debit']] and abs(line_vals['amount_currency']) not in [0.0,line_vals['credit']] ):
+                        if line_vals['debit'] > 0.0:
+                            line_vals['debit'] = abs(line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
+                        if line_vals['credit'] > 0.0:
+                            line_vals['credit'] = abs(line_vals['amount_currency']) * account_move_obj.custom_conversion_rate
+                    else:
+                        line_vals['debit'] *=  account_move_obj.custom_conversion_rate #line_vals['debit'] = line_vals['debit']*account_move_obj.custom_conversion_rate
+                        line_vals['credit'] *=  account_move_obj.custom_conversion_rate
+
+        return line_vals_list
+
+    # move.purchase_order_count = len(move.line_ids.purchase_line_id.order_id)
+
+    # def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
+    #     """
+    #     Override the method to apply custom currency rate logic.
+    #     """
+    #     self.ensure_one()
+    #
+    #     # Call the original method to get default move line values
+    #     line_vals_list = super(AccountPaymentInherit, self)._prepare_move_line_default_vals(write_off_line_vals,
+    #                                                                                         force_balance)
+    #
+    #     # Get the active account move ID from the context
+    #     account_move_id = self.env.context.get('active_id')
+    #     if not account_move_id:
+    #         return line_vals_list
+    #
+    #     # Fetch the account.move record
+    #     account_move_obj = self.env['account.move'].browse(account_move_id)
+    #
+    #     # Check if the custom conversion rate is set
+    #     custom_rate = account_move_obj.custom_conversion_rate or 1.0
+    #
+    #     # Fetch the inverse_company_rate from the currency's rate_ids
+    #     inverse_company_rate = 1.0  # Default value if not found
+    #     if self.currency_id and self.currency_id.rate_ids:
+    #         # Assuming you want the latest rate record
+    #         latest_rate = self.currency_id.rate_ids.sorted('name', reverse=True)[:1]
+    #         if latest_rate:
+    #             inverse_company_rate = latest_rate.inverse_company_rate or 1.0
+    #
+    #     # Apply custom conversion rate logic if necessary
+    #     for line_vals in line_vals_list:
+    #         if self.currency_id != self.company_id.currency_id:  # Only apply for foreign currencies
+    #             # Check if inverse_company_rate should be used
+    #             if inverse_company_rate != 1.0:
+    #                 # Apply the custom conversion rate using the inverse_company_rate
+    #                 line_vals['debit'] *= custom_rate / inverse_company_rate
+    #                 line_vals['credit'] *= custom_rate / inverse_company_rate
+    #             else:
+    #                 # Apply only the custom conversion rate
+    #                 line_vals['debit'] *= custom_rate
+    #                 line_vals['credit'] *= custom_rate
+    #
+    #     return line_vals_list
+

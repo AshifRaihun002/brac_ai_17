@@ -33,7 +33,7 @@ class SalesTargetWizard(models.TransientModel):
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center')
     remarks = fields.Char(string="Remarks")
     report_type = fields.Selection(
-        [('aisp', 'AISP Report'), ('asc', 'ASC Report')],
+        [('aisp', 'AISP Report'), ('asc', 'ASC Report'), ('product', 'Product Report')],
         string="Report Type",
         required=True,
         help="Select the type of report to generate"
@@ -143,7 +143,7 @@ class SalesTargetWizard(models.TransientModel):
         # Iterate over each sale order and sum up quantities where product type == 'is_eligible_jss'
         for order in sale_orders:
             for line in order.order_line:
-                if product_id == line.product_id.id:
+                if product_id == line.product_id.product_tmpl_id.id:
                     if line.product_id.is_eligible_jss:
                         total_achieved_quantity += line.product_uom_qty
 
@@ -391,6 +391,82 @@ class SalesTargetWizard(models.TransientModel):
                     for line in asc_data[zone_name][region_name]:
                         results.append(line)
 
+        elif self.report_type == 'product':
+            product_data = {}
+            sl_no = 1
+
+            for sales_target in sales_target_model.search(domain):
+                asc_name = sales_target.asc_id.name
+                roadmap = sales_target.asc_id.roadmap_id
+                zone_name = sales_target.asc_id.zone_id.name if sales_target.asc_id.zone_id else 'No Zone'
+                region_name = sales_target.asc_id.region_id.name if sales_target.asc_id.region_id else 'No Region'
+
+                if zone_name not in product_data:
+                    product_data[zone_name] = {}
+
+                if region_name not in product_data[zone_name]:
+                    product_data[zone_name][region_name] = {}
+                # month_records = {}
+
+                for line in sales_target.product_sales_target_line_ids:
+                    product_name = line.product_id.name
+                    if product_name not in product_data[zone_name][region_name]:
+                        # Initialize the product data structure
+                        product_data[zone_name][region_name][product_name] = {
+                            'sl_no': sl_no,
+                            'zone': zone_name,
+                            'region': region_name,
+                            'asc_name': asc_name,
+                            'product': product_name,
+                            'remarks': self.remarks or '',
+                            'total_target': 0,
+                            'total_achieve': 0,
+                            'cumulative_percentage': 0,
+                        }
+                        # Initialize monthly data
+                        for i in range(len(selected_months_numbers)):
+                            month_name = calendar.month_name[selected_months_numbers[i]].lower()
+                            product_data[zone_name][region_name][product_name][f'{month_name}_target'] = 0
+                            product_data[zone_name][region_name][product_name][f'{month_name}_achieve'] = 0
+                            product_data[zone_name][region_name][product_name][f'{month_name}_percentage'] = 0
+
+                    # Populate the product data with sales target and achievement
+                    month_name = calendar.month_name[int(line.month)].lower()
+                    if int(line.month) in selected_months_numbers:
+                        if self.asc_type == 'monthly':
+                            target_value = line.target_value
+                            achieved_value = line.target_achieved
+
+                            product_data[zone_name][region_name][product_name][f'{month_name}_target'] += target_value
+                            product_data[zone_name][region_name][product_name][
+                                f'{month_name}_achieve'] += achieved_value
+                            product_data[zone_name][region_name][product_name][f'{month_name}_percentage'] = (
+                                achieved_value / target_value * 100 if target_value else 0
+                            )
+
+                            # Update totals
+                            product_data[zone_name][region_name][product_name]['total_target'] += target_value
+                            product_data[zone_name][region_name][product_name]['total_achieve'] += achieved_value
+                            product_data[zone_name][region_name][product_name]['cumulative_percentage'] = (
+                                product_data[zone_name][region_name][product_name]['total_achieve']
+                                / product_data[zone_name][region_name][product_name]['total_target'] * 100
+                                if product_data[zone_name][region_name][product_name]['total_target']
+                                else 0
+                            )
+
+                        else:
+                            raise ValidationError(f"Product wise weekly sales targets vs achievements are not created for the following: {self.asc_type}")
+
+
+                sl_no += 1  # Increment serial number for each product
+
+                # Convert the grouped data into a sorted list format
+                for zone_name in sorted(product_data.keys()):
+                    for region_name in sorted(product_data[zone_name].keys()):
+                        for product_name, product_info in product_data[zone_name][region_name].items():
+                            results.append(product_info)
+
+
         # Pass selected months as part of the data for dynamic headers
         return {
             'doc_ids': self.env.context.get('active_ids'),
@@ -413,6 +489,11 @@ class SalesTargetWizard(models.TransientModel):
 
         elif self.report_type == 'aisp' and self.asc_type != 'weekly':
             report = self.env.ref("sales_target.action_report_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": report_type})
+            return report.report_action(self)
+
+        elif self.report_type == 'product' and self.asc_type != 'weekly':
+            report = self.env.ref("sales_target.action_product_report_brac_target_achievement_wizard")
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
@@ -452,6 +533,14 @@ class SalesTargetWizard(models.TransientModel):
             # return report.report_action(self, data=data)
             return report.report_action(self)
 
+        elif self.report_type == 'product' and self.asc_type == 'monthly':
+            report = self.env.ref("sales_target.action_product_report_brac_target_achievement_wizard")
+            report.sudo().write({"report_type": "qweb-pdf"})
+
+            # data = self.action_fetch_data()
+            # return report.report_action(self, data=data)
+            return report.report_action(self)
+
         elif self.report_type == 'aisp' and self.asc_type == 'weekly':
             report = self.env.ref("sales_target.action_report_aisp_brac_weekly_target_achievement_wizard")
             report.sudo().write({"report_type": "qweb-pdf"})
@@ -482,6 +571,14 @@ class SalesTargetWizard(models.TransientModel):
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
             return action
+
+        elif self.report_type == 'product' and self.asc_type == 'monthly':
+            report = self.env.ref("sales_target.asc_product_target_achieve_report_excel_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
+
 
         # aisp-weekly: not implemented (hence commented)
         # elif self.report_type == 'aisp' and self.asc_type == 'weekly':

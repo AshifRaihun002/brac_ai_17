@@ -1,5 +1,5 @@
 import re
-from datetime import datetime
+from datetime import datetime, date
 from markupsafe import Markup
 
 from odoo import api, fields, models, _
@@ -12,6 +12,7 @@ class FrameworkAgreement(models.Model):
     _name = 'framework.agreement'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Framework Agreement Method'
+    _order = 'id desc'
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, readonly=True, default='/')
     purchaser_name = fields.Char(string='Purchaser Name', default='BRAC AI')
@@ -118,7 +119,7 @@ class FrameworkAgreement(models.Model):
     payment_term = fields.Html(string='Payment Term', store=True)
     payment_submit_place = fields.Char(
         string='Payment Submit Place',
-        default='Brac at 66, bir uttom A K Khandorkar Road, Mohakhalid Dhaka 1212'
+        default='BRAC at 66, Bir Uttom A K Khandorkar Road, Mohakhalid Dhaka 1212'
     )
     payment_validity = fields.Integer(string='Payment Validity(days)', store=True)
     warranty = fields.Text(string='Warranty', translate=True)
@@ -138,6 +139,19 @@ class FrameworkAgreement(models.Model):
         compute='_compute_is_user_approver'
     )
     is_review = fields.Boolean(string='Is Review', default=False)
+    local_currency = fields.Float(string="Conversion Rate", default=0.0, tracking=True)
+    has_foreign = fields.Boolean(string='Has Foreign Currency', default=False)
+
+    @api.onchange('end_date')
+    def onchange_end_date(self):
+        """This function will be used for Update `end_date` in Review state.
+        Note:: End Date replace with after current date.
+        """
+        for rec in self:
+            today = date.today()
+            new_end_date = rec.end_date
+            if new_end_date and (not new_end_date > today):
+                raise ValidationError(_("Please select End date after {0} Date!".format(today)))
 
     def action_get_po(self):
         self.ensure_one()
@@ -187,6 +201,8 @@ class FrameworkAgreement(models.Model):
                 'default_partner_id': self.vendor_name.id,
                 'default_procurement_method': self.rfq_id.procurement_method,
                 'default_rfq_id': self.rfq_id.id,
+                'default_purchase_process': 'foreign_purchase' if self.has_foreign else 'local_purchase',
+                'default_local_currency': self.local_currency if self.has_foreign else 0.0,
                 'default_framework_agreement_id': self.id,
                 'default_order_line': [(0, 0, {
                     'framework_agreement_id': self.id,
@@ -197,10 +213,9 @@ class FrameworkAgreement(models.Model):
                     # 'specification': line.specification,
                     'product_qty': line.product_uom_qty - line.total_po_qty,
                     'product_uom': line.uom_id.id,
-                    'price_unit': line.price_unit,
-                    'local_currency_id': line.local_price_unit_currency_id.id,
+                    'price_unit': line.foreign_price_unit if self.has_foreign else line.price_unit,
+                    # 'local_currency_id': line.local_price_unit_currency_id.id,
                     'foreign_currency': line.foreign_price_unit,
-                    'foreign_currency_id': line.foreign_price_unit_currency_id.id,
                     'foreign_price_subtotal': line.foreign_price_subtotal,
                     'name': line.specification,
                 }) for line in self.line_ids],
@@ -496,6 +511,7 @@ class FrameworkAgreementLine(models.Model):
     )
     purchase_order_line_ids = fields.One2many('purchase.order.line', 'framework_agreement_line_id')
     total_po_qty = fields.Float(string='PO Quantity', compute='compute_total_po_qty', store=True)
+    has_foreign = fields.Boolean(string='Foreign Currency', default=False)
 
     def unlink(self):
         for record in self:

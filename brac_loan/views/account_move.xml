@@ -8,7 +8,7 @@
             <field name="arch" type="xml">
 
                 <xpath expr="//notebook/page[@id='aml_tab']" position="after">
-                    <page id="installment_tab" string="Installment" invisible="move_type != 'out_invoice'">
+                    <page id="installment_tab" string="Installment" invisible="move_type != 'out_invoice' or not loan_id">
                         <group>
                             <group>
                                 <field name="loan_id"/>
@@ -30,7 +30,7 @@
                                 <field name="payment_date"/>
                                 <field name="amount"/>
                                 <field name="status"/>
-                                <button name="pay" string="Pay" class="oe_highlight" invisible="status == 'paid'" type="object"/>
+                                <button name="pay" string="Pay" class="oe_highlight" invisible="status == 'paid'" type="object" context="{'dont_redirect_to_payments': True}"/>
                             </tree>
                         </field>
                     </page>

@@ -16,12 +16,15 @@ class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'
 
-    asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
-    asc_count = fields.Integer('ASC Count', compute='_compute_asc_count')
+    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers')
+    asc_count = fields.Integer('ASC Count', compute='_compute_asc')
 
     @api.depends('asc_ids')
-    def _compute_asc_count(self):
+    def _compute_asc(self):
+        asc_sudo = self.env['misl.area.sales.center'].sudo()
         for rec in self:
+            ascs = asc_sudo.search([('roadmap_id', '=', rec.id)])
+            rec.asc_ids = ascs.ids
             rec.asc_count = len(rec.asc_ids.ids)
 
     # asm_ids = fields.One2many('hr.employee', 'roadmap_id', string='ASMs', compute='_compute_asm_ids', store=True)
@@ -251,6 +254,18 @@ class AreaSalesCenter(models.Model):
         asc.warehouse_id = warehouse.id
 
         return asc
+
+    def action_open_stock_quant(self):
+        self.ensure_one()
+        return {
+            'name': 'Current Stock',
+            'type': 'ir.actions.act_window',
+            'res_model': 'stock.quant',
+            'view_mode': 'tree',
+            'view_id': self.env.ref('stock.view_stock_quant_tree').id,
+            'domain': [('location_id', 'child_of', self.warehouse_id.lot_stock_id.id)],
+            'context': {'search_default_productgroup': 1, 'create': False, 'edit': False, 'delete': False},
+        }
 
     @api.depends('warehouse_id')
     def _compute_semen_container(self):

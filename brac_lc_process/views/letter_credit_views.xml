@@ -38,11 +38,11 @@
 <!--                    <button name="action_new_po" type="object" string="New Quotation" class="oe_highlight"-->
 <!--                            state="confirm" groups="brac_lc_process.group_lc_user" invisible="state !='confirm'"/>-->
                     <button name="action_done" type="object" string="L/C Done" class="oe_highlight" state="approve"
-                            invisible="state =='done'"
+                            invisible="state in ('done','cancel')"
                             groups="brac_lc_process.group_lc_manager"/>
                     <button name="action_cancel" type="object" string="Cancel" class="btn btn-danger"
                             confirm="This will cancel all related Purchase Order. Do you still want to proceed?"
-                            state="confirm,done" groups="brac_lc_process.group_lc_manager"/>
+                            state="confirm,done" groups="brac_lc_process.group_lc_manager" invisible="state in ('done','cancel')"/>
                     <button string="Receive Products" name="action_view_picking" type="object" class="oe_highlight"
                             groups="stock.group_stock_user"
                             invisible="state != 'done' and 'picking_done_count' !=0"/>
@@ -118,24 +118,24 @@
                         <group readonly="state!='draft'">
                             <field name="requisition_id" options="{'no_create': True}" readonly="1" force_save="1" widget="many2many_tags"/>
                             <field name="po_id" optional="{'no_create': True}" readonly="1" force_save="1"/>
-                            <field name="lc_number" readonly="state in ('draft','confirm','done')" />
+                            <field name="lc_number" readonly="state in ('done')" />
                             <field name="advise_bank"/>
-                            <field name="company_id" readonly="state!='draft'"/>
-                            <field name="issue_bank" readonly="state!='draft'"/>
-                            <field name="port_land" readonly="state!='draft'"/>
-                            <field name="port_destination" readonly="state!='draft'"/>
-                            <field name="proforma_invoice" readonly="state!='draft'"/>
-                            <field name="customer_invoice" readonly="state!='draft'"/>
+                            <field name="company_id" readonly="state in ('done')"/>
+                            <field name="issue_bank" readonly="state in ('done')"/>
+                            <field name="port_land" readonly="state in ('done')"/>
+                            <field name="port_destination" readonly="state in ('done')"/>
+                            <field name="proforma_invoice" readonly="state in ('done')"/>
+                            <field name="customer_invoice" readonly="state in ('done')"/>
                         </group>
                         <group readonly="state!='draft'">
                             <field name="user_id" domain="[('share', '=', False)]" options="{'no_create': True}" readonly="state!='draft'"/>
                             <field name="partner_id" widget="res_partner_many2one" readonly="state!='draft'"/>
                             <field name="related_partner_id" domain="[('is_vendor', '=', 1)]" readonly="state!='draft'"/>
-                            <field name="opening_date" readonly="state!='draft'"/>
-                            <field name="last_shipment_date" readonly="state!='draft'"/>
-                            <field name="expire_date" readonly="state!='draft'"/>
-                            <field name="schedule_date" readonly="state!='draft'"/>
-                            <field name="origin" readonly="state!='draft'"/>
+                            <field name="opening_date" readonly="state in ('done')"/>
+                            <field name="last_shipment_date" readonly="state in ('done')"/>
+                            <field name="expire_date" readonly="state in ('done')"/>
+                            <field name="schedule_date" readonly="state in ('done')"/>
+                            <field name="origin" readonly="state in ('done')"/>
                             <field name="warehouse_id" options="{'no_create': True}" readonly="state!='draft'"/>
                             <field name="company_id" groups="base.group_multi_company"
                                    options="{'no_create': True}" readonly="state!='draft'"/>

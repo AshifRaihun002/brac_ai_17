@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class NameApproval(models.Model):
@@ -50,6 +50,8 @@ class NameApproval(models.Model):
             self.approval_stage_id = next_stage.id
             self._log_approval_history(current_stage, next_stage)
         elif next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             self.is_approved = True
@@ -104,3 +106,12 @@ class NameApprovalLine(models.Model):
     name = fields.Char(string="Proposed Name", required=True, help="Name to be proposed for approval")
     select = fields.Boolean(string="Select", help="Select this name for approval")
     approval_id = fields.Many2one('name.approval', string="Approval Reference")
+
+    @api.constrains('name', 'approval_id')
+    def _check_unique_name(self):
+        for record in self:
+            if self.search_count([('name', '=', record.name), ('approval_id', '=', record.approval_id.id)]) > 1:
+                raise ValidationError(
+                    _("The proposed name '%s' already exists for this approval!") % record.name)
+
+

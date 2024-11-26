@@ -10,7 +10,7 @@ class InheritASC(models.Model):
     _inherit = 'misl.area.sales.center'
 
     aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
-    number_of_AISP = fields.Integer(string='Number of total AISP', compute='_calculated_aisp_covered')
+    number_of_AISP = fields.Integer(string='Number of Total AISP', compute='_calculated_aisp_covered')
     number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
     number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
 
@@ -32,9 +32,8 @@ class InheritASC(models.Model):
 class AISP(models.Model):
     _inherit = 'res.partner'
     _description = 'Artificial Insemination Service Provider (AISP)'
-    _sql_constraints = [
-        ('aisp_id_unique', 'unique(aisp_id)', 'AISP ID must be unique.')
-    ]
+
+    country_id = fields.Many2one(default=lambda self: self.env['res.country'].search([('code', '=', 'BD')], limit=1))
     aisp_id = fields.Char(string='AISP ID', required=True, default='New', copy=False)
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
@@ -88,8 +87,11 @@ class AISP(models.Model):
     whatsapp_number = fields.Char(string='WhatsApp Number', copy=False)
     nominee_name = fields.Char(string='1st Nominee Name', copy=False)
     nominee_nid = fields.Char(string='1st Nominee NID', copy=False)
-    nominee_nid_attachment = fields.Binary(string='1st Nominee NID Attachment', copy=False)
-    nominee_relation = fields.Char(string='1st Nominee relation', copy=False)
+    nominee_nid_attachment = fields.Binary(string='1st Nominee NID/BRC Attachment', copy=False)
+    nominee_relation = fields.Selection(
+        [('mother', 'Mother'), ('father', 'Father'), ('husband', 'Husband'), ('wife', 'Wife'), ('son', 'Son'),
+         ('daughter', 'Daughter'), ('sister', 'Sister'), ('brother', 'Brother'), ('other', 'Other')],
+        string='1st Nominee Relation', copy=False)
     nominee_pic = fields.Binary(string='1st Nominee Picture', copy=False)
     nominee_share = fields.Integer(string='1st Nominee Share', copy=False)
 
@@ -101,8 +103,11 @@ class AISP(models.Model):
 
     nominee1_name = fields.Char(string='2nd Nominee Name', copy=False)
     nominee1_nid = fields.Char(string='2nd Nominee NID', copy=False)
-    nominee1_nid_attachment = fields.Binary(string='2nd Nominee NID Attachment', copy=False)
-    nominee1_relation = fields.Char(string='2nd Nominee relation', copy=False)
+    nominee1_nid_attachment = fields.Binary(string='2nd Nominee NID/BRC Attachment', copy=False)
+    nominee1_relation = fields.Selection(
+        [('mother', 'Mother'), ('father', 'Father'), ('husband', 'Husband'), ('wife', 'Wife'), ('son', 'Son'),
+         ('daughter', 'Daughter'), ('sister', 'Sister'), ('brother', 'Brother'), ('other', 'Other')],
+        string='2nd Nominee Relation', copy=False)
     nominee1_pic = fields.Binary(string='2nd Nominee Picture', copy=False)
     nominee1_share = fields.Integer(string='2nd Nominee Share', compute='_compute_nominee_share', readonly=True,
                                     copy=False)
@@ -478,10 +483,14 @@ class AISP(models.Model):
     def _compute_intern_duration(self):
         for rec in self:
             if rec.internship_date_from and rec.internship_date_to:
-                training_duration = (rec.internship_date_to - rec.internship_date_from).days
+                training_duration = (rec.internship_date_to - rec.internship_date_from).days % 30
                 training_duration_month = (rec.internship_date_to - rec.internship_date_from).days // 30
-                rec.internship_duration = str(training_duration) + ' Days' + ', ' + str(
-                    training_duration_month) + ' Months'
+                if training_duration_month == 1:
+                    rec.internship_duration = str(training_duration_month) + ' Month' + ', ' + str(
+                        training_duration) + ' Days'
+                else:
+                    rec.internship_duration = str(training_duration_month) + ' Months' + ', ' + str(
+                        training_duration) + ' Days'
             else:
                 rec.internship_duration = 'N/A'
 
@@ -489,10 +498,14 @@ class AISP(models.Model):
     def _compute_duration(self):
         for rec in self:
             if rec.training_date_from and rec.training_date_to:
-                training_duration = (rec.training_date_to - rec.training_date_from).days
+                training_duration = (rec.training_date_to - rec.training_date_from).days % 30
                 training_duration_month = (rec.training_date_to - rec.training_date_from).days // 30
-                rec.training_duration = str(training_duration) + ' Days' + ', ' + str(
-                    training_duration_month) + ' Months'
+                if training_duration_month == 1:
+                    rec.training_duration = str(training_duration_month) + ' Month' + ', ' + str(
+                        training_duration) + ' Days'
+                else:
+                    rec.training_duration = str(training_duration_month) + ' Months' + ', ' + str(
+                        training_duration) + ' Days'
             else:
                 rec.training_duration = 'N/A'
 
