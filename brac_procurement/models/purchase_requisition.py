@@ -694,8 +694,12 @@ class PurchaseRequisition(models.Model):
             raise ValidationError(
                 _('You cannot create a Procurement Process for a requisition that is not in the "Done" state.')
             )
-        if len(self.process_ids) > 0:
-            raise ValidationError(_("Requisition already created for this Procurement Process."))
+        if self.process_ids:
+            # Ensure that all existing processes are in the "cancel" state
+            if any(process.state != 'cancel' for process in self.process_ids):
+                raise ValidationError(
+                    _('A Procurement Process already exists for this requisition and is not canceled. You cannot create a new one.')
+                )
 
         # Reference to the form view for the procurement process
         res = self.env.ref('brac_procurement.view_procurement_process_form')

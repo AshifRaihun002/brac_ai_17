@@ -33,7 +33,7 @@
                         <button string="RFQ-Generate" name="action_generate_rfq" type="object" class="oe_highlight"
                                 invisible="state != 'confirm' or (procurement_method == 'dp-ss' and not ssdp_id) or procurement_method == 'direct_purchase'" groups="brac_procurement.group_rfq_request"/>
                         <button string="Cancel"
-                                invisible="state in ('done', 'cancel') or po_id !=False"
+                                invisible="state in ('done', 'cancel','confirm') or po_id !=False"
                                 name="action_approval_cancel"
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_procurement_process_manager"/>
