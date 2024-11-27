@@ -213,3 +213,22 @@ class BracOrder(models.Model):
             rec._apply_promotion()
 
         return super().action_confirm()
+
+    def _check_stock_availability(self):
+        """Checks stock availability for the sale order."""
+        for order in self:
+            for line in order.order_line:
+                if line.product_id.type == 'product':  # Only check stockable products
+                    available_qty = line.product_id.with_context(
+                        warehouse=order.warehouse_id.id
+                    ).qty_available
+                    if line.product_uom_qty > available_qty:
+                        raise ValidationError(_(
+                            "Not enough stock available for product '%s'. "
+                            "Available: %s, Required: %s."
+                        ) % (line.product_id.name, available_qty, line.product_uom_qty))
+
+    def _create_invoices(self, grouped=False, final=False):
+        """Override to check stock before creating invoices."""
+        self._check_stock_availability()  # Validate stock before generating invoice
+        return super(BracOrder, self)._create_invoices(grouped=grouped, final=final)
