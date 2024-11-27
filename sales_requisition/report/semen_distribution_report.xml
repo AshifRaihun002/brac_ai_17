@@ -1,5 +1,59 @@
 <odoo>
     <template id="report_distribution_template">
+        <t t-call="web.html_container">
+            <t t-foreach="report_data" t-as="doc">
+                <h2>Road Name:
+                    <t t-esc="doc['roadmap_name']"/>
+                </h2>
+                <table class="table table-bordered" style="font-size: 11px;">
+                    <thead>
+                        <tr>
+                            <th>Breed &amp; Blood Level</th>
+                            <th>Straw Product Name</th>
+                            <th>Opening Stock</th>
+                            <th>Received from Lab</th>
+                             <th>Distribution (DA)</th>
+                            <th>Distribution (BBS)</th>
+                            <th>QC Test</th>
+                            <th>NCP</th>
+
+                            <th>Closing Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="doc['breeds']" t-as="breed">
+                            <t t-set="rowspan" t-value="len(breed['straw_products'])"/>
+                            <tr>
+                                <td t-esc="breed['breed_name']" t-att-rowspan="rowspan"/>
+                                <td t-esc="breed['straw_products'][0]['straw_product_name'] or 'N/A'"/>
+                                <td t-esc="breed['straw_products'][0]['opening_stock']"/>
+                                <td t-esc="breed['straw_products'][0]['received_from_lab']"/>
+
+                                <td t-esc="breed['straw_products'][0]['distribution_da']"/>
+                                <td t-esc="breed['straw_products'][0]['distribution_bbs']"/>
+                                <td t-esc="breed['straw_products'][0]['qc_test']"/>
+                                <td t-esc="breed['straw_products'][0]['ncp']"/>
+                                <td t-esc="breed['straw_products'][0]['closing_stock']"/>
+                            </tr>
+                            <t t-foreach="breed['straw_products']" t-as="product">
+                                <tr>
+                                    <td t-esc="product['straw_product_name'] or 'N/A'"/>
+                                    <td t-esc="product['opening_stock']"/>
+                                    <td t-esc="product['received_from_lab']"/>
+
+                                    <td t-esc="product['distribution_da']"/>
+                                    <td t-esc="product['distribution_bbs']"/>
+                                    <td t-esc="product['qc_test']"/>
+                                    <td t-esc="product['ncp']"/>
+                                    <td t-esc="product['closing_stock']"/>
+                                </tr>
+                            </t>
+                        </t>
+                    </tbody>
+                </table>
+                <br/>
+            </t>
+        </t>
 
     </template>
 
