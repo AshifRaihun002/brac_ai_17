@@ -36,6 +36,7 @@
         'wizard/purchase_register_report_wizard.xml',
         'wizard/review_wizard_view.xml',
         'wizard/stock_pending_report_wizard.xml',
+        'wizard/po_and_supplier_materials_received_info.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',
