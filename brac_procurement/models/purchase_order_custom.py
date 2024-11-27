@@ -3,6 +3,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError, UserError
+from datetime import date, datetime, timedelta
 
 from ..utils import utils
 
@@ -217,7 +218,7 @@ class PurchaseOrder(models.Model):
                         <td>{line.purchase_order_line.lot_id.lot_number}</td>
                         <td>{line.product_id.name}</td>
                         <td>{line.quantity}</td>
-                        <td>{line.date}</td>
+                        <td>{line.date+timedelta(hours=6)}</td>
                         <td>
                         {line.delivery_place.company_id.name}, {line.delivery_place.partner_id.street}.
                         {line.assign_person.name}, Mobile No.: {line.assign_person.mobile_phone}
