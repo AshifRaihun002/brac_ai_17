@@ -22,7 +22,7 @@
                             groups="comparative_statement.group_qo_request"/>
                     <button string="PO Generate" name="po_generate" type="object"
                             class="oe_hightlight btn btn-primary"
-                            invisible="state not in ('done') or po_count > 0 or procurement_method=='framework_purchase'"
+                            invisible="state not in ('done') or procurement_method=='framework_purchase'"
                             groups="comparative_statement.group_qo_manager"/>
                     <button string="Create FA" name="create_fa" type="object"
                             class="oe_hightlight btn btn-primary"
@@ -87,7 +87,7 @@
                                     <field name="product_id" readonly="1" force_save="1"/>
                                     <field name="specification" readonly="1" force_save="1"/>
                                     <field name="vendor_specification" optional="hide"/>
-                                    <field name="product_qty" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>
+                                    <field name="product_qty" readonly="1" force_save="1"/>
                                     <field name="unit_of_measure" readonly="1" force_save="1"/>
                                     <field name="price_unit" readonly="parent.state in ('done', 'cancel') or parent.purchase_process != 'local_purchase'" force_save="1"/>
                                     <field name="local_price_unit_currency_id" optional="hide" column_invisible="parent.purchase_process == 'local_purchase'" readonly="parent.state in ('done', 'confirm', 'cancel')" force_save="1"/>

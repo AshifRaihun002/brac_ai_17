@@ -1,6 +1,6 @@
 import re
 from urllib import parse
-from datetime import datetime
+from datetime import datetime, timedelta
 from markupsafe import Markup
 
 from odoo.http import request
@@ -897,7 +897,7 @@ class RequestForQuotation(models.Model):
                         <td>{line.rfq_line_id.lot_number}</td>
                         <td>{line.product_id.name}</td>
                         <td>{line.delivery_qty}</td>
-                        <td>{line.receive_date}</td>
+                        <td>{line.receive_date+timedelta(hours=6)}</td>
                         <td>
                         {line.delivery_place.company_id.name}, {line.delivery_place.partner_id.street}.
                         {line.assign_person.name}, Mobile No.: {line.assign_person.mobile_phone}

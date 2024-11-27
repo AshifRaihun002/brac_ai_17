@@ -7,9 +7,11 @@
         <field name="arch" type="xml">
             <xpath expr="//sheet/group[4]" position="after">
                 <group>
-                    <field name="payment_method" invisible="voucher_type not in ('debit_voucher', 'transfer_voucher')"/>
+                    <field name="from_journal_type" invisible="1"/>
+                    <field name="debit_journal_type" invisible="1"/>
+                    <field name="payment_method" invisible="voucher_type not in ('debit_voucher', 'transfer_voucher') or (voucher_type == 'transfer_voucher' and from_journal_type != 'bank') or (voucher_type == 'debit_voucher' and debit_journal_type != 'bank')"/>
                     <field name="cheque_type" invisible="payment_method != 'cheque'" force_save="1"
-                           required="payment_method == 'cheque'"/>
+                           required="payment_method == 'cheque'" readonly="state in ('posted')"/>
                     <field name="cheque_page_id" invisible="payment_method != 'cheque'" force_save="1"
                            required="payment_method == 'cheque'"/>
                     <field name="cheque_number" invisible="payment_method != 'cheque'" force_save="1"
@@ -19,3 +21,4 @@
         </field>
     </record>
 </odoo>
+
