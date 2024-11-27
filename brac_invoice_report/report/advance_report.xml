@@ -27,11 +27,7 @@
                                     <t t-esc="o.name"/>
                                 </b>
                                 <br/>
-                                Sales Order No:
-                                <b>
 
-                                </b>
-                                <br/>
                                 Customer Name:
                                 <b>
                                     <t t-esc="o.aisp_id.name"/>
@@ -80,7 +76,7 @@
                                     <t t-esc="o.date_of_advance"/>
                                 </b>
                                 <br/>
-                                Delivery Staff Name:
+                                Staff Name:
                                 <t t-if="o.asc_id">
                                     <b>
                                         <t t-esc="o.asc_id.asm_id.name"/>
@@ -137,7 +133,7 @@
                                             <span>Advance</span>
                                         </td>
                                         <td style="border: 1px solid black;">
-                                            <t t-esc="o.note"/>
+                                            <span>AISP advance</span>
                                         </td>
                                         <td class="text-center" style="border: 1px solid black;">
                                             <t t-esc="o.advance_received"/>
@@ -145,24 +141,53 @@
                                         <td class="text-center" style="border: 1px solid black;">
                                             <span>1</span>
                                         </td>
-                                        <td class="text-center" style="border: 1px solid black;">
-                                            <t t-esc="o.advance_received"/>
+                                        <td class="text-end" style="border: 1px solid black;">
+                                            <t t-esc="o.advance_received" t-options='{"widget": "float", "precision": 2}'/>
                                         </td>
                                     </tr>
                                     <tr style="border: 1px solid black;">
-                                        <td colspan="3" class="text-end" style="border: 1px solid black;">
+                                        <td colspan="5" class="text-end" style="border: 1px solid black;">
                                             Invoice Total
+                                        </td>
+                                        <td class="text-end" style="border: 1px solid black;">
+                                            <t t-esc="o.advance_received" t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+
+                                    </tr>
+
+                                    <tr>
+                                        <td class="text-end" colspan="5">
+                                            <span>Paid on
+                                                <t t-esc="o.date_of_advance"
+                                                   t-options='{"widget": "date"}'/>
+                                            </span>
+                                        </td>
+                                        <td class="text-end" colspan="1">
+                                            <t t-esc="o.advance_received"
+                                               t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                    </tr>
+
+
+                                    <tr class="border-black">
+                                        <td class="text-end" colspan="5">
+                                            Amount Due
+                                        </td>
+                                        <td class="text-end" colspan="1">
+                                            <t t-esc="0.00"
+                                               t-options='{"widget": "float", "precision": 2}'/>
+                                        </td>
+                                    </tr>
+
+                                    <tr style="border: 1px solid black;">
+                                        <td colspan="5" class="text-end" style="border: 1px solid black;">
+                                            Total Invoice Amount in Words
                                         </td>
                                         <td class="text-end" style="border: 1px solid black;">
                                             <t t-esc="o.advance_received"/>
                                         </td>
-                                        <td>
-
-                                        </td>
-                                        <td>
-
-                                        </td>
                                     </tr>
+
 
                                     <!--                                    <tr style="border: 1px solid black;">-->
                                     <!--                                        <td colspan="3" class="text-end" style="border: 1px solid black;">-->
@@ -180,6 +205,11 @@
                                     <!--                                    </tr>-->
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <strong>It is a system generated invoice. No signature is required.</strong>
+                            </div>
                         </div>
 
                         <!--                        <div class="row mt-4">-->

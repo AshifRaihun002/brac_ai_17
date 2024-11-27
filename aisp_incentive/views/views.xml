@@ -39,14 +39,14 @@
                         <group>
                             <group>
                                 <field name="name"/>
-                                <field name="from_date"/>
-                                <field name="to_date"/>
-                                <field name="asc_id"/>
+                                <field name="from_date" readonly="state != 'draft'"/>
+                                <field name="to_date" readonly="state != 'draft'"/>
+                                <field name="asc_id" readonly="state != 'draft'"/>
                             </group>
                             <group>
                                 <field name="total_incentive_amount"/>
                                 <field name="journal_id" readonly="move_id != False" options="{'no_create': True, 'no_edit':True}"
-                                       groups="aisp_incentive.group_incentive_accountant"/>
+                                       groups="aisp_incentive.group_incentive_accountant" string="Payment Journal" />
                                 <field name="debit_account_id" readonly="move_id != False" options="{'no_create': True, 'no_edit':True}"
                                        groups="aisp_incentive.group_incentive_accountant"/>
                                 <field name="move_id" groups="aisp_incentive.group_incentive_accountant"/>
