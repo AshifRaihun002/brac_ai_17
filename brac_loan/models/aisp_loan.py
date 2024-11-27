@@ -60,7 +60,7 @@ class AispLoan(models.Model):
                                     ('9', 'September'), ('10', 'October'), ('11', 'November'), ('12', 'December')],
                                    string="Start Month")
     date = fields.Date(string='Installment Start Date', required=True)
-    due_day = fields.Integer(string='Due Day', required=True)
+    due_day = fields.Integer(string='Due Day', required=True, default=10.0)
     sale_order_id = fields.Many2one('sale.order', string="Sale Order", readonly=True)
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)
     invoice_id = fields.Many2one('account.move', string="Invoice", readonly=True)
@@ -70,6 +70,12 @@ class AispLoan(models.Model):
     def compute_is_settled(self):
         for rec in self:
             rec.is_settled = rec.loan_amount == rec.paid_amount or rec.remaining_amount == 0
+
+    @api.constrains('installment_qty')
+    def check_installment_qty(self):
+        for rec in self:
+            if rec.installment_qty > 12:
+                raise ValidationError(_("Installment Qty can not be greater than 12."))
 
     @api.onchange('aisp_id')
     def onchange_aisp_id(self):
@@ -153,6 +159,14 @@ class AispLoan(models.Model):
                 record.state = 'rsm'
 
         self.message_post(body=_(f'State changed to Regional Sales Manager by {self.env.user.name}.'))
+
+    def action_due(self, loan_id=False):
+        if loan_id:
+            for rec in loan_id.filtered(lambda l: l.state == 'draft' and l.due_date < fields.Date.today()):
+                rec.status = 'due'
+        for rec in self.env['aisp.installment'].search([('status', '=', 'draft'), ('aisp_loan_id.state', '=', 'approved'), ('due_date', '<', fields.Date.today())]):
+            rec.status = 'due'
+
 
     def action_approve_stage(self):
         self.ensure_one()

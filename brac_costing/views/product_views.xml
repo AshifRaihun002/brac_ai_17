@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="inherit_product_views" model="ir.ui.view">
+        <field name="name">inherit.product.views</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="account.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='property_account_expense_id']" position="after">
+                <field name="overhead_suspense_account_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

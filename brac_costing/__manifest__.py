@@ -16,10 +16,10 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.13',
+    'version': '17.0.0.14',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'stock_landed_costs','mrp_account'],
+    'depends': ['base', 'stock_landed_costs','mrp_account', 'brac_account', ],
 
     # always loaded
     'data': [
@@ -28,7 +28,8 @@ Long description of module's purpose
         'data/landed_cost_diff_data.xml',
          'views/mrp_bom_views.xml',
         'views/landed_cost_difference.xml',
-        'views/mrp_production_views.xml'
+        'views/mrp_production_views.xml',
+        'views/product_views.xml'
 
 
     ],
