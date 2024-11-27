@@ -1,0 +1,106 @@
+<odoo>
+    <template id="report_distribution_template">
+        <t t-call="web.html_container">
+            <t t-foreach="report_data" t-as="doc">
+                <h2>Road Name:
+                    <t t-esc="doc['roadmap_name']"/>
+                </h2>
+
+
+                 <t t-set="gt_opening_stock" t-value="0"/>
+                <t t-set="gt_received_from_lab" t-value="0"/>
+                <t t-set="gt_distribution_da" t-value="0"/>
+                <t t-set="gt_distribution_bbs" t-value="0"/>
+                <t t-set="gt_ncp" t-value="0"/>
+                <t t-set="gt_qc_test" t-value="0"/>
+                <t t-set="gt_closing_stock" t-value="0"/>
+
+                <table class="table table-bordered" style="font-size: 11px;">
+                    <thead>
+                        <tr>
+                            <th>Breed &amp; Blood Level</th>
+                            <th>Straw Product Name</th>
+                            <th>Opening Stock</th>
+                            <th>Received from Lab</th>
+                             <th>Distribution (DA)</th>
+                            <th>Distribution (BBS)</th>
+                            <th>QC Test</th>
+                            <th>NCP</th>
+
+                            <th>Closing Stock</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="doc['breeds']" t-as="breed">
+                            <t t-set="rowspan" t-value="len(breed['straw_products'])"/>
+                            <tr>
+                                <td t-esc="breed['breed_name']" t-att-rowspan="rowspan"/>
+                                <td t-esc="breed['straw_products'][0]['straw_product_name'] or 'N/A'"/>
+                                <td t-esc="breed['straw_products'][0]['opening_stock']"/>
+                                <td t-esc="breed['straw_products'][0]['received_from_lab']"/>
+
+                                <td t-esc="breed['straw_products'][0]['distribution_da']"/>
+                                <td t-esc="breed['straw_products'][0]['distribution_bbs']"/>
+                                <td t-esc="breed['straw_products'][0]['qc_test']"/>
+                                <td t-esc="breed['straw_products'][0]['ncp']"/>
+                                <td t-esc="breed['straw_products'][0]['closing_stock']"/>
+                            </tr>
+
+
+                            <t t-foreach="breed['straw_products']" t-as="product">
+                                <tr>
+                                    <td t-esc="product['straw_product_name'] or 'N/A'"/>
+                                    <td t-esc="product['opening_stock']"/>
+                                    <t t-set="gt_opening_stock" t-value="gt_opening_stock+(product['opening_stock'] or 0)"/>
+
+                                    <td t-esc="product['received_from_lab']"/>
+                                    <t t-set="gt_received_from_lab" t-value="gt_received_from_lab+(product['received_from_lab'] or 0)"/>
+
+                                    <td t-esc="product['distribution_da']"/>
+                                    <t t-set="gt_distribution_da" t-value="gt_distribution_da+(product['distribution_da'] or 0)"/>
+
+
+                                    <td t-esc="product['distribution_bbs']"/>
+                                    <t t-set="gt_distribution_bbs" t-value="gt_distribution_bbs+(product['distribution_bbs'] or 0)"/>
+
+                                    <td t-esc="product['qc_test']"/>
+                                     <t t-set="gt_qc_test" t-value="gt_qc_test+(product['qc_test'] or 0)"/>
+
+                                    <td t-esc="product['ncp']"/>
+                                    <t t-set="gt_ncp" t-value="gt_ncp+(product['ncp'] or 0)"/>
+
+
+                                    <td t-esc="product['closing_stock']"/>
+                                    <t t-set="gt_closing_stock" t-value="gt_closing_stock+(product['closing_stock'] or 0)"/>
+                                </tr>
+                            </t>
+                        </t>
+                        <tr>
+                                <td/>
+                                <td>G.T </td>
+                                <td t-esc="gt_opening_stock"/>
+                                <td t-esc="gt_received_from_lab"/>
+                                <td t-esc="gt_distribution_da"/>
+                                <td t-esc="gt_distribution_bbs"/>
+                                <td t-esc="gt_ncp"/>
+                                <td t-esc="gt_qc_test"/>
+                                <td t-esc="gt_closing_stock"/>
+
+                            </tr>
+                    </tbody>
+                </table>
+                <br/>
+            </t>
+        </t>
+
+    </template>
+
+    <record id="action_semen_distribution_report" model="ir.actions.report">
+        <field name="name">Semen Distribution</field>
+        <field name="model">distribution.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sales_requisition.report_distribution_template</field>
+        <field name="report_file">sales_requisition.report_distribution_template</field>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
