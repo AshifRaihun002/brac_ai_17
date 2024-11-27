@@ -9,7 +9,7 @@ class Partner(models.Model):
     def _compute_advance_remaining(self):
         for partner in self:
             partner.advance_remaining = sum(advance.remaining_amount for advance in
-                                            self.env['brac.advance.management'].search([('aisp_id', '=', partner.id)]))
+                                            self.env['brac.advance.management'].search([('aisp_id', '=', partner.id), ('state', '=', 'approved')]))
 
     def view_advance(self):
         return {

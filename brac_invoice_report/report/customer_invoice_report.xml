@@ -3,6 +3,7 @@
     <template id="report_customer_invoice">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
+                <t t-set="print_with_payments" t-value="True"/>
                 <t t-call="brac_invoice_report.customer_invoice_external_layout">
                     <div class="page">
                         <div class="row">
@@ -69,7 +70,7 @@
                                     <t t-esc="o.invoice_date"/>
                                 </b>
                                 <br/>
-                                Delivery Staff Name:
+                                Staff Name:
                                 <t t-if="o.partner_id.asc_id">
                                     <b>
                                         <t t-esc="o.partner_id.asc_id.asm_id.name"/>
@@ -119,7 +120,7 @@
                                 <tbody style="border: 1px solid black;">
                                     <!-- Group by product template -->
                                     <t t-set="product_templates"
-                                       t-value="o.invoice_line_ids.mapped('product_id.product_tmpl_id').filtered(lambda t: t)"/>
+                                       t-value="o.invoice_line_ids.filtered(lambda line: line.price_subtotal > 0).mapped('product_id.product_tmpl_id').filtered(lambda t: t)"/>
                                     <t t-if="product_templates">
                                         <t t-foreach="product_templates" t-as="product_template" t-index="line_index">
                                             <tr style="border: 1px solid black;">
@@ -145,7 +146,8 @@
                                                 </td>
                                                 <!-- Total Price -->
                                                 <td class="text-end" style="border: 1px solid black;">
-                                                    <t t-esc="sum(o.invoice_line_ids.filtered(lambda l: l.product_id and l.product_id.product_tmpl_id == product_template).mapped('price_subtotal') or [0])"/>
+                                                    <t t-esc="sum(o.invoice_line_ids.filtered(lambda l: l.product_id and l.product_id.product_tmpl_id == product_template).mapped('price_subtotal') or [0])"
+                                                       t-options='{"widget": "float", "precision": 3}'/>
                                                 </td>
                                             </tr>
                                         </t>
@@ -157,9 +159,41 @@
                                             Invoice Total
                                         </td>
                                         <td class="text-end" style="border: 1px solid black;">
-                                            <t t-esc="o.amount_total"/>
+                                            <t t-esc="o.amount_total" t-options='{"widget": "float", "precision": 3}'/>
                                         </td>
                                     </tr>
+
+                                    <t t-if="print_with_payments">
+                                        <t t-if="o.payment_state != 'invoicing_legacy'">
+                                            <t t-set="payments_vals"
+                                               t-value="o.sudo().invoice_payments_widget and o.sudo().invoice_payments_widget['content'] or []"/>
+                                            <t t-foreach="payments_vals" t-as="payment_vals">
+                                                <tr t-if="payment_vals['is_exchange'] == 0">
+                                                    <td class="text-end" colspan="5">
+                                                        <span>Paid on
+                                                            <t t-esc="payment_vals['date']"
+                                                               t-options='{"widget": "date"}'/>
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-end" colspan="1">
+                                                        <t t-esc="payment_vals['amount']"
+                                                           t-options='{"widget": "float", "precision": 3}'/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                            <t t-if="len(payments_vals) > 0">
+                                                <tr class="border-black">
+                                                    <td class="text-end" colspan="5">
+                                                        Amount Due
+                                                    </td>
+                                                    <td class="text-end" colspan="1">
+                                                        <t t-esc="o.amount_residual"
+                                                           t-options='{"widget": "float", "precision": 3}'/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                    </t>
 
                                     <!-- Total Invoice Amount in Words -->
                                     <tr style="border: 1px solid black;">
@@ -181,13 +215,19 @@
                             </b>
                             <b>Other Materials:
                                 <t t-esc="
-                                        sum(
+                                        int(sum(
                                             line.product_uom_qty for line in o.line_ids[0].sale_line_ids[0].order_id.order_line
-                                            if line.product_id.sale_ok and not line.product_id.is_eligible_jss and not line.is_jss_line and not line.is_insurance_line
-                                        )
+                                            if line.product_id.sale_ok and not line.product_id.is_eligible_jss and not line.is_jss_line and not line.is_insurance_line and not line.is_loan_line
+                                        ))
                                     "/>
                                 <br/>
                             </b>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <strong>It is a system generated invoice. No signature is required.</strong>
+                            </div>
                         </div>
                     </div>
                 </t>

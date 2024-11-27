@@ -30,4 +30,34 @@ class SaleOrder(models.Model):
         for rec in self:
             rec.installment_line_ids = rec.loan_id.installment_line_ids
 
+    def button_add_loan(self):
+        return {
+            'name': "Loan Adjustment",
+            'type': 'ir.actions.act_window',
+            'view_type': 'form',
+            'view_mode': 'form',
+            'res_model': 'loan.wizard',
+            'view_id': self.env.ref('brac_loan.loan_wizard_form').id,
+            'target': 'new',
+            'context': {}
+        }
+
+
+class SaleOrderLine(models.Model):
+    _inherit = 'sale.order.line'
+
+    is_loan_line = fields.Boolean(string='Is Loan Line', default=False, readonly=True)
+    loan_installment_id = fields.Many2one('aisp.installment', string='Installment')
+
+    def _prepare_invoice_line(self, **optional_values):
+        res = super()._prepare_invoice_line(**optional_values)
+
+        res.update(
+            {
+                'is_loan_line': self.is_loan_line,
+                'loan_installment_id': self.loan_installment_id.id,
+            }
+        )
+        return res
+
 
