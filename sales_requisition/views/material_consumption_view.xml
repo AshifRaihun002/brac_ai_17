@@ -92,4 +92,10 @@
               sequence="10"
               parent="sales_requisition.menu_material_consumption"
               action="action_ln2_consumption"/>
+
+    <menuitem id="menu_ln2_consumption_sale"
+              name="LN2 Consumption"
+              sequence="30"
+              parent="sale.sale_menu_root"
+              action="action_ln2_consumption"/>
 </odoo>

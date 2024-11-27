@@ -36,6 +36,7 @@ class SalesRequisitionLine(models.Model):
     received_qty = fields.Float('Received Quantity', digits=(16, 0), compute='compute_received_quantity')
     remaining_qty = fields.Float('Distribution Remaining Quantity', digits=(16, 0), compute='_compute_remaining_qty')
     stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
+    stock_move_line_ids = fields.One2many('stock.move.line', 'requisition_line_id')
     today_stock = fields.Float(string="Current Stock", digits=(16, 0), readonly=True, store=True)
     transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
 
@@ -93,15 +94,21 @@ class SalesRequisitionLine(models.Model):
             else:
                 line.today_stock = 0.0  # No product or ASC associated
 
-    @api.depends('stock_move_ids')
+    @api.depends('stock_move_ids', 'stock_move_line_ids')
     def compute_received_quantity(self):
         for rec in self:
-            rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state == 'done')
+            if rec.requisition_id.type == 'semen_requisition':
+                rec.received_qty = sum(sm.quantity for sm in rec.stock_move_line_ids if sm.state == 'done')
+            else:
+                rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state == 'done')
 
     @api.depends('product_qty', 'distribution_qty', 'received_qty')
     def _compute_remaining_qty(self):
         for line in self:
-            line.remaining_qty = line.product_qty - line.distribution_qty
+            if line.requisition_id.type == 'semen_requisition':
+                line.remaining_qty = line.product_qty - line.distribution_qty
+            else:
+                line.remaining_qty = line.product_qty - line.received_qty
 
     # product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
 
@@ -518,6 +525,7 @@ class SalesRequisition(models.Model):
                     'quantity': line.product_qty,
                     'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
                     'location_dest_id': line.requisition_id.bull_station_id.warehouse_id.lab_location_id.id,
+                    'requisition_line_id': line.id
                 }) for line in self.requisition_line_ids],
                 'sales_requisition_id': self.id,
                 'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
