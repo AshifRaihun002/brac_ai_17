@@ -11,6 +11,8 @@ class DebitVoucher(models.Model):
                                    default='ac_payee')
     cheque_page_id = fields.Many2one("cheque.info.line", string="Cheque Page", readonly=True)
     cheque_number = fields.Char(string="Cheque No", copy=False, tracking=True, readonly=True)
+    from_journal_type = fields.Selection(related='from_journal_id.type')
+    debit_journal_type = fields.Selection(related='deb_payment_journal_id.type')
 
     @api.onchange("deb_payment_journal_id", "payment_method", "to_journal_id")
     def _onchange_journal_id(self):
@@ -20,10 +22,15 @@ class DebitVoucher(models.Model):
         elif self.payment_method == "cheque":
             cheque_page = (
                     self._get_cheque_page('deb_payment_journal_id') or
-                    self._get_cheque_page('to_journal_id')
+                    self._get_cheque_page('from_journal_id')
             )
             self.cheque_page_id = cheque_page or False
             self.cheque_number = cheque_page and cheque_page.cheque_no
+
+    @api.onchange('from_journal_type', 'debit_journal_type')
+    def _onchange_journal_type(self):
+        if self.from_journal_type != 'bank' or self.debit_journal_type != 'bank':
+            self.payment_method = "manual"
 
     def _get_cheque_page(self, journal_field):
         """
