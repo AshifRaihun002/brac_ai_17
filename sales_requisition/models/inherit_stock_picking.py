@@ -87,26 +87,34 @@ class StockPicking(models.Model):
                     requisition_lines[line.semen_requisition_id] = []
                 requisition_lines[line.semen_requisition_id].append(line)
 
+            product_lot_map = {}
+            for move_line in self.move_line_ids:
+                if move_line.lot_id:
+                    product_lot_map.setdefault(move_line.product_id.id, []).append(move_line.lot_id.id)
+
             # Create a stock picking for each unique requisition ID
             for requisition_id, lines in requisition_lines.items():
                 picking_lines = []
                 for line in lines:
-                    picking_lines.append((0, 0, {
-                        'name': line.product_id.name,
-                        'product_id': line.product_id.id,
-                        'product_uom_qty': line.demand_quantity,
-                        'quantity': line.demand_quantity,
-                        'location_id': self.transfer_id.delivery_agent_location_id.id,
-                        'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
-                        'requisition_line_id': line.semen_requisition_line_id.id
-                    }))
+                    lot_ids = product_lot_map.get(line.product_id.id, [])
+                    for lot_id in lot_ids:
+                        picking_lines.append((0, 0, {
+                            'lot_id': lot_id,
+                            'product_id': line.product_id.id,
+                            # 'product_uom_qty': line.demand_quantity,
+                            'quantity': line.demand_quantity,
+                            'product_uom_id': line.product_uom_id.id,
+                            'location_id': self.transfer_id.delivery_agent_location_id.id,
+                            'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
+                            'requisition_line_id': line.semen_requisition_line_id.id
+                        }))
 
                 # Create the picking record
                 picking_vals = {
                     'location_id': self.transfer_id.delivery_agent_location_id.id,
                     'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
                     'picking_type_id': self.picking_type_id.id,
-                    'move_ids_without_package': picking_lines,
+                    'move_line_ids': picking_lines,
                     'transfer_id': transfer_id.id,
                     'origin': self.name,
                     'scheduled_date': fields.Date.context_today(self),
@@ -164,4 +172,10 @@ class StockPicking(models.Model):
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
+
+    requisition_line_id = fields.Many2one('sales.requisition.line')
+
+class StockMoveLine(models.Model):
+    _inherit = 'stock.move.line'
+
     requisition_line_id = fields.Many2one('sales.requisition.line')

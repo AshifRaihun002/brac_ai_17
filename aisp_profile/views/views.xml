@@ -59,6 +59,11 @@
                     <attribute name="required">1</attribute>
                 </xpath>
 
+                <xpath expr="//sheet/group[1]/group[1]/field[@name='vat']" position="attributes">
+                    <attribute name="invisible">is_aisp == True</attribute>
+                </xpath>
+
+
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <field name="is_aisp" invisible="1"/>
                     <page string="AISP Profile" invisible="is_aisp != True">
@@ -81,7 +86,7 @@
                                        readonly="not can_edit_aisp"/>
                                 <field name="age" invisible="is_aisp != True"
                                        readonly="1"/>
-                                <field name="nid" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"
                                        widget="pdf_viewer"/>
@@ -115,7 +120,7 @@
                                 <field name="application_file" invisible="is_aisp != True" required="is_aisp == True"
                                        widget="pdf_viewer"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
-                                <field name="date_of_joining" readonly="1" invisible="is_aisp != True"/>
+                                <field name="date_of_joining" invisible="is_aisp != True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
                                 <field name="discontinuation_reason" invisible="is_aisp != True"/>
                                 <field name="discontinuation_note" invisible="is_aisp != True"/>
