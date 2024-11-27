@@ -221,4 +221,6 @@ acccess_account_move_line_mrp_view,acccess_account_move_line_mrp_view,mrp.model_
 
 access_product_view_only_user,access_product_view_only_user,product.model_product_product,base.group_user,1,0,0,0
 access_product_template_view_only_user,access_product_template_view_only_user,product.model_product_template,base.group_user,1,0,0,0
+access_employee_access_user_only_read,access_employee_access_user_only_read,hr.model_hr_employee,base.group_user,1,0,0,0
+access_employee_access_user_job_only_read,access_employee_access_user_job_only_read,hr.model_hr_job,base.group_user,1,0,0,0
 
