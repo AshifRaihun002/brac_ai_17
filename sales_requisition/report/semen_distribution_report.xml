@@ -1,0 +1,14 @@
+<odoo>
+    <template id="report_distribution_template">
+
+    </template>
+
+    <record id="action_semen_distribution_report" model="ir.actions.report">
+        <field name="name">Semen Distribution</field>
+        <field name="model">distribution.report.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">sales_requisition.report_distribution_template</field>
+        <field name="report_file">sales_requisition.report_distribution_template</field>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
