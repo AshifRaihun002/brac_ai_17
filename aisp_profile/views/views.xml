@@ -59,6 +59,11 @@
                     <attribute name="required">1</attribute>
                 </xpath>
 
+                <xpath expr="//sheet/group[1]/group[1]/field[@name='vat']" position="attributes">
+                    <attribute name="invisible">is_aisp == True</attribute>
+                </xpath>
+
+
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <field name="is_aisp" invisible="1"/>
                     <page string="AISP Profile" invisible="is_aisp != True">
