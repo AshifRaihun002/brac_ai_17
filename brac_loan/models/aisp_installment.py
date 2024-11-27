@@ -17,6 +17,7 @@ class AispInstallment(models.Model):
     to_date = fields.Date(string='End Date')
     payment_date = fields.Date(string='Payment Date')
     payment_ids = fields.Many2many('account.payment', string='Payments', readonly=True)
+    adjustment_move_id = fields.Many2one("account.move")
 
     def pay(self):
         return self.with_context(loan_installment_id=self.id).aisp_loan_id.invoice_id.line_ids.action_register_payment()

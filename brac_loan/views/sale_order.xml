@@ -33,6 +33,14 @@
                         </field>
                     </page>
                 </xpath>
+
+                <div name="so_button_below_order_lines" position="inside">
+                    <button
+                            string="Adjust Loan"
+                            name="button_add_loan"
+                            invisible="not is_aisp"
+                            type="object"/>
+                </div>
             </field>
         </record>
     </data>
