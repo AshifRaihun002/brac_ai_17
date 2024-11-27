@@ -28,6 +28,12 @@
             <field name="groups_id" eval="[(4,ref('brac_procurement.group_po_view'))]"/>
         </record>
 
+        <record id="group_procurement_reporting" model="res.groups">
+            <field name="name">Procurement Reporting</field>
+            <field name="category_id" ref="module_category_purchase_requisition"/>
+        </record>
+
+
         <record id="group_purchase_requisition_request" model="res.groups">
             <field name="name">Requisition Requester</field>
             <field name="category_id" ref="module_category_purchase_requisition"/>
