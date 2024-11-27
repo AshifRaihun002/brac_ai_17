@@ -454,6 +454,14 @@ class QuotationOrder(models.Model):
         awarded_lines = self.qo_vender_ids.filtered(lambda line: line.is_award)
         if not awarded_lines:
             raise ValidationError("No awarded lines available to create a Purchase Order.")
+        existing_po = self.env['purchase.order'].search([
+            ('quotation_order_id', '=', self.id),
+            ('state', 'not in', ['cancel'])  # Exclude draft and canceled states
+        ], limit=1)
+
+        if existing_po:
+            raise ValidationError(
+                "A Purchase Order has already been created for this Quotation Order and is not canceled.")
 
         # Check purchase order and update in Quotation order po count
         for rec in self:
