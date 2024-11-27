@@ -29,7 +29,7 @@ class AdvanceManagement(models.Model):
     journal_id = fields.Many2one('account.journal', string="Payment Journal", required=True,
                                  domain=[('type', 'in', ['cash', 'bank'])])
 
-    state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('cancel', 'Cancel')],
+    state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('paid', ''), ('cancel', 'Cancel')],
                              string='State', readonly=True, default='draft', tracking=True)
 
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)

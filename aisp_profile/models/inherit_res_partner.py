@@ -134,15 +134,15 @@ class AISP(models.Model):
     training_date_to = fields.Date(string='Training Date To', copy=False)
     training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False)
     training_institution = fields.Selection([
-        ('bau', 'Bangladesh Agricultual University (BAU)'),
-        ('sau', 'Sylhet Agricultual University (SAU)'),
+        ('bau', 'Bangladesh Agricultural University (BAU)'),
+        ('sau', 'Sylhet Agricultural University (SAU)'),
         ('pstu', 'Potuakhali Science & Technology University (PSTU)'),
         ('ru', 'Rajshahi University (RU)'),
         ('cvasu', 'Chattogram Veterinary & Animal Science University (CVASU)'),
-        ('hstu', 'Hazi Danish Sicence & Technology University (HSTU)'),
-        ('sba', 'Sher-E Bangla Agricultual University (SBAU)'),
-        ('bmr', 'Bangobandu Seikh Mojibur Rahman Agricultual University (BMRAU)'),
-        ('ccbf', 'Cental Cattle Breeding Farm & AI Lab (CCBF) Savar')
+        ('hstu', 'Hazi Danish Science & Technology University (HSTU)'),
+        ('sba', 'Sher-E Bangla Agricultural University (SBAU)'),
+        ('bmr', 'Bangobandu Seikh Mojibur Rahman Agricultural University (BMRAU)'),
+        ('ccbf', 'Central Cattle Breeding Farm & AI Lab (CCBF) Savar')
     ], string='Training Institution', copy=False)
     internship_date_from = fields.Date(string='Internship Date From', copy=False)
     internship_date_to = fields.Date(string='Internship Date To', copy=False)
@@ -321,11 +321,13 @@ class AISP(models.Model):
             ], order='sequence', limit=1)
             if next_stage.is_email_send:
                 self.action_send_email()
-            if next_stage and self.env.user in next_stage.user_ids:
+            if next_stage and self.env.user in current_stage.user_ids:
                 self._log_approval_history(current_stage, next_stage)
                 self.approval_stage_id = next_stage.id
                 self.approval_status = 'approval_pending'
-            elif next_stage and not self.env.user in next_stage.user_ids:
+            elif next_stage and not self.env.user in current_stage.user_ids:
+                raise UserError("You are not allowed to approve this stage.")
+            elif not next_stage and not self.env.user in current_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             else:
                 self._log_approval_history(current_stage, next_stage)
@@ -359,7 +361,7 @@ class AISP(models.Model):
             ], order='sequence DESC', limit=1)
             if not previous_stage:
                 raise UserError(_("This is the first stage, you cannot send it back further."))
-            if previous_stage and self.env.user in previous_stage.user_ids:
+            if previous_stage and self.env.user in current_stage.user_ids:
                 self._log_approval_history(current_stage, previous_stage, notes=notes)
                 self.approval_stage_id = previous_stage.id
                 self.is_approved = False
