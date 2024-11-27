@@ -16,7 +16,7 @@
                             groups="comparative_statement.group_cs_manager"/>
                     <button string="Confirm" name="confirm" type="object" class="oe_highlight"
                             invisible="state in ('approval_pending','done', 'cancel')"/>
-                    <button string="Cancel" invisible="state not in ('draft', 'approval_pending')"
+                    <button string="Cancel" invisible="state not in ('draft', 'approval_pending') or not is_user_approver"
                             name="action_approval_cancel" type="object" class="oe_highlight btn-warning"/>
                     <button string="PTN"
                             invisible="is_pnt_show != True or state in ('draft', 'closed', 'cancel') or state =='done'" name="add_ptn" type="object"
