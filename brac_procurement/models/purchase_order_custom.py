@@ -219,8 +219,8 @@ class PurchaseOrder(models.Model):
                         <td>{line.quantity}</td>
                         <td>{line.date}</td>
                         <td>
-                        {line.delivery_place.company_id.name}, {line.delivery_place.company_id.street}.
-                        {line.assign_person.name}, Mobile No: {line.assign_person.mobile_phone}
+                        {line.delivery_place.company_id.name}, {line.delivery_place.partner_id.street}.
+                        {line.assign_person.name}, Mobile No.: {line.assign_person.mobile_phone}
                         </td>
                         <td>
                         {line.delivery_place.name}
