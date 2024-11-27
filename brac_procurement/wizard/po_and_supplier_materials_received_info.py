@@ -126,7 +126,7 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
             'border_color': 'black'
         })
 
-        # particulars header
+        # Main header
         sheet.merge_range(0, 6, 0, 10, 'BRAC Bull Station', header_format)
         sheet.merge_range(1, 6, 1, 10, 'Shambhugonj,Mymensingh', header_format)
         # Set Row Height
@@ -135,9 +135,9 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
 
         """Prepare sub header"""
         sheet.merge_range(3, 0, 4, 0, 'SL.No.', sub_header_format)
-        sheet.merge_range(3, 1, 4, 1, 'Heads of Expenditure', sub_header_format)
+        sheet.merge_range(3, 1, 4, 1, 'Name of Items', sub_header_format)
         # Set Column Width
-        sheet.set_column(1, 1, len('Heads of Expenditure') + 5, None)
+        sheet.set_column(1, 1, len('Name of Items') + 5, None)
 
         # title for As per P.O
         sheet.merge_range(3, 2, 3, 5, 'As per P.O', sub_header_format)
@@ -185,6 +185,7 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
         # Call this function for sheet header prepare
         self.prepare_header_for_po_supplier_materials(data, picking_count, sheet, workbook)
 
+        """ Write row data """
         row = 5  # Start writing rows from this row (below headers)
 
         for po_name, po_data in data.items():
@@ -219,6 +220,7 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
 
             # Move to the next row
             row += 1
+        """ Write row data """
 
     @staticmethod
     def prepare_table_data_for_xlsx_sheet(data):
@@ -271,8 +273,10 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
         """This function encapsulates the entire process of generating a CapEx budget report in Excel format,
         formatting it, saving/downloading the report.
         """
+        # get the data from the query
         data = self.prepare_po_supplier_materials_received_query_data()
 
+        # Process the data to prepare the sheet data
         sheet_data, max_pickings_count = self.prepare_table_data_for_xlsx_sheet(data)
 
         output = io.BytesIO()
@@ -280,7 +284,7 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
         # Add Work Sheet with name
         sheet = workbook.add_worksheet('PO and Supplier Materials Received Info Report')
 
-        # [NOTE] :: Need to uncomment this function
+        # Prepare XLSX sheet
         self._format_po_supplier_materials_received_xls(sheet_data, max_pickings_count, sheet, workbook)
 
         workbook.close()
