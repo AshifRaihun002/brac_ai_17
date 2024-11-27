@@ -126,7 +126,7 @@ class AISP(models.Model):
         ('terminated', 'Terminated'),
     ], string='Status', default='selection', tracking=True, copy=False)
     aisp_dls_id = fields.Char(string='AISP DLS ID', copy=False)
-    date_of_joining = fields.Date(string='Date of Joining', compute='_compute_sale_date', copy=False)
+    date_of_joining = fields.Date(string='Date of Joining', copy=False)
     date_of_closing_aie = fields.Date(string='Date of Closing with AIE', copy=False)
     age = fields.Integer(string='Age', compute='_compute_aisp_age', copy=False)
     date_of_discontinuation = fields.Date(string='Date of Discontinuation', copy=False)
@@ -154,7 +154,7 @@ class AISP(models.Model):
     is_customer = fields.Boolean(string='Is Customer', default=False, copy=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False, copy=False)
     total_sales = fields.Float(string='Total Sales', copy=False)
-    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', copy=False)
+    first_sale_date = fields.Date(string='First Sale Date', copy=False)
     last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', copy=False)
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
@@ -422,17 +422,17 @@ class AISP(models.Model):
         for record in self:
             # Get the first sale date
             if not record.is_aisp or not record.is_customer:
-                record.first_sale_date = False
+                # record.first_sale_date = False
                 record.last_sale_date = False
-                record.date_of_joining = False
+                # record.date_of_joining = False
             first_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ['sale', 'sent'])],
                 # Replace 'partner_id' with the appropriate field
                 order='date_order asc',
                 limit=1
             )
-            record.first_sale_date = first_sale_order.date_order.date() if first_sale_order else False
-            record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
+            # record.first_sale_date = first_sale_order.date_order.date() if first_sale_order else False
+            # record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
             # Get the last sale date
             last_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ('sale', 'done'))],
