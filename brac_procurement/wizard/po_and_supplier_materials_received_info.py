@@ -137,14 +137,18 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
         sheet.merge_range(3, 0, 4, 0, 'SL.No.', sub_header_format)
         sheet.merge_range(3, 1, 4, 1, 'Name of Items', sub_header_format)
         # Set Column Width
-        sheet.set_column(1, 1, len('Name of Items') + 5, None)
+        sheet.set_column(1, 1, len('Name of Items') + 10, None)
 
         # title for As per P.O
         sheet.merge_range(3, 2, 3, 5, 'As per P.O', sub_header_format)
         sheet.write(4, 2, 'Date', sub_header_format)
+        sheet.set_column(2, 2, 15)
         sheet.write(4, 3, 'Quantity', sub_header_format)
+        sheet.set_column(3, 3, 15)
         sheet.write(4, 4, 'Rate', sub_header_format)
+        sheet.set_column(4, 4, 15)
         sheet.write(4, 5, 'Amount', sub_header_format)
+        sheet.set_column(5, 5, 15)
 
         # title for challans
         sheet.merge_range(3, 6, 3, picking_count * 2 + 5, 'Received as per Challan', sub_header_format)
@@ -152,12 +156,16 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
         start_challan_column = 6
         for _ in range(picking_count):
             sheet.write(4, start_challan_column, 'Date', sub_header_format)
+            sheet.set_column(start_challan_column, start_challan_column, 15)
             sheet.write(4, start_challan_column + 1, 'Quantity', sub_header_format)
+            sheet.set_column(start_challan_column + 1, start_challan_column + 1, 15)
             start_challan_column += 2
 
         # Add Total Received and Remaining Balance columns
         sheet.merge_range(3, start_challan_column, 4, start_challan_column, 'Total Received', sub_header_format)
+        sheet.set_column(start_challan_column, start_challan_column, 15)
         sheet.merge_range(3, start_challan_column + 1, 4, start_challan_column + 1, 'Remaining Balance', sub_header_format)
+        sheet.set_column(start_challan_column + 1, start_challan_column + 1, 25)
         """End Prepare sub header"""
 
     def _format_po_supplier_materials_received_xls(self, data, picking_count, sheet, workbook):
