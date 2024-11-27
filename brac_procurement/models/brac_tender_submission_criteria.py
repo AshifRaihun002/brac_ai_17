@@ -17,10 +17,3 @@ class BracTenderSubmissionCriteria(models.Model):
         ],
         default='farm', string="Type", required=True
     )
-    # rfq_id = fields.Many2one(
-    #     comodel_name='request.for.quotation',
-    #     string="RFQ Reference",
-    #     required=False,
-    #     index=True,
-    #     copy=False
-    # )

@@ -1,5 +1,5 @@
-from odoo import api, fields, models, _
 from datetime import datetime
+from odoo import api, fields, models, _
 
 
 class BracTermsCondition(models.Model):
@@ -44,7 +44,7 @@ class PerformanceSecurityTemplate(models.Model):
     )
 
 
-class Frameworktemplate(models.Model):
+class FrameWorkTemplate(models.Model):
     _name = 'framework.template'
     _inherit = ['mail.thread']
     _description = 'Brac Framework Template'
@@ -58,7 +58,7 @@ class Frameworktemplate(models.Model):
     )
 
 
-class PurchaseTermstemplate(models.Model):
+class PurchaseTermsTemplate(models.Model):
     _name = 'po.terms.condition'
     _inherit = ['mail.thread']
     _description = 'Purchase Terms And Condition Template'
@@ -72,7 +72,7 @@ class PurchaseTermstemplate(models.Model):
     )
 
 
-class SingleSourcetemplate(models.Model):
+class SingleSourceTemplate(models.Model):
     _name = 'ssdp.template'
     _inherit = ['mail.thread']
     _description = 'Single Source Template'

@@ -31,7 +31,6 @@ class AccountInvoiceCustom(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-
     custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
 
     # @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
@@ -68,7 +67,6 @@ class AccountInvoiceCustom(models.Model):
 
         # Call the base implementation for taxes and other computations
         super(AccountInvoiceCustom, self)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
-
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -108,10 +106,6 @@ class AccountInvoiceCustom(models.Model):
             approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-
-            # Ensure that the current user is allowed to approve this stage
-            # if self.env.user not in record.stage_id.user_ids:
-            #     raise UserError(_("You are not allowed to approve this stage."))
 
             # Current stage sequence
             current_stage_sequence = record.stage_id.sequence
