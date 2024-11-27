@@ -23,6 +23,13 @@
                     </header>
 
                 </xpath>
+                <xpath expr="//field[@name='mobile']" position="attributes">
+                    <attribute name="required">1</attribute>
+                    <attribute name="string">Work Mobile</attribute>
+                </xpath>
+                <xpath expr="//field[@name='email']" position="replace">
+                    <field name="email" widget="email" context="{'gravatar_image': True}"/>
+                </xpath>
                 <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->
