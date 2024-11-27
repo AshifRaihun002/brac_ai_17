@@ -146,7 +146,7 @@
                                   invisible="state == 'draft'">
                                 <group>
                                     <group>
-                                        <field name="journal_id"
+                                        <field name="journal_id" options="{'no_create': True, 'no_edit':True}"
                                                required="state == 'approved'"
                                                readonly="state == 'disbursed'"/>
                                         <field name="loan_move_id"
