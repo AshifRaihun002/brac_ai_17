@@ -246,13 +246,6 @@ class ProcurementProcess(models.Model):
     ssdp_id = fields.Many2one('single.source.req', string='Single Source Id', tracking=True)
     po_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
 
-    # @api.depends('state')
-    # def compute_rfq_line_ids(self):
-    #     for record in self:
-    #         record.rfq_count = self.env['request.for.quotation'].search_count(
-    #             [('procurement_id', '=', record.id)]
-    #         )
-
     @api.depends('state')
     def compute_rfq_line_ids(self):
         for record in self:  # Loop through each record in case of multiple records
@@ -300,24 +293,18 @@ class ProcurementProcess(models.Model):
 
         return super().unlink()
 
-    # @api.depends('requisition_line_ids', 'line_ids')
-    # def _compute_is_generate_lot(self):
-    #     for rec in self:
-    #         for req_line in rec.requisition_line_ids:
-    #             processed = any([line.is_processed for line in req_line])
-    #             if processed:
-    #                 rec.is_generate_lot = True
-    #             else:
-    #                 rec.is_generate_lot = False
-    #         if rec.line_ids:
-    #             rec.is_generate_lot = True
-
     @api.onchange('requisition_ids')
     def onchange_requisition_ids(self):
         self.ensure_one()
         if self.requisition_ids:
             requisition_line_ids = self.requisition_ids.line_ids
-            self.requisition_line_ids = [[0, 0, {'requisition_line_id': line.id}] for line in requisition_line_ids.filtered(lambda line: not line.procurement_process_line_ids.filtered(lambda line: line.pp_id.state != 'cancel'))]
+            self.requisition_line_ids = [
+                [0, 0, {'requisition_line_id': line.id}] for line in requisition_line_ids.filtered(
+                    lambda line: not line.procurement_process_line_ids.filtered(
+                        lambda line: line.pp_id.state != 'cancel'
+                    )
+                )
+            ]
 
         else:
             self.requisition_line_ids = [[6, 0, []]]
@@ -363,48 +350,6 @@ class ProcurementProcess(models.Model):
             else:
                 raise ValidationError(
                     _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ"))
-
-    # def action_generate_lot(self):
-    #     lot_no = 'Lot' + str(self.last_lot_sequence + 1)
-    #     procurement_line_vals = []
-    #     for line in self.requisition_line_ids.filtered(lambda rl: rl.selected):
-    #         if line.is_processed:
-    #             raise ValidationError(
-    #                 _(
-    #                     "The line with product {} has already been processed and cannot be selected again."
-    #                 ).format(line.product_id.display_name)
-    #             )
-    #
-    #         procurement_line_vals += [(0, 0, {
-    #             'pp_id': self.id,
-    #             'lot_number': lot_no,
-    #             'product_id': line.product_id.id,
-    #             'product_uom_qty': line.product_uom_qty,
-    #             'price_unit': line.price_unit,
-    #             'uom_id': line.uom_id.id,
-    #             'specification': line.specification,
-    #             'budget_code': line.budget_code.id,
-    #
-    #             # 'price_unit':line.price_unit
-    #
-    #             'subtotal': line.subtotal,
-    #
-    #             'remarks': line.remarks,
-    #             'requisition_id': line.requisition_id.id,
-    #             'requisition_line_id': line.id,
-    #         })]
-    #
-    #         # Mark the line as processed
-    #         line.is_processed = True
-    #
-    #     self.line_ids = procurement_line_vals
-    #     self.last_lot_sequence += 1
-    #
-    #     # Deselect all lines
-    #     for line in self.requisition_line_ids:
-    #         line.selected = False
-    #     # update status
-    #     self.update({'state': 'lot_generated'})
 
     def action_generate_lot(self):
         # Check if any requisition lines are selected
@@ -466,7 +411,6 @@ class ProcurementProcess(models.Model):
     def action_generate_rfq(self):
         """Note:: Need to implemented target current view redirect rfq"""
 
-
         # Loop through each procurement process
         for procurement in self:
 
@@ -511,7 +455,6 @@ class ProcurementProcess(models.Model):
             procurement.write({
                 'state': 'done'
             })
-
             # Optionally, log or return the RFQ
         return rfq
 
@@ -588,8 +531,6 @@ class ProcurementProcess(models.Model):
                 }) for line in self.line_ids],
             }
         }
-
-
 
 
 class PurchaseRequisitionLine(models.Model):

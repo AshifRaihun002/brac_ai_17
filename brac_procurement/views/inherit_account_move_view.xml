@@ -19,7 +19,7 @@
             <xpath expr="//field[@name='ref']" position="after">
                 <field name="is_user_approver"  invisible="1"/>
                 <field name="approval_config_id" readonly="state != 'draft'" required="1" string="Approval TOA:"/>
-                <field name="custom_conversion_rate" readonly="1" string="Conversion Rate:" force_save="1"/>
+                <field name="custom_conversion_rate" readonly="1" string="Conversion Rate:" force_save="1" invisible="(currency_id == company_currency_id) or move_type != 'in_invoice'"/>
             </xpath>
 
             <!-- Add a new notebook page to display approval history -->
