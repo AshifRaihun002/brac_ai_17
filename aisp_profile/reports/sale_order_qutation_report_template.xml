@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <template id="report_sale_order_brac_ai_invoice">
+        <t t-call="aisp_profile.sale_order_external_layout_custom">
+            <main>
+                <style>
+                    .page {
+                    margin-top: 0px; /* Add margin-top */
+                    }
+                    .table{
+                    border: 1px solid black !important;
+                    padding-top: 10px;
+                    font-size:16px;
+                    text-align: center;
+                    }
+                    thead{
+                    color: black !important;
+                    }
+                    th,td{
+                    border: 1px solid black !important;
+                    }
+                    .table-bordered{
+                    border: 1px solid black !important;
+                    }
+                </style>
+                <div class="page">
+
+                </div>
+            </main>
+        </t>
+      </template>
+      <template id="sale_order_external_layout_standard_custom">
+        <div t-attf-class="header">
+            <div class="row">
+                <div class="col-12">
+                    <!--                <div class="col-3 mb4" align="right" >-->
+                    <div align="center" class="font-weight-bold" style="overflow:hidden;">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"  style="max-height: 150px; width:831px;"
+                             alt="Logo"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+             t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <div class="pt-2">
+                <!-- This div ensures that the address is not cropped by the header. -->
+                <t t-call="web.address_layout"/>
+            </div>
+            <t t-out="0"/>
+        </div>
+        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+<!--            <div class="text-center" style="border-top: 1px solid blue; font-size:11pt; margin-bottom: 5px; overflow:hidden;">-->
+
+                  <div align="center" class="font-weight-bold">
+                       <p style="padding-top: 250px; text-align: center;">
+                                 <strong>BRAC AI Enterprise</strong><br/>
+                                 <a href="https://www.bracai.net">www.bracai.net</a>, Call Center (Free): 09606162636
+                       </p>
+                  </div>
+
+                <div class="col-12 text-muted" style="font-size: 10px;text-align: center;">
+                    <t t-if="report_type == 'pdf'">
+                        Page:<span class="page"/>/
+                        <span class="topage"/>
+                    </t>
+                    <t t-else="">
+                        Page:<span class="page"/>/
+                        <span class="topage"/>
+                    </t>
+                </div>
+            </div>
+    </template>
+      <template id="sale_order_external_layout_custom">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+        <t t-call="aisp_profile.sale_order_external_layout_standard_custom">
+            <t t-out="0"/>
+        </t>
+    </template>
+      <record id="paper_format_sale_order" model="report.paperformat">
+        <field name="name">Custom Paper format for Sale Order report</field>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">5</field>
+<!--        <field name="header_spacing">35</field>-->
+        <field name="dpi">90</field>
+    </record>
+      <record id="action_report_sale_order_brac_ai_invoice" model="ir.actions.report">
+        <field name="name">BRAC AI Invoice Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">aisp_profile.report_sale_order_brac_ai_invoice</field>
+        <field name="report_file">aisp_profile.report_sale_order_brac_ai_invoice</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="paperformat_id" ref="paper_format_sale_order"/>
+    </record>
+</odoo>

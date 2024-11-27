@@ -119,9 +119,9 @@
                         </page>
                         <page string="Account Info" groups="loan_management.group_loan_accountant">
                             <group readonly="state=='disbursed'" groups="loan_management.group_loan_accountant">
-                                <field name="loan_journal_id" widget="many2one"
+                                <field name="loan_journal_id" widget="many2one" options="{'no_create': True, 'no_edit':True}"
                                        readonly="state in ('disbursed','done')"/>
-                                <field name="payment_journal_id" widget="many2one"
+                                <field name="payment_journal_id" widget="many2one" options="{'no_create': True, 'no_edit':True}"
                                        readonly="state in ('disbursed','done')"/>
                                 <field name="adjustment_account_id" widget="many2one"
                                        readonly="state in ('disbursed','done')"/>

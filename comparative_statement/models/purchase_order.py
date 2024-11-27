@@ -85,9 +85,7 @@ class PurchaseOrderLine(models.Model):
     @api.constrains('requisition_line_id', 'price_unit', 'product_qty', 'price_subtotal')
     def _check_qo_amount(self):
         for rec in self:
-            if not rec.quotation_line_id:
-                continue
-            if rec.price_unit > rec.quotation_line_id.price_unit:
+            if rec.quotation_line_id and (round(rec.price_unit, 3) > round(rec.quotation_line_id.price_unit, 3)):
                 raise ValidationError(_(
                     'Po Unit price can not be bigger than Quotation Order unit price. Reference: {}'.format(
                         rec.product_id.display_name)

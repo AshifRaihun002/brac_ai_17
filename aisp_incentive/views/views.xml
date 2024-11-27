@@ -45,9 +45,9 @@
                             </group>
                             <group>
                                 <field name="total_incentive_amount"/>
-                                <field name="journal_id" readonly="move_id != False"
+                                <field name="journal_id" readonly="move_id != False" options="{'no_create': True, 'no_edit':True}"
                                        groups="aisp_incentive.group_incentive_accountant"/>
-                                <field name="debit_account_id" readonly="move_id != False"
+                                <field name="debit_account_id" readonly="move_id != False" options="{'no_create': True, 'no_edit':True}"
                                        groups="aisp_incentive.group_incentive_accountant"/>
                                 <field name="move_id" groups="aisp_incentive.group_incentive_accountant"/>
                             </group>
