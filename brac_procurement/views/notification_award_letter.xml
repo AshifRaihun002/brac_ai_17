@@ -93,7 +93,7 @@
 
     <!-- Action to open the views -->
     <record id="action_brac_notification_award" model="ir.actions.act_window">
-        <field name="name">Brac Notification Award</field>
+        <field name="name">BRAC Notification Award Letter</field>
         <field name="res_model">notification.award.letter</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_brac_notification_award_tree"/>
