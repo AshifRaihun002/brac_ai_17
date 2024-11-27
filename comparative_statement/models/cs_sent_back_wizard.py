@@ -25,7 +25,7 @@ class SentBackWizard(models.TransientModel):
             ], order='sequence desc', limit=1
         )
 
-        if previous_stage and self.env.user in previous_stage.user_ids:
+        if previous_stage:
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
@@ -37,8 +37,8 @@ class SentBackWizard(models.TransientModel):
                 'cs_id': cs_id
             })
             cs_row.write({'stage_id': previous_stage.id})
-        elif previous_stage and self.env.user not in previous_stage.user_ids:
-            raise UserError("You are not allowed to approve this stage.")
+        # elif previous_stage and self.env.user not in previous_stage.user_ids:
+        #     raise UserError("You are not allowed to approve this stage.")
         else:
             raise ValidationError(
                 _("No previous stage found to send back.")
