@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from odoo import api, fields, models, _
 
@@ -33,6 +33,7 @@ def get_model_field_value(obj, field_path):
 
     # Format date or datetime at the end
     if isinstance(current_value, (date, datetime)):
+        current_value += timedelta(hours=6)
         current_value = current_value.strftime('%Y-%m-%d %I:%M %p')
 
     return current_value
