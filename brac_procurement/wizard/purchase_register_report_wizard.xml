@@ -36,6 +36,7 @@
         <field name="view_id" ref="view_purchase_order_report_wizard_form"/>
         <field name="target">new</field>
     </record>
+
     <!-- purchase order xlsx -->
     <record id="purchase_order_print_excel_action" model="ir.actions.report">
         <field name="name">Purchase Order Report Wizard</field>
