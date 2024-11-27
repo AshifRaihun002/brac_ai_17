@@ -9,6 +9,10 @@
                 <field name="bull_station_id" readonly="state in ('purchase', 'done', 'cancel')"/>
 <!--                <field name="analytic_account_id"/>-->
             </xpath>
+
+            <xpath expr="//field[@name='taxes_id']" position="attributes">
+                <attribute name="string">VAT</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

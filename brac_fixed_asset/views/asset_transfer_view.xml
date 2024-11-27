@@ -37,9 +37,9 @@
                             <field name="transfer_date"/>
                             <field name="picking_id" readonly="1"/>
                             <field name="inter_cost_center"/>
-                            <field name="from_analytic_account_id" invisible="not inter_cost_center"/>
-                            <field name="to_analytic_account_id" invisible="not inter_cost_center"/>
-                            <field name="debit_note_id" readonly="1" invisible="not inter_cost_center"/>
+                            <field name="from_analytic_account_id" invisible="not inter_cost_center" options="{'no_create': True, 'no_edit':True}"/>
+                            <field name="to_analytic_account_id" invisible="not inter_cost_center" options="{'no_create': True, 'no_edit':True}"/>
+                            <field name="debit_note_id" readonly="1" invisible="not inter_cost_center" options="{'no_create': True, 'no_edit':True}"/>
                         </group>
 
 
