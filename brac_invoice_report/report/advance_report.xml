@@ -184,7 +184,7 @@
                                             Total Invoice Amount in Words
                                         </td>
                                         <td class="text-end" style="border: 1px solid black;">
-                                            <t t-esc="o.advance_received"/>
+                                            <t t-esc="o.company_id.currency_id.amount_to_text(o.advance_received)"/>
                                         </td>
                                     </tr>
 
