@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="inherited_employee_iou_cheque_view" model="ir.ui.view">
+        <field name="name">inherit.employee.iou.cheque.form</field>
+        <field name="model">employee.iou.management</field>
+        <field name="inherit_id" ref="employee_iou.view_employee_iou_management_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook/page[3]/group[1]" position="after">
+                <group>
+                    <field name="payment_journal_type" invisible="1"/>
+                    <field name="payment_method" invisible="payment_journal_type != 'bank'"/>
+                    <field name="cheque_type" invisible="payment_journal_type != 'bank'" force_save="1"/>
+                    <field name="cheque_page_id" invisible="payment_journal_type != 'bank'" force_save="1"
+                           required="payment_method == 'cheque'"/>
+                    <field name="cheque_number" invisible="payment_journal_type != 'bank'" force_save="1"
+                           required="payment_method == 'cheque'"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
