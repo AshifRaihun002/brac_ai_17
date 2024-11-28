@@ -16,6 +16,8 @@ class AdvanceManagement(models.Model):
     _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self:self.env.company.id)
+
     name = fields.Char(string="Name", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='restrict', tracking=True,
                               domain=[('is_aisp', '=', True)])
