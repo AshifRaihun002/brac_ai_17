@@ -176,6 +176,10 @@
             <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
             <field name="implied_ids" eval="[(4, ref('sales_requisition.damage_replacement_only_view'))]"/>
         </record>
+        <record id="damage_replacement_can_replace" model="res.groups">
+            <field name="name">Can Replace </field>
+            <field name="category_id" ref="sales_requisition.module_category_damage_replacement"/>
+        </record>
 
         <record id="damage_replacement_accountant" model="res.groups">
             <field name="name"> Accountant </field>
