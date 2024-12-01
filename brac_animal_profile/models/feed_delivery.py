@@ -93,6 +93,8 @@ class FeedDelivery(models.Model):
                 'quantity': line.quantity,
                 'location_id': source_warehouse.lot_stock_id.id,
                 'location_dest_id': destination_location.id,
+                'feed_delivery_line_id': line.id,
+                'feed_delivery_id': self.id
             }) for line in self.feed_delivery_line_ids]
         }
 
