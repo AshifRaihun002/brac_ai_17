@@ -5,6 +5,7 @@ class DebitNote(models.Model):
     _name = 'debit.note'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Debit Note'
+    _order = 'id desc'
 
     name = fields.Char(string="Reference", required=True, copy=False, readonly=True, default='New')
     note_type = fields.Selection([('inter_company', 'Inter-Company'), ('inter_cost_center', 'Inter-Cost-Center')],
@@ -20,7 +21,7 @@ class DebitNote(models.Model):
                               ('received', 'Received'),
                               ('cancel', 'Cancelled')], string='State', default='draft')
 
-    journal_id = fields.Many2one('account.journal', string='Journal')
+    journal_id = fields.Many2one('account.journal', string='Journal', default=lambda self: self.env['account.journal'].search([('type', '=', 'general')], limit=1))
     is_send = fields.Boolean(default=True)
     credit_note_id = fields.Many2one('credit.note', string='Credit Note')
     from_ho_account_id = fields.Many2one('account.account', string='From C/A')
@@ -77,6 +78,7 @@ class DebitNote(models.Model):
                         'to_ho_account_id': rec.to_ho_account_id.id,
                         'debit_note_id': rec.id,
                         'line_ids': [(0, 0, {
+                            'product_id': line.product_id.id,
                             'account_id': line.account_id.id,
                             'cost': line.cost,
                             'remarks': line.remarks}) for line in rec.line_ids]

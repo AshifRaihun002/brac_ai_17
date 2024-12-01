@@ -5,7 +5,7 @@
 {
     'name': 'Brac Purchase Requisition',
 
-    'version': '17.0.7.5',
+    'version': '17.0.8.1',
 
     'category': 'Purchase',
     'summary': ' Purchase Requisition in Odoo 17',
@@ -18,7 +18,7 @@
     'depends': [
         'base', 'mail', 'account_accountant', 'amount_to_word_bd', 'brac_approval', 'purchase', 'account_budget',
         'stock', 'uom', 'hr', 'report_xlsx', 'purchase_stock', 'brac_requisition', 'brac_stock',
-        'brac_employee', 'brac_animal_profile'
+        'brac_employee', 'brac_animal_profile', 'account'
     ],
 
     'data': [
@@ -36,6 +36,7 @@
         'wizard/purchase_register_report_wizard.xml',
         'wizard/review_wizard_view.xml',
         'wizard/stock_pending_report_wizard.xml',
+        'wizard/po_and_supplier_materials_received_info.xml',
         'data/purchase_requisition_seq.xml',
         'data/req_approval_process.xml',
         'data/server_action.xml',

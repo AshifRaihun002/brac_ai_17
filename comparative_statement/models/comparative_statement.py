@@ -212,11 +212,20 @@ class ComparativeStatement(models.Model):
 
     def confirm(self):
         for record in self:
+            # Check if the record is in draft state
             if record.state == 'draft':
-                record.sudo().write({"state": "approval_pending"})
+                # Validate if approval_config_id is set
+                if record.approval_config_id:
+                    # Proceed to change the state to 'approval_pending'
+                    record.sudo().write({"state": "approval_pending"})
+                else:
+                    # Raise an error if approval_config_id is not set
+                    raise ValidationError(
+                        _("Invalid Fields: Approval Config ID is required to confirm your CS.")
+                    )
             else:
                 raise ValidationError(
-                    _("Invalid Fields: To Time \nReason: To Time field required to confirm your RFQ")
+                    _("Invalid State: Only records in draft state can be confirmed.")
                 )
 
     @api.depends('quotation_ids.price_unit', 'quotation_ids.vendor_status')
@@ -232,19 +241,19 @@ class ComparativeStatement(models.Model):
 
             for quotation in rec.quotation_ids:
                 vendor_name = quotation.vendor_id.display_name
-                if quotation.price_unit > rec.rfq_line_id.requisition_line_id.price_unit:
-                    # Automatically make the vendor non-responsive if price_unit is greater than requisition price_unit
-                    if quotation.vendor_status != 'non_responsive':
-                        # quotation.sudo().write({'vendor_status': 'non_responsive'})
-                        if quotation.vendor_status != 'non_responsive':
-                            raise ValidationError(
-                                _(
-                                    "The product unit price for '%s' is greater than the requisition unit price. "
-                                    "Please manually set the vendor PTN or Review Requisition to proceed."
-                                  ) % vendor_name
-                            )
+                if (
+                    (quotation.price_unit > rec.rfq_line_id.requisition_line_id.price_unit)
+                        and quotation.vendor_status != 'non_responsive'
+                ):
+                    # if quotation.vendor_status != 'non_responsive':
+                    raise ValidationError(
+                        _(
+                            "The product unit price for '%s' is greater than the requisition unit price. "
+                            "Please manually set the vendor PTN or Review Requisition to proceed."
+                          ) % vendor_name
+                    )
 
-                elif quotation.vendor_status == 'responsive' and quotation.price_unit > rec.rfq_line_id.price_unit:
+                elif quotation.vendor_status == 'responsive' and (quotation.price_unit > rec.rfq_line_id.price_unit):
                     raise ValidationError(
                         _("The product unit price is greater than the requisition unit price. "
                           "Please make the vendor non-responsive to proceed.")
@@ -258,67 +267,6 @@ class ComparativeStatement(models.Model):
                 )
             records.state = 'cancel'
 
-    # def approve_cs(self):
-    #     for record in self:
-    #         # Validation: Check if the approval config exists
-    #         approval_config = record.approval_config_id
-    #         if not approval_config:
-    #             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-    #
-    #         current_stage_sequence = record.stage_id.sequence
-    #
-    #         # Find the next stage based on the current stage's sequence
-    #         next_stages = self.env['approval.line'].sudo().search(
-    #             [
-    #                 ('config_id', '=', approval_config.id),
-    #                 ('sequence', '>', current_stage_sequence),
-    #             ],
-    #             order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-    #             # limit=1
-    #         )
-    #         # Set next_stage to the first result, and check if a second stage exists for has_next_stage
-    #         next_stage = next_stages[0] if next_stages else next_stages
-    #         has_next_stage = True if len(next_stages) == 1 else False
-    #
-    #         # Prepare history data
-    #         history_data = {
-    #             'action_type': 'authorized',
-    #             'cs_id': record.id,
-    #             'stage_id': record.stage_id.id,
-    #             'user_id': self.env.user.id
-    #         }
-    #
-    #         if has_next_stage and self.env.user in record.stage_id.user_ids:
-    #             # for show ptn button
-    #             record.is_pnt_show = True
-    #
-    #
-    #         if next_stage and self.env.user in record.stage_id.user_ids:
-    #             # If the next stage is the final stage, mark the requisition as done
-    #             record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
-    #
-    #             # Create the approval history record
-    #             self.env['cs.approval.history'].create(history_data)
-    #             # send mail to next approver
-    #             if next_stage.is_email_send:
-    #                 self.action_send_email()
-    #
-    #         elif next_stage and self.env.user not in next_stage.user_ids:
-    #             raise UserError("You are not allowed to approve this stage.")
-    #         elif record.state == 'approval_pending':
-    #             record.write({'state': 'done'})
-    #             # record.line_ids.state = 'done'
-    #             self.env['cs.approval.history'].create(history_data)
-    #             # send mail to next approver
-    #             if next_stage.is_email_send:
-    #                 self.action_send_email()
-    #            #DECISITION FROM Upper end to approval process
-    #             # self._check_price_v_status()
-    #
-    #         else:
-    #             # If no next stage, raise an error (this should technically not happen)
-    #             raise ValidationError(_("No Approval Remaining"))
-
     def approve_cs(self):
         for record in self:
             # Validation: Check if the approval config exists
@@ -328,17 +276,21 @@ class ComparativeStatement(models.Model):
 
             current_stage_sequence = record.stage_id.sequence
 
-            # Get only selected quotation lines for approval
+            # # Get only selected quotation lines for approval
             selected_lines = record.quotation_ids.filtered(lambda line: line.select)
-            if not selected_lines:
-                raise ValidationError(_("Please select at least one line to approve."))
-
-            # Ensure only one line is selected
-            if len(selected_lines) > 1:
-                raise ValidationError(_("You can only select one line to approve. Please deselect others."))
-
-            # Process the selected line
-            selected_line = selected_lines[0]  # Since only one line can be selected, take the first one
+            # if not selected_lines:
+            #     raise ValidationError(_("Please select at least one line to approve."))
+            #
+            # # Ensure only one line is selected
+            # if len(selected_lines) > 1:
+            #     raise ValidationError(_("You can only select one line to approve. Please deselect others."))
+            #
+            # # Process the selected line
+            if selected_lines:
+                # Example: Process all selected lines
+                for line in selected_lines:
+                    line.select
+            # selected_line = selected_lines[0]  # Since only one line can be selected, take the first one
 
             # Find the next stage based on the current stage's sequence
             next_stages = self.env['approval.line'].sudo().search(
@@ -362,6 +314,9 @@ class ComparativeStatement(models.Model):
             if has_next_stage and self.env.user in record.stage_id.user_ids:
                 record.is_pnt_show = True  # Show PTN button if applicable
 
+                # Add validation when PTN button is shown
+
+
             if next_stage and self.env.user in record.stage_id.user_ids:
                 # Move to the next stage and mark state as approval_pending
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
@@ -377,12 +332,19 @@ class ComparativeStatement(models.Model):
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 self.env['cs.approval.history'].create(history_data)
+                if record.is_pnt_show:
+                    if not selected_lines:
+                        raise ValidationError(_("You must select at least one line to proceed to the next stage."))
+                    if len(selected_lines) > 1:
+                        raise ValidationError(_("Only one line can be selected for PTN. Please deselect other lines."))
 
                 if next_stage.is_email_send:
                     self.action_send_email()
 
                 # Check if the vendor's status allows it to be awarded
-                selected_line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
+                if selected_lines:
+                    for line in selected_lines:
+                        line.is_awarded()  # This will call `check_price_v_status` and ensure vendor is 'responsive'
 
             else:
                 raise ValidationError(_("No Approval Remaining"))

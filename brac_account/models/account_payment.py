@@ -67,6 +67,7 @@ class AccountPayment(models.Model):
             self.write({
                 'is_approved': True,
             })
+            self.action_post()
 
     def action_sent_back(self, notes=''):
         self.ensure_one()

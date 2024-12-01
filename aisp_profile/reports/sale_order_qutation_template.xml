@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <template id="report_sale_order_brac_ai_invoice">
+        <t t-call="web.html_container">
+              <t t-foreach="docs" t-as="doc">
+                  <t t-call="aisp_profile.external_layout_custom">
+                     <div class="page">
+                    <!-- Header Section -->
+                    <h2 style="text-align: center;color:magenta; font-size:12px;">BRAC Artificial Insemination (AI) Enterprise</h2>
+                    <p style="text-align: center;color:magenta">66 Mohakhali, Dhaka</p>
+                    <p style="text-align: center;">Customer Invoice</p>
+                    <!-- Invoice Information -->
+                    <table style="width: 100%; margin-top: 20px;border-collapse: collapse;border-color:white;">
+                        <tr>
+                            <td>
+                            <strong>Invoice ID:</strong>
+                            <t t-foreach="doc.invoice_ids" t-as="invoice">
+                                <span t-esc="invoice.name"/> <!-- This will display the invoice ID -->
+                            </t>
+                            </td>
+                            <td style="padding-left:40px;"><strong>Invoice Date &amp; Time:</strong> <span t-esc="doc.date_order"/></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sales Order No:</strong> <span t-esc="doc.name or ''"/></td>
+                            <td style="padding-left:40px;"><strong>Delivery Staff Name:</strong> A. Razzak</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Customer Name:</strong> <span t-esc="doc.partner_id.name"/></td>
+                            <td style="padding-left:40px;"><strong>Designation:</strong> ASM</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Customer ID:</strong> <span t-esc="doc.partner_id.ref or ''"/></td>
+                            <td><strong style="padding-left:40px;">Pin:</strong> 18900</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Address:</strong> <span t-esc="doc.partner_id.contact_address"/></td>
+                        </tr>
+                    </table>
+
+                    <!-- Line Items Table -->
+                    <table class="table table-sm o_main_table" style="border-color:black;border-collapse: collapse;margin-top: 20px; width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;border: 1px solid black;color:magenta;">SL</th>
+                                <th style="width: 35%;border: 1px solid black;color:magenta;">Description</th>
+                                <th style="width: 20%;border: 1px solid black;color:magenta;">Specification</th>
+                                <th style="width: 10%;border: 1px solid black;color:magenta;">Unit Price</th>
+                                <th style="width: 10%;border: 1px solid black;color:magenta;">Quantity</th>
+                                <th style="width: 20%;border: 1px solid black;color:magenta;">Invoice Amount (Tk)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="sl_no" t-value="1"/>
+                            <t t-foreach="doc.order_line" t-as="line">
+                                <tr>
+                                    <td style="border: 1px solid;"><t t-esc="sl_no"/> <t t-set="sl_no" t-value="sl_no + 1"/></td>
+                                    <td style="border: 1px solid;"><span t-esc="line.product_id.name"/></td>
+                                    <td style="border: 1px solid;"><span t-esc="line.product_id.categ_id.name"/></td>
+                                    <td style="border: 1px solid;"><span t-esc="line.price_unit"/></td>
+                                    <td style="border: 1px solid;"><span t-esc="line.product_uom_qty"/></td>
+                                    <td style="border: 1px solid; text-align:right;"><span t-esc="line.price_subtotal"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                         <tfoot>
+                        <tr style="border: 1px solid black;">
+                            <td colspan="3" style="border: 1px solid black; text-align:right;">
+                                Invoice Total
+                            </td>
+
+                            <td style="border: 1px solid black;">
+
+                            </td>
+                            <td style="border: 1px solid black;">
+                                 <td style="text-align:right;"><span t-esc="doc.amount_total"/></td>
+                            </td>
+                        </tr>
+                         <tr style="border: 1px solid black;">
+                            <td colspan="3" style="border: 1px solid black; text-align:right;">
+                                <strong>Total Invoice Amount in Words:</strong>
+                            </td>
+                            <td colspan="3" style="border: 1px solid black;">
+                                 <span t-esc="doc.currency_id.amount_to_text(doc.amount_total)"/>
+                            </td>
+                        </tr>
+<!--                         <tr style="border: 1px solid black;">-->
+<!--                            <td colspan="2" style="border: 1px solid black; text-align:right;">-->
+<!--                                <td><strong>Total Invoice Amount in Words:</strong></td>-->
+<!--                            </td>-->
+<!--                            <td style="border: 1px solid black;">-->
+
+<!--                            </td>-->
+<!--                            <td style="border: 1px solid black;">-->
+
+<!--                            </td>-->
+<!--                            <td style="border: 1px solid black;">-->
+<!--                                  <td><span t-esc="doc.currency_id.amount_to_text(doc.amount_total)"/></td>-->
+<!--                            </td>-->
+<!--                        </tr>-->
+                    </tfoot>
+                    </table>
+
+
+                    <!-- Invoice Total Section -->
+                    <table style="width: 100%; margin-top: 20px;border-collapse: collapse;border-color:white;">
+
+                        <tr>
+                            <td><strong>Number of Semen:</strong>30</td>
+                             <!-- Adjust this value dynamically if needed -->
+                        </tr>
+                        <tr>
+                            <td><strong>Other Materials:</strong>1</td>
+                        </tr>
+                    </table>
+                    <!-- Footer Section -->
+                </div>
+                  </t>
+              </t>
+        </t>
+    </template>
+      <template id="external_layout_standard_custom">
+        <div t-attf-class="header">
+            <div class="row">
+                <div class="col-12">
+                    <!--                <div class="col-3 mb4" align="right" >-->
+                    <table>
+
+                         <div align="center" class="font-weight-bold" style="overflow:hidden;">
+                         <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"  style="max-height: 150px; width:831px;"
+                             alt="Logo"/>
+                        </div>
+                    </table>
+
+                </div>
+            </div>
+<!--            <div t-if="company.logo or company.report_header" class="row zero_min_height">-->
+<!--                <div class="col-12">-->
+<!--                    <div style="border-bottom: 1px solid blue;"/>-->
+<!--                </div>-->
+<!--            </div>-->
+        </div>
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+             t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <div class="pt-2">
+                <!-- This div ensures that the address is not cropped by the header. -->
+                <t t-call="web.address_layout"/>
+            </div>
+            <t t-out="0"/>
+        </div>
+        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+<!--            <div class="text-center" style="border-top: 1px solid blue; font-size:11pt; margin-bottom: 5px; overflow:hidden;">-->
+
+                  <div align="center" class="font-weight-bold">
+                        <p style="padding-top: 250px; text-align: center;">
+                                 <strong>BRAC AI Enterprise</strong><br/>
+                                 <a href="https://www.bracai.net">www.bracai.net</a>, Call Center (Free): 09606162636
+                        </p>
+                        <br/>
+                  </div>
+
+                <div class="col-12 text-muted" style="font-size: 10px;text-align: center;">
+                    <t t-if="report_type == 'pdf'">
+                        Page:<span class="page"/>/
+                        <span class="topage"/>
+                    </t>
+                    <t t-else="">
+                        Page:<span class="page"/>/
+                        <span class="topage"/>
+                    </t>
+                </div>
+            </div>
+    </template>
+      <template id="external_layout_custom">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+        <t t-call="aisp_profile.external_layout_standard_custom">
+            <t t-out="0"/>
+        </t>
+      </template>
+      <record id="paper_format_sale_order" model="report.paperformat">
+        <field name="name">Custom Paper format for Sale Order report</field>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">20</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">5</field>
+<!--        <field name="header_spacing">35</field>-->
+        <field name="dpi">90</field>
+    </record>
+      <record id="action_report_sale_order_brac_ai_invoice" model="ir.actions.report">
+        <field name="name">BRAC AI Invoice Report</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">aisp_profile.report_sale_order_brac_ai_invoice</field>
+        <field name="report_file">aisp_profile.report_sale_order_brac_ai_invoice</field>
+        <field name="binding_type">report</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="paperformat_id" ref="paper_format_sale_order"/>
+    </record>
+</odoo>
