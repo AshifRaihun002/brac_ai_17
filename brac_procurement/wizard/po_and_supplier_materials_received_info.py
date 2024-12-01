@@ -196,84 +196,87 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
         """ Write row data """
         row = 5  # Start writing rows from this row (below headers)
 
+        # Loop through the purchase order data
         for po_name, po_data in data.items():
-            col = 0  # Start writing from the first column
+            for product_name, product_data in po_data.items():
+                col = 0  # Start writing from the first column
 
-            # SL.No.
-            sheet.write(row, col, row - 4, sub_header_format)  # Row number as SL.No.
+                # SL.No. (Row number as SL.No.)
+                sheet.write(row, col, row - 4, sub_header_format)
 
-            # Heads of Expenditure (Product Name)
-            sheet.write(row, col + 1, po_data['product_name'], None)
+                # Product Name (Heads of Expenditure)
+                sheet.write(row, col + 1, product_data['product_name'], None)
 
-            # As per P.O - Date, Quantity, Rate, Amount
-            sheet.write(row, col + 2, po_data['order_date'].strftime('%Y-%m-%d'), None)
-            sheet.write(row, col + 3, po_data['ordered_quantity'], number_format)
-            sheet.write(row, col + 4, po_data['price_unit'], number_format)
-            sheet.write(row, col + 5, po_data['stock_amount'], number_format)
+                # P.O Details - Date, Quantity, Rate, Amount
+                sheet.write(row, col + 2, product_data['order_date'].strftime('%Y-%m-%d'), None)
+                sheet.write(row, col + 3, product_data['ordered_quantity'], number_format)
+                sheet.write(row, col + 4, product_data['price_unit'], number_format)
+                sheet.write(row, col + 5, product_data['stock_amount'], number_format)
 
-            # Received as per Challan - Date, Quantity
-            start_challan_column = 6
-            for picking in po_data['pickings']:
-                sheet.write(row, start_challan_column, picking['picking_scheduled_date'].strftime('%Y-%m-%d'), None)
-                sheet.write(row, start_challan_column + 1, picking['done_quantity'], number_format)
-                start_challan_column += 2
+                # Received as per Challan - Date, Quantity
+                start_challan_column = 6
+                for picking in product_data['pickings']:
+                    sheet.write(row, start_challan_column, picking['picking_scheduled_date'].strftime('%Y-%m-%d'), None)
+                    sheet.write(row, start_challan_column + 1, picking['done_quantity'], number_format)
+                    start_challan_column += 2
 
-            remaining_quantity = po_data['remaining_quantity']
-            total_done_quantity = po_data['total_done_quantity']
+                # Calculate remaining quantity and total done quantity
+                remaining_quantity = product_data['remaining_quantity']
+                total_done_quantity = product_data['total_done_quantity']
 
-            last_tow_row = (picking_count*2) + 6
-            # Write the "Total Received" and "Remaining Balance"
-            sheet.write(row, last_tow_row, total_done_quantity, row_format)  # Total Received
-            sheet.write(row, last_tow_row + 1, remaining_quantity, row_format)  # Remaining Balance
+                # Write the "Total Received" and "Remaining Balance" after pickings
+                last_column = picking_count*2 + 6
+                sheet.write(row, last_column, total_done_quantity, row_format)  # Total Received
+                sheet.write(row, last_column + 1, remaining_quantity, row_format)  # Remaining Balance
 
-            # Move to the next row
-            row += 1
+                # Move to the next row
+                row += 1
         """ Write row data """
 
     @staticmethod
     def prepare_table_data_for_xlsx_sheet(data):
         # Prepare the result dictionary
-        result = defaultdict(lambda: {
+        result = defaultdict(lambda: defaultdict(lambda: {
             'product_name': None,
             'order_date': None,
             'ordered_quantity': 0,
             'price_unit': 0,
             'stock_amount': 0,
-            'total_done_quantity': 0,  # Sum of done_quantity
-            'remaining_quantity': 0,  # Remaining quantity = ordered_quantity - total_done_quantity
-            'max_pickings': 0,  # Total count of pickings
+            'total_done_quantity': 0,
+            'remaining_quantity': 0,
             'pickings': []
-        })
+        }))
 
-        for record in data:
-            po_name = record['purchase_order_name']
+        max_pickings_count = 0  # Variable to store the max pickings count
 
-            if not result[po_name]['product_name']:
-                result[po_name]['product_name'] = record['product_name']
-                result[po_name]['order_date'] = record['order_date']
-                result[po_name]['ordered_quantity'] = record['ordered_quantity']
-                result[po_name]['price_unit'] = record['price_unit']
-                result[po_name]['stock_amount'] = record['stock_value']
+        for item in data:
+            purchase_order_name = item['purchase_order_name']
+            product_name = item['product_name']
 
-            # Add picking details
-            result[po_name]['pickings'].append({
-                'picking_scheduled_date': record['picking_scheduled_date'],
-                'done_quantity': record['done_quantity']
+            # Grouped data reference
+            group = result[purchase_order_name][product_name]
+
+            # Update fields
+            group['product_name'] = product_name
+            group['order_date'] = item['order_date']
+            group['ordered_quantity'] = item['ordered_quantity']
+            group['price_unit'] = item['price_unit']
+            group['stock_amount'] = item['stock_value']
+            group['total_done_quantity'] += item['done_quantity']
+            group['remaining_quantity'] = group['ordered_quantity'] - group['total_done_quantity']
+
+            # Add picking to the list
+            group['pickings'].append({
+                'picking_id': item['picking_id'],
+                'picking_scheduled_date': item['picking_scheduled_date'],
+                'done_quantity': item['done_quantity']
             })
 
-            # Add to total done_quantity
-            result[po_name]['total_done_quantity'] += record['done_quantity']
+            # Update max pickings count if needed
+            max_pickings_count = max(max_pickings_count, len(group['pickings']))
 
-        # Calculate remaining_quantity and max_pickings for each purchase order
-        for po_name, po_data in result.items():
-            po_data['remaining_quantity'] = po_data['ordered_quantity'] - po_data['total_done_quantity']
-            po_data['max_pickings'] = len(po_data['pickings'])
-
-        # Convert defaultdict to a regular dictionary
-        final_result = dict(result)
-
-        # Calculate the maximum value of max_pickings
-        max_pickings_count = max(po_data['max_pickings'] for po_data in final_result.values())
+        # Convert defaultdict to normal dict for easier viewing
+        final_result = {k: dict(v) for k, v in result.items()}
 
         return final_result, max_pickings_count
 
