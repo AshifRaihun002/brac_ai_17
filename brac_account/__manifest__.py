@@ -14,7 +14,7 @@
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.8',
+    'version': '17.0.0.9',
 
     # any module necessary for this one to work correctly
     'depends': ['account', 'account_accountant', 'stock_account', 'portal', 'brac_animal_profile', 'purchase_stock', 'stock_account', 'brac_production', 'brac_approval'],
