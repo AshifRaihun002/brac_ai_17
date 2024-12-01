@@ -27,5 +27,9 @@ class StockMove(models.Model):
             for line in result:
                 result[line]['analytic_distribution'] = self.unbuild_id.mo_id.analytic_distribution
 
+        elif self.feed_delivery_id:
+            for line in result:
+                result[line]['analytic_distribution'] =  {self.feed_delivery_id.bull_station_id.analytic_account_id.id: 100}
+
         return result
 
