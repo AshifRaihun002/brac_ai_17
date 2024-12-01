@@ -1,9 +1,5 @@
-from email.policy import default
-
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
-from odoo.tools import float_compare
-from odoo.tools.populate import compute
 
 
 class MrpProductionStraw(models.Model):
@@ -432,6 +428,18 @@ class MrpProductionStraw(models.Model):
                 rec.action_cancel()
 
         return res
+
+    @api.depends('picking_type_id', 'bull_station_id', 'production_type')
+    def _compute_locations(self):
+        # Call the base method to preserve default behavior
+        super(MrpProductionStraw, self)._compute_locations()
+
+        for production in self:
+            if production.production_type == 'semen_straw':
+                if production.bull_station_id and production.bull_station_id.warehouse_id:
+                    lab_location = production.bull_station_id.warehouse_id.lab_location_id
+                    production.location_src_id = lab_location.id
+                    production.location_dest_id = lab_location.id
 
 
 class MrpBomLine(models.Model):

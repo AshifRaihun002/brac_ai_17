@@ -11,6 +11,8 @@ class LandCostDiff(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = "Landed Cost Difference"
 
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+
     name = fields.Char(
         'Name', default=lambda self: _('New'),
         copy=False, readonly=True, tracking=True)
@@ -46,10 +48,10 @@ class LandCostDiff(models.Model):
                 vals['name'] = self.env['ir.sequence'].next_by_code('landed.cost.difference')
         return super().create(vals_list)
 
-    @api.onchange('date_from', 'date_to','product_id')
+    @api.onchange('date_from', 'date_to','product_id', 'bull_station_id')
     def _onchange_manufacturing_ids(self):
         for record in self:
-            if record.date_from and record.date_to:
+            if record.date_from and record.date_to and record.bull_station_id:
                 # Clear the existing cost lines
                 record.cost_lines = [(5, 0, 0)]
 
@@ -57,6 +59,7 @@ class LandCostDiff(models.Model):
                 domain = [('state', '=', 'done')]
                 domain.append(('date_start', '>=', record.date_from))
                 domain.append(('date_start', '<=', record.date_to))
+                domain.append(('bull_station_id', '=', record.bull_station_id.id))
                 if record.product_id:
                     domain.append(('product_id', '=', record.product_id.id))
 
@@ -111,8 +114,21 @@ class LandCostDiff(models.Model):
     def apply_actual_cost(self):
         for line in self.cost_lines:
             acc = line.expense_account_id.id
-            domain = [("account_id","=",acc),('date', '>=', self.date_from),('date', '<=', self.date_to),('move_id.state', '=', 'posted')]
-            line.actual_price_unit=sum(self.env["account.move.line"].search(domain).mapped('debit'))
+            # domain = [("account_id","=",acc),('date', '>=', self.date_from),('date', '<=', self.date_to),('move_id.state', '=', 'posted')]
+            analytic_line_obj = self.env['account.analytic.line']
+            domain = [('account_id', '=', line.cost_id.bull_station_id.analytic_account_id.id),
+                      ('date', '>=', self.date_from),
+                      ('date', '<=', self.date_to),
+                      ]
+            if acc:
+                domain += [('general_account_id', '=', acc)]
+
+            where_query = analytic_line_obj._where_calc(domain)
+            analytic_line_obj._apply_ir_rules(where_query, 'read')
+            from_clause, where_clause, where_clause_params = where_query.get_sql()
+            select = "SELECT -SUM(amount) from " + from_clause + " where " + where_clause
+            self.env.cr.execute(select, where_clause_params)
+            line.actual_price_unit = self.env.cr.fetchone()[0] or 0.0
             self.state = 'actual_cost'
 
 
