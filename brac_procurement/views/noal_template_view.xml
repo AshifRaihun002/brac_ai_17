@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- Form View for Brac Evaluation Criteria -->
+    <!-- Form View for BRAC Evaluation Criteria -->
     <record id="view_brac_noal_template_form" model="ir.ui.view">
         <field name="name">brac.noal.template.form</field>
         <field name="model">noal.template</field>
         <field name="arch" type="xml">
-            <form string="Brac NOAL Template" create="true" edit="true">
+            <form string="BRAC NOAL Template" create="true" edit="true">
                 <sheet>
                     <group>
                         <field name="name"/>
@@ -21,12 +21,12 @@
         </field>
     </record>
 
-    <!-- Tree View for Brac Evaluation Criteria -->
+    <!-- Tree View for BRAC Evaluation Criteria -->
     <record id="view_brac_noal_template_tree" model="ir.ui.view">
         <field name="name">brac.noal_template.tree</field>
         <field name="model">noal.template</field>
         <field name="arch" type="xml">
-            <tree string="Brac NOAL Template">
+            <tree string="BRAC NOAL Template">
                 <field name="name"/>
                 <field name="company_id"/>
             </tree>
@@ -41,7 +41,7 @@
         <field name="view_id" ref="view_brac_noal_template_tree"/>
     </record>
 
-    <!-- Menu Item to access Brac Evaluation Criteria -->
+    <!-- Menu Item to access BRAC Evaluation Criteria -->
     <menuitem id="menu_brac_noal_template"
               name="NOAL Template"
               parent="purchase.menu_purchase_config"

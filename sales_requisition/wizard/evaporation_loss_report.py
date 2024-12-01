@@ -308,3 +308,10 @@ class EvaporationLossReportWizard(models.TransientModel):
         el_data = self.action_new_fetch_data()
         # return report.report_action(self, data=el_data)
         return report.report_action(self)
+
+    def download_el_excel(self):
+        report = self.env.ref("sales_requisition.brac_evaporation_loss_excel_action")
+        data = self.action_new_fetch_data()
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action

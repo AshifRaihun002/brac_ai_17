@@ -87,6 +87,7 @@ class BreedwiseProductionReportWizard(models.TransientModel):
                     row_datas[production.animal_id.id].update(
                         {
                             'bull_name': production.animal_id.name,
+                            'animal_name': production.animal_id.animal_name,
                             'bull_id': production.animal_id.id,
                             'breed_type': production.breed_id.name,
                             'blood_precentage': production.animal_id.blood_percentage_id.name,
