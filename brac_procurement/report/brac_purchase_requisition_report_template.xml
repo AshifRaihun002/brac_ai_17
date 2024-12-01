@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <record id="brac_purchase_requisition_report_template" model="report.paperformat">
-        <field name="name">Brac PR Report</field>
+        <field name="name">BRAC PR Report</field>
 <!--        <field name="default" eval="True"/>-->
         <!--(A0 to A9, B0 to B10, Legal, Letter, Tabloid or custom), in default A4 format. -->
         <field name="format">A4</field>

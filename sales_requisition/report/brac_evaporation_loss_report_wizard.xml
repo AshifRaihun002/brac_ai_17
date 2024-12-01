@@ -33,7 +33,7 @@
                         <div class="page">
                             <!--                            <t t-set="no_of_months" t-value="line['data']['selected_months']"/>-->
                             <t t-if="doc.asc_ids">
-<!--                                <t t-set="line" t-value="doc.action_fetch_data()"/>-->
+                                <!--                                <t t-set="line" t-value="doc.action_fetch_data()"/>-->
                                 <t t-set="line" t-value="doc.action_new_fetch_data()"/>
                                 <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
                                     <div class="col-12 text-center" style="font-weight: bold !important;">
@@ -136,7 +136,7 @@
                                         <!--                                            <t t-foreach="line['data'].items()" t-as="warehouse_data">-->
                                         <t t-foreach="line['data'].items()" t-as="asc_data">
                                             <h5>
-<!--                                                <t t-esc="warehouse_data[0]"/>-->
+                                                <!--                                                <t t-esc="warehouse_data[0]"/>-->
                                                 <t t-esc="asc_data[0]"/>
                                             </h5>
                                             <table class="table table-bordered">
@@ -325,15 +325,15 @@
         </record>
 
         <!--    for excel(update able): EL-Report-->
-        <!--        <record id="aisp_target_achieve_report_xl_action" model="ir.actions.report">-->
-        <!--            <field name="name">... Excel-Report</field>-->
-        <!--            <field name="model">..</field>-->
-        <!--            <field name="report_type">xlsx</field>-->
-        <!--            <field name="report_name">sales_target.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="report_file">sales_target.aisp_wise_target_achieve_xlsx</field>-->
-        <!--            <field name="binding_model_id" ref="sales_target.model_sales_target_wizard"/>-->
-        <!--            <field name="binding_type">report</field>-->
-        <!--        </record>-->
+        <record id="brac_evaporation_loss_excel_action" model="ir.actions.report">
+            <field name="name">Evaporation Loss Excel-Report</field>
+            <field name="model">evaporation.loss.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_requisition.evaporation_loss_report_xlsx</field>
+            <field name="report_file">sales_requisition.evaporation_loss_report_xlsx</field>
+            <field name="binding_model_id" ref="sales_requisition.model_evaporation_loss_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
 
     </data>
 </odoo>

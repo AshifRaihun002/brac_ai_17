@@ -56,8 +56,8 @@
                             <div class="row mt-3">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
-                                        <t t-if="doc.report_type == 'monthly'">Monthly Brac Sales Requisition Report</t>
-                                        <!--                                        <t t-if="doc.report_type == 'weekly'">Weekly Brac Sales Requisition Report</t>-->
+                                        <t t-if="doc.report_type == 'monthly'">Monthly BRAC Sales Requisition Report</t>
+                                        <!--                                        <t t-if="doc.report_type == 'weekly'">Weekly BRAC Sales Requisition Report</t>-->
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
                                         <!--                                            [ Months: <t t-esc="m_name"/> ]-->
@@ -342,7 +342,7 @@
 
 
         <record id="paperformat_sales_requisition_monthly_wizard" model="report.paperformat">
-            <field name="name">Brac Sales Requisition Monthly Report Paper format</field>
+            <field name="name">BRAC Sales Requisition Monthly Report Paper format</field>
             <field name="default" eval="True"/>
             <field name="format">A4</field>
             <field name="page_height">0</field>
@@ -359,7 +359,7 @@
 
 
         <record id="action_sales_requisition_monthly_wizard_report" model="ir.actions.report">
-            <field name="name">Brac Sales Requisition Monthly Report</field>
+            <field name="name">BRAC Sales Requisition Monthly Report</field>
             <field name="model">sales.requisition.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_brac_sales_requisition_monthly_wizard</field>
