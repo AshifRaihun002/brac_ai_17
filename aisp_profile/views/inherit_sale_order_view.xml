@@ -14,6 +14,9 @@
                 <xpath expr="//header/button[@name='action_confirm'][2]" position="attributes">
                     <attribute name="class">oe_highlight</attribute>
                 </xpath>
+                <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                    <attribute name="groups">aisp_profile.group_cancel_so_edit</attribute>
+                </xpath>
                 <xpath expr="//header/button[@name='action_confirm'][1]" position="attributes">
                     <attribute name="class">oe_highlight</attribute>
                 </xpath>
@@ -35,6 +38,10 @@
                 <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='price_unit']"
                        position="attributes">
                     <attribute name="readonly">has_edit_permission == False</attribute>
+                </xpath>
+                <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']"
+                       position="attributes">
+                    <attribute name="readonly">state != 'draft'</attribute>
                 </xpath>
                 <xpath expr="//notebook/page[@name='order_lines']/field[@name='order_line']/tree[1]/field[@name='discount']"
                        position="attributes">
@@ -64,16 +71,21 @@
                     <separator/>
                     <filter name="filter_today" string="Today"
                             domain="[('date_order', '&gt;=', (context_today())), ('date_order', '&lt;', (context_today() + relativedelta(days=1)))]"/>
-                    <filter name="filter_this_week" string="Last Week (7days)"
-                            domain="[('date_order', '&gt;=', context_today() - relativedelta(days=7)), ('date_order', '&lt;=', context_today())]"
-                            />
+                    <filter name="filter_this_week" string="Last Week "
+                            domain="[('date_order', '&gt;=', ((context_today()+relativedelta(weeks=-2,days=1, weekday=6)))),
+                                                                        ('date_order', '&lt;=', ((context_today()+relativedelta(weeks=-1,weekday=5))))]"
+                    />
                     <filter name="filter_this_month" string="Last Month (30days)"
                             domain="[('date_order', '&gt;=', context_today() - relativedelta(days=30)), ('date_order', '&lt;=', context_today())]"/>
+<!--                    <filter name="filter_this_month" string="Last Month"-->
+<!--                           domain="[(‘date_order,'&gt;=',(context_today()-relativedelta(months=1)).strftime('%%Y-%%m-01')),(‘date_order','&lt;',context_today().strftime('%%Y-%%m-01'))]"/>-->
+<!--                    <filter string="Current Month" name="filter_current_month" domain="[(‘date_order’,'&lt;',(context_today()+relativedelta(months=1)).strftime('%%Y-%%m-01')), (‘date_order’,'&gt;=',context_today().strftime('%%Y-%%m-01'))]"/>-->
                 </filter>
                 <filter name="order_month" position="after">
-                     <filter name="group_by_area_sales_center" string="Area Sales Center" context="{'group_by': 'asc_id'}"/>
-                     <filter name="group_by_region" string="Region" context="{'group_by': 'region_id'}"/>
-                     <filter name="group_by_zone" string="Zone" context="{'group_by': 'zone_id'}"/>
+                    <filter name="group_by_area_sales_center" string="Area Sales Center"
+                            context="{'group_by': 'asc_id'}"/>
+                    <filter name="group_by_region" string="Region" context="{'group_by': 'region_id'}"/>
+                    <filter name="group_by_zone" string="Zone" context="{'group_by': 'zone_id'}"/>
                 </filter>
             </field>
         </record>

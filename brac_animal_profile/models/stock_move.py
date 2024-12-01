@@ -4,6 +4,9 @@ from odoo import api, fields, models
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
+    feed_delivery_id = fields.Many2one('feed.delivery', string="Feed Delivery")
+    feed_delivery_line_id = fields.Many2one('feed.delivery.line', string="Feed Delivery Line")
+
     def action_assign_serial(self):
         action = super(StockMove, self).action_assign_serial()
         if self.purchase_line_id and self.purchase_line_id.order_id.is_animal_purchase:
