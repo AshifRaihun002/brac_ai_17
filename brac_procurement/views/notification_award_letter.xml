@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- Form View for Brac Evaluation Criteria -->
+    <!-- Form View for BRAC Evaluation Criteria -->
     <record id="view_brac_notification_award_form" model="ir.ui.view">
         <field name="name">brac.notification.award.form</field>
         <field name="model">notification.award.letter</field>
         <field name="arch" type="xml">
-            <form string="Brac NOAL Form" create="true" edit="true">
+            <form string="BRAC NOAL Form" create="true" edit="true">
                 <header>
                     <button name="action_send_email" type="object" string="Send Email" class="oe_highlight"
                             invisible="state in ('reject','accept')"/>
@@ -77,12 +77,12 @@
         </field>
     </record>
 
-    <!-- Tree View for Brac Evaluation Criteria -->
+    <!-- Tree View for BRAC Evaluation Criteria -->
     <record id="view_brac_notification_award_tree" model="ir.ui.view">
         <field name="name">brac.notification.award.tree</field>
         <field name="model">notification.award.letter</field>
         <field name="arch" type="xml">
-            <tree string="Brac Notification Award Tree">
+            <tree string="BRAC Notification Award Tree">
                 <field name="name"/>
                 <field name="initiator"/>
                 <field name="date"/>
@@ -93,13 +93,13 @@
 
     <!-- Action to open the views -->
     <record id="action_brac_notification_award" model="ir.actions.act_window">
-        <field name="name">Brac Notification Award</field>
+        <field name="name">BRAC Notification Award</field>
         <field name="res_model">notification.award.letter</field>
         <field name="view_mode">tree,form</field>
         <field name="view_id" ref="view_brac_notification_award_tree"/>
     </record>
 
-    <!-- Menu Item to access Brac Evaluation Criteria -->
+    <!-- Menu Item to access BRAC Evaluation Criteria -->
     <menuitem id="menu_brac_notification_award"
               name="NOAL"
               parent="purchase.menu_procurement_management"
