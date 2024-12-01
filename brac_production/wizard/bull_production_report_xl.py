@@ -33,27 +33,29 @@ class BullWiseProductionXlsx(models.AbstractModel):
                 {'bold': True, 'align': 'center', 'valign': 'vcenter', 'bg_color': '#FFFF99'})
 
             # Set column widths
-            worksheet.set_column(0, 0, 5)  # SL No.
-            worksheet.set_column(1, 1, 20)  # Bull Name
-            worksheet.set_column(2, 2, 15)  # Bull ID
+            worksheet.set_column(0, 0, 12)  # SL No.
+            worksheet.set_column(1, 1, 20)  # Bull ID
+            # worksheet.set_column(1, 1, 20)  # Bull Name
+            worksheet.set_column(2, 2, 15)  # Bull Station ID
             if report_type == 'monthly':
                 worksheet.set_column(3, 3, 15)  # Blood
                 worksheet.set_column(4, 4, 20)  # Division
 
             # Write headers
             worksheet.write(0, 0, 'SL No.', bold_format)
-            worksheet.write(0, 1, 'Bull Name', bold_format)
-            worksheet.write(0, 2, 'Bull ID', bold_format)
+            worksheet.write(0, 1, 'Bull Id', bold_format)
+            worksheet.write(0, 2, 'Bull Name', bold_format)
+            worksheet.write(0, 3, 'Bull Station ID', bold_format)
 
-            col = 3
+            col = 4
             if report_type == 'monthly':
-                worksheet.write(0, 3, 'Blood', bold_format)
-                worksheet.write(0, 4, 'Division', bold_format)
-                col = 5
+                worksheet.write(0, 4, 'Blood', bold_format)
+                worksheet.write(0, 5, 'Division', bold_format)
+                col = 6
                 for month in breed_lines['month_data']:
                     worksheet.write(0, col, month[0], bold_format)
                     col += 1
-                worksheet.write(0, col, 'G.Total', bold_format)
+                worksheet.write(0, col, 'Total', bold_format)
 
             else:  # For daily report
                 for day in breed_lines['month_data']:
@@ -69,13 +71,14 @@ class BullWiseProductionXlsx(models.AbstractModel):
             for bull, data in breed_lines['row_datas'].items():
                 worksheet.write(row, 0, serial_no, center_format)
                 worksheet.write(row, 1, data['bull_name'], center_format)
-                worksheet.write(row, 2, data['bull_id'], center_format)
+                worksheet.write(row, 2, data['animal_name'], center_format)
+                worksheet.write(row, 3, data['bull_id'], center_format)
 
                 if report_type == 'monthly':
-                    worksheet.write(row, 3, data.get('blood_precentage', 'N/A'), center_format)
-                    worksheet.write(row, 4, data.get('roadmap', 'N/A'), center_format)
+                    worksheet.write(row, 4, data.get('blood_precentage', 'N/A'), center_format)
+                    worksheet.write(row, 5, data.get('roadmap', 'N/A'), center_format)
 
-                    col = 5
+                    col = 6
                     row_total = 0
                     for month in breed_lines['month_data']:
                         month_value = data.get(month[0].lower(), 0)
@@ -85,7 +88,7 @@ class BullWiseProductionXlsx(models.AbstractModel):
 
                         worksheet.write(row, col, row_total, center_format)
                 else:  # Daily report logic
-                    col = 3
+                    col = 4
                     total_production = 0
                     for day in breed_lines['month_data']:
                         day_value = data.get(day[0].lower(), 0)
@@ -103,13 +106,14 @@ class BullWiseProductionXlsx(models.AbstractModel):
 
             # Add total row (for monthly reports)
             if report_type == 'monthly':
-                worksheet.write(row, 0, 'Total', bold_format)
+                worksheet.write(row, 0, 'Grand Total', bold_format)
                 worksheet.write(row, 1, '', bold_format)
                 worksheet.write(row, 2, '', bold_format)
                 worksheet.write(row, 3, '', bold_format)
                 worksheet.write(row, 4, '', bold_format)
+                worksheet.write(row, 5, '', bold_format)
 
-                col = 5
+                col = 6
                 grand_total = 0
                 for month in breed_lines['month_data']:
                     month_total = sum(data.get(month[0].lower(), 0) for bull, data in breed_lines['row_datas'].items())

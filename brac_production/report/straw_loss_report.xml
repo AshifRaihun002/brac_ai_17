@@ -34,7 +34,30 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+                                    <t t-set="total_use_of_straws" t-value="0.0"/>
+                                    <t t-set="total_machine_related_loss" t-value="0.0"/>
+                                    <t t-set="total_freezing_loss" t-value="0.0"/>
+                                    <t t-set="total_final_evaluation_loss" t-value="0.0"/>
+                                    <t t-set="total_other_loss" t-value="0.0"/>
+                                    <t t-set="total_total_loss" t-value="0.0"/>
+                                    <t t-set="total_actual_stored" t-value="0.0"/>
+
                                     <t t-foreach="o.action_fetch_data()" t-as="row">
+                                        <t t-set="total_use_of_straws"
+                                           t-value="total_use_of_straws + (row['use_of_straws'] or 0)"/>
+                                        <t t-set="total_machine_related_loss"
+                                           t-value="total_machine_related_loss + (row['machine_related_loss'] or 0)"/>
+                                        <t t-set="total_freezing_loss"
+                                           t-value="total_freezing_loss + (row['freezing_loss'] or 0)"/>
+                                        <t t-set="total_final_evaluation_loss"
+                                           t-value="total_final_evaluation_loss + (row['final_evaluation_loss'] or 0)"/>
+                                        <t t-set="total_other_loss"
+                                           t-value="total_other_loss + (row['other_loss'] or 0)"/>
+                                        <t t-set="total_total_loss"
+                                           t-value="total_total_loss + (row['total_loss'] or 0)"/>
+                                        <t t-set="total_actual_stored"
+                                           t-value="total_actual_stored + (row['actual_stored'] or 0)"/>
+
                                         <tr>
                                             <td>
                                                 <t t-esc="row['date'].strftime('%Y-%m-%d')"/>
@@ -57,7 +80,7 @@
                                             <td>
                                                 <t t-esc="row['total_loss']"/>
                                             </td>
-                                            <td><t t-esc="row['straw_loss_percent']"/>%
+                                            <td><t t-esc="'%.2f' % row['straw_loss_percent']"/>%
                                             </td>
                                             <td>
                                                 <t t-esc="row['actual_stored']"/>
@@ -67,6 +90,33 @@
                                             </td>
                                         </tr>
                                     </t>
+
+                                    <tr class="text-wrap">
+                                        <td class="text-center fw-bold">Total</td>
+                                        <td  class="fw-bold">
+                                            <t t-esc="total_use_of_straws"/>
+                                        </td>
+                                        <td class="fw-bold">
+                                            <t t-esc="total_machine_related_loss"/>
+                                        </td>
+                                        <td class="fw-bold">
+                                            <t t-esc="total_freezing_loss"/>
+                                        </td>
+                                        <td class="fw-bold">
+                                            <t t-esc="total_final_evaluation_loss"/>
+                                        </td>
+                                        <td class="fw-bold">
+                                            <t t-esc="total_other_loss"/>
+                                        </td>
+                                        <td class="fw-bold">
+                                            <t t-esc="total_total_loss"/>
+                                        </td>
+                                        <td class="fw-bold"></td>
+                                        <td class="fw-bold">
+                                            <t t-esc="total_actual_stored"/>
+                                        </td>
+                                        <td class="fw-bold"></td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
