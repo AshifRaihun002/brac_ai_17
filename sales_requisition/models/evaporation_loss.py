@@ -27,12 +27,13 @@ class EvaporationLoss(models.Model):
     on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=True)
     evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
+    consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
 
-    @api.depends('quantity', 'on_hand_quantity')
+    @api.depends('quantity', 'on_hand_quantity', 'consumption_qty')
     def _compute_evaporation_loss(self):
         for rec in self:
-            if rec.quantity and rec.on_hand_quantity:
-                rec.evaporation_loss = rec.on_hand_quantity - rec.quantity
+            if rec.quantity and rec.on_hand_quantity and rec.consumption_qty:
+                rec.evaporation_loss = rec.on_hand_quantity - rec.quantity - rec.consumption_qty
 
     @api.depends('location_id', 'product_id')
     def _compute_on_hand_quantity(self):
@@ -53,8 +54,11 @@ class EvaporationLoss(models.Model):
 
     def button_confirm(self):
         for rec in self:
-            if rec.state == 'draft':
-                rec.state = 'confirm'
+            if rec.quantity <= 0:
+                raise UserError(_("Balance must be greater than 0!"))
+
+            rec.state = 'confirm'
+
 
     @api.model
     def create(self, vals):
@@ -72,8 +76,7 @@ class EvaporationLoss(models.Model):
         if product_qty < self.quantity:
             raise UserError(_("Not enough quantity for the product!"))
 
-        new_qty = self.quantity
-        quantity_diff = product_qty - new_qty
+        evaporation_loss = self.evaporation_loss
 
         picking_vals = {
             'origin': self.name,
@@ -86,9 +89,10 @@ class EvaporationLoss(models.Model):
             'move_ids_without_package': [(0, 0, {
                 'name': self.product_id.name,
                 'product_id': self.product_id.id,
-                'quantity': quantity_diff,
-                'product_uom_qty': quantity_diff,
+                'quantity': evaporation_loss,
+                'product_uom_qty': evaporation_loss,
                 'location_id': self.location_id.id,
+                'evaporation_loss_id': self.id,
                 'location_dest_id': self.env['stock.location'].sudo().search([('usage', '=', 'inventory'),
                                                                               ('scrap_location', '=', False)],
                                                                              limit=1).id})]
@@ -101,6 +105,26 @@ class EvaporationLoss(models.Model):
 
         self.picking_id = picking.id
         self.is_evaporation_loss_done = True
+        self._create_material_consumption(self.consumption_qty)
+        self.action_post_journal_entry()
+
+    def _create_material_consumption(self, consumption_qty):
+        """
+        Creates a Material Consumption record for the given quantity.
+        """
+        material_consumption_vals = {
+            'date': fields.Date.context_today(self),
+            'warehouse_id': self.location_id.warehouse_id.id,
+            'location_id': self.location_id.id,
+            'line_ids': [(0, 0, {
+                'product_id': self.product_id.id,
+                'quantity': consumption_qty
+            })]
+        }
+
+        material_consumption = self.env['material.consumption'].sudo().create(material_consumption_vals)
+        material_consumption.button_confirm()
+        material_consumption.button_consumption()
 
     def action_view_stock_picking(self):
         self.ensure_one()
@@ -112,3 +136,57 @@ class EvaporationLoss(models.Model):
             'domain': [('evaporation_loss_id', '=', self.id)],
             'context': dict(self._context),
         }
+
+    def action_post_journal_entry(self):
+        self.ensure_one()
+
+        product = self.product_id
+        product_category = product.categ_id
+
+        if self.asc_warehouse_id:
+            warehouse = self.asc_warehouse_id
+        else:
+            warehouse = self.warehouse_id
+
+        analytic_account = warehouse.analytic_account_id
+
+        # Check product and category constraints
+        if (
+                product.type == 'product'  # Storable
+                and product.standard_price > 0  # Cost Price > 0
+                and product_category.property_cost_method == 'average'  # Cost Method = AVCO
+                and product_category.property_valuation == 'real_time'  # Valuation = Automated
+        ):
+            amount = product.standard_price * self.evaporation_loss  # Cost Price * Quantity
+            accounts_data = product.product_tmpl_id.get_product_accounts()
+            account = accounts_data['stock_output']
+            expense_account = product.property_account_expense_id or product.categ_id.property_account_expense_categ_id
+
+            # Create Journal Entry
+            journal_entry_vals = {
+                'date': fields.Date.context_today(self),
+                'ref': f"{self.name} - {product.name}",
+                'company_id': self.env.company.id,
+                'journal_id': self.env['account.journal'].sudo().search(
+                    [('code', '=', 'STJ'), ('company_id', '=', self.env.company.id), ('type', '=', 'general')],
+                    limit=1).id,
+                'line_ids': [
+                    (0, 0, {
+                        'account_id': expense_account.id,
+                        'name': f"Inventory Adjustment for {self.name} - {product.name}",
+                        'debit': amount,
+                        'credit': 0.0,
+                        'analytic_distribution': {analytic_account.id: 100} if analytic_account else {}
+                    }),
+                    (0, 0, {
+                        'account_id': account.id,
+                        'name': f"Inventory Adjustment for {self.name} - {product.name}",
+                        'debit': 0.0,
+                        'credit': amount,
+                        'analytic_distribution': {analytic_account.id: 100} if analytic_account else {}
+                    }),
+                ],
+            }
+
+            move = self.env['account.move'].sudo().create(journal_entry_vals)
+            move.action_post()  # Post the journal entry
