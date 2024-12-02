@@ -10,6 +10,7 @@
                     <attribute name="domain">['|','&amp;', '&amp;', ('is_aisp', '=', True), ('aisp_status', '=',
                         'active'),('asc_id','=',asc_id),('is_customer', '=', True)]
                     </attribute>
+                    
                 </xpath>
                 <xpath expr="//header/button[@name='action_confirm'][2]" position="attributes">
                     <attribute name="class">oe_highlight</attribute>
