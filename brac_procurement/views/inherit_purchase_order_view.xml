@@ -54,12 +54,15 @@
                        force_save="1"/>
                 <field name="approval_config_id" readonly="state !='draft'" required="1"/>
             </xpath>
+            <xpath expr="//field[@name='date_order']" position="attributes">
+                    <attribute name="string">Order Date</attribute>
+            </xpath>
             <!--            <xpath expr="//field[@name='picking_type_id']" position="attributes">-->
             <!--                <attribute name="invisible">1</attribute>-->
             <!--            </xpath>-->
             <xpath expr="//field[@name='procurement_method']" position="after">
                 <!--                readonly="quotation_order_id != 0"-->
-                <field name="rfq_id" widget="many2one" readonly="state in('purchase','cancel')" invisible="procurement_method == 'direct_purchase'"/>
+                <field name="rfq_id" widget="many2one" readonly="1" invisible="procurement_method == 'direct_purchase'" force_save="1" required="procurement_method !='direct_purchase'"/>
                 <field name="framework_agreement_id" invisible="1"/>
                 <field name="copy_from_rfq" string="Delivery Schedule Same as RFQ"
                        invisible="procurement_method =='direct_purchase'"/>
@@ -82,12 +85,15 @@
             <xpath expr="//field[@name='partner_id']" position="attributes">
                 <attribute name="domain">[('is_vendor', '=', 1)]</attribute>
             </xpath>
+            <xpath expr="//field[@name='currency_id']" position="attributes">
+                <attribute name="readonly">rfq_id!=0 or procurement_method != 'direct_purchase' or state not in ('draft','sent')</attribute>
+            </xpath>
 
             <xpath expr="//field[@name='date_order']" position="before">
                 <field name="purchase_process" widget="selection" required="True"
-                       readonly="state in('purchase','cancel','done')" force_save="1"/>
+                       readonly="state in('purchase','cancel','done') or procurement_method !='direct_purchase'" force_save="1"/>
                 <field string="Conversion Rate" name="local_currency" invisible="purchase_process == 'local_purchase'"
-                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase'" force_save="1"/>
+                           readonly="state in ('done', 'cancel') or purchase_process == 'local_purchase' or procurement_method !='direct_purchase' or rfq_id !=0" force_save="1"/>
             </xpath>
 
             <xpath expr="//field[@name='origin']" position="before">
@@ -280,6 +286,34 @@
             <!-- Locate the picking_type_id field and make it invisible -->
             <xpath expr="//field[@name='picking_type_id']" position="attributes">
                 <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_register_inherit_form" model="ir.ui.view">
+        <field name="name">account.payment.register.form.inherit</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <!-- Insert custom_conversion_rate after the amount field -->
+            <xpath expr="//field[@name='amount']" position="after">
+                <field name="custom_conversion_rate" widget="float" options="{'precision': 6}" readonly="1" force_save="1" invisible="payment_type != 'outbound'"/>
+            </xpath>
+            <xpath expr="//group[@name='group2']//field[@name='currency_id']" position="attributes">
+                    <attribute name="readonly">payment_type == 'outbound'</attribute>
+                    <attribute name="force_save">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_payment_form_inherit" model="ir.ui.view">
+        <field name="name">account.payment.form.inherit</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form" />
+        <field name="arch" type="xml">
+            <!-- Add the custom_currency_rate field in the payment details section -->
+            <xpath expr="//group[@name='group1']" position="inside">
+                <field name="custom_currency_rate"  readonly="1" force_save="1" invisible="payment_type != 'outbound'"/>
             </xpath>
         </field>
     </record>

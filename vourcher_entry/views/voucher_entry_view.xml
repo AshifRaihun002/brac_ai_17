@@ -18,21 +18,21 @@
                     <button string="Reset to Draft" type="object" name="action_draft"
                             state="posted" class="btn-secondary" invisible="state in ('draft','confirm')" groups="vourcher_entry.group_voucher_accountant,vourcher_entry.group_voucher_manager"/>
 
-                    <button name="%(action_report_transfer_voucher)d"
-                        string="Transfer Voucher Report"
+                    <button name="%(action_report_transfer_voucher)d" class="oe_highlight"
+                        string="Print Transfer Voucher"
                         type="action" invisible="voucher_type != 'transfer_voucher' or state !='posted'"
                         />
-                    <button name="%(action_report_journal_voucher)d"
-                        string="Journal Voucher Report"
+                    <button name="%(action_report_journal_voucher)d" class="oe_highlight"
+                        string="Print Journal Voucher"
                         type="action" invisible="voucher_type != 'journal_voucher' or state !='posted'"
                         />
-                    <button name="%(action_report_debit_voucher)d"
-                        string="Debit Voucher Report"
+                    <button name="%(action_report_debit_voucher)d" class="oe_highlight"
+                        string="Print Debit Voucher"
                         type="action" invisible="voucher_type != 'debit_voucher' or state !='posted'"
                         />
 
                     <button name="%(action_report_credit_voucher)d"
-                        string="Credit Voucher Report" class="oe_highlight"
+                        string="Print Credit Voucher" class="oe_highlight"
                         type="action" invisible="voucher_type != 'credit_voucher' or state !='posted'"
                         />
                     <button name="approve_voucher" type="object" string="Approve" class="oe_highlight"
@@ -51,14 +51,14 @@
                         <field name="name" readonly="1"/>
                         <field name="account_analytic_id" readonly="state == 'posted'"/>
                         <field name="date" readonly="state == 'posted'"/>
-                        <field name="is_user_approver" column_invisible="True"/>
-                        <field name="amount" readonly="1" force_save="1"
+                        <field name="is_user_approver" invisible="1"/>
+                        <field name="amount" readonly="voucher_type != 'transfer_voucher'" force_save="1"
                                invisible="voucher_type == 'journal_voucher'"/>
                         <field name="description" readonly="state == 'posted'"/>
                         <field name="bank_name" invisible="voucher_type != 'transfer_voucher'" readonly="state == 'posted'"/>
-                        <field name="cheque_number" placeholder="Enter Cheque Number" invisible="voucher_type != 'transfer_voucher'" readonly="state == 'posted'"/>
+                        <field name="cheque_number" placeholder="Enter Cheque Number" invisible="1" readonly="state == 'posted'" />
                         <field name="voucher_number"/>
-                        <field name="jv_journal_id"
+                        <field name="jv_journal_id" options="{'no_create': True, 'no_edit':True}"
                                invisible="voucher_type in('debit_voucher','transfer_voucher','credit_voucher')"
                                readonly="state=='posted'"/>
                         <field name="company_id"/>
@@ -68,8 +68,8 @@
                            readonly="state == 'posted'">
 <!--                        <field name="account_id" required="voucher_type=='credit_voucher'"-->
 <!--                               readonly="state == 'posted'" />-->
-                        <field name="journal_id" string="Voucher Journal"/>
-                        <field name="payment_journal_id" required="voucher_type=='credit_voucher'"
+                        <field name="journal_id" string="Voucher Journal" options="{'no_create': True, 'no_edit':True}"/>
+                        <field name="payment_journal_id" required="voucher_type=='credit_voucher'" options="{'no_create': True, 'no_edit':True}"
                                readonly="state == 'posted'" string="Payment Journal" domain="[('type', 'in', ('bank', 'cash'))]"
                         />
 
@@ -79,18 +79,18 @@
                            readonly="state in ('posted','confirm')">
 <!--                        <field name="deb_account_id" required="voucher_type=='debit_voucher'"-->
 <!--                               readonly="state == 'posted'"/>-->
-                        <field name="deb_journal_id" required="voucher_type=='debit_voucher'"
-                               readonly="state == 'posted'" string="Voucher Journal"/>
-                        <field name="deb_payment_journal_id" required="voucher_type=='debit_voucher'"
+                        <field name="deb_journal_id" required="voucher_type=='debit_voucher'" options="{'no_create': True, 'no_edit':True}"
+                               readonly="state == 'posted'" string="Voucher Journal" domain="[('type', '=', 'general')]"/>
+                        <field name="deb_payment_journal_id" required="voucher_type=='debit_voucher'" options="{'no_create': True, 'no_edit':True}"
                                readonly="state == 'posted'" string="Payment Journal" domain="[('type', 'in', ('bank', 'cash'))]"/>
                     </group>
 
                     <group string="Transfer Account" invisible="voucher_type != 'transfer_voucher'"
                            readonly="state in ('posted','confirm')">
-                        <field name="from_journal_id" required="voucher_type=='transfer_voucher'"
-                               readonly="state == 'posted'"/>
-                        <field name="to_journal_id" required="voucher_type=='transfer_voucher'"
-                               readonly="state == 'posted'"/>
+                        <field name="from_journal_id" required="voucher_type=='transfer_voucher'" options="{'no_create': True, 'no_edit':True}"
+                               readonly="state == 'posted'" domain="[('type', 'in', ('bank', 'cash'))]"/>
+                        <field name="to_journal_id" required="voucher_type=='transfer_voucher'" options="{'no_create': True, 'no_edit':True}"
+                               readonly="state == 'posted'" domain="[('type', 'in', ('bank', 'cash'))]"/>
                     </group>
                     <notebook>
                         <page string="Journal Voucher Lines" invisible="voucher_type != 'journal_voucher'">

@@ -133,4 +133,7 @@
     <!-- Menu Item for Production Budget -->
     <menuitem id="menu_production_budget" name="Production Budget" parent="mrp.menu_mrp_root"
               action="action_production_budget"/>
+
+    <menuitem id="menu_production_budget2" name="Production Budget" parent="brac_account_budget.brac_account_budget_menu"
+              action="action_production_budget"/>
 </odoo>

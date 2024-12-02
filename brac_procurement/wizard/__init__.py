@@ -11,3 +11,4 @@ from . import review_wizard
 from . import stock_pending_report_wizard
 
 from . import po_delivery_time_extension_wizard
+from . import po_and_supplier_materials_received_info

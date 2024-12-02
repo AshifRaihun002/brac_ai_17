@@ -93,6 +93,8 @@ class FeedDelivery(models.Model):
                 'quantity': line.quantity,
                 'location_id': source_warehouse.lot_stock_id.id,
                 'location_dest_id': destination_location.id,
+                'feed_delivery_line_id': line.id,
+                'feed_delivery_id': self.id
             }) for line in self.feed_delivery_line_ids]
         }
 
@@ -102,6 +104,57 @@ class FeedDelivery(models.Model):
         self.picking_id = picking.id
         self.sudo().write({'is_delivered': True,
                            'state': 'delivered'})
+        self.action_post_journal_entry()
+
+    def action_post_journal_entry(self):
+        self.ensure_one()
+        if not self.is_delivered:
+            raise UserError(_("Feed must be delivered before posting journal entries!"))
+
+        for line in self.feed_delivery_line_ids:
+            product = line.product_id
+            product_category = product.categ_id
+
+            # Check product and category constraints
+            if (
+                    product.type == 'product'  # Storable
+                    and product.standard_price > 0  # Cost Price > 0
+                    and product_category.property_cost_method == 'average'  # Cost Method = AVCO
+                    and product_category.property_valuation == 'real_time'  # Valuation = Automated
+            ):
+                amount = product.standard_price * line.quantity  # Cost Price * Quantity
+                accounts_data = product.product_tmpl_id.get_product_accounts()
+                account = accounts_data['stock_output']
+                expense_account = product.property_account_expense_id or product.categ_id.property_account_expense_categ_id
+
+                # Create Journal Entry
+                journal_entry_vals = {
+                    'date': fields.Date.context_today(self),
+                    'ref': f"{self.name} - {product.name}",
+                    'company_id': self.env.company.id,
+                    'journal_id': self.env['account.journal'].sudo().search(
+                        [('code', '=', 'STJ'), ('company_id', '=', self.env.company.id), ('type', '=', 'general')],
+                        limit=1).id,
+                    'line_ids': [
+                        (0, 0, {
+                            'account_id': expense_account.id,
+                            'name': f"Inventory Adjustment for {self.name} - {product.name}",
+                            'debit': amount,
+                            'credit': 0.0,
+                            'analytic_distribution': {self.bull_station_id.analytic_account_id.id: 100}
+                        }),
+                        (0, 0, {
+                            'account_id': account.id,
+                            'name': f"Inventory Adjustment for {self.name} - {product.name}",
+                            'debit': 0.0,
+                            'credit': amount,
+                            'analytic_distribution': {self.bull_station_id.analytic_account_id.id: 100}
+                        }),
+                    ],
+                }
+
+                move = self.env['account.move'].sudo().create(journal_entry_vals)
+                move.action_post()  # Post the journal entry
 
 
 class FeedDeliveryLine(models.Model):

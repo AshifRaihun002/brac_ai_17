@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<odoo>
+    <record id="view_sales_settings_inherit_analytic_account" model="ir.ui.view">
+        <field name="name">sale.config.settings.analytic</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='analytic']/setting[@id='track_costs_revenues']">
+                <setting id="default_analytic" string="Default Analytic Account">
+                        <field name="analytic_account_id" options="{'no_create': True, 'no_edit':True}"/>
+                </setting>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

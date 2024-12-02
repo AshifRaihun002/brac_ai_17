@@ -20,19 +20,21 @@ class SaleOrder(models.Model):
 
     def _compute_aisp_contribution_jss(self):
         for order in self:
+            eligible_products_count = sum(
+                line.product_uom_qty for line in order.order_line if line.product_id.is_eligible_jss
+            )
+            amount_of_eligible_products = sum(
+                line.price_subtotal for line in order.order_line if line.product_id.is_eligible_jss
+            )
+            order.number_of_semen = eligible_products_count
+            order.amount_of_semen_sales = amount_of_eligible_products
             if order.partner_id.eligible_for_jss and order.state != 'cancel':
-                eligible_products_count = sum(
-                    line.product_uom_qty for line in order.order_line if line.product_id.is_eligible_jss
-                )
-                amount_of_eligible_products = sum(
-                    line.price_subtotal for line in order.order_line if line.product_id.is_eligible_jss
-                )
+
                 aisp_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
                     'joint_saving_scheme.aisp_contributed_jss')
                 brac_contributed_jss = self.env['ir.config_parameter'].sudo().get_param(
                     'joint_saving_scheme.brac_contributed_jss')
-                order.number_of_semen = eligible_products_count
-                order.amount_of_semen_sales = amount_of_eligible_products
+
                 order.aisp_contribution_jss = eligible_products_count * float(aisp_contributed_jss)
                 order.brac_contribution_jss = eligible_products_count * float(brac_contributed_jss)
 

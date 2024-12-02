@@ -36,6 +36,7 @@
         <field name="view_id" ref="view_purchase_order_report_wizard_form"/>
         <field name="target">new</field>
     </record>
+
     <!-- purchase order xlsx -->
     <record id="purchase_order_print_excel_action" model="ir.actions.report">
         <field name="name">Purchase Order Report Wizard</field>
@@ -48,8 +49,15 @@
     </record>
 
     <!-- Menu item to access the wizard -->
-<!--    <menuitem id="menu_purchase_report_root" name="Purchase Register Reports" parent="purchase.purchase_report_main" sequence="10"/>-->
+    <!--    <menuitem id="menu_purchase_report_root" name="Purchase Register Reports" parent="purchase.purchase_report_main" sequence="10"/>-->
     <menuitem id="menu_purchase_order_report" parent="purchase.purchase_report_main" name="Purchase Register"
-              action="action_purchase_order_wizard" sequence="20"/>
+              action="action_purchase_order_wizard" sequence="20" groups="purchase.group_purchase_manager"/>
 
+    <!--    given permission for purchase requisition requester and manager-->
+    <record id="purchase.purchase_report_main" model="ir.ui.menu">
+        <field name="groups_id"
+               eval="[
+               (4,ref('brac_procurement.group_purchase_requisition_manager')),
+               (4,ref('brac_procurement.group_purchase_requisition_request'))]"/>
+    </record>
 </odoo>

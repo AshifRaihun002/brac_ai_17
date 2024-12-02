@@ -489,7 +489,7 @@
         <field name="name">Calf Profile</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">animal.profile</field>
-        <field name="domain">[('animal_type', '=', 'calf')]</field>
+        <field name="domain">[('animal_type', 'in', ('calf','calf_male','calf_female'))]</field>
         <field name="view_mode">tree,form</field>
     </record>
 

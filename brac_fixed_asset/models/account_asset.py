@@ -4,12 +4,16 @@ from odoo.exceptions import UserError
 
 class AccountAsset(models.Model):
     _inherit = 'account.asset'
+    _rec_names_search = ['internal_sequence', 'name']
 
     internal_sequence = fields.Char(string='Internal Sequence', readonly=True, copy=False)
     asset_user_id = fields.Many2one('hr.employee', string='Responsible User')
     asset_location_id = fields.Many2one('stock.warehouse', string='Asset Location')
     department_id = fields.Many2one('hr.department', string='Department')
     short_code = fields.Char(string='Code', help='Short code of the Asset Model')
+    salvage_value = fields.Monetary(string='Not Depreciable Value', default=1.0,
+                                    help="It is the amount you plan to have that you cannot depreciate.")
+
 
     def validate(self):
         # Call the original validate method using super to keep existing functionality

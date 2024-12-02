@@ -1,6 +1,6 @@
 import re
 from urllib import parse
-from datetime import datetime
+from datetime import datetime, timedelta
 from markupsafe import Markup
 
 from odoo.http import request
@@ -520,8 +520,7 @@ class RequestForQuotation(models.Model):
                             </p>
                         """
                 ),
-            },
-            force_send=True,
+            }, force_send=True
         )
 
     def action_send_rfq_email(self):
@@ -898,10 +897,10 @@ class RequestForQuotation(models.Model):
                         <td>{line.rfq_line_id.lot_number}</td>
                         <td>{line.product_id.name}</td>
                         <td>{line.delivery_qty}</td>
-                        <td>{line.receive_date}</td>
+                        <td>{line.receive_date+timedelta(hours=6)}</td>
                         <td>
-                        {line.delivery_place.company_id.name}, {line.delivery_place.company_id.street}.
-                        {line.assign_person.name}, Mobile No: {line.assign_person.mobile_phone}
+                        {line.delivery_place.company_id.name}, {line.delivery_place.partner_id.street}.
+                        {line.assign_person.name}, Mobile No.: {line.assign_person.mobile_phone}
                         </td>
                     </tr>
                     """
@@ -922,9 +921,6 @@ class RequestForQuotation(models.Model):
             # Find all placeholders of the form {{object.field_name}} in the template
             placeholders = re.findall(r'{{\s*object\.(.*?)\s*}}', template_string)
 
-            # Find all table placeholders of the form {{table.line_field_name}} in the template
-            # table_placeholders = re.findall(r'{{\s*table\.(.*?)\s*}}', template_string)
-
             # Iterate over placeholders and replace them with corresponding field values
             for placeholder in placeholders:
                 field_value = utils.get_model_field_value(record, placeholder)
@@ -933,15 +929,6 @@ class RequestForQuotation(models.Model):
                 template_string = template_string.replace(
                     f'{{{{object.{placeholder}}}}}', str(field_value)
                 )
-
-            # if 'tender_criteria' in table_placeholders:
-            #     table_html = self.render_tender_criteria_table(record)
-            #
-            #     template_string = template_string.replace(
-            #         # here use Markup module to prevent html tag assci value
-            #         f'{{{{table.tender_criteria}}}}', Markup(table_html)
-            #     )
-
             # Save the rendered template to the 'rendered_template' field
             record.tender_doc = template_string
 

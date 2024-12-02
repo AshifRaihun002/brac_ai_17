@@ -54,6 +54,8 @@
                     <group>
                         <group string="General Information">
                             <field name="date" readonly="state in ('approved', 'paid', 'cancel')"/>
+                            <field name="bull_station_id" readonly="state in ('approved', 'paid', 'cancel')"/>
+                            <field name="analytic_account_id" readonly="state in ('approved', 'paid', 'cancel')"/>
                             <field name="opening_amount" readonly="state in ('approved', 'paid', 'cancel')"/>
                             <field name="already_adjusted_month" readonly="state in ('approved', 'paid', 'cancel')"/>
                             <field name="total_month" readonly="state in ('approved', 'paid', 'cancel')"/>

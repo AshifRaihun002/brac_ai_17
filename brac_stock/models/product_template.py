@@ -6,6 +6,7 @@ class ProductTemplate(models.Model):
 
     is_semen_container = fields.Boolean(string='Is Semen Container', default=False)
     is_ln2_product = fields.Boolean(string='Is LN2', default=False)
+    is_straw = fields.Boolean(string='Is Straw', default=False)
 
     product_code = fields.Char(
         'Product Code', compute='_compute_product_code',

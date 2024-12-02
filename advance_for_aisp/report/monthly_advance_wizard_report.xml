@@ -54,9 +54,9 @@
                             <div class="row mt-3">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
-                                        <t t-if="doc.report_type == 'month'">Brac Advance Receive/Return Monthly Report
+                                        <t t-if="doc.report_type == 'month'">BRAC Advance Receive/Return Monthly Report
                                         </t>
-                                        <t t-if="doc.report_type == 'date_range'">Brac Advance Receive/Return Date-range
+                                        <t t-if="doc.report_type == 'date_range'">BRAC Advance Receive/Return Date-range
                                             Report
                                         </t>
 
@@ -286,7 +286,7 @@
 
 
         <record id="paperformat_advance_report_monthly_wizard" model="report.paperformat">
-            <field name="name">Brac Advance Receive/Return Monthly Paper format</field>
+            <field name="name">BRAC Advance Receive/Return Monthly Paper format</field>
             <field name="default" eval="True"/>
             <field name="format">A4</field>
             <field name="page_height">0</field>
@@ -303,7 +303,7 @@
 
 
         <record id="action_brac_advance_report" model="ir.actions.report">
-            <field name="name">Brac Advance Receive/Return Monthly Report</field>
+            <field name="name">BRAC Advance Receive/Return Monthly Report</field>
             <field name="model">advance.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">advance_for_aisp.report_brac_advanc_monthly_wizard</field>
@@ -315,7 +315,7 @@
 
         <!--    for excel:sales_req-month-->
         <record id="action_brac_advance_report_xlxs" model="ir.actions.report">
-            <field name="name">Brac Advance Receive/Return Monthly Excel-Report</field>
+            <field name="name">BRAC Advance Receive/Return Monthly Excel-Report</field>
             <field name="model">advance.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">advance_for_aisp.brac_advance_for_aisp_monthly_xlsx</field>
@@ -326,7 +326,7 @@
         
         <!--   for daily xl-aisp advance report action     -->
 <!--         <record id="action_brac_advance_daily_report_xlxs" model="ir.actions.report">-->
-<!--            <field name="name">Brac Advance Receive/Return Daily XL-Report</field>-->
+<!--            <field name="name">BRAC Advance Receive/Return Daily XL-Report</field>-->
 <!--            <field name="model">advance.wizard</field>-->
 <!--            <field name="report_type">xlsx</field>-->
 <!--            <field name="report_name">advance_for_aisp.brac_advance_daily_xlsx</field>-->

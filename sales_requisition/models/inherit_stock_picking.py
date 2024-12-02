@@ -32,14 +32,19 @@ class StockPicking(models.Model):
 
             qc_type = 'post_thaw_motility'
 
-            for move in picking.move_ids_without_package:
+            for move in picking.move_line_ids:
+                if move.product_id.tracking == 'lot' and not move.lot_id:
+                    raise UserError(_("Please assign lot / bull id for the products!"))
+
                 quality_check = quality_check_obj.sudo().create({
                     'qc_type': qc_type,
                     'picking_id': picking.id,  # Link to this picking id
-                    'measure_on': 'product',  # Assuming 'operation' is the correct measure_on value
+                    'measure_on': 'move_line',  # Assuming 'operation' is the correct measure_on value
                     'team_id': team_id,
                     'post_thaw_initial_qty': move.quantity,  # Quantity from the stock picking line
                     'product_id': move.product_id.id,  # Assign the product from the stock move
+                    'lot_id': move.lot_id.id,
+                    'animal_id': move.lot_id.animal_id.id,
                     'test_type_id': test_type,
                 })
 
@@ -87,26 +92,34 @@ class StockPicking(models.Model):
                     requisition_lines[line.semen_requisition_id] = []
                 requisition_lines[line.semen_requisition_id].append(line)
 
+            product_lot_map = {}
+            for move_line in self.move_line_ids:
+                if move_line.lot_id:
+                    product_lot_map.setdefault(move_line.product_id.id, []).append(move_line.lot_id.id)
+
             # Create a stock picking for each unique requisition ID
             for requisition_id, lines in requisition_lines.items():
                 picking_lines = []
                 for line in lines:
-                    picking_lines.append((0, 0, {
-                        'name': line.product_id.name,
-                        'product_id': line.product_id.id,
-                        'product_uom_qty': line.demand_quantity,
-                        'quantity': line.demand_quantity,
-                        'location_id': self.transfer_id.delivery_agent_location_id.id,
-                        'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
-                        'requisition_line_id': line.semen_requisition_line_id.id
-                    }))
+                    lot_ids = product_lot_map.get(line.product_id.id, [])
+                    for lot_id in lot_ids:
+                        picking_lines.append((0, 0, {
+                            'lot_id': lot_id,
+                            'product_id': line.product_id.id,
+                            # 'product_uom_qty': line.demand_quantity,
+                            'quantity': line.demand_quantity,
+                            'product_uom_id': line.product_uom_id.id,
+                            'location_id': self.transfer_id.delivery_agent_location_id.id,
+                            'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
+                            'requisition_line_id': line.semen_requisition_line_id.id
+                        }))
 
                 # Create the picking record
                 picking_vals = {
                     'location_id': self.transfer_id.delivery_agent_location_id.id,
                     'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
                     'picking_type_id': self.picking_type_id.id,
-                    'move_ids_without_package': picking_lines,
+                    'move_line_ids': picking_lines,
                     'transfer_id': transfer_id.id,
                     'origin': self.name,
                     'scheduled_date': fields.Date.context_today(self),
@@ -164,4 +177,10 @@ class StockPicking(models.Model):
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
+
+    requisition_line_id = fields.Many2one('sales.requisition.line')
+
+class StockMoveLine(models.Model):
+    _inherit = 'stock.move.line'
+
     requisition_line_id = fields.Many2one('sales.requisition.line')

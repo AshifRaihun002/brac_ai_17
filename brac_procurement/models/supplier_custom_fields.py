@@ -1,9 +1,10 @@
+import base64
+import mimetypes
+from datetime import datetime
+
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from odoo.exceptions import UserError
-from datetime import datetime
-import base64
-import mimetypes
 
 
 class ResPartner(models.Model):
@@ -75,7 +76,6 @@ class ResPartner(models.Model):
             raise UserError(_("This file type cannot be previewed."))
 
 
-
 class SupplierType(models.Model):
     _name = 'supplier.type'
     _description = 'Supplier Type'
@@ -96,6 +96,7 @@ class TaxCircle(models.Model):
 
     name = fields.Char(string='Tax Circle Name', required=True)
     code = fields.Char(string='Tax Circle Code', unique=True)
+
 
 class VatCircle(models.Model):
     _name = 'vat.circle'

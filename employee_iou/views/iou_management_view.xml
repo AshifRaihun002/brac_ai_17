@@ -27,30 +27,34 @@
                 <header>
                     <field name="stage_id"
                            domain="[('config_id.approval_type','=','iou')]"
-                           widget="statusbar"/>
+                           widget="statusbar" statusbar_visible="draft,done,disbursed,adjusted"/>
+                    <field name="is_user_approver" invisible="1"/>
 
                     <button string="Confirm"
                             name="action_confirm"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done','confirm','disbursed','approval_pending', 'adjusted')"/>
+                            invisible="state in ('done','disbursed','approval_pending', 'adjusted')"/>
 
                     <button string="Book Expense"
                             name="adjust_amount"
                             type="object"
                             class="oe_highlight" invisible="state not in ('disbursed')" groups="employee_iou.group_iou_accountant,employee_iou.group_iou_manager"/>
-                    <button string="Approve"
+
+                    <button string="Approve" groups="employee_iou.group_iou_manager"
                             name="approve_iou"
                             type="object"
-                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted')"/>
+                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted') or not is_user_approver"/>
 
-                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight"
-                            invisible="state in ('cancel','done','draft','disbursed', 'adjusted')"/>
+                    <button string="Send Back" name="send_back_note" type="object" class="oe_highlight" groups="employee_iou.group_iou_manager"
+                            invisible="state in ('cancel','done','draft','disbursed', 'adjusted') or not is_user_approver"/>
 
-                    <button string="Disbursed" name="action_create_journal_entry" type="object" class="oe_highlight"
-                            invisible="state in ('confirm','approval_pending','cancel','draft','disbursed', 'adjusted')"/>
-                    <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,confirm,approval_pending,disbursed,done,cancel"/>
+                    <button string="Disburse" name="action_create_journal_entry" type="object" class="oe_highlight" groups="employee_iou.group_iou_accountant"
+                            invisible="state in ('approval_pending','cancel','draft','disbursed', 'adjusted')"
+                            confirm="Are you sure you want to disburse this IOU?"/>
+                    <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"
+                            groups="employee_iou.group_iou_accountant" confirm="are you sure you want to adjust the IOU?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,disbursed,done,cancel"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -60,19 +64,21 @@
                     </div>
                     <group>
                         <group>
-                            <field name="employee_id" readonly="state not in ('draft', 'confirm')" force_save="1"/>
+                            <field name="employee_id" readonly="state not in ('draft')" force_save="1"/>
                             <field name="employee_identification"/>
                             <field name="department_name" readonly="1" force_save="1"/>
                             <field name="designation" readonly="1" force_save="1"/>
                             <field name="borrow_amount" readonly="state not in ('draft')" force_save="1"/>
                             <field name="total_expense"/>
+                            <field name="remaining_amount"/>
 
                         </group>
                         <group>
-                            <field name="analytic_account_id" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')" force_save="1"/>
-                            <field name="disbursed_date" widget="datetime" readonly="state in ('disbursed', 'cancel', 'adjusted')" force_save="1"/>
-                            <field name="reason_of_iou" widget="text" readonly="state in ('approved', 'disbursed', 'adjusted', 'cancel')" force_save="1"/>
-                            <field name="return_date" widget="date" readonly="state in ('done', 'cancel')" force_save="1"/>
+                            <field name="analytic_account_id" readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')" required="1"/>
+                            <field name="disbursed_date" widget="datetime" readonly="state in ('done', 'disbursed', 'cancel', 'adjusted')"/>
+                            <field name="reason_of_iou" widget="text" readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')"/>
+                            <field name="return_day" readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')"/>
+                            <field name="return_date" widget="date" readonly="state not in ('draft', 'approval_pending')" force_save="1"/>
                             <field name="is_send_mail" invisible="1"/>
                             <field name="created_by" invisible="1"/>
                         </group>
@@ -104,14 +110,14 @@
                         </page>
                         <page string="Account Info" groups="employee_iou.group_iou_accountant">
                             <group readonly="state=='disbursed'" groups="employee_iou.group_iou_accountant">
-                                <field name="iou_journal_id" readonly="state in ('disbursed', 'adjusted', 'cancel')"/>
+                                <field name="iou_journal_id" readonly="state in ('disbursed', 'adjusted', 'cancel')" options="{'no_create': True, 'no_edit':True}"/>
                                 <field name="iou_account_id" widget="many2one"
-                                       readonly="state in ('disbursed','cancel')"/>
-                                <field name="payment_journal_id" widget="many2one"
-                                       readonly="state in ('disbursed','cancel')" domain="[('type', 'in', ('bank', 'cash'))]" force_save="1"/>
+                                       readonly="state in ('adjusted', 'disbursed','cancel')"/>
+                                <field name="payment_journal_id" widget="many2one" options="{'no_create': True, 'no_edit':True}"
+                                       readonly="state in ('adjusted','disbursed','cancel')" domain="[('type', 'in', ('bank', 'cash'))]" force_save="1"/>
                                 <field name="adjustment_account_id" widget="many2one"
-                                       readonly="state in ('disbursed','cancel')" invisible="1"/>
-                                <field name="repayment_journal_id" readonly="state in ('adjusted', 'cancel')"/>
+                                       readonly="state in ('adjusted','disbursed','cancel')" invisible="1"/>
+                                <field name="repayment_journal_id" readonly="state in ('adjusted','adjusted', 'cancel')" options="{'no_create': True, 'no_edit':True}"/>
                                 <field name="account_move_id" widget="many2one"/>
                                 <field name="adjustment_move_id" readonly="1" force_save="1"/>
                             </group>
@@ -162,13 +168,13 @@
     </record>
 
     <!-- Loan Management Menu -->
-    <menuitem id="menu_employee_iou_management_root" name="Employee Iou Management" parent="hr.menu_hr_root" sequence="10"/>
-    <menuitem id="menu_iou_config" name="Configuration" parent="menu_employee_iou_management_root" sequence="20"/>
+<!--    <menuitem id="menu_employee_iou_management_root" name="Employee Iou Management" parent="hr.menu_hr_root" sequence="10"/>-->
+<!--    <menuitem id="menu_iou_config" name="Configuration" parent="menu_employee_iou_management_root" sequence="20"/>-->
 <!--    <menuitem id="menu_iou_approval_config" name="Iou Approval Config" parent="menu_iou_config"-->
 <!--              action="action_iou_approval" sequence="15"/>-->
 
-    <menuitem id="menu_employee_iou_management" name="Employee Iou" parent="menu_employee_iou_management_root"
+    <menuitem id="menu_employee_iou_management" name="Employee IOU" parent="hr.menu_hr_root"
               action="action_employee_iou_management" sequence="10"/>
-    <menuitem id="menu_employee_iou_management_accounting" name="Employee Iou" parent="account_accountant.menu_accounting"
+    <menuitem id="menu_employee_iou_management_accounting" name="Employee IOU" parent="account_accountant.menu_accounting"
               action="action_employee_iou_management" sequence="21"/>
 </odoo>

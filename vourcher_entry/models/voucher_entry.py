@@ -10,6 +10,7 @@ class VoucherEntry(models.Model):
     _name = 'voucher.entry'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'analytic.mixin']
     _description = 'Vouchers'
+    _order = 'id desc'
 
     VOUCHER_TYPES = [
         ('debit_voucher', 'Debit Voucher'),
@@ -87,6 +88,14 @@ class VoucherEntry(models.Model):
         string="Approval History",
         copy=True, auto_join=True)
 
+    @api.onchange('from_journal_id', 'voucher_type', 'to_journal_id')
+    def _onchange_from_journal_id(self):
+        for rec in self:
+            if rec.voucher_type == 'transfer_voucher' and rec.from_journal_id.type == 'bank':
+                rec.bank_name = rec.from_journal_id.bank_id.name
+            if rec.voucher_type == 'transfer_voucher' and rec.to_journal_id.type == 'bank':
+                rec.bank_name = rec.to_journal_id.bank_id.name
+
     @api.constrains('cheque_number')
     def _check_cheque_number(self):
         for record in self:
@@ -105,6 +114,12 @@ class VoucherEntry(models.Model):
                 is_erp_manager = True
 
             rec.is_user_approver = has_approval_access or is_erp_manager
+
+    @api.constrains('voucher_type', 'amount')
+    def check_amount(self):
+        for rec in self:
+            if rec.voucher_type == 'transfer_voucher' and rec.amount <= 0:
+                raise ValidationError(_('Amount must be greater than zero.'))
 
     @api.model
     def create(self, vals):
@@ -511,6 +526,8 @@ class VoucherEntry(models.Model):
                 record.amount = sum(line.amount for line in record.deb_account_id)
             elif record.voucher_type == 'credit_voucher':
                 record.amount = sum(line.amount for line in record.account_id)
+            elif record.voucher_type == 'transfer_voucher':
+                record.amount = record.amount
             else:
                 record.amount = 0.0
 

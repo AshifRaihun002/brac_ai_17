@@ -14,7 +14,7 @@
     # for the full list
     'category': 'comparative_statement',
 
-    'version': '17.0.5.9',
+    'version': '17.0.6.1',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'mail', 'product', 'uom', 'account', 'brac_procurement', 'brac_approval'],
@@ -24,6 +24,7 @@
 
         'security/comparative_statement_security.xml',
         'security/ir.model.access.csv',
+        # 'security/ir.rule.xml',
         'data/cs_sequence.xml',
         'data/qo_sequence.xml',
         'wizard/price_negotiation.xml',

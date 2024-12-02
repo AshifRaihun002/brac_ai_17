@@ -1,0 +1,180 @@
+from odoo import models, fields, api
+from datetime import datetime, timedelta
+
+
+class DistributionReportWizard(models.TransientModel):
+    _name = 'distribution.report.wizard'
+    _description = 'Distribution Report Wizard'
+
+    start_date = fields.Date(string='Start Date', required=True)
+    end_date = fields.Date(string='End Date', required=True)
+    bull_station_id = fields.Many2one('bull.station', required=True)
+    roadmap_ids = fields.Many2many('misl.roadmap', string='Roadmaps')
+    breed_ids = fields.Many2many('animal.breed', string='Breeds')
+
+    def _get_detailed_report_data(self):
+        """ Fetches detailed data for the distribution report based on selected filters """
+        report_data = []
+        date_from = datetime.combine(self.start_date, datetime.min.time())
+        date_to = datetime.combine(self.end_date, datetime.max.time())
+
+        # Step 1: Filter animals based on selected bull station
+        animal_profiles = self.env['animal.profile'].sudo().search([
+            ('bull_station_id', '=', self.bull_station_id.id)
+        ])
+
+        # Step 2: Group animals by roadmap_id and breed_id
+        roadmap_grouped_data = {}
+
+        # If roadmap_ids or breed_ids are not selected, group by roadmap and breed for all animals
+        if not self.roadmap_ids:
+            self.roadmap_ids = self.env['misl.roadmap'].search([])  # Get all roadmaps if none selected
+        if not self.breed_ids:
+            self.breed_ids = self.env['animal.breed'].search([])  # Get all breeds if none selected
+
+        for animal in animal_profiles:
+            # Step 2.1: Group by roadmap_id
+            for roadmap in self.roadmap_ids:
+                if roadmap.id not in roadmap_grouped_data:
+                    roadmap_grouped_data[roadmap.id] = {}
+
+                # Step 2.2: Group by breed_id within each roadmap_id
+                if animal.breed_id.id not in self.breed_ids.ids:
+                    continue  # Skip if breed is not in the selected breed_ids
+
+                breed_data = roadmap_grouped_data[roadmap.id].get(animal.breed_id.id, {
+                    "breed_name": animal.breed_id.name,
+                    "animals": []
+                })
+
+                # Step 2.3: Group by straw_product_id within each breed_id
+                # Check if the straw product already exists in the list for this breed
+                straw_product_exists = False
+                for straw_product_entry in breed_data["animals"]:
+                    if straw_product_entry["straw_product_id"] == animal.straw_product_id.id:
+                        straw_product_exists = True
+                        straw_product_entry["animals"].append({
+                            "animal_name": animal.animal_name,
+                            "straw_product_id": animal.straw_product_id.id
+                        })
+                        break
+
+                if not straw_product_exists:
+                    # Create a new entry for this straw product if it doesn't exist
+                    straw_product_data = {
+                        "straw_product_name": animal.straw_product_id.name,
+                        "straw_product_id": animal.straw_product_id.id,
+                        "animals": [{
+                            "animal_name": animal.animal_name,
+                            "straw_product_id": animal.straw_product_id.id
+                        }]
+                    }
+                    breed_data["animals"].append(straw_product_data)
+
+                # Update the breed data in roadmap_grouped_data
+                roadmap_grouped_data[roadmap.id][animal.breed_id.id] = breed_data
+
+        # Step 3: Loop through grouped data to calculate quantities
+        for roadmap_id, breeds in roadmap_grouped_data.items():
+            roadmap_data = {
+                "roadmap_name": self.env['misl.roadmap'].browse(roadmap_id).name,
+                "breeds": []
+            }
+
+            for breed_id, breed_data in breeds.items():
+                breed_report_data = {
+                    "breed_name": breed_data["breed_name"],
+                    "straw_products": []
+                }
+
+                # Process each straw product for the breed
+                for straw_product_data in breed_data["animals"]:
+                    straw_product = self.env['product.product'].browse(straw_product_data["straw_product_id"])
+
+                    # Calculate opening stock for the straw product
+                    opening_stock = straw_product.with_context(
+                        to_date=date_from, warehouse=self.bull_station_id.warehouse_id.id).qty_available
+                    stock_location = self.bull_station_id.warehouse_id.lot_stock_id
+                    lab_locations = self.env['stock.location'].sudo().search([('is_lab_location', '=', True)])
+
+                    # Calculate received quantities for this straw product
+                    received_from_lab = sum(
+                        self.env['stock.move.line'].search([
+                            ('product_id', '=', straw_product.id),
+                            ('date', '>=', self.start_date),
+                            ('date', '<=', self.end_date),
+                            ('state', '=', 'done'),
+                            ('location_dest_id', '=', stock_location.id),
+                            ('location_id', 'in', lab_locations.ids)
+                        ]).mapped('quantity')
+                    )
+
+                    distribution_da = sum(self.env['transfer.distribution.line'].sudo().search([
+                        ('product_id', '=', straw_product.id),
+                        ('transfer_id.transfer_date', '>=', self.start_date),
+                        ('transfer_id.transfer_date', '<=', self.end_date),
+                        ('transfer_id.bull_warehouse_id', '=', self.bull_station_id.warehouse_id.id)
+                    ]).mapped('demand_quantity'))
+
+                    bull_station_location = self.env['bull.station'].sudo().search([
+                        ('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)
+                    ]).warehouse_id.lot_stock_id
+                    distribution_bbs = sum(
+                        self.env['stock.move.line'].search([
+                            ('product_id', '=', straw_product.id),
+                            ('date', '>=', self.start_date),
+                            ('date', '<=', self.end_date),
+                            ('state', '=', 'done'),
+                            ('location_dest_id', '=', bull_station_location.id),
+                            ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id)
+                        ]).mapped('quantity')
+                    )
+
+                    qc_test = 0  # Placeholder for QC testing logic
+                    ncp = sum(
+                        self.env['stock.move.line'].search([
+                            ('product_id', '=', straw_product.id),
+                            ('date', '>=', self.start_date),
+                            ('date', '<=', self.end_date),
+                            ('state', '=', 'done'),
+                            ('is_ncp_move', '=', True),
+                            ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id)
+                        ]).mapped('quantity')
+                    )
+
+                    # Calculate closing stock for the straw product
+                    closing_stock = opening_stock + received_from_lab - distribution_da - distribution_bbs - ncp  # Simplified formula
+
+                    # Add the straw product data to the breed's report
+                    breed_report_data["straw_products"].append({
+                        "straw_product_name": straw_product_data["straw_product_name"],
+                        "opening_stock": opening_stock,
+                        "received_from_lab": received_from_lab,
+                        "distribution_da": distribution_da,
+                        "distribution_bbs": distribution_bbs,
+                        "qc_test": qc_test,
+                        "ncp": ncp,
+                        "closing_stock": closing_stock
+                    })
+
+                roadmap_data["breeds"].append(breed_report_data)
+
+            report_data.append(roadmap_data)
+
+        return report_data
+
+    def preview_pdf(self, report_type: str = "qweb-html"):
+        report = self.env.ref("sales_requisition.action_semen_distribution_report")
+        report_data = self._get_detailed_report_data()
+
+        return report.report_action(self, data={'report_data': report_data})
+
+    def print_pdf(self):
+        report = self.env.ref("sales_requisition.action_semen_distribution_report")
+        report_data = self._get_detailed_report_data()
+
+        return report.report_action(self, data={'report_data': report_data})
+
+
+
+

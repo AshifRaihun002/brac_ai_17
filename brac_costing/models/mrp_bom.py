@@ -14,6 +14,11 @@ class MrpBomCosting(models.Model):
     cost_lines = fields.One2many(
         'bom.landed.cost.lines', 'cost_id', 'Cost Lines',
         copy=True)
+    total_additional_cost = fields.Float(compute='_compute_total_additional_cost')
+
+    def _compute_total_additional_cost(self):
+        for rec in self:
+            rec.total_additional_cost = sum(line.price_unit for line in rec.cost_lines)
 
 
 
@@ -32,7 +37,7 @@ class BoMLandedCostLine(models.Model):
         string='Split Method',
         required=True,
         help="By Quantity: Cost will be divided according to product's quantity.\n")
-    account_id = fields.Many2one('account.account', 'Account', domain=[('deprecated', '=', False)])
+    account_id = fields.Many2one('account.account', 'Account', domain=[('deprecated', '=', False)], required=True)
     currency_id = fields.Many2one('res.currency')
 
     @api.onchange('product_id')
@@ -41,7 +46,8 @@ class BoMLandedCostLine(models.Model):
         self.split_method = self.product_id.product_tmpl_id.split_method_landed_cost or self.split_method or 'by_quantity'
         self.price_unit = self.product_id.standard_price or 0.0
         accounts_data = self.product_id.product_tmpl_id.get_product_accounts()
-        self.account_id = self.product_id.property_account_expense_id if self.product_id.property_account_expense_id else self.product_id.categ_id.property_account_expense_categ_id
+        self.account_id = self.product_id.overhead_suspense_account_id if self.product_id.overhead_suspense_account_id else False
+
 
 
 

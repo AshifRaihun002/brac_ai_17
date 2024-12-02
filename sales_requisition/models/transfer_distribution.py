@@ -30,6 +30,7 @@ class TransferDistributionLine(models.Model):
                                    required=True)
     demand_quantity = fields.Float(string="Quantity", required=True)
     transfer_quantity = fields.Float(string="Transferred Quantity", compute='_compute_transfer_quantity')
+    received_quantity = fields.Float(string="Received Quantity", compute='_compute_received_quantity', store=False)
     product_uom_id = fields.Many2one('uom.uom', 'UoM', related='product_id.uom_id', store=True, readonly=True)
     source_location = fields.Many2one('stock.location', related='transfer_id.source_location', string="Source Location")
     destination_location = fields.Many2one('stock.location', related='transfer_id.source_location',
@@ -71,6 +72,25 @@ class TransferDistributionLine(models.Model):
                 rec.total_price = 0.0
 
     # semen_product_domain_ids = fields.Many2many('product.product', compute='_compute_semen_product_domain_ids')
+
+    @api.depends('transfer_id.picking_id.move_line_ids.quantity')
+    def _compute_received_quantity(self):
+        for rec in self:
+            received_quantity = 0.0  # Initialize the received quantity for the current record
+
+            # Check if the picking_id is defined
+            if rec.transfer_id.picking_id:
+                # Filter pickings where state == 'done'
+                picking_lines = rec.transfer_id.picking_id.move_line_ids.filtered(
+                    lambda m: m.state == 'done')
+
+                # Loop through each line in the picking and accumulate the received quantity for matching products
+                for line in picking_lines:
+                    # Check if the product in the move line matches the product in the distribution line
+                    if line.product_id == rec.product_id:
+                        received_quantity += line.quantity  # Add the quantity received for this product
+
+            rec.received_quantity = received_quantity
 
     @api.depends('transfer_id.picking_id.move_line_ids.quantity')
     def _compute_transfer_quantity(self):
@@ -134,6 +154,9 @@ class TransferDistribution(models.Model):
     type = fields.Selection([('semen_distribution', 'Semen Distribution'), ('ln2_distribution', 'LN2 Distribution')],
                             string="Type", required=True, tracking=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", tracking=True)
+    asc_zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string="ASC Zone", tracking=True)
+    asc_region_id = fields.Many2one('misl.region', related='asc_id.region_id', string="ASC Region", tracking=True)
+    asc_roadmap_id = fields.Many2one('misl.roadmap', related='asc_id.roadmap_id', string="ASC Roadmap", tracking=True)
     asc_code = fields.Char('ASC Code', related='asc_id.code')
     bull_station_id = fields.Many2one('bull.station', string='Bull Station', tracking=True)
 

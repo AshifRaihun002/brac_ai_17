@@ -10,7 +10,7 @@
 
 
                     <button name="apply_actual_cost" type="object" string="Apply Actual Cost"
-                            class="oe_highlight" invisible="state  in ['done','actual_cost','landed_cost','canceled']"/>
+                            class="oe_highlight" invisible="state  in ['done','landed_cost','canceled']"/>
                     <button name="button_apply_landed_cost" type="object" string="Apply Landed Cost"
                             class="oe_highlight" invisible="state  in ['draft','landed_cost','canceled']"/>
                     <button name="button_apply_landed_cost_cancel" type="object" string="Cancel" class="btn-secondary"
@@ -39,7 +39,7 @@
                         </div>
                     </group>
                         <group>
-
+                        <field name="bull_station_id"/>
                         <field name="product_id"/>
                         <field name="date_from"/>
                         <field name="date_to"/>
@@ -57,6 +57,7 @@
                                     <field name="name"/>
                                     <field name="split_method"/>
                                     <field name="account_id"/>
+                                    <field name="expense_account_id"/>
                                     <field name="manufacturing_ids" widget="many2many_tags" />
                                     <field name="manufactured_qty"/>
                                     <field name="lc_ids" string="Landed Costs" widget="many2many_tags" />
