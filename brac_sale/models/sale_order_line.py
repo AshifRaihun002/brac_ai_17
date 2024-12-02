@@ -225,4 +225,4 @@ class BracOrder(models.Model):
             if zero_qty_sol_ids:
                 zero_qty_sol_ids.unlink()
 
-        # return super().action_confirm()
+        return super().action_confirm()
