@@ -177,6 +177,14 @@ class BracOrder(models.Model):
                 # ('lot_id', '=', first_quant.lot_id.id)
             ], limit=1)
 
+            if round(need_to_move) <= 0: #This is for handling after rounding if order line is 0
+                if existing_order_line.product_uom_qty> 0:
+                    existing_order_line.write({
+                        'product_uom_qty': round(need_to_move),
+                        "is_ratio_done": True
+                    })
+
+                continue
             if existing_order_line:
                 # Update the existing line's quantity by adding the new quantity
                 existing_order_line.write({
