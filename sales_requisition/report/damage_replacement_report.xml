@@ -256,7 +256,7 @@
         </template>
 
         <record id="paperformat_brac_dmage_replace_wizard" model="report.paperformat">
-            <field name="name">Brac Damage Replacement Report Paper format</field>
+            <field name="name">BRAC Damage Replacement Report Paper format</field>
             <field name="default" eval="True"/>
             <field name="format">A4</field>
             <field name="page_height">0</field>

@@ -38,19 +38,22 @@
                             <field name="date" readonly="state == 'confirm'"/>
                             <field name="type" readonly="1" force_save="1"/>
                             <field name="asc_id" invisible="type != 'asc'" readonly="state == 'confirm'"
-                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                                   options="{'no_create_edit': True, 'no_create':True}"
+                                   required="type == 'asc'"/>
                             <field name="asc_warehouse_id" invisible="type != 'asc'" readonly="state == 'confirm'"
-                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                                   options="{'no_create_edit': True, 'no_create':True}" required="type == 'asc'"/>
                             <field name="warehouse_id" invisible="type == 'asc'" readonly="state == 'confirm'"
-                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                                   options="{'no_create_edit': True, 'no_create':True}" required="type != 'asc'"/>
                             <field name="location_domain_ids" invisible="1"/>
                             <field name="location_id" options="{'no_create_edit': True, 'no_create':True}"
-                                   readonly="state == 'confirm'"/>
+                                   readonly="state == 'confirm'" required="1"/>
                             <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
-                                   domain="[('is_ln2_product', '=', True)]" readonly="state == 'confirm'"/>
+                                   domain="[('is_ln2_product', '=', True)]" readonly="state == 'confirm'"
+                                   required="1"/>
                             <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="on_hand_quantity" force_save="1"/>
-                            <field name="quantity" readonly="state == 'confirm'"/>
+                            <field name="quantity" readonly="state == 'confirm'" required="1"/>
+                            <field name="consumption_qty" readonly="state == 'confirm'" required="type == 'asc'"/>
                             <field name="evaporation_loss" force_save="1"/>
                             <field name="picking_id" invisible="1" readonly="1"/>
                         </group>

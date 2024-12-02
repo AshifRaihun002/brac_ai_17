@@ -54,7 +54,7 @@
                             <div class="row mt-3">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
-                                        <t t-if="doc.report_type == 'weekly'">Weekly Brac Sales Report</t>
+                                        <t t-if="doc.report_type == 'weekly'">Weekly BRAC Sales Report</t>
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
                                         <!--                                            [ Months: <t t-esc="m_name"/> ]-->
@@ -311,7 +311,7 @@
 
 
         <record id="paperformat_brac_sales_report_wizard" model="report.paperformat">
-            <field name="name">Brac Sales Report Paper format</field>
+            <field name="name">BRAC Sales Report Paper format</field>
             <field name="default" eval="True"/>
             <field name="format">A4</field>
             <field name="page_height">0</field>
@@ -328,7 +328,7 @@
 
 
         <record id="action_weekly_sales_order_report" model="ir.actions.report">
-            <field name="name">Brac Month-wise Weekly Sales Report</field>
+            <field name="name">BRAC Month-wise Weekly Sales Report</field>
             <field name="model">sales.report.wizard</field>
             <field name="report_type">qweb-html</field>
             <field name="report_name">sales_requisition.report_brac_weekly_sales_report_wizard</field>

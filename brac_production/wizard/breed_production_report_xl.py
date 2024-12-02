@@ -24,7 +24,7 @@ class BreedWiseProductionXlsx(models.AbstractModel):
         total_format = workbook.add_format({'bold': True, 'align': 'center', 'valign': 'vcenter', 'bg_color': '#FFFF99'})
 
         # Set column widths
-        worksheet.set_column(0, 0, 5)  # SL No.
+        worksheet.set_column(0, 0, 15)  # SL No.
         worksheet.set_column(1, 1, 20)  # Breed Name
         worksheet.set_column(2, 2, 15)  # Breed Id
 
@@ -64,7 +64,7 @@ class BreedWiseProductionXlsx(models.AbstractModel):
             serial_no += 1
 
         # Write the total row for each month
-        worksheet.write(row, 0, 'Total', bold_format)
+        worksheet.write(row, 0, 'Grand Total', bold_format)
         worksheet.write(row, 1, '', bold_format)
         worksheet.write(row, 2, '', bold_format)
 
