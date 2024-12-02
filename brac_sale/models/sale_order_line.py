@@ -177,6 +177,14 @@ class BracOrder(models.Model):
                 # ('lot_id', '=', first_quant.lot_id.id)
             ], limit=1)
 
+            if round(need_to_move) <= 0: #This is for handling after rounding if order line is 0
+                if existing_order_line.product_uom_qty> 0:
+                    existing_order_line.write({
+                        'product_uom_qty': round(need_to_move),
+                        "is_ratio_done": True
+                    })
+
+                continue
             if existing_order_line:
                 # Update the existing line's quantity by adding the new quantity
                 existing_order_line.write({
@@ -210,25 +218,11 @@ class BracOrder(models.Model):
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
+
             rec._apply_promotion()
+            zero_qty_sol_ids = rec.order_line.filtered(
+                lambda l: l.product_id.is_eligible_jss and  l.product_uom_qty<=0 and len(l.product_template_id.product_variant_ids))
+            if zero_qty_sol_ids:
+                zero_qty_sol_ids.unlink()
 
         return super().action_confirm()
-
-    # def _check_stock_availability(self):
-    #     """Checks stock availability for the sale order."""
-    #     for order in self:
-    #         for line in order.order_line:
-    #             if line.product_id.type == 'product':  # Only check stockable products
-    #                 available_qty = line.product_id.with_context(
-    #                     warehouse=order.warehouse_id.id
-    #                 ).qty_available
-    #                 if line.product_uom_qty > available_qty:
-    #                     raise ValidationError(_(
-    #                         "Not enough stock available for product '%s'. "
-    #                         "Available: %s, Required: %s."
-    #                     ) % (line.product_id.name, available_qty, line.product_uom_qty))
-    #
-    # def _create_invoices(self, grouped=False, final=False):
-    #     """Override to check stock before creating invoices."""
-    #     self._check_stock_availability()  # Validate stock before generating invoice
-    #     return super(BracOrder, self)._create_invoices(grouped=grouped, final=final)
