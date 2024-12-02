@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="brac_asc_transfer_form_view" model="ir.ui.view">
+            <field name="name">Brac ASC Transfer Form</field>
+            <field name="model">brac.asc.transfer</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button string="Approve"
+                                name="approve_asc"
+                                type="object"
+                                class="oe_highlight"/>
+                        <field name="stage_id" widget="statusbar"/>
+                        <field name="state" state="draft,sent,canceled,done" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name" readonly="1" force_save="1"/>
+                                <field name="inisiator" readonly="1" force_save="1"/>
+                                <field name="from_asc"/>
+                                <field name="to_asc"/>
+                                <field name="approval_config_id"/>
+                            </group>
+                            <group>
+                                <field name="from_warehouse" readonly="1" force_save="1"/>
+                                <field name="from_location"
+                                       domain="[('warehouse_id','=',from_warehouse), ('usage','=', 'internal')]"/>
+                                <field name="to_warehouse" readonly="1" force_save="1"/>
+                                <field name="to_location"
+                                       domain="[('warehouse_id','=',to_warehouse), ('usage','=', 'internal')]"/>
+                                <field name="transfer_status"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Products List">
+                                <field name="line_ids">
+                                    <tree editable="True">
+                                        <field name="transfer_id" column_invisible="1"/>
+                                        <field name="product_id"/>
+                                        <field name="uom_category_id"/>
+                                        <field name="product_uom" domain="[('category_id', '=', uom_category_id)]"/>
+                                        <field name="product_qty"/>
+                                        <field name="transfer_status"/>
+                                        <field name="hand_on_qty"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="History">
+                                <field name="history_ids">
+                                    <tree editable="False">
+                                        <field name="transfer_id" column_invisible="1"/>
+                                        <field name="stage_id"/>
+                                        <field name="user_id"/>
+                                        <field name="action_type"/>
+                                        <field name="note"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="Mbrac_asc_transfer_tree_view" model="ir.ui.view">
+            <field name="name">ASC Transfer List</field>
+            <field name="model">brac.asc.transfer</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="inisiator"/>
+                    <field name="from_asc"/>
+                    <field name="to_asc"/>
+                    <field name="from_warehouse"/>
+                    <field name="to_warehouse"/>
+                    <field name="from_location"/>
+                    <field name="to_location"/>
+                    <field name="transfer_status"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="brac_asc_transfer_act_window" model="ir.actions.act_window">
+            <field name="name">ASC Transfer</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">brac.asc.transfer</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem name="ASC Transfer" id="brac_asc_transfer_menu" parent="brac_stock.menu_root_transfer"
+                  action="brac_asc_transfer_act_window" sequence="21"/>
+
+    </data>
+</odoo>
