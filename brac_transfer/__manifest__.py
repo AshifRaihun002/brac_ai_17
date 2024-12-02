@@ -14,8 +14,9 @@ This module allows you to manage transfers between ASC & BullStation warehouses
     # for the full list
     'category': 'Inventory',
     'version': '17.0.1.0',
+
     # any module necessary for this one to work correctly
-    'depends': ['base', 'product', 'area_sales_center', 'brac_approval'],
+    'depends': ['base', 'product', 'area_sales_center', 'brac_approval', 'brac_animal_profile'],
 
     # always loaded
     'data': [
@@ -23,6 +24,8 @@ This module allows you to manage transfers between ASC & BullStation warehouses
         'data/brac_transfer_sequence.xml',
         'views/brac_asc_transfer.xml',
         'views/asc_send_back.xml',
+        'views/brac_bullstation_transfer.xml',
+        'views/bullstation_send_back.xml',
     ],
 
     'assets': {
