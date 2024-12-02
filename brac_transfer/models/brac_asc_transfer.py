@@ -59,7 +59,7 @@ class ASCTransfer(models.Model):
     )
     transfer_status = fields.Selection(
         [('pending', 'Pending'), ('full', 'Full'), ('partial', 'Partial')],
-        default='pending', string='Transfer Status')
+        string='Transfer Status', compute='_compute_transfer_status')
     line_ids = fields.One2many(
         comodel_name='brac.asc.transfer.product.line',
         inverse_name='transfer_id',
@@ -80,6 +80,24 @@ class ASCTransfer(models.Model):
         inverse_name='transfer_id',
         string=_("Approval History")
     )
+
+    @api.depends('line_ids')
+    def _compute_transfer_status(self):
+        """This status will be change in
+        `pending` when Create ASC Transfer
+        `full` when all product transfer
+        `partial` when some product transfer
+        """
+        for record in self:
+            if record.line_ids:
+                if all(line.transfer_status == 'full' for line in record.line_ids):
+                    record.transfer_status = 'full'
+                elif any(line.transfer_status == 'partial' for line in record.line_ids):
+                    record.transfer_status = 'partial'
+                else:
+                    record.transfer_status = 'pending'
+            else:
+                record.transfer_status = 'pending'
 
     def send_back_note(self):
         """Send back with note to the previous stage"""
@@ -171,6 +189,7 @@ class ASCTransfer(models.Model):
             new_seq = self.env['ir.sequence'].next_by_code('brac.asc.transfer', requested_date) or 'New'
             # Add your custom string to the sequence number
             vals['name'] = new_seq
+        # End generate the sequence number
 
         # Create the ASC Transfer record
         return super(ASCTransfer, self).create(vals)
