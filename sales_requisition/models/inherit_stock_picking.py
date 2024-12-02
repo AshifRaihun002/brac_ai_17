@@ -32,14 +32,19 @@ class StockPicking(models.Model):
 
             qc_type = 'post_thaw_motility'
 
-            for move in picking.move_ids_without_package:
+            for move in picking.move_line_ids:
+                if move.product_id.tracking == 'lot' and not move.lot_id:
+                    raise UserError(_("Please assign lot / bull id for the products!"))
+
                 quality_check = quality_check_obj.sudo().create({
                     'qc_type': qc_type,
                     'picking_id': picking.id,  # Link to this picking id
-                    'measure_on': 'product',  # Assuming 'operation' is the correct measure_on value
+                    'measure_on': 'move_line',  # Assuming 'operation' is the correct measure_on value
                     'team_id': team_id,
                     'post_thaw_initial_qty': move.quantity,  # Quantity from the stock picking line
                     'product_id': move.product_id.id,  # Assign the product from the stock move
+                    'lot_id': move.lot_id.id,
+                    'animal_id': move.lot_id.animal_id.id,
                     'test_type_id': test_type,
                 })
 

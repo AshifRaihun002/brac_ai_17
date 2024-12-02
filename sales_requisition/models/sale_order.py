@@ -5,7 +5,7 @@ class SaleOrder(models.Model):
     _inherit = 'sale.order'
 
     requisition_id = fields.Many2one('sales.requisition', string='Requisition No.',
-                                     domain="""[('aisp_id', '=', partner_id), ('state', '=', 'approved')]""")
+                                     domain="""[('aisp_id', '=', partner_id), ('state', '=', 'approved'),('is_fully_ordered','=',False)]""")
     payment_type = fields.Selection(string="Payment Type", related='requisition_id.payment_type', store=True)
 
     @api.onchange('requisition_id', 'partner_id')
@@ -17,9 +17,10 @@ class SaleOrder(models.Model):
                 for r_line in rec.requisition_id.requisition_line_ids:
                     sale_order_lines.append((0, 0, {
                         'product_id': r_line.product_variant_id.id,
-                        'product_uom_qty': r_line.product_qty,
+                        'product_uom_qty': r_line.remaining_ordered_qty,
                         'product_uom': r_line.product_uom_id.id,
                         'price_unit': r_line.price_unit,
+                        'requisition_line_id': r_line.id
                     }))
 
                 rec.order_line = sale_order_lines
