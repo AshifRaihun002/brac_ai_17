@@ -23,6 +23,13 @@
                     </header>
 
                 </xpath>
+                <xpath expr="//field[@name='mobile']" position="attributes">
+                    <attribute name="required">1</attribute>
+                    <attribute name="string">Work Mobile</attribute>
+                </xpath>
+                <xpath expr="//field[@name='email']" position="replace">
+                    <field name="email" widget="email" context="{'gravatar_image': True}"/>
+                </xpath>
                 <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->
@@ -101,10 +108,8 @@
                                 <field name="nominee_pic" widget="image" options='{"size": [64, 64]}'
                                        invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee1_name" invisible="is_aisp != True" required="is_aisp != True"
-                                       readonly="not can_edit_aisp"/>
-                                <field name="nominee1_relation" invisible="is_aisp != True" required="is_aisp != True"
-                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee1_name" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_relation" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget="pdf_viewer"
                                        readonly="not can_edit_aisp"/>
@@ -126,18 +131,18 @@
                                 <field name="discontinuation_note" invisible="is_aisp != True"/>
 
                                 <field name="date_of_closing_aie" invisible="is_aisp != True"/>
-                                <field name="training_date_from" invisible="is_aisp != True"
+                                <field name="training_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="training_date_to" invisible="is_aisp != True"
+                                <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="training_certificate" invisible="is_aisp != True" widget="pdf_viewer"
+                                <field name="training_certificate" invisible="is_aisp != True or aisp_status == 'selection'" widget="pdf_viewer"
                                        required="aisp_status=='training'"/>
-                                <field name="training_institution" invisible="is_aisp != True"
+                                <field name="training_institution" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="training_duration" invisible="is_aisp != True"/>
-                                <field name="internship_date_from" invisible="is_aisp != True"
+                                <field name="training_duration" invisible="is_aisp != True or aisp_status == 'selection'"/>
+                                <field name="internship_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="internship_date_to" invisible="is_aisp != True"
+                                <field name="internship_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
                                 <field name="internship_duration" invisible="aisp_status != 'training'"/>
                             </group>

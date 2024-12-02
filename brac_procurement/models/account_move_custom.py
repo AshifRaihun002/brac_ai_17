@@ -31,7 +31,6 @@ class AccountInvoiceCustom(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver'
     )
-
     custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
 
     # @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
@@ -47,6 +46,13 @@ class AccountInvoiceCustom(models.Model):
     #                     line.price_unit = line.purchase_line_id.price_unit * move.custom_conversion_rate
     #         # Proceed with other computations as per Odoo's standard behavior
     #         super(AccountInvoiceCustom, move)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
+
+    @api.onchange('approval_config_id')
+    def onchange_approval_config_id(self):
+        for rec in self:
+            if rec.approval_config_id:
+                rec.stage_id = self.env["approval.line"].search([('config_id', '=', rec.approval_config_id.id)],
+                                                                limit=1).id
 
     @api.depends('custom_conversion_rate', 'line_ids.price_unit', 'line_ids.debit', 'line_ids.credit')
     def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
@@ -69,7 +75,6 @@ class AccountInvoiceCustom(models.Model):
         # Call the base implementation for taxes and other computations
         super(AccountInvoiceCustom, self)._recompute_dynamic_lines(recompute_tax_base_amount=recompute_tax_base_amount)
 
-
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
         for rec in self:
@@ -77,11 +82,11 @@ class AccountInvoiceCustom(models.Model):
             has_approval_access = self.env.user in rec.stage_id.user_ids
 
             # Check if the current user is in the 'erp_manager' group
-            erp_manager_group = self.env.ref('base.group_erp_manager')
-            if erp_manager_group and self.env.user in erp_manager_group.users:
-                is_erp_manager = True
+            # erp_manager_group = self.env.ref('base.group_erp_manager')
+            # if erp_manager_group and self.env.user in erp_manager_group.users:
+            #     is_erp_manager = True
 
-            rec.is_user_approver = has_approval_access or is_erp_manager
+            rec.is_user_approver = has_approval_access
 
     def approve_invoice(self):
         for record in self:
@@ -108,10 +113,6 @@ class AccountInvoiceCustom(models.Model):
             approval_config = record.approval_config_id
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-
-            # Ensure that the current user is allowed to approve this stage
-            # if self.env.user not in record.stage_id.user_ids:
-            #     raise UserError(_("You are not allowed to approve this stage."))
 
             # Current stage sequence
             current_stage_sequence = record.stage_id.sequence

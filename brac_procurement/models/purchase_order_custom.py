@@ -3,6 +3,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError, UserError
+from datetime import date, datetime, timedelta
 
 from ..utils import utils
 
@@ -217,10 +218,10 @@ class PurchaseOrder(models.Model):
                         <td>{line.purchase_order_line.lot_id.lot_number}</td>
                         <td>{line.product_id.name}</td>
                         <td>{line.quantity}</td>
-                        <td>{line.date}</td>
+                        <td>{line.date+timedelta(hours=6)}</td>
                         <td>
-                        {line.delivery_place.company_id.name}, {line.delivery_place.company_id.street}.
-                        {line.assign_person.name}, Mobile No: {line.assign_person.mobile_phone}
+                        {line.delivery_place.company_id.name}, {line.delivery_place.partner_id.street}.
+                        {line.assign_person.name}, Mobile No.: {line.assign_person.mobile_phone}
                         </td>
                         <td>
                         {line.delivery_place.name}
@@ -985,37 +986,37 @@ class AccountPaymentRegisterInherit(models.TransientModel):
         # Create a journal entry to account for the currency adjustment
         self._create_conversion_rate_journal_entry(adjusted_amount, payment_vals)
 
-    def _create_conversion_rate_journal_entry(self, adjusted_amount, payment_vals):
+    # def _create_conversion_rate_journal_entry(self, adjusted_amount, payment_vals):
+    #     """
+    #     Create a journal entry to account for the custom conversion rate adjustment.
+    #     """
+    #     self.ensure_one()
+    #
+    #     # Calculate the difference due to the custom conversion rate
+    #     original_amount = self.source_amount_currency
+    #     rate_difference = adjusted_amount - original_amount
+    #
+    #     if not rate_difference:
+    #         return
+
+    def _create_payment_vals_from_wizard(self, batch_result):
         """
-        Create a journal entry to account for the custom conversion rate adjustment.
+        Override the method to include custom_conversion_rate in the payment values.
         """
-        self.ensure_one()
+        payment_vals = super(AccountPaymentRegisterInherit, self)._create_payment_vals_from_wizard(batch_result)
 
-        # Calculate the difference due to the custom conversion rate
-        original_amount = self.source_amount_currency
-        rate_difference = adjusted_amount - original_amount
+        # Apply custom conversion rate if set
+        if self.custom_conversion_rate != 0 and self.currency_id != self.company_currency_id:
+            # Adjust the amount using the custom conversion rate
+            # adjusted_amount = self.amount * self.custom_conversion_rate
 
-        if not rate_difference:
-            return
+            # Update the payment values with the adjusted amount and custom conversion rate
+            payment_vals.update({
+                # 'amount': adjusted_amount,
+                'custom_currency_rate': self.custom_conversion_rate,
+            })
 
-        def _create_payment_vals_from_wizard(self, batch_result):
-            """
-            Override the method to include custom_conversion_rate in the payment values.
-            """
-            payment_vals = super(AccountPaymentRegisterInherit, self)._create_payment_vals_from_wizard(batch_result)
-
-            # Apply custom conversion rate if set
-            if self.custom_conversion_rate != 1.0 and self.currency_id != self.company_currency_id:
-                # Adjust the amount using the custom conversion rate
-                adjusted_amount = self.amount * self.custom_conversion_rate
-
-                # Update the payment values with the adjusted amount and custom conversion rate
-                payment_vals.update({
-                    'amount': adjusted_amount,
-                    'custom_currency_rate': self.custom_conversion_rate,
-                })
-
-            return payment_vals
+        return payment_vals
 
 
 class AccountPaymentInherit(models.Model):

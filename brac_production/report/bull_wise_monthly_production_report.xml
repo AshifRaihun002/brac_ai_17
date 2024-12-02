@@ -23,8 +23,9 @@
                                 <thead class="text-center" style="color: black;">
                                     <tr style="background-color: #a1d1f0;">
                                         <th rowspan="2">SL No.</th>
-                                        <th rowspan="2">Bull Name</th>
                                         <th rowspan="2">Bull Id</th>
+                                        <th rowspan="2">Bull Name</th>
+                                        <th rowspan="2">Bull Station Id</th>
 
                                         <t t-if="o.report_type == 'monthly'">
                                             <th rowspan="2">Blood</th>
@@ -51,6 +52,9 @@
 
                                             <td>
                                                 <t t-esc="bp_line[1]['bull_name']"/>
+                                            </td>
+                                             <td>
+                                                <t t-esc="bp_line[1]['animal_name']"/>
                                             </td>
                                             <td>
                                                 <t t-esc="bp_line[1]['bull_id']"/>

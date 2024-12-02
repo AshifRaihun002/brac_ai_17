@@ -1,5 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
+from dateutil.relativedelta import relativedelta
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -80,6 +81,15 @@ class AISPIncentiveLine(models.Model):
     aisp_code = fields.Char(string='AISP Code', related='aisp_id.aisp_id', readonly=True)
     sales_quantity = fields.Integer(string='Sales Quantity', compute='_compute_sales_quantity', store=True)
     incentive_amount = fields.Integer(string='Incentive Amount', compute='_compute_incentive_amount', store=True)
+    average_sales_qty = fields.Float(string='Average Sales Quantity', compute='_compute_average_sales_qty', store=True)
+
+    def get_number_of_months(self):
+        self.ensure_one()
+        delta = relativedelta(self.to_date, self.from_date)
+        months = delta.years * 12 + delta.months
+        if self.to_date.day >= self.from_date.day:
+            months += 1
+        return months
 
     @api.constrains
     def _check_to_date(self):
@@ -103,6 +113,12 @@ class AISPIncentiveLine(models.Model):
             #     rec.unlink()
 
     @api.depends('sales_quantity')
+    def _compute_average_sales_qty(self):
+        for rec in self:
+            no_of_months = rec.get_number_of_months()
+            rec.average_sales_qty = rec.sales_quantity / max(no_of_months, 1)
+
+    @api.depends('average_sales_qty')
     def _compute_incentive_amount(self):
         for rec in self:
             incentive_rule_id = self.env['ir.config_parameter'].sudo().get_param('aisp_incentive.incentive_rule_id')
@@ -115,10 +131,14 @@ class AISPIncentiveLine(models.Model):
                 continue
 
             rec.incentive_amount = 0
+            exiting_to_amount = 0
             for slab in incentive_rule.incentive_slab_ids:
-                if slab.from_amount <= rec.sales_quantity <= slab.to_amount:
+                exiting_to_amount = slab.to_amount
+                if slab.from_amount <= rec.average_sales_qty <= slab.to_amount:
                     rec.incentive_amount = slab.incentive_amount * rec.sales_quantity
                     break
+            if exiting_to_amount < rec.average_sales_qty:
+                rec.incentive_amount = incentive_rule.incentive_slab_ids[-1].incentive_amount * rec.sales_quantity
             # if rec.incentive_amount == 0:
             #     rec.unlink()
 
@@ -257,11 +277,13 @@ class AISPIncentive(models.Model):
             ('config_id.approval_type', '=', 'aisp_incentive'),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
-        if next_stage and self.env.user in next_stage.user_ids:
+        if next_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, next_stage)
             self.approval_stage_id = next_stage.id
             self.state = 'approval_pending'
-        elif next_stage and not self.env.user in next_stage.user_ids:
+        elif next_stage and not self.env.user in current_stage.user_ids:
+            raise UserError("You are not allowed to approve this stage.")
+        elif not next_stage and not self.env.user in current_stage.user_ids:
             raise UserError("You are not allowed to approve this stage.")
         else:
             if not self.incentive_lines:
@@ -292,7 +314,7 @@ class AISPIncentive(models.Model):
         ], order='sequence DESC', limit=1)
         if not previous_stage:
             raise UserError(_("This is the first stage, you cannot send it back further."))
-        if previous_stage and self.env.user in previous_stage.user_ids:
+        if previous_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, previous_stage, notes=notes)
             self.approval_stage_id = previous_stage.id
             self.is_approved = False

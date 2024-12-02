@@ -16,6 +16,8 @@ class AdvanceManagement(models.Model):
     _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self:self.env.company.id)
+
     name = fields.Char(string="Name", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='restrict', tracking=True,
                               domain=[('is_aisp', '=', True)])
@@ -29,7 +31,7 @@ class AdvanceManagement(models.Model):
     journal_id = fields.Many2one('account.journal', string="Payment Journal", required=True,
                                  domain=[('type', 'in', ['cash', 'bank'])])
 
-    state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('cancel', 'Cancel')],
+    state = fields.Selection([('draft', 'Draft'), ('approved', 'Approved'), ('paid', ''), ('cancel', 'Cancel')],
                              string='State', readonly=True, default='draft', tracking=True)
 
     requisition_id = fields.Many2one('sales.requisition', string="Requisition", readonly=True)

@@ -23,11 +23,6 @@ class SingleSourceREQ(models.Model):
         string='Department',
         related='initiator.department_id',
     )
-    # department_name = fields.Many2one(
-    #     comodel_name='hr.department',
-    #     string='Department',
-    #     default=lambda self: self.env.user.department_id.id
-    # )
     estimated_commencement_date = fields.Date(
         string='Estimated Commencement Date',
         required=True, help='Estimated Date.'
@@ -122,15 +117,6 @@ class SingleSourceREQ(models.Model):
             ss_dp.procurement_id.ssdp_id = ss_dp.id
 
         return ss_dp
-
-    # @api.onchange('initiator')
-    # def _onchange_initiator(self):
-    #     if self.initiator:
-    #         self.designation = self.initiator.job_title  # Auto-fill based on the employee's job position
-    #         self.department_name = self.initiator.department_id.id  # Auto-fill based on the employee's department
-    #     else:
-    #         self.designation = False
-    #         self.department_name = False
 
     @api.onchange('single_source_template_id')
     def update_description(self):

@@ -177,6 +177,8 @@ class EmbryoTransfer(models.Model):
                         'method': asset_model.method,
                         'prorata_computation_type': asset_model.prorata_computation_type,
                         'state': 'draft',
+                        'analytic_distribution': {self.bull_station_id.analytic_account_id.id: 100},
+                        'asset_location_id': self.bull_station_id.warehouse_id.id
                     }
                     self.env['account.asset'].sudo().create(asset_values)
                 else:

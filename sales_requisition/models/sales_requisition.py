@@ -39,6 +39,18 @@ class SalesRequisitionLine(models.Model):
     stock_move_line_ids = fields.One2many('stock.move.line', 'requisition_line_id')
     today_stock = fields.Float(string="Current Stock", digits=(16, 0), readonly=True, store=True)
     transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
+    sale_order_line_ids = fields.One2many('sale.order.line', 'requisition_line_id')
+    ordered_qty = fields.Float(string="Ordered Quantity", compute='_compute_ordered_qty', store=True)
+    remaining_ordered_qty = fields.Float(string="Remaining Quantity", compute='_compute_ordered_qty')
+
+    @api.depends('sale_order_line_ids.product_uom_qty', 'sale_order_line_ids.order_id.state')
+    def _compute_ordered_qty(self):
+        for record in self:
+            record.ordered_qty = sum(
+                sl.product_uom_qty for sl in record.sale_order_line_ids if sl.order_id.state != 'cancel')
+            record.remaining_ordered_qty = max(record.product_qty - record.ordered_qty, 0.0)
+            if record.remaining_ordered_qty != 0.0:
+                record.requisition_id.is_fully_ordered = False
 
     @api.depends('transfer_distribution_line_ids.demand_quantity')
     def _compute_distribution_qty(self):
@@ -238,6 +250,18 @@ class SalesRequisition(models.Model):
     processing_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Transferred'),
                                           ('full', 'Fully Transferred')], string='Transfer Status',
                                          compute='_compute_processing_status', default='pending')
+
+    is_fully_ordered = fields.Boolean(string="Is Fully Ordered", compute='_compute_is_fully_ordered', store=True)
+
+    @api.depends('requisition_line_ids', 'requisition_line_ids.remaining_ordered_qty',
+                 'requisition_line_ids.ordered_qty', 'requisition_line_ids.sale_order_line_ids',
+                 'requisition_line_ids.product_qty')
+    def _compute_is_fully_ordered(self):
+        for rec in self:
+            rec.is_fully_ordered = True
+            for line in rec.requisition_line_ids:
+                if line.product_qty != line.ordered_qty:
+                    rec.is_fully_ordered = False
 
     @api.depends('requisition_line_ids.product_qty', 'requisition_line_ids.received_qty')
     def _compute_transfer_status(self):

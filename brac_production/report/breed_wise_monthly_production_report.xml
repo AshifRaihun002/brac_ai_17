@@ -91,7 +91,7 @@
 
                                     <!-- Totals for each month/day in columns -->
                                     <tr>
-                                        <td colspan="3" class="fw-bold text-end">Total</td>
+                                        <td colspan="3" class="fw-bold text-end">Grand Total</td>
 
                                         <t t-set="grand_total" t-value="0"/>
 

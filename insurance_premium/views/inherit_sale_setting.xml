@@ -20,7 +20,7 @@
     <!--                            <field name="aisp_insurance_price"/>-->
     <!--                        </setting>-->
     <!--                        <setting id="insurance_brac_price" string="Insurance Premium Amount (BRAC)"-->
-    <!--                                 help="Set the amount for the brac insurance premium.">-->
+    <!--                                 help="Set the amount for the BRAC insurance premium.">-->
     <!--                            <field name="brac_insurance_price"/>-->
     <!--                        </setting>-->
     <!--                    </div>-->
@@ -45,15 +45,15 @@
                         <field name="aisp_insurance_price"/>
                     </setting>
                     <setting id="insurance_brac_price" string="Insurance Premium Amount (BRAC)"
-                             help="Set the amount for the brac insurance premium.">
+                             help="Set the amount for the BRAC insurance premium.">
                         <field name="brac_insurance_price"/>
                     </setting>
                     <setting id="insurance_journal" string="Insurance Premium Journal"
-                             help="Set the journal for the brac insurance premium.">
+                             help="Set the journal for the BRAC insurance premium.">
                         <field name="insurance_journal"/>
                     </setting>
                     <setting id="insurance_expense_account" string="Insurance Premium Expense Accouunt"
-                             help="Set the expense account for the brac insurance premium.">
+                             help="Set the expense account for the BRAC insurance premium.">
                         <field name="insurance_expense_account"/>
                     </setting>
 
