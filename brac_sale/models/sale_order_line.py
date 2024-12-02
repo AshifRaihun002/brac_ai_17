@@ -178,6 +178,12 @@ class BracOrder(models.Model):
             ], limit=1)
 
             if round(need_to_move) <= 0: #This is for handling after rounding if order line is 0
+                if existing_order_line.product_uom_qty> 0:
+                    existing_order_line.write({
+                        'product_uom_qty': round(need_to_move),
+                        "is_ratio_done": True
+                    })
+
                 continue
             if existing_order_line:
                 # Update the existing line's quantity by adding the new quantity
@@ -212,6 +218,11 @@ class BracOrder(models.Model):
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
-            rec._apply_promotion()
 
-        return super().action_confirm()
+            rec._apply_promotion()
+            zero_qty_sol_ids = rec.order_line.filtered(
+                lambda l: l.product_id.is_eligible_jss and  l.product_uom_qty<=0 and len(l.product_template_id.product_variant_ids))
+            if zero_qty_sol_ids:
+                zero_qty_sol_ids.unlink()
+
+        # return super().action_confirm()
