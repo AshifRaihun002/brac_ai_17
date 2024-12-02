@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="group_print_chalan_so_edit" model="res.groups">
+            <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
+            <field name="name">Can Print Chalan</field>
+        </record>
+    </data>
+</odoo>

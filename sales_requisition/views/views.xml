@@ -104,6 +104,7 @@
 
                                 <field name="transfer_status"/>
                                 <field name="processing_status"/>
+                                <field name="is_fully_ordered"/>
                             </group>
                         </group>
                         <notebook>
@@ -127,6 +128,7 @@
                                         <field name="distribution_qty" column_invisible="parent.type != 'semen_requisition'" force_save="1"/>
                                         <field name="received_qty" column_invisible="parent.type == 'material_saleable'"/>
                                         <field name="remaining_qty" column_invisible="parent.type == 'semen_requisition'" force_save="1"/>
+                                        <field name="ordered_qty" column_invisible="parent.type != 'material_saleable'"/>
                                         <field name="price_unit"
                                                column_invisible="parent.type == 'material_non_saleable'"/>
                                         <field name="price_subtotal"
