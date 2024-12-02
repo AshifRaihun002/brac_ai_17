@@ -10,11 +10,15 @@
 <!--              action="quotation_order_action" sequence="12"/>-->
 
     <menuitem id="menu_rfq_quotation_order" name="Quotation Order" parent="brac_procurement.menu_procurement"
-              action="quotation_order_action" sequence="16"/>
+              action="quotation_order_action" sequence="16"
+              groups="group_qo_user,group_qo_view,group_qo_request,group_qo_manager"
+    />
 
     <!-- Menu Item -->
     <menuitem id="menu_comparative_statement" name="Comparative Statement" parent="brac_procurement.menu_procurement"
-              action="comparative_statement_action" sequence="20"/>
+              action="comparative_statement_action" sequence="20"
+              groups="comparative_statement.group_cs_user,comparative_statement.group_cs_request,comparative_statement.group_cs_manager"
+    />
     <!-- Menu Item for cs approve -->
 <!--    <menuitem id="menu_cs_approval_config" name="CS Approval Config" parent="purchase.menu_purchase_config"-->
 <!--                  action="cs_approval_history_action" sequence="10"/>-->
