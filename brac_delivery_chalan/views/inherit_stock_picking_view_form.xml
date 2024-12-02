@@ -20,7 +20,7 @@
     <field name="inherit_id" ref="stock.view_picking_form"/>
     <field name="arch" type="xml">
         <header>
-            <button name="%(action_report_stock_picking)d" string="Print Chalan Report" type="action" class="btn-primary"/>
+            <button name="%(action_report_stock_picking)d" string="Print Chalan Report" type="action" class="btn-primary" groups="brac_delivery_chalan.group_print_chalan_so_edit"/>
         </header>
 
         <xpath expr="//field[@name='move_ids_without_package']/tree" position="inside">

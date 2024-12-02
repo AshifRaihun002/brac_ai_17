@@ -21,7 +21,7 @@
                                 class="btn-danger"
                                 invisible="is_approved == True or state == 'cancel'"/>
                         <button name="action_replace" type="object" string="Replace"
-                                class="btn-primary" groups="sales_requisition.damage_replacement_group"
+                                class="btn-primary" groups="sales_requisition.damage_replacement_can_replace"
                                 invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp') or is_fully_replaced == True"/>
                         <button name="action_return" type="object" string="Return"
                                 class="btn-info" groups="sales_requisition.damage_return_group"

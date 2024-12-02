@@ -13,6 +13,7 @@ class MonthlySalesXlsx(models.AbstractModel):
         normal = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1})
         normal_wrap = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1})
         money = workbook.add_format({'num_format': '#,##0.00', 'border': 1,'text_wrap': True})
+        bold_money = workbook.add_format({'num_format': '#,##0.00', 'border': 1, 'bold': True, 'text_wrap': True})
 
         # Add a worksheet
         sheet = workbook.add_worksheet('Monthly Sales Report')
@@ -45,6 +46,7 @@ class MonthlySalesXlsx(models.AbstractModel):
             sheet.write(1, col_idx + 1, 'Amount (tk)', bold)
             col_idx += 2
 
+        month_totals = {month: {'product_qty': 0, 'sale_amount': 0} for month in month_names}
         # Write the sales data
         row = 2
         for line in sales_data['data']:
@@ -61,9 +63,23 @@ class MonthlySalesXlsx(models.AbstractModel):
                 amount = line['month_data'][month]['sale_amount']
                 sheet.write(row, col_idx, qty, money)
                 sheet.write(row, col_idx + 1, amount, money)
+
+                # month-total for brac sales
+                month_totals[month]['product_qty'] += qty
+                month_totals[month]['sale_amount'] += amount
+
                 col_idx += 2
 
             row += 1
+
+        sheet.write(row, 0, 'Total', bold)
+        sheet.merge_range(row, 1, row, 4, '', bold)
+
+        col_idx = 5
+        for month in month_names:
+            sheet.write(row, col_idx, month_totals[month]['product_qty'], bold_money)
+            sheet.write(row, col_idx+1, month_totals[month]['sale_amount'], bold_money)
+            col_idx += 2
 
         for single_row in range(0, row):
             sheet.set_row(single_row, 30)
