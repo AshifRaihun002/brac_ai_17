@@ -7,8 +7,8 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button string="Approve" name="approve_asc" type="object" class="oe_highlight"/>
-                        <button string="Send Back" name="send_back_note" type="object" class="btn btn-warning"/>
+                        <button string="Approve" name="approve_asc" type="object" class="oe_highlight" invisible="state in ('draft','done', 'cancel')"/>
+                        <button string="Send Back" name="send_back_note" type="object" class="btn btn-warning" invisible="state in ('draft','done', 'cancel')"/>
                         <field name="stage_id" widget="statusbar"/>
                         <field name="state" state="draft,sent,canceled,done" widget="statusbar"/>
                     </header>
@@ -17,23 +17,23 @@
                             <group>
                                 <field name="name" readonly="1" force_save="1"/>
                                 <field name="inisiator" readonly="1" force_save="1"/>
-                                <field name="from_asc"/>
-                                <field name="to_asc"/>
-                                <field name="approval_config_id"/>
+                                <field name="from_asc" readonly="state in ('done', 'cancel')" force_save="1"/>
+                                <field name="to_asc" readonly="state in ('done', 'cancel')" force_save="1"/>
+                                <field name="approval_config_id" readonly="state in ('done', 'cancel')" force_save="1"/>
                             </group>
                             <group>
                                 <field name="from_warehouse" readonly="1" force_save="1"/>
-                                <field name="from_location"
+                                <field name="from_location" readonly="state in ('done', 'cancel')" force_save="1"
                                        domain="[('warehouse_id','=',from_warehouse), ('usage','=', 'internal')]"/>
                                 <field name="to_warehouse" readonly="1" force_save="1"/>
-                                <field name="to_location"
+                                <field name="to_location" readonly="state in ('done', 'cancel')" force_save="1"
                                        domain="[('warehouse_id','=',to_warehouse), ('usage','=', 'internal')]"/>
-                                <field name="transfer_status"/>
+                                <field name="transfer_status" readonly="state in ('done', 'cancel')" force_save="1"/>
                             </group>
                         </group>
                         <notebook>
                             <page string="Products List">
-                                <field name="line_ids">
+                                <field name="line_ids" readonly="state in ('done', 'cancel')" force_save="1">
                                     <tree editable="True">
                                         <field name="transfer_id" column_invisible="1"/>
                                         <field name="product_id"/>
@@ -46,8 +46,8 @@
                                 </field>
                             </page>
                             <page string="History">
-                                <field name="history_ids">
-                                    <tree editable="False">
+                                <field name="history_ids" readonly="1" force_save="1">
+                                    <tree editable="False" delete="False">
                                         <field name="transfer_id" column_invisible="1"/>
                                         <field name="stage_id"/>
                                         <field name="user_id"/>
@@ -67,6 +67,7 @@
             <field name="model">brac.asc.transfer</field>
             <field name="arch" type="xml">
                 <tree>
+                    <field name="name"/>
                     <field name="inisiator"/>
                     <field name="from_asc"/>
                     <field name="to_asc"/>

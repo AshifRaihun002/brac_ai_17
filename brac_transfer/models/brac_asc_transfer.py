@@ -82,6 +82,7 @@ class ASCTransfer(models.Model):
     )
 
     def send_back_note(self):
+        """Send back with note to the previous stage"""
         return {
             'type': 'ir.actions.act_window',
             'name': _('SendBack Note'),
@@ -95,6 +96,7 @@ class ASCTransfer(models.Model):
         }
 
     def approve_asc(self):
+        """Approve ASC Transfer with state change"""
         for record in self:
             # Validation: Check if the approval config exists
             approval_config = record.approval_config_id
@@ -142,6 +144,7 @@ class ASCTransfer(models.Model):
 
     @api.onchange('approval_config_id')
     def onchange_approval_config_id(self):
+        """Approval Config Change based on Approval Config"""
         for rec in self:
             if rec.approval_config_id:
                 rec.stage_id = self.env["approval.line"].search([
@@ -150,11 +153,13 @@ class ASCTransfer(models.Model):
 
     @api.onchange('from_asc')
     def change_from_warehouse(self):
+        """Change From Warehouse & From Location based on ASC"""
         self.from_warehouse = self.from_asc.warehouse_id
         self.from_location = self.from_asc.warehouse_id.lot_stock_id
 
     @api.onchange('to_asc')
     def change_to_warehouse(self):
+        """Change To Warehouse & To Location based on ASC"""
         self.to_warehouse = self.to_asc.warehouse_id
         self.to_location = self.to_asc.warehouse_id.lot_stock_id
 
