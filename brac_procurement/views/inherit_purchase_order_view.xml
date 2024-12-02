@@ -21,6 +21,11 @@
                 <attribute name="invisible">True</attribute>
             </xpath>
 
+<!--            <xpath expr="//button[@name='action_view_picking']" position="attributes">-->
+<!--                    &lt;!&ndash; Add or modify the groups attribute &ndash;&gt;-->
+<!--                    <attribute name="groups">stock.group_stock_user,brac_procurement.group_po_view</attribute>-->
+<!--            </xpath>-->
+
 
             <xpath expr="//button[@name='button_confirm'][2]" position="attributes">
                 <attribute name="invisible">state in ('draft','purchase','done','sent', 'cancel')</attribute>
@@ -316,6 +321,20 @@
                 <field name="custom_currency_rate"  readonly="1" force_save="1" invisible="payment_type != 'outbound'"/>
             </xpath>
         </field>
+    </record>
+
+    <record id="purchase_order_view_form_inherit_custom" model="ir.ui.view">
+            <field name="name">purchase.order.form.inherit.custom</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase_stock.purchase_order_view_form_inherit"/>
+            <field name="arch" type="xml">
+                <!-- Target the button added in the original view -->
+                <xpath expr="//div[hasclass('oe_button_box')]/button[@name='action_view_picking']" position="attributes">
+                    <!-- Modify or add attributes -->
+                    <attribute name="groups">stock.group_stock_user,brac_procurement.group_po_view</attribute>
+<!--                    <attribute name="icon">fa-truck-custom</attribute>-->
+                </xpath>
+            </field>
     </record>
 
 
