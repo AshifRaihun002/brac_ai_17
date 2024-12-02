@@ -7,10 +7,8 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button string="Approve"
-                                name="approve_asc"
-                                type="object"
-                                class="oe_highlight"/>
+                        <button string="Approve" name="approve_asc" type="object" class="oe_highlight"/>
+                        <button string="Send Back" name="send_back_note" type="object" class="btn btn-warning"/>
                         <field name="stage_id" widget="statusbar"/>
                         <field name="state" state="draft,sent,canceled,done" widget="statusbar"/>
                     </header>

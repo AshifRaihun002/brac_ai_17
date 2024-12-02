@@ -22,6 +22,7 @@ This module allows you to manage transfers between ASC & BullStation warehouses
         'security/ir.model.access.csv',
         'data/brac_transfer_sequence.xml',
         'views/brac_asc_transfer.xml',
+        'views/asc_send_back.xml',
     ],
 
     'assets': {

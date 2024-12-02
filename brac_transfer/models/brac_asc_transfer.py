@@ -81,6 +81,19 @@ class ASCTransfer(models.Model):
         string=_("Approval History")
     )
 
+    def send_back_note(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('SendBack Note'),
+            'res_model': 'asc.sent.back',
+            'target': 'new',
+            'view_mode': 'form',
+            'view_type': 'form',
+            'context': {
+                'default_id': self.id,
+            }
+        }
+
     def approve_asc(self):
         for record in self:
             # Validation: Check if the approval config exists
@@ -235,3 +248,43 @@ class ApprovalLine(models.Model):
         selection_add=[('asc_transfer', 'ASC Transfer')], ondelete={'asc_transfer': 'set default'}
     )
 
+
+class SentBackWizard(models.TransientModel):
+    _name = 'asc.sent.back'
+    _description = 'Sent Back Wizard'
+
+    note = fields.Text(string='Note')
+
+    def send_back(self):
+        asc_id = self.env.context.get('active_id')
+        asc_obj = self.env['brac.asc.transfer'].browse(asc_id) if asc_id else None
+        if not asc_id:
+            raise ValidationError(
+                _("No ASC Transfer associated with this record.")
+            )
+
+        current_stage_sequence = asc_obj.stage_id.sequence
+
+        # Find the previous stage in the same approval config
+        previous_stage = self.env['approval.line'].sudo().search(
+            [
+                ('config_id', '=', asc_obj.stage_id.config_id.id),
+                ('sequence', '<', current_stage_sequence),
+            ], order='sequence desc', limit=1
+        )
+
+        if previous_stage:
+            # Update the stage_id of the asc transfer to the previous stage
+            # Log the send back action in approval history
+            self.env['asc.approval.history'].create({
+                'stage_id': asc_obj.stage_id.id,
+                'user_id': self.env.user.id,
+                'action_type': 'sent_back',
+                'note': self.note,
+                'transfer_id': asc_id
+            })
+            asc_obj.write({'stage_id': previous_stage.id})
+        else:
+            raise ValidationError(
+                _("No previous stage found to send back.")
+            )
