@@ -161,7 +161,8 @@
                                     <field name="animal_profile_sire_id"/>
                                     <field name="sire_breed_id"/>
                                     <field name="sire_blood_percentage_id"/>
-                                    <field name="sire_source"/>
+<!--                                    <field name="sire_source"/>-->
+                                    <field name="sire_source_txt"/>
                                     <field name="sire_coat_color"/>
                                     <field name="sire_tpi"/>
                                     <field name="sire_pta_milk"/>
@@ -178,7 +179,8 @@
                                     <field name="animal_profile_dam_id"/>
                                     <field name="dam_breed_id"/>
                                     <field name="dam_blood_percentage_id"/>
-                                    <field name="dam_source"/>
+<!--                                    <field name="dam_source"/>-->
+                                    <field name="dam_source_txt"/>
                                     <field name="dam_coat_color"/>
                                     <field name="dam_tpi"/>
                                     <field name="dam_milk_yield"/>
@@ -203,7 +205,8 @@
                                     <field name="p_grand_sire_name"/>
                                     <field name="p_grand_sire_breed_id"/>
                                     <field name="p_grand_sire_blood_percentage_id"/>
-                                    <field name="p_grand_sire_source"/>
+<!--                                    <field name="p_grand_sire_source"/>-->
+                                    <field name="p_grand_sire_source_txt"/>
                                     <field name="p_grand_sire_tpi"/>
                                     <field name="p_grand_sire_pta_milk"/>
                                     <field name="p_grand_sire_fat"/>
@@ -222,7 +225,8 @@
                                     <field name="p_grand_dam_name"/>
                                     <field name="p_grand_dam_breed_id"/>
                                     <field name="p_grand_dam_blood_percentage_id"/>
-                                    <field name="p_grand_dam_source"/>
+<!--                                    <field name="p_grand_dam_source"/>-->
+                                    <field name="p_grand_dam_source_txt"/>
                                     <field name="p_grand_dam_coat_color"/>
                                     <field name="p_grand_dam_tpi"/>
                                     <field name="p_grand_dam_milk_yield"/>
@@ -247,7 +251,8 @@
                                     <field name="m_grand_sire_name"/>
                                     <field name="m_grand_sire_breed_id"/>
                                     <field name="m_grand_sire_blood_percentage_id"/>
-                                    <field name="m_grand_sire_source"/>
+<!--                                    <field name="m_grand_sire_source"/>-->
+                                    <field name="m_grand_sire_source_txt"/>
                                     <field name="m_grand_sire_tpi"/>
                                     <field name="m_grand_sire_pta_milk"/>
                                     <field name="m_grand_sire_fat"/>
@@ -266,7 +271,8 @@
                                     <field name="m_grand_dam_name"/>
                                     <field name="m_grand_dam_breed_id"/>
                                     <field name="m_grand_dam_blood_percentage_id"/>
-                                    <field name="m_grand_dam_source"/>
+<!--                                    <field name="m_grand_dam_source"/>-->
+                                    <field name="m_grand_dam_source_txt"/>
                                     <field name="m_grand_dam_coat_color"/>
                                     <field name="m_grand_dam_tpi"/>
                                     <field name="m_grand_dam_milk_yield"/>
