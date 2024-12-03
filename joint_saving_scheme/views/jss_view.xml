@@ -31,9 +31,13 @@
                              help="Set the journal for the BRAC JSS.">
                         <field name="jss_journal"/>
                     </setting>
-                    <setting id="insurance_expense_account" string="JSS Expense Accouunt"
+                    <setting id="jss_expense_account" string="JSS Expense Accouunt"
                              help="Set the expense account for the BRAC JSS.">
                         <field name="jss_expense_account"/>
+                    </setting>
+                    <setting id="jss_payable_account" string="JSS Payable Accouunt"
+                             help="Set the payable account for the BRAC JSS.">
+                        <field name="jss_payable_account"/>
                     </setting>
                 </block>
             </block>
