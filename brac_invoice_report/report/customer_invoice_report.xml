@@ -107,7 +107,7 @@
                             PIN:
                             <t t-if="o.partner_id.asc_id">
                                 <b>
-                                    <t t-esc="o.partner_id.asc_id.asm_id.pin"/>
+                                    <t t-esc="o.partner_id.asc_id.asm_id.employee_identification"/>
                                 </b>
                                 <br/>
                             </t>
@@ -340,7 +340,7 @@
                             PIN:
                             <t t-if="o.partner_id.asc_id">
                                 <b>
-                                    <t t-esc="o.partner_id.asc_id.asm_id.pin"/>
+                                    <t t-esc="o.partner_id.asc_id.asm_id.employee_identification"/>
                                 </b>
                                 <br/>
                             </t>
@@ -573,7 +573,7 @@
                             PIN:
                             <t t-if="o.partner_id.asc_id">
                                 <b>
-                                    <t t-esc="o.partner_id.asc_id.asm_id.pin"/>
+                                    <t t-esc="o.partner_id.asc_id.asm_id.employee_identification"/>
                                 </b>
                                 <br/>
                             </t>

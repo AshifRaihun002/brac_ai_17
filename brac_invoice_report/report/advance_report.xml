@@ -101,7 +101,7 @@
                                 PIN:
                                 <t t-if="o.asc_id">
                                     <b>
-                                        <t t-esc="o.asc_id.asm_id.pin"/>
+                                        <t t-esc="o.asc_id.asm_id.employee_identification"/>
                                     </b>
                                     <br/>
                                 </t>
