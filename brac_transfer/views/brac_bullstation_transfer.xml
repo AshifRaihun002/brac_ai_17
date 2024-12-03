@@ -7,12 +7,13 @@
             <field name="arch" type="xml">
                 <form>
                     <header>
-                        <button string="Approve" name="approve_bullstation" type="object" class="oe_highlight" invisible="state in ('done', 'cancel')"/>
-                        <button string="Send Back" name="send_back_note" type="object" class="btn btn-warning" invisible="state in ('draft','done', 'cancel')"/>
-                        <button string="Transfer" name="create_stock_picking" type="object" class="btn-primary"
+                        <field name="is_user_approver" invisible="1"/>
+                        <button string="Approve" name="approve_bullstation" type="object" class="oe_highlight" invisible="state in ('done', 'cancel') or not is_user_approver"/>
+                        <button string="Send Back" name="send_back_note" type="object" class="btn btn-warning" invisible="state in ('draft','done', 'cancel') or not is_user_approver"/>
+                        <button string="Transfer" name="create_stock_picking" type="object" class="btn-primary" groups="brac_transfer.group_bull_transfer_approver"
                                 invisible="transfer_status == 'full' or state not in ('done') or picking_count != 0"/>
-                        <button string="Cancel" name="cancel_bullstation" type="object" class="oe_highlight" invisible="state not in ('draft', 'approval_pending')"/>
-                        <field name="stage_id" widget="statusbar"/>
+                        <button string="Cancel" name="cancel_bullstation" type="object" class="oe_highlight" invisible="state not in ('draft', 'approval_pending') or not is_user_approver"/>
+                        <field name="stage_id" domain="[('config_id.approval_type','=','bullstation_transfer')]"  widget="statusbar"/>
                         <field name="state" state="draft,sent,done,cancel" widget="statusbar"/>
                     </header>
                     <sheet>
@@ -26,16 +27,17 @@
                             <group>
                                 <field name="name" readonly="1" force_save="1"/>
                                 <field name="inisiator" readonly="1" force_save="1"/>
-                                <field name="from_bullstation" readonly="state in ('done', 'cancel')" force_save="1"/>
-                                <field name="to_bullstation" readonly="state in ('done', 'cancel')" force_save="1"/>
-                                <field name="approval_config_id" required="1" readonly="state in ('done', 'cancel')" force_save="1"/>
+                                <field name="from_bullstation" readonly="state in ('done', 'cancel')" force_save="1" options="{'no_open': True, 'no_create': True}"/>
+                                <field name="to_bullstation" readonly="state in ('done', 'cancel')" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                             </group>
                             <group>
-                                <field name="from_warehouse" readonly="1" force_save="1"/>
+                                <field name="from_warehouse" readonly="1" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                                 <field name="from_location" readonly="state in ('done', 'cancel')" force_save="1"
+                                       options="{'no_open': True, 'no_create': True}"
                                        domain="[('warehouse_id','=',from_warehouse), ('usage','=', 'internal')]"/>
-                                <field name="to_warehouse" readonly="1" force_save="1"/>
+                                <field name="to_warehouse" readonly="1" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                                 <field name="to_location" readonly="state in ('done', 'cancel')" force_save="1"
+                                       options="{'no_open': True, 'no_create': True}"
                                        domain="[('warehouse_id','=',to_warehouse), ('usage','=', 'internal')]"/>
                                 <field name="transfer_status" force_save="1"/>
                             </group>

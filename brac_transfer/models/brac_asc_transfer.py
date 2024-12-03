@@ -70,15 +70,15 @@ class ASCTransfer(models.Model):
         inverse_name='transfer_id',
         string='Product Lines'
     )
-    approval_config_id = fields.Many2one(
-        'approval.config', string='Approval TOA',
-        domain="[('approval_type', '=', 'asc_transfer')]"
-    )
     stage_id = fields.Many2one(
         "approval.line",
         "Approval Stage",
-        domain="[('config_id', '=', approval_config_id), ('config_id', '!=', False)]",
         copy=False, tracking=True,
+        default=lambda self: self.env["approval.line"].search(
+            [('config_id.approval_type', '=', 'asc_transfer')],
+            order="sequence asc",
+            limit=1
+        )
     )
     history_ids = fields.One2many(
         comodel_name='asc.approval.history',
@@ -95,6 +95,17 @@ class ASCTransfer(models.Model):
         string="Picking Count",
         compute='_compute_picking_count'
     )
+    is_user_approver = fields.Boolean(
+        string='Is User Approver',
+        compute='_compute_is_user_approver',
+        default=False
+    )
+
+    @api.depends('stage_id.user_ids')
+    def _compute_is_user_approver(self):
+        for rec in self:
+            has_approval_access = self.env.user in rec.stage_id.user_ids
+            rec.is_user_approver = has_approval_access
 
     @api.depends('picking_ids')
     def _compute_picking_count(self):
@@ -210,7 +221,7 @@ class ASCTransfer(models.Model):
         """Approve ASC Transfer with state change"""
         for record in self:
             # Validation: Check if the approval config exists
-            approval_config = record.approval_config_id
+            approval_config = self.env["approval.config"].search([("approval_type", "=", 'asc_transfer')], limit=1)
             if not approval_config:
                 raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
@@ -249,14 +260,14 @@ class ASCTransfer(models.Model):
             else:
                 raise ValidationError(_("No Approval Remaining"))
 
-    @api.onchange('approval_config_id')
-    def onchange_approval_config_id(self):
-        """Approval Config Change based on Approval Config"""
-        for rec in self:
-            if rec.approval_config_id:
-                rec.stage_id = self.env["approval.line"].search([
-                    ('config_id', '=', rec.approval_config_id.id)
-                ], limit=1).id
+    # @api.onchange('approval_config_id')
+    # def onchange_approval_config_id(self):
+    #     """Approval Config Change based on Approval Config"""
+    #     for rec in self:
+    #         if rec.approval_config_id:
+    #             rec.stage_id = self.env["approval.line"].search([
+    #                 ('config_id', '=', rec.approval_config_id.id)
+    #             ], limit=1).id
 
     @api.onchange('from_asc')
     def change_from_warehouse(self):
