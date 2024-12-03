@@ -8,3 +8,5 @@ class AnimalBreed(models.Model):
 
     name = fields.Char(string="Name", required=True, help="Name of the Breed", tracking=True)
     sequence = fields.Integer(string="Sequence", help="Used to order stages")
+    asset_model_id = fields.Many2one('account.asset', string='Asset Model', domain=[('state', '=', 'model')],
+                                     help='Asset model used for Calf.')
