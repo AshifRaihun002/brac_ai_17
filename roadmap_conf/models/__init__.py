@@ -7,3 +7,4 @@ from . import district
 from . import division
 from . import thana
 from . import union
+from . import stock_lot
