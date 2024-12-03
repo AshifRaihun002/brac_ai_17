@@ -21,7 +21,9 @@ class InheritAccountMove(models.Model):
                     jss_journal = self.env['ir.config_parameter'].sudo().get_param('joint_saving_scheme.jss_journal')
                     expense_account = self.env['ir.config_parameter'].sudo().get_param(
                         'joint_saving_scheme.jss_expense_account')
-                    if not (jss_journal and expense_account):
+                    payable_account = self.env['ir.config_parameter'].sudo().get_param(
+                        'joint_saving_scheme.jss_payable_account')
+                    if not (jss_journal and expense_account and payable_account):
                         raise ValidationError(
                             "Please set the JSS Journal and Expense Account in the JSS Configuration.")
                     # Journal Entry for Customer's Account
@@ -32,7 +34,7 @@ class InheritAccountMove(models.Model):
                             'journal_id': int(jss_journal),
                             'line_ids': [(0, 0, {
                                 'name': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
-                                'account_id': record.partner_id.property_account_payable_id.id,
+                                'account_id': int(payable_account),
                                 'credit': line.sale_line_ids.order_id.brac_contribution_jss,
                                 'partner_id': line.partner_id.id,
                                 'debit': 0,
@@ -51,7 +53,7 @@ class InheritAccountMove(models.Model):
                                  (0, 0, {
                                      'name': 'JSS-' + line.move_name + line.move_id.partner_id.display_name,
                                      'partner_id': line.partner_id.id,
-                                     'account_id': record.partner_id.property_account_payable_id.id,
+                                     'account_id': int(payable_account),
                                      'debit': 0,
                                      'credit': line.price_subtotal,
                                  })
