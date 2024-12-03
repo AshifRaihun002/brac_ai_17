@@ -344,7 +344,8 @@
         <!--        <menuitem id="menu_rfq_root" name="RFQ" web_icon="request_for_quotation,static/description/rfq.png" sequence="14"/>-->
         <menuitem id="menu_request_for_quotation" name="Requests for Quotation"
                   parent="brac_procurement.menu_procurement"
-                  action="action_request_for_quotation" sequence="15"/>
+                  action="action_request_for_quotation" sequence="15"
+                  groups="brac_procurement.group_rfq_user,brac_procurement.group_rfq_request,brac_procurement.group_rfq_manager"/>
 
         <!--        <menuitem id="menu_rfq_config" name="Configuration" parent="menu_rfq_root" sequence="20"/>-->
 

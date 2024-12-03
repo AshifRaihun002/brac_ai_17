@@ -192,9 +192,9 @@ class SentBackWizardInvoice(models.TransientModel):
             # Update the stage_id of the requisition to the previous stage
 
             # Log the send back action in approval history
-            self.env['po.approval.history'].create({
+            self.env['invoice.approval.history'].create({
                 'action_type': 'sent_back',
-                'po_id': invoice_id,
+                'invoice_id': invoice_id,
                 'stage_id': invoice.stage_id.id,
                 'user_id': self.env.user.id,
                 'date': fields.Datetime.now(),
