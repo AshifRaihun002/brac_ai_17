@@ -161,12 +161,11 @@ class EmbryoTransfer(models.Model):
                     calf.product_id = record.animal_id.product_id.id
 
                 elif not record.animal_id.product_id:
-                    raise UserError(_('There is no product linked to the animal profile!!'))
+                    raise UserError(_('There is no product linked to the breed!!'))
 
-                asset_model = self.env['ir.config_parameter'].sudo().get_param('brac_animal_profile.asset_model_id')
+                asset_model = calf.breed_id.asset_model_id
                 if asset_model:
-                    asset_model = self.env['account.asset'].sudo().browse(int(asset_model))
-
+                    # asset_model = self.env['account.asset'].sudo().browse(int(asset_model))
                     asset_values = {
                         'name': calf.name,
                         'model_id': asset_model.id,
