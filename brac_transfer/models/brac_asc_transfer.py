@@ -104,13 +104,14 @@ class ASCTransfer(models.Model):
 
     def action_view_pickings(self):
         """Returns an action to view related stock pickings."""
-        self.ensure_one()
-        action = self.env.ref('stock.action_picking_tree_all').read()[0]
-        action.update({
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Stock Transfer',
+            'res_model': 'stock.picking',
+            'view_mode': 'tree,form',
             'domain': [('id', 'in', self.picking_ids.ids)],
-            'context': {'create': False},
-        })
-        return action
+            'context': "{'create': False}"
+        }
 
     @api.depends('line_ids')
     def _compute_transfer_status(self):

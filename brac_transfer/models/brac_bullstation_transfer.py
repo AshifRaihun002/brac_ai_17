@@ -107,18 +107,12 @@ class BullStationTransfer(models.Model):
         """Returns an action to view related stock pickings."""
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Transfer',
+            'name': 'Bull Station Transfer',
             'res_model': 'stock.picking',
             'view_mode': 'tree,form',
             'domain': [('id', 'in', self.picking_ids.ids)],
             'context': "{'create': False}"
         }
-        # action = self.env.ref('stock.action_picking_tree_all').read()[0]
-        # action.update({
-        #     'domain': [('id', 'in', self.picking_ids.ids)],
-        #     'context': {'create': False},
-        # })
-        # return action
 
     @api.depends('line_ids')
     def _compute_transfer_status(self):
