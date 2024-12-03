@@ -56,6 +56,10 @@
                              help="Set the expense account for the BRAC insurance premium.">
                         <field name="insurance_expense_account"/>
                     </setting>
+                    <setting id="insurance_payable_account" string="Insurance Premium Payable Accouunt"
+                             help="Set the payable account for the BRAC insurance premium.">
+                        <field name="insurance_payable_account"/>
+                    </setting>
 
                 </block>
             </block>
