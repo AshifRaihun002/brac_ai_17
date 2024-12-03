@@ -298,7 +298,9 @@
                                         <span t-field="approval.user_id.name"/>
                                     </td>
                                     <td>
-                                        <span t-esc="approval.date.strftime('%m-%d-%Y %I:%M %p')"/>
+                                        <t t-set="custom_date" t-value="doc.report_delivery_custom_date(approval.date)"/>
+                                        <span t-esc="custom_date"/>
+<!--                                        <span t-esc="approval.date.strftime('%m-%d-%Y %I:%M %p')"/>-->
                                     </td>
                                     <td>
                                         <span t-field="approval.note"/>
