@@ -13,13 +13,13 @@
                                 invisible="transfer_status == 'full' or state in ('done', 'cancel') or picking_count != 0"/>
                         <button string="Cancel" name="cancel_asc" type="object" class="oe_highlight" invisible="state not in ('draft', 'approval_pending')"/>
                         <field name="stage_id" widget="statusbar"/>
-                        <field name="state" state="draft,sent,canceled,done" widget="statusbar"/>
+                        <field name="state" state="draft,sent,done,cancel" widget="statusbar"/>
                     </header>
                     <sheet>
                         <div class="oe_button_box" name="button_box">
                             <!-- Smart button for pickings -->
                             <button name="action_view_pickings" type="object" icon="fa-truck" class="oe_stat_button" invisible="picking_count == 0">
-                                <field name="picking_count" widget="statinfo" string="Pickings"/>
+                                <field name="picking_count" widget="statinfo" string="Transfer"/>
                             </button>
                         </div>
                         <group>
@@ -72,7 +72,7 @@
             </field>
         </record>
 
-        <record id="Mbrac_asc_transfer_tree_view" model="ir.ui.view">
+        <record id="brac_asc_transfer_tree_view" model="ir.ui.view">
             <field name="name">ASC Transfer List</field>
             <field name="model">brac.asc.transfer</field>
             <field name="arch" type="xml">

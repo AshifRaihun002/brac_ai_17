@@ -194,7 +194,7 @@ class ASCTransfer(models.Model):
         return picking
 
     def cancel_asc(self):
-        """Cancel ASC Transfer with state change But in state in done state can't be change"""
+        """Cancel ASC Transfer with state change"""
         for record in self:
             record.write({'state': 'cancel'})
 

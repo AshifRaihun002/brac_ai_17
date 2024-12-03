@@ -139,6 +139,7 @@ class BullStationTransfer(models.Model):
                 'default_id': self.id,
             }
         }
+
     def create_stock_picking(self):
         """Creates a stock picking and associates it with the ASC transfer lines."""
         self.ensure_one()
@@ -192,6 +193,12 @@ class BullStationTransfer(models.Model):
         })
 
         return picking
+
+    def cancel_bullstation(self):
+        """Cancel Bull Station Transfer with state change"""
+        for record in self:
+            record.write({'state': 'cancel'})
+
     def approve_bullstation(self):
         """Approve Bull Station Transfer with state change"""
         for record in self:
