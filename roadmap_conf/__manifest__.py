@@ -14,10 +14,10 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.17',
+    'version': '17.0.0.18',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'hr', 'brac_animal_profile'],
+    'depends': ['base', 'hr', 'brac_animal_profile', 'stock'],
 
     # always loaded
     'data': [
@@ -29,6 +29,7 @@ Long description of module's purpose
         'views/templates.xml',
         'wizard/bull_changing_view.xml',
         'views/animal_profile_inherit.xml',
+        'views/stock_quant_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
