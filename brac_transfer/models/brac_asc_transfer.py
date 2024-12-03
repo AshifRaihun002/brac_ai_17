@@ -58,8 +58,12 @@ class ASCTransfer(models.Model):
         required=True
     )
     transfer_status = fields.Selection(
-        [('pending', 'Pending'), ('full', 'Full'), ('partial', 'Partial')],
-        string='Transfer Status', compute='_compute_transfer_status')
+        [
+            ('pending', 'Waiting For Transfer'),
+            ('full', 'Fully Recived'),
+            ('partial', 'Partial')
+        ], string='Transfer Status', compute='_compute_transfer_status'
+    )
     line_ids = fields.One2many(
         comodel_name='brac.asc.transfer.product.line',
         inverse_name='transfer_id',
@@ -147,7 +151,7 @@ class ASCTransfer(models.Model):
             raise UserError("No product lines to transfer. Please add products to proceed.")
 
         if self.state != 'done':
-            raise UserError("The transfer must be in 'Draft' state to create a picking.")
+            raise UserError("The transfer must be in 'Done' state to create a picking.")
 
         picking_type = self.env['stock.picking.type'].search([
             ('code', '=', 'internal'),
