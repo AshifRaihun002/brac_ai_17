@@ -80,6 +80,32 @@ class ASCTransfer(models.Model):
         inverse_name='transfer_id',
         string=_("Approval History")
     )
+    picking_ids = fields.One2many(
+        comodel_name='stock.picking',
+        inverse_name='asc_transfer_id',
+        string='Related Pickings'
+    )
+
+    picking_count = fields.Integer(
+        string="Picking Count",
+        compute='_compute_picking_count'
+    )
+
+    @api.depends('picking_ids')
+    def _compute_picking_count(self):
+        """Compute the number of pickings related to this transfer."""
+        for transfer in self:
+            transfer.picking_count = len(transfer.picking_ids)
+
+    def action_view_pickings(self):
+        """Returns an action to view related stock pickings."""
+        self.ensure_one()
+        action = self.env.ref('stock.action_picking_tree_all').read()[0]
+        action.update({
+            'domain': [('id', 'in', self.picking_ids.ids)],
+            'context': {'create': False},
+        })
+        return action
 
     def send_back_note(self):
         return {
@@ -93,6 +119,109 @@ class ASCTransfer(models.Model):
                 'default_id': self.id,
             }
         }
+
+    # def create_stock_picking(self):
+    #     """Creates a stock picking and associated stock moves based on the ASC transfer."""
+    #     self.ensure_one()
+    #
+    #     if not self.line_ids:
+    #         raise UserError("No product lines to transfer. Please add products to proceed.")
+    #
+    #     if self.state != 'draft':
+    #         raise UserError("The transfer must be in 'Draft' state to create a picking.")
+    #
+    #     picking_type = self.env['stock.picking.type'].search([
+    #         ('code', '=', 'internal'),
+    #         ('warehouse_id', '=', self.from_warehouse.id)
+    #     ], limit=1)
+    #
+    #     if not picking_type:
+    #         raise UserError(f"No internal picking type found for warehouse {self.from_warehouse.name}.")
+    #
+    #     # Create the picking
+    #     picking = self.env['stock.picking'].create({
+    #         'picking_type_id': picking_type.id,
+    #         'location_id': self.from_location.id,
+    #         'location_dest_id': self.to_location.id,
+    #         'origin': self.name,
+    #         'move_type': 'direct',  # 'direct' or 'one'
+    #     })
+    #
+    #     # Create stock moves for each product line
+    #     for line in self.line_ids:
+    #         if line.product_qty <= 0:
+    #             continue
+    #
+    #         self.env['stock.move'].create({
+    #             'name': line.product_id.display_name,
+    #             'product_id': line.product_id.id,
+    #             'product_uom_qty': line.product_qty,
+    #             'product_uom': line.product_uom.id,
+    #             'picking_id': picking.id,
+    #             'location_id': self.from_location.id,
+    #             'location_dest_id': self.to_location.id,
+    #         })
+    #
+    #     # Update transfer state
+    #     self.write({
+    #         'transfer_status': 'approval_pending',
+    #     })
+    #
+    #     return picking
+
+    def create_stock_picking(self):
+        """Creates a stock picking and associates it with the ASC transfer lines."""
+        self.ensure_one()
+
+        if not self.line_ids:
+            raise UserError("No product lines to transfer. Please add products to proceed.")
+
+        if self.state != 'approval_pending':
+            raise UserError("The transfer must be in 'Draft' state to create a picking.")
+
+        picking_type = self.env['stock.picking.type'].search([
+            ('code', '=', 'internal'),
+            ('warehouse_id', '=', self.from_warehouse.id)
+        ], limit=1)
+
+        if not picking_type:
+            raise UserError(f"No internal picking type found for warehouse {self.from_warehouse.name}.")
+
+        # Create the picking
+        picking = self.env['stock.picking'].create({
+            'picking_type_id': picking_type.id,
+            'location_id': self.from_location.id,
+            'location_dest_id': self.to_location.id,
+            'origin': self.name,
+            'asc_transfer_id': self.id,
+            'move_type': 'direct',
+        })
+
+        # Create stock moves for each product line
+        for line in self.line_ids:
+            if line.product_qty <= 0:
+                continue
+
+            move = self.env['stock.move'].create({
+                'name': line.product_id.display_name,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.product_qty,
+                'product_uom': line.product_uom.id,
+                'picking_id': picking.id,
+                'location_id': self.from_location.id,
+                'location_dest_id': self.to_location.id,
+                'asc_transfer_line_id': line.id,  # Link move to the line
+            })
+
+            # Link move to the line
+            line.write({'move_ids': [(4, move.id)]})
+
+        # Update the state of the transfer
+        self.write({
+            'state': 'approval_pending',
+        })
+
+        return picking
 
     def approve_asc(self):
         for record in self:
@@ -200,13 +329,49 @@ class ASCTransferProductLine(models.Model):
     )
     transfer_status = fields.Selection(
         [('pending', 'Pending'), ('full', 'Full'), ('partial', 'Partial')],
-        default='pending', string='Transfer Status'
+        default='pending', string='Transfer Status',
+        compute='_compute_transfer_status'
     )
 
     hand_on_qty = fields.Float(
         string='On Hand Qty',
         default=1
     )
+
+    move_ids = fields.One2many(
+        comodel_name='stock.move',
+        inverse_name='asc_transfer_line_id',
+        string='Related Moves',
+        readonly=True,
+        help="Stock moves created for this line."
+    )
+    received_qty = fields.Float(
+        string='Received Quantity',
+        compute='_compute_received_qty',
+        store=False,
+        help="Quantity received at the destination location."
+    )
+
+    @api.depends('move_ids.move_line_ids.quantity')
+    def _compute_received_qty(self):
+        """Compute received quantity based on stock move lines."""
+        for line in self:
+            received_qty = 0.0
+            for move in line.move_ids:
+                if move.state == 'done':  # Ensure the move is completed
+                    received_qty += sum(move_line.quantity for move_line in move.move_line_ids)
+            line.received_qty = received_qty
+
+    @api.depends('product_qty', 'received_qty')
+    def _compute_transfer_status(self):
+        """Compute transfer status based on product_qty and received_qty."""
+        for line in self:
+            if line.received_qty == line.product_qty:
+                line.transfer_status = 'full'
+            elif line.received_qty > 0:
+                line.transfer_status = 'partial'
+            else:
+                line.transfer_status = 'pending'
 
     @api.onchange('product_id', 'product_qty', 'transfer_id.from_warehouse')
     def onchange_product_id(self):
@@ -288,3 +453,20 @@ class SentBackWizard(models.TransientModel):
             raise ValidationError(
                 _("No previous stage found to send back.")
             )
+
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    asc_transfer_id = fields.Many2one(
+        comodel_name='brac.asc.transfer',
+        string='ASC Transfer'
+    )
+
+class StockMove(models.Model):
+    _inherit = 'stock.move'
+
+    asc_transfer_line_id = fields.Many2one(
+        comodel_name='brac.asc.transfer.product.line',
+        string='ASC Transfer Line',
+        help="The transfer line associated with this stock move."
+    )
