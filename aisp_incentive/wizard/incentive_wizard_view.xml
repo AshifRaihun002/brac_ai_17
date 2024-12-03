@@ -48,6 +48,6 @@
               name="Incentive Report"
               action="action_sales_order_report_wizard"
               parent="sale.menu_sale_report"
-              groups="sales_team.group_sale_salesman_all_leads"
+              groups="aisp_incentive.group_incentive_report"
               sequence="10"/>
 </odoo>
