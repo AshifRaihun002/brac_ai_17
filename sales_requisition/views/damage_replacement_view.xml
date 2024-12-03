@@ -60,7 +60,7 @@
                                        invisible="damage_type != 'damage_replacement_delivery_agent'"/>
                             </group>
                             <group>
-                                <field name="damage_type" readonly="1" />
+                                <field name="damage_type" readonly="1"/>
                                 <field name="requested_by" readonly="1"/>
                                 <field name="quantity" readonly="1"/>
                                 <field name="note"/>
@@ -70,12 +70,19 @@
                         </group>
                         <group>
                             <group>
-                                <field name="asc_id" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
-                                <field name="asm" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
-                                <field name="asm_id" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
-                                <field name="bull_station_id" invisible="damage_type == 'damage_replacement_asc'" options="{'no_create_edit': True, 'no_create':True}"/>
-                                <field name="aisp_id" domain="[('asc_id', '=', asc_id)]" required="damage_type in ('damage_replacement_aisp')" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
-                                <field name="aisp_brac_id" required="damage_type in ('aisp')" invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
+                                <field name="asc_id"
+                                       invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
+                                <field name="asm"
+                                       invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
+                                <field name="asm_id"
+                                       invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent')"/>
+                                <field name="bull_station_id" invisible="damage_type == 'damage_replacement_asc'"
+                                       options="{'no_create_edit': True, 'no_create':True}"/>
+                                <field name="aisp_id" domain="[('asc_id', '=', asc_id)]"
+                                       required="damage_type in ('damage_replacement_aisp')"
+                                       invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
+                                <field name="aisp_brac_id" required="damage_type in ('aisp')"
+                                       invisible="damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent','damage_replacement_asc')"/>
 
                             </group>
                         </group>
@@ -109,6 +116,11 @@
                             </page>
                         </notebook>
                     </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
                 </form>
             </field>
         </record>
@@ -289,13 +301,17 @@
         <!-- Menu item for Damage Replacement -->
         <menuitem id="menu_damage_management" name="Damage Replacement" parent="sale.sale_menu_root" sequence="10"/>
         <menuitem id="menu_damage_replacement_sc" name="Damage Request Supply Chain" parent="menu_damage_management"
-                  action="action_damage_replacement_sc" groups="sales_requisition.damage_replacement_supply_chain" sequence="10"/>
+                  action="action_damage_replacement_sc" groups="sales_requisition.damage_replacement_supply_chain"
+                  sequence="10"/>
         <menuitem id="menu_damage_replacement_da" name="Damage Request Delivery Agent" parent="menu_damage_management"
                   action="action_damage_replacement_da" groups="sales_requisition.damage_replacement_da" sequence="15"/>
-        <menuitem id="menu_damage_replacement_asc" name="Damage Replacement Area Sales Center(ASC)" parent="menu_damage_management"
-                  action="action_damage_replacement_asc" groups="sales_requisition.damage_replacement_asc" sequence="18"/>
+        <menuitem id="menu_damage_replacement_asc" name="Damage Replacement Area Sales Center(ASC)"
+                  parent="menu_damage_management"
+                  action="action_damage_replacement_asc" groups="sales_requisition.damage_replacement_asc"
+                  sequence="18"/>
         <menuitem id="menu_damage_replacement" name="Damage Replacement  AISP" parent="menu_damage_management"
-                  action="action_damage_replacement_aisp" groups="sales_requisition.damage_replacement_aisp" sequence="20"/>
+                  action="action_damage_replacement_aisp" groups="sales_requisition.damage_replacement_aisp"
+                  sequence="20"/>
         <!--        <menuitem id="menu_damage_management_submenu" name="Damage Management" parent="menu_damage_management"-->
         <!--                  action="action_damage_management" sequence="10"/>-->
     </data>
