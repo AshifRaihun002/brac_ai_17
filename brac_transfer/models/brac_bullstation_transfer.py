@@ -58,7 +58,12 @@ class BullStationTransfer(models.Model):
         required=True
     )
     transfer_status = fields.Selection(
-        [('pending', 'Pending'), ('full', 'Full'), ('partial', 'Partial')],
+        [
+            ('pending', 'Waiting For Transfer'),
+            ('waiting', 'Waiting for Received'),
+            ('full', 'Fully Received'),
+            ('partial', 'Partially Received')
+        ],
         string='Transfer Status', compute='_compute_transfer_status')
     line_ids = fields.One2many(
         comodel_name='brac.bullstation.transfer.product.line',
@@ -111,20 +116,22 @@ class BullStationTransfer(models.Model):
     @api.depends('line_ids')
     def _compute_transfer_status(self):
         """This status will be change in
-        `pending` when Create Bull Station Transfer
-        `full` when all product transfer
-        `partial` when some product transfer
+        `pending` when Create ASC Transfer
+        `waiting` when waiting for picking Received
+        `full` when items product Received
+        `partial` when some product Received
         """
         for record in self:
-            if record.line_ids:
-                if all(line.transfer_status == 'full' for line in record.line_ids):
-                    record.transfer_status = 'full'
-                elif any(line.transfer_status == 'partial' for line in record.line_ids):
-                    record.transfer_status = 'partial'
-                else:
-                    record.transfer_status = 'pending'
-            else:
+            if not record.line_ids:
                 record.transfer_status = 'pending'
+            else:
+                line_statuses = {line.transfer_status for line in record.line_ids}
+                if 'partial' in line_statuses:
+                    record.transfer_status = 'partial'
+                elif 'full' in line_statuses and len(line_statuses) == 1:
+                    record.transfer_status = 'full'
+                else:
+                    record.transfer_status = 'waiting'
 
     def send_back_note(self):
         """Send back with note to the previous stage"""
@@ -189,7 +196,7 @@ class BullStationTransfer(models.Model):
 
         # Update the state of the transfer
         self.write({
-            'state': 'approval_pending',
+            'state': 'done',
         })
 
         return picking

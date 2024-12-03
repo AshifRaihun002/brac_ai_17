@@ -60,8 +60,9 @@ class ASCTransfer(models.Model):
     transfer_status = fields.Selection(
         [
             ('pending', 'Waiting For Transfer'),
-            ('full', 'Fully Recived'),
-            ('partial', 'Partial')
+            ('waiting', 'Waiting for Received'),
+            ('full', 'Fully Received'),
+            ('partial', 'Partially Received')
         ], string='Transfer Status', compute='_compute_transfer_status'
     )
     line_ids = fields.One2many(
@@ -115,19 +116,21 @@ class ASCTransfer(models.Model):
     def _compute_transfer_status(self):
         """This status will be change in
         `pending` when Create ASC Transfer
-        `full` when all product transfer
-        `partial` when some product transfer
+        `waiting` when waiting for picking Received
+        `full` when items product Received
+        `partial` when some product Received
         """
         for record in self:
-            if record.line_ids:
-                if all(line.transfer_status == 'full' for line in record.line_ids):
-                    record.transfer_status = 'full'
-                elif any(line.transfer_status == 'partial' for line in record.line_ids):
-                    record.transfer_status = 'partial'
-                else:
-                    record.transfer_status = 'pending'
-            else:
+            if not record.line_ids:
                 record.transfer_status = 'pending'
+            else:
+                line_statuses = {line.transfer_status for line in record.line_ids}
+                if 'partial' in line_statuses:
+                    record.transfer_status = 'partial'
+                elif 'full' in line_statuses and len(line_statuses) == 1:
+                    record.transfer_status = 'full'
+                else:
+                    record.transfer_status = 'waiting'
 
     def send_back_note(self):
         """Send back with note to the previous stage"""
@@ -235,10 +238,6 @@ class ASCTransfer(models.Model):
                 # Move to the next stage and mark state as approval_pending
                 record.write({'stage_id': next_stage.id, 'state': 'approval_pending'})
                 self.env['asc.approval.history'].create(history_data)
-                #
-                # # Send email if configured to do so
-                # if next_stage.is_email_send:
-                #     self.action_send_email()
 
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError(_("You are not allowed to approve this stage."))
