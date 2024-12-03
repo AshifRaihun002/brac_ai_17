@@ -296,7 +296,8 @@ class EvaporationLossReportWizard(models.TransientModel):
                 )
 
             return {"data": result}
-        else:
+
+        elif self.report_type == "supply_chain":
             if not self.warehouse_ids:
                 raise ValidationError("Please select Warehouse.")
             for warehouse in self.warehouse_ids:
@@ -336,15 +337,16 @@ class EvaporationLossReportWizard(models.TransientModel):
                 value["Loss"] = value["Distribution"] - value["Received"]
                 value["Loss(%)"] = (value["Distribution"] - value["Received"]) * 100 / value["Distribution"]
 
-            return result
+            return {"data": result}
 
     def action_preview_el_report(self, report_type: str = "qweb-html"):
-
+        # if self.report_type == "sales":
         report = self.env.ref(
             "sales_requisition.action_report_brac_evaporation_loss_wizard"
         )
         report.sudo().write({"report_type": report_type})
         return report.report_action(self)
+
 
     def print_pdf(self):
         report = self.env.ref(
