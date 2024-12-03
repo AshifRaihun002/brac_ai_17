@@ -37,3 +37,8 @@ class InsuranceResConfigSettings(models.TransientModel):
                                   string='Insurance Expense Account',
                                   domain=[('account_type', '=', 'expense')], config_parameter='insurance_premium.insurance_expense_account',
                                   help='Expense account for Insurance Management', )
+    insurance_payable_account = fields.Many2one('account.account',
+                                                string='Insurance Payable Account',
+                                                domain=[('account_type', 'in', ('liability_current', 'liability_payable'))],
+                                                config_parameter='insurance_premium.insurance_payable_account',
+                                                help='Payable account for Insurance Management', )
