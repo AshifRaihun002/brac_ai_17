@@ -218,7 +218,13 @@ class BracOrder(models.Model):
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
+
             rec._apply_promotion()
+            zero_qty_sol_ids = rec.order_line.filtered(
+                lambda l: l.product_id.is_eligible_jss and  l.product_uom_qty<=0 and len(l.product_template_id.product_variant_ids))
+            if zero_qty_sol_ids:
+                zero_qty_sol_ids.unlink()
+
             rec._check_stock_availability()
 
         return super().action_confirm()
