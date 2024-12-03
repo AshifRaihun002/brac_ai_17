@@ -71,6 +71,7 @@ class BullStationReturnWizard(models.TransientModel):
 
 class DamageReplacement(models.Model):
     _name = 'damage.replacement.request'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Damage Replacement'
 
     name = fields.Char(string='Name', required=True, readonly=True, default='New')

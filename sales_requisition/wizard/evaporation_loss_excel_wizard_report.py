@@ -7,8 +7,8 @@ class EvaporationLossReportXlsx(models.AbstractModel):
     _inherit = 'report.report_xlsx.abstract'
 
     def generate_xlsx_report(self, workbook, data, docs):
-        worksheet = workbook.add_worksheet("Evaporation Loss Report(Overall)")
         report_data = docs[0].action_new_fetch_data()
+        company = docs[0].company_id
 
         # Formatting styles
         header_format = workbook.add_format({
@@ -19,38 +19,101 @@ class EvaporationLossReportXlsx(models.AbstractModel):
         bold_format = workbook.add_format({'bold': True, 'border': 1})
         percent_format = workbook.add_format({'num_format': '0.00%', 'border': 1})
 
-        # Title and Company Info
-        company = docs[0].company_id
-        worksheet.merge_range(0, 0, 0, 6, company.name, header_format)
-        worksheet.merge_range(1, 0, 1, 6, f"{company.street}", header_format)
+        # Evaporation Loss Report (Warehouse Data)
+        if docs[0].report_type != 'sales':
+            worksheet = workbook.add_worksheet("Evaporation Loss (Warehouse)")
 
-        worksheet.merge_range(2, 0, 2, 6, "Evaporation Loss Report", header_format)
-        worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
-        worksheet.write(3, 4, f"To: {docs[0].to_date}", bold_format)
+            # Title and company info
+            worksheet.merge_range(0, 0, 0, 4, company.name, header_format)
+            worksheet.merge_range(1, 0, 1, 4, f"{company.street}", header_format)
+            worksheet.merge_range(2, 0, 2, 4, "Evaporation Loss Report (Warehouse)", header_format)
+            worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
+            worksheet.write(3, 4, f"To: {docs[0].to_date}", bold_format)
 
-        # Table Headers
-        headers = [
-            "ASC Name", "Opening Stock", "Total Received",
-            "Total Consumption", "Total Loss", "Closing Balance",
-            "Evaporation Loss (%)"
-        ]
-        for col_num, header in enumerate(headers):
-            worksheet.write(5, col_num, header, header_format)
+            # Table headers
+            headers = ["ASC Name", "Distribution", "Received", "Loss", "Loss (%)"]
+            for col_num, header in enumerate(headers):
+                worksheet.write(5, col_num, header, header_format)
 
-        # Data Rows
-        row = 6
-        for asc_name, values in report_data.get('data', {}).items():
-            worksheet.write(row, 0, asc_name, center_format)
-            worksheet.write(row, 1, values.get('opening_stock', 0), center_format)
-            worksheet.write(row, 2, values.get('total_received', 0), center_format)
-            worksheet.write(row, 3, values.get('total_consumption', 0), center_format)
-            worksheet.write(row, 4, values.get('total_loss', 0), center_format)
-            worksheet.write(row, 5, values.get('Balance', 0), center_format)
-            worksheet.write(row, 6, values.get('loss_percentage', 0) / 100, percent_format)
-            row += 1
+            # Data rows
+            row = 6
+            total_distribution = total_received = total_loss = 0
+            for wh_name, values in report_data.get('data', {}).items():
+                worksheet.write(row, 0, wh_name, center_format)
+                worksheet.write(row, 1, values.get('Distribution', 0), center_format)
+                worksheet.write(row, 2, values.get('Received', 0), center_format)
+                worksheet.write(row, 3, values.get('Loss', 0), center_format)
+                worksheet.write(row, 4, values.get('Loss(%)', 0) / 100, percent_format)
 
-        #set row sizes
-        worksheet.set_row(5, 30)
-        # Set column widths for readability
-        worksheet.set_column(0, 0, 20)  # ASC Name
-        worksheet.set_column(1, 6, 15)  # Other columns
+                # Summing totals
+                total_distribution += values.get('Distribution', 0)
+                total_received += values.get('Received', 0)
+                total_loss += values.get('Loss', 0)
+
+                row += 1
+
+            # Write totals
+            worksheet.write(row, 0, "Total", bold_format)
+            worksheet.write(row, 1, total_distribution, bold_format)
+            worksheet.write(row, 2, total_received, bold_format)
+            worksheet.write(row, 3, total_loss, bold_format)
+            worksheet.write(row, 4, "", bold_format)
+
+            # Set column widths
+            worksheet.set_column(0, 0, 20)
+            worksheet.set_column(1, 4, 15)
+
+        # Evaporation Loss Report (Overall ASC Data)
+        if docs[0].report_type == 'sales':
+            worksheet = workbook.add_worksheet("Evaporation Loss (Overall)")
+
+            # Title and company info
+            worksheet.merge_range(0, 0, 0, 6, company.name, header_format)
+            worksheet.merge_range(1, 0, 1, 6, f"{company.street}", header_format)
+            worksheet.merge_range(2, 0, 2, 6, "Evaporation Loss Report (Overall)", header_format)
+            worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
+            worksheet.write(3, 6, f"To: {docs[0].to_date}", bold_format)
+
+            # Table headers
+            headers = [
+                "ASC Name", "Opening Stock", "Total Received",
+                "Total Consumption", "Total Loss", "Closing Balance",
+                "Evaporation Loss (%)"
+            ]
+            for col_num, header in enumerate(headers):
+                worksheet.write(5, col_num, header, header_format)
+
+            worksheet.set_row(5, 30)
+            # Data rows
+            row = 6
+            total_opening_stock = total_received = total_consumption = total_loss = total_closing_balance = 0
+            for asc_name, values in report_data.get('data', {}).items():
+                worksheet.write(row, 0, asc_name, center_format)
+                worksheet.write(row, 1, values.get('opening_stock', 0), center_format)
+                worksheet.write(row, 2, values.get('total_received', 0), center_format)
+                worksheet.write(row, 3, values.get('total_consumption', 0), center_format)
+                worksheet.write(row, 4, values.get('total_loss', 0), center_format)
+                worksheet.write(row, 5, values.get('Balance', 0), center_format)
+                worksheet.write(row, 6, values.get('loss_percentage', 0) / 100, percent_format)
+
+                # Summing totals
+                total_opening_stock += values.get('opening_stock', 0)
+                total_received += values.get('total_received', 0)
+                total_consumption += values.get('total_consumption', 0)
+                total_loss += values.get('total_loss', 0)
+                total_closing_balance += values.get('Balance', 0)
+
+                row += 1
+
+            # Write totals
+            worksheet.write(row, 0, "Total", bold_format)
+            worksheet.write(row, 1, total_opening_stock, bold_format)
+            worksheet.write(row, 2, total_received, bold_format)
+            worksheet.write(row, 3, total_consumption, bold_format)
+            worksheet.write(row, 4, total_loss, bold_format)
+            worksheet.write(row, 5, total_closing_balance, bold_format)
+            worksheet.write(row, 6, "", bold_format)
+
+            # Set column widths
+            worksheet.set_column(0, 0, 20)
+            worksheet.set_column(1, 6, 15)
