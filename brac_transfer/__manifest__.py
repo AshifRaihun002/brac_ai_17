@@ -16,7 +16,7 @@ This module allows you to manage transfers between ASC & BullStation warehouses
     'version': '17.0.1.0',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'product', 'area_sales_center', 'brac_approval', 'brac_animal_profile'],
+    'depends': ['base', 'product', 'stock', 'area_sales_center', 'brac_approval', 'brac_animal_profile'],
 
     # always loaded
     'data': [

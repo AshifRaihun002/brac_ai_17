@@ -139,55 +139,6 @@ class ASCTransfer(models.Model):
             }
         }
 
-    # def create_stock_picking(self):
-    #     """Creates a stock picking and associated stock moves based on the ASC transfer."""
-    #     self.ensure_one()
-    #
-    #     if not self.line_ids:
-    #         raise UserError("No product lines to transfer. Please add products to proceed.")
-    #
-    #     if self.state != 'draft':
-    #         raise UserError("The transfer must be in 'Draft' state to create a picking.")
-    #
-    #     picking_type = self.env['stock.picking.type'].search([
-    #         ('code', '=', 'internal'),
-    #         ('warehouse_id', '=', self.from_warehouse.id)
-    #     ], limit=1)
-    #
-    #     if not picking_type:
-    #         raise UserError(f"No internal picking type found for warehouse {self.from_warehouse.name}.")
-    #
-    #     # Create the picking
-    #     picking = self.env['stock.picking'].create({
-    #         'picking_type_id': picking_type.id,
-    #         'location_id': self.from_location.id,
-    #         'location_dest_id': self.to_location.id,
-    #         'origin': self.name,
-    #         'move_type': 'direct',  # 'direct' or 'one'
-    #     })
-    #
-    #     # Create stock moves for each product line
-    #     for line in self.line_ids:
-    #         if line.product_qty <= 0:
-    #             continue
-    #
-    #         self.env['stock.move'].create({
-    #             'name': line.product_id.display_name,
-    #             'product_id': line.product_id.id,
-    #             'product_uom_qty': line.product_qty,
-    #             'product_uom': line.product_uom.id,
-    #             'picking_id': picking.id,
-    #             'location_id': self.from_location.id,
-    #             'location_dest_id': self.to_location.id,
-    #         })
-    #
-    #     # Update transfer state
-    #     self.write({
-    #         'transfer_status': 'approval_pending',
-    #     })
-    #
-    #     return picking
-
     def create_stock_picking(self):
         """Creates a stock picking and associates it with the ASC transfer lines."""
         self.ensure_one()
@@ -195,7 +146,7 @@ class ASCTransfer(models.Model):
         if not self.line_ids:
             raise UserError("No product lines to transfer. Please add products to proceed.")
 
-        if self.state != 'approval_pending':
+        if self.state != 'done':
             raise UserError("The transfer must be in 'Draft' state to create a picking.")
 
         picking_type = self.env['stock.picking.type'].search([
@@ -237,10 +188,15 @@ class ASCTransfer(models.Model):
 
         # Update the state of the transfer
         self.write({
-            'state': 'approval_pending',
+            'state': 'done',
         })
 
         return picking
+
+    def cancel_asc(self):
+        """Cancel ASC Transfer with state change But in state in done state can't be change"""
+        for record in self:
+            record.write({'state': 'cancel'})
 
     def approve_asc(self):
         """Approve ASC Transfer with state change"""
@@ -478,6 +434,7 @@ class SentBackWizard(models.TransientModel):
                 _("No previous stage found to send back.")
             )
 
+
 class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
@@ -485,6 +442,7 @@ class StockPicking(models.Model):
         comodel_name='brac.asc.transfer',
         string='ASC Transfer'
     )
+
 
 class StockMove(models.Model):
     _inherit = 'stock.move'
