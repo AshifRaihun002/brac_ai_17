@@ -59,7 +59,7 @@ class ASCTransfer(models.Model):
     )
     transfer_status = fields.Selection(
         [('pending', 'Pending'), ('full', 'Full'), ('partial', 'Partial')],
-        default='pending', string='Transfer Status')
+        string='Transfer Status', compute='_compute_transfer_status')
     line_ids = fields.One2many(
         comodel_name='brac.asc.transfer.product.line',
         inverse_name='transfer_id',
@@ -107,7 +107,26 @@ class ASCTransfer(models.Model):
         })
         return action
 
+    @api.depends('line_ids')
+    def _compute_transfer_status(self):
+        """This status will be change in
+        `pending` when Create ASC Transfer
+        `full` when all product transfer
+        `partial` when some product transfer
+        """
+        for record in self:
+            if record.line_ids:
+                if all(line.transfer_status == 'full' for line in record.line_ids):
+                    record.transfer_status = 'full'
+                elif any(line.transfer_status == 'partial' for line in record.line_ids):
+                    record.transfer_status = 'partial'
+                else:
+                    record.transfer_status = 'pending'
+            else:
+                record.transfer_status = 'pending'
+
     def send_back_note(self):
+        """Send back with note to the previous stage"""
         return {
             'type': 'ir.actions.act_window',
             'name': _('SendBack Note'),
@@ -224,6 +243,7 @@ class ASCTransfer(models.Model):
         return picking
 
     def approve_asc(self):
+        """Approve ASC Transfer with state change"""
         for record in self:
             # Validation: Check if the approval config exists
             approval_config = record.approval_config_id
@@ -271,6 +291,7 @@ class ASCTransfer(models.Model):
 
     @api.onchange('approval_config_id')
     def onchange_approval_config_id(self):
+        """Approval Config Change based on Approval Config"""
         for rec in self:
             if rec.approval_config_id:
                 rec.stage_id = self.env["approval.line"].search([
@@ -279,11 +300,13 @@ class ASCTransfer(models.Model):
 
     @api.onchange('from_asc')
     def change_from_warehouse(self):
+        """Change From Warehouse & From Location based on ASC"""
         self.from_warehouse = self.from_asc.warehouse_id
         self.from_location = self.from_asc.warehouse_id.lot_stock_id
 
     @api.onchange('to_asc')
     def change_to_warehouse(self):
+        """Change To Warehouse & To Location based on ASC"""
         self.to_warehouse = self.to_asc.warehouse_id
         self.to_location = self.to_asc.warehouse_id.lot_stock_id
 
@@ -295,6 +318,7 @@ class ASCTransfer(models.Model):
             new_seq = self.env['ir.sequence'].next_by_code('brac.asc.transfer', requested_date) or 'New'
             # Add your custom string to the sequence number
             vals['name'] = new_seq
+        # End generate the sequence number
 
         # Create the ASC Transfer record
         return super(ASCTransfer, self).create(vals)
