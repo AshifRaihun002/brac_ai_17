@@ -8,10 +8,11 @@ class SalesRequisition(models.Model):
 
     # Existing fields...
 
-    advance_ids = fields.One2many('brac.advance.management', 'requisition_id', string="Generated Advance",
+    advance_ids = fields.One2many('brac.advance.management', 'requisition_id', string="Generated Advances (For This Requisition)",
                                   readonly=True)
-    advanced_amount = fields.Float('Advance Amount', compute='_compute_advance_amount',
-                                   readonly=True, store=True)  # change field name to advance_amount, correct the compute function
+    advanced_amount = fields.Float('Advance Amount (For This Requisition)', compute='_compute_advance_amount',
+                                   readonly=True,
+                                   store=True)  # change field name to advance_amount, correct the compute function
     total_advance_amount = fields.Float(related='aisp_id.advance_remaining', string='Total Advance Remaining')
 
     @api.depends('advance_ids.state', 'advance_ids.advance_received')
@@ -20,10 +21,10 @@ class SalesRequisition(models.Model):
             req.advanced_amount = sum(
                 req.advance_ids.filtered(lambda r: r.state == 'approved').mapped('advance_received'))
 
-    @api.depends('total_amount', 'advanced_amount')
+    @api.depends('total_amount', 'total_advance_amount')
     def compute_remaining_amount(self):
         for rec in self:
-            rec.remaining_amount = rec.total_amount - rec.advanced_amount
+            rec.remaining_amount = max(rec.total_amount - rec.total_advance_amount, 0)
 
     def action_generate_advance(self):
         self.ensure_one()
