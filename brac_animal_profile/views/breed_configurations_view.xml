@@ -8,6 +8,7 @@
                 <sheet>
                     <group>
                         <field name="name"/>
+                        <field name="asset_model_id" options="{'no_create_edit': True, 'no_create':True}"/>
                     </group>
                 </sheet>
                 <div class="oe_chatter">

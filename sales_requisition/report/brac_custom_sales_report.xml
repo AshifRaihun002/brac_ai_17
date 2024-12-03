@@ -92,8 +92,8 @@
                                             <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">AISP ID</th>
-<!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Product Name-->
-<!--                                            </th>-->
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Product Name-->
+                                            <!--                                            </th>-->
 
                                             <!--                                            <t t-foreach="data[0]['month_data'].keys()" t-as="dict">-->
                                             <!--                                                <t t-esc=""/>-->
@@ -172,9 +172,9 @@
                                                 <td class="text-center">
                                                     <t t-esc="so_line['aisp_id']"/>
                                                 </td>
-<!--                                                <td class="text-center text-wrap">-->
-<!--                                                    <t t-esc="so_line['product_name']"/>-->
-<!--                                                </td>-->
+                                                <!--                                                <td class="text-center text-wrap">-->
+                                                <!--                                                    <t t-esc="so_line['product_name']"/>-->
+                                                <!--                                                </td>-->
 
                                                 <t t-set="mk" t-value="data[so_line_index]['month_data']"/>
                                                 <t t-set="len_month"
@@ -187,10 +187,10 @@
                                                             <t t-foreach="data[dt].get('month_data', {})" t-as="md">
                                                                 <t t-if="md not in seen_items">
                                                                     <td class="text-center text-end">
-                                                                        <t t-esc="mk[md]['product_qty']"/>
+                                                                        <t t-esc="mk[md].get('product_qty', 0)"/>
                                                                     </td>
                                                                     <td class="text-center text-end">
-                                                                        <t t-esc="mk[md]['sale_amount']"/>
+                                                                        <t t-esc="mk[md].get('sale_amount', 0)"/>
                                                                     </td>
                                                                     <t t-set="seen_items" t-value="seen_items + [md]"/>
                                                                 </t>
@@ -202,23 +202,21 @@
                                             </tr>
                                         </t>
 
+                                        <!-- Row total month wise calculation -->
+
 <!--                                        <tr>-->
-<!--                                            <td class="text-end fw-bold" colspan="6">Total</td>-->
+<!--                                            <td class="text-end fw-bold" colspan="5">Total</td>-->
 <!--                                            <t t-set="seen_items" t-value="[]"/>-->
 <!--                                            <t t-foreach="range(0, len_month)" t-as="dt">-->
-<!--                                                <t t-set="total_qty" t-value="0"/>-->
-<!--                                                <t t-set="total_amount" t-value="0"/>-->
 <!--                                                <t t-if="dt &lt; len(data)">-->
 <!--                                                    <t t-if="'month_data' in data[dt]">-->
 <!--                                                        <t t-foreach="data[dt]['month_data']" t-as="md">-->
 <!--                                                            <t t-if="md not in seen_items">-->
 <!--                                                                <td class="text-center">-->
-<!--                                                                    <t t-set="total_qty"-->
-<!--                                                                       t-value="total_qty + mk[md]['product_qty']"/>-->
+<!--                                                                    <t t-esc="mk[md]['total_product_qty']"/>-->
 <!--                                                                </td>-->
 <!--                                                                <td class="text-center">-->
-<!--                                                                    <t t-set="total_amount"-->
-<!--                                                                       t-value="total_amount + mk[md]['sale_amount']"/>-->
+<!--                                                                    <t t-esc="mk[md]['total_sale_amount']"/>-->
 <!--                                                                </td>-->
 <!--                                                                <t t-set="seen_items" t-value="seen_items + [md]"/>-->
 <!--                                                            </t>-->
@@ -226,7 +224,9 @@
 <!--                                                    </t>-->
 <!--                                                </t>-->
 <!--                                            </t>-->
+
 <!--                                        </tr>-->
+
                                     </tbody>
                                 </table>
                             </div>

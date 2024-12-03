@@ -41,7 +41,7 @@
                         <group>
                             <group>
                                 <field name="distribution_id" invisible="1"/>
-                                <field name="asc_id" />
+                                <field name="asc_id"/>
                                 <field name="bull_station_id"/>
                             </group>
                             <group>
@@ -52,7 +52,7 @@
                         <notebook>
                             <page string="Market Return Lines">
                                 <field name="market_return_lines">
-                                    <tree editable="bottom" >
+                                    <tree editable="bottom">
                                         <field name="product_id"/>
                                         <field name="quantity"/>
                                         <field name="product_uom"/>
@@ -73,6 +73,11 @@
                             </page>
                         </notebook>
                     </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
                 </form>
             </field>
         </record>
@@ -102,7 +107,7 @@
         </record>
 
         <!-- Menu item for Market Return -->
-<!--        <menuitem id="menu_market_management" name="Market Management" parent="sale.sale_menu_root" sequence="10"/>-->
+        <!--        <menuitem id="menu_market_management" name="Market Management" parent="sale.sale_menu_root" sequence="10"/>-->
         <menuitem id="menu_market_return" name="Market Returns" parent="sale.sale_menu_root"
                   action="action_market_return" sequence="10"/>
     </data>

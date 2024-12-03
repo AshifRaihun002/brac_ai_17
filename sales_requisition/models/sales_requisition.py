@@ -8,6 +8,12 @@ from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
+class InheritProductVarient(models.Model):
+    _inherit = 'product.product'
+    _description = 'Product Variant in Sales Requisition'
+
+    credit_price = fields.Float(string='Credit Sales Price')
+
 
 class SalesRequisitionLine(models.Model):
     _name = 'sales.requisition.line'
@@ -30,7 +36,7 @@ class SalesRequisitionLine(models.Model):
     product_uom_id = fields.Many2one('uom.uom', 'UoM', store=True, readonly=False)
     product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
-    price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal', store=True)
+    price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal')
     distribution_qty = fields.Float('Distributed Quantity', digits=(16, 0), compute='_compute_distribution_qty',
                                     store=True)
     received_qty = fields.Float('Received Quantity', digits=(16, 0), compute='compute_received_quantity')
@@ -146,13 +152,20 @@ class SalesRequisitionLine(models.Model):
             if rec.product_qty <= 0:
                 raise UserError('Product quantity must be greater than 0')
 
-    @api.depends('product_qty', 'product_variant_id', 'product_id', 'requisition_id.type')
+    @api.depends('product_qty', 'product_variant_id', 'product_id', 'requisition_id.type','requisition_id.payment_type')
     def _compute_subtotal(self):
         for rec in self:
             if rec.requisition_id.type == 'semen_requisition':
                 rec.price_unit = rec.product_id.list_price
             else:
-                rec.price_unit = rec.product_variant_id.lst_price
+                if rec.requisition_id.payment_type == 'credit':
+                    if rec.product_variant_id.credit_price:
+                        rec.price_unit = rec.product_variant_id.credit_price
+                    else:
+                        rec.price_unit = rec.product_variant_id.lst_price
+                else:
+                    rec.price_unit = rec.product_variant_id.lst_price
+
             rec.price_subtotal = rec.product_qty * rec.price_unit
 
     @api.onchange('product_id', 'product_variant_id')
@@ -166,6 +179,7 @@ class SalesRequisitionLine(models.Model):
 
 class SalesRequisition(models.Model):
     _name = 'sales.requisition'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Sales Requisition'
     _order = 'final_approval_time desc'
 
