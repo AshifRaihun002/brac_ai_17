@@ -18,6 +18,11 @@
             <field name="category_id" ref="module_category_purchase_requisition"/>
         </record>
 
+        <record id="group_po_config" model="res.groups">
+            <field name="name">PO Config</field>
+            <field name="category_id" ref="module_category_purchase_requisition"/>
+        </record>
+
         <record id="budget_view_user" model="res.groups">
             <field name="name">Budget View Only</field>
             <field name="category_id" ref="module_category_purchase_requisition"/>
@@ -26,6 +31,10 @@
         <!-- Inherit the existing menu -->
         <record id="purchase.menu_purchase_root" model="ir.ui.menu">
             <field name="groups_id" eval="[(4,ref('brac_procurement.group_po_view'))]"/>
+        </record>
+
+        <record id="purchase.menu_purchase_config" model="ir.ui.menu">
+            <field name="groups_id" eval="[4,ref('brac_procurement.group_po_config')]"/>
         </record>
 
         <record id="group_procurement_reporting" model="res.groups">
@@ -172,6 +181,6 @@
             <field name="groups_id" eval="[(6, 0, [ref('base.group_erp_manager')])]"/>
         </record>
 
-
+<!--        <menuitem id="menu_purchase_config" name="Configuration" parent="menu_purchase_root" sequence="100" groups="group_purchase_manager"/>-->
     </data>
 </odoo>
