@@ -119,9 +119,9 @@
                             </group>
                             <group>
                                 <field name="aisp_status" invisible="1"/>
-                                <field name="education" invisible="is_aisp != True" required="is_aisp == True"/>
+                                <field name="education" invisible="is_aisp != True" /> <!-- need to make it required-->
                                 <field name="education_certificate" invisible="is_aisp != True"
-                                       required="is_aisp == True" widget="pdf_viewer"/>
+                                        widget="pdf_viewer"/> <!-- need to make it required-->
                                 <field name="application_file" invisible="is_aisp != True" required="is_aisp == True"
                                        widget="pdf_viewer"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>

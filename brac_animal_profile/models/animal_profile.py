@@ -43,8 +43,9 @@ class AnimalProfile(models.Model):
     sire_breed_id = fields.Many2one('animal.breed', string="Sire Breed", tracking=True, help="Breed of the Sire")
     sire_blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
                                                help="Blood Percentage of the Sire", tracking=True)
-    sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Sire Source',
+    sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Sire Sou',
                                    tracking=True)
+    sire_source_txt = fields.Text(string='Sire Source', tracking=True)
     sire_coat_color = fields.Char(string='Sire Coat Color', tracking=True)
     sire_tpi = fields.Char(string='Sire TPI', tracking=True)
     sire_pta_milk = fields.Char(string='Sire PTA Milk', tracking=True)
@@ -59,8 +60,9 @@ class AnimalProfile(models.Model):
     dam_breed_id = fields.Many2one('animal.breed', string="Dam Breed", tracking=True, help="Breed of the Dam")
     dam_blood_percentage_id = fields.Many2one('blood.percentage', string="Dam Genotype / Blood Level",
                                               help="Blood Percentage of the Dam", tracking=True)
-    dam_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Dam Source',
+    dam_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Dam Sou',
                                    tracking=True)
+    dam_source_txt = fields.Text(string='Dam Source', tracking=True)
     dam_coat_color = fields.Char(string='Dam Coat Color', tracking=True)
     dam_tpi = fields.Char(string='Dam TPI', tracking=True)
     dam_milk_yield = fields.Char(string='Dam Milk Yield', tracking=True)
@@ -84,7 +86,8 @@ class AnimalProfile(models.Model):
     p_grand_sire_blood_percentage_id = fields.Many2one('blood.percentage', string="P Grand Sire Genotype / Blood Level",
                                                        tracking=True)
     p_grand_sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
-                                           string='P Grand Sire Source', tracking=True)
+                                           string='P Grand Sire Sou', tracking=True)
+    p_grand_sire_source_txt = fields.Text(string='P Grand Sire Source', tracking=True)
     p_grand_sire_tpi = fields.Char(string="P Grand Sire TPI", tracking=True)
     p_grand_sire_pta_milk = fields.Char(string='P Grand Sire PTA Milk', tracking=True)
     p_grand_sire_fat = fields.Char(string='P Grand Sire Fat(%)', tracking=True)
@@ -104,7 +107,8 @@ class AnimalProfile(models.Model):
     p_grand_dam_blood_percentage_id = fields.Many2one('blood.percentage', string="P Grand Dam Genotype / Blood Level",
                                                       tracking=True)
     p_grand_dam_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
-                                          string='P Grand Dam Source', tracking=True)
+                                          string='P Grand Dam Sou', tracking=True)
+    p_grand_dam_source_txt = fields.Text(string='P Grand Dam Source', tracking=True)
     p_grand_dam_coat_color = fields.Char(string='P Grand Dam Coat Color', tracking=True)
     p_grand_dam_tpi = fields.Char(string='P Grand Dam TPI', tracking=True)
     p_grand_dam_milk_yield = fields.Char(string='P Grand Dam Milk Yield', tracking=True)
@@ -128,7 +132,8 @@ class AnimalProfile(models.Model):
     m_grand_sire_blood_percentage_id = fields.Many2one('blood.percentage', string="M Grand Sire Genotype / Blood Level",
                                                        tracking=True)
     m_grand_sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
-                                           string='M Grand Sire Source', tracking=True)
+                                           string='M Grand Sire Sou', tracking=True)
+    m_grand_sire_source_txt = fields.Text(string='M Grand Sire Source', tracking=True)
     m_grand_sire_tpi = fields.Char(string="M Grand Sire TPI", tracking=True)
     m_grand_sire_pta_milk = fields.Char(string='M Grand Sire PTA Milk', tracking=True)
     m_grand_sire_fat = fields.Char(string='M Grand Sire Fat(%)', tracking=True)
@@ -148,7 +153,8 @@ class AnimalProfile(models.Model):
     m_grand_dam_blood_percentage_id = fields.Many2one('blood.percentage', string="M Grand Dam Genotype / Blood Level",
                                                       tracking=True)
     m_grand_dam_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')],
-                                          string='M Grand Dam Source', tracking=True)
+                                          string='M Grand Dam Sou', tracking=True)
+    m_grand_dam_source_txt = fields.Text(string='M Grand Dam Source', tracking=True)
     m_grand_dam_coat_color = fields.Char(string='M Grand Dam Coat Color', tracking=True)
     m_grand_dam_tpi = fields.Char(string='M Grand Dam TPI', tracking=True)
     m_grand_dam_milk_yield = fields.Char(string='M Grand Dam Milk Yield', tracking=True)
