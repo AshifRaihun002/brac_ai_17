@@ -11,6 +11,7 @@ class EvaporationLossReportWizard(models.TransientModel):
     to_date = fields.Date("To Date", required=True)
     asc_ids = fields.Many2many("misl.area.sales.center", string="Area Sales Center")
     warehouse_ids = fields.Many2many("stock.warehouse", string="Warehouse")
+    # roadmap_ids = fields.Many2many("misl.roadmap", string="Roadmap")
     is_monthly = fields.Boolean("Is Monthly", default=False)
     company_id = fields.Many2one(
         "res.company",
@@ -23,6 +24,7 @@ class EvaporationLossReportWizard(models.TransientModel):
         [("supply_chain", "Supply Chain"), ("sales", "Sales")],
         default="supply_chain",
         string="Report Type",
+        required=True,
     )
 
     @api.constrains
@@ -229,67 +231,112 @@ class EvaporationLossReportWizard(models.TransientModel):
             [("is_ln2_product", "=", True)]
         )
         result = {}
-        if not self.asc_ids:
-            raise ValidationError("Please select Area Sales Center.")
-        for asc_id in self.asc_ids:
-            # Get opening stock of each warehouse
-            warehouse_opening_stock = 0
-            received_ln2 = 0
-            for product in product_ids:
-                opening_stock = product.with_context(
-                    to_date=self.from_date, warehouse=asc_id.warehouse_id.id
-                ).qty_available
-                warehouse_opening_stock += opening_stock
+        if self.report_type == "sales":
+            if not self.asc_ids:
+                raise ValidationError("Please select Area Sales Center.")
+            for asc_id in self.asc_ids:
+                # Get opening stock of each warehouse
+                warehouse_opening_stock = 0
+                received_ln2 = 0
+                for product in product_ids:
+                    opening_stock = product.with_context(
+                        to_date=self.from_date, warehouse=asc_id.warehouse_id.id
+                    ).qty_available
+                    warehouse_opening_stock += opening_stock
 
-            ev_sudo = self.env["evaporation.loss"].sudo()
-            dist_sudo = self.env["transfer.distribution"].sudo()
-            consumption_sudo = self.env["material.consumption"].sudo()
-            to_asc = dist_sudo.search(
-                [("ln2_distribution_type", "=", "to_asc"), ("asc_id", "=", asc_id.id)]
-            )
-            to_asc_ln2 = sum(
-                to_asc.mapped("distribution_line_ids")
-                .filtered(lambda x: x.product_id.is_ln2_product)
-                .mapped("transfer_quantity")
-            )
+                ev_sudo = self.env["evaporation.loss"].sudo()
+                dist_sudo = self.env["transfer.distribution"].sudo()
+                consumption_sudo = self.env["material.consumption"].sudo()
+                to_asc = dist_sudo.search(
+                    [("ln2_distribution_type", "=", "to_asc"), ("transfer_date", ">=", self.from_date),
+                     ("transfer_date", "<=", self.to_date), ("asc_id", "=", asc_id.id)]
+                )
+                to_asc_ln2 = sum(
+                    to_asc.mapped("distribution_line_ids")
+                    .filtered(lambda x: x.product_id.is_ln2_product)
+                    .mapped("transfer_quantity")
+                )
 
-            received_ln2 += to_asc_ln2
-            result[asc_id.name] = {
-                "opening_stock": warehouse_opening_stock,
-                "total_received": received_ln2,
-                "total": warehouse_opening_stock + received_ln2,
-            }
-            domain = [
-                ("type", "=", "asc"),
-                ("date", ">=", self.from_date),
-                ("date", "<=", self.to_date),
-                ("asc_warehouse_id", "=", asc_id.warehouse_id.id),
-            ]
-            ev_loss = ev_sudo.search(domain)
-            balance = sum(ev_loss.mapped("evaporation_loss"))
-            result[asc_id.name]["Balance"] = balance
-            consumption_domain = [
-                ("date", ">=", self.from_date),
-                ("date", "<=", self.to_date),
-                ("warehouse_id", "=", asc_id.warehouse_id.id),
-            ]
-            consumptions = consumption_sudo.search(consumption_domain)
-            total_consumption = 0
-            for consumption in consumptions:
-                for line in consumption.line_ids:
-                    if line.product_id.is_ln2_product:
-                        total_consumption += line.quantity
-            result[asc_id.name]["total_consumption"] = total_consumption
-            ep_loss = balance
-            result[asc_id.name]["total_loss"] = ep_loss
+                received_ln2 += to_asc_ln2
+                result[asc_id.name] = {
+                    "opening_stock": warehouse_opening_stock,
+                    "total_received": received_ln2,
+                    "total": warehouse_opening_stock + received_ln2,
+                }
+                domain = [
+                    ("type", "=", "asc"),
+                    ("date", ">=", self.from_date),
+                    ("date", "<=", self.to_date),
+                    ("asc_warehouse_id", "=", asc_id.warehouse_id.id),
+                ]
+                ev_loss = ev_sudo.search(domain)
+                balance = sum(ev_loss.mapped("evaporation_loss"))
+                consume = sum(ev_loss.mapped("consumption_qty"))
+                result[asc_id.name]["Balance"] = balance
+                result[asc_id.name]["Consume"] = consume
+                consumption_domain = [
+                    ("date", ">=", self.from_date),
+                    ("date", "<=", self.to_date),
+                    ("warehouse_id", "=", asc_id.warehouse_id.id),
+                ]
+                consumptions = consumption_sudo.search(consumption_domain)
+                total_consumption = 0
+                for consumption in consumptions:
+                    for line in consumption.line_ids:
+                        if line.product_id.is_ln2_product:
+                            total_consumption += line.quantity
+                result[asc_id.name]["total_consumption"] = total_consumption
+                ep_loss = balance
+                result[asc_id.name]["total_loss"] = ep_loss
 
-            result[asc_id.name]["loss_percentage"] = (
-                ep_loss * 100 / (warehouse_opening_stock + received_ln2)
-                if (warehouse_opening_stock + received_ln2) > 0
-                else 0
-            )
+                result[asc_id.name]["loss_percentage"] = (
+                    ep_loss * 100 / (warehouse_opening_stock + received_ln2)
+                    if (warehouse_opening_stock + received_ln2) > 0
+                    else 0
+                )
 
-        return {"data": result}
+            return {"data": result}
+        else:
+            if not self.warehouse_ids:
+                raise ValidationError("Please select Warehouse.")
+            for warehouse in self.warehouse_ids:
+                # Get opening stock of each warehouse
+                warehouse_opening_stock = 0
+                for product in product_ids:
+                    opening_stock = product.with_context(
+                        to_date=self.from_date, warehouse=warehouse.id
+                    ).qty_available
+                    warehouse_opening_stock += opening_stock
+
+                dist_sudo = self.env["transfer.distribution"].sudo()
+                to_da = dist_sudo.search(
+                    [("ln2_distribution_type", "=", "to_da"), ("transfer_date", ">=", self.from_date),
+                     ("transfer_date", "<=", self.to_date), ("bull_warehouse_id", "=", warehouse.id)]
+                )
+
+                for dist in to_da:
+                    for line in dist.distribution_line_ids:
+                        if not line.asc_id.name in result:
+                            result[line.asc_id.name] = {}
+                            result[line.asc_id.name]["Distribution"] = 0
+                            to_asc = dist_sudo.search(
+                                [("ln2_distribution_type", "=", "to_asc"), ("bull_warehouse_id", "=", warehouse.id),
+                                 ("transfer_date", ">=", self.from_date),
+                                 ("transfer_date", "<=", self.to_date), ("asc_id", "=", line.asc_id.id)]
+                            )
+                            result[line.asc_id.name]["Received"] = sum(
+                                to_asc.mapped("distribution_line_ids")
+                                .filtered(lambda x: x.product_id.is_ln2_product)
+                                .mapped("received_quantity")
+                            )
+
+                        result[line.asc_id.name]["Distribution"] += line.demand_quantity
+
+            for key, value in result.items():
+                value["Loss"] = value["Distribution"] - value["Received"]
+                value["Loss(%)"] = (value["Distribution"] - value["Received"]) * 100 / value["Distribution"]
+
+            return result
 
     def action_preview_el_report(self, report_type: str = "qweb-html"):
 

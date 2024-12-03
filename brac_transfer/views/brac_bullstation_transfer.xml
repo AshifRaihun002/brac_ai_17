@@ -10,7 +10,7 @@
                         <button string="Approve" name="approve_bullstation" type="object" class="oe_highlight" invisible="state in ('done', 'cancel')"/>
                         <button string="Send Back" name="send_back_note" type="object" class="btn btn-warning" invisible="state in ('draft','done', 'cancel')"/>
                         <button string="Transfer" name="create_stock_picking" type="object" class="btn-primary"
-                                invisible="transfer_status == 'full' or state in ('done', 'cancel') or picking_count != 0"/>
+                                invisible="transfer_status == 'full' or state not in ('done') or picking_count != 0"/>
                         <button string="Cancel" name="cancel_bullstation" type="object" class="oe_highlight" invisible="state not in ('draft', 'approval_pending')"/>
                         <field name="stage_id" widget="statusbar"/>
                         <field name="state" state="draft,sent,done,cancel" widget="statusbar"/>

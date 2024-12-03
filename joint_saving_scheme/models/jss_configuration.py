@@ -66,6 +66,12 @@ class JSSConfiguration(models.TransientModel):
                                   help='journal associated with JSS configuration.', )
 
     jss_expense_account = fields.Many2one('account.account',
-                                  string='JSS Expense Account',
-                                  domain=[('account_type', '=', 'expense')], config_parameter='joint_saving_scheme.jss_expense_account',
-                                  help='Expense account for JSS Management', )
+                                          string='JSS Expense Account',
+                                          domain=[('account_type', '=', 'expense')],
+                                          config_parameter='joint_saving_scheme.jss_expense_account',
+                                          help='Expense account for JSS Management', )
+    jss_payable_account = fields.Many2one('account.account',
+                                          string='JSS payable Account',
+                                          domain=[('account_type', 'in', ('liability_current', 'liability_payable'))],
+                                          config_parameter='joint_saving_scheme.jss_payable_account',
+                                          help='Payable account for JSS Management', )

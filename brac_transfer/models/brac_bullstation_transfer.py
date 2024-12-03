@@ -154,8 +154,8 @@ class BullStationTransfer(models.Model):
         if not self.line_ids:
             raise UserError("No product lines to transfer. Please add products to proceed.")
 
-        if self.state != 'approval_pending':
-            raise UserError("The transfer must be in 'Draft' state to create a picking.")
+        if self.state != 'done':
+            raise UserError("The transfer must be in 'Done' state to create a picking.")
 
         picking_type = self.env['stock.picking.type'].search([
             ('code', '=', 'internal'),
