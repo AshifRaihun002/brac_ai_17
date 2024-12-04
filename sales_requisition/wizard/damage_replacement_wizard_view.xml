@@ -46,6 +46,6 @@
               name="Damage Replacement Report"
               parent="sale.menu_sale_report"
               action="action_damage_replacement_report_wizard"
-              groups="sales_team.group_sale_salesman_all_leads"
+              groups="sales_requisition.group_damage_replacement_report"
               sequence="10"/>
 </odoo>

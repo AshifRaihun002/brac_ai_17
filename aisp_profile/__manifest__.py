@@ -15,10 +15,10 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.29',
+    'version': '17.0.0.30',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'sale', 'roadmap_conf', 'area_sales_center', 'sale_management', 'hr',
+    'depends': ['base', 'sale', 'roadmap_conf', 'area_sales_center', 'sale_management', 'sales_team', 'hr',
                 'brac_approval'],
 
     # always loaded
@@ -30,6 +30,7 @@ Long description of module's purpose
 
         'views/views.xml',
         'views/inherit_asc_view.xml',
+        'views/inherit_report_view.xml',
         'views/inherit_sale_order_view.xml',
         'views/aisp_setting_view.xml',
 

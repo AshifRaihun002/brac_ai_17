@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.menu" id="sale.menu_sale_report">
+            <field name="groups_id" eval="[(6,0,[ref('sales_team.group_sale_salesman')])]"/>
+        </record>
+    </data>
+</odoo>
