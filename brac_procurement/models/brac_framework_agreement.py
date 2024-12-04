@@ -190,6 +190,15 @@ class FrameworkAgreement(models.Model):
     def po_generate(self):
         """Generate Purchase Order with send context"""
 
+        lines_with_remaining_qty = [
+            line for line in self.line_ids if line.product_uom_qty > line.total_po_qty
+        ]
+
+        if not lines_with_remaining_qty:
+            raise ValidationError(
+                _("A Purchase Order cannot be created as all quantities in the Framework Agreement are already fulfilled.")
+            )
+
         return {
             'type': 'ir.actions.act_window',
             'name': _('Generate Purchase Order'),
