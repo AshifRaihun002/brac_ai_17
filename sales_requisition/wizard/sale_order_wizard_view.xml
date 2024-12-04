@@ -50,6 +50,6 @@
               name="Sales Report"
               parent="sale.menu_sale_report"
               action="action_sales_report_wizard"
-              groups="sales_team.group_sale_salesman_all_leads"
+              groups="sales_requisition.group_brac_sales_report"
               sequence="6"/>
 </odoo>

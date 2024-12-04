@@ -66,7 +66,8 @@ class RawMaterialAdjustment(models.Model):
                 'product_uom_qty': quantity_diff,
                 'quantity': quantity_diff,
                 'location_id': source_location,
-                'location_dest_id': destination_location
+                'location_dest_id': destination_location,
+                'raw_material_adjustment_line_id': line.id
             })]
 
             picking_vals = {

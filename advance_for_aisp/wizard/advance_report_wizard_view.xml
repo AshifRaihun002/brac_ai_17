@@ -52,6 +52,7 @@
     <menuitem id="menu_advance_wizard"
               name="Advance Report"
               parent="sale.menu_sale_report"
+              groups="advance_for_aisp.group_advance_report"
               action="action_advance_wizard"
               sequence="10"/>
 </odoo>
