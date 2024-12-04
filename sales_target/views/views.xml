@@ -110,7 +110,7 @@
             <pivot string="Sales Pivot">
                 <field name="name" type="row"/>
                 <field name="asc_id" type="col"/>
-                <field name="yearly_sales_target_quantity" type="measure"/>
+                <field name="yearly_target_achieved_quantity" type="measure"/>
                 <field name="target_achieved_percentage" type="measure"/>
             </pivot>
         </field>
@@ -124,6 +124,8 @@
                 <field name="name"/>
                 <field name="asc_id"/>
                 <field name="zone_id"/>
+                <field name="state"/>
+                <field name="approval_stage_id"/>
                 <!--                <field name="region_id"/>-->
                 <field name="yearly_sales_target_quantity"/>
                 <field name="target_achieved_percentage"/>
