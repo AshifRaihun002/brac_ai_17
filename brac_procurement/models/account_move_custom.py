@@ -103,10 +103,11 @@ class AccountInvoiceCustom(models.Model):
 
             if record.move_type == 'in_invoice' and record.invoice_line_ids:
                 for line in record.invoice_line_ids:
-                    if line.account_id.account_type == 'asset_fixed' and not (line.asset_user_id or line.asset_location_id):
-                        raise ValidationError(
-                            _("Please Select Asset Location and Asset User!")
-                        )
+                    if line.account_id.account_type == 'asset_fixed':
+                        if not line.asset_user_id or not line.asset_location_id:
+                            raise ValidationError(
+                                _("Please Select Asset Location and Asset User!")
+                            )
 
             # Validation: Check if the approval config exists
             approval_config = record.approval_config_id

@@ -37,7 +37,7 @@
     </record>
 
     <record id="action_sales_order_report_wizard" model="ir.actions.act_window">
-        <field name="name">Sales Order Report</field>
+        <field name="name">Incentive Report</field>
         <field name="res_model">aisp.incentive.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

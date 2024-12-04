@@ -27,6 +27,14 @@
         </record>
 
 
+        <record id="group_asc_only_edit" model="res.groups">
+            <field name="name"> Only Edit </field>
+            <field name="category_id" ref="area_sales_center.module_category_asc_conf"/>
+            <field name="implied_ids" eval="[(4, ref('area_sales_center.group_asc_only_view'))]"/>
+            <field name="comment">the user will have view and only Edit access to the area sales center.</field>
+        </record>
+
+
 
         <record id="group_asc_own_document" model="res.groups">
             <field name="name"> See Only Own Document </field>
