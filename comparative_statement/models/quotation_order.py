@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class QuotationEvaluationCriteria(models.Model):
@@ -363,7 +364,16 @@ class QuotationOrder(models.Model):
     def create_fa(self):
         """Generate Framework Agreement with send context
         Note:: Need to understatnd about noal_line field like data not automatic fillup.
+
         """
+        existing_fa = self.env['framework.agreement'].search([
+            ('quotation_order_id', '=', self.id),
+            ('state', '!=', 'cancel')
+        ], limit=1)
+
+        if existing_fa:
+            raise ValidationError(
+                _('A Framework Agreement already exists for this Quotation Order and is not in a canceled state.'))
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
         # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
