@@ -157,7 +157,7 @@ class ComparativeStatement(models.Model):
                 lambda line: line.select and line.vendor_id.id not in existing_vendor_ids
             )
             if not selected_lines:
-                raise ValidationError("You need to select Vendor first Or already existing this vendor!!")
+                raise ValidationError("You have to select at least one line to proceed or PTN already exist!!")
 
             rec.ptn_ids = [
                 (0, 0, {
