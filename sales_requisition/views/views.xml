@@ -105,7 +105,7 @@
 
                                 <field name="transfer_status"/>
                                 <field name="processing_status"/>
-                                <field name="is_fully_ordered"/>
+                                <field name="is_fully_ordered" invisible="type != 'material_saleable'" />
                             </group>
                         </group>
                         <notebook>
