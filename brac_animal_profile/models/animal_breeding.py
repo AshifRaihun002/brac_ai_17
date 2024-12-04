@@ -178,10 +178,9 @@ class AnimalBreeding(models.Model):
                 elif not record.animal_id.product_id:
                     raise UserError(_('There is no product linked to the animal profile!!'))
 
-                asset_model = self.env['ir.config_parameter'].sudo().get_param('brac_animal_profile.asset_model_id')
+                asset_model = calf.breed_id.asset_model_id
                 if asset_model:
-                    asset_model = self.env['account.asset'].sudo().browse(int(asset_model))
-
+                    # asset_model = self.env['account.asset'].sudo().browse(int(asset_model))
                     asset_values = {
                         'name': calf.name,
                         'model_id': asset_model.id,
@@ -197,7 +196,7 @@ class AnimalBreeding(models.Model):
                     }
                     self.env['account.asset'].sudo().create(asset_values)
                 else:
-                    raise UserError(_('There is no asset model linked to the animal profile!!'))
+                    raise UserError(_('There is no asset model linked to the breed!!'))
 
                     # Call the StageChangeWizard to change animal state to lactating
                 lactation_start_date = fields.Date.context_today(self)

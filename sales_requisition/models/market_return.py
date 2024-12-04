@@ -20,6 +20,7 @@ class StockMove(models.Model):
 
 class MarketReturn(models.Model):
     _name = 'market.return'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Market Return'
 
     name = fields.Char(string='Name', required=True, readonly=True, default='New')
