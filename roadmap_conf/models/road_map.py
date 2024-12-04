@@ -81,7 +81,7 @@ class RoadmapConf(models.Model):
 
     # bull_information_ids = fields.One2many('animal.profile', 'roadmap_id', string='Bull Information')
     total_semen_straw = fields.Integer(string='Total Semen Straw', compute='_compute_total_semen_straw', store=True)
-    animal_profile_ids = fields.Many2many('animal.profile', 'roadmap_id', string='Animal Profiles', tracking=True)
+    animal_profile_ids = fields.One2many('animal.profile', 'roadmap_id', string='Animal Profiles', tracking=True)
 
     @api.model
     def create(self, vals):
