@@ -13,38 +13,39 @@
                         </button>
                     </div>
                     <group>
+                        <field name="can_edit_all" invisible="1"/>
                         <group string="ASC Information">
-                            <field name="name"/>
-                            <field name="code"/>
-                            <field name="asm_id"/>
+                            <field name="name"  readonly="not can_edit_all"/>
+                            <field name="code"  readonly="not can_edit_all"/>
+                            <field name="asm_id"  readonly="not can_edit_all"/>
                             <field name="asm_ident" readonly="1"/>
-                            <field name="zone_id" options="{'no_create': True}"/>
-                            <field name="zsm_id"/>
+                            <field name="zone_id" options="{'no_create': True}"  readonly="not can_edit_all"/>
+                            <field name="zsm_id"  readonly="not can_edit_all"/>
                             <field name="roadmap_id" readonly="1" force_save="1"/>
                             <field name="region_domain" invisible="1"/>
                             <!--                            <field name="district_domain" invisible="1"/>-->
                             <!--                            <field name="upazila_domain" invisible="1"/>-->
                             <!--                            <field name="union_domain" invisible="1"/>-->
-                            <field name="region_id" domain="region_domain" options="{'no_create': True}"/>
-                            <field name="rsm_id"/>
+                            <field name="region_id" domain="region_domain" options="{'no_create': True}"  readonly="not can_edit_all"/>
+                            <field name="rsm_id"  readonly="not can_edit_all"/>
                             <field name="district_ids" domain="[('region_id', '=', region_id)]" widget="many2many_tags"
-                                   options="{'no_create': True}"/>
+                                   options="{'no_create': True}"  readonly="not can_edit_all"/>
                             <field name="thana_ids" domain="[('district_id', 'in', district_ids)]"
-                                   widget="many2many_tags" options="{'no_create': True}"/>
+                                   widget="many2many_tags" options="{'no_create': True}"  readonly="not can_edit_all"/>
                             <field name="number_of_thana" readonly="1"/>
                             <field name="union_ids" widget="many2many_tags"
                                    domain="[('thana_id', 'in', thana_ids),('asc_id','=',False)]"
-                                   options="{'no_create': True}"/>
+                                   options="{'no_create': True}"  readonly="not can_edit_all"/>
                             <field name="number_of_union" readonly="1"/>
                         </group>
                         <group string="Other Information">
                             <field name="warehouse_id" readonly="1"/>
-                            <field name="sales_day"/>
+                            <field name="sales_day"  readonly="not can_edit_all"/>
                             <field name="number_of_ln2"/>
                             <field name="ln2_capacity"/>
                             <field name="number_of_semen_container"/>
                             <field name="number_of_semen_capacity"/>
-                            <field name="creation_date"/>
+                            <field name="creation_date" readonly="1"/>
                         </group>
                     </group>
                     <!-- Adding notebook for Animal Information -->
