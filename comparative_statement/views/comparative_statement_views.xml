@@ -19,7 +19,7 @@
                     <button string="Cancel" invisible="state not in ('draft', 'approval_pending') or not is_user_approver"
                             name="action_approval_cancel" type="object" class="oe_highlight btn-warning"/>
                     <button string="PTN"
-                            invisible="is_pnt_show != True or state in ('draft', 'closed', 'cancel') or state =='done'" name="add_ptn" type="object"
+                            invisible="is_pnt_show != True or state in ('draft', 'closed', 'cancel') or state =='done' or not is_user_approver" name="add_ptn" type="object"
                             class="oe_highlight btn-warning" groups="comparative_statement.group_cs_manager"/>
 <!--                    <button string="Send Mail" name="action_cs_send_email" type="object" class="oe_highlight"-->
 <!--                                invisible="state in ('draft', 'approval_pending', 'cancel', 'closed') or not is_user_approver"-->
