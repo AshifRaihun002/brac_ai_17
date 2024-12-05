@@ -89,6 +89,7 @@
 
             <xpath expr="//field[@name='partner_id']" position="attributes">
                 <attribute name="domain">[('is_vendor', '=', 1)]</attribute>
+                <attribute name="readonly">procurement_method == 'framework_purchase'</attribute>
             </xpath>
             <xpath expr="//field[@name='currency_id']" position="attributes">
                 <attribute name="readonly">rfq_id!=0 or procurement_method != 'direct_purchase' or state not in ('draft','sent')</attribute>

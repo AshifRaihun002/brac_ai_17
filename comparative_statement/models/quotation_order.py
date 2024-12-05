@@ -362,10 +362,15 @@ class QuotationOrder(models.Model):
         """Generate Framework Agreement with send context
         Note:: Need to understatnd about noal_line field like data not automatic fillup.
         """
+        is_award = any(self.qo_vender_ids.filtered(lambda l: l.is_award))
+        if not is_award:
+            raise ValidationError('You need to award comparative statement first!')
+
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
-        # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
-        #     raise ValidationError("CS is not Approved for all products")
+
+        if not any(l.cs_status == 'done' for l in self.qo_vender_ids):
+            raise ValidationError("CS is not Approved for all products")
         return {
             'type': 'ir.actions.act_window',
             'name': _('Framework Agreement'),
