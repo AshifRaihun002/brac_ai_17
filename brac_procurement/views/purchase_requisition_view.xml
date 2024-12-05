@@ -89,7 +89,7 @@
                                        force_save="1"/>
                                 <field name="department_name" readonly="1" force_save="1"/>
                                 <field name="company_id" readonly="1" force_save="1"/>
-                                <field name="bull_station_id" options="{'no_create_edit': True, 'no_create': True}"/>
+                                <field name="bull_station_id" readonly="state in ('done', 'cancel')" options="{'no_create_edit': True, 'no_create': True}"/>
                             </group>
                             <group>
                                 <field name="approval_config_id" readonly="state != 'draft'" required="1"/>
