@@ -90,6 +90,7 @@
     <menuitem id="menu_material_consumption"
               name="Material Consumption"
               sequence="70"
+              groups="sales_requisition.group_material_consumption"
               web_icon="sales_requisition,static/img/nitrogen.png"/>
 
 
@@ -97,11 +98,13 @@
               name="LN2 Consumption"
               sequence="10"
               parent="sales_requisition.menu_material_consumption"
+              groups="sales_requisition.group_ln2_consumption"
               action="action_ln2_consumption"/>
 
     <menuitem id="menu_ln2_consumption_sale"
               name="LN2 Consumption"
               sequence="30"
               parent="sale.sale_menu_root"
+              groups="sales_requisition.group_ln2_consumption"
               action="action_ln2_consumption"/>
 </odoo>
