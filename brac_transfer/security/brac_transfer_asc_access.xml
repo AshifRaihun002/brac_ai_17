@@ -24,7 +24,7 @@
         </record>
 
         <record id="module_category_bull_transfer" model="ir.module.category">
-            <field name="name">Bull Transfer</field>
+            <field name="name">Bull Station Transfer</field>
             <field name="description">Module for managing BULL Transfer.</field>
             <field name="sequence" eval="10"/>
         </record>

@@ -278,19 +278,12 @@ class ComparativeStatement(models.Model):
 
             # # Get only selected quotation lines for approval
             selected_lines = record.quotation_ids.filtered(lambda line: line.select)
-            # if not selected_lines:
-            #     raise ValidationError(_("Please select at least one line to approve."))
-            #
-            # # Ensure only one line is selected
-            # if len(selected_lines) > 1:
-            #     raise ValidationError(_("You can only select one line to approve. Please deselect others."))
-            #
+
             # # Process the selected line
             if selected_lines:
                 # Example: Process all selected lines
                 for line in selected_lines:
                     line.select
-            # selected_line = selected_lines[0]  # Since only one line can be selected, take the first one
 
             # Find the next stage based on the current stage's sequence
             next_stages = self.env['approval.line'].sudo().search(
@@ -315,7 +308,6 @@ class ComparativeStatement(models.Model):
                 record.is_pnt_show = True  # Show PTN button if applicable
 
                 # Add validation when PTN button is shown
-
 
             if next_stage and self.env.user in record.stage_id.user_ids:
                 # Move to the next stage and mark state as approval_pending

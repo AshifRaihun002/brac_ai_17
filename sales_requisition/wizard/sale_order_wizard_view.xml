@@ -51,5 +51,5 @@
               parent="sale.menu_sale_report"
               action="action_sales_report_wizard"
               groups="sales_requisition.group_brac_sales_report"
-              sequence="6"/>
+              sequence="10"/>
 </odoo>
