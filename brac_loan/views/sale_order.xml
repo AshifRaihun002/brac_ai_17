@@ -38,7 +38,7 @@
                     <button
                             string="Adjust Loan"
                             name="button_add_loan"
-                            invisible="not is_aisp"
+                            invisible="not is_aisp or state=='sale'"
                             type="object"/>
                 </div>
             </field>

@@ -60,5 +60,5 @@
               parent="sale.menu_sale_report"
               action="action_sales_target_wizard"
               groups="sales_target.group_brac_sales_target_report"
-              sequence="10"/>
+              sequence="11"/>
 </odoo>

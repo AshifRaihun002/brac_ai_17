@@ -17,11 +17,11 @@
                         <field name="approval_stage_id" widget="statusbar"/>
                     </header>
                     <sheet>
-                        <group>
+                        <div class="oe_title">
                             <h1>
-                                <field name="name" class="oe_inline"/>
+                                <field name="name"/>
                             </h1>
-                        </group>
+                        </div>
 
                         <group>
                             <group name="aisp_info" string="AISP Information">
