@@ -1,5 +1,6 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class QuotationEvaluationCriteria(models.Model):
@@ -263,11 +264,10 @@ class QuotationOrder(models.Model):
 
     @api.model
     def create(self, vals):
-        res = super(QuotationOrder, self).create(vals)
         """ Create a sequence for the quotation model """
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
-        return res
+        return super(QuotationOrder, self).create(vals)
 
     @api.constrains('vendor_id', 'rfq_id', 'qo_vender_ids')
     def _check_duplicate_vendor_product_rfq(self):
@@ -363,15 +363,23 @@ class QuotationOrder(models.Model):
         """Generate Framework Agreement with send context
         Note:: Need to understatnd about noal_line field like data not automatic fillup.
         """
+        existing_fa = self.env['framework.agreement'].search([
+            ('quotation_order_id', '=', self.id),
+            ('state', '!=', 'cancel')
+        ], limit=1)
+
+        if existing_fa:
+            raise ValidationError(
+                _('A Framework Agreement already exists for this Quotation Order and is not in a canceled state.'))
+
         is_award = any(self.qo_vender_ids.filtered(lambda l: l.is_award))
         if not is_award:
             raise ValidationError('You need to award comparative statement first!')
 
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
-
-        if not any(l.cs_status == 'done' for l in self.qo_vender_ids):
-            raise ValidationError("CS is not Approved for all products")
+        # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
+        #     raise ValidationError("CS is not Approved for all products")
         return {
             'type': 'ir.actions.act_window',
             'name': _('Framework Agreement'),

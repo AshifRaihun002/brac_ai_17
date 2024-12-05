@@ -142,8 +142,6 @@ class AccountInvoiceCustom(models.Model):
                 self.env['invoice.approval.history'].create(history_data)
 
                 # Check if the next stage is configured to send an email
-                if next_stage.is_email_send:
-                    self._send_approval_notification(next_stage)
             else:
                 # If no next stage, check if it's the final stage
                 final_stage = approval_config.approval_line_ids.filtered(lambda line: line.is_final())
