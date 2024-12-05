@@ -362,7 +362,6 @@ class QuotationOrder(models.Model):
     def create_fa(self):
         """Generate Framework Agreement with send context
         Note:: Need to understatnd about noal_line field like data not automatic fillup.
-
         """
         existing_fa = self.env['framework.agreement'].search([
             ('quotation_order_id', '=', self.id),
@@ -372,6 +371,11 @@ class QuotationOrder(models.Model):
         if existing_fa:
             raise ValidationError(
                 _('A Framework Agreement already exists for this Quotation Order and is not in a canceled state.'))
+
+        is_award = any(self.qo_vender_ids.filtered(lambda l: l.is_award))
+        if not is_award:
+            raise ValidationError('You need to award comparative statement first!')
+
         if self.rfq_id.procurement_method != 'framework_purchase':
             raise ValidationError('You have to choose Framework Purchase in RFQ.')
         # if not all(l.cs_status == 'done' for l in self.qo_vender_ids):
