@@ -46,6 +46,7 @@ class StockPicking(models.Model):
                     'lot_id': move.lot_id.id,
                     'animal_id': move.lot_id.animal_id.id,
                     'test_type_id': test_type,
+                    'post_thaw_date': fields.Date.context_today(self),
                 })
 
                 quality_checks.append(quality_check.id)

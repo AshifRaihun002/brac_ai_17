@@ -75,6 +75,11 @@ class DistributionWizard(models.TransientModel):
         if not self.semen_requisition_ids:
             raise UserError(_("Please select at least one requisition to generate the distribution."))
 
+        roadmap_ids = self.wizard_line_ids.mapped('roadmap_id')
+        if len(roadmap_ids) > 1:
+            raise UserError(
+                _("All distribution lines must have the same roadmap. Please adjust the lines and try again."))
+
             # Prepare distribution line values based on wizard line values
         distribution_lines = []
         for line in self.wizard_line_ids:
@@ -128,6 +133,7 @@ class DistributionWizardLine(models.TransientModel):
     product_id = fields.Many2one('product.product', string='Product')
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='UoM')
     qty = fields.Float(string='Quantity')
+    # on_hand_qty = fields.Float(string='On Hand Qty', compute='_compute_on_hand_qty')
     distribution_qty = fields.Float(string='Distribution Qty')
     price_unit = fields.Float(string='Unit Price')
     total_price = fields.Float(string='Total Price')
@@ -140,6 +146,18 @@ class DistributionWizardLine(models.TransientModel):
     requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line Ref')
     wizard_id = fields.Many2one('distribution.wizard')
     remaining_qty = fields.Float(string='Remaining Qty', compute='_compute_remaining_qty')
+
+    # @api.depends('product_id', 'roadmap_id')
+    # def _compute_on_hand_qty(self):
+    #     for rec in self:
+    #         qty = 0
+    #         if rec.product_id and rec.roadmap_id:
+    #             quant_lines = self.env['stock.quant'].sudo().search([
+    #                 ('product_id', '=', rec.product_id.id),
+    #                 ('roadmap_id', '=', rec.roadmap_id.id)
+    #             ])
+    #             qty = sum(quant_line.quantity for quant_line in quant_lines)
+    #         rec.on_hand_qty = qty
 
     @api.depends('qty', 'distribution_qty')
     def _compute_remaining_qty(self):
