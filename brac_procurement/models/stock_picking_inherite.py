@@ -178,8 +178,9 @@ class ReturnPicking(models.TransientModel):
         for stock_move in stock_move_ids:
             items = return_move_ids.filtered(
                 lambda self: self.product_id == stock_move.product_id and
-                             self.quantity == stock_move.product_uom_qty and
-                             stock_move.picking_type_code == 'outgoing'
+                             self.quantity > stock_move.product_uom_qty
+                             and stock_move.picking_code == 'incoming'
             )
-            if not items:
+            if items:
                 raise ValidationError("You don't enter more than demand quantity.")
+        return res
