@@ -25,7 +25,7 @@
             <xpath expr="//header/button[@name='button_confirm']" position="after">
                 <!-- Approve button -->
                 <button name="action_create_lc" type="object" string="LC Create" class="oe_highlight"
-                        invisible="state in ('draft','cancel') or not is_user_approver or purchase_process!='foreign_purchase' or lc_count > 0"/>
+                        invisible="state in ('draft','cancel','sent') or not is_user_approver or purchase_process!='foreign_purchase' or lc_count > 0"/>
             </xpath>
 
         </field>
