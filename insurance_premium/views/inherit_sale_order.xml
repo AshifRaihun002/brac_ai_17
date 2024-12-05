@@ -16,7 +16,7 @@
                 <button
                         string="Add Insurance"
                         name="action_apply_insurance"
-                        invisible="not is_aisp"
+                        invisible="not is_aisp or state=='sale'"
                         type="object"/>
             </div>
         </field>
