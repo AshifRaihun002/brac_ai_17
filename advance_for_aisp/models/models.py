@@ -10,6 +10,14 @@ import logging
 _logger = logging.getLogger(__name__)
 
 
+class JSSConfiguration(models.TransientModel):
+    _inherit = 'res.config.settings'
+
+    advance_payable_account = fields.Many2one('account.account',
+                                          string='Advance payable Account',
+                                          domain=[('account_type', 'in', ('liability_current', 'liability_payable'))],
+                                          config_parameter='advance_for_aisp.advance_payable_account',
+                                          help='Payable account for Advance Management', )
 class AdvanceManagement(models.Model):
     _name = 'brac.advance.management'
     _description = 'Advance'
@@ -76,8 +84,12 @@ class AdvanceManagement(models.Model):
     @api.onchange('aisp_id')
     def onchange_aisp(self):
         for rec in self:
+            payable_account = self.env['ir.config_parameter'].sudo().get_param(
+                'advance_for_aisp.advance_payable_account')
+            if not payable_account:
+                raise UserError(_('Please Provide Advance account in setting'))
             if rec.aisp_id:
-                rec.account_id = rec.aisp_id.property_account_payable_id.id
+                rec.account_id = int(payable_account)
             else:
                 rec.account_id = False
 
@@ -107,6 +119,10 @@ class AdvanceManagement(models.Model):
     def action_post_journal(self):
         for adv in self:
             company = self.env.company
+            payable_account = self.env['ir.config_parameter'].sudo().get_param(
+                'advance_for_aisp.advance_payable_account')
+            if not payable_account:
+                raise UserError(_('Please Provide Advance account in setting'))
             line_debit = {
                 'name': _('Advance'),
                 'debit': adv.advance_received,
@@ -119,7 +135,7 @@ class AdvanceManagement(models.Model):
                 'name': _('AISP Payable'),
                 'debit': 0.0,
                 'credit': adv.advance_received,
-                'account_id': adv.aisp_id.property_account_payable_id.id,  # AISP payable account
+                'account_id': int(payable_account),  # AISP payable account
                 'partner_id': self.aisp_id.id,
                 'is_advance_line': True
             }
