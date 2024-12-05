@@ -76,6 +76,10 @@
                             domain="[('date_order', '&gt;=', ((context_today()+relativedelta(weeks=-2,days=1, weekday=6)))),
                                                                         ('date_order', '&lt;=', ((context_today()+relativedelta(weeks=-1,weekday=5))))]"
                     />
+                    <filter name="filter_present_week" string="This Week "
+                            domain="[('date_order', '&gt;=', ((context_today()+relativedelta(weeks=-1,days=1, weekday=6)))),
+                                                                        ('date_order', '&lt;=', ((context_today()+relativedelta(weekday=5))))]"
+                    />
                     <filter name="filter_this_month" string="Last Month (30days)"
                             domain="[('date_order', '&gt;=', context_today() - relativedelta(days=30)), ('date_order', '&lt;=', context_today())]"/>
 <!--                    <filter name="filter_this_month" string="Last Month"-->
