@@ -8,7 +8,7 @@ class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
     pass_quantity = fields.Float(string="Total Pass Quantity", store=True)
-    fail_quantity = fields.Float(string="Total Fail Quantity",store=True)
+    fail_quantity = fields.Float(string="Total Fail Quantity", store=True)
     hold_quantity = fields.Float(string="Total Hold Quantity", store=True)
     qc_product_line_ids = fields.One2many('stock.picking.qc.product.line', 'picking_id', string='QC Product Lines')
     is_qc_process = fields.Boolean(string="QC Processed", default=False, readonly=False, tracking=True)
@@ -166,3 +166,20 @@ class StockPickingQCProductLine(models.Model):
     hold_quantity = fields.Float(string="Hold Quantity")
 
 
+class ReturnPicking(models.TransientModel):
+    _inherit = 'stock.return.picking'
+
+    def create_returns(self):
+        res = super().create_returns()
+        stock_picking_obj = self.env[self.env.context.get('active_model')].browse(self.env.context.get('active_id'))
+        stock_move_ids = stock_picking_obj.move_ids
+        return_move_ids = self.product_return_moves
+
+        for stock_move in stock_move_ids:
+            items = return_move_ids.filtered(
+                lambda self: self.product_id == stock_move.product_id and
+                             self.quantity == stock_move.product_uom_qty and
+                             stock_move.picking_type_code == 'outgoing'
+            )
+            if not items:
+                raise ValidationError("You don't enter more than demand quantity.")

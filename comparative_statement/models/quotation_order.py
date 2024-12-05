@@ -263,10 +263,11 @@ class QuotationOrder(models.Model):
 
     @api.model
     def create(self, vals):
+        res = super(QuotationOrder, self).create(vals)
         """ Create a sequence for the quotation model """
         if vals.get('name', _('New')) == _('New'):
             vals['name'] = self.env['ir.sequence'].next_by_code('cs.quotation.order')
-        return super(QuotationOrder, self).create(vals)
+        return res
 
     @api.constrains('vendor_id', 'rfq_id', 'qo_vender_ids')
     def _check_duplicate_vendor_product_rfq(self):
