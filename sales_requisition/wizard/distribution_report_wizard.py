@@ -163,18 +163,101 @@ class DistributionReportWizard(models.TransientModel):
 
         return report_data
 
+    def _get_new_detailed_report_data(self):
+        report_data = {}
+        date_from = datetime.combine(self.start_date, datetime.min.time())
+        date_to = datetime.combine(self.end_date, datetime.max.time())
+
+        # Step 1: Filter animals based on selected bull station
+        animal_profiles = self.env['animal.profile'].sudo().search([
+            ('bull_station_id', '=', self.bull_station_id.id)
+        ])
+        stock_move_obj = self.env['stock.move.line']
+        for animal_profile in animal_profiles:
+            data = {}
+            if animal_profile.roadmap_id.name not in report_data:
+                report_data[animal_profile.roadmap_id.name] = {}
+                if animal_profile.breed_id.name not in report_data[animal_profile.roadmap_id.name]:
+                    report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name] = {}
+                    if animal_profile.name not in report_data[animal_profile.roadmap_id.name][
+                        animal_profile.breed_id.name]:
+                        report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name][
+                            animal_profile.name] = {}
+                opening_stock = animal_profile.product_id.with_context(
+                    {"to_date": date_from, "warehouse": self.bull_station_id.warehouse_id.id}, ).qty_available
+                this_lab_location = self.env['stock.location'].sudo().search(
+                    [('is_lab_location', '=', True), ('warehouse_id', '=', self.bull_station_id.warehouse.id)])
+                other_lab_location = self.env['stock.location'].sudo().search(
+                    [('is_lab_location', '=', True), ('warehouse_id', '!=', self.bull_station_id.warehouse.id)])
+                this_stock_location = self.bull_station_id.warehouse_id.lot_stock_id
+                other_bull_station = self.env['bull.station'].search(
+                    [('warehouse_id', '!=', self.bull_station_id.warehouse.id)], limit=1)
+                other_stock_location = other_bull_station.lot_stock_id
+
+                received_from_lab = sum(
+                    stock_move_obj.search([
+                        ('product_id', '=', animal_profile.product_id.id),
+                        ('date', '>=', self.start_date),
+                        ('date', '<=', self.end_date),
+                        ('state', '=', 'done'),
+                        ('location_dest_id', '=', this_stock_location.id),
+                        ('location_id', '=', this_lab_location.id)
+                    ]).mapped('quantity'))
+
+                distribution_da = sum(self.env['transfer.distribution.line'].sudo().search([
+                    ('product_id', '=', animal_profile.product_id.id),
+                    ('transfer_id.transfer_date', '>=', self.start_date),
+                    ('transfer_id.transfer_date', '<=', self.end_date),
+                    ('transfer_id.semen_distribution_type', '==', 'to_da'),
+                    ('transfer_id.bull_warehouse_id', '=', self.bull_station_id.warehouse_id.id)
+                ]).mapped('transfer_quantity'))
+
+                distributed_to_other = sum(
+                    stock_move_obj.search([
+                        ('product_id', '=', animal_profile.product_id.id),
+                        ('date', '>=', self.start_date),
+                        ('date', '<=', self.end_date),
+                        ('state', '=', 'done'),
+                        ('location_dest_id', '=', other_stock_location.id),
+                        ('location_id', '=', this_stock_location.id)
+                    ]).mapped('quantity')
+                )
+
+                qc_check = sum(self.env['quality.check'].search(
+                    [('qc_type', '=', 'post_thaw_motility'), ('animal_id', '=', animal_profile.id),
+                     ('post_thaw_date', '>=', self.start_date),
+                     ('post_thaw_date', '<=', self.end_date)]).mapped('post_thaw_total_loss'))
+                ncp = stock_move_obj.search([
+                        ('product_id', '=', animal_profile.product_id.id),
+                        ('is_ncp_move', '=', True),
+                        ('date', '>=', self.start_date),
+                        ('date', '<=', self.end_date),
+                        ('state', '=', 'done'),
+                        ('location_id', '=', this_stock_location.id)
+                    ]).mapped('quantity')
+
+                closing_stock = animal_profile.product_id.with_context(
+                    {"to_date": date_to, "warehouse": self.bull_station_id.warehouse_id.id}, ).qty_available
+                data['opening_stock'] = opening_stock
+                data['received_from_lab'] = received_from_lab
+                data['distribute_to_da'] = distribution_da
+                data['distribute_to_other'] = distributed_to_other
+                data['qc_check'] = qc_check
+                data['ncp'] = ncp
+                data['closing_stock'] = closing_stock
+                report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name][
+                    animal_profile.name].update(data)
+        return report_data
+
+
     def preview_pdf(self, report_type: str = "qweb-html"):
         report = self.env.ref("sales_requisition.action_semen_distribution_report")
-        report_data = self._get_detailed_report_data()
+        report_data = self._get_new_detailed_report_data()
 
         return report.report_action(self, data={'report_data': report_data})
 
     def print_pdf(self):
         report = self.env.ref("sales_requisition.action_semen_distribution_report")
-        report_data = self._get_detailed_report_data()
+        report_data = self._get_new_detailed_report_data()
 
         return report.report_action(self, data={'report_data': report_data})
-
-
-
-
