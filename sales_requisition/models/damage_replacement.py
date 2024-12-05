@@ -98,7 +98,7 @@ class DamageReplacement(models.Model):
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
-                              ('canceled', 'Canceled')],
+                              ('cancel', 'Canceled')],
                              string='State', readonly=True, default='draft', tracking=True)
 
     # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
@@ -345,7 +345,7 @@ class DamageReplacement(models.Model):
                 }
 
     def action_cancel(self):
-        self.state = 'canceled'
+        self.state = 'cancel'
 
     @api.depends('damage_replacement_lines.quantity')
     def _compute_quantity(self):

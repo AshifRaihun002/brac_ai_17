@@ -77,9 +77,9 @@ class SalesTarget(models.Model):
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the Sales target is fully approved.")
     target_achieved_percentage = fields.Float(string="Yearly target Percentage",
-                                              compute='_compute_target_achieved_percentage')
+                                              compute='_compute_target_achieved_percentage', store=True)
     yearly_target_achieved_quantity = fields.Float(string="Yearly Target Achieved Quantity",
-                                                   compute='_compute_target_achieved_percentage')
+                                                   compute='_compute_target_achieved_percentage', store=True)
     aisp_sales_target_line_ids = fields.One2many('brac.aisp.sales.target.line', 'sales_target_id',
                                                  string="AISP Sales Target Lines")
     # target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")

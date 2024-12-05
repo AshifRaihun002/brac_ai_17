@@ -27,7 +27,7 @@ class BullChangeRoadmapWizard(models.TransientModel):
 
     def change_roadmap(self):
         for record in self:
-            if record.new_roadmap_id and record.new_roadmap_entry_date and record.new_roadmap_end_date and record.animal_id:
+            if record.new_roadmap_id and record.new_roadmap_entry_date and record.animal_id:
                 if record.current_roadmap_id.id == record.new_roadmap_id.id:
                     raise UserError(_('You cannot change the roadmap to the same roadmap!'))
 

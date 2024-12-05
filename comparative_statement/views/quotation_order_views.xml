@@ -157,6 +157,7 @@
                 <field name="partner_ref"/>
                 <field name="expected_delivery_date"/>
                 <field name="payment_terms"/>
+                <field name="state" statusbar_visible="draft,confirm,done" readonly="1"/>
             </tree>
         </field>
     </record>

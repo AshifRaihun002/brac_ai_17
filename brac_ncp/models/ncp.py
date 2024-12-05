@@ -150,7 +150,8 @@ class NCP(models.Model):
                     'product_uom_qty': line.quantity,
                     'quantity': line.quantity,
                     'location_id': source_location.id,
-                    'location_dest_id': destination_location.id
+                    'location_dest_id': destination_location.id,
+                    'ncp_id': self.id
                 })]
 
                 picking_vals = {
