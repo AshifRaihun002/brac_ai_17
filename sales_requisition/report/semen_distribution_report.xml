@@ -6,8 +6,7 @@
                     <t t-esc="doc['roadmap_name']"/>
                 </h2>
 
-
-                 <t t-set="gt_opening_stock" t-value="0"/>
+                <t t-set="gt_opening_stock" t-value="0"/>
                 <t t-set="gt_received_from_lab" t-value="0"/>
                 <t t-set="gt_distribution_da" t-value="0"/>
                 <t t-set="gt_distribution_bbs" t-value="0"/>
@@ -22,7 +21,7 @@
                             <th>Straw Product Name</th>
                             <th>Opening Stock</th>
                             <th>Received from Lab</th>
-                             <th>Distribution (DA)</th>
+                            <th>Distribution (DA)</th>
                             <th>Distribution (BBS)</th>
                             <th>QC Test</th>
                             <th>NCP</th>
@@ -51,42 +50,47 @@
                                 <tr>
                                     <td t-esc="product['straw_product_name'] or 'N/A'"/>
                                     <td t-esc="product['opening_stock']"/>
-                                    <t t-set="gt_opening_stock" t-value="gt_opening_stock+(product['opening_stock'] or 0)"/>
+                                    <t t-set="gt_opening_stock"
+                                       t-value="gt_opening_stock+(product['opening_stock'] or 0)"/>
 
                                     <td t-esc="product['received_from_lab']"/>
-                                    <t t-set="gt_received_from_lab" t-value="gt_received_from_lab+(product['received_from_lab'] or 0)"/>
+                                    <t t-set="gt_received_from_lab"
+                                       t-value="gt_received_from_lab+(product['received_from_lab'] or 0)"/>
 
                                     <td t-esc="product['distribution_da']"/>
-                                    <t t-set="gt_distribution_da" t-value="gt_distribution_da+(product['distribution_da'] or 0)"/>
+                                    <t t-set="gt_distribution_da"
+                                       t-value="gt_distribution_da+(product['distribution_da'] or 0)"/>
 
 
                                     <td t-esc="product['distribution_bbs']"/>
-                                    <t t-set="gt_distribution_bbs" t-value="gt_distribution_bbs+(product['distribution_bbs'] or 0)"/>
+                                    <t t-set="gt_distribution_bbs"
+                                       t-value="gt_distribution_bbs+(product['distribution_bbs'] or 0)"/>
 
                                     <td t-esc="product['qc_test']"/>
-                                     <t t-set="gt_qc_test" t-value="gt_qc_test+(product['qc_test'] or 0)"/>
+                                    <t t-set="gt_qc_test" t-value="gt_qc_test+(product['qc_test'] or 0)"/>
 
                                     <td t-esc="product['ncp']"/>
                                     <t t-set="gt_ncp" t-value="gt_ncp+(product['ncp'] or 0)"/>
 
 
                                     <td t-esc="product['closing_stock']"/>
-                                    <t t-set="gt_closing_stock" t-value="gt_closing_stock+(product['closing_stock'] or 0)"/>
+                                    <t t-set="gt_closing_stock"
+                                       t-value="gt_closing_stock+(product['closing_stock'] or 0)"/>
                                 </tr>
                             </t>
                         </t>
                         <tr>
-                                <td/>
-                                <td>G.T </td>
-                                <td t-esc="gt_opening_stock"/>
-                                <td t-esc="gt_received_from_lab"/>
-                                <td t-esc="gt_distribution_da"/>
-                                <td t-esc="gt_distribution_bbs"/>
-                                <td t-esc="gt_ncp"/>
-                                <td t-esc="gt_qc_test"/>
-                                <td t-esc="gt_closing_stock"/>
+                            <td/>
+                            <td>G.T</td>
+                            <td t-esc="gt_opening_stock"/>
+                            <td t-esc="gt_received_from_lab"/>
+                            <td t-esc="gt_distribution_da"/>
+                            <td t-esc="gt_distribution_bbs"/>
+                            <td t-esc="gt_ncp"/>
+                            <td t-esc="gt_qc_test"/>
+                            <td t-esc="gt_closing_stock"/>
 
-                            </tr>
+                        </tr>
                     </tbody>
                 </table>
                 <br/>
@@ -101,6 +105,17 @@
         <field name="report_type">qweb-html</field>
         <field name="report_name">sales_requisition.report_distribution_template</field>
         <field name="report_file">sales_requisition.report_distribution_template</field>
+        <field name="binding_model_id" ref="sales_requisition.model_distribution_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="distribution_wizard_repo_xlxs_action" model="ir.actions.report">
+        <field name="name">Semen Distribution Excel-Report</field>
+        <field name="model">distribution.report.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">sales_requisition.report_distribution_report_xlsx</field>
+        <field name="report_file">sales_requisition.report_distribution_report_xlsx</field>
+        <field name="binding_model_id" ref="sales_requisition.model_distribution_report_wizard"/>
         <field name="binding_type">report</field>
     </record>
 </odoo>
