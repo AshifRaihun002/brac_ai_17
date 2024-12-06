@@ -21,7 +21,7 @@ class EvaporationLossReportWizard(models.TransientModel):
         default=lambda self: self.env.company,
     )
     report_type = fields.Selection(
-        [("supply_chain", "Supply Chain"), ("sales", "Sales")],
+        [("supply_chain", "Supply Chain"), ("sales", "Sales"), ("vie", "VIE")],
         default="supply_chain",
         string="Report Type",
         required=True,
@@ -338,6 +338,70 @@ class EvaporationLossReportWizard(models.TransientModel):
                 value["Loss(%)"] = (value["Distribution"] - value["Received"]) * 100 / value["Distribution"]
 
             return {"data": result}
+        elif self.report_type == "vie":
+            result = []
+            if not self.warehouse_ids:
+                raise ValidationError("Please select Warehouse.")
+            lab_locations = self.env['stock.location'].sudo().search(
+                [('is_lab_location', '=', True)])
+            for warehouse in self.warehouse_ids:
+                # Get opening stock of each warehouse
+                data={}
+                warehouse_opening_stock = 0
+                stock_move_obj = self.env['stock.move.line']
+                received_qty = 0
+                lab_distributed = 0
+                asc_distributed = 0
+                warehouse_closing_stock = 0
+                for product in product_ids:
+                    opening_stock = product.with_context(
+                        to_date=self.from_date, warehouse=warehouse.id
+                    ).qty_available
+                    warehouse_opening_stock += opening_stock
+                    closing_stock = product.with_context(
+                        to_date=self.to_date, warehouse=warehouse.id
+                    ).qty_available
+                    warehouse_closing_stock += closing_stock
+                    received_in = sum(
+                        stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('date', '>=', self.from_date),
+                            ('date', '<=', self.to_date),
+                            ('state', '=', 'done'),
+                            ('location_dest_id', '=', warehouse.lot_stock_id.id)
+                        ]).mapped('quantity')
+                    )
+                    received_qty += received_in
+                    distribution_asc = sum(self.env['transfer.distribution.line'].sudo().search([
+                        ('product_id', '=', product.id),
+                        ('transfer_id.transfer_date', '>=', self.from_date),
+                        ('transfer_id.transfer_date', '<=', self.to_date),
+                        ('transfer_id.semen_distribution_type', '==', 'to_da'),
+                        ('transfer_id.bull_warehouse_id', '=', warehouse.id)
+                    ]).mapped('demand_quantity'))
+                    asc_distributed += distribution_asc
+                    distributed_to_labs = sum(
+                        stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('date', '>=', self.from_date),
+                            ('date', '<=', self.to_date),
+                            ('state', '=', 'done'),
+                            ('location_dest_id', 'in', lab_locations.ids),
+                            ('location_id', '=', warehouse.lot_stock_id.id)
+                        ]).mapped('quantity')
+                    )
+                    lab_distributed += distributed_to_labs
+                loss=warehouse_opening_stock + received_qty - lab_distributed - asc_distributed
+                data['location_name'] = warehouse.lot_stock_id.name
+                data['opening_balance'] = warehouse_opening_stock
+                data['received'] = received_qty
+                data['lab_distributed'] = lab_distributed
+                data['asc_distributed'] = asc_distributed
+                data['closing_balance'] = warehouse_closing_stock
+                data['ev_loss'] = loss
+                data['loss(%)'] = loss*100/(warehouse_opening_stock+received_qty)
+                result.append(data)
+            return {"data": result}
 
     def action_preview_el_report(self, report_type: str = "qweb-html"):
         # if self.report_type == "sales":
@@ -346,7 +410,6 @@ class EvaporationLossReportWizard(models.TransientModel):
         )
         report.sudo().write({"report_type": report_type})
         return report.report_action(self)
-
 
     def print_pdf(self):
         report = self.env.ref(
