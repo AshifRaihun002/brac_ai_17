@@ -207,7 +207,7 @@ class DistributionReportWizard(models.TransientModel):
                 ('product_id', '=', animal_profile.product_id.id),
                 ('transfer_id.transfer_date', '>=', self.start_date),
                 ('transfer_id.transfer_date', '<=', self.end_date),
-                ('transfer_id.semen_distribution_type', '==', 'to_da'),
+                ('transfer_id.semen_distribution_type', '=', 'to_da'),
                 ('transfer_id.bull_warehouse_id', '=', self.bull_station_id.warehouse_id.id)
             ]).mapped('demand_quantity'))
 
