@@ -238,6 +238,9 @@ class DistributionReportWizard(models.TransientModel):
 
                 closing_stock = animal_profile.product_id.with_context(
                     {"to_date": date_to, "warehouse": self.bull_station_id.warehouse_id.id}, ).qty_available
+                data['roadmap'] = animal_profile.roadmap_id.name
+                data['breed_name'] = animal_profile.breed_id.name
+                data['bull_name'] = animal_profile.name
                 data['opening_stock'] = opening_stock
                 data['received_from_lab'] = received_from_lab
                 data['distribute_to_da'] = distribution_da
