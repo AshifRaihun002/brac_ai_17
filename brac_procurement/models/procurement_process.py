@@ -245,6 +245,12 @@ class ProcurementProcess(models.Model):
 
     ssdp_id = fields.Many2one('single.source.req', string='Single Source Id', tracking=True)
     po_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
+    ssdp_state = fields.Selection(
+        related='ssdp_id.state',
+        string='SSDP State',
+        store=True,
+        readonly=True
+    )
 
     @api.depends('state')
     def compute_rfq_line_ids(self):
@@ -271,7 +277,7 @@ class ProcurementProcess(models.Model):
             'name': 'Single Source Direct Purchase',
             'view_mode': 'tree,form',
             'res_model': 'single.source.req',
-            'domain': [('id', '=', self.ssdp_id.id)],
+            'domain': [('procurement_id', '=', self.id)],
             'context': "{'create': False}"
         }
 
@@ -413,6 +419,9 @@ class ProcurementProcess(models.Model):
 
         # Loop through each procurement process
         for procurement in self:
+            if procurement.procurement_method == 'dp-ss' and procurement.ssdp_state != 'done':
+                raise ValidationError(
+                    _("Cannot generate RFQ because the SSDP process is not completed. The SSDP state must be 'done'."))
 
             purchase_types = procurement.requisition_ids.mapped('purchase_type')
             if len(set(purchase_types)) > 1:
@@ -461,6 +470,12 @@ class ProcurementProcess(models.Model):
     def create_ssdp(self):
         """Generate Single Source Direct Purchase (SSDP) with context for multiple requisitions"""
         # Collect all the line items from all selected requisitions
+        if self.ssdp_id and self.ssdp_id.state != 'cancel':
+            raise ValidationError(_(
+                "A Single Source Direct Purchase (SSDP) has already been created for this procurement process and is in state '%s'. "
+                "You cannot create another one unless the existing SSDP is canceled."
+            ) % self.ssdp_id.state)
+
         line_items = []
         for requisition in self.requisition_ids:  # Loop through the Many2many field (multiple requisitions)
             for line in requisition.line_ids:  # Loop through the lines of each requisition
