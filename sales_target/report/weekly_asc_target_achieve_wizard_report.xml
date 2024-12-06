@@ -56,10 +56,10 @@
                                 <table class="table table-sm table-bordered">
                                     <thead>
                                         <tr>
-                                            <th class="text-center" rowspan="3">Sl No.</th>
-                                            <th class="text-center" rowspan="3">Zone</th>
-                                            <th class="text-center" rowspan="3">Region</th>
-                                            <th class="text-center" rowspan="3">ASC Name</th>
+                                            <th class="text-center text-wrap" rowspan="3">Sl No.</th>
+                                            <th class="text-center text-wrap" rowspan="3">Zone</th>
+                                            <th class="text-center text-wrap" rowspan="3">Region</th>
+                                            <th class="text-center text-wrap" rowspan="3">ASC Name</th>
                                             <t t-foreach="no_of_months" t-as="month_name">
                                                 <t t-if="fetch_line['data']['len_of_weeks'].get(month_name, [])">
                                                     <!--                                                    <th t-attf-colspan="{{ fetch_line['data']['len_of_weeks'].get(month_name, []) * 3 }}" class="text-center" style="color: green;">-->
@@ -130,9 +130,9 @@
                                         <t t-foreach="obj_line" t-as="line">
                                             <tr>
                                                 <td class="text-center" t-esc="line['sl_no']"/>
-                                                <td class="text-center" t-esc="line['zone']"/>
-                                                <td class="text-center" t-esc="line['region']"/>
-                                                <td class="text-center" t-esc="line['asc_name']"/>
+                                                <td class="text-center text-wrap" t-esc="line['zone']"/>
+                                                <td class="text-center text-wrap" t-esc="line['region']"/>
+                                                <td class="text-center text-wrap" t-esc="line['asc_name']"/>
 
                                                 <t t-set="seen_items" t-value="[]"/>
                                                 <t t-foreach="no_of_months" t-as="month_name">
