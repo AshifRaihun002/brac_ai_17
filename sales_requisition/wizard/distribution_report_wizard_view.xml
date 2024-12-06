@@ -15,10 +15,14 @@
                     </group>
                 </sheet>
                 <footer>
+                    <button name="fetch_data" string="Generate Report" type="object"
+                            class="btn-outline-info"/>
                     <button name="preview_pdf" string="Preview PDF" type="object"
-                            class="btn-outline-success"/>
+                            class="btn-outline-success" invisible="1"/>
                     <button name="print_pdf" string="Print PDF" type="object"
-                            class="btn-outline-success"/>
+                            class="btn-outline-success" invisible="1"/>
+                    <button name="download_semen_dist_excel_action" string="Download Excel" type="object"
+                            class="btn-outline-warning" />
                     <button string="Cancel" class="btn-outline-danger" special="cancel"/>
                 </footer>
             </form>
