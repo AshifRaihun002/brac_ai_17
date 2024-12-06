@@ -17,7 +17,7 @@
                                 invisible="state != 'confirm' or picking_id != False"/>
 
                         <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
-                                invisible="state == 'cancel'"/>
+                                invisible="state != 'draft'"/>
 
                         <button name="button_generate_distribution_line" type="object" string="Generate Distribution Lines"
                                 class="btn-outline-info" invisible="type != 'ln2_distribution' or ln2_distribution_type != 'to_da'"/>
@@ -137,6 +137,7 @@
                     <field name="roadmap_id"/>
                     <field name="delivery_agent_location_id"/>
                     <field name="transfer_date"/>
+                    <field name="distribution_status" widget="badge" decoration-success="distribution_status == 'distributed'" decoration-info="distribution_status == 'pending'"/>
                     <field name="state" widget="badge" decoration-success="state == 'confirm'" decoration-info="state == 'draft'"/>
                 </tree>
             </field>

@@ -294,5 +294,35 @@
             <field name="name">Post Thaw Motility</field>
             <field name="category_id" ref="sales_requisition.module_category_internal_transfer"/>
         </record>
+        <record id="group_sales_requisition_report" model="res.groups">
+            <field name="name">See Requisition Report</field>
+            <field name="category_id" ref="aisp_profile.module_category_sales_report"/>
+            <field name="comment">the user will have the access to see the requisition report</field>
+        </record>
+        <record id="group_damage_replacement_report" model="res.groups">
+            <field name="name">See Damage Replacement Report</field>
+            <field name="category_id" ref="aisp_profile.module_category_sales_report"/>
+            <field name="comment">the user will have the access to see the damage replacement report</field>
+        </record>
+        <record id="group_brac_sales_report" model="res.groups">
+            <field name="name">See Sales Report</field>
+            <field name="category_id" ref="aisp_profile.module_category_sales_report"/>
+            <field name="comment">the user will have the access to see the sales report</field>
+        </record>
+
+        <record model="ir.module.category" id="module_category_consumption">
+            <field name="name">Consumption</field>
+            <field name="sequence">70</field>
+        </record>
+
+        <record id="group_material_consumption" model="res.groups">
+            <field name="name">Material Consumption</field>
+            <field name="category_id" ref="sales_requisition.module_category_consumption"/>
+        </record>
+
+        <record id="group_ln2_consumption" model="res.groups">
+            <field name="name">LN2 Consumption</field>
+            <field name="category_id" ref="sales_requisition.module_category_consumption"/>
+        </record>
     </data>
 </odoo>

@@ -193,6 +193,17 @@ class TransferDistribution(models.Model):
                                                  tracking=True,
                                                  store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
+    distribution_status = fields.Selection([('pending', 'Pending'), ('distributed', 'Distributed')],
+                                           string="Distribution Status", default='pending',
+                                           compute='_compute_distribution_status')
+
+    @api.depends('distribution_line_ids.demand_quantity', 'distribution_line_ids.transfer_quantity')
+    def _compute_distribution_status(self):
+        for rec in self:
+            if all(line.demand_quantity == line.transfer_quantity for line in rec.distribution_line_ids):
+                rec.distribution_status = 'distributed'
+            else:
+                rec.distribution_status = 'pending'
 
     def button_cancel(self):
         for rec in self:

@@ -68,4 +68,20 @@
         <field name="groups" eval="[(4, ref('sales_requisition.market_return_all_document'))]"/>
     </record>
 
+    <record id="evaporation_loss_warehouse_rule" model="ir.rule">
+        <field name="name">Evaporation Loss Warehouse Wise Rule</field>
+        <field name="model_id" ref="sales_requisition.model_evaporation_loss"/>
+        <field name="domain_force">['|', ('warehouse_id', 'in', warehouse_ids), ('asc_warehouse_id', 'in',
+            warehouse_ids)]
+        </field>
+        <field eval="True" name="global"/>
+    </record>
+
+    <record id="consumption_warehouse_wise_rule" model="ir.rule">
+        <field name="name">Consumption Warehouse Wise Rule</field>
+        <field name="model_id" ref="sales_requisition.model_material_consumption"/>
+        <field name="domain_force">[('warehouse_id', 'in', warehouse_ids)]</field>
+        <field eval="True" name="global"/>
+    </record>
+
 </odoo>

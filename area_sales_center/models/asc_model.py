@@ -117,6 +117,8 @@ class AreaSalesCenter(models.Model):
     # roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
     region_domain = fields.Binary(string='Region Domain', compute='_compute_region_domain')
 
+    can_edit_all = fields.Boolean(string='Can Edit All', default=False, compute='_compute_can_edit', copy=False)
+
     # district_domain = fields.Binary(string='District Domain', compute='_compute_district_domain')
     # upazila_domain = fields.Binary(string='Upazila Domain', compute='_compute_upazila_domain')
     # union_domain = fields.Binary(string='Union Domain', compute='_compute_union_domain')
@@ -127,6 +129,13 @@ class AreaSalesCenter(models.Model):
     #         if rec.roadmap_id:
     #             if not rec.zone_id:
     #                 rec.zone_id = rec.roadmap_id.zone_id
+
+    def _compute_can_edit(self):
+        for rec in self:
+            if rec.env.user.user_has_groups('area_sales_center.group_asc_view_edit'):
+                rec.can_edit_all = True
+            else:
+                rec.can_edit_all = False
 
     @api.onchange('region_id')
     def _onchange_region_id(self):

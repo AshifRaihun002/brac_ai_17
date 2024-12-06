@@ -55,7 +55,7 @@
 <!--                <attribute name="force_save">1</attribute>-->
 <!--            </xpath>-->
             <xpath expr="//field[@name='currency_id']" position="after">
-                <field name="procurement_method" widget="selection" required="True" readonly="rfq_id!=0 or state in ('purchase','done')"
+                <field name="procurement_method" widget="selection" required="True" readonly="rfq_id!=0 or state in ('purchase','done') or procurement_id !=0"
                        force_save="1"/>
                 <field name="approval_config_id" readonly="state !='draft'" required="1"/>
             </xpath>
@@ -73,7 +73,8 @@
                        invisible="procurement_method =='direct_purchase'"/>
             </xpath>
             <xpath expr="//field[@name='partner_id']" position="after">
-                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0 or state !='draft'" force_save="1"/>
+                <field name="procurement_id" invisible="1"/>
+                <field name="purchase_type" widget="selection" required="True" readonly="rfq_id!=0 or state !='draft' or procurement_id !=0" force_save="1"/>
             </xpath>
 <!--            <xpath expr="//field[@name='date_order']" position="before">-->
 <!--                    <field name="is_foreign" readonly="state in ('done', 'cancel')"-->
@@ -89,6 +90,7 @@
 
             <xpath expr="//field[@name='partner_id']" position="attributes">
                 <attribute name="domain">[('is_vendor', '=', 1)]</attribute>
+                <attribute name="readonly">procurement_method == 'framework_purchase'</attribute>
             </xpath>
             <xpath expr="//field[@name='currency_id']" position="attributes">
                 <attribute name="readonly">rfq_id!=0 or procurement_method != 'direct_purchase' or state not in ('draft','sent')</attribute>

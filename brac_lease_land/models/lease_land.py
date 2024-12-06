@@ -12,7 +12,7 @@ class LeaseLand(models.Model):
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
-    land_owner_name = fields.Char(string="Land Owner Name", required=True, help="Land Owner Name", tracking=True)
+    land_owner_name = fields.Char(string="Land Owner Name", help="Land Owner Name", tracking=True)
     land_area = fields.Char(string="Land Area", tracking=True)
     amount_of_land = fields.Float(string="Amount of Land", tracking=True)
     uom_id = fields.Many2one('uom.uom', string="UoM", required=True, tracking=True)
@@ -48,6 +48,7 @@ class LeaseLand(models.Model):
                                                   compute='_compute_advance_to_third_party')
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", tracking=True)
     installment_generated = fields.Boolean(string="Installment Generated", default=False, tracking=True)
+    partner_id = fields.Many2one('res.partner', string="Land Owner", tracking=True)
 
     @api.constrains('leasing_from', 'leasing_to')
     def _check_leasing_period(self):
@@ -229,6 +230,7 @@ class PaymentScheduleLine(models.Model):
                 'total_amount': self.amount,
                 'lease_land_id': self.lease_land_id.id,
                 'bull_station_id': self.lease_land_id.bull_station_id.id,
+                'partner_id': self.lease_land_id.partner_id.id,
                 'payment_schedule_id': self.id,
                 'date': self.date_of_payment,
             }

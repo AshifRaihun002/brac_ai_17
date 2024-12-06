@@ -105,7 +105,7 @@ class SaleReportInherit(models.Model):
         res = super()._group_by_sale()
         res += """,
             s.asc_id,
-            s.region_id,
             s.roadmap_id,
+            s.region_id,
             s.zone_id"""
         return res

@@ -37,7 +37,7 @@
     </record>
 
     <record id="action_sales_order_report_wizard" model="ir.actions.act_window">
-        <field name="name">Sales Order Report</field>
+        <field name="name">Incentive Report</field>
         <field name="res_model">aisp.incentive.wizard</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
@@ -48,6 +48,6 @@
               name="Incentive Report"
               action="action_sales_order_report_wizard"
               parent="sale.menu_sale_report"
-              groups="sales_team.group_sale_salesman_all_leads"
+              groups="aisp_incentive.group_incentive_report"
               sequence="10"/>
 </odoo>

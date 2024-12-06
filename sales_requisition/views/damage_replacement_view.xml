@@ -13,7 +13,7 @@
                         <field name="is_fully_replaced" invisible="1"/>
                         <button name="action_approve_stage" type="object" string="Approve"
                                 class="btn-success"
-                                invisible="is_approved == True"/>
+                                invisible="is_approved == True or state in ('approved','cancel')"/>
                         <button name="action_send_back" type="object" string="Send Back"
                                 class="btn-info"
                                 invisible="is_approved == True or state in ('draft','cancel')"/>
@@ -207,6 +207,7 @@
                     <field name="date"/>
                     <field name="damage_type"/>
                     <field name="requested_by"/>
+                    <field name="asc_id" optional="hide"/>
                     <field name="quantity"/>
                     <field name="return_status"/>
                     <field name="replace_status"/>

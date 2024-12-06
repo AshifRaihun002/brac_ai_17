@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+from importlib.metadata import distribution
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
@@ -58,10 +60,12 @@ class SalesRequisitionLine(models.Model):
             if record.remaining_ordered_qty != 0.0:
                 record.requisition_id.is_fully_ordered = False
 
-    @api.depends('transfer_distribution_line_ids.demand_quantity')
+    @api.depends('transfer_distribution_line_ids.demand_quantity', 'transfer_distribution_line_ids.transfer_id.state')
     def _compute_distribution_qty(self):
         for rec in self:
-            rec.distribution_qty = sum(rec.transfer_distribution_line_ids.mapped('demand_quantity'))
+            distribution_lines = rec.transfer_distribution_line_ids.filtered(
+                lambda line: line.transfer_id.state == 'confirm')
+            rec.distribution_qty = sum(line.demand_quantity for line in distribution_lines)
 
     @api.depends('requisition_id.type')
     def _compute_product_domain(self):

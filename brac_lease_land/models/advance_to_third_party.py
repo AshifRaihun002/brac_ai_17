@@ -12,6 +12,7 @@ class AdvanceToThirdParty(models.Model):
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", tracking=True)
     analytic_account_id = fields.Many2one('account.analytic.account', related='bull_station_id.analytic_account_id', string='Analytic Account')
+    partner_id = fields.Many2one('res.partner', string="Third Party", tracking=True)
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     date = fields.Date(string="Date of Payment", help="Date of the Advance", tracking=True)
     total_month = fields.Integer(string="Total Month", help="Total Month of the Advance", tracking=True)

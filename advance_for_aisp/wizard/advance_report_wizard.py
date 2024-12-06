@@ -56,7 +56,7 @@ class AdvanceWizard(models.TransientModel):
         return from_month_date.date(), end_date.date()
 
     def action_fetch_data(self):
-        advance_sudo = self.env['brac.advance.management'].sudo()
+        advance_sudo = self.env['brac.advance.management']
         domain = [('state', '=', 'approved')]
         if self.zone_ids:
             # domain.append(('zone_id', 'in', self.zone_ids.ids))
