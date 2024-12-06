@@ -207,6 +207,7 @@
                     <field name="date"/>
                     <field name="damage_type"/>
                     <field name="requested_by"/>
+                    <field name="asc_id" optional="hide"/>
                     <field name="quantity"/>
                     <field name="return_status"/>
                     <field name="replace_status"/>
