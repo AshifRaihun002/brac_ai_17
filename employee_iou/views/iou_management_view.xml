@@ -33,7 +33,7 @@
                             name="action_manager_approve"
                             type="object"
                             class="oe_highlight"
-                            groups="employee_iou.group_iou_admin, employee_iou.group_iou_only_view_all"
+                            groups="employee_iou.group_iou_admin, employee_iou.group_iou_only_view_all,employee_iou.group_iou_request"
                             invisible="state not in ('manager_approve')"/>
                     <button string="Confirm"
                             name="action_confirm"
@@ -49,10 +49,10 @@
                     <button string="Approve" groups="employee_iou.group_iou_manager"
                             name="approve_iou"
                             type="object"
-                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted') or not is_user_approver"/>
+                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted','manager_approve') or not is_user_approver"/>
 
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight" groups="employee_iou.group_iou_manager"
-                            invisible="state in ('cancel','done','draft','disbursed', 'adjusted') or not is_user_approver"/>
+                            invisible="state in ('cancel','done','draft','disbursed', 'adjusted','manager_approve') or not is_user_approver"/>
 
                     <button string="Disburse" name="action_create_journal_entry" type="object" class="oe_highlight" groups="employee_iou.group_iou_accountant"
                             invisible="state in ('approval_pending','cancel','draft','disbursed', 'adjusted')"
