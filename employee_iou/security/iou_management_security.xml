@@ -25,7 +25,7 @@
         </record>
 
         <record id="group_iou_only_view_all" model="res.groups">
-            <field name="name">Only View All Documents</field>
+            <field name="name">View All Documents</field>
             <field name="category_id" ref="module_category_iou_management"/>
         </record>
 
@@ -37,6 +37,12 @@
         <record id="group_iou_accountant" model="res.groups">
             <field name="name">Iou Accountant</field>
             <field name="category_id" ref="module_category_iou_management"/>
+        </record>
+
+         <record id="group_iou_admin" model="res.groups">
+            <field name="name">IOU Admin</field>
+            <field name="category_id" ref="module_category_iou_management"/>
+            <field name="implied_ids" eval="[(4, ref('group_iou_only_view_all'))]"/>
         </record>
 
     </data>
