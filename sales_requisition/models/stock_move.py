@@ -7,22 +7,25 @@ class StockMove(models.Model):
     evaporation_loss_id = fields.Many2one('evaporation.loss', string='Evaporation Loss')
     material_consumption_id = fields.Many2one('material.consumption', string='Material Consumption')
 
-    def _generate_valuation_lines_data(self, partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description):
-        result = super()._generate_valuation_lines_data(partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description)
-
-        if self.evaporation_loss_id:
-            if self.evaporation_loss_id.asc_warehouse_id:
-                warehouse = self.evaporation_loss_id.asc_warehouse_id
-            else:
-                warehouse = self.evaporation_loss_id.warehouse_id
-
-            analytic_account = warehouse.analytic_account_id
-            for line in result:
-                result[line]['analytic_distribution'] =  {analytic_account.id: 100} if analytic_account else {}
-
-        if self.material_consumption_id:
-            analytic_account = self.material_consumption_id.warehouse_id.analytic_account_id
-            for line in result:
-                result[line]['analytic_distribution'] =  {analytic_account.id: 100} if analytic_account else {}
-
-        return result
+    # def _generate_valuation_lines_data(self, partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description):
+    #     result = super()._generate_valuation_lines_data(partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description)
+    #
+    #     # For evaporation loss
+    #     if self.evaporation_loss_id:
+    #         warehouse = self.evaporation_loss_id.asc_warehouse_id or self.evaporation_loss_id.warehouse_id
+    #         analytic_account = warehouse.analytic_account_id if warehouse.analytic_account_id else None
+    #
+    #         if analytic_account:  # Add analytic distribution only if it exists
+    #             for line in result:
+    #                 result[line]['analytic_distribution'] = {analytic_account.id: 100}
+    #
+    #     # For material consumption
+    #     if self.material_consumption_id:
+    #         warehouse = self.material_consumption_id.warehouse_id
+    #         analytic_account = warehouse.analytic_account_id if warehouse.analytic_account_id else None
+    #
+    #         if analytic_account:  # Add analytic distribution only if it exists
+    #             for line in result:
+    #                 result[line]['analytic_distribution'] = {analytic_account.id: 100}
+    #
+    #     return result

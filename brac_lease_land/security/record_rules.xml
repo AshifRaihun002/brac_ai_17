@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="lease_land_warehouse_rule" model="ir.rule">
+        <field name="name">Lease Land Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_lease_land.model_lease_land"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+
+    <record id="advance_to_third_party_warehouse_rule" model="ir.rule">
+        <field name="name">Advance to Third Party Warehouse Wise Rule</field>
+        <field name="model_id" ref="brac_lease_land.model_advance_third_party"/>
+        <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+        </field>
+        <field eval="True" name="global" />
+    </record>
+</odoo>
