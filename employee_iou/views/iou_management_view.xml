@@ -29,12 +29,17 @@
                            domain="[('config_id.approval_type','=','iou')]"
                            widget="statusbar" statusbar_visible="draft,done,disbursed,adjusted"/>
                     <field name="is_user_approver" invisible="1"/>
-
+                    <button string="Manager Approve"
+                            name="action_manager_approve"
+                            type="object"
+                            class="oe_highlight"
+                            groups="employee_iou.group_iou_admin, employee_iou.group_iou_only_view_all"
+                            invisible="state not in ('manager_approve')"/>
                     <button string="Confirm"
                             name="action_confirm"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done','disbursed','approval_pending', 'adjusted')"/>
+                            invisible="state in ('manager_approve', 'done','disbursed','approval_pending', 'adjusted')"/>
 
                     <button string="Book Expense"
                             name="adjust_amount"
@@ -54,7 +59,7 @@
                             confirm="Are you sure you want to disburse this IOU?"/>
                     <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"
                             groups="employee_iou.group_iou_accountant" confirm="are you sure you want to adjust the IOU?"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,disbursed,done,cancel"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,manager_approve,approval_pending,disbursed,done"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
