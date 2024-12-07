@@ -92,10 +92,20 @@ class EmployeeIouManagement(models.Model):
 
     def action_manager_approve(self):
         for rec in self:
-            if not rec.state == 'manager_approve':
-                return
+            # Check if the user is a manager or in the admin group
+            if not self.env.user.has_group(
+                    'employee_iou.group_iou_admin') and rec.employee_id.parent_id.user_id != self.env.user:
+                raise ValidationError(
+                    "You are not authorized to approve this IOU. Only a manager or admin can take this action.")
+
+            # Ensure the current state is 'manager_approve'
+            if rec.state != 'manager_approve':
+                raise ValidationError("This action is only allowed when the IOU is in the 'Manager Approve' state.")
+
+            # Transition the state
             rec.state = 'approval_pending'
-            # Prepare history data
+
+            # Log history data
             history_data = {
                 'action_type': 'authorized',
                 'iou_id': rec.id,

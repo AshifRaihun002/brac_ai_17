@@ -4,7 +4,7 @@ access_iou_management_manager,brac.iou.management manager,model_employee_iou_man
 access_iou_management_account,brac.iou.management account,model_employee_iou_management,group_iou_accountant,1,1,1,1
 access_iou_management_user,brac.iou.management user,model_employee_iou_management,group_iou_user,1,0,0,0
 
-access_iou_management_request,access_iou_management_request,employee_iou.model_employee_iou_management,group_iou_request,1,0,1,0
+access_iou_management_request,access_iou_management_request,employee_iou.model_employee_iou_management,group_iou_request,1,1,1,0
 
 
 
