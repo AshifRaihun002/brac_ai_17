@@ -4,7 +4,7 @@ access_iou_management_manager,brac.iou.management manager,model_employee_iou_man
 access_iou_management_account,brac.iou.management account,model_employee_iou_management,group_iou_accountant,1,1,1,1
 access_iou_management_user,brac.iou.management user,model_employee_iou_management,group_iou_user,1,0,0,0
 
-access_iou_management_request,access_iou_management_request,employee_iou.model_employee_iou_management,group_iou_request,1,0,1,0
+access_iou_management_request,access_iou_management_request,employee_iou.model_employee_iou_management,group_iou_request,1,1,1,0
 
 
 
@@ -33,8 +33,11 @@ access_iou_management_view_only_all_m,access_iou_management_view_all_own,employe
 access_iou_management_view_only_all_line,access_iou_line_management_view_all,employee_iou.model_employee_iou_line,group_iou_only_view_all,1,1,1,0
 access_iou_approval_history_view_all_h,access_iou_approval_history_view_all_h,employee_iou.model_iou_approval_history,group_iou_only_view_all,1,1,1,0
 
+access_hr_employee_iou_admin,access_hr_employee_iou,hr.model_hr_employee,employee_iou.group_iou_admin,1,0,0,0
+access_hr_employee_iou_all,access_hr_employee_iou_all,hr.model_hr_employee,employee_iou.group_iou_only_view_all,1,0,0,0
+access_hr_employee_iou_own_document,access_hr_employee_iou_own_document,hr.model_hr_employee,employee_iou.group_iou_only_view_all,1,0,0,0
 
-
-
-
+access_hr_expense_iou_admin,access_hr_expense_iou_admin,hr_expense.model_hr_expense,employee_iou.group_iou_admin,1,0,0,0
+access_hr_expense_iou_all,access_hr_expense_iou_all,hr_expense.model_hr_expense,employee_iou.group_iou_only_view_all,1,0,0,0
+access_hr_expense_iou_own_document,access_hr_expense_iou_own_document,hr_expense.model_hr_expense,employee_iou.group_iou_only_view_all,1,0,0,0
 

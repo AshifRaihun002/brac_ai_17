@@ -13,7 +13,7 @@
                            widget="statusbar"/>
 
                     <button string="Confirm" name="confirm" type="object" class="oe_highlight btn btn-success"
-                            invisible="state in ('confirm','approval_pending','done')"/>
+                            invisible="state in ('confirm','approval_pending','done','cancel')"/>
                     <button string="Approve"
                             name="approve_ss"
                             type="object"
