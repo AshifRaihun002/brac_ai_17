@@ -20,7 +20,7 @@ class EvaporationLossReportXlsx(models.AbstractModel):
         percent_format = workbook.add_format({'num_format': '0.00%', 'border': 1})
 
         # Evaporation Loss Report (Warehouse Data)
-        if docs[0].report_type != 'sales':
+        if docs[0].report_type == 'supply_chain':
             worksheet = workbook.add_worksheet("Evaporation Loss (Warehouse)")
 
             # Title and company info
@@ -117,3 +117,77 @@ class EvaporationLossReportXlsx(models.AbstractModel):
             # Set column widths
             worksheet.set_column(0, 0, 20)
             worksheet.set_column(1, 6, 15)
+
+        if docs[0].report_type == 'vie':
+            doc = docs[0]
+            company = doc.company_id
+            report_data = doc.action_new_fetch_data().get("data", [])
+
+            # Formatting styles
+            header_format = workbook.add_format({
+                'align': 'center', 'valign': 'vcenter', 'bold': True,
+                'bg_color': '#FFC000', 'border': 1, 'text_wrap': True
+            })
+            center_format = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1})
+            bold_format = workbook.add_format({'bold': True, 'border': 1})
+            bold_format_right = workbook.add_format({'bold': True, 'align': 'right', 'border': 1})
+            percent_format = workbook.add_format({'num_format': '0.00%', 'border': 1})
+
+            worksheet = workbook.add_worksheet("Evaporation Loss (VIE)")
+
+            # Title and Company Info
+            worksheet.merge_range(0, 0, 0, 7, company.name, header_format)
+            worksheet.merge_range(1, 0, 1, 7, f"{company.street}", header_format)
+            worksheet.merge_range(2, 0, 2, 7, "Evaporation Loss Report (VIE)", header_format)
+            worksheet.write(3, 0, f"From: {doc.from_date}", bold_format)
+            worksheet.write(3, 7, f"To: {doc.to_date}", bold_format)
+
+            # Table headers
+            headers = [
+                "Warehouse", "Opening Balance", "Received",
+                "Distributed to Labs", "Distributed to ASC",
+                "Closing Balance", "Evaporation Loss", "Loss (%)"
+            ]
+            for col_num, header in enumerate(headers):
+                worksheet.write(5, col_num, header, header_format)
+
+            # Data rows
+            row = 6
+            total_opening = total_received = total_lab_dist = 0
+            total_asc_dist = total_closing = total_loss = 0
+
+            for record in report_data:
+                worksheet.write(row, 0, record.get("location_name", ""), center_format)
+                worksheet.write(row, 1, record.get("opening_balance", 0), center_format)
+                worksheet.write(row, 2, record.get("received", 0), center_format)
+                worksheet.write(row, 3, record.get("lab_distributed", 0), center_format)
+                worksheet.write(row, 4, record.get("asc_distributed", 0), center_format)
+                worksheet.write(row, 5, record.get("closing_balance", 0), center_format)
+                worksheet.write(row, 6, record.get("ev_loss", 0), center_format)
+                worksheet.write(row, 7, record.get("loss(%)", 0) / 100, percent_format)
+
+                # Summing totals
+                total_opening += record.get("opening_balance", 0)
+                total_received += record.get("received", 0)
+                total_lab_dist += record.get("lab_distributed", 0)
+                total_asc_dist += record.get("asc_distributed", 0)
+                total_closing += record.get("closing_balance", 0)
+                total_loss += record.get("ev_loss", 0)
+
+                row += 1
+
+            # Totals Row
+            worksheet.write(row, 0, "Total", bold_format_right)
+            worksheet.write(row, 1, total_opening, bold_format)
+            worksheet.write(row, 2, total_received, bold_format)
+            worksheet.write(row, 3, total_lab_dist, bold_format)
+            worksheet.write(row, 4, total_asc_dist, bold_format)
+            worksheet.write(row, 5, total_closing, bold_format)
+            worksheet.write(row, 6, total_loss, bold_format)
+            worksheet.write(row, 7, "", bold_format)  # No total for percentage
+
+            worksheet.set_row(5, 30)
+            # Set column widths
+            worksheet.set_column(0, 0, 20)  # Warehouse column
+            worksheet.set_column(1, 6, 13)  # Numeric columns
+            worksheet.set_column(7, 7, 15)  # Percentage column

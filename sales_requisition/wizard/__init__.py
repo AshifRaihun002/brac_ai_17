@@ -13,3 +13,4 @@ from . import monthly_sales_requisition_excel_report
 from . import weekly_sales_requisition_excel_report
 from . import evaporation_loss_excel_wizard_report
 from . import distribution_report_wizard
+from . import distribution_report_wizard_excel
