@@ -39,6 +39,7 @@ class EmployeeIouManagement(models.Model):
 
     state = fields.Selection([
         ('draft', "Draft"),
+        ('manager_approve', "Manager Approve"),
         ('approval_pending', "Approval Pending"),
         ('done', "Approved"),
         ('disbursed', "Disbursed"),
@@ -88,6 +89,31 @@ class EmployeeIouManagement(models.Model):
     is_user_approver = fields.Boolean(compute='_compute_is_user_approver')
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
     return_day = fields.Integer(string='Return Day', default=7)
+
+    def action_manager_approve(self):
+        for rec in self:
+            # Check if the user is a manager or in the admin group
+            if not self.env.user.has_group(
+                    'employee_iou.group_iou_admin') and rec.employee_id.parent_id.user_id != self.env.user:
+                raise ValidationError(
+                    "You are not authorized to approve this IOU. Only a manager or admin can take this action.")
+
+            # Ensure the current state is 'manager_approve'
+            if rec.state != 'manager_approve':
+                raise ValidationError("This action is only allowed when the IOU is in the 'Manager Approve' state.")
+
+            # Transition the state
+            rec.state = 'approval_pending'
+
+            # Log history data
+            history_data = {
+                'action_type': 'authorized',
+                'iou_id': rec.id,
+                'stage_id': rec.stage_id.id,
+                'user_id': self.env.user.id,
+                'date': fields.Datetime.now()
+            }
+            self.env['iou.approval.history'].create(history_data)
 
     @api.onchange('return_day')
     def onchange_return_day(self):
@@ -190,11 +216,10 @@ class EmployeeIouManagement(models.Model):
             if len(existing_iou) > 0:
                 raise ValidationError(_("Already a IOU is pending for Adjusted!"))
 
-
     def action_confirm(self):
         if self.borrow_amount == 0.0:
             raise ValidationError(_("You need to input Borrow Amount!"))
-        self.state = 'approval_pending'
+        self.state = 'manager_approve'
 
     def _compute_is_user_approver(self):
         for rec in self:
