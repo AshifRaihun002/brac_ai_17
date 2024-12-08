@@ -290,7 +290,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                 result[asc_id.name]["total_loss"] = ep_loss
 
                 result[asc_id.name]["loss_percentage"] = (
-                    ep_loss * 100 / (warehouse_opening_stock + received_ln2)
+                    ep_loss * 100 / (warehouse_opening_stock + received_ln2) if (warehouse_opening_stock + received_ln2) > 0 else 0
                     if (warehouse_opening_stock + received_ln2) > 0
                     else 0
                 )
@@ -335,7 +335,7 @@ class EvaporationLossReportWizard(models.TransientModel):
 
             for key, value in result.items():
                 value["Loss"] = value["Distribution"] - value["Received"]
-                value["Loss(%)"] = (value["Distribution"] - value["Received"]) * 100 / value["Distribution"]
+                value["Loss(%)"] = (value["Distribution"] - value["Received"]) * 100 / value["Distribution"] if value["Distribution"] > 0 else 0
 
             return {"data": result}
         elif self.report_type == "vie":
@@ -376,7 +376,8 @@ class EvaporationLossReportWizard(models.TransientModel):
                         ('product_id', '=', product.id),
                         ('transfer_id.transfer_date', '>=', self.from_date),
                         ('transfer_id.transfer_date', '<=', self.to_date),
-                        ('transfer_id.semen_distribution_type', '==', 'to_da'),
+                        # ('transfer_id.semen_distribution_type', '==', 'to_da'),
+                        ('transfer_id.semen_distribution_type', '=', 'to_da'),
                         ('transfer_id.bull_warehouse_id', '=', warehouse.id)
                     ]).mapped('demand_quantity'))
                     asc_distributed += distribution_asc
@@ -399,7 +400,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                 data['asc_distributed'] = asc_distributed
                 data['closing_balance'] = warehouse_closing_stock
                 data['ev_loss'] = loss
-                data['loss(%)'] = loss*100/(warehouse_opening_stock+received_qty)
+                data['loss(%)'] = loss*100/(warehouse_opening_stock+received_qty) if (warehouse_opening_stock+received_qty) > 0 else 0
                 result.append(data)
             return {"data": result}
 

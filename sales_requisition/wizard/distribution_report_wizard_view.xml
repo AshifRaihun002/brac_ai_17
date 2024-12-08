@@ -16,7 +16,7 @@
                 </sheet>
                 <footer>
                     <button name="fetch_data" string="Generate Report" type="object"
-                            class="btn-outline-info"/>
+                            class="btn-outline-info" invisible="1"/>
                     <button name="preview_pdf" string="Preview PDF" type="object"
                             class="btn-outline-success" invisible="1"/>
                     <button name="print_pdf" string="Print PDF" type="object"
