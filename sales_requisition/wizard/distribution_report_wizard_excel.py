@@ -3,6 +3,7 @@ from datetime import datetime
 import io
 import xlsxwriter
 
+
 class RoadmapWiseReportXlsx(models.AbstractModel):
     _name = 'report.sales_requisition.report_distribution_report_xlsx'
     _inherit = 'report.report_xlsx.abstract'
@@ -16,7 +17,8 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
             'bg_color': '#FFC000', 'border': 1, 'text_wrap': True
         })
         center_format = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1})
-        center_format_wrapped = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1, 'bg_color': 'cyan', 'text_wrap': True})
+        center_format_wrapped = workbook.add_format(
+            {'align': 'center', 'valign': 'vcenter', 'border': 1, 'bg_color': 'cyan', 'text_wrap': True})
         bold_format = workbook.add_format({'bold': True, 'border': 1})
         number_format = workbook.add_format({'border': 1, 'align': 'right'})
 
@@ -34,14 +36,14 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
         # for col_num, header in enumerate(headers):
         #     worksheet.write(5, col_num, header, header_format)
 
-
         row = 5
         for roadmap, breeds in report_data.items():
 
-            worksheet.merge_range(row, 2,row, 4, f'Roadmap: {roadmap}', center_format_wrapped)
+            worksheet.merge_range(row, 2, row, 4, f'Roadmap: {roadmap}', center_format_wrapped)
             row += 1
             for col_num, header in enumerate(headers):
                 worksheet.write(row, col_num, header, header_format)
+                worksheet.set_row(row, 25)
             row += 1
 
             for breed, bulls in breeds.items():
@@ -59,5 +61,5 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
         worksheet.set_column(3, 7, 18)
 
         worksheet.set_row(5, 25)
-        for row_size_id in range(6, row+1):
+        for row_size_id in range(6, row + 1):
             worksheet.set_row(row_size_id, 22)
