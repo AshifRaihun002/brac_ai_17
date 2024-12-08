@@ -114,6 +114,16 @@
             <field name="view_mode">tree,form</field>
             <!--            <field name="view_id" ref="view_brac_advance_management_tree"/>-->
         </record>
+
+        <record id="action_confirm_adv" model="ir.actions.server">
+            <field name="name">Confirm</field>
+            <field name="model_id" ref="advance_for_aisp.model_brac_advance_management"/>
+            <field name="binding_model_id" ref="advance_for_aisp.model_brac_advance_management"/>
+            <field name="state">code</field>
+            <field name="code">
+                action = records.confirm()
+            </field>
+        </record>
         <menuitem id="menu_advance_root" name="Advance" parent="aisp_profile.root_aisp_profile_menu"/>
 
         <menuitem id="menu_advance_management" name="Advance Receive" parent="menu_advance_root"

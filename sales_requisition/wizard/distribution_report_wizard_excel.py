@@ -1,0 +1,65 @@
+from odoo import models
+from datetime import datetime
+import io
+import xlsxwriter
+
+
+class RoadmapWiseReportXlsx(models.AbstractModel):
+    _name = 'report.sales_requisition.report_distribution_report_xlsx'
+    _inherit = 'report.report_xlsx.abstract'
+
+    def generate_xlsx_report(self, workbook, data, docs):
+        report_data = docs[0]._get_new_detailed_report_data()
+        company = self.env.user.company_id
+
+        header_format = workbook.add_format({
+            'align': 'center', 'valign': 'vcenter', 'bold': True,
+            'bg_color': '#FFC000', 'border': 1, 'text_wrap': True
+        })
+        center_format = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1})
+        center_format_wrapped = workbook.add_format(
+            {'align': 'center', 'valign': 'vcenter', 'border': 1, 'bg_color': 'cyan', 'text_wrap': True})
+        bold_format = workbook.add_format({'bold': True, 'border': 1})
+        number_format = workbook.add_format({'border': 1, 'align': 'right'})
+
+        worksheet = workbook.add_worksheet("Roadmap Report")
+
+        worksheet.merge_range(0, 0, 0, 6, company.name, header_format)
+        worksheet.merge_range(1, 0, 1, 6, f"{company.street}", header_format)
+        worksheet.merge_range(2, 0, 2, 6, "Roadmap-Wise Distribution Report", header_format)
+        worksheet.write(3, 0, f"From: {docs[0].start_date}", bold_format)
+        worksheet.write(3, 6, f"To: {docs[0].end_date}", bold_format)
+        headers = [
+            "Breed", "Bull Name", "Opening Stock", "Received from Lab",
+            "Distributed to DA", "Distributed to Other Stations", "QC Check",
+        ]
+        # for col_num, header in enumerate(headers):
+        #     worksheet.write(5, col_num, header, header_format)
+
+        row = 5
+        for roadmap, breeds in report_data.items():
+
+            worksheet.merge_range(row, 2, row, 4, f'Roadmap: {roadmap}', center_format_wrapped)
+            row += 1
+            for col_num, header in enumerate(headers):
+                worksheet.write(row, col_num, header, header_format)
+                worksheet.set_row(row, 25)
+            row += 1
+
+            for breed, bulls in breeds.items():
+                for bull, details in bulls.items():
+                    worksheet.write(row, 0, breed, center_format)
+                    worksheet.write(row, 1, bull, center_format)
+                    worksheet.write(row, 2, details.get('opening_stock', 0), number_format)
+                    worksheet.write(row, 3, details.get('received_from_lab', 0), number_format)
+                    worksheet.write(row, 4, details.get('distribute_to_da', 0), number_format)
+                    worksheet.write(row, 5, details.get('distribute_to_other', 0), number_format)
+                    worksheet.write(row, 6, details.get('qc_check', 0), number_format)
+                    row += 1
+
+        worksheet.set_column(0, 2, 20)
+        worksheet.set_column(3, 7, 18)
+
+        worksheet.set_row(5, 25)
+        for row_size_id in range(6, row + 1):
+            worksheet.set_row(row_size_id, 22)

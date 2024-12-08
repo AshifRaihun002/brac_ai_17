@@ -1,7 +1,7 @@
 {
     'name': 'BRAC LC Management',
 
-    'version': '17.0.4.1',
+    'version': '17.0.4.2',
 
     'category': 'Purchase',
     'sequence': 1,

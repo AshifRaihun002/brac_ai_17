@@ -29,12 +29,17 @@
                            domain="[('config_id.approval_type','=','iou')]"
                            widget="statusbar" statusbar_visible="draft,done,disbursed,adjusted"/>
                     <field name="is_user_approver" invisible="1"/>
-
+                    <button string="Manager Approve"
+                            name="action_manager_approve"
+                            type="object"
+                            class="oe_highlight"
+                            groups="employee_iou.group_iou_admin, employee_iou.group_iou_only_view_all,employee_iou.group_iou_request"
+                            invisible="state not in ('manager_approve')"/>
                     <button string="Confirm"
                             name="action_confirm"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('done','disbursed','approval_pending', 'adjusted')"/>
+                            invisible="state in ('manager_approve', 'done','disbursed','approval_pending', 'adjusted')"/>
 
                     <button string="Book Expense"
                             name="adjust_amount"
@@ -44,17 +49,17 @@
                     <button string="Approve" groups="employee_iou.group_iou_manager"
                             name="approve_iou"
                             type="object"
-                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted') or not is_user_approver"/>
+                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted','manager_approve') or not is_user_approver"/>
 
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight" groups="employee_iou.group_iou_manager"
-                            invisible="state in ('cancel','done','draft','disbursed', 'adjusted') or not is_user_approver"/>
+                            invisible="state in ('cancel','done','draft','disbursed', 'adjusted','manager_approve') or not is_user_approver"/>
 
                     <button string="Disburse" name="action_create_journal_entry" type="object" class="oe_highlight" groups="employee_iou.group_iou_accountant"
                             invisible="state in ('approval_pending','cancel','draft','disbursed', 'adjusted')"
                             confirm="Are you sure you want to disburse this IOU?"/>
                     <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"
                             groups="employee_iou.group_iou_accountant" confirm="are you sure you want to adjust the IOU?"/>
-                    <field name="state" widget="statusbar" statusbar_visible="draft,approval_pending,disbursed,done,cancel"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,manager_approve,approval_pending,disbursed,done"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
