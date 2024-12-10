@@ -58,7 +58,7 @@ class IncentiveReport(models.AbstractModel):
 
         # Write the month headers in the next row (row 1) under "Number of Semen Sales"
         for month in no_of_months:
-            sheet.write(1, col_num, f'{month}', bold)
+            sheet.write(1, col_num, f'{month}'.capitalize(), bold)
             col_num += 1
 
         # Continue with other headers after the "Number of Semen Sales"
@@ -92,11 +92,11 @@ class IncentiveReport(models.AbstractModel):
                     col_num += 1
 
                 # Write the rest of the columns
-                sheet.write(row_num, col_num, line.get('total', ''))
+                sheet.write(row_num, col_num, line.get('total', 0))
                 col_num += 1
-                sheet.write(row_num, col_num, line.get('avg', ''))
+                sheet.write(row_num, col_num, line.get('avg', 0))
                 col_num += 1
-                sheet.write(row_num, col_num, line.get('amount', ''))
+                sheet.write(row_num, col_num, line.get('amount', 0))
                 col_num += 1
                 sheet.write(row_num, col_num, '')  # Signature column can be left blank or filled later
                 row_num += 1
