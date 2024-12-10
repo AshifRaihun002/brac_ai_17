@@ -74,9 +74,9 @@
                             <field name="purchase_date"/>
                         </group>
 
-                        <group string="Additional Information">
-                            <field name="in_dry_stage" widget="boolean_toggle"/>
-                            <field name="in_lactating_stage" widget="boolean_toggle"/>
+                        <group string="Additional Information" invisible="animal_type not in ('bull_mother', 'cow', 'heifer')">
+                            <field name="in_dry_stage" widget="boolean_toggle" invisible="animal_type not in ('bull_mother', 'cow', 'heifer')"/>
+                            <field name="in_lactating_stage" widget="boolean_toggle" invisible="animal_type not in ('bull_mother', 'cow', 'heifer')"/>
                         </group>
                     </group>
 
