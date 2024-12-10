@@ -13,6 +13,7 @@ class JSSInheritAISP(models.Model):
     total_jss_by_brac = fields.Float(string='Total JSS by BRAC', compute='_compute_total_jss_amount', store=True)
     total_jss_amount = fields.Float(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
     jss_start_date = fields.Date(string='JSS Start Date', readonly=True)
+    grand_total_jss = fields.Float(string='JSS Grand Total', compute='_compute_total_jss_amount', store=True)
 
     def _compute_eligible_for_jss(self):
         for rec in self:
@@ -47,7 +48,7 @@ class JSSInheritAISP(models.Model):
             return total_years
         return 0
 
-    @api.depends('opening_jss_amount', 'sale_order_ids.state', 'sale_order_ids.brac_contribution_jss', 'sale_order_ids.aisp_contribution_jss')
+    @api.depends('opening_jss_amount', 'sale_order_ids.state', 'sale_order_ids.brac_contribution_jss', 'sale_order_ids.aisp_contribution_jss', 'jss_interest')
     def _compute_total_jss_amount(self):
         sale_order = self.env['sale.order'].sudo()
         for record in self:
@@ -57,3 +58,4 @@ class JSSInheritAISP(models.Model):
             record.total_jss_by_aisp = total_aisp_contribution
             record.total_jss_by_brac = total_brac_contribution
             record.total_jss_amount = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
+            record.grand_total_jss = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount + record.jss_interst
