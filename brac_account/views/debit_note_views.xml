@@ -93,6 +93,7 @@
     <menuitem id="menu_debit_credit_note_root"
               name="Debit &amp; Credit Notes"
               parent="account_accountant.menu_accounting"
+              groups="brac_account.group_accounting_notes_view"
               sequence="33"/>
 
     <menuitem id="menu_debit_note"
