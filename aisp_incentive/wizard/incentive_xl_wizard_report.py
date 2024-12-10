@@ -58,7 +58,7 @@ class IncentiveReport(models.AbstractModel):
 
         # Write the month headers in the next row (row 1) under "Number of Semen Sales"
         for month in no_of_months:
-            sheet.write(1, col_num, f'{month}', bold)
+            sheet.write(1, col_num, f'{month}'.capitalize(), bold)
             col_num += 1
 
         # Continue with other headers after the "Number of Semen Sales"
