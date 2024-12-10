@@ -58,4 +58,4 @@ class JSSInheritAISP(models.Model):
             record.total_jss_by_aisp = total_aisp_contribution
             record.total_jss_by_brac = total_brac_contribution
             record.total_jss_amount = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
-            record.grand_total_jss = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount + record.jss_interst
+            record.grand_total_jss = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount + record.jss_interest
