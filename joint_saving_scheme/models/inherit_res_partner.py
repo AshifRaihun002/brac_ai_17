@@ -8,6 +8,7 @@ class JSSInheritAISP(models.Model):
 
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', default=False)
     opening_jss_amount = fields.Float(string='Opening JSS Amount')
+    jss_interest = fields.Float(string='JSS Interest Amount')
     total_jss_by_aisp = fields.Float(string='Total JSS by AISP', compute='_compute_total_jss_amount', store=True)
     total_jss_by_brac = fields.Float(string='Total JSS by BRAC', compute='_compute_total_jss_amount', store=True)
     total_jss_amount = fields.Float(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
