@@ -84,7 +84,7 @@ class AreaSalesCenter(models.Model):
     rsm_id = fields.Many2one('hr.employee', related='region_id.rsm_id', string='RSM', readonly=True,
                              store=True)
 
-    district_ids = fields.Many2many('misl.district', string='District', required=True)
+    district_ids = fields.Many2many('misl.district', string='District')
 
     # division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
     #                               store=True)
