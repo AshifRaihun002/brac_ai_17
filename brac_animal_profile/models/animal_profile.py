@@ -11,6 +11,7 @@ class AnimalProfile(models.Model):
     _rec_names_search = ['animal_name', 'name', 'bs_animal_id']
 
     name = fields.Char(string="Animal ID", default='New', required=True, copy=False)
+    animal_image = fields.Binary(string="Image", help="Upload a file, document, or picture")
     bs_animal_id = fields.Char(string='Bull Station ID', tracking=True, help='ID of the Animal at Bull Station')
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),

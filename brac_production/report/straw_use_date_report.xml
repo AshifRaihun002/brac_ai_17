@@ -32,7 +32,7 @@
 
                             <t t-set="line" t-value="o.action_fetch_data()"/>
 <!--                            <t t-set="no_of_months" t-value="line['data']['selected_months']"/>-->
-                            <h2>Straw Use Report From <t t-esc="docs.from_date"/> to <t t-esc="docs.to_date"/></h2>
+                            <h4 class="text-center">Straw Use Report From <br/><t t-esc="docs.from_date"/> to <t t-esc="docs.to_date"/></h4>
                             <table class="table table-bordered" style="width: 100%; border-collsape: collsape;">
                                 <thead>
                                     <tr>
@@ -52,7 +52,7 @@
                                             <td>
                                                 <t t-esc="row['product_id']"/>
                                             </td>
-                                            <td>
+                                            <td class="text-end">
                                                  <t t-esc="row['to_consume']"/>
                                             </td>
 <!--                                             <t t-set="total_straws" t-value="total_straws + row['to_consume']"/>-->
@@ -71,7 +71,7 @@
                                         <td style="text-align:right;" colspan="2">
                                             <strong>Total:</strong>
                                         </td>
-                                        <td style="text-align:center;">
+                                        <td style="text-align: right;">
                                             <strong>
                                                 <t t-esc="total_straws"/>
                                             </strong>
