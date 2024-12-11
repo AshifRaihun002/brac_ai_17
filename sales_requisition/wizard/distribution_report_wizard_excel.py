@@ -51,7 +51,8 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
                     if group_count == 0:
                         worksheet.write(row, 0, breed, center_format)
                     else:
-                        worksheet.merge_range(row-1, 0, row-1 + group_count, 0, breed, center_format)
+                        # worksheet.merge_range(row-1, 0, row-1 + group_count, 0, breed, center_format)
+                        worksheet.merge_range(row-1, 0, row-1 + 1, 0, breed, center_format)
                     group_count += 1
                     worksheet.write(row, 0, breed, center_format)
                     worksheet.write(row, 1, bull, center_format)
