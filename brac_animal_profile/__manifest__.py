@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.56',
+    'version': '17.0.0.57',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'purchase', 'hr', 'sale', 'sale_management', 'brac_approval', 'stock',
