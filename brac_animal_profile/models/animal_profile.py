@@ -179,6 +179,7 @@ class AnimalProfile(models.Model):
                                         help="Purchase Order of the Animal")
     purchase_date = fields.Date(string="Purchase Date", help="Purchase Date of the Animal",
                                 compute="_compute_purchase_date")
+    manual_purchase_date = fields.Date(string="Manual Purchase Date", help="Manual Purchase Date of the Animal")
     quarantine_start_date = fields.Date(string="Quarantine Start Date", help="Quarantine Start Date of the Animal",
                                         tracking=True)
     quarantine_end_date = fields.Date(string="Quarantine End Date", help="Quarantine End Date of the Animal",
@@ -468,7 +469,7 @@ class AnimalProfile(models.Model):
     def button_mark_bull(self):
         for record in self:
             # Ensure this action is only applicable to calves
-            if record.animal_type != 'calf':
+            if record.animal_type not in ('calf_male', 'calf_female', 'calf'):
                 raise UserError(_('This action is only applicable to calves.'))
             if not record.breed_id:
                 raise UserError(_('Please select Breed.'))
