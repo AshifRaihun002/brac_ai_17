@@ -163,7 +163,7 @@
                                     <field name="animal_profile_sire_id"/>
                                     <field name="sire_breed_id"/>
                                     <field name="sire_blood_percentage_id"/>
-<!--                                    <field name="sire_source"/>-->
+                                    <field name="sire_source"/>
                                     <field name="sire_source_txt"/>
                                     <field name="sire_coat_color"/>
                                     <field name="sire_tpi"/>

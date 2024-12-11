@@ -44,9 +44,9 @@ class AnimalProfile(models.Model):
     sire_breed_id = fields.Many2one('animal.breed', string="Sire Breed", tracking=True, help="Breed of the Sire")
     sire_blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
                                                help="Blood Percentage of the Sire", tracking=True)
-    sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Sire Sou',
+    sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Sire Source',
                                    tracking=True)
-    sire_source_txt = fields.Text(string='Sire Source', tracking=True)
+    sire_source_txt = fields.Text(string='Sire Source Reference', tracking=True)
     sire_coat_color = fields.Char(string='Sire Coat Color', tracking=True)
     sire_tpi = fields.Char(string='Sire TPI', tracking=True)
     sire_pta_milk = fields.Char(string='Sire PTA Milk', tracking=True)
@@ -179,7 +179,7 @@ class AnimalProfile(models.Model):
                                         help="Purchase Order of the Animal")
     purchase_date = fields.Date(string="Purchase Date", help="Purchase Date of the Animal",
                                 compute="_compute_purchase_date")
-    manual_purchase_date = fields.Date(string="Manual Purchase Date", help="Manual Purchase Date of the Animal")
+    manual_purchase_date = fields.Date(string="Historical Purchase Date", help="Manual Purchase Date of the Animal")
     quarantine_start_date = fields.Date(string="Quarantine Start Date", help="Quarantine Start Date of the Animal",
                                         tracking=True)
     quarantine_end_date = fields.Date(string="Quarantine End Date", help="Quarantine End Date of the Animal",
