@@ -10,6 +10,7 @@ class ProductTemplate(models.Model):
                                           help='Blood Percentage of the Animal')
     breed_id = fields.Many2one('animal.breed', related='blood_percentage_id.breed_id', string="Breed", tracking=True,
                                help="Breed of the Animal")
+    is_feed = fields.Boolean(string="Is Feed?", default=False, tracking=True, help="Is this product an feed?")
 
     @api.onchange('is_animal_product')
     def _onchange_is_animal_product(self):
