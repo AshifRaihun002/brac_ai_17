@@ -10,11 +10,11 @@
                     <field name="marked_as_heifer" invisible="1"/>
 
                     <button name="button_mark_bull" type="object" string="Mark as Bull" class="btn-info"
-                            invisible="animal_type != 'calf' or marked_as_bull == True or marked_as_heifer == True"
+                            invisible="animal_type not in ('calf_male','calf_female','calf') or marked_as_bull == True or marked_as_heifer == True"
                             confirm="Are you sure want to mark the calf as Bull?"/>
 
                     <button name="button_mark_heifer" type="object" string="Mark as Heifer" class="btn-primary"
-                            invisible="animal_type != 'calf' or marked_as_heifer == True or marked_as_bull == True"
+                            invisible="animal_type not in ('calf_male','calf_female','calf') or marked_as_heifer == True or marked_as_bull == True"
                             confirm="Are you sure want to mark the calf as Heifer?"/>
 
                     <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"/>
@@ -72,6 +72,7 @@
                         <group string="Purchase Information" invisible="type == 'in_situ'">
                             <field name="purchase_order_id"/>
                             <field name="purchase_date"/>
+                            <field name="manual_purchase_date"/>
                         </group>
 
                         <group string="Additional Information" invisible="animal_type not in ('bull_mother', 'cow', 'heifer')">
@@ -162,7 +163,7 @@
                                     <field name="animal_profile_sire_id"/>
                                     <field name="sire_breed_id"/>
                                     <field name="sire_blood_percentage_id"/>
-<!--                                    <field name="sire_source"/>-->
+                                    <field name="sire_source"/>
                                     <field name="sire_source_txt"/>
                                     <field name="sire_coat_color"/>
                                     <field name="sire_tpi"/>
