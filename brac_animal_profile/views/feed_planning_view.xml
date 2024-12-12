@@ -41,7 +41,7 @@
                                     <field name="last_month_body_weight"/>
                                     <field name="standard_body_weight"/>
                                     <field name="std_actual_weight"/>
-                                    <field name="product_id"/>
+                                    <field name="product_id" domain="[('is_feed', '=', True)]" options="{'no_create': True}"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
                                 </tree>
