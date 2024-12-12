@@ -6,7 +6,7 @@ class StageChangeWizard(models.TransientModel):
     _name = 'animal.stage.change'
     _description = 'Animal Stage Change Wizard'
 
-    animal_id = fields.Many2one('animal.profile', string='Bull ID')
+    animal_id = fields.Many2one('animal.profile', string='Animal ID')
     from_stage = fields.Selection(related='animal_id.state', string="Current Stage")
     stage = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),

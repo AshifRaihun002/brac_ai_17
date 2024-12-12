@@ -11,8 +11,10 @@
                         <group>
                             <field name="eligible_for_jss" readonly="1"/>
                             <field name="opening_jss_amount" readonly="1"/>
+                            <field name="jss_interest" readonly="1"/>
                             <field name="jss_start_date"/>
                             <field name="total_jss_amount" readonly="1"/>
+                            <field name="grand_total_jss" readonly="1"/>
                         </group>
                     </page>
                 </xpath>
