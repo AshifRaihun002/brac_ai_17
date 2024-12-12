@@ -3,6 +3,8 @@ from odoo.exceptions import ValidationError
 from collections import defaultdict
 from datetime import datetime, timedelta
 import copy
+import logging
+_logger = logging.getLogger(__name__)
 
 
 class MilkProductionReportWizard(models.TransientModel):
@@ -69,10 +71,10 @@ class MilkProductionReportWizard(models.TransientModel):
             if self.report_type == 'monthly':
                 animal_data_template[period] = 0
             else:
-                animal_data_template[f"{period}_morning"] =0
-                animal_data_template[f"{period}_noon"] =0
-                animal_data_template[f"{period}_evening"] =0
-                animal_data_template[f"{period}_total"] =0
+                animal_data_template[f"{period}_morning"] = 0
+                animal_data_template[f"{period}_noon"] = 0
+                animal_data_template[f"{period}_evening"] = 0
+                animal_data_template[f"{period}_total"] = 0
 
         for milk_prod in milk_prod_sudo:
             if milk_prod.animal_id.name not in row_datas:
@@ -84,10 +86,19 @@ class MilkProductionReportWizard(models.TransientModel):
                         row_datas[milk_prod.animal_id.name][period] += milk_prod.quantity
                         row_datas[milk_prod.animal_id.name]['total'] += milk_prod.quantity
                     else:
-                        row_datas[milk_prod.animal_id.name][f"{period}_{milk_prod.period}"] += milk_prod.quantity
+                        # Handle daily data
+                        key = f"{period}_{milk_prod.period}"
+                        if key not in row_datas[milk_prod.animal_id.name]:
+                            _logger.warning(f"Unexpected key '{key}' for animal '{milk_prod.animal_id.name}'")
+                            row_datas[milk_prod.animal_id.name][key] = 0  # Initialize if missing
+                        row_datas[milk_prod.animal_id.name][key] += milk_prod.quantity
                         row_datas[milk_prod.animal_id.name][f"{period}_total"] += milk_prod.quantity
 
-        return {'data': row_datas, 'date_range': [key for key in date_ranges.keys()], 'report_type':self.report_type}
+        return {
+            'data': row_datas,
+            'date_range': list(date_ranges.keys()),
+            'report_type': self.report_type
+        }
 
     def preview_report_data(self, report_type: str = 'qweb-html'):
         report = self.env.ref('brac_animal_profile.action_report_milk_production')

@@ -14,13 +14,14 @@
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.9',
+    'version': '17.0.0.11',
 
     # any module necessary for this one to work correctly
     'depends': ['account', 'account_accountant', 'stock_account', 'portal', 'brac_animal_profile', 'purchase_stock', 'stock_account', 'brac_production', 'brac_approval'],
 
     # always loaded
     'data': [
+        'security/groups.xml',
         'security/ir.model.access.csv',
         'data/sequence.xml',
         'report/debit_note_report.xml',
