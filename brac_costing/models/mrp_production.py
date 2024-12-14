@@ -23,13 +23,13 @@ class MrpProductionCosting(models.Model):
                 'product_id': line.product_id.id
             }))
 
-        landed_cost =self.env["stock.landed.cost"].create({
+        landed_cost =self.env["stock.landed.cost"].sudo().create({
             'target_model' : 'manufacturing',
             'mrp_production_ids': self.ids,
             'cost_lines': cost_lines,
         })
-        self.landed_cost_id =landed_cost.id
-        landed_cost.button_validate()
+        self.sudo().landed_cost_id =landed_cost.id
+        landed_cost.sudo().button_validate()
 
         return res
 
