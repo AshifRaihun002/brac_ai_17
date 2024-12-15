@@ -106,7 +106,7 @@ class AdvanceManagement(models.Model):
     def confirm(self):
         for advance in self:
             if advance.state == 'draft':
-                self.action_post_journal()
+                advance.action_post_journal()
                 advance.state = 'approved'
 
     def cancel(self):
