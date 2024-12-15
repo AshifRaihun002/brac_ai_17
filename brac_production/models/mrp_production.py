@@ -448,3 +448,19 @@ class MrpBomLine(models.Model):
     product_qty = fields.Float(
         'Quantity', default=1.0,
         digits=(16, 10), required=True)
+
+
+class StockMove(models.Model):
+    _inherit = 'stock.move'
+
+    quantity = fields.Float('Quantity', compute='_compute_quantity', digits=0, inverse='_set_quantity',
+                            store=True)
+    product_uom_qty = fields.Float(
+        'Demand',
+        digits=0,
+        default=0, required=True,
+        help="This is the quantity of product that is planned to be moved."
+             "Lowering this quantity does not generate a backorder."
+             "Changing this quantity on assigned moves affects "
+             "the product reservation, and should be done with care.")
+

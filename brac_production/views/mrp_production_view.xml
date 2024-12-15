@@ -129,6 +129,22 @@
                     </group>
                 </page>
             </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='product_uom_qty'][1]" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='product_uom_qty'][2]" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='quantity']" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
+
+             <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='product_qty']" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
         </field>
     </record>
 
@@ -148,6 +164,17 @@
             <button name="button_quality_alert" position="attributes">
                 <attribute name="invisible">1</attribute>
             </button>
+        </field>
+    </record>
+
+    <record id="inherit_uom_rounding_view" model="ir.ui.view">
+        <field name="name">inherit.uom.rounding.view</field>
+        <field name="model">uom.category</field>
+        <field name="inherit_id" ref="uom.product_uom_categ_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook/page/field[@name='uom_ids']/tree/field[@name='rounding']" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
