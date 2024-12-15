@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <record model="ir.rule" id="sale.sale_order_personal_rule">
+            <field name="domain_force">['|','|', '|',('asc_id.zsm_id.user_id','=', user.id),
+                ('asc_id.rsm_id.user_id','=',
+                user.id), ('asc_id.asm_id.user_id','=', user.id), ('asc_id', '=', False)]
+            </field>
+        </record>
+    </data>
+</odoo>

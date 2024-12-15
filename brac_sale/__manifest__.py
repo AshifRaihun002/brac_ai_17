@@ -26,6 +26,7 @@ Long description of module's purpose
         'views/product_promotion.xml',
         'views/views.xml',
         'views/templates.xml',
+        'security/rules.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
