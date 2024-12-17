@@ -34,7 +34,7 @@
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
                                    required="1"/>
                             <field name="animal_id"
-                                   domain="[('animal_type', 'in', ('bull_mother', 'buck_mother')), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
+                                   domain="[('animal_type', 'in', ('bull_mother', 'buck_mother', 'cow', 'heifer')), ('state', '=', 'breeding'), ('bull_station_id', '=', bull_station_id)]"
                                    string="Bull / Buck Mother" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="animal_name"/>
                             <!--                            <field name="calf_animal_id" readonly="1"/>-->
