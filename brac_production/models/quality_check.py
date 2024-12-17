@@ -91,15 +91,13 @@ class QualityCheck(models.Model):
                         'product_uom_id': rec.product_id.uom_id.id,
                         'quantity': rec.post_thaw_total_loss,
                         'location_id': rec.picking_id.location_id.id,
-                        'location_dest_id': self.env['stock.location'].sudo().search(
-                            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+                        'location_dest_id': rec.picking_id.location_id.warehouse_id.wh_dmg_loc_id.id,
                         'lot_id': lot_id.id,  # Assign the found lot_id here
                     })]
                     # Proceed with creating the picking and moves
                     picking_vals = {
                         'location_id': rec.picking_id.location_id.id,
-                        'location_dest_id': self.env['stock.location'].sudo().search(
-                            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+                        'location_dest_id': rec.picking_id.location_id.warehouse_id.wh_dmg_loc_id.id,
                         'picking_type_id': self.env['stock.picking.type'].sudo().search(
                             [('code', '=', 'internal'),
                              ('warehouse_id', '=', rec.picking_id.location_id.warehouse_id.id)],limit=1).id,
