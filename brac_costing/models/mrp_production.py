@@ -20,7 +20,8 @@ class MrpProductionCosting(models.Model):
                 'split_method': line.split_method or 'by_quantity',
                 'price_unit': line.price_unit * self.product_qty or 5.0,
                 'account_id': line.account_id.id,
-                'product_id': line.product_id.id
+                'product_id': line.product_id.id,
+                'analytic_distribution': self.analytic_distribution,
             }))
 
         landed_cost =self.env["stock.landed.cost"].sudo().create({
