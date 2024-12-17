@@ -1,6 +1,6 @@
 {
     'name': 'Brac Voucher Management',
-    'version': '17.0.3.9',
+    'version': '17.0.3.10',
 
     'category': 'Account',
     'sequence': 1,
