@@ -49,11 +49,11 @@
                     <group readonly="state == 'posted'">
                         <field name="voucher_type" invisible="1"/>
                         <field name="name" readonly="1"/>
-                        <field name="bull_station_id" options="{'no_create': True, 'no_edit':True}" required="1"/>
+                        <field name="bull_station_id" options="{'no_create': True, 'no_edit':True}" required="1" readonly="state == 'posted'"/>
                         <field name="account_analytic_id" force_save="1"/>
                         <field name="date" readonly="state == 'posted'"/>
                         <field name="is_user_approver" invisible="1"/>
-                        <field name="amount" readonly="voucher_type != 'transfer_voucher'" force_save="1"
+                        <field name="amount" readonly="voucher_type != 'transfer_voucher' or state == 'posted'" force_save="1"
                                invisible="voucher_type == 'journal_voucher'"/>
                         <field name="description" readonly="state == 'posted'"/>
                         <field name="bank_name" invisible="voucher_type != 'transfer_voucher'" readonly="state == 'posted'"/>
