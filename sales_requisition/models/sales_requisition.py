@@ -261,15 +261,28 @@ class SalesRequisition(models.Model):
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
     transfer_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Received'),
-                                        ('full', 'Fully Received')], string='Processing Status',
+                                        ('full', 'Fully Received')], string='Receiving Status',
                                        compute='_compute_transfer_status', default='pending')
     picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
     processing_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Transferred'),
                                           ('full', 'Fully Transferred')], string='Transfer Status',
-                                         compute='_compute_processing_status', default='pending')
+                                         compute='_compute_processing_status', default='pending', store=False)
 
     is_fully_ordered = fields.Boolean(string="Is Fully Ordered", compute='_compute_is_fully_ordered', store=True)
+    distribution_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Distributed'), ('full', 'Fully Distributed')],
+                                           string='Distribution Status', compute='_compute_distribution_status',
+                                           default='pending')
+
+    @api.depends('requisition_line_ids.distribution_qty')
+    def _compute_distribution_status(self):
+        for rec in self:
+            if all(line.distribution_qty == line.product_qty for line in rec.requisition_line_ids):
+                rec.distribution_status = 'full'
+            elif any(line.distribution_qty == 0 for line in rec.requisition_line_ids):
+                rec.distribution_status = 'pending'
+            else:
+                rec.distribution_status = 'partial'
 
     @api.depends('requisition_line_ids', 'requisition_line_ids.remaining_ordered_qty',
                  'requisition_line_ids.ordered_qty', 'requisition_line_ids.sale_order_line_ids',
@@ -296,19 +309,33 @@ class SalesRequisition(models.Model):
     def _compute_processing_status(self):
         """Might be incomplete"""
         for rec in self:
-            total_transferred = 0.0
-            total_demand = 0.0
+            if rec.type == 'semen_requisition':
+                total_transferred = 0.0
+                total_demand = 0.0
 
-            for line in rec.requisition_line_ids:
-                total_transferred += sum(line.transfer_distribution_line_ids.mapped('transfer_quantity'))
-                total_demand += line.product_qty
+                for line in rec.requisition_line_ids:
+                    total_transferred += sum(line.transfer_distribution_line_ids.mapped('transfer_quantity'))
+                    total_demand += line.product_qty
 
-            if total_transferred == total_demand:
-                rec.processing_status = 'full'
-            elif total_transferred == 0.0:
-                rec.processing_status = 'pending'
+                    if total_transferred == total_demand:
+                        rec.processing_status = 'full'
+                    elif total_transferred == 0.0:
+                        rec.processing_status = 'pending'
+                    else:
+                        rec.processing_status = 'partial'
             else:
-                rec.processing_status = 'partial'
+                pickings = self.env['stock.picking'].sudo().search(
+                    [('sales_requisition_id', '=', rec.id)] if rec.id else [])
+                if pickings:
+                    if all(picking.state in ['done', 'src_confirm', 'dst_confirm']  for picking in pickings):
+                        rec.processing_status = 'full'
+                    elif any (picking.state in ['done', 'src_confirm', 'dst_confirm'] for picking in pickings):
+                        rec.processing_status = 'partial'
+                    else:
+                        rec.processing_status = 'pending'
+                else:
+                    rec.processing_status = 'pending'
+
 
     @api.model
     def default_get(self, fields):
