@@ -17,7 +17,7 @@ class JSSInheritAISP(models.Model):
 
     def _compute_eligible_for_jss(self):
         for rec in self:
-            rec.eligible_for_jss = False
+            # rec.eligible_for_jss = False
             rec.total_jss_by_aisp = 0
             rec.total_jss_by_brac = 0
             if not rec.is_aisp:
