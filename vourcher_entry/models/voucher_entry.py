@@ -21,7 +21,9 @@ class VoucherEntry(models.Model):
 
     voucher_type = fields.Selection(VOUCHER_TYPES, string="Voucher Type", required=True)
     name = fields.Char(string='Reference', required=True, copy=False, readonly=True, default='/')
-    account_analytic_id = fields.Many2one("account.analytic.account", string='Cost Center', tracking=True)
+    bull_station_id = fields.Many2one("bull.station", string='Bull Station', tracking=True)
+    account_analytic_id = fields.Many2one("account.analytic.account", related="bull_station_id.analytic_account_id",
+                                          string='Cost Center', tracking=True)
     date = fields.Date(string="Date", default=fields.Date.context_today, tracking=True)
     amount = fields.Float(string="Amount", tracking=True, compute='_compute_total_amount',
                           store=True, )
