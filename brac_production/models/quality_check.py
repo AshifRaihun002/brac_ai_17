@@ -123,11 +123,16 @@ class QualityCheck(models.Model):
                 'filling_sealing_printing_final_qty': self.fsp_final_qty
             })
         if self.qc_type == 'motility_qc':
-            self.production_id.sudo().write({
-                'state': 'processing_unit_mi',
-                'final_qc_qty': self.straw_stored_qty,
-                'product_qty': self.straw_stored_qty
-            })
+            if self.animal_id.animal_type == 'bull' and self.qc_motility_qty < 50:
+                raise UserError(_("Motility % should be greater than 50% and Intensity should be selected"))
+            elif self.animal_id.animal_type == 'buck' and self.qc_motility_qty < 40:
+                raise UserError(_("Motility % should be greater than 40% and Intensity should be selected"))
+            else:
+                self.production_id.sudo().write({
+                    'state': 'processing_unit_mi',
+                    'final_qc_qty': self.straw_stored_qty,
+                    'product_qty': self.straw_stored_qty
+                })
         if self.qc_type == 'post_thaw_motility':
             if self.picking_id:
                 self._move_post_thaw_loss_to_stock()
