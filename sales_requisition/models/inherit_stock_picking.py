@@ -120,16 +120,18 @@ class StockPicking(models.Model):
                     for line in lines:
                         lot_ids = product_lot_map.get(line.product_id.id, [])
                         for lot_id in lot_ids:
-                            picking_lines.append((0, 0, {
-                                'lot_id': lot_id,
-                                'product_id': line.product_id.id,
-                                # 'product_uom_qty': line.demand_quantity,
-                                'quantity': line.demand_quantity,
-                                'product_uom_id': line.product_uom_id.id,
-                                'location_id': rec.transfer_id.delivery_agent_location_id.id,
-                                'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
-                                'requisition_line_id': line.semen_requisition_line_id.id
-                            }))
+                            for move_line in rec.move_line_ids:
+                                if move_line.lot_id.id == lot_id and move_line.product_id.id == line.product_id.id:
+                                    picking_lines.append((0, 0, {
+                                        'lot_id': lot_id,
+                                        'product_id': line.product_id.id,
+                                        # 'product_uom_qty': line.demand_quantity,
+                                        'quantity': move_line.quantity,
+                                        'product_uom_id': line.product_uom_id.id,
+                                        'location_id': rec.transfer_id.delivery_agent_location_id.id,
+                                        'location_dest_id': line.asc_id.warehouse_id.lot_stock_id.id,
+                                        'requisition_line_id': line.semen_requisition_line_id.id
+                                    }))
 
                     # Create the picking record
                     picking_vals = {
