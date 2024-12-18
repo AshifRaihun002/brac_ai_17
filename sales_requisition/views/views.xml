@@ -212,8 +212,9 @@
                            decoration-info="processing_status == 'partial'"
                            decoration-warning="processing_status == 'pending'"/>
                     <field name="distribution_status" optional="hide" widget="badge"
-                           decoration-success="distribution_status == 'generated'"
-                           decoration-info="distribution_status == 'pending'"/>
+                           decoration-success="distribution_status == 'full'"
+                           decoration-info="distribution_status == 'pending'"
+                           decoration-warning="distribution_status == 'partial'"/>
                     <field name="approval_stage_id"/>
                     <field name="final_approval_time" optional="hide"/>
                 </tree>
