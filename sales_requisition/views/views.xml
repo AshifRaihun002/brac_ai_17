@@ -49,6 +49,16 @@
                                     <span class="o_stat_text">Distribution</span>
                                 </div>
                             </button>
+
+                            <button name="action_view_transfer_distribution" type="object" class="oe_stat_button"
+                                    icon="fa-gift" invisible="transfer_distribution_count == 0">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value">
+                                        <field name="transfer_distribution_count"/>
+                                    </span>
+                                    <span class="o_stat_text">Distribution</span>
+                                </div>
+                            </button>
                         </div>
                         <group>
                             <group>
