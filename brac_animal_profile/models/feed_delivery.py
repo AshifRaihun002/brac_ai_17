@@ -1,5 +1,8 @@
+from email.policy import default
+
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.service.server import server
 
 
 class FeedDelivery(models.Model):
@@ -104,57 +107,103 @@ class FeedDelivery(models.Model):
         self.picking_id = picking.id
         self.sudo().write({'is_delivered': True,
                            'state': 'delivered'})
+
+        for line in self.feed_delivery_line_ids:
+            moves = self.env['stock.move'].sudo().search([('feed_delivery_line_id', '=', line.id)])
+            for move in moves:
+                line.stock_move_id = move.id
+
         self.action_post_journal_entry()
 
     def action_post_journal_entry(self):
-        self.ensure_one()
-        if not self.is_delivered:
-            raise UserError(_("Feed must be delivered before posting journal entries!"))
+        account_moves = self.env['account.move'].sudo().search([
+            ("stock_move_id", "in", self.mapped("feed_delivery_line_ids.stock_move_id").ids),
+            ("state", "=", "posted"),
+        ])
 
-        for line in self.feed_delivery_line_ids:
-            product = line.product_id
-            product_category = product.categ_id
+        for feed_delivery_line in self.feed_delivery_line_ids:
+            # Filter account.move related to the stock_move_id of this line
+            account_move = account_moves.filtered(lambda m: m.stock_move_id == feed_delivery_line.stock_move_id)
+            if account_move:
+                # Copy the account move to create a new journal entry
+                new_move = account_move.copy({
+                    "name": "/",
+                    "date": fields.Date.context_today(self),
+                    "ref": self.name,
+                    "feed_delivery_id": self.id,
+                })
 
-            # Check product and category constraints
-            if (
-                    product.type == 'product'  # Storable
-                    and product.standard_price > 0  # Cost Price > 0
-                    and product_category.property_cost_method == 'average'  # Cost Method = AVCO
-                    and product_category.property_valuation == 'real_time'  # Valuation = Automated
-            ):
-                amount = product.standard_price * line.quantity  # Cost Price * Quantity
-                accounts_data = product.product_tmpl_id.get_product_accounts()
-                account = accounts_data['stock_output']
-                expense_account = product.property_account_expense_id or product.categ_id.property_account_expense_categ_id
+                # Update accounts for the new move
+                credit_acc = account_move.line_ids.filtered(lambda line: line.debit > 0).account_id
 
-                # Create Journal Entry
-                journal_entry_vals = {
-                    'date': fields.Date.context_today(self),
-                    'ref': f"{self.name} - {product.name}",
-                    'company_id': self.env.company.id,
-                    'journal_id': self.env['account.journal'].sudo().search(
-                        [('code', '=', 'STJ'), ('company_id', '=', self.env.company.id), ('type', '=', 'general')],
-                        limit=1).id,
-                    'line_ids': [
-                        (0, 0, {
-                            'account_id': expense_account.id,
-                            'name': f"Inventory Adjustment for {self.name} - {product.name}",
-                            'debit': amount,
-                            'credit': 0.0,
-                            'analytic_distribution': {self.bull_station_id.analytic_account_id.id: 100}
-                        }),
-                        (0, 0, {
-                            'account_id': account.id,
-                            'name': f"Inventory Adjustment for {self.name} - {product.name}",
-                            'debit': 0.0,
-                            'credit': amount,
-                            'analytic_distribution': {self.bull_station_id.analytic_account_id.id: 100}
-                        }),
-                    ],
-                }
+                for line in new_move.line_ids:
+                    if line.credit > 0:
+                        line.account_id = credit_acc.id
+                        line.analytic_distribution = {self.bull_station_id.analytic_account_id.id: 100}
+                    else:
+                        product = feed_delivery_line.product_id
+                        expense_account = product.property_account_expense_id or \
+                                          product.categ_id.property_account_expense_categ_id
+                        line.account_id = expense_account.id
+                        line.analytic_distribution = {self.bull_station_id.analytic_account_id.id: 100}
 
-                move = self.env['account.move'].sudo().create(journal_entry_vals)
-                move.action_post()  # Post the journal entry
+                # Assign the newly created move to the corresponding feed delivery line
+                feed_delivery_line.account_move_id = new_move.id
+                new_move.action_post()
+
+    # def action_post_journal_entry(self):
+    #     self.ensure_one()
+    #     if not self.is_delivered:
+    #         raise UserError(_("Feed must be delivered before posting journal entries!"))
+    #
+    #     for line in self.feed_delivery_line_ids:
+    #         product = line.product_id
+    #         product_category = product.categ_id
+    #
+    #         # Check product and category constraints
+    #         if (
+    #                 product.type == 'product'  # Storable
+    #                 and product.standard_price > 0  # Cost Price > 0
+    #                 and product_category.property_cost_method == 'average'  # Cost Method = AVCO
+    #                 and product_category.property_valuation == 'real_time'  # Valuation = Automated
+    #         ):
+    #             amount = product.standard_price * line.quantity  # Cost Price * Quantity
+    #             accounts_data = product.product_tmpl_id.get_product_accounts()
+    #             location = self.env['stock.location'].sudo().search([('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+    #             if location.valuation_in_account_id:
+    #                 account = location.valuation_in_account_id
+    #             else:
+    #                 account = accounts_data['stock_output']
+    #             expense_account = product.property_account_expense_id or product.categ_id.property_account_expense_categ_id
+    #
+    #             # Create Journal Entry
+    #             journal_entry_vals = {
+    #                 'date': fields.Date.context_today(self),
+    #                 'ref': f"{self.name} - {product.name}",
+    #                 'company_id': self.env.company.id,
+    #                 'journal_id': self.env['account.journal'].sudo().search(
+    #                     [('code', '=', 'STJ'), ('company_id', '=', self.env.company.id), ('type', '=', 'general')],
+    #                     limit=1).id,
+    #                 'line_ids': [
+    #                     (0, 0, {
+    #                         'account_id': expense_account.id,
+    #                         'name': f"Inventory Adjustment for {self.name} - {product.name}",
+    #                         'debit': amount,
+    #                         'credit': 0.0,
+    #                         'analytic_distribution': {self.bull_station_id.analytic_account_id.id: 100}
+    #                     }),
+    #                     (0, 0, {
+    #                         'account_id': account.id,
+    #                         'name': f"Inventory Adjustment for {self.name} - {product.name}",
+    #                         'debit': 0.0,
+    #                         'credit': amount,
+    #                         'analytic_distribution': {self.bull_station_id.analytic_account_id.id: 100}
+    #                     }),
+    #                 ],
+    #             }
+    #
+    #             move = self.env['account.move'].sudo().create(journal_entry_vals)
+    #             move.action_post()  # Post the journal entry
 
 
 class FeedDeliveryLine(models.Model):
@@ -173,3 +222,13 @@ class FeedDeliveryLine(models.Model):
     product_id = fields.Many2one('product.product', string="Product", required=True, help="Feed you want to Delivery")
     quantity = fields.Float(string="Quantity", required=True, help="Quantity of the Feed")
     uom_id = fields.Many2one('uom.uom', string="UoM", required=True, help="UoM of the Feed")
+    stock_move_id = fields.Many2one('stock.move', string="Stock Move")
+    account_move_id = fields.Many2one('account.move', string="Account Move")
+    cost = fields.Monetary(related='account_move_id.amount_total', string="Cost", help="Cost of the Feed")
+    currency_id = fields.Many2one('res.currency', string="Currency")
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    feed_delivery_id = fields.Many2one('feed.delivery', string="Feed Delivery Ref")

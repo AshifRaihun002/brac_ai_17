@@ -16,10 +16,10 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.14',
+    'version': '17.0.0.15',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'stock_landed_costs','mrp_account', 'brac_account', ],
+    'depends': ['base', 'stock_landed_costs','mrp_account', 'brac_account', 'stock_landed_costs_analytic'],
 
     # always loaded
     'data': [

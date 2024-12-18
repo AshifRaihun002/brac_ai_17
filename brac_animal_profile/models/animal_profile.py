@@ -11,6 +11,7 @@ class AnimalProfile(models.Model):
     _rec_names_search = ['animal_name', 'name', 'bs_animal_id']
 
     name = fields.Char(string="Animal ID", default='New', required=True, copy=False)
+    animal_image = fields.Binary(string="Image", help="Upload a file, document, or picture")
     bs_animal_id = fields.Char(string='Bull Station ID', tracking=True, help='ID of the Animal at Bull Station')
     state = fields.Selection([('quarantine', 'Quarantine'),
                               ('rearing', 'Rearing'),
@@ -43,9 +44,9 @@ class AnimalProfile(models.Model):
     sire_breed_id = fields.Many2one('animal.breed', string="Sire Breed", tracking=True, help="Breed of the Sire")
     sire_blood_percentage_id = fields.Many2one('blood.percentage', string="Genotype / Blood Level",
                                                help="Blood Percentage of the Sire", tracking=True)
-    sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Sire Sou',
+    sire_source = fields.Selection([('ex_situ', 'Ex-Situ'), ('in_situ', 'In-Situ')], string='Sire Source',
                                    tracking=True)
-    sire_source_txt = fields.Text(string='Sire Source', tracking=True)
+    sire_source_txt = fields.Text(string='Sire Source Reference', tracking=True)
     sire_coat_color = fields.Char(string='Sire Coat Color', tracking=True)
     sire_tpi = fields.Char(string='Sire TPI', tracking=True)
     sire_pta_milk = fields.Char(string='Sire PTA Milk', tracking=True)
@@ -178,6 +179,7 @@ class AnimalProfile(models.Model):
                                         help="Purchase Order of the Animal")
     purchase_date = fields.Date(string="Purchase Date", help="Purchase Date of the Animal",
                                 compute="_compute_purchase_date")
+    manual_purchase_date = fields.Date(string="Historical Purchase Date", help="Manual Purchase Date of the Animal")
     quarantine_start_date = fields.Date(string="Quarantine Start Date", help="Quarantine Start Date of the Animal",
                                         tracking=True)
     quarantine_end_date = fields.Date(string="Quarantine End Date", help="Quarantine End Date of the Animal",
@@ -467,7 +469,7 @@ class AnimalProfile(models.Model):
     def button_mark_bull(self):
         for record in self:
             # Ensure this action is only applicable to calves
-            if record.animal_type != 'calf':
+            if record.animal_type not in ('calf_male', 'calf_female', 'calf'):
                 raise UserError(_('This action is only applicable to calves.'))
             if not record.breed_id:
                 raise UserError(_('Please select Breed.'))

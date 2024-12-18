@@ -29,7 +29,7 @@
                             <field name="region_id" domain="region_domain" options="{'no_create': True}"  readonly="not can_edit_all"/>
                             <field name="rsm_id"  readonly="not can_edit_all"/>
                             <field name="district_ids" domain="[('region_id', '=', region_id)]" widget="many2many_tags"
-                                   options="{'no_create': True}"  readonly="not can_edit_all"/>
+                                   options="{'no_create': True}"  readonly="not can_edit_all" required="1"/>
                             <field name="thana_ids" domain="[('district_id', 'in', district_ids)]"
                                    widget="many2many_tags" options="{'no_create': True}"  readonly="not can_edit_all"/>
                             <field name="number_of_thana" readonly="1"/>

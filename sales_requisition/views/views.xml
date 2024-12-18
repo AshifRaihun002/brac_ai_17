@@ -105,6 +105,7 @@
 
                                 <field name="transfer_status"/>
                                 <field name="processing_status"/>
+                                <field name="distribution_status"/>
                                 <field name="is_fully_ordered" invisible="type != 'material_saleable'" />
                             </group>
                         </group>
@@ -200,6 +201,9 @@
                            decoration-success="processing_status == 'full'"
                            decoration-info="processing_status == 'partial'"
                            decoration-warning="processing_status == 'pending'"/>
+                    <field name="distribution_status" optional="hide" widget="badge"
+                           decoration-success="distribution_status == 'generated'"
+                           decoration-info="distribution_status == 'pending'"/>
                     <field name="approval_stage_id"/>
                     <field name="final_approval_time" optional="hide"/>
                 </tree>

@@ -32,7 +32,7 @@
                 <field name="breed_domain_ids" invisible="1"/>
                 <field name="animal_domain_ids" invisible="1"/>
                 <field name="production_type" readonly="state == 'done'" widget="radio"/>
-                <field name="bull_station_id" options="{'no_create': True}" readonly="state == 'done'"/>
+                <field name="bull_station_id" options="{'no_create': True}" readonly="state == 'done'" required="1"/>
                 <field name="planning_id" groups="brac_production.group_brac_production_user" readonly="state == 'done'"
                        invisible="production_type != 'semen_straw'"
                        domain="[('bull_station_id', '=', bull_station_id)]" options="{'no_create': True}"/>
@@ -80,22 +80,22 @@
                       groups="brac_production.group_processing_unit_user">
                     <group>
                         <group>
-                            <field name="first_ejaculation_qty"
+                            <field name="first_ejaculation_qty" required="state == 'confirmed' and production_type == 'semen_straw'"
                                    groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"
                                    readonly="state != 'confirmed'" invisible="production_type != 'semen_straw'"/>
                             <field name="processing_unit_expected_straw_qty"
                                    groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
-                            <field name="diluter_added" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
-                            <field name="semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
+                            <field name="diluter_added" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'" required="state == 'confirmed' and production_type == 'semen_straw'"/>
+                            <field name="semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'" required="state == 'confirmed' and production_type == 'semen_straw'"/>
                             <field name="number_of_straw_printed" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"
                                    invisible="first_ejaculation_status != 'done'"/>
                         </group>
                         <group>
-                            <field name="raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
-                            <field name="raw_semen_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
-                            <field name="after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
-                            <field name="after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
-                            <field name="concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'"/>
+                            <field name="raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'" required="state == 'confirmed' and production_type == 'semen_straw'"/>
+                            <field name="raw_semen_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'" required="state == 'confirmed' and production_type == 'semen_straw'"/>
+                            <field name="after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'" required="state == 'confirmed' and production_type == 'semen_straw'"/>
+                            <field name="after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'" required="state == 'confirmed' and production_type == 'semen_straw'"/>
+                            <field name="concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state != 'confirmed'" required="state == 'confirmed' and production_type == 'semen_straw'"/>
                             <field name="first_ejaculation_status" groups="brac_production.group_processing_unit_user" readonly="1" force_save="1"/>
 <!--                            <field name="progressive_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>-->
                         </group>
@@ -107,27 +107,43 @@
                       groups="brac_production.group_processing_unit_user">
                     <group>
                         <group>
-                            <field name="second_ejaculation_qty"
+                            <field name="second_ejaculation_qty" required="state == 'semen_collection_one' and production_type == 'semen_straw'"
                                    groups="brac_production.group_brac_production_user,brac_production.group_processing_unit_user"
                                    readonly="state != 'semen_collection_one'" invisible="production_type != 'semen_straw'"/>
                             <field name="processing_unit_expected_straw_qty_two"
                                    groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
-                            <field name="second_diluter_added" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
-                            <field name="second_semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
+                            <field name="second_diluter_added" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'" required="state == 'semen_collection_one' and production_type == 'semen_straw'"/>
+                            <field name="second_semen_diluter_qty" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'" required="state == 'semen_collection_one' and production_type == 'semen_straw'"/>
                             <field name="second_number_of_straw_printed" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"
                                    invisible="second_ejaculation_status != 'done'"/>
                         </group>
                         <group>
-                            <field name="second_raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
-                            <field name="second_raw_semen_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
-                            <field name="second_after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
-                            <field name="second_after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
-                            <field name="second_concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'"/>
+                            <field name="second_raw_semen_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'" required="state == 'semen_collection_one' and production_type == 'semen_straw'"/>
+                            <field name="second_raw_semen_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'" required="state == 'semen_collection_one' and production_type == 'semen_straw'"/>
+                            <field name="second_after_dilution_motility" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'" required="state == 'semen_collection_one' and production_type == 'semen_straw'"/>
+                            <field name="second_after_dilution_intensity" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'" required="state == 'semen_collection_one' and production_type == 'semen_straw'"/>
+                            <field name="second_concentration_raw_semen" groups="brac_production.group_processing_unit_user" readonly="state != 'semen_collection_one'" required="state == 'semen_collection_one' and production_type == 'semen_straw'"/>
                             <field name="second_ejaculation_status" groups="brac_production.group_processing_unit_user" readonly="1" force_save="1"/>
 <!--                            <field name="progressive_motility" groups="brac_production.group_processing_unit_user" readonly="state == 'done'"/>-->
                         </group>one
                     </group>
                 </page>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='product_uom_qty'][1]" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='product_uom_qty'][2]" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='quantity']" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
+
+             <xpath expr="//sheet/notebook/page[@name='components']/field[@name='move_raw_ids']/tree/field[@name='product_qty']" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
             </xpath>
         </field>
     </record>
@@ -148,6 +164,32 @@
             <button name="button_quality_alert" position="attributes">
                 <attribute name="invisible">1</attribute>
             </button>
+        </field>
+    </record>
+
+    <record id="inherit_uom_rounding_view" model="ir.ui.view">
+        <field name="name">inherit.uom.rounding.view</field>
+        <field name="model">uom.category</field>
+        <field name="inherit_id" ref="uom.product_uom_categ_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/notebook/page/field[@name='uom_ids']/tree/field[@name='rounding']" position="attributes">
+                <attribute name="digits">[16, 10]</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="inherit_mrp_production_list_view_brac" model="ir.ui.view">
+        <field name="name">inherit.mrp.production.list.view.brac</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="bull_station_id"/>
+            </field>
+
+            <field name="activity_ids" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
         </field>
     </record>
 </odoo>

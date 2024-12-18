@@ -5,7 +5,7 @@
         <field name="model">milk.production.line</field>
         <field name="arch" type="xml">
             <tree editable="bottom">
-                <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}" domain="[('animal_type', '=', 'bull_mother')]"/>
+                <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}" domain="[('animal_type', 'in', ('bull_mother','cow','heifer'))]"/>
                 <field name="date"/>
                 <field name="period"/>
                 <field name="quantity"/>
