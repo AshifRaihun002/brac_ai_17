@@ -273,6 +273,30 @@ class SalesRequisition(models.Model):
     distribution_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Distributed'), ('full', 'Fully Distributed')],
                                            string='Distribution Status', compute='_compute_distribution_status',
                                            default='pending')
+    transfer_distribution_count = fields.Integer(string="Distribution Count", compute="_compute_transfer_distribution")
+
+    @api.depends('requisition_line_ids.transfer_distribution_line_ids')
+    def _compute_transfer_distribution(self):
+        for requisition in self:
+            all_transfer_lines = requisition.requisition_line_ids.mapped('transfer_distribution_line_ids')
+            requisition.transfer_distribution_count = len(all_transfer_lines.mapped('transfer_id'))
+
+    def action_view_transfer_distribution(self):
+        self.ensure_one()  # Ensure the method is called for a single record
+        # Fetch all transfer IDs from transfer_distribution_line_ids
+        transfer_ids = self.requisition_line_ids.mapped('transfer_distribution_line_ids.transfer_id')
+
+        # Prepare the action to display transfer records
+        action = {
+            'name': _('Transfer Distributions'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'transfer.distribution',  # Replace with the actual model name for transfer
+            'view_mode': 'tree,form',
+            'domain': [('id', 'in', transfer_ids.ids)],
+            'context': dict(self._context, create=False),
+        }
+        return action
+
 
     @api.depends('requisition_line_ids.distribution_qty')
     def _compute_distribution_status(self):
