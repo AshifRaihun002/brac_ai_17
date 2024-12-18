@@ -71,7 +71,7 @@
                                        invisible="type in ('semen_requisition', 'material_non_saleable')" readonly="1"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
                                        widget="selection_badge" required="1" readonly="1"/>
-                                <field name="asc_id" required="sales_requisition_type == 'asc'"
+                                <field name="asc_id" required="type == 'semen_requisition' or sales_requisition_type == 'asc'"
                                        readonly="is_approved == True or state == 'canceled'"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        options="{'no_create_edit': True, 'no_create':True}"/>
