@@ -109,7 +109,10 @@ class TransferDistributionLine(models.Model):
                     if line.product_id == rec.product_id:
                         transfer_quantity += line.quantity  # Add the quantity transferred for this product
 
-            rec.transfer_quantity = transfer_quantity
+            if rec.transfer_id.type == 'semen_distribution':
+                rec.transfer_quantity = transfer_quantity
+            else:
+                rec.transfer_quantity = rec.demand_quantity
 
     @api.constrains('demand_quantity')
     def _check_demand_quantity(self):
@@ -200,8 +203,11 @@ class TransferDistribution(models.Model):
     @api.depends('distribution_line_ids.demand_quantity', 'distribution_line_ids.transfer_quantity')
     def _compute_distribution_status(self):
         for rec in self:
-            if all(line.demand_quantity == line.transfer_quantity for line in rec.distribution_line_ids):
-                rec.distribution_status = 'distributed'
+            if rec.distribution_line_ids:
+                if all(line.demand_quantity == line.transfer_quantity for line in rec.distribution_line_ids):
+                    rec.distribution_status = 'distributed'
+                else:
+                    rec.distribution_status = 'pending'
             else:
                 rec.distribution_status = 'pending'
 

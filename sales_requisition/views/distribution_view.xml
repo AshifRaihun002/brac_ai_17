@@ -48,7 +48,8 @@
                                 <field name="semen_distribution_type"
                                        invisible="type != 'semen_distribution'" readonly="1"/>
                                 <field name="delivery_agent_id" options="{'no_create':True}" readonly="state in ('confirm' , 'cancel')"
-                                       invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
+                                       invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"
+                                       required="type == 'semen_distribution' and semen_distribution_type == 'to_da'" force_save="1"/>
                                 <field name="delivery_agent_location_id"
                                        invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
                             </group>
@@ -56,7 +57,8 @@
                                 <field name="is_warehouse_readonly" invisible="1"/>
                                 <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True} "
                                        invisible="type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"
-                                       readonly="state in ('confirm' , 'cancel')"/>
+                                       required="type == 'semen_distribution' and semen_distribution_type == 'to_da'"
+                                       readonly="state in ('confirm' , 'cancel')" force_save="1"/>
                                 <field name="bull_warehouse_id" options="{'no_create_edit': True, 'no_create':True} "
                                        readonly="is_warehouse_readonly == True" force_save="1" invisible="ln2_distribution_type == 'asc_to_aisp'"/>
                                 <field name="asc_id"
