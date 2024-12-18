@@ -1,9 +1,10 @@
 import re
 from markupsafe import Markup
+from datetime import date, datetime, timedelta
 
 from odoo import api, fields, models, SUPERUSER_ID, _
 from odoo.exceptions import ValidationError, UserError
-from datetime import date, datetime, timedelta
+from odoo.tools.float_utils import float_compare
 
 from ..utils import utils
 
@@ -687,7 +688,16 @@ class PurchaseOrderLine(models.Model):
         for rec in self:
             if not rec.requisition_line_id:
                 continue
-            if rec.price_unit > rec.requisition_line_id.price_unit:
+
+            po_unit_price = rec.price_unit
+            req_unit_price = rec.requisition_line_id.price_unit
+
+            # if rec.price_unit > rec.requisition_line_id.price_unit:
+
+            # compare po_unit_price and req_unit_price if po_unit_price > req_unit_price
+            compare_value = float_compare(po_unit_price, req_unit_price, precision_digits=2)
+            # if rec.requisition_line_id and utils.compare_po_and_req_unit_price(po_unit_price, req_unit_price):
+            if compare_value == 1:
                 raise ValidationError(_(
                     'Po Unit price can not be bigger than Requisition unit price. Reference: {}'.format(
                         rec.product_id.display_name))
