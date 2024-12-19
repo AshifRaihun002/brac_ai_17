@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from importlib.metadata import distribution
 
+from openpyxl.styles.builtins import total
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 
@@ -298,12 +300,14 @@ class SalesRequisition(models.Model):
         return action
 
 
-    @api.depends('requisition_line_ids.distribution_qty')
+    @api.depends('requisition_line_ids.distribution_qty', 'requisition_line_ids.product_qty')
     def _compute_distribution_status(self):
         for rec in self:
-            if all(line.distribution_qty == line.product_qty for line in rec.requisition_line_ids):
+            total_distributed = sum(line.distribution_qty for line in rec.requisition_line_ids)
+            total_demand = sum(line.product_qty for line in rec.requisition_line_ids)
+            if total_distributed == total_demand:
                 rec.distribution_status = 'full'
-            elif any(line.distribution_qty == 0 for line in rec.requisition_line_ids):
+            elif total_distributed == 0:
                 rec.distribution_status = 'pending'
             else:
                 rec.distribution_status = 'partial'
