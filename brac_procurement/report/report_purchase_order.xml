@@ -216,41 +216,58 @@
                         </div>
                     </div>
                     <div class="row pb-2">
-                        <div class="col-7">
-                            <h5>
-                                <t t-if="doc.company_person_id.sudo().digitized_signature">
-                                    <img t-att-src="image_data_uri(doc.company_person_id.sudo().digitized_signature)"
-                                         style="max-height: 2cm; max-width: 6cm"/>
-                                </t>
-                            </h5>
-                            <h5>
-                                <t t-esc="doc.company_person_id.name"/>
-                            </h5>
-                            <h5>
-                                <t t-esc="doc.company_person_id.job_title"/>
-                            </h5>
-                            <h5>
-                                <t t-esc="doc.company_person_id.mobile_phone"/>
-                            </h5>
-                        </div>
-                        <div class="col-5">
-                            <div>
-                                <h5>
-                                    <t t-if="doc.company_person_id.parent_id.digitized_signature">
-                                        <img t-att-src="image_data_uri(doc.company_person_id.parent_id.digitized_signature)"
+<!--                        <div class="col-7">-->
+<!--                            <h5>-->
+<!--                                <t t-if="doc.company_person_id.sudo().digitized_signature">-->
+<!--                                    <img t-att-src="image_data_uri(doc.company_person_id.sudo().digitized_signature)"-->
+<!--                                         style="max-height: 2cm; max-width: 6cm"/>-->
+<!--                                </t>-->
+<!--                            </h5>-->
+<!--                            <h5>-->
+<!--                                <t t-esc="doc.company_person_id.name"/>-->
+<!--                            </h5>-->
+<!--                            <h5>-->
+<!--                                <t t-esc="doc.company_person_id.job_title"/>-->
+<!--                            </h5>-->
+<!--                            <h5>-->
+<!--                                <t t-esc="doc.company_person_id.mobile_phone"/>-->
+<!--                            </h5>-->
+<!--                        </div>-->
+<!--                        <div class="col-5">-->
+<!--                            <div>-->
+<!--                                <h5>-->
+<!--                                    <t t-if="doc.company_person_id.parent_id.digitized_signature">-->
+<!--                                        <img t-att-src="image_data_uri(doc.company_person_id.parent_id.digitized_signature)"-->
+<!--                                             style="max-height: 2cm; max-width: 6cm"/>-->
+<!--                                    </t>-->
+<!--                                </h5>-->
+<!--                                <h5>-->
+<!--                                    <t t-esc="doc.company_person_id.parent_id.name"/>-->
+<!--                                </h5>-->
+<!--                                <h5>-->
+<!--                                    <t t-esc="doc.company_person_id.parent_id.job_title"/>-->
+<!--                                </h5>-->
+<!--                                <h5>-->
+<!--                                    <t t-esc="doc.company_person_id.parent_id.mobile_phone"/>-->
+<!--                                </h5>-->
+<!--                            </div>-->
+<!--                        </div>-->
+                        <div class="row pt-1">
+                            <t t-foreach="doc.terms_and_condition_id.assign_employee_ids" t-as="assign_person">
+                                <div class="col-6 pt-5">
+                                    <t t-if="assign_person.digitized_signature">
+                                        <img t-att-src="image_data_uri(assign_person.digitized_signature)"
                                              style="max-height: 2cm; max-width: 6cm"/>
                                     </t>
-                                </h5>
-                                <h5>
-                                    <t t-esc="doc.company_person_id.parent_id.name"/>
-                                </h5>
-                                <h5>
-                                    <t t-esc="doc.company_person_id.parent_id.job_title"/>
-                                </h5>
-                                <h5>
-                                    <t t-esc="doc.company_person_id.parent_id.mobile_phone"/>
-                                </h5>
-                            </div>
+                                    <div style="border-bottom: 2px dotted black; width:200px;"></div>
+                                    <u>
+                                        <h6 class="mt-2">
+                                            <t t-esc="assign_person.name" class="text-uppercase"/>
+                                        </h6>
+                                    </u>
+                                    <t t-esc="assign_person.job_id.name"/>
+                                </div>
+                            </t>
                         </div>
                     </div>
                 </t>

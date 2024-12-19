@@ -73,6 +73,7 @@
                     <group>
                         <field name="name"/>
                         <field name="company_id" widget="company"/>
+                        <field name="assign_employee_ids" widget="many2many_tags"/>
                         <field name="purchase_terms_condition" widget="html"/>
                     </group>
                 </sheet>
