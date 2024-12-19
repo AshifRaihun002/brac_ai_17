@@ -88,7 +88,12 @@ class MaterialConsumption(models.Model):
             ):
                 amount = product.standard_price * line.quantity  # Cost Price * Quantity
                 accounts_data = product.product_tmpl_id.get_product_accounts()
-                account = accounts_data['stock_output']
+                location = self.env['stock.location'].sudo().search(
+                    [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+                if location.valuation_in_account_id:
+                    account = location.valuation_in_account_id
+                else:
+                    account = accounts_data['stock_output']
                 expense_account = product.property_account_expense_id or product.categ_id.property_account_expense_categ_id
 
                 # Create Journal Entry

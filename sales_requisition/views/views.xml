@@ -49,6 +49,16 @@
                                     <span class="o_stat_text">Distribution</span>
                                 </div>
                             </button>
+
+                            <button name="action_view_transfer_distribution" type="object" class="oe_stat_button"
+                                    icon="fa-gift" invisible="transfer_distribution_count == 0">
+                                <div class="o_field_widget o_stat_info">
+                                    <span class="o_stat_value">
+                                        <field name="transfer_distribution_count"/>
+                                    </span>
+                                    <span class="o_stat_text">Distribution</span>
+                                </div>
+                            </button>
                         </div>
                         <group>
                             <group>
@@ -61,7 +71,7 @@
                                        invisible="type in ('semen_requisition', 'material_non_saleable')" readonly="1"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
                                        widget="selection_badge" required="1" readonly="1"/>
-                                <field name="asc_id" required="sales_requisition_type == 'asc'"
+                                <field name="asc_id" required="type == 'semen_requisition' or sales_requisition_type == 'asc'"
                                        readonly="is_approved == True or state == 'canceled'"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        options="{'no_create_edit': True, 'no_create':True}"/>
@@ -105,6 +115,7 @@
 
                                 <field name="transfer_status"/>
                                 <field name="processing_status"/>
+                                <field name="distribution_status"/>
                                 <field name="is_fully_ordered" invisible="type != 'material_saleable'" />
                             </group>
                         </group>
@@ -200,6 +211,10 @@
                            decoration-success="processing_status == 'full'"
                            decoration-info="processing_status == 'partial'"
                            decoration-warning="processing_status == 'pending'"/>
+                    <field name="distribution_status" optional="hide" widget="badge"
+                           decoration-success="distribution_status == 'full'"
+                           decoration-info="distribution_status == 'pending'"
+                           decoration-warning="distribution_status == 'partial'"/>
                     <field name="approval_stage_id"/>
                     <field name="final_approval_time" optional="hide"/>
                 </tree>

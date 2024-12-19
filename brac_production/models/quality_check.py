@@ -91,15 +91,13 @@ class QualityCheck(models.Model):
                         'product_uom_id': rec.product_id.uom_id.id,
                         'quantity': rec.post_thaw_total_loss,
                         'location_id': rec.picking_id.location_id.id,
-                        'location_dest_id': self.env['stock.location'].sudo().search(
-                            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+                        'location_dest_id': rec.picking_id.location_id.warehouse_id.wh_dmg_loc_id.id,
                         'lot_id': lot_id.id,  # Assign the found lot_id here
                     })]
                     # Proceed with creating the picking and moves
                     picking_vals = {
                         'location_id': rec.picking_id.location_id.id,
-                        'location_dest_id': self.env['stock.location'].sudo().search(
-                            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+                        'location_dest_id': rec.picking_id.location_id.warehouse_id.wh_dmg_loc_id.id,
                         'picking_type_id': self.env['stock.picking.type'].sudo().search(
                             [('code', '=', 'internal'),
                              ('warehouse_id', '=', rec.picking_id.location_id.warehouse_id.id)],limit=1).id,
@@ -125,11 +123,16 @@ class QualityCheck(models.Model):
                 'filling_sealing_printing_final_qty': self.fsp_final_qty
             })
         if self.qc_type == 'motility_qc':
-            self.production_id.sudo().write({
-                'state': 'processing_unit_mi',
-                'final_qc_qty': self.straw_stored_qty,
-                'product_qty': self.straw_stored_qty
-            })
+            if self.animal_id.animal_type == 'bull' and self.qc_motility_qty < 50:
+                raise UserError(_("Motility % should be greater than 50% and Intensity should be selected"))
+            elif self.animal_id.animal_type == 'buck' and self.qc_motility_qty < 40:
+                raise UserError(_("Motility % should be greater than 40% and Intensity should be selected"))
+            else:
+                self.production_id.sudo().write({
+                    'state': 'processing_unit_mi',
+                    'final_qc_qty': self.straw_stored_qty,
+                    'product_qty': self.straw_stored_qty
+                })
         if self.qc_type == 'post_thaw_motility':
             if self.picking_id:
                 self._move_post_thaw_loss_to_stock()
