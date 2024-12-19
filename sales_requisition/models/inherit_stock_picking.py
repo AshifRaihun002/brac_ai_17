@@ -113,6 +113,8 @@ class StockPicking(models.Model):
                 for move_line in rec.move_line_ids:
                     if move_line.lot_id:
                         product_lot_map.setdefault(move_line.product_id.id, []).append(move_line.lot_id.id)
+                    else:
+                        product_lot_map.setdefault(move_line.product_id.id, []).append(None)
 
                 # Create a stock picking for each unique requisition ID
                 for requisition_id, lines in requisition_lines.items():
@@ -121,7 +123,7 @@ class StockPicking(models.Model):
                         lot_ids = product_lot_map.get(line.product_id.id, [])
                         for lot_id in lot_ids:
                             for move_line in rec.move_line_ids:
-                                if move_line.lot_id.id == lot_id and move_line.product_id.id == line.product_id.id:
+                                if (move_line.lot_id.id == lot_id or lot_id is None) and move_line.product_id.id == line.product_id.id:
                                     picking_lines.append((0, 0, {
                                         'lot_id': lot_id,
                                         'product_id': line.product_id.id,
