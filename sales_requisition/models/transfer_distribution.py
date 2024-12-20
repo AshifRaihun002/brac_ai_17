@@ -98,7 +98,7 @@ class TransferDistributionLine(models.Model):
             transfer_quantity = 0.0  # Initialize the transferred quantity for the current record
 
             # Check if the picking_id is defined
-            if rec.transfer_id.picking_id:
+            if rec.transfer_id.picking_id and rec.transfer_id.picking_id.state == 'done':
                 # Filter pickings where state == 'done'
                 picking_lines = rec.transfer_id.picking_id.move_line_ids.filtered(
                     lambda m: m.state == 'done')
@@ -372,8 +372,8 @@ class TransferDistribution(models.Model):
         if self.state != 'confirm':
             raise UserError(_("You can only generate a picking from an confirmed distribution."))
 
-        if self.picking_id:
-            raise UserError(_("Picking has already been generated for this distribution."))
+        # if self.picking_id:
+        #     raise UserError(_("Picking has already been generated for this distribution."))
 
         # if not self.bull_station_id:
         #     raise UserError(_("Please select a Bull Station to create Transfer!"))
