@@ -14,7 +14,7 @@
 
                         <button name="action_generate_picking" type="object" string="Generate Transfer"
                                 class="btn-info"
-                                invisible="state != 'confirm' or picking_id != False"/>
+                                invisible="state != 'confirm'"/>
 
                         <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state != 'draft'"/>
