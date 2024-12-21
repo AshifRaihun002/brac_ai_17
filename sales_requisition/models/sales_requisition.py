@@ -227,12 +227,12 @@ class SalesRequisition(models.Model):
                                     required=True,
                                     default='cash')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
-                              ('canceled', 'Canceled')], string='Status', readonly=True, default='draft', tracking=True)
+                              ('canceled', 'Canceled')], string='Status', readonly=True, default='draft', tracking=True, copy=False)
 
     approval_stage_id = fields.Many2one(
         'approval.line',
         string="Approval Stage",
-        readonly=False,
+        readonly=False, copy=False,
         domain="[('config_id.approval_type', '=', type), ('config_id.material_non_salable_subtype', '=', sales_requisition_type)]",
         help="Current approval stage."
     )

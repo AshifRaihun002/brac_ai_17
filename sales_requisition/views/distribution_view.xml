@@ -13,8 +13,8 @@
                                 invisible="state != 'draft'"/>
 
                         <button name="action_generate_picking" type="object" string="Generate Transfer"
-                                class="btn-info"
-                                invisible="state != 'confirm'"/>
+                                class="btn-info" confirm="Are you sure want to Transfer?"
+                                invisible="state != 'confirm' or ln2_distribution_type == 'to_asc'"/>
 
                         <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state != 'draft'"/>
@@ -97,7 +97,7 @@
                                         <!--                                        <field name="name" invisible="1"/>-->
                                         <!--                                        <field name="product_uom_qty"/>-->
                                         <field name="demand_quantity"/>
-                                        <field name="received_quantity" column_invisible="parent.ln2_distribution_type == 'to_da'"/>
+                                        <field name="received_quantity" column_invisible="parent.ln2_distribution_type == 'to_da' or parent.type == 'semen_distribution'"/>
                                         <field name="transfer_quantity" column_invisible="parent.ln2_distribution_type == 'to_asc'"/>
                                         <field name="product_uom_id"/>
                                         <field name="sales_price" column_invisible="parent.type != 'semen_distribution'"/>

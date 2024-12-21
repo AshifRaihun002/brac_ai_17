@@ -17,6 +17,7 @@ class StockPicking(models.Model):
                                                                   'src_confirm': 'cascade', 'dst_confirm': 'cascade'})
     evaporation_loss_id = fields.Many2one('evaporation.loss', string='Evaporation Loss Ref.')
     source_confirm_date = fields.Date(string='Source Confirm Date', tracking=True)
+    is_picking_readonly = fields.Boolean(string='Is Picking Readonly', default=False)
 
     def button_post_thaw_motility(self):
         quality_check_obj = self.env['quality.check']
@@ -50,6 +51,8 @@ class StockPicking(models.Model):
                 })
 
                 quality_checks.append(quality_check.id)
+
+            picking.is_picking_readonly = True
 
 
     def confirm_source(self):
@@ -197,12 +200,35 @@ class StockPicking(models.Model):
         return res
 
 
+class StockReturnPicking(models.TransientModel):
+    _inherit = 'stock.return.picking'
+
+    def create_returns(self):
+        res = super().create_returns()
+
+        active_model = self.env.context.get('active_model')
+        active_id = self.env.context.get('active_id')
+        picking = self.env[active_model].sudo().browse(active_id)
+
+        if picking.is_semen_distribution_to_da and res.get('res_id'):
+            # Identify the return picking and update the field
+            return_picking = self.env['stock.picking'].sudo().browse(res['res_id'])
+            return_picking.write({'is_semen_distribution_to_da': False,
+                                  'is_picking_readonly': False})
+
+        return res
+
+
 class StockMove(models.Model):
     _inherit = 'stock.move'
 
     requisition_line_id = fields.Many2one('sales.requisition.line')
+    semen_requisition_id = fields.Many2one('sales.requisition', related='requisition_line_id.requisition_id')
+    asc_id = fields.Many2one('misl.area.sales.center', related='semen_requisition_id.asc_id')
 
 class StockMoveLine(models.Model):
     _inherit = 'stock.move.line'
 
     requisition_line_id = fields.Many2one('sales.requisition.line')
+    semen_requisition_id = fields.Many2one('sales.requisition', related='requisition_line_id.requisition_id')
+    asc_id = fields.Many2one('misl.area.sales.center', related='semen_requisition_id.asc_id')

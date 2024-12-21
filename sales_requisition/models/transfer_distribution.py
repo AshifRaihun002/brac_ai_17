@@ -402,27 +402,28 @@ class TransferDistribution(models.Model):
 
         picking_lines = []
 
-        for line in self.distribution_line_ids:
-            if line.product_id.id not in dist_line_obj:
-                dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
-                                                     'product_id': line.product_id.id,
-                                                     'product_uom_qty': line.demand_quantity,
-                                                     'quantity': line.demand_quantity,
-                                                     'location_id': source_location.id,
-                                                     'location_dest_id': destination_location.id
-                                                     }
-            else:
-                dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
-                dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
+        # for line in self.distribution_line_ids:
+        #     if line.product_id.id not in dist_line_obj:
+        #         dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
+        #                                              'product_id': line.product_id.id,
+        #                                              'product_uom_qty': line.demand_quantity,
+        #                                              'quantity': line.demand_quantity,
+        #                                              'location_id': source_location.id,
+        #                                              'location_dest_id': destination_location.id
+        #                                              }
+        #     else:
+        #         dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
+        #         dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
 
-        for line in dist_line_obj:
+        for line in self.distribution_line_ids:
             picking_lines.append((0, 0, {
-                'name': dist_line_obj[line].get('name'),
-                'product_id': dist_line_obj[line].get('product_id'),
-                'product_uom_qty': dist_line_obj[line].get('product_uom_qty'),
-                'quantity': dist_line_obj[line].get('quantity'),
-                'location_id': dist_line_obj[line].get('location_id'),
-                'location_dest_id': dist_line_obj[line].get('location_dest_id'),
+                'name': line.product_id.name,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.demand_quantity,
+                'quantity': line.demand_quantity,
+                'location_id': source_location.id,
+                'location_dest_id':  destination_location.id,
+                'requisition_line_id': line.semen_requisition_line_id.id if line.semen_requisition_line_id else False
             }))
         # Create the picking record
         picking_vals = {
