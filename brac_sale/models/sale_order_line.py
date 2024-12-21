@@ -82,6 +82,8 @@ class BracOrder(models.Model):
 
         for quant in quants:
             warehouse_id = quant.lot_id.animal_id.bull_station_id.warehouse_id.id
+            if not warehouse_id:
+                continue
             available_qty = quant.quantity - quant.reserved_quantity
             if available_qty <= 0:
                 continue
@@ -121,6 +123,7 @@ class BracOrder(models.Model):
         product_variants = self.env['product.product'].search([
             ('product_tmpl_id', '=', line_id.product_id.product_tmpl_id.id)
         ])
+
 
         mother_warehouse = {}
 
@@ -227,7 +230,7 @@ class BracOrder(models.Model):
 
             rec._check_stock_availability()
 
-        return super().action_confirm()
+        # return super().action_confirm()
 
     def _check_stock_availability(self):
         """Checks stock availability for the sale order."""
