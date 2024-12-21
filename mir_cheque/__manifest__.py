@@ -8,7 +8,7 @@
     "author": "Farhan",
     "website": "https://www.mirinfosys.com",
     "category": "Accounting/Accounting",
-    "version": "17.0.0.5",
+    "version": "17.0.0.6",
     "depends": ["account", "account_check_printing", "vourcher_entry", "employee_iou"],
     # always loaded
     "data": [
