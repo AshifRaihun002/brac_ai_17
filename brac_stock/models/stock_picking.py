@@ -38,3 +38,15 @@ class StockPicking(models.Model):
 
         return res
 
+    def write(self, vals):
+        res = super(StockPicking, self).write(vals)
+        if 'move_ids_without_package' in vals:
+            for rec in self:
+                tracked_fields = ['product_id', 'product_uom', 'product_uom_qty', 'quantity']
+                for field in tracked_fields:
+                    if field in vals.get('move_ids_without_package', [{}])[0][2]:
+                        user_name = self.env.user.name
+                        rec.message_post(body=_("Changed field: %s by %s") % (field, user_name))
+
+        return res
+
