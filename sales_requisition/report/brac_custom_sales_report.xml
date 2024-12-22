@@ -55,15 +55,15 @@
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
                                         <t t-if="doc.report_type == 'monthly'">Monthly BRAC Sales Report</t>
-                                        <!--                                        <t t-if="doc.report_type == 'weekly'">Weekly BRAC Sales Report</t>-->
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
                                         <!--                                            [ Months: <t t-esc="m_name"/> ]-->
                                         <!--                                        </span>-->
+
+                                        <!--
                                         <span class="text-capitalize">
-                                            -
-                                            <!--                                            <t t-esc="o.date_from.strftime('%G')"/>-->
-                                        </span>
+                                            - <t t-esc="o.date_from.strftime('%G')"/>
+                                        </span> -->
                                     </h5>
                                 </div>
                             </div>
@@ -79,7 +79,6 @@
                                     </span>
                                 </div>
                             </div>
-
 
                             <div class="row mt-4">
                                 <table class="table table-bordered">
@@ -106,7 +105,7 @@
                                                         <t t-foreach="data[dt_index].get('month_data', {})" t-as="md">
                                                             <t t-if="md">
                                                                 <t t-if="md not in seen_items">
-                                                                    <th class="text-center" colspan="2">
+                                                                    <th class="text-center text-capitalize" colspan="2">
                                                                         <t t-esc="md"/>
                                                                         <t t-set="seen_items"
                                                                            t-value="seen_items + [md]"/>
