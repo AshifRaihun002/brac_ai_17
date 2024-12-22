@@ -203,28 +203,28 @@
 
                                         <!-- Row total month wise calculation -->
 
-<!--                                        <tr>-->
-<!--                                            <td class="text-end fw-bold" colspan="5">Total</td>-->
-<!--                                            <t t-set="seen_items" t-value="[]"/>-->
-<!--                                            <t t-foreach="range(0, len_month)" t-as="dt">-->
-<!--                                                <t t-if="dt &lt; len(data)">-->
-<!--                                                    <t t-if="'month_data' in data[dt]">-->
-<!--                                                        <t t-foreach="data[dt]['month_data']" t-as="md">-->
-<!--                                                            <t t-if="md not in seen_items">-->
-<!--                                                                <td class="text-center">-->
-<!--                                                                    <t t-esc="mk[md]['total_product_qty']"/>-->
-<!--                                                                </td>-->
-<!--                                                                <td class="text-center">-->
-<!--                                                                    <t t-esc="mk[md]['total_sale_amount']"/>-->
-<!--                                                                </td>-->
-<!--                                                                <t t-set="seen_items" t-value="seen_items + [md]"/>-->
-<!--                                                            </t>-->
-<!--                                                        </t>-->
-<!--                                                    </t>-->
-<!--                                                </t>-->
-<!--                                            </t>-->
+                                        <tr>
+                                            <td class="text-end fw-bold" colspan="5">Total</td>
+                                            <t t-set="seen_items" t-value="[]"/>
+                                            <t t-foreach="range(0, len_month)" t-as="dt">
+                                                <t t-if="dt &lt; len(data)">
+                                                    <t t-if="'month_data' in data[dt]">
+                                                        <t t-foreach="data[dt]['month_data']" t-as="md">
+                                                            <t t-if="md not in seen_items">
+                                                                <td class="text-center fw-bold">
+                                                                    <t t-esc="mk[md]['total_product_qty']"/>
+                                                                </td>
+                                                                <td class="text-center fw-bold">
+                                                                    <t t-esc="mk[md]['total_sale_amount']"/>
+                                                                </td>
+                                                                <t t-set="seen_items" t-value="seen_items + [md]"/>
+                                                            </t>
+                                                        </t>
+                                                    </t>
+                                                </t>
+                                            </t>
 
-<!--                                        </tr>-->
+                                        </tr>
 
                                     </tbody>
                                 </table>
