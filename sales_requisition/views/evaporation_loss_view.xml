@@ -114,27 +114,26 @@
     <menuitem id="menu_evaporation_loss"
               name="Evaporation Loss"
               parent="sales_requisition.menu_distribution"
-              sequence="30"
-              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"/>
+              sequence="30"/>
 
     <menuitem id="evaporation_loss_asc"
               name="ASC Evaporation Loss"
               parent="sales_requisition.menu_evaporation_loss"
               sequence="10"
-              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
+              groups="sales_requisition.group_evaporation_loss_asc"
               action="action_evaporation_loss_asc"/>
 
     <menuitem id="evaporation_loss_vie"
               name="VIE Evaporation Loss"
               parent="sales_requisition.menu_evaporation_loss"
               sequence="20"
-              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
+              groups="sales_requisition.group_evaporation_loss_vie"
               action="action_evaporation_loss_vie"/>
 
     <menuitem id="evaporation_loss_da"
               name="DA Evaporation Loss"
               parent="sales_requisition.menu_evaporation_loss"
               sequence="20"
-              groups="sales_requisition.group_evaporation_loss_done,sales_requisition.group_evaporation_loss_confirm"
+              groups="sales_requisition.group_evaporation_loss_da"
               action="action_evaporation_loss_da"/>
 </odoo>

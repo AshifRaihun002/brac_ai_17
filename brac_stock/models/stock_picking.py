@@ -42,11 +42,15 @@ class StockPicking(models.Model):
         res = super(StockPicking, self).write(vals)
         if 'move_ids_without_package' in vals:
             for rec in self:
-                tracked_fields = ['product_id', 'product_uom', 'product_uom_qty', 'quantity']
-                for field in tracked_fields:
-                    if field in vals.get('move_ids_without_package', [{}])[0][2]:
-                        user_name = self.env.user.name
-                        rec.message_post(body=_("Changed field: %s by %s") % (field, user_name))
+                # Get the changes made to move_ids_without_package
+                updated_moves = vals.get('move_ids_without_package', [])
+                for move in updated_moves:
+                    if len(move) > 2 and isinstance(move[2], dict):
+                        changes = move[2]  # Dictionary of changed fields and values
+                        # Loop through all changed fields and log them
+                        for field, value in changes.items():
+                            user_name = self.env.user.name
+                            rec.message_post(body=_("Field '%s' changed to '%s' by %s") % (field, value, user_name))
 
         return res
 
