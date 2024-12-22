@@ -41,6 +41,8 @@ class BreedingLine(models.Model):
     location_id = fields.Many2one('stock.location', string="Location",
                                   domain="[('usage', '=', 'internal'), ('is_gene_bank_location', '=', True), ('warehouse_id', '=', bull_station_warehouse_id)]")
     straw_on_hand_qty = fields.Float(string="Straw on Hand", compute="_compute_straw_on_hand_qty", store=True)
+    stock_move_id = fields.Many2one('stock.move', string="Stock Move")
+    account_move_id = fields.Many2one('account.move', string="Account Move")
 
     @api.depends('location_id', 'product_id', 'straw_lot_id')
     def _compute_straw_on_hand_qty(self):
@@ -134,6 +136,8 @@ class BreedingLine(models.Model):
             'location_id': self.location_id.id,
             'location_dest_id': self.env['stock.location'].sudo().search(
                 [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'breeding_line_id': self.id,
+            'breeding_id': self.breeding_id.id,
         })]
 
         picking_vals = {
@@ -145,14 +149,61 @@ class BreedingLine(models.Model):
                 limit=1).id,
             'move_line_ids': move_lines,
             'origin': f"Breeding Ref - {self.breeding_id.name}",
-            'scheduled_date': fields.Datetime.now(),
+            'scheduled_date': fields.Datetime.now()
         }
 
         picking = self.env['stock.picking'].sudo().create(picking_vals)
 
         picking.sudo().button_validate()
 
+        move = self.env['stock.move.line'].sudo().search([('breeding_line_id', '=', self.id)], limit=1).move_id
+        move.breeding_line_id = self.id
+        move.breeding_id = self.breeding_id.id
+
         self.picking_id = picking.id
+        self.stock_move_id = move.id
         self.breeding_id.message_post(body=_(
             f"Straw is Moved out from Stock. Done by {self.env.user.name}. Reference {self.picking_id.name}"
         ))
+
+        self.action_post_journal_entry()
+
+    def action_post_journal_entry(self):
+        account_moves = self.env['account.move'].sudo().search([
+            ("stock_move_id", "=", self.stock_move_id.id),
+            ("state", "=", "posted"),
+        ])
+        # Filter account.move related to the stock_move_id of this line
+        account_move = account_moves.filtered(lambda m: m.stock_move_id == self.stock_move_id)
+
+        if account_move:
+            # Copy the account move to create a new journal entry
+            new_move = account_move.copy({
+                "name": "/",
+                "date": fields.Date.context_today(self),
+                "ref": self.breeding_id.name,
+                "breeding_id": self.breeding_id.id,
+            })
+
+            # Update accounts for the new move
+            credit_acc = account_move.line_ids.filtered(lambda line: line.debit > 0).account_id
+
+            for line in new_move.line_ids:
+                if line.credit > 0:
+                    line.account_id = credit_acc.id
+                    line.analytic_distribution = {self.breeding_id.bull_station_id.analytic_account_id.id: 100}
+                else:
+                    product = self.product_id
+                    expense_account = product.property_account_expense_id or \
+                                      product.categ_id.property_account_expense_categ_id
+                    line.account_id = expense_account.id
+                    line.analytic_distribution = {self.breeding_id.bull_station_id.analytic_account_id.id: 100}
+
+            # Assign the newly created move to the corresponding feed delivery line
+            self.account_move_id = new_move.id
+            new_move.action_post()
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    breeding_id = fields.Many2one('breeding', string="Breeding")
