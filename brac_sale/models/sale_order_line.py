@@ -82,6 +82,8 @@ class BracOrder(models.Model):
 
         for quant in quants:
             warehouse_id = quant.lot_id.animal_id.bull_station_id.warehouse_id.id
+            # if not warehouse_id:
+            #     continue
             available_qty = quant.quantity - quant.reserved_quantity
             if available_qty <= 0:
                 continue
@@ -121,6 +123,7 @@ class BracOrder(models.Model):
         product_variants = self.env['product.product'].search([
             ('product_tmpl_id', '=', line_id.product_id.product_tmpl_id.id)
         ])
+
 
         mother_warehouse = {}
 
@@ -214,7 +217,7 @@ class BracOrder(models.Model):
 
     def action_confirm(self):
         for rec in self:
-            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and  len(l.product_template_id.product_variant_ids))
+            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and  len(l.product_template_id.product_variant_ids) and l.product_id.tracking != 'none')
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
