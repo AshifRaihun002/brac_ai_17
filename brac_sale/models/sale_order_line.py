@@ -158,6 +158,7 @@ class BracOrder(models.Model):
         total_product_qty = line_id.product_uom_qty
         if ratio_sum < total_product_qty:
             raise UserError(_(f"No available stock for the product({line_id.product_id.product_tmpl_id.name}) variants in the source warehouse."))
+        reminder_product_qty = total_product_qty
         for warehouse_id, warehouse in mother_warehouse.items():
             # Calculate the quantity to allocate for this warehouse based on stock ratio
 
@@ -186,6 +187,7 @@ class BracOrder(models.Model):
                         'product_uom_qty': round(need_to_move),
                         "is_ratio_done": True
                     })
+                    reminder_product_qty -= round(need_to_move)
 
                 continue
             if existing_order_line:
@@ -209,10 +211,32 @@ class BracOrder(models.Model):
                 if len(mother_warehouse) <=1:
                     line_id.unlink()
                 vals_list.append(order_line_vals)
+            reminder_product_qty -= round(need_to_move)
 
         # After looping through the quants, create new sale order lines if any exist in vals_list
         if vals_list:
             self.env['sale.order.line'].create(vals_list)
+
+        if reminder_product_qty > 0 and reminder_product_qty !=total_product_qty:
+            existing_order_line = self.env['sale.order.line'].search([
+                ('order_id', '=', self.id),
+                ('product_template_id', '=', line_id.product_template_id.id),
+                # Add other conditions if necessary, e.g., lot_id if you're dealing with lots:
+                # ('lot_id', '=', first_quant.lot_id.id)
+            ])
+            for line in existing_order_line:
+                qty_available = line.product_id.with_context(
+                    warehouse=self.warehouse_id.id
+                ).qty_available
+
+                if qty_available>reminder_product_qty:
+                    line.write({
+                        'product_uom_qty': line.product_uom_qty + reminder_product_qty,
+                        # You can update other fields like price, discount, etc. if needed
+                        # 'price_unit': self.price_unit,  # For example, if you want to update the price
+                        "is_ratio_done": True
+                    })
+                    break
 
 
     def action_confirm(self):
@@ -230,7 +254,7 @@ class BracOrder(models.Model):
 
             rec._check_stock_availability()
 
-        return super().action_confirm()
+        # return super().action_confirm()
 
     def _check_stock_availability(self):
         """Checks stock availability for the sale order."""
