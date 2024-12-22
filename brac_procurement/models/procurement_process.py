@@ -245,12 +245,29 @@ class ProcurementProcess(models.Model):
 
     ssdp_id = fields.Many2one('single.source.req', string='Single Source Id', tracking=True)
     po_id = fields.Many2one('purchase.order', string='Purchase Order', tracking=True)
+    is_show_generate_po = fields.Boolean(string='Is PO In Cancel', compute='_compute_is_show_generate_po')
     ssdp_state = fields.Selection(
         related='ssdp_id.state',
         string='SSDP State',
         store=True,
         readonly=True
     )
+
+    @api.depends('po_id')
+    def _compute_is_show_generate_po(self):
+        """ Compute the is_show_generate_po field based on the state of the po_id field.
+        USE-CASE::
+            If po_id is not set, is_show_generate_po is set to True.
+            If po_id is set and its state is 'cancel', is_show_generate_po is set to True.
+        """
+
+        for record in self:
+            if not record.po_id:
+                record.is_show_generate_po = True
+            elif record.po_id and record.po_id.state == 'cancel':
+                record.is_show_generate_po = True
+            else:
+                record.is_show_generate_po = False
 
     @api.depends('state')
     def compute_rfq_line_ids(self):
@@ -288,7 +305,7 @@ class ProcurementProcess(models.Model):
             'name': 'Purchase Order',
             'view_mode': 'tree,form',
             'res_model': 'purchase.order',
-            'domain': [('id', '=', self.po_id.id)],
+            'domain': [('procurement_id', '=', self.id)],
             'context': "{'create': False}"
         }
 
