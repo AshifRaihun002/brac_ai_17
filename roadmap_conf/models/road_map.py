@@ -99,7 +99,7 @@ class RoadmapConf(models.Model):
         for record in self:
             record.rsm_ids = record.region_ids.mapped('rsm_id')
 
-    @api.depends('animal_profile_ids')
+    @api.depends('animal_profile_ids.onhand_qty')
     def _compute_total_semen_straw(self):
         for record in self:
             record.total_semen_straw = sum(line.production_lot_id.product_qty for line in record.animal_profile_ids)
