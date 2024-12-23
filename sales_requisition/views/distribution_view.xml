@@ -226,7 +226,7 @@
                   name="DA Distribution"
                   parent="sales_requisition.menu_distribution_configuration"
                   sequence="10"
-                  groups="sales_requisition.group_distribution_da"
+                  groups="sales_requisition.group_distribution_da_semen"
                   action="action_semen_to_da_distribution"/>
 
 <!--        <menuitem id="menu_semen_to_asc_distribution"-->
