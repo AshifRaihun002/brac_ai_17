@@ -142,18 +142,18 @@ class SalesRequisitionLine(models.Model):
 
         outgoing_moves = self.env['stock.move']
         incoming_moves = self.env['stock.move']
-        picking_ids = self.env['stock.picking'].search([('sales_requisition_id', '=', self.requisition_id.id)])
+        picking_ids = self.env['stock.picking'].search([('sales_requisition_id', '=', self.requisition_id.id), ('state', '=', 'done')])
 
         if self.requisition_id.type == 'semen_requisition':
 
             moves = picking_ids.move_ids.filtered(
                 lambda
-                    r: r.state != 'cancel' and not r.scrapped and self.product_id == r.product_id.product_tmpl_id)
+                    r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id.product_tmpl_id)
 
         else:
             moves = picking_ids.move_ids.filtered(
                 lambda
-                    r: r.state != 'cancel' and not r.scrapped and self.product_id == r.product_id)
+                    r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id)
 
         if self.requisition_id.type in ('semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
             for move in moves:
