@@ -14,7 +14,7 @@ class DebitVoucher(models.Model):
     from_journal_type = fields.Selection(related='from_journal_id.type')
     debit_journal_type = fields.Selection(related='deb_payment_journal_id.type')
 
-    @api.onchange("deb_payment_journal_id", "payment_method", "to_journal_id")
+    @api.onchange("deb_payment_journal_id", "payment_method", "to_journal_id", "from_journal_id")
     def _onchange_journal_id(self):
         if self.payment_method == "manual":
             self.cheque_page_id = False

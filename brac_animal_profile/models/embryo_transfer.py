@@ -21,7 +21,7 @@ class EmbryoTransferGroupLine(models.Model):
     _description = 'Lines of Embryo Transfer Group'
 
     bull_mother_id = fields.Many2one('animal.profile', string='Bull Mother',
-                                     domain="[('bull_station_id', '=', parent.bull_station_id), ('animal_type', '=', 'bull_mother')]")
+                                     domain="[('bull_station_id', '=', parent.bull_station_id), ('animal_type', 'in', ('bull_mother','cow','heifer'))]")
     breed_id = fields.Many2one('animal.breed', related='bull_mother_id.breed_id')
     heat_sync_protocol_id = fields.Many2one('heat.sync.protocol', string="Heat Sync Protocol")
     remarks = fields.Text(string='Remarks')
@@ -39,7 +39,7 @@ class EmbryoTransfer(models.Model):
     protocol_id = fields.Many2one('heat.sync.protocol', string="Heat Sync Protocol", required=True, tracking=True)
     group_id = fields.Many2one('embryo.transfer.group', string="Group", tracking=True, domain="[('bull_station_id', '=', bull_station_id)]")
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True,
-                                domain="[('bull_station_id', '=', bull_station_id), ('animal_type', '=', 'bull_mother'), ('id', 'in', group_animal_ids), ('state', '=', 'breeding')]")
+                                domain="[('id', 'in', group_animal_ids)]")
     animal_state = fields.Selection(related='animal_id.state', string='Current Stage of the Animal')
     attachment = fields.Binary(string="Attachment", help="Upload a file, document, or picture")
     remarks = fields.Text(string="Remarks")
@@ -75,7 +75,7 @@ class EmbryoTransfer(models.Model):
                 record.group_animal_ids = self.env['embryo.transfer.group.line'].sudo().search(
                     [('group_id', '=', record.group_id.id)]).mapped('bull_mother_id')
             else:
-                record.group_animal_ids = self.env['animal.profile'].sudo().search([])
+                record.group_animal_ids = []
 
     @api.model
     def create(self, values):

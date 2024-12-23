@@ -1,60 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
   <data>
-    <!-- explicit list view definition -->
-<!--
-    <record model="ir.ui.view" id="brac_sale.list">
-      <field name="name">brac_sale list</field>
-      <field name="model">brac_sale.brac_sale</field>
+
+    <record model="ir.ui.view" id="inherit_sale_order_date">
+      <field name="name">inherit.sale.order.date</field>
+      <field name="model">sale.order</field>
+      <field name="inherit_id" ref="sale.view_order_form"/>
       <field name="arch" type="xml">
-        <tree>
-          <field name="name"/>
-          <field name="value"/>
-          <field name="value2"/>
-        </tree>
+        <xpath expr="//div[hasclass('o_td_label')][1]"  position="attributes">
+          <attribute name="groups">sales_team.group_sale_salesman</attribute>
+        </xpath>
+        <xpath expr="//field[@name='date_order'][1]"  position="attributes">
+          <attribute name="groups">sales_team.group_sale_salesman</attribute>
+        </xpath>
       </field>
     </record>
--->
 
-    <!-- actions opening views on models -->
-<!--
-    <record model="ir.actions.act_window" id="brac_sale.action_window">
-      <field name="name">brac_sale window</field>
-      <field name="res_model">brac_sale.brac_sale</field>
-      <field name="view_mode">tree,form</field>
-    </record>
--->
-
-    <!-- server action to the one above -->
-<!--
-    <record model="ir.actions.server" id="brac_sale.action_server">
-      <field name="name">brac_sale server</field>
-      <field name="model_id" ref="model_brac_sale_brac_sale"/>
-      <field name="state">code</field>
-      <field name="code">
-        action = {
-          "type": "ir.actions.act_window",
-          "view_mode": "tree,form",
-          "res_model": model._name,
-        }
-      </field>
-    </record>
--->
-
-    <!-- Top menu item -->
-<!--
-    <menuitem name="brac_sale" id="brac_sale.menu_root"/>
--->
-    <!-- menu categories -->
-<!--
-    <menuitem name="Menu 1" id="brac_sale.menu_1" parent="brac_sale.menu_root"/>
-    <menuitem name="Menu 2" id="brac_sale.menu_2" parent="brac_sale.menu_root"/>
--->
-    <!-- actions -->
-<!--
-    <menuitem name="List" id="brac_sale.menu_1_list" parent="brac_sale.menu_1"
-              action="brac_sale.action_window"/>
-    <menuitem name="Server to list" id="brac_sale" parent="brac_sale.menu_2"
-              action="brac_sale.action_server"/>
--->
   </data>
 </odoo>

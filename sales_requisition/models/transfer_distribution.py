@@ -46,6 +46,37 @@ class TransferDistributionLine(models.Model):
     semen_requisition_id = fields.Many2one('sales.requisition', string='Semen Requisition')
     semen_requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line')
     product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
+    transfer_demand_qty = fields.Float(string='Transfer Demand Quantity', compute='_compute_demand_qty')
+
+    def _compute_demand_qty(self):
+        for line in self:
+            qty = 0.0
+            outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+            for move in outgoing_moves:
+                qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                                                          rounding_method='HALF-UP')
+            for move in incoming_moves:
+                qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                                                          rounding_method='HALF-UP')
+            line.transfer_demand_qty = qty
+
+    def _get_outgoing_incoming_moves(self):
+
+        outgoing_moves = self.env['stock.move']
+        incoming_moves = self.env['stock.move']
+        if self.transfer_id.type == 'semen_distribution':
+            picking_ids = self.env['stock.picking'].search([('transfer_id', '=', self.transfer_id.id)])
+
+            moves = picking_ids.move_ids.filtered(
+                lambda r: r.state != 'cancel' and not r.scrapped and self.product_id == r.product_id and self.semen_requisition_line_id == r.requisition_line_id)
+
+            for move in moves:
+                if move.location_dest_id.warehouse_id.id == self.transfer_id.bull_warehouse_id.id:
+                    incoming_moves |= move
+                elif move.location_id.warehouse_id.id == self.transfer_id.bull_warehouse_id.id:
+                    outgoing_moves |= move
+
+        return outgoing_moves, incoming_moves
 
     @api.depends('transfer_id.type')
     def _compute_product_domain(self):
@@ -370,7 +401,7 @@ class TransferDistribution(models.Model):
     def action_generate_picking(self):
         self.ensure_one()
         if self.state != 'confirm':
-            raise UserError(_("You can only generate a picking from an confirmed distribution."))
+            raise UserError(_("You can only generate a picking from a confirmed distribution."))
 
         # if self.picking_id:
         #     raise UserError(_("Picking has already been generated for this distribution."))
@@ -402,27 +433,28 @@ class TransferDistribution(models.Model):
 
         picking_lines = []
 
-        for line in self.distribution_line_ids:
-            if line.product_id.id not in dist_line_obj:
-                dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
-                                                     'product_id': line.product_id.id,
-                                                     'product_uom_qty': line.demand_quantity,
-                                                     'quantity': line.demand_quantity,
-                                                     'location_id': source_location.id,
-                                                     'location_dest_id': destination_location.id
-                                                     }
-            else:
-                dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
-                dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
+        # for line in self.distribution_line_ids:
+        #     if line.product_id.id not in dist_line_obj:
+        #         dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
+        #                                              'product_id': line.product_id.id,
+        #                                              'product_uom_qty': line.demand_quantity,
+        #                                              'quantity': line.demand_quantity,
+        #                                              'location_id': source_location.id,
+        #                                              'location_dest_id': destination_location.id
+        #                                              }
+        #     else:
+        #         dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
+        #         dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
 
-        for line in dist_line_obj:
+        for line in self.distribution_line_ids:
             picking_lines.append((0, 0, {
-                'name': dist_line_obj[line].get('name'),
-                'product_id': dist_line_obj[line].get('product_id'),
-                'product_uom_qty': dist_line_obj[line].get('product_uom_qty'),
-                'quantity': dist_line_obj[line].get('quantity'),
-                'location_id': dist_line_obj[line].get('location_id'),
-                'location_dest_id': dist_line_obj[line].get('location_dest_id'),
+                'name': line.product_id.name,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.demand_quantity,
+                'quantity': line.demand_quantity,
+                'location_id': source_location.id,
+                'location_dest_id':  destination_location.id,
+                'requisition_line_id': line.semen_requisition_line_id.id if line.semen_requisition_line_id else False
             }))
         # Create the picking record
         picking_vals = {

@@ -65,7 +65,7 @@ class EmployeeIouManagement(models.Model):
 
             if cheque:
                 if not cheque.is_available():
-                    cheque = self.get_cheque(vals["journal_id"])
+                    cheque = self.get_cheque(vals["payment_journal_id"])
 
                     if not cheque:
                         raise ValidationError(
