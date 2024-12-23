@@ -405,6 +405,8 @@ class SalesReportWizard(models.TransientModel):
             # Get all months in the selected date range
 
             # Iterate through the monthly_totals data structure to prepare the report
+            total_month_data = {month: {'product_qty': 0, 'sale_amount': 0} for month in all_months}
+
             for zone, region_data in monthly_totals.items():
                 for region, asc_data in region_data.items():
                     for asc_name, aisps in asc_data.items():
@@ -420,7 +422,6 @@ class SalesReportWizard(models.TransientModel):
                                 aisp_monthly_data[aisp_id][month_name]['sale_amount'] += quantities[1]
 
                         # total initialize:
-
                         # total_month_data = {month: {'product_qty': 0, 'sale_amount': 0} for month in all_months if month not in aisp_monthly_data.values()}
 
 
@@ -449,15 +450,20 @@ class SalesReportWizard(models.TransientModel):
                                     'product_qty': month_data[month_name]['product_qty'],
                                     'sale_amount': month_data[month_name]['sale_amount']
                                 }
+                                # print("....month_name:",month_name, "month-product_qty:", row['month_data'][month_name]['product_qty'])
                                 # total row wise for each month :
-                            #     total_month_data[month_name]['product_qty'] += month_data[month_name]['product_qty']
-                            #     total_month_data[month_name]['sale_amount'] += month_data[month_name]['sale_amount']
+                                total_month_data[month_name]['product_qty'] += row['month_data'][month_name]['product_qty']
+                                total_month_data[month_name]['sale_amount'] += row['month_data'][month_name]['sale_amount']
+
                             #
-                            # for month_name in all_months:
-                            #     row['month_data'][month_name]['total_product_qty'] = total_month_data[month_name][
-                            #         'product_qty']
-                            #     row['month_data'][month_name]['total_sale_amount'] = total_month_data[month_name][
-                            #         'sale_amount']
+                            for month_name in all_months:
+                                row['month_data'][month_name]['total_product_qty'] = total_month_data[month_name][
+                                    'product_qty']
+                                row['month_data'][month_name]['total_sale_amount'] = total_month_data[month_name][
+                                    'sale_amount']
+
+                                # print("### month_name:", month_name, "total_month-product_qty:",  row['month_data'][month_name]['total_product_qty'])
+
 
                     # Append the formatted row for each AISP to the final report
                             final_report_data.append(row)
