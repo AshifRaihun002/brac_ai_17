@@ -97,7 +97,7 @@
                                         <!--                                        <field name="name" invisible="1"/>-->
                                         <!--                                        <field name="product_uom_qty"/>-->
                                         <field name="demand_quantity"/>
-                                        <field name="transfer_demand_qty"/>
+                                        <field name="transfer_demand_qty" invisible="1"/>
                                         <field name="received_quantity" column_invisible="parent.ln2_distribution_type == 'to_da' or parent.type == 'semen_distribution'"/>
                                         <field name="transfer_quantity" column_invisible="parent.ln2_distribution_type == 'to_asc'"/>
                                         <field name="product_uom_id"/>

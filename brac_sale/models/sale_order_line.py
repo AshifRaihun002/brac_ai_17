@@ -254,7 +254,7 @@ class BracOrder(models.Model):
 
             rec._check_stock_availability()
 
-        # return super().action_confirm()
+        return super().action_confirm()
 
     def _check_stock_availability(self):
         """Checks stock availability for the sale order."""
