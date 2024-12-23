@@ -4,7 +4,7 @@
         <field name="name">distribution.report.wizard.form</field>
         <field name="model">distribution.report.wizard</field>
         <field name="arch" type="xml">
-            <form string="Distribution Report Wizard Form">
+            <form string="Semen Stock Report Form">
                 <sheet>
                     <group>
                         <field name="start_date"/>
@@ -20,9 +20,9 @@
                     <button name="preview_pdf" string="Preview PDF" type="object"
                             class="btn-outline-success" invisible="1"/>
                     <button name="print_pdf" string="Print PDF" type="object"
-                            class="btn-outline-success" invisible="1"/>
+                            class="btn-outline-info" invisible="1"/>
                     <button name="download_semen_dist_excel_action" string="Download Excel" type="object"
-                            class="btn-outline-warning" />
+                            class="btn-outline-success" />
                     <button string="Cancel" class="btn-outline-danger" special="cancel"/>
                 </footer>
             </form>

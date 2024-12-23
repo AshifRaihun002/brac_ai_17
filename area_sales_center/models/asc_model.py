@@ -16,7 +16,7 @@ class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'
 
-    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers')
+    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers', store=True)
     asc_count = fields.Integer('ASC Count', compute='_compute_asc')
 
     @api.depends('asc_ids')
