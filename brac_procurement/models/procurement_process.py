@@ -546,7 +546,7 @@ class ProcurementProcess(models.Model):
 
                 'default_procurement_method': 'direct_purchase',
                 'default_procurement_id': self.id,
-                'purchase_type': purchase_types[0] if purchase_types else False,
+                'default_purchase_type': purchase_types[0] if purchase_types else False,
                 'default_bull_station_id': first_bull_station_id,
                 # 'default_requisition_id': self.req_id.id,
                 'default_order_line': [(0, 0, {
