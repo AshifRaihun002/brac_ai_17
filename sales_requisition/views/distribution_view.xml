@@ -7,6 +7,7 @@
                 <form string="Transfer Distribution">
                     <header>
                         <field name="picking_id" invisible="1"/>
+                        <field name="allow_transfer" invisible="1"/>
 
                         <button name="action_approve" type="object" string="Confirm"
                                 class="btn-success"
@@ -14,7 +15,7 @@
 
                         <button name="action_generate_picking" type="object" string="Generate Transfer"
                                 class="btn-info" confirm="Are you sure want to Transfer?"
-                                invisible="state != 'confirm' or ln2_distribution_type == 'to_asc'"/>
+                                invisible="state != 'confirm' or not allow_transfer"/>
 
                         <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state != 'draft'"/>
@@ -97,9 +98,9 @@
                                         <!--                                        <field name="name" invisible="1"/>-->
                                         <!--                                        <field name="product_uom_qty"/>-->
                                         <field name="demand_quantity"/>
-                                        <field name="transfer_demand_qty" invisible="1"/>
+<!--                                        <field name="transfer_demand_qty" invisible="1"/>-->
                                         <field name="received_quantity" column_invisible="parent.ln2_distribution_type == 'to_da' or parent.type == 'semen_distribution'"/>
-                                        <field name="transfer_quantity" column_invisible="parent.ln2_distribution_type == 'to_asc'"/>
+                                        <field name="transfer_quantity" column_invisible="parent.ln2_distribution_type == 'to_asc' or parent.type == 'semen_distribution'"/>
                                         <field name="product_uom_id"/>
                                         <field name="sales_price" column_invisible="parent.type != 'semen_distribution'"/>
                                         <field name="total_price" column_invisible="parent.type != 'semen_distribution'"/>

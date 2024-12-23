@@ -46,19 +46,19 @@ class TransferDistributionLine(models.Model):
     semen_requisition_id = fields.Many2one('sales.requisition', string='Semen Requisition')
     semen_requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line')
     product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
-    transfer_demand_qty = fields.Float(string='Transfer Demand Quantity', compute='_compute_demand_qty')
+    # transfer_demand_qty = fields.Float(string='Transfer Demand Quantity', compute='_compute_demand_qty')
 
-    def _compute_demand_qty(self):
-        for line in self:
-            qty = 0.0
-            outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
-            for move in outgoing_moves:
-                qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                          rounding_method='HALF-UP')
-            for move in incoming_moves:
-                qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
-                                                          rounding_method='HALF-UP')
-            line.transfer_demand_qty = qty
+    # def _compute_demand_qty(self):
+    #     for line in self:
+    #         qty = 0.0
+    #         outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+    #         for move in outgoing_moves:
+    #             qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+    #                                                       rounding_method='HALF-UP')
+    #         for move in incoming_moves:
+    #             qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+    #                                                       rounding_method='HALF-UP')
+    #         line.transfer_demand_qty = qty
 
     def _get_outgoing_incoming_moves(self):
 
@@ -230,17 +230,47 @@ class TransferDistribution(models.Model):
     distribution_status = fields.Selection([('pending', 'Pending'), ('distributed', 'Distributed')],
                                            string="Distribution Status", default='pending',
                                            compute='_compute_distribution_status')
+    allow_transfer = fields.Boolean(string='Allow Transfer', compute='_compute_allow_transfer')
 
-    @api.depends('distribution_line_ids.demand_quantity', 'distribution_line_ids.transfer_quantity')
+    def _compute_allow_transfer(self):
+        for distribution in self:
+            if distribution.type == 'semen_distribution':
+                transfers = self.env['stock.picking'].sudo().search([('transfer_id', '=', distribution.id),
+                                                              ('sales_requisition_id', '=', False),
+                                                              ('state', '!=', 'cancel')])
+                if len(transfers) > 0:
+                    distribution.allow_transfer = False
+
+                else:
+                    distribution.allow_transfer = True
+
+            else:
+                if distribution.ln2_distribution_type == 'to_asc':
+                    distribution.allow_transfer = False
+                else:
+                    transfers = self.env['stock.picking'].sudo().search([('transfer_id', '=', distribution.id),
+                                                                  ('sales_requisition_id', '=', False),
+                                                                  ('state', '!=', 'cancel')])
+                    if len(transfers) > 0:
+                        distribution.allow_transfer = False
+
+                    else:
+                        distribution.allow_transfer = True
+
     def _compute_distribution_status(self):
         for rec in self:
-            if rec.distribution_line_ids:
-                if all(line.demand_quantity == line.transfer_quantity for line in rec.distribution_line_ids):
-                    rec.distribution_status = 'distributed'
-                else:
-                    rec.distribution_status = 'pending'
-            else:
-                rec.distribution_status = 'pending'
+            transfers = self.env['stock.picking'].sudo().search([('transfer_id', '=', rec.id),
+                                                                 ('sales_requisition_id', '=', False),
+                                                                 ('state', '=', 'done')])
+
+            rec.distribution_status = 'pending' if len(transfers) == 0 else 'distributed'
+            # if rec.distribution_line_ids:
+            #     if all(line.demand_quantity == line.transfer_quantity for line in rec.distribution_line_ids):
+            #         rec.distribution_status = 'distributed'
+            #     else:
+            #         rec.distribution_status = 'pending'
+            # else:
+            #     rec.distribution_status = 'pending'
 
     def button_cancel(self):
         for rec in self:
@@ -433,28 +463,27 @@ class TransferDistribution(models.Model):
 
         picking_lines = []
 
-        # for line in self.distribution_line_ids:
-        #     if line.product_id.id not in dist_line_obj:
-        #         dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
-        #                                              'product_id': line.product_id.id,
-        #                                              'product_uom_qty': line.demand_quantity,
-        #                                              'quantity': line.demand_quantity,
-        #                                              'location_id': source_location.id,
-        #                                              'location_dest_id': destination_location.id
-        #                                              }
-        #     else:
-        #         dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
-        #         dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
-
         for line in self.distribution_line_ids:
+            if line.product_id.id not in dist_line_obj:
+                dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
+                                                     'product_id': line.product_id.id,
+                                                     'product_uom_qty': line.demand_quantity,
+                                                     'quantity': line.demand_quantity,
+                                                     'location_id': source_location.id,
+                                                     'location_dest_id': destination_location.id
+                                                     }
+            else:
+                dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
+                dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
+
+        for line in dist_line_obj:
             picking_lines.append((0, 0, {
-                'name': line.product_id.name,
-                'product_id': line.product_id.id,
-                'product_uom_qty': line.demand_quantity,
-                'quantity': line.demand_quantity,
+                'name': dist_line_obj[line].get('name'),
+                'product_id': dist_line_obj[line].get('product_id'),
+                'product_uom_qty': dist_line_obj[line].get('product_uom_qty'),
+                'quantity': dist_line_obj[line].get('product_uom_qty'),
                 'location_id': source_location.id,
                 'location_dest_id':  destination_location.id,
-                'requisition_line_id': line.semen_requisition_line_id.id if line.semen_requisition_line_id else False
             }))
         # Create the picking record
         picking_vals = {
@@ -467,7 +496,7 @@ class TransferDistribution(models.Model):
             'move_ids_without_package': picking_lines,
             'transfer_id': self.id,
             'origin': self.name,
-            'scheduled_date': fields.Datetime.now(),
+            'scheduled_date': fields.Datetime.now()
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
 
