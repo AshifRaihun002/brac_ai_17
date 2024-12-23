@@ -508,8 +508,8 @@ class RequestForQuotation(models.Model):
         template.send_mail(
             self.id,
             email_values={
-                'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
-                'email_from': ','.join(approval_user_emails),
+                'email_to': ','.join(approval_user_emails),
+                'email_from': self.env.user.email if self.env.user.email else self.company_id.email,
                 'subject': "Request for Quotation approval mail",
                 'body_html': Markup(
                     f"""Dear Sir / Madam,  

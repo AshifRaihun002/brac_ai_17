@@ -129,8 +129,8 @@ class ComparativeStatement(models.Model):
         template.send_mail(
             self.id,
             email_values={
-                'email_to': self.env.user.email,
-                'email_from': ','.join(approval_user_emails),
+                'email_to': ','.join(approval_user_emails),
+                'email_from': self.env.user.email,
                 'subject': "Comparative Statement approval mail",
                 'body_html': Markup(
                     f"""Dear Sir / Madam,  
