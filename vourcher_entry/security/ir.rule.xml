@@ -3,7 +3,7 @@
         <record id="voucher_warehouse_wise_rule" model="ir.rule">
             <field name="name">Voucher Warehouse Wise Rule</field>
             <field name="model_id" ref="vourcher_entry.model_voucher_entry"/>
-            <field name="domain_force">[('bull_station_id.warehouse_id', 'in', warehouse_ids)]
+            <field name="domain_force">['|', ('bull_station_id.warehouse_id', 'in', warehouse_ids), ('bull_station_id', '=', False)]
             </field>
             <field eval="True" name="global"/>
         </record>

@@ -24,6 +24,7 @@
                 <field name="is_semen_distribution_to_da" invisible="1"/>
                 <field name="is_semen_distribution_to_asc" invisible="1"/>
                 <field name="evaporation_loss_id" invisible="evaporation_loss_id == False" readonly="1"/>
+                <field name="is_picking_readonly" invisible="1"/>
             </field>
 
             <xpath expr="//header" position="inside">
@@ -42,6 +43,19 @@
 
             <xpath expr="//header/button[@name='button_validate'][1]" position="attributes">
                 <attribute name="invisible">state in ('draft', 'waiting', 'confirmed', 'done', 'cancel') or picking_type_code == 'outgoing' and state != 'assigned' or picking_type_code == 'incoming' and state != 'assigned' or picking_type_code == 'internal' and state != 'dst_confirm'</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[1]/field[@name='move_ids_without_package']" position="attributes">
+                <attribute name="readonly">state == 'done' and is_locked or is_picking_readonly == True</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[1]/field[@name='move_ids_without_package']/tree/field[@name='quantity']" position="after">
+                <field name="semen_requisition_id" optional="show"/>
+                <field name="asc_id" optional="show"/>
+            </xpath>
+
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible">state not in ('assigned', 'confirmed', 'draft', 'waiting', 'src_confirm', 'dst_confirm', 'qc_passed')</attribute>
             </xpath>
         </field>
     </record>

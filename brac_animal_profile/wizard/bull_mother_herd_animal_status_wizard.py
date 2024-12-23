@@ -18,7 +18,7 @@ class BMAnimalStatusReportWizard(models.TransientModel):
         for breed in breeds:
             # Get animal profiles for the current breed
             animals = self.env['animal.profile'].sudo().search(
-                [('breed_id', '=', breed.id), ('animal_type', '=', 'bull_mother')])
+                [('breed_id', '=', breed.id), ('animal_type', 'in', ('bull_mother', 'cow', 'heifer'))])
 
             blood_levels = animals.mapped('blood_percentage_id.name')
             blood_levels_str = ", ".join(blood_levels) if blood_levels else 'N/A'
@@ -26,7 +26,7 @@ class BMAnimalStatusReportWizard(models.TransientModel):
             # Initialize counters for each status
             lactating_count = len(animals.filtered(lambda a: a.state == 'lactating'))
             pregnant_count = len(animals.filtered(lambda a: a.state == 'pregnant'))
-            both_count = len(animals.filtered(lambda a: a.state == 'lactating' and a.state == 'pregnant'))
+            both_count = lactating_count + pregnant_count
             dry_count = len(animals.filtered(lambda a: a.state == 'dry'))
 
             # Prepare a dictionary with the necessary data
