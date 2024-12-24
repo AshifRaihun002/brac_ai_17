@@ -141,6 +141,12 @@
             <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
         </record>
 
+        <record id="group_distribution_da_semen" model="res.groups">
+            <field name="name">DA Distribution (Semen)</field>
+            <field name="implied_ids" eval="[(4, ref('sales_requisition.group_distribution_all_document'))]"/>
+            <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>
+        </record>
+
         <record id="group_distribution_report_semen" model="res.groups">
             <field name="name">Distribution Report Semen</field>
             <field name="category_id" ref="sales_requisition.module_category_sales_distribution"/>

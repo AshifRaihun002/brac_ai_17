@@ -265,7 +265,8 @@ class DistributionReportWizard(models.TransientModel):
                 ('date', '>=', date_from),
                 ('date', '<=', date_to),
                 ('state', '=', 'done'),
-                ('location_id', '=', this_stock_location.id)
+                ('location_id', '=', this_stock_location.id),
+                ('lot_id', '=', animal_profile.production_lot_id.id)
             ]).mapped('quantity'))
 
             closing_inbound_moves = sum(

@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class StockMove(models.Model):
@@ -6,6 +7,12 @@ class StockMove(models.Model):
 
     evaporation_loss_id = fields.Many2one('evaporation.loss', string='Evaporation Loss')
     material_consumption_id = fields.Many2one('material.consumption', string='Material Consumption')
+
+    def unlink(self):
+        if self.picking_id and self.picking_id.transfer_id:
+            raise UserError(_("Can not delete lines for a distribution transfer"))
+
+        return super().unlink()
 
     # def _generate_valuation_lines_data(self, partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description):
     #     result = super()._generate_valuation_lines_data(partner_id, qty, debit_value, credit_value, debit_account_id, credit_account_id, svl_id, description)
