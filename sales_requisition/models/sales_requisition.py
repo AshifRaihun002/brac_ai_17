@@ -118,13 +118,59 @@ class SalesRequisitionLine(models.Model):
             else:
                 line.today_stock = 0.0  # No product or ASC associated
 
-    @api.depends('stock_move_ids', 'stock_move_line_ids')
+    # @api.depends('stock_move_ids', 'stock_move_line_ids')
+    # def compute_received_quantity(self):
+    #     for rec in self:
+    #         if rec.requisition_id.type == 'semen_requisition':
+    #             rec.received_qty = sum(sm.quantity for sm in rec.stock_move_line_ids if sm.state == 'done')
+    #         else:
+    #             rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state == 'done')
+
     def compute_received_quantity(self):
-        for rec in self:
-            if rec.requisition_id.type == 'semen_requisition':
-                rec.received_qty = sum(sm.quantity for sm in rec.stock_move_line_ids if sm.state == 'done')
-            else:
-                rec.received_qty = sum(sm.quantity for sm in rec.stock_move_ids if sm.state == 'done')
+        for line in self:
+            qty = 0.0
+            outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
+            for move in outgoing_moves:
+                qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
+                                                          rounding_method='HALF-UP')
+            for move in incoming_moves:
+                qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
+                                                          rounding_method='HALF-UP')
+            line.received_qty = qty
+
+    def _get_outgoing_incoming_moves(self):
+
+        outgoing_moves = self.env['stock.move']
+        incoming_moves = self.env['stock.move']
+        picking_ids = self.env['stock.picking'].search([('sales_requisition_id', '=', self.requisition_id.id), ('state', '=', 'done')])
+
+        if self.requisition_id.type == 'semen_requisition':
+
+            moves = picking_ids.move_ids.filtered(
+                lambda
+                    r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id.product_tmpl_id)
+
+        else:
+            moves = picking_ids.move_ids.filtered(
+                lambda
+                    r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id)
+
+        if self.requisition_id.type in ('semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
+            for move in moves:
+                if move.location_dest_id.warehouse_id.id == self.requisition_id.asc_id.warehouse_id.id:
+                    incoming_moves |= move
+                elif move.location_id.warehouse_id.id == self.requisition_id.asc_id.warehouse_id.id:
+                    outgoing_moves |= move
+
+        else:
+            for move in moves:
+                if move.location_dest_id.warehouse_id.id == self.requisition_id.bull_station_id.warehouse_id.id:
+                    incoming_moves |= move
+                elif move.location_id.warehouse_id.id == self.requisition_id.bull_station_id.warehouse_id.id:
+                    outgoing_moves |= move
+
+
+        return outgoing_moves, incoming_moves
 
     @api.depends('product_qty', 'distribution_qty', 'received_qty')
     def _compute_remaining_qty(self):
@@ -284,18 +330,16 @@ class SalesRequisition(models.Model):
             requisition.transfer_distribution_count = len(all_transfer_lines.mapped('transfer_id'))
 
     def action_view_transfer_distribution(self):
-        self.ensure_one()  # Ensure the method is called for a single record
-        # Fetch all transfer IDs from transfer_distribution_line_ids
+        self.ensure_one()
         transfer_ids = self.requisition_line_ids.mapped('transfer_distribution_line_ids.transfer_id')
 
-        # Prepare the action to display transfer records
         action = {
             'name': _('Transfer Distributions'),
             'type': 'ir.actions.act_window',
-            'res_model': 'transfer.distribution',  # Replace with the actual model name for transfer
+            'res_model': 'transfer.distribution',
             'view_mode': 'tree,form',
             'domain': [('id', 'in', transfer_ids.ids)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action
 
@@ -342,7 +386,7 @@ class SalesRequisition(models.Model):
                 total_demand = 0.0
 
                 for line in rec.requisition_line_ids:
-                    total_transferred += sum(line.transfer_distribution_line_ids.mapped('transfer_quantity'))
+                    total_transferred += sum(line.transfer_distribution_line_ids.mapped('demand_quantity'))
                     total_demand += line.product_qty
 
                     if total_transferred == total_demand:
@@ -400,7 +444,7 @@ class SalesRequisition(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'tree,form',
             'domain': [('sales_requisition_id', '=', self.id)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action
 
@@ -412,7 +456,7 @@ class SalesRequisition(models.Model):
             'res_model': 'transfer.distribution',
             'view_mode': 'tree,form',
             'domain': [('requisition_id', '=', self.id)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action
 
