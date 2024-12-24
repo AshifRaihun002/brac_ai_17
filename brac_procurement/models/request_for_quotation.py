@@ -480,7 +480,7 @@ class RequestForQuotation(models.Model):
 
         return super(RequestForQuotation, self).unlink()
 
-    def action_send_email(self):
+    def action_send_email(self, next_stage):
         """Send mail to Next approver with RFQ Item visit link"""
         self.ensure_one()
         template = self.env.ref('brac_procurement.rfq_send_mail_template')
@@ -493,17 +493,17 @@ class RequestForQuotation(models.Model):
         if not approval_config:
             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
-        current_stage_sequence = self.stage_id.sequence
-
-        # Find the next stage based on the current stage's sequence
-        next_stage = self.env['approval.line'].sudo().search(
-            [
-                ('config_id', '=', approval_config.id),
-                ('sequence', '>', current_stage_sequence),
-            ],
-            order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-            limit=1
-        )
+        # current_stage_sequence = self.stage_id.sequence
+        #
+        # # Find the next stage based on the current stage's sequence
+        # next_stage = self.env['approval.line'].sudo().search(
+        #     [
+        #         ('config_id', '=', approval_config.id),
+        #         ('sequence', '>', current_stage_sequence),
+        #     ],
+        #     order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+        #     limit=1
+        # )
         approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
         template.send_mail(
             self.id,
@@ -514,7 +514,7 @@ class RequestForQuotation(models.Model):
                 'body_html': Markup(
                     f"""Dear Sir / Madam,  
                             <p>
-                                A Requisition is waiting for your approval</br> 
+                                A Requisition is waiting({next_stage.name}) for your approval</br> 
                                 Please click on the link below to see the requisition. </br>
                                 <a target="_blank" href='{current_url}'>RFQ Link</a>
                             </p>
@@ -765,7 +765,7 @@ class RequestForQuotation(models.Model):
                 self.env['rfq.approval.history'].create(history_data)
                 # send mail to next approver
                 if next_stage.is_email_send:
-                    self.action_send_email()
+                    self.action_send_email(next_stage)
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
             elif record.state == 'approval_pending':
@@ -773,8 +773,8 @@ class RequestForQuotation(models.Model):
                 record.line_ids.state = 'done'
                 self.env['rfq.approval.history'].create(history_data)
                 # send mail to next approver
-                if next_stage.is_email_send:
-                    self.action_send_email()
+                # if next_stage.is_email_send:
+                #     self.action_send_email(next_stage)
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))
