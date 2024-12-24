@@ -131,10 +131,10 @@ class SalesRequisitionLine(models.Model):
             qty = 0.0
             outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
             for move in outgoing_moves:
-                qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
                                                           rounding_method='HALF-UP')
             for move in incoming_moves:
-                qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
                                                           rounding_method='HALF-UP')
             line.received_qty = qty
 
@@ -330,18 +330,16 @@ class SalesRequisition(models.Model):
             requisition.transfer_distribution_count = len(all_transfer_lines.mapped('transfer_id'))
 
     def action_view_transfer_distribution(self):
-        self.ensure_one()  # Ensure the method is called for a single record
-        # Fetch all transfer IDs from transfer_distribution_line_ids
+        self.ensure_one()
         transfer_ids = self.requisition_line_ids.mapped('transfer_distribution_line_ids.transfer_id')
 
-        # Prepare the action to display transfer records
         action = {
             'name': _('Transfer Distributions'),
             'type': 'ir.actions.act_window',
-            'res_model': 'transfer.distribution',  # Replace with the actual model name for transfer
+            'res_model': 'transfer.distribution',
             'view_mode': 'tree,form',
             'domain': [('id', 'in', transfer_ids.ids)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action
 
@@ -446,7 +444,7 @@ class SalesRequisition(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'tree,form',
             'domain': [('sales_requisition_id', '=', self.id)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action
 
@@ -458,7 +456,7 @@ class SalesRequisition(models.Model):
             'res_model': 'transfer.distribution',
             'view_mode': 'tree,form',
             'domain': [('requisition_id', '=', self.id)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action
 
