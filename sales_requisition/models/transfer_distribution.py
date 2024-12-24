@@ -102,8 +102,6 @@ class TransferDistributionLine(models.Model):
             else:
                 rec.total_price = 0.0
 
-    # semen_product_domain_ids = fields.Many2many('product.product', compute='_compute_semen_product_domain_ids')
-
     @api.depends('transfer_id.picking_id.move_line_ids.quantity')
     def _compute_received_quantity(self):
         for rec in self:
@@ -230,7 +228,37 @@ class TransferDistribution(models.Model):
     distribution_status = fields.Selection([('pending', 'Pending'), ('distributed', 'Distributed')],
                                            string="Distribution Status", default='pending',
                                            compute='_compute_distribution_status')
+    qc_status = fields.Selection(
+        [('qc_passed', 'QC Passed'), ('qc_pending', 'QC Pending'), ('qc_failed', 'QC Failed')],
+        string="QC Status", default='qc_pending', compute='_compute_qc_status')
     allow_transfer = fields.Boolean(string='Allow Transfer', compute='_compute_allow_transfer')
+    is_distribution_lines_generated = fields.Boolean(string='Is Distribution Lines Generated', default=False)
+    receive_status = fields.Selection([('pending', 'Pending'), ('received', 'Received'), ('partially_received', 'Partially Received')], string="Receive Status",
+                                      default='pending', compute='_compute_receive_status', store=False)
+
+    def _compute_receive_status(self):
+        for rec in self:
+            if rec.distribution_line_ids:
+                for line in rec.distribution_line_ids:
+                    if line.received_quantity == line.transfer_quantity or line.received_quantity > line.transfer_quantity:
+                        rec.receive_status = 'received'
+                    elif line.received_quantity == 0:
+                        rec.receive_status = 'pending'
+                    else:
+                        rec.receive_status = 'partially_received'
+
+    def _compute_qc_status(self):
+        for rec in self:
+            transfer = self.env['stock.picking'].sudo().search([('transfer_id', '=', rec.id),
+                                                                 ('sales_requisition_id', '=', False),
+                                                                 ('state', '!=', 'cancel')], limit=1)
+
+            if transfer.state in ('assigned', 'waiting', 'confirmed', 'draft'):
+                rec.qc_status = 'qc_pending'
+            elif transfer.state == 'qc_failed':
+                rec.qc_status = 'qc_failed'
+            else:
+                rec.qc_status = 'qc_passed'
 
     def _compute_allow_transfer(self):
         for distribution in self:
@@ -287,17 +315,14 @@ class TransferDistribution(models.Model):
 
         self.distribution_line_ids.sudo().unlink()
 
-        # Get products where is_ln2_product is True
         ln2_products = self.env['product.product'].sudo().search([('is_ln2_product', '=', True)])
 
-        # Find ASCs that match the selected zone, region, and roadmap
         matching_ascs = self.env['misl.area.sales.center'].sudo().search([
             ('zone_id', '=', self.zone_id.id),
             ('region_id', '=', self.region_id.id),
             ('roadmap_id', '=', self.roadmap_id.id),
         ])
 
-        # Generate distribution lines for each matching ASC and LN2 product
         distribution_lines = []
         for asc in matching_ascs:
             for product in ln2_products:
@@ -308,9 +333,8 @@ class TransferDistribution(models.Model):
                     'demand_quantity': 1.0,
                 }))
 
-        # Create the distribution lines
         if distribution_lines:
-            self.update({'distribution_line_ids': distribution_lines})
+            self.update({'distribution_line_ids': distribution_lines, 'is_distribution_lines_generated': True})
         else:
             raise UserError(_("No matching distribution lines were found for the selected zone, region, and roadmap!"))
 
@@ -526,6 +550,6 @@ class TransferDistribution(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'tree,form',
             'domain': [('transfer_id', '=', self.id)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action

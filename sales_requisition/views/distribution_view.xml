@@ -8,6 +8,7 @@
                     <header>
                         <field name="picking_id" invisible="1"/>
                         <field name="allow_transfer" invisible="1"/>
+                        <field name="is_distribution_lines_generated" invisible="1"/>
 
                         <button name="action_approve" type="object" string="Confirm"
                                 class="btn-success"
@@ -21,7 +22,7 @@
                                 invisible="state != 'draft'"/>
 
                         <button name="button_generate_distribution_line" type="object" string="Generate Distribution Lines"
-                                class="btn-outline-info" invisible="type != 'ln2_distribution' or ln2_distribution_type != 'to_da'"/>
+                                class="btn-outline-info" invisible="type != 'ln2_distribution' or ln2_distribution_type != 'to_da' or is_distribution_lines_generated"/>
 
                         <field name="state" widget="statusbar" statusbar_visible="draft,confirm"/>
                     </header>
@@ -53,6 +54,7 @@
                                        required="type == 'semen_distribution' and semen_distribution_type == 'to_da'" force_save="1"/>
                                 <field name="delivery_agent_location_id"
                                        invisible="type == 'semen_distribution' and semen_distribution_type != 'to_da' or type == 'ln2_distribution' and ln2_distribution_type != 'to_da'"/>
+                                <field name="receive_status" invisible="ln2_distribution_type != 'to_asc' or type == 'semen_distribution'"/>
                             </group>
                             <group>
                                 <field name="is_warehouse_readonly" invisible="1"/>
@@ -126,7 +128,30 @@
                 </form>
             </field>
         </record>
+
         <record id="view_transfer_distribution_tree" model="ir.ui.view">
+            <field name="name">Transfer Distribution Tree</field>
+            <field name="model">transfer.distribution</field>
+            <field name="arch" type="xml">
+                <tree string="Transfer Distribution" decoration-success="state == 'confirm'" decoration-info="state == 'draft'">
+                    <field name="name"/>
+                    <field name="type"/>
+                    <field name="bull_station_id"/>
+<!--                    <field name="asc_id"/>-->
+<!--                    <field name="source_location"/>-->
+<!--                    <field name="zone_id"/>-->
+<!--                    <field name="region_id"/>-->
+<!--                    <field name="roadmap_id"/>-->
+                    <field name="delivery_agent_location_id"/>
+                    <field name="transfer_date"/>
+                    <field name="distribution_status" widget="badge" decoration-success="distribution_status == 'distributed'" decoration-info="distribution_status == 'pending'"/>
+                    <field name="qc_status" widget="badge" decoration-success="qc_status == 'qc_passed'" decoration-info="qc_status == 'qc_pending'" decoration-danger="qc_status == 'qc_failed'"/>
+                    <field name="state" widget="badge" decoration-success="state == 'confirm'" decoration-info="state == 'draft'"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_transfer_distribution_ln2_tree" model="ir.ui.view">
             <field name="name">Transfer Distribution Tree</field>
             <field name="model">transfer.distribution</field>
             <field name="arch" type="xml">
@@ -141,7 +166,8 @@
                     <field name="roadmap_id"/>
                     <field name="delivery_agent_location_id"/>
                     <field name="transfer_date"/>
-                    <field name="distribution_status" widget="badge" decoration-success="distribution_status == 'distributed'" decoration-info="distribution_status == 'pending'"/>
+                    <field name="distribution_status" widget="badge" decoration-success="distribution_status == 'distributed'" decoration-info="distribution_status == 'pending'" optional="hide"/>
+                    <field name="receive_status" widget="badge" decoration-success="receive_status == 'received'" decoration-info="receive_status == 'partially_received'" decoration-warning="receive_status == 'pending'" optional="hide"/>
                     <field name="state" widget="badge" decoration-success="state == 'confirm'" decoration-info="state == 'draft'"/>
                 </tree>
             </field>
@@ -168,7 +194,7 @@
             <field name="name">DA Distribution</field>
             <field name="res_model">transfer.distribution</field>
             <field name="view_mode">tree,form</field>
-            <field name="context">{'default_type': 'semen_distribution','default_semen_distribution_type': 'to_da'}
+            <field name="context">{'default_type': 'semen_distribution','default_semen_distribution_type': 'to_da', 'tree_view_ref': 'sales_requisition.view_transfer_distribution_tree'}
             </field>
             <field name="domain">[('semen_distribution_type', '=', 'to_da')]</field>
         </record>
@@ -195,7 +221,7 @@
             <field name="name">ASC Distribution</field>
             <field name="res_model">transfer.distribution</field>
             <field name="view_mode">tree,form</field>
-            <field name="context">{'default_type': 'ln2_distribution','default_ln2_distribution_type': 'to_asc'}</field>
+            <field name="context">{'default_type': 'ln2_distribution','default_ln2_distribution_type': 'to_asc', 'tree_view_ref': 'sales_requisition.view_transfer_distribution_ln2_tree'}</field>
             <field name="domain">[('ln2_distribution_type', '=', 'to_asc')]</field>
         </record>
 
@@ -203,7 +229,7 @@
             <field name="name">DA Distribution</field>
             <field name="res_model">transfer.distribution</field>
             <field name="view_mode">tree,form</field>
-            <field name="context">{'default_type': 'ln2_distribution','default_ln2_distribution_type': 'to_da'}</field>
+            <field name="context">{'default_type': 'ln2_distribution','default_ln2_distribution_type': 'to_da', 'tree_view_ref': 'sales_requisition.view_transfer_distribution_ln2_tree'}</field>
             <field name="domain">[('ln2_distribution_type', '=', 'to_da')]</field>
         </record>
 
@@ -227,7 +253,7 @@
                   name="DA Distribution"
                   parent="sales_requisition.menu_distribution_configuration"
                   sequence="10"
-                  groups="sales_requisition.group_distribution_da"
+                  groups="sales_requisition.group_distribution_da_semen"
                   action="action_semen_to_da_distribution"/>
 
 <!--        <menuitem id="menu_semen_to_asc_distribution"-->
