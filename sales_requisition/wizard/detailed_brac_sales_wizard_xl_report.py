@@ -13,8 +13,11 @@ class SalesReportXlsx(models.AbstractModel):
         sheet.center_horizontally()
         bold = workbook.add_format({'bold': True, 'align': 'center', 'valign': 'vcenter'})
         center = workbook.add_format({'align': 'center'})
+        center_bold = workbook.add_format({'align': 'center', 'bold': True})
         right_align_format = workbook.add_format({'align': 'right'})
+        right_align_format_bold = workbook.add_format({'align': 'right', 'bold': True})
         wrap = workbook.add_format({'text_wrap': True})
+        wrap_bold = workbook.add_format({'text_wrap': True, 'bold': True})
 
         # Title
         report_type = docs[0].report_type
@@ -57,18 +60,18 @@ class SalesReportXlsx(models.AbstractModel):
             else:
                 formatted_date = date_order.strftime('%d/%m/%Y')
 
-            sheet.write(row, 0, so_line.get('serial_no', ''), center)
+            sheet.write(row, 0, so_line.get('serial_no', ''), center_bold if so_line.get('serial_no', '') == 'Total' else center)
             sheet.write(row, 1, so_line['order_id'], center)
             sheet.write(row, 2, formatted_date, center)
             sheet.write(row, 3, so_line['zone'], center)
             sheet.write(row, 4, so_line['region'], center)
             sheet.write(row, 5, so_line['asc_name'], wrap)
             sheet.write(row, 6, so_line['aisp_name'], wrap)
-            sheet.write(row, 7, so_line['product_name'], wrap)
-            sheet.write(row, 8, so_line['product_qty'], right_align_format)
+            sheet.write(row, 7, so_line['product_name'], wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
+            sheet.write(row, 8, so_line['product_qty'], right_align_format_bold if so_line.get('serial_no', '') == 'Total' else right_align_format)
             sheet.write(row, 9, so_line['unit_price'], right_align_format)
-            sheet.write(row, 10, so_line['total_price'], right_align_format)
-            sheet.write(row, 11, so_line['detail_level'], wrap)
+            sheet.write(row, 10, so_line['total_price'], right_align_format_bold if so_line.get('serial_no', '') == 'Total' else right_align_format)
+            sheet.write(row, 11, so_line['detail_level'], wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
 
         # Adjust column width
         for i in range(len(headers)):

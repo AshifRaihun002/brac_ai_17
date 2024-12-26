@@ -39,7 +39,7 @@
                 <field name="filling_qc_user_id" invisible="qc_type != 'filling_sealing_qc'"/>
 
                 <field name="qc_motility_qty" invisible="qc_type != 'motility_qc'"/>
-                <field name="qc_intensity_qty" invisible="qc_type != 'motility_qc'"/>
+                <field name="qc_intensity_qty" invisible="qc_type != 'motility_qc'" required="qc_type == 'motility_qc'"/>
                 <field name="filling_sealing_qty_for_motility" invisible="qc_type != 'motility_qc'" readonly="True"/>
                 <field name="freezing_zone_damage_straw" invisible="qc_type != 'motility_qc'"/>
                 <field name="qc_related_straw_loss" invisible="qc_type != 'motility_qc'"/>

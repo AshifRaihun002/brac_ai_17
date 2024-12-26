@@ -36,6 +36,8 @@
                             <field name="date" readonly="state == 'done'"/>
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
+                            <field name="location_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'" required="1"/>
                             <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
                             <field name="animal_stage"/>
@@ -116,6 +118,8 @@
                             <field name="date" readonly="state == 'done'"/>
                             <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
                                    readonly="state == 'done'"/>
+                            <field name="location_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="state == 'done'" required="1"/>
                             <field name="animal_id" options="{'no_create_edit': True, 'no_create':True}"
                                    domain="[('bull_station_id', '=', bull_station_id)]" readonly="state == 'done'"/>
                             <field name="animal_stage"/>

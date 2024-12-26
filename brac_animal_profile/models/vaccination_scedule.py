@@ -1,5 +1,3 @@
-from email.policy import default
-
 from odoo import api, fields, models, _
 from datetime import timedelta, date
 from odoo.exceptions import UserError
@@ -15,6 +13,7 @@ class VaccinationSchedule(models.Model):
     vaccination_due_date = fields.Date(string="Vaccination Expected Date", required=True, tracking=True)
     date = fields.Date(string="Vaccination Actual Date", required=True, tracking=True)
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True, tracking=True)
+    location_id = fields.Many2one('stock.location', string='Location')
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True)
     animal_stage = fields.Selection(related='animal_id.state', string="Current Stage of the Animal", store=True)
     product_id = fields.Many2one('product.product', string="Vaccine Name", tracking=True)
@@ -30,6 +29,8 @@ class VaccinationSchedule(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('done', 'Done')], string='State', default='draft',
                              tracking=True, readonly=True)
     doses = fields.Integer(string="Doses", default=1, tracking=True, help="Doses of the Medicine")
+    stock_move_id = fields.Many2one('stock.move', string="Stock Move Reference")
+    account_move_id = fields.Many2one('account.move', string="Account Move")
 
     @api.model
     def create(self, values):
@@ -53,7 +54,7 @@ class VaccinationSchedule(models.Model):
             raise UserError(_('Already Vaccination is done for this record!'))
 
         quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.product_id.id), (
-            'location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id)], limit=1).quantity
+            'location_id', '=', self.location_id.id)], limit=1).quantity
 
         if quant < self.doses:
             raise UserError(_('Quantity is not enough in the stock!'))
@@ -63,13 +64,14 @@ class VaccinationSchedule(models.Model):
             'product_id': self.product_id.id,
             'product_uom_qty': self.doses,
             'quantity': self.doses,
-            'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_id': self.location_id.id,
             'location_dest_id': self.env['stock.location'].sudo().search(
                 [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'vaccination_id': self.id
         })]
 
         picking_vals = {
-            'location_id': self.animal_id.bull_station_id.warehouse_id.lot_stock_id.id,
+            'location_id': self.location_id.id,
             'location_dest_id': self.env['stock.location'].sudo().search(
                 [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
@@ -77,12 +79,15 @@ class VaccinationSchedule(models.Model):
                 limit=1).id,
             'move_ids_without_package': move_lines,
             'origin': f"Vaccination Ref - {self.name}",
-            'scheduled_date': fields.Datetime.now(),
+            'scheduled_date': fields.Datetime.now()
         }
 
         picking = self.env['stock.picking'].sudo().create(picking_vals)
 
         picking.sudo().button_validate()
+
+        move = self.env['stock.move'].sudo().search([('vaccination_id', '=', self.id)], limit=1)
+        self.stock_move_id = move.id
 
         self.picking_id = picking.id
         self.user_id = self.env.user.id
@@ -90,6 +95,43 @@ class VaccinationSchedule(models.Model):
             f"Vaccination done by {self.env.user.name} and vaccine {self.product_id.display_name} is moved out from "
             f"stock. Reference {self.picking_id.name}"
         ))
+
+        self.action_post_journal_entry()
+
+    def action_post_journal_entry(self):
+        account_moves = self.env['account.move'].sudo().search([
+            ("stock_move_id", "=", self.stock_move_id.id),
+            ("state", "=", "posted"),
+        ])
+        # Filter account.move related to the stock_move_id of this line
+        account_move = account_moves.filtered(lambda m: m.stock_move_id == self.stock_move_id)
+
+        if account_move:
+            # Copy the account move to create a new journal entry
+            new_move = account_move.copy({
+                "name": "/",
+                "date": fields.Date.context_today(self),
+                "ref": self.name,
+                "vaccination_id": self.id,
+            })
+
+            # Update accounts for the new move
+            credit_acc = account_move.line_ids.filtered(lambda line: line.debit > 0).account_id
+
+            for line in new_move.line_ids:
+                if line.credit > 0:
+                    line.account_id = credit_acc.id
+                    line.analytic_distribution = {self.bull_station_id.analytic_account_id.id: 100}
+                else:
+                    product = self.product_id
+                    expense_account = product.property_account_expense_id or \
+                                      product.categ_id.property_account_expense_categ_id
+                    line.account_id = expense_account.id
+                    line.analytic_distribution = {self.bull_station_id.analytic_account_id.id: 100}
+
+            # Assign the newly created move to the corresponding feed delivery line
+            self.account_move_id = new_move.id
+            new_move.action_post()
 
     def button_confirm(self):
         for rec in self:
@@ -106,3 +148,9 @@ class VaccinationSchedule(models.Model):
             'res_id': picking.id,
             'view_mode': 'form',
         }
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    vaccination_id = fields.Many2one('vaccination.schedule', string="Vaccination Ref")

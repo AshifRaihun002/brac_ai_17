@@ -6,6 +6,10 @@ class StockMove(models.Model):
 
     feed_delivery_id = fields.Many2one('feed.delivery', string="Feed Delivery")
     feed_delivery_line_id = fields.Many2one('feed.delivery.line', string="Feed Delivery Line")
+    breeding_line_id = fields.Many2one('breeding.line', string="Breeding Line")
+    breeding_id = fields.Many2one('animal.breeding', string="Breeding")
+    deworming_id = fields.Many2one('deworming.schedule', string="Deworming")
+    vaccination_id = fields.Many2one('vaccination.schedule', string="Vaccination")
 
     def action_assign_serial(self):
         action = super(StockMove, self).action_assign_serial()
@@ -37,4 +41,10 @@ class StockMove(models.Model):
                 serial_number += 1
 
         return res
+
+class StockMoveLine(models.Model):
+    _inherit = 'stock.move.line'
+
+    breeding_line_id = fields.Many2one('breeding.line', string="Breeding Line")
+    breeding_id = fields.Many2one('animal.breeding', string="Breeding")
 
