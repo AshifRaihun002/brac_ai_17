@@ -40,7 +40,7 @@
                             </button>
 
                             <button name="action_view_distribution" type="object" class="oe_stat_button"
-                                    icon="fa-car"
+                                    icon="fa-car" groups="sales_requisition.distribution_all_document"
                                     invisible="distribution_count == 0">
                                 <div class="o_field_widget o_stat_info">
                                     <span class="o_stat_value">
