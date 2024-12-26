@@ -71,17 +71,17 @@
                 <filter name="my_sale_orders_filter" position="after">
                     <separator/>
                     <filter name="filter_today" string="Today"
-                            domain="[('date_order', '&gt;=', (context_today())), ('date_order', '&lt;', (context_today() + relativedelta(days=1)))]"/>
+                          domain="[('date_order', '&gt;=', (datetime.datetime.combine(context_today() + relativedelta(days=-1), datetime.time(18,0,0))).strftime('%Y-%m-%d %H:%M:%S')),('date_order', '&lt;=', (datetime.datetime.combine(context_today(), datetime.time(18,0,0))).strftime('%Y-%m-%d %H:%M:%S'))]"/>
                     <filter name="filter_this_week" string="Last Week "
-                            domain="[('date_order', '&gt;=', ((context_today()+relativedelta(weeks=-2,days=1, weekday=6)))),
-                                                                        ('date_order', '&lt;=', ((context_today()+relativedelta(weeks=-1,weekday=5))))]"
+                            domain="[('date_order', '&gt;=', (datetime.datetime.combine(context_today()+relativedelta(weeks=-2, weekday=6), datetime.time(18,0,0))).strftime('%Y-%m-%d %H:%M:%S')),
+                                                                        ('date_order', '&lt;=', (datetime.datetime.combine(context_today()+relativedelta(weeks=-1,weekday=5), datetime.time(17,59,59))).strftime('%Y-%m-%d %H:%M:%S'))]"
                     />
                     <filter name="filter_present_week" string="This Week "
-                            domain="[('date_order', '&gt;=', ((context_today()+relativedelta(weeks=-1,days=1, weekday=6)))),
-                                                                        ('date_order', '&lt;=', ((context_today()+relativedelta(weekday=5))))]"
+                            domain="[('date_order', '&gt;=', (datetime.datetime.combine(context_today()+relativedelta(weeks=-1, weekday=6), datetime.time(18,0,0))).strftime('%Y-%m-%d %H:%M:%S')),
+                                                                        ('date_order', '&lt;=', (datetime.datetime.combine(context_today()+relativedelta(weekday=5), datetime.time(17,59,59))).strftime('%Y-%m-%d %H:%M:%S'))]"
                     />
                     <filter name="filter_this_month" string="Last Month (30days)"
-                            domain="[('date_order', '&gt;=', context_today() - relativedelta(days=30)), ('date_order', '&lt;=', context_today())]"/>
+                            domain="[('date_order', '&gt;=', datetime.datetime.combine(context_today() + relativedelta(days=-31),datetime.time(18,0,0)).strftime('%Y-%m-%d %H:%M:%S')), ('date_order', '&lt;=', datetime.datetime.combine(context_today(),datetime.time(18,0,0)).strftime('%Y-%m-%d %H:%M:%S'))]"/>
 <!--                    <filter name="filter_this_month" string="Last Month"-->
 <!--                           domain="[(‘date_order,'&gt;=',(context_today()-relativedelta(months=1)).strftime('%%Y-%%m-01')),(‘date_order','&lt;',context_today().strftime('%%Y-%%m-01'))]"/>-->
 <!--                    <filter string="Current Month" name="filter_current_month" domain="[(‘date_order’,'&lt;',(context_today()+relativedelta(months=1)).strftime('%%Y-%%m-01')), (‘date_order’,'&gt;=',context_today().strftime('%%Y-%%m-01'))]"/>-->
