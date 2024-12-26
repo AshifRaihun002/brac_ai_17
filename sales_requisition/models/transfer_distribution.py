@@ -59,7 +59,17 @@ class TransferDistributionLine(models.Model):
                 qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
                                                           rounding_method='HALF-UP')
 
-            line.transfer_quantity = line.demand_quantity
+            total_demand_qty = sum(self.env['transfer.distribution.line'].search([('transfer_id', '=', line.transfer_id.id), ('product_id', '=', line.product_id.id)]).mapped('demand_quantity'))
+            if qty == 0:
+                line.transfer_quantity = 0
+            elif total_demand_qty <= qty:
+                line.transfer_quantity = line.demand_quantity
+
+            elif total_demand_qty > qty:
+                total_assigned_qty = sum(self.env['transfer.distribution.line'].search([('transfer_id', '=', line.transfer_id.id), ('product_id', '=', line.product_id.id)]).mapped('transfer_quantity'))
+                remaining_qty = total_demand_qty - total_assigned_qty
+                line.transfer_quantity = line.demand_quantity if line.demand_quantity < remaining_qty else remaining_qty
+
 
     def _get_outgoing_incoming_moves(self):
 
@@ -69,7 +79,7 @@ class TransferDistributionLine(models.Model):
             picking_ids = self.env['stock.picking'].search([('transfer_id', '=', self.transfer_id.id), ('sales_requisition_id', '=', False), ('state', '!=', 'cancel')])
 
             moves = picking_ids.move_ids.filtered(
-                lambda r: r.state != 'cancel' and not r.scrapped and self.product_id == r.product_id)
+                lambda r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id)
 
             for move in moves:
                 if move.location_dest_id.warehouse_id.id == self.transfer_id.bull_warehouse_id.id:
@@ -306,10 +316,7 @@ class TransferDistribution(models.Model):
 
     def button_cancel(self):
         for rec in self:
-            if rec.picking_id:
-                raise UserError(_("You cannot cancel a distribution that has already been transferred!"))
-            else:
-                rec.state = 'cancel'
+            rec.state = 'cancel'
 
     def button_generate_distribution_line(self):
         self.ensure_one()
