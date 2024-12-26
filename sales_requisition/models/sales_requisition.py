@@ -131,7 +131,7 @@ class SalesRequisitionLine(models.Model):
             qty = 0.0
             outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
             for move in outgoing_moves:
-                qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
+                qty -= move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
                                                           rounding_method='HALF-UP')
             for move in incoming_moves:
                 qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
@@ -386,7 +386,7 @@ class SalesRequisition(models.Model):
                 total_demand = 0.0
 
                 for line in rec.requisition_line_ids:
-                    total_transferred += sum(line.transfer_distribution_line_ids.mapped('demand_quantity'))
+                    total_transferred += sum(line.transfer_distribution_line_ids.mapped('transfer_quantity'))
                     total_demand += line.product_qty
 
                     if total_transferred == total_demand:
