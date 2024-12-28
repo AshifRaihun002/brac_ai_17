@@ -250,6 +250,7 @@ class TransferDistribution(models.Model):
     def _compute_receive_status(self):
         for rec in self:
             if rec.distribution_line_ids:
+
                 for line in rec.distribution_line_ids:
                     if line.received_quantity == line.transfer_quantity or line.received_quantity > line.transfer_quantity:
                         rec.receive_status = 'received'
@@ -257,6 +258,9 @@ class TransferDistribution(models.Model):
                         rec.receive_status = 'pending'
                     else:
                         rec.receive_status = 'partially_received'
+
+            else:
+                rec.receive_status = 'pending'
 
     def _compute_qc_status(self):
         for rec in self:

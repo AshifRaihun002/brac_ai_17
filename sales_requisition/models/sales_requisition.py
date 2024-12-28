@@ -153,7 +153,7 @@ class SalesRequisitionLine(models.Model):
         else:
             moves = picking_ids.move_ids.filtered(
                 lambda
-                    r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id)
+                    r: r.state == 'done' and not r.scrapped and self.product_variant_id == r.product_id)
 
         if self.requisition_id.type in ('semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
             for move in moves:
