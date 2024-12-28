@@ -23,13 +23,15 @@ class StockMoveLine(models.Model):
             if rec.lot_id:
                 quant = self.env['stock.quant'].sudo().search([('lot_id', '=', rec.lot_id.id),
                                                         ('product_id', '=', rec.product_id.id),
-                                                        ('location_id', '=', rec.location_id.id)])
+                                                        ('location_id', '=', rec.location_id.id),
+                                                        ('location_id.usage', '=', 'internal')])
                 if quant:
                     if rec.quantity > quant.available_quantity:
                         raise ValidationError(_('Quantity is greater than available quantity!'))
             else:
                 quant = self.env['stock.quant'].sudo().search([('product_id', '=', rec.product_id.id),
-                                                        ('location_id', '=', rec.location_id.id)])
+                                                        ('location_id', '=', rec.location_id.id),
+                                                        ('location_id.usage', '=', 'internal')])
                 if quant:
                     if rec.quantity > quant.available_quantity:
                         raise ValidationError(_('Quantity is greater than available quantity!'))
