@@ -21,6 +21,9 @@
                         <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
                                 invisible="state != 'draft'"/>
 
+                        <button name="button_cancel" string="Cancel" type="object" class="btn-danger"
+                                invisible="state != 'confirm'" groups="base.group_erp_manager"/>
+
                         <button name="button_generate_distribution_line" type="object" string="Generate Distribution Lines"
                                 class="btn-outline-info" invisible="type != 'ln2_distribution' or ln2_distribution_type != 'to_da' or is_distribution_lines_generated"/>
 

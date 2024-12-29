@@ -40,7 +40,7 @@
                             </button>
 
                             <button name="action_view_distribution" type="object" class="oe_stat_button"
-                                    icon="fa-car"
+                                    icon="fa-car" groups="sales_requisition.distribution_all_document"
                                     invisible="distribution_count == 0">
                                 <div class="o_field_widget o_stat_info">
                                     <span class="o_stat_value">
@@ -51,10 +51,10 @@
                             </button>
 
                             <button name="action_view_transfer_distribution" type="object" class="oe_stat_button"
-                                    icon="fa-gift" invisible="transfer_distribution_count == 0">
+                                    icon="fa-gift" invisible="transfer_distribution_count == 0" groups="sales_requisition.group_distribution_all_document">
                                 <div class="o_field_widget o_stat_info">
                                     <span class="o_stat_value">
-                                        <field name="transfer_distribution_count"/>
+                                        <field name="transfer_distribution_count" groups="sales_requisition.group_distribution_all_document"/>
                                     </span>
                                     <span class="o_stat_text">Distribution</span>
                                 </div>
@@ -203,18 +203,19 @@
                     <field name="bull_station_id" optional="hide"/>
                     <field name="state" widget="badge" decoration-success="state == 'approved'"
                            decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
-                    <field name="transfer_status" optional="hide" widget="badge"
-                           decoration-success="transfer_status == 'full'"
-                           decoration-info="transfer_status == 'partial'"
-                           decoration-warning="transfer_status == 'pending'"/>
-                    <field name="processing_status" optional="hide" widget="badge"
-                           decoration-success="processing_status == 'full'"
-                           decoration-info="processing_status == 'partial'"
-                           decoration-warning="processing_status == 'pending'"/>
-                    <field name="distribution_status" optional="hide" widget="badge"
+                    <field name="distribution_status" optional="show" widget="badge"
                            decoration-success="distribution_status == 'full'"
                            decoration-info="distribution_status == 'pending'"
                            decoration-warning="distribution_status == 'partial'"/>
+                    <field name="qa_status" optional="hide" widget="badge"/>
+                    <field name="processing_status" optional="show" widget="badge"
+                           decoration-success="processing_status == 'full'"
+                           decoration-info="processing_status == 'partial'"
+                           decoration-warning="processing_status == 'pending'"/>
+                    <field name="transfer_status" optional="show" widget="badge"
+                           decoration-success="transfer_status == 'full'"
+                           decoration-info="transfer_status == 'partial'"
+                           decoration-warning="transfer_status == 'pending'"/>
                     <field name="approval_stage_id" widget="badge"/>
                     <field name="final_approval_time" optional="hide"/>
                 </tree>
