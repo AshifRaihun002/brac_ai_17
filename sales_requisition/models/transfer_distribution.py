@@ -250,14 +250,22 @@ class TransferDistribution(models.Model):
     def _compute_receive_status(self):
         for rec in self:
             if rec.distribution_line_ids:
-
                 for line in rec.distribution_line_ids:
-                    if line.received_quantity == line.transfer_quantity or line.received_quantity > line.transfer_quantity:
-                        rec.receive_status = 'received'
-                    elif line.received_quantity == 0:
-                        rec.receive_status = 'pending'
-                    else:
-                        rec.receive_status = 'partially_received'
+                    if rec.type == 'semen_distribution':
+                        if line.received_quantity == line.transfer_quantity or line.received_quantity > line.transfer_quantity:
+                            rec.receive_status = 'received'
+                        elif line.received_quantity == 0:
+                            rec.receive_status = 'pending'
+                        else:
+                            rec.receive_status = 'partially_received'
+
+                    elif rec.type == 'ln2_distribution':
+                        if line.received_quantity == line.demand_quantity or line.received_quantity > line.demand_quantity:
+                            rec.receive_status = 'received'
+                        elif line.received_quantity == 0:
+                            rec.receive_status = 'pending'
+                        else:
+                            rec.receive_status = 'partially_received'
 
             else:
                 rec.receive_status = 'pending'
