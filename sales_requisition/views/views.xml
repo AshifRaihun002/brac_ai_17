@@ -115,7 +115,7 @@
 
                                 <field name="transfer_status"/>
                                 <field name="processing_status"/>
-                                <field name="distribution_status"/>
+                                <field name="distribution_status" invisible="type != 'semen_requisition'"/>
                                 <field name="is_fully_ordered" invisible="type != 'material_saleable'" />
                             </group>
                         </group>
@@ -222,6 +222,35 @@
             </field>
         </record>
 
+        <record id="view_sale_requisition_tree2" model="ir.ui.view">
+            <field name="name">sale.requisition.tree2</field>
+            <field name="model">sales.requisition</field>
+            <field name="arch" type="xml">
+                <tree string="Sales Requisitions" decoration-success="state == 'approved'"
+                      decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'">
+                    <field name="requisition_number"/>
+                    <field name="asc_id"/>
+                    <field name="region_id" readonly="1"/>
+                    <field name="zone_id" readonly="1"/>
+                    <field name="roadmap_id" readonly="1"/>
+                    <field name="requisition_month"/>
+                    <field name="bull_station_id" optional="hide"/>
+                    <field name="state" widget="badge" decoration-success="state == 'approved'"
+                           decoration-info="state == 'approval_pending'" decoration-danger="state == 'canceled'"/>
+                    <field name="processing_status" optional="show" widget="badge"
+                           decoration-success="processing_status == 'full'"
+                           decoration-info="processing_status == 'partial'"
+                           decoration-warning="processing_status == 'pending'"/>
+                    <field name="transfer_status" optional="show" widget="badge"
+                           decoration-success="transfer_status == 'full'"
+                           decoration-info="transfer_status == 'partial'"
+                           decoration-warning="transfer_status == 'pending'"/>
+                    <field name="approval_stage_id" widget="badge"/>
+                    <field name="final_approval_time" optional="hide"/>
+                </tree>
+            </field>
+        </record>
+
         <record id="material_requisition_lab_tree_view" model="ir.ui.view">
             <field name="name">material.requisition.lab.tree</field>
             <field name="model">sales.requisition</field>
@@ -281,7 +310,7 @@
             <field name="res_model">sales.requisition</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'material_non_saleable')]</field>
-            <field name="context">{'default_type': 'material_non_saleable', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree'}</field>
+            <field name="context">{'default_type': 'material_non_saleable', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree2'}</field>
         </record>
 
         <!-- Action for Material Requisition ASC -->
@@ -291,7 +320,7 @@
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'material_non_saleable'), ('sales_requisition_type', '=', 'asc')]
             </field>
-            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'asc', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree'}
+            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'asc', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree2'}
             </field>
         </record>
 
@@ -312,7 +341,7 @@
             <field name="res_model">sales.requisition</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'material_saleable')]</field>
-            <field name="context">{'default_type': 'material_saleable', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree'}</field>
+            <field name="context">{'default_type': 'material_saleable', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree2'}</field>
         </record>
 
         <menuitem id="submenu_semen_requisition"
