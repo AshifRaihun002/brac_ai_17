@@ -27,7 +27,7 @@ class StockMoveLine(models.Model):
                 if quant:
                     available_qty = sum(quant.mapped('available_quantity'))
                     if rec.quantity > available_qty:
-                        raise ValidationError(_('Quantity is greater than available quantity!'))
+                        raise ValidationError(_('Quantity is greater than available quantity for the product {}!'.format(rec.product_id.name)))
             else:
 
                 quant = self.env['stock.quant'].sudo().search([('product_id', '=', rec.product_id.id),
@@ -36,4 +36,4 @@ class StockMoveLine(models.Model):
                 if quant:
                     available_qty = sum(quant.mapped('available_quantity'))
                     if rec.quantity > available_qty:
-                        raise ValidationError(_('Quantity is greater than available quantity!'))
+                        raise ValidationError(_('Quantity is greater than available quantity for the product {}!'.format(rec.product_id.name)))
