@@ -399,8 +399,8 @@ class MrpProductionStraw(models.Model):
     @api.onchange('animal_id')
     def _onchange_animal_id(self):
         for rec in self:
-            if rec.animal_id:
-                rec.lot_producing_id = rec.animal_id.production_lot_id.id
+            if rec.animal_id and rec.animal_id.animal_type != 'buck':
+                    rec.lot_producing_id = rec.animal_id.production_lot_id.id
 
     @api.onchange('total_number_of_straw_printed')
     def _onchange_total_number_of_straw_printed(self):
