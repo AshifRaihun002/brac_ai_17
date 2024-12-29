@@ -12,6 +12,10 @@
             <xpath expr="//button[@name='%(stock.act_stock_return_picking)d']" position="attributes">
                 <attribute name="groups">brac_stock.group_picking_return_button</attribute>
             </xpath>
+
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name="groups">brac_stock.group_picking_cancel_button</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
