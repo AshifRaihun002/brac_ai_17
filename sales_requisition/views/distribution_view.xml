@@ -66,7 +66,8 @@
                                        required="type == 'semen_distribution' and semen_distribution_type == 'to_da'"
                                        readonly="state in ('confirm' , 'cancel')" force_save="1"/>
                                 <field name="bull_warehouse_id" options="{'no_create_edit': True, 'no_create':True} "
-                                       readonly="is_warehouse_readonly == True" force_save="1" invisible="ln2_distribution_type == 'asc_to_aisp'"/>
+                                       readonly="is_warehouse_readonly == True" force_save="1" invisible="ln2_distribution_type == 'asc_to_aisp'" required="ln2_distribution_type == 'to_da'"/>
+                                <field name="source_location" options="{'no_create_edit': True, 'no_create':True} " invisible="ln2_distribution_type != 'to_da'" required="ln2_distribution_type == 'to_da'"/>
                                 <field name="asc_id"
                                        invisible="semen_distribution_type == 'to_da' or ln2_distribution_type == 'to_da'"
                                        options="{'no_create_edit': True, 'no_create':True} "/>
@@ -88,7 +89,6 @@
                         <group invisible="1">
                             <group string="Locations">
                                 <field name="location_domain_ids" invisible="1"/>
-                                <field name="source_location" options="{'no_create_edit': True, 'no_create':True} " invisible="1"/>
                                 <field name="destination_location" invisible="1"
                                         options="{'no_create_edit': True, 'no_create':True} "/>
                             </group>
