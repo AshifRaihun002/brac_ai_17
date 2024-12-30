@@ -6,7 +6,7 @@ class AccountAsset(models.Model):
     _inherit = 'account.asset'
     _rec_names_search = ['internal_sequence', 'name']
 
-    internal_sequence = fields.Char(string='Internal Sequence', readonly=True, copy=False)
+    internal_sequence = fields.Char(string='Internal Sequence', readonly=False, copy=False)
     asset_user_id = fields.Many2one('hr.employee', string='Responsible User')
     asset_location_id = fields.Many2one('stock.warehouse', string='Asset Location')
     department_id = fields.Many2one('hr.department', string='Department')
