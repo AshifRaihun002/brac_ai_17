@@ -206,7 +206,7 @@ class TransferDistribution(models.Model):
     asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse")
     bull_warehouse_id = fields.Many2one('stock.warehouse', string="Source Warehouse")
     source_location = fields.Many2one('stock.location', string="Source Location", tracking=True,
-                                      domain="[('id', 'in', location_domain_ids)]")
+                                      domain="[('warehouse_id', '=', bull_warehouse_id), ('usage', '=', 'internal')]")
     destination_location = fields.Many2one('stock.location', string="Destination Location", tracking=True,
                                            domain="[('id', 'in', location_domain_ids)]")
 
@@ -499,7 +499,7 @@ class TransferDistribution(models.Model):
             destination_location = self.delivery_agent_location_id
         elif self.type == 'ln2_distribution' and self.ln2_distribution_type == 'to_da':
             warehouse = self.bull_warehouse_id
-            source_location = self.bull_warehouse_id.lot_stock_id
+            source_location = self.source_location
             destination_location = self.delivery_agent_location_id
         elif self.type == 'ln2_distribution' and self.ln2_distribution_type == 'to_asc':
             warehouse = self.delivery_agent_location_id.warehouse_id
