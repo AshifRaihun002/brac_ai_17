@@ -44,7 +44,7 @@
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_single_source_request"/>
                         <button string="PO Generate"
-                                invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'direct_purchase' or po_id !=False"
+                                invisible="state in ('draft', 'cancel', 'lot_generated') or procurement_method != 'direct_purchase' or is_show_generate_po==False"
                                 name="po_generate"
                                 type="object"
                                 class="oe_highlight" groups="brac_procurement.group_single_source_request"/>
@@ -74,6 +74,7 @@
                             <field name="requisition_ids" widget="many2many_tags" readonly="1" force_save="1"/>
                             <field name="ssdp_id" invisible="1" readonly="1" force_save="1"/>
                             <field name="ssdp_state" invisible="1"/>
+                            <field name="is_show_generate_po" invisible="1"/>
                             <field name="po_id" invisible="1"/>
                             <field name="requisition_line_ids" readonly="state in ('confirm', 'done', 'cancel')">
                                 <tree editable="bottom" edit="1" create="0" delete="1">

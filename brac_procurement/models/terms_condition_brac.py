@@ -1,5 +1,6 @@
 from datetime import datetime
 from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class BracTermsCondition(models.Model):
@@ -28,6 +29,12 @@ class BracTermsCondition(models.Model):
         ],
         default='ltm', string="Term And Condition Type", required=True
     )
+
+    @api.constrains('assign_user_id')
+    def _check_many2many_field_items(self):
+        for rec in self:
+            if len(rec.assign_user_id) > 2:
+                raise ValidationError(_("You can not assign more than two employee"))
 
 
 class PerformanceSecurityTemplate(models.Model):
@@ -65,11 +72,18 @@ class PurchaseTermsTemplate(models.Model):
 
     name = fields.Char(string='Reference', required=True, copy=False, tracking=True, default='/')
     company_id = fields.Many2one('res.company', string='Select Company')
+    assign_employee_ids = fields.Many2many('hr.employee', string='Assign Employee')
     purchase_terms_condition = fields.Html(
         'Purchase Terms & Condition',
         help="This field is used to set Purchase Order Template",
         store=True
     )
+
+    @api.constrains('assign_employee_ids')
+    def _check_many2many_field_items(self):
+        for rec in self:
+            if len(rec.assign_employee_ids) > 2:
+                raise ValidationError(_("You can not assign more than two employee"))
 
 
 class SingleSourceTemplate(models.Model):
