@@ -9,7 +9,7 @@ class StockMove(models.Model):
     material_consumption_id = fields.Many2one('material.consumption', string='Material Consumption')
 
     def unlink(self):
-        if self.picking_id and self.picking_id.transfer_id and not self.name.startswith('New Move:'):
+        if self.picking_id and self.picking_id.transfer_id and not self.picking_id.sales_requisition_id and not self.name.startswith('New Move:'):
             raise UserError(_("Can not delete lines for a distribution transfer"))
 
         return super().unlink()
