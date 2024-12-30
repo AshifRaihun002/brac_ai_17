@@ -138,7 +138,7 @@
                                         <field name="product_specification"
                                                column_invisible="parent.type != 'material_saleable'" readonly="1"/>
                                         <field name="product_uom_id"
-                                               options="{'no_create_edit': True, 'no_create':True}"/>
+                                               options="{'no_create_edit': True, 'no_create':True}" required="1"/>
                                         <field name="today_stock" column_invisible="parent.type == 'material_saleable'"
                                                force_save="1"/>
                                         <field name="product_qty"/>
