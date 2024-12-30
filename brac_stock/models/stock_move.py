@@ -20,18 +20,22 @@ class StockMoveLine(models.Model):
     @api.constrains('lot_id', 'quantity', 'location_id', 'product_id')
     def _check_quantity(self):
         for rec in self:
-            if rec.lot_id:
-                quant = self.env['stock.quant'].sudo().search([('lot_id', '=', rec.lot_id.id),
-                                                        ('product_id', '=', rec.product_id.id),
-                                                        ('location_id', '=', rec.location_id.id),
-                                                        ('location_id.usage', '=', 'internal')])
-                if quant:
-                    if rec.quantity > quant.available_quantity:
-                        raise ValidationError(_('Quantity is greater than available quantity!'))
-            else:
-                quant = self.env['stock.quant'].sudo().search([('product_id', '=', rec.product_id.id),
-                                                        ('location_id', '=', rec.location_id.id),
-                                                        ('location_id.usage', '=', 'internal')])
-                if quant:
-                    if rec.quantity > quant.available_quantity:
-                        raise ValidationError(_('Quantity is greater than available quantity!'))
+            if not rec.state in ('assigned', 'done', 'cancelled'):
+                if rec.lot_id:
+                    quant = self.env['stock.quant'].sudo().search([('lot_id', '=', rec.lot_id.id),
+                                                            ('product_id', '=', rec.product_id.id),
+                                                            ('location_id', '=', rec.location_id.id),
+                                                            ('location_id.usage', '=', 'internal')])
+                    if quant:
+                        available_qty = sum(quant.mapped('available_quantity'))
+                        if rec.quantity > available_qty:
+                            raise ValidationError(_('Quantity is greater than available quantity for the product {}!'.format(rec.product_id.name)))
+                else:
+
+                    quant = self.env['stock.quant'].sudo().search([('product_id', '=', rec.product_id.id),
+                                                            ('location_id', '=', rec.location_id.id),
+                                                            ('location_id.usage', '=', 'internal')])
+                    if quant:
+                        available_qty = sum(quant.mapped('available_quantity'))
+                        if rec.quantity > available_qty:
+                            raise ValidationError(_('Quantity is greater than available quantity for the product {}!'.format(rec.product_id.name)))
