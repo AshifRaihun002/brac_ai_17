@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-from importlib.metadata import distribution
-
-from openpyxl.styles.builtins import total
+# from importlib.metadata import distribution
+#
+# from openpyxl.styles.builtins import total
 
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
@@ -42,16 +42,16 @@ class SalesRequisitionLine(models.Model):
     price_unit = fields.Float(string="Unit Price", digits='Product Price', store=True, readonly=True)
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal')
     distribution_qty = fields.Float('Distributed Quantity', digits=(16, 0), compute='_compute_distribution_qty',
-                                    store=True)
-    received_qty = fields.Float('Received Quantity', digits=(16, 0), compute='compute_received_quantity')
-    remaining_qty = fields.Float('Distribution Remaining Quantity', digits=(16, 0), compute='_compute_remaining_qty')
+                                    store=False, compute_sudo=True)
+    received_qty = fields.Float('Received Quantity', digits=(16, 0), compute='compute_received_quantity', compute_sudo=True)
+    remaining_qty = fields.Float('Distribution Remaining Quantity', digits=(16, 0), compute='_compute_remaining_qty', compute_sudo=True)
     stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
     stock_move_line_ids = fields.One2many('stock.move.line', 'requisition_line_id')
     today_stock = fields.Float(string="Current Stock", digits=(16, 0), readonly=True, store=True)
     transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
     sale_order_line_ids = fields.One2many('sale.order.line', 'requisition_line_id')
     ordered_qty = fields.Float(string="Ordered Quantity", compute='_compute_ordered_qty', store=True)
-    remaining_ordered_qty = fields.Float(string="Remaining Quantity", compute='_compute_ordered_qty')
+    remaining_ordered_qty = fields.Float(string="Remaining Quantity", compute='_compute_ordered_qty', compute_sudo=True)
 
     @api.depends('sale_order_line_ids.product_uom_qty', 'sale_order_line_ids.order_id.state')
     def _compute_ordered_qty(self):
@@ -131,7 +131,7 @@ class SalesRequisitionLine(models.Model):
             qty = 0.0
             outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
             for move in outgoing_moves:
-                qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
+                qty -= move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
                                                           rounding_method='HALF-UP')
             for move in incoming_moves:
                 qty += move.product_uom._compute_quantity(move.quantity, line.product_uom_id,
@@ -153,7 +153,7 @@ class SalesRequisitionLine(models.Model):
         else:
             moves = picking_ids.move_ids.filtered(
                 lambda
-                    r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id)
+                    r: r.state == 'done' and not r.scrapped and self.product_variant_id == r.product_id)
 
         if self.requisition_id.type in ('semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
             for move in moves:
@@ -256,7 +256,7 @@ class SalesRequisition(models.Model):
     region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True, readonly=True)
     requisition_date = fields.Date(string="Requisition Date", default=fields.Date.today(), required=True, tracking=True)
     received_amount = fields.Float(string="Received Amount", tracking=True)
-    remaining_amount = fields.Float(string="Remaining Amount", compute='compute_remaining_amount')
+    remaining_amount = fields.Float(string="Remaining Amount", compute='compute_remaining_amount', compute_sudo=True)
     bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     total_semen = fields.Integer(string="Total Semen", compute='_compute_total_semen', store=True, readonly=True)
     total_amount = fields.Float(string="Total Amount", compute='_compute_total_amount', store=True, readonly=True)
@@ -273,7 +273,7 @@ class SalesRequisition(models.Model):
                                     required=True,
                                     default='cash')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
-                              ('canceled', 'Canceled')], string='Status', readonly=True, default='draft', tracking=True, copy=False)
+                              ('canceled', 'Canceled')], string='Approval Status', readonly=True, default='draft', tracking=True, copy=False)
 
     approval_stage_id = fields.Many2one(
         'approval.line',
@@ -310,18 +310,44 @@ class SalesRequisition(models.Model):
     picking_id = fields.Many2one('stock.picking', string="Picking", readonly=True)
     transfer_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Received'),
                                         ('full', 'Fully Received')], string='Receiving Status',
-                                       compute='_compute_transfer_status', default='pending')
-    picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count')
-    distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count')
+                                       compute='_compute_transfer_status', default='pending', compute_sudo=True)
+    picking_count = fields.Integer(string="Pickings", compute='_compute_picking_count', compute_sudo=True)
+    distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count', compute_sudo=True)
     processing_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Transferred'),
                                           ('full', 'Fully Transferred')], string='Transfer Status',
-                                         compute='_compute_processing_status', default='pending', store=False)
+                                         compute='_compute_processing_status', default='pending', store=False, compute_sudo=True)
 
     is_fully_ordered = fields.Boolean(string="Is Fully Ordered", compute='_compute_is_fully_ordered', store=True)
     distribution_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Distributed'), ('full', 'Fully Distributed')],
                                            string='Distribution Status', compute='_compute_distribution_status',
-                                           default='pending')
-    transfer_distribution_count = fields.Integer(string="Distribution Count", compute="_compute_transfer_distribution")
+                                           default='pending', compute_sudo=True)
+    transfer_distribution_count = fields.Integer(string="Distribution Count", compute="_compute_transfer_distribution", compute_sudo=True)
+
+    qa_status = fields.Selection([('pending', "Pending"), ('partial', "Partial"),
+                                  ('done', "Done"), ], compute='_compute_qa_status', compute_sudo=True)
+
+    def _compute_qa_status(self):
+        for rec in self:
+            if rec.type == 'semen_requisition':
+                if all(dist.qc_status == 'pending' for dist in rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
+                    rec.qa_status = 'pending'
+
+                elif all(dist.qc_status == 'qc_passed' for dist in rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
+                    if sum(rec.requisition_line_ids.transfer_distribution_line_ids.mapped('transfer_quantity')) == rec.total_semen:
+                        rec.qa_status = 'done'
+                    else:
+                        rec.qa_status = 'partial'
+
+                elif any(dist.qc_status == 'qc_passed' for dist in
+                             rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
+                    rec.qa_status = 'partial'
+
+                else:
+                    rec.qa_status = 'pending'
+
+            else:
+                rec.qa_status = 'pending'
+
 
     @api.depends('requisition_line_ids.transfer_distribution_line_ids')
     def _compute_transfer_distribution(self):
@@ -369,12 +395,12 @@ class SalesRequisition(models.Model):
     @api.depends('requisition_line_ids.product_qty', 'requisition_line_ids.received_qty')
     def _compute_transfer_status(self):
         for rec in self:
-            if all(line.received_qty == line.product_qty for line in rec.requisition_line_ids):
+            if all(line.received_qty >= line.product_qty for line in rec.requisition_line_ids):
                 rec.transfer_status = 'full'
-            elif any(line.received_qty == 0 for line in rec.requisition_line_ids):
-                rec.transfer_status = 'pending'
-            else:
+            elif any(line.received_qty > 0 for line in rec.requisition_line_ids):
                 rec.transfer_status = 'partial'
+            else:
+                rec.transfer_status = 'pending'
 
     @api.depends('requisition_line_ids.transfer_distribution_line_ids.transfer_quantity',
                  'requisition_line_ids.product_qty')
@@ -386,7 +412,7 @@ class SalesRequisition(models.Model):
                 total_demand = 0.0
 
                 for line in rec.requisition_line_ids:
-                    total_transferred += sum(line.transfer_distribution_line_ids.mapped('demand_quantity'))
+                    total_transferred += sum(line.transfer_distribution_line_ids.mapped('transfer_quantity'))
                     total_demand += line.product_qty
 
                     if total_transferred == total_demand:

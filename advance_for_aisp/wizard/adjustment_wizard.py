@@ -18,7 +18,9 @@ class AdjustmentWizard(models.TransientModel):
     def adjust(self):
         lines = self.env['account.move.line']
 
-        adjust_move_line = self.advance_id.move_id.line_ids.filtered(lambda line: line.account_id.account_type == 'liability_payable' and line.account_id == self.advance_id.aisp_id.property_account_payable_id)
+        adjust_move_line = self.advance_id.move_id.line_ids.filtered(lambda line: line.account_id.account_type == 'liability_payable' and line.partner_id == self.advance_id.aisp_id)
+        if not adjust_move_line:
+            raise ValidationError(_('No adjustable line found'))
         lines += adjust_move_line
 
         invoice_line_ids = self.invoice_id.line_ids.filtered(lambda line: line.account_id == self.advance_id.aisp_id.property_account_receivable_id and not line.reconciled)

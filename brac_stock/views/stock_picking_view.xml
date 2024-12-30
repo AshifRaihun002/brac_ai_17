@@ -8,6 +8,14 @@
             <xpath expr="//sheet/notebook/page[1]/field[@name='move_ids_without_package']/tree/field[@name='product_uom_qty']" position="after">
                 <field name="product_on_hand_qty" column_invisible="parent.picking_type_code != 'internal'"/>
             </xpath>
+
+            <xpath expr="//button[@name='%(stock.act_stock_return_picking)d']" position="attributes">
+                <attribute name="groups">brac_stock.group_picking_return_button</attribute>
+            </xpath>
+
+            <xpath expr="//button[@name='action_cancel']" position="attributes">
+                <attribute name="groups">brac_stock.group_picking_cancel_button</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

@@ -9,6 +9,17 @@
         <field name="name">User</field>
         <field name="category_id" ref="module_category_internal_transfer"/>
     </record>
+
+    <record id="group_picking_return_button" model="res.groups">
+        <field name="name">Return Button</field>
+        <field name="category_id" ref="module_category_internal_transfer"/>
+    </record>
+
+    <record id="group_picking_cancel_button" model="res.groups">
+        <field name="name">Cancel Button</field>
+        <field name="category_id" ref="module_category_internal_transfer"/>
+    </record>
+
     <record id="group_inventory_overview" model="res.groups">
         <field name="name">Inventory Overview</field>
         <field name="category_id" ref="base.module_category_inventory_inventory"/>
