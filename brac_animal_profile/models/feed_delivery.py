@@ -2,7 +2,6 @@ from email.policy import default
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
-from odoo.service.server import server
 
 
 class FeedDelivery(models.Model):
@@ -28,6 +27,9 @@ class FeedDelivery(models.Model):
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     state = fields.Selection([('draft', 'Draft'), ('delivered', 'Delivered')], string='Status', readonly=True,
                              default='draft')
+    bull_warehouse_id = fields.Many2one('stock.warehouse', related='bull_station_id.warehouse_id')
+    location_id = fields.Many2one('stock.location', string="Location", tracking=True,
+                                  domain="[('warehouse_id', '=', bull_warehouse_id), ('usage', '=', 'internal')]")
 
     @api.model
     def create(self, values):
@@ -84,7 +86,7 @@ class FeedDelivery(models.Model):
         picking_vals = {
             'origin': self.name,
             'scheduled_date': fields.Date.context_today(self),
-            'location_id': source_warehouse.lot_stock_id.id,
+            'location_id': self.location_id.id,
             'location_dest_id': destination_location.id,
             'feed_delivery_id': self.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
@@ -94,7 +96,7 @@ class FeedDelivery(models.Model):
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.quantity,
                 'quantity': line.quantity,
-                'location_id': source_warehouse.lot_stock_id.id,
+                'location_id': self.location_id.id,
                 'location_dest_id': destination_location.id,
                 'feed_delivery_line_id': line.id,
                 'feed_delivery_id': self.id
