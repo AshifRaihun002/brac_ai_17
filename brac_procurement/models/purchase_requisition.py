@@ -158,7 +158,7 @@ class PurchaseRequisitionLine(models.Model):
                 raise UserError(_("You cannot delete a record that is not in draft state."))
 
         # Adjusted field name
-        self.mapped('ids').unlink()
+        # self.mapped('ids').unlink()
 
         return super(PurchaseRequisitionLine, self).unlink()
 
