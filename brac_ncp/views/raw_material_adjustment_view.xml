@@ -37,6 +37,7 @@
                             <field name="raw_material_adjustment_line_ids" readonly="is_approved == True">
                                 <tree editable="bottom">
                                     <field name="location_id" options="{'no_create': 'True'}"/>
+                                    <field name="adjustment_location_id" options="{'no_create': 'True'}" required="1"/>
                                     <field name="product_id" options="{'no_create': 'True'}"/>
                                     <field name="on_hand_qty"/>
                                     <field name="quantity"/>

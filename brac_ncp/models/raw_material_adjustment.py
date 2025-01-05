@@ -42,23 +42,22 @@ class RawMaterialAdjustment(models.Model):
             [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
 
         for line in self.raw_material_adjustment_line_ids:
+            adjustment_location = line.adjustment_location_id
             on_hand_qty = line.on_hand_qty
             adjustment_qty = line.quantity
 
             if on_hand_qty < adjustment_qty:
-                # Move product from Inventory Adjustment location to line's location
-                source_location = inventory_location.id
+                source_location = adjustment_location.id
                 destination_location = line.location_id.id
                 quantity_diff = adjustment_qty - on_hand_qty
 
             elif on_hand_qty > adjustment_qty:
-                # Move product from line's location to Inventory Adjustment location
                 source_location = line.location_id.id
-                destination_location = inventory_location.id
+                destination_location = adjustment_location.id
                 quantity_diff = on_hand_qty - adjustment_qty
 
             else:
-                continue  # Skip if on_hand_qty == adjustment_qty (no adjustment needed)
+                continue
 
             move_lines = [(0, 0, {
                 'name': line.product_id.name,
@@ -167,6 +166,8 @@ class RawMaterialAdjustmentLine(models.Model):
     quantity = fields.Integer(string="Adjusted Quantity")
     uom_id = fields.Many2one('uom.uom', related="product_id.uom_id", string="UoM")
     location_id = fields.Many2one('stock.location', string="Location", domain="[('usage', '=', 'internal')]")
+    adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location",
+                                             domain="[('usage', '=', 'inventory')]")
     user_id = fields.Many2one('res.users', string="User", default=lambda self: self.env.user)
     on_hand_qty = fields.Float(string="On Hand Quantity", compute="_compute_on_hand_qty", store=True)
 
