@@ -190,8 +190,8 @@ class SemenAdjustmentLine(models.Model):
                 [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id), ('lot_id', '=', line.lot_id.id)]).quantity
             line.on_hand_qty = product_qty
 
-    @api.constrains('quantity')
-    def _check_quantity(self):
-        for line in self:
-            if line.quantity <= 0:
-                raise UserError(_("Quantity must be greater than 0"))
+    # @api.constrains('quantity')
+    # def _check_quantity(self):
+    #     for line in self:
+    #         if line.quantity <= 0:
+    #             raise UserError(_("Quantity must be greater than 0"))
