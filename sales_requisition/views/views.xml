@@ -276,6 +276,24 @@
             </field>
         </record>
 
+        <record id="sales_requisition_search_view" model="ir.ui.view">
+            <field name="name">sales.requisition.search</field>
+            <field name="model">sales.requisition</field>
+            <field name="arch" type="xml">
+                <search>
+                    <group>
+                        <field name="requisition_number"/>
+                        <field name="asc_id"/>
+                        <field name="region_id"/>
+                        <field name="zone_id"/>
+                        <field name="roadmap_id"/>
+                        <field name="requisition_month"/>
+                        <field name="requested_by"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
         <record id="action_generate_da_distribution" model="ir.actions.server">
             <field name="name">Generate Distribution</field>
             <field name="model_id" ref="sales_requisition.model_sales_requisition"/>
