@@ -98,21 +98,21 @@ class StockPicking(models.Model):
             if rec.location_id.warehouse_id.id not in user.allowed_warehouse_ids:
                 raise UserError(_("You do not have access to confirm this warehouse transfer!"))
 
-            if rec.picking_type_id.code in ['internal', 'outgoing'] and rec.location_id.usage == 'internal':
-                for line in rec.move_line_ids:
-                    lot = line.lot_id
-                    if not lot:
-                        available_qty = line.product_id.with_context(location=rec.location_id.id).qty_available
-                        # actual_available_qty = available_qty + line.quantity
-                    else:
-                        available_qty = line.product_id.with_context(location=rec.location_id.id,
-                                                                     lot_id=line.lot_id.id).qty_available
-                        # actual_available_qty = available_qty + line.quantity
-
-                    if available_qty < line.quantity:
-                        raise UserError(_(
-                            "The product '%s' is not available in the required quantity at the location '%s'.\n") % (
-                                        line.product_id.display_name, rec.location_id.display_name))
+            # if rec.picking_type_id.code in ['internal', 'outgoing'] and rec.location_id.usage == 'internal':
+            #     for line in rec.move_line_ids:
+            #         lot = line.lot_id
+            #         if not lot:
+            #             available_qty = line.product_id.with_context(location=rec.location_id.id).qty_available
+            #             # actual_available_qty = available_qty + line.quantity
+            #         else:
+            #             available_qty = line.product_id.with_context(location=rec.location_id.id,
+            #                                                          lot_id=line.lot_id.id).qty_available
+            #             # actual_available_qty = available_qty + line.quantity
+            #
+            #         if available_qty < line.quantity:
+            #             raise UserError(_(
+            #                 "The product '%s' is not available in the required quantity at the location '%s'.\n") % (
+            #                             line.product_id.display_name, rec.location_id.display_name))
             if rec.is_semen_distribution_to_da and rec.state == 'qc_passed':
                 rec.state = 'src_confirm'
                 rec.source_confirm_date = fields.Date.context_today(self)
