@@ -102,10 +102,10 @@
                                         <field name="product_id" options="{'no_create_edit': True, 'no_create':True} " domain="product_domain"/>
                                         <!--                                        <field name="name" invisible="1"/>-->
                                         <!--                                        <field name="product_uom_qty"/>-->
-                                        <field name="demand_quantity"/>
+                                        <field name="demand_quantity" column_invisible="parent.ln2_distribution_type == 'to_asc'"/>
 <!--                                        <field name="transfer_demand_qty" invisible="1"/>-->
                                         <field name="received_quantity" column_invisible="parent.ln2_distribution_type == 'to_da' or parent.type == 'semen_distribution'"/>
-                                        <field name="transfer_quantity" column_invisible="parent.ln2_distribution_type == 'to_asc' or parent.type == 'semen_distribution'"/>
+                                        <field name="transfer_quantity" column_invisible="parent.ln2_distribution_type == 'to_asc' or parent.ln2_distribution_type == 'to_da' or parent.type == 'semen_distribution'"/>
                                         <field name="product_uom_id"/>
                                         <field name="sales_price" column_invisible="parent.type != 'semen_distribution'"/>
                                         <field name="total_price" column_invisible="parent.type != 'semen_distribution'"/>
