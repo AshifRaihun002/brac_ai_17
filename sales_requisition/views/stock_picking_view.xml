@@ -28,8 +28,10 @@
             </field>
 
             <xpath expr="//header" position="inside">
+                <field name="is_source_confirm_button_invisible" invisible="1"/>
+
                 <button name="confirm_source" string="Source Confirm" class="btn-outline-success" type="object"
-                        invisible="picking_type_code == 'outgoing' or picking_type_code == 'incoming' or picking_type_code == 'internal' and is_semen_distribution_to_da == False and state != 'assigned' or picking_type_code == 'internal' and is_semen_distribution_to_da == True and state != 'qc_passed'"
+                        invisible="is_source_confirm_button_invisible == True"
                         groups="sales_requisition.group_source_confirm"/>
 
                 <button name="confirm_destination" string="Receive" class="btn-success" type="object"

@@ -18,6 +18,23 @@ class StockPicking(models.Model):
     evaporation_loss_id = fields.Many2one('evaporation.loss', string='Evaporation Loss Ref.')
     source_confirm_date = fields.Date(string='Source Confirm Date', tracking=True)
     is_picking_readonly = fields.Boolean(string='Is Picking Readonly', default=False)
+    is_source_confirm_button_invisible = fields.Boolean(string='Is Source Confirm Button Invisible', default=False,
+                                                        compute='_compute_is_source_confirm_button_invisible')
+
+    def _compute_is_source_confirm_button_invisible(self):
+        for picking in self:
+            if picking.picking_type_id.code == 'internal' and picking.is_semen_distribution_to_da:
+                quality_checks = self.env['quality.check'].sudo().search([('picking_id', '=', picking.id)])
+                if all(qc.quality_state == 'pass' for qc in quality_checks) and picking.state == 'qc_passed':
+                    picking.is_source_confirm_button_invisible = False
+                else:
+                    picking.is_source_confirm_button_invisible = True
+
+            elif picking.picking_type_id.code == 'internal' and picking.state == 'assigned':
+                picking.is_source_confirm_button_invisible = False
+            else:
+                picking.is_source_confirm_button_invisible = True
+
 
     def button_post_thaw_motility(self):
         quality_check_obj = self.env['quality.check']
@@ -204,17 +221,14 @@ class StockPicking(models.Model):
                     if not transfer_id:
                         raise UserError(_("This picking is not linked to any transfer distribution!"))
 
-                    # Process each distribution line for LN2 distribution to DA
                     for line in transfer_id.distribution_line_ids:
                         if transfer_id.type == 'ln2_distribution' and transfer_id.ln2_distribution_type == 'to_da':
                             asc_id = line.asc_id
 
-                            # Check necessary fields for creation
                             if not asc_id or not asc_id.warehouse_id or not transfer_id.bull_warehouse_id:
                                 raise UserError(
                                     _("ASC, ASC's warehouse, or Bull Warehouse is not defined for this transfer distribution."))
 
-                            # Create a new transfer.distribution record
                             new_distribution = self.env['transfer.distribution'].sudo().create({
                                 'type': 'ln2_distribution',
                                 'ln2_distribution_type': 'to_asc',
@@ -226,7 +240,6 @@ class StockPicking(models.Model):
                                 'destination_location': asc_id.warehouse_id.lot_stock_id.id
                             })
 
-                            # Generate new distribution lines based on picking lines
                             distribution_lines = []
 
                             distribution_lines.append((0, 0, {
@@ -236,10 +249,8 @@ class StockPicking(models.Model):
                                 'asc_id': asc_id.id,
                             }))
 
-                            # Update the new transfer distribution with generated lines
                             new_distribution.update({'distribution_line_ids': distribution_lines})
 
-                            # Approve and generate picking for the new distribution
                             new_distribution.sudo().action_approve()
                             new_distribution.sudo().action_generate_picking()
 
