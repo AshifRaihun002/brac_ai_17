@@ -221,18 +221,18 @@ class BullStationTransfer(models.Model):
         """Approve Bull Station Transfer with state change"""
         for record in self:
             # Validation: Check if the approval config exists
-            approval_config = self.env['approval.config'].sudo().search(
-                [('model_id.model', '=', 'bullstation_transfer')], limit=1
-            )
-            if not approval_config:
-                raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
+            # approval_config = self.env['approval.config'].sudo().search(
+            #     [('model_id.model', '=', 'bullstation_transfer')], limit=1
+            # )
+            # if not approval_config:
+            #     raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
             current_stage_sequence = record.stage_id.sequence
 
             # Find the next stage based on the current stage's sequence
             next_stages = self.env['approval.line'].sudo().search(
                 [
-                    ('config_id', '=', approval_config.id),
+                    ('config_id.approval_type', '=', 'bullstation_transfer'),
                     ('sequence', '>', current_stage_sequence),
                 ],
                 order='sequence asc',
@@ -259,6 +259,8 @@ class BullStationTransfer(models.Model):
             elif record.state == 'approval_pending':
                 record.write({'state': 'done'})
                 self.env['bullstation.approval.history'].create(history_data)
+            elif not next_stage and self.env.user in record.stage_id.user_ids:
+                record.write({'state': 'done'})
             else:
                 raise ValidationError(_("No Approval Remaining"))
 
