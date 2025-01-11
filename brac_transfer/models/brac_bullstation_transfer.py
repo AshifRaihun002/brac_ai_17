@@ -75,7 +75,7 @@ class BullStationTransfer(models.Model):
         "Approval Stage",
         copy=False, tracking=True,
         default=lambda self: self.env["approval.line"].search(
-            [('config_id.approval_type', '=', 'asc_transfer')],
+            [('config_id.approval_type', '=', 'bullstation_transfer')],
             order="sequence asc", limit=1
         )
     )
