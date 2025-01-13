@@ -12,6 +12,7 @@ from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
+
 class InheritProductVarient(models.Model):
     _inherit = 'product.product'
     _description = 'Product Variant in Sales Requisition'
@@ -43,8 +44,10 @@ class SalesRequisitionLine(models.Model):
     price_subtotal = fields.Float(string="Subtotal", compute='_compute_subtotal')
     distribution_qty = fields.Float('Distributed Quantity', digits=(16, 0), compute='_compute_distribution_qty',
                                     store=False, compute_sudo=True)
-    received_qty = fields.Float('Received Quantity', digits=(16, 0), compute='compute_received_quantity', compute_sudo=True)
-    remaining_qty = fields.Float('Distribution Remaining Quantity', digits=(16, 0), compute='_compute_remaining_qty', compute_sudo=True)
+    received_qty = fields.Float('Received Quantity', digits=(16, 0), compute='compute_received_quantity',
+                                compute_sudo=True)
+    remaining_qty = fields.Float('Distribution Remaining Quantity', digits=(16, 0), compute='_compute_remaining_qty',
+                                 compute_sudo=True)
     stock_move_ids = fields.One2many('stock.move', 'requisition_line_id')
     stock_move_line_ids = fields.One2many('stock.move.line', 'requisition_line_id')
     today_stock = fields.Float(string="Current Stock", digits=(16, 0), readonly=True, store=True)
@@ -69,22 +72,33 @@ class SalesRequisitionLine(models.Model):
                 lambda line: line.transfer_id.state == 'confirm')
             rec.distribution_qty = sum(line.demand_quantity for line in distribution_lines)
 
-    @api.depends('requisition_id.type')
+    @api.depends('requisition_id.type', 'requisition_id.sales_requisition_type')
     def _compute_product_domain(self):
         for rec in self:
             if rec.requisition_id.type == 'semen_requisition':
-                rec.product_domain = [('is_eligible_jss', '=', True), ('is_animal_product', '=', False),
-                                      ('is_vehicle_cost', '=', False), ('is_driver_cost', '=', False),
-                                      ('is_insurance', '=', False), ('is_ln2_product', '=', False),
-                                      ('is_semen_container', '=', False)]
-            elif rec.requisition_id.type == 'material_non_saleable':
-                rec.product_domain = [('sale_ok', '=', False), ('is_animal_product', '=', False),
-                                      ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
-                                      ('is_driver_cost', '=', False)]
+                rec.product_domain = [('can_semen_req', '=', True)]
+            elif rec.requisition_id.type == 'material_saleable':
+                rec.product_domain = [('can_material_saleable_req', '=', True)]
             else:
-                rec.product_domain = [('sale_ok', '=', True), ('is_animal_product', '=', False),
-                                      ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
-                                      ('is_vehicle_cost', '=', False)]
+                if rec.requisition_id.sales_requisition_type == 'asc':
+                    rec.product_domain = [('can_material_non_saleable_req', '=', True)]
+                else:
+                    rec.product_domain = [('can_material_lab_saleable_req', '=', True)]
+            # if rec.requisition_id.type == 'semen_requisition':
+            #     rec.product_domain = [('is_eligible_jss', '=', True), ('is_animal_product', '=', False),
+            #                           ('is_vehicle_cost', '=', False), ('is_driver_cost', '=', False),
+            #                           ('is_insurance', '=', False), ('is_ln2_product', '=', False),
+            #                           ('is_semen_container', '=', False)]
+            # elif rec.requisition_id.type == 'material_non_saleable':
+            #     rec.product_domain = [('sale_ok', '=', False), ('is_animal_product', '=', False),
+            #                           ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
+            #                           ('is_driver_cost', '=', False), ('is_eligible_jss', '=', False),
+            #                           ('is_ln2_product', '=', False), ('detailed_type', '!=', 'service')]
+            # else:
+            #     rec.product_domain = [('sale_ok', '=', True), ('is_animal_product', '=', False),
+            #                           ('is_vehicle_cost', '=', False), ('is_insurance', '=', False),
+            #                           ('is_vehicle_cost', '=', False), ('is_eligible_jss', '=', False),
+            #                           ('is_ln2_product', '=', False), ('detailed_type', '!=', 'service')]
 
     @api.onchange('product_id', 'product_variant_id', 'requisition_id.asc_id')
     def _compute_today_stock(self):
@@ -142,7 +156,8 @@ class SalesRequisitionLine(models.Model):
 
         outgoing_moves = self.env['stock.move']
         incoming_moves = self.env['stock.move']
-        picking_ids = self.env['stock.picking'].search([('sales_requisition_id', '=', self.requisition_id.id), ('state', '=', 'done')])
+        picking_ids = self.env['stock.picking'].search(
+            [('sales_requisition_id', '=', self.requisition_id.id), ('state', '=', 'done')])
 
         if self.requisition_id.type == 'semen_requisition':
 
@@ -155,7 +170,8 @@ class SalesRequisitionLine(models.Model):
                 lambda
                     r: r.state == 'done' and not r.scrapped and self.product_variant_id == r.product_id)
 
-        if self.requisition_id.type in ('semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
+        if self.requisition_id.type in (
+        'semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
             for move in moves:
                 if move.location_dest_id.warehouse_id.id == self.requisition_id.asc_id.warehouse_id.id:
                     incoming_moves |= move
@@ -168,7 +184,6 @@ class SalesRequisitionLine(models.Model):
                     incoming_moves |= move
                 elif move.location_id.warehouse_id.id == self.requisition_id.bull_station_id.warehouse_id.id:
                     outgoing_moves |= move
-
 
         return outgoing_moves, incoming_moves
 
@@ -204,7 +219,8 @@ class SalesRequisitionLine(models.Model):
             if rec.product_qty <= 0:
                 raise UserError('Product quantity must be greater than 0')
 
-    @api.depends('product_qty', 'product_variant_id', 'product_id', 'requisition_id.type','requisition_id.payment_type')
+    @api.depends('product_qty', 'product_variant_id', 'product_id', 'requisition_id.type',
+                 'requisition_id.payment_type')
     def _compute_subtotal(self):
         for rec in self:
             if rec.requisition_id.type == 'semen_requisition':
@@ -273,7 +289,8 @@ class SalesRequisition(models.Model):
                                     required=True,
                                     default='cash')
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved'),
-                              ('canceled', 'Canceled')], string='Approval Status', readonly=True, default='draft', tracking=True, copy=False)
+                              ('canceled', 'Canceled')], string='Approval Status', readonly=True, default='draft',
+                             tracking=True, copy=False)
 
     approval_stage_id = fields.Many2one(
         'approval.line',
@@ -315,31 +332,52 @@ class SalesRequisition(models.Model):
     distribution_count = fields.Integer(string="Pickings", compute='_compute_distribution_count', compute_sudo=True)
     processing_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Transferred'),
                                           ('full', 'Fully Transferred')], string='Transfer Status',
-                                         compute='_compute_processing_status', default='pending', store=False, compute_sudo=True)
+                                         compute='_compute_processing_status', default='pending', store=False,
+                                         compute_sudo=True)
 
     is_fully_ordered = fields.Boolean(string="Is Fully Ordered", compute='_compute_is_fully_ordered', store=True)
-    distribution_status = fields.Selection([('pending', 'Pending'), ('partial', 'Partially Distributed'), ('full', 'Fully Distributed')],
-                                           string='Distribution Status', compute='_compute_distribution_status',
-                                           default='pending', compute_sudo=True)
-    transfer_distribution_count = fields.Integer(string="Distribution Count", compute="_compute_transfer_distribution", compute_sudo=True)
+    distribution_status = fields.Selection(
+        [('pending', 'Pending'), ('partial', 'Partially Distributed'), ('full', 'Fully Distributed')],
+        string='Distribution Status', compute='_compute_distribution_status',
+        default='pending', compute_sudo=True)
+    transfer_distribution_count = fields.Integer(string="Distribution Count", compute="_compute_transfer_distribution",
+                                                 compute_sudo=True)
 
     qa_status = fields.Selection([('pending', "Pending"), ('partial', "Partial"),
                                   ('done', "Done"), ], compute='_compute_qa_status', compute_sudo=True)
 
+    has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
+                                         default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                         compute='_compute_has_edit_permission')
+
+    def _compute_has_edit_permission(self):
+        for rec in self:
+            if rec.env.user.has_group('base.group_erp_manager'):
+                rec.has_cancel_permission = True
+            else:
+                if rec.state in ('approved', 'canceled'):
+                    rec.has_cancel_permission = False
+                else:
+                    rec.has_cancel_permission = True
+
+
     def _compute_qa_status(self):
         for rec in self:
             if rec.type == 'semen_requisition':
-                if all(dist.qc_status == 'pending' for dist in rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
+                if all(dist.qc_status == 'pending' for dist in
+                       rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
                     rec.qa_status = 'pending'
 
-                elif all(dist.qc_status == 'qc_passed' for dist in rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
-                    if sum(rec.requisition_line_ids.transfer_distribution_line_ids.mapped('transfer_quantity')) == rec.total_semen:
+                elif all(dist.qc_status == 'qc_passed' for dist in
+                         rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
+                    if sum(rec.requisition_line_ids.transfer_distribution_line_ids.mapped(
+                            'transfer_quantity')) == rec.total_semen:
                         rec.qa_status = 'done'
                     else:
                         rec.qa_status = 'partial'
 
                 elif any(dist.qc_status == 'qc_passed' for dist in
-                             rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
+                         rec.requisition_line_ids.transfer_distribution_line_ids.transfer_id):
                     rec.qa_status = 'partial'
 
                 else:
@@ -347,7 +385,6 @@ class SalesRequisition(models.Model):
 
             else:
                 rec.qa_status = 'pending'
-
 
     @api.depends('requisition_line_ids.transfer_distribution_line_ids')
     def _compute_transfer_distribution(self):
@@ -368,7 +405,6 @@ class SalesRequisition(models.Model):
             'context': dict(create=False),
         }
         return action
-
 
     @api.depends('requisition_line_ids.distribution_qty', 'requisition_line_ids.product_qty')
     def _compute_distribution_status(self):
@@ -425,15 +461,14 @@ class SalesRequisition(models.Model):
                 pickings = self.env['stock.picking'].sudo().search(
                     [('sales_requisition_id', '=', rec.id)] if rec.id else [])
                 if pickings:
-                    if all(picking.state in ['done', 'src_confirm', 'dst_confirm']  for picking in pickings):
+                    if all(picking.state in ['done', 'src_confirm', 'dst_confirm'] for picking in pickings):
                         rec.processing_status = 'full'
-                    elif any (picking.state in ['done', 'src_confirm', 'dst_confirm'] for picking in pickings):
+                    elif any(picking.state in ['done', 'src_confirm', 'dst_confirm'] for picking in pickings):
                         rec.processing_status = 'partial'
                     else:
                         rec.processing_status = 'pending'
                 else:
                     rec.processing_status = 'pending'
-
 
     @api.model
     def default_get(self, fields):

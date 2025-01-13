@@ -164,6 +164,11 @@ class BracOrder(models.Model):
 
             need_to_move = (warehouse['total'] * total_product_qty) / ratio_sum
 
+            if (reminder_product_qty - round(need_to_move)) < 0:
+                need_to_move = reminder_product_qty
+            else:
+                need_to_move = round(need_to_move)
+
             if need_to_move <= 0:
                 continue
 
@@ -241,7 +246,7 @@ class BracOrder(models.Model):
 
     def action_confirm(self):
         for rec in self:
-            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and  len(l.product_template_id.product_variant_ids) and l.product_id.tracking != 'none')
+            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and l.product_uom_qty>1 and  len(l.product_template_id.product_variant_ids) and l.product_id.tracking != 'none')
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
