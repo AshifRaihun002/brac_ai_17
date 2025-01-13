@@ -246,7 +246,7 @@ class BracOrder(models.Model):
 
     def action_confirm(self):
         for rec in self:
-            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and  len(l.product_template_id.product_variant_ids) and l.product_id.tracking != 'none')
+            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and l.product_uom_qty>1 and  len(l.product_template_id.product_variant_ids) and l.product_id.tracking != 'none')
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
