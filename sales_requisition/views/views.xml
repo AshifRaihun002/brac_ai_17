@@ -8,6 +8,7 @@
                 <form string="Sales Requisition">
                     <header>
                         <field name="is_approved" invisible="1"/>
+                        <field name="has_cancel_permission" invisible="1" />
                         <field name="distribution_id" invisible="1"/>
 
                         <button name="action_approve_stage" type="object" string="Approve"
@@ -21,7 +22,7 @@
                                 invisible="state != 'approved' or distribution_id != False or picking_count != 0 or state == 'canceled' or type == 'semen_requisition'"/>
 
                         <button name="button_cancel" type="object" string="Cancel"
-                                invisible="state in ('approved', 'canceled')" class="btn-danger"/>
+                                invisible="not has_cancel_permission" class="btn-danger"/>
 
                         <field name="state" widget="statusbar"/>
                         <field name="approval_stage_id" widget="statusbar" force_save="1"/>
@@ -70,7 +71,7 @@
                                 <field name="aisp_brac_id"
                                        invisible="type in ('semen_requisition', 'material_non_saleable')" readonly="1"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
-                                       widget="selection_badge" required="1" readonly="1"/>
+                                       widget="selection_badge" required="1" readonly="1" force_save="1"/>
                                 <field name="asc_id" required="type == 'semen_requisition' or sales_requisition_type == 'asc'"
                                        readonly="is_approved == True or state == 'canceled'"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"

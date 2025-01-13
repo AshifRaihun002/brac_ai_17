@@ -117,7 +117,7 @@ class AreaSalesCenter(models.Model):
     # roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
     region_domain = fields.Binary(string='Region Domain', compute='_compute_region_domain')
 
-    can_edit_all = fields.Boolean(string='Can Edit All', default=False, compute='_compute_can_edit', copy=False)
+    can_edit_all = fields.Boolean(string='Can Edit All', default=lambda self:self.env.user.user_has_groups('area_sales_center.group_asc_view_edit'), compute='_compute_can_edit', copy=False)
 
     # district_domain = fields.Binary(string='District Domain', compute='_compute_district_domain')
     # upazila_domain = fields.Binary(string='Upazila Domain', compute='_compute_upazila_domain')

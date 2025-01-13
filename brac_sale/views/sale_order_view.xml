@@ -11,6 +11,17 @@
         </field>
     </record>
 
+    <record id="sale_stock_order_view_form_delivery" model="ir.ui.view">
+        <field name="name">sale.stock.order.view.form.delivery</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+        <field name="arch" type="xml">
+            <button name="action_view_delivery" position="attributes">
+                <attribute name="invisible">payment_status != 'fully_paid'</attribute>
+            </button>
+        </field>
+    </record>
+
     <record id="sale_order_view_tree_payment_status" model="ir.ui.view">
         <field name="name">sale.order.view.tree.payment.status</field>
         <field name="model">sale.order</field>
