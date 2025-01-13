@@ -164,6 +164,11 @@ class BracOrder(models.Model):
 
             need_to_move = (warehouse['total'] * total_product_qty) / ratio_sum
 
+            if (reminder_product_qty - round(need_to_move)) < 0:
+                need_to_move = reminder_product_qty
+            else:
+                need_to_move = round(need_to_move)
+
             if need_to_move <= 0:
                 continue
 
