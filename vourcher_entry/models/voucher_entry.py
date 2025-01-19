@@ -517,7 +517,7 @@ class VoucherEntry(models.Model):
             total_debit = sum(line.debit for line in voucher.jv_line_ids)
             total_credit = sum(line.credit for line in voucher.jv_line_ids)
 
-            if total_debit != total_credit:
+            if round(total_debit, 2) != round(total_credit, 2):
                 raise ValidationError(_("The voucher entries are not balanced. Debit and Credit must be equal. "
                                         "Debit: %s, Credit: %s" % (total_debit, total_credit)))
 
