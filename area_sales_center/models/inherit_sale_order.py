@@ -1,7 +1,7 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError
 from datetime import datetime, timedelta
-
+from dateutil.relativedelta import relativedelta
 
 class SaleOrder(models.Model):
     _inherit = 'sale.order'
@@ -54,10 +54,11 @@ class SaleOrder(models.Model):
 
     def action_confirm(self):
         #TODO 
-        # for rec in self:
-        #     for line in rec.order_line:
-        #         if line.product_uom_qty == 0 and not (line.is_jss_line or line.is_insurance_line):
-        #             raise UserError(_('Product quantity must be greater than 0'))
+        for rec in self:
+            if rec.order_line:
+                for line in rec.order_line:
+                    if line.product_uom_qty == 0 and not (line.is_jss_line or line.is_insurance_line):
+                        raise UserError(_('Product quantity must be greater than 0'))
 
         return super().action_confirm()
 
@@ -83,6 +84,57 @@ class SaleOrder(models.Model):
                 rec.warehouse_id = rec.asc_id.warehouse_id
 
 
+    @api.model
+    def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
+        """Inject precomputed datetime boundaries into context for domain filters."""
+        res = super(SaleOrder, self).fields_view_get(view_id=view_id, view_type=view_type,
+                                                     toolbar=toolbar, submenu=submenu)
+
+        if view_type == 'search':
+            # 1) "Today Minus 6 Hours" boundaries:
+            #    Start = Yesterday at 18:00
+            #    End   = Current Time + 18 hours (adjust to your need)
+            today_midnight = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+            start_today_minus_6h = (today_midnight - relativedelta(days=1)) + timedelta(hours=18)
+            end_today_minus_6h = datetime.now() + timedelta(hours=18)  # Or whatever boundary you need
+
+            # 2) "Last Week" boundaries:
+            #    For example: Start = last week's Sunday 18:00, End = last week's Saturday 17:59
+            #    (Adjust logic according to your requirements)
+            #    Below is an *example* interpretation that tries to match your filter:
+            #    'week=-2,days=1, weekday=6, -relativedelta(hour=6)', etc.
+            #    You can fine-tune these to match your exact need.
+            last_week_start = (today_midnight + relativedelta(weeks=-2, days=1, weekday=6)) - relativedelta(hours=6)
+            last_week_end = (today_midnight + relativedelta(weeks=-1, weekday=5)).replace(hour=17, minute=59, second=59)
+
+            # 3) "This Week" boundaries:
+            #    Start = this week's Sunday 18:00, End = this week's Saturday 17:59
+            #    (Again, adjust to match your actual logic.)
+            this_week_start = (today_midnight + relativedelta(weeks=-1, days=1, weekday=6)) - relativedelta(hours=6)
+            this_week_end = (today_midnight + relativedelta(weekday=5)).replace(hour=17, minute=59, second=59)
+
+            # Convert all datetimes to string in Odoo format
+            def to_odoo_str(dt):
+                return dt.strftime('%Y-%m-%d %H:%M:%S')
+
+            if 'context' not in res:
+                res['context'] = {}
+
+            res['context'].update({
+                # Today Minus 6 Hours
+                'start_today_minus_6h': to_odoo_str(start_today_minus_6h),
+                'end_today_minus_6h': to_odoo_str(end_today_minus_6h),
+
+                # Last Week
+                'last_week_start': to_odoo_str(last_week_start),
+                'last_week_end': to_odoo_str(last_week_end),
+
+                # This Week
+                'this_week_start': to_odoo_str(this_week_start),
+                'this_week_end': to_odoo_str(this_week_end),
+            })
+
+        return res
 class SaleReportInherit(models.Model):
     _inherit = 'sale.report'
 

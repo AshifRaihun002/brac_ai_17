@@ -39,35 +39,44 @@ class SemenAdjustment(models.Model):
         return super(SemenAdjustment, self).create(vals)
 
     def button_adjustment_semen(self):
-        destination_location = self.env['stock.location'].sudo().search(
-            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+        # adjustment_location = self.env['stock.location'].sudo().search(
+        #     [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
 
         for line in self.semen_adjustment_line_ids:
             product_qty = self.env['stock.quant'].sudo().search(
                 [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id),
                  ('lot_id', '=', line.lot_id.id)]).quantity
 
-            if product_qty < line.quantity:
-                raise UserError(_("Not enough quantity for the product %s in location %s'") % (line.product_id.display_name, line.location_id.display_name))
-
             warehouse = line.location_id.warehouse_id
-
+            adjustment_location = line.adjustment_location_id
             previous_qty = product_qty
             new_qty = line.quantity
-            quantity_diff = product_qty - new_qty
+
+            if new_qty > product_qty:
+                source_location  = adjustment_location.id
+                destination_location = line.location_id.id
+                quantity_diff = new_qty - product_qty
+
+            elif new_qty < product_qty:
+                source_location = line.location_id.id
+                destination_location = adjustment_location.id
+                quantity_diff = product_qty - new_qty
+
+            else:
+                continue
 
             move_line_ids = [(0, 0, {
                 'product_id': line.product_id.id,
-                'location_id': line.location_id.id,
-                'location_dest_id': destination_location.id,
+                'location_id': source_location,
+                'location_dest_id': destination_location,
                 'quantity': quantity_diff,
                 'lot_id': line.lot_id.id,
             })]
 
             picking_vals = {
                 'move_line_ids': move_line_ids,
-                'location_id': line.location_id.id,
-                'location_dest_id': destination_location.id,
+                'location_id': source_location,
+                'location_dest_id': destination_location,
                 'picking_type_id': self.env['stock.picking.type'].sudo().search(
                     [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
                     limit=1).id,
@@ -171,6 +180,8 @@ class SemenAdjustmentLine(models.Model):
     quantity = fields.Integer(string="Adjusted Quantity", required=True)
     user_id = fields.Many2one('res.users', string="User", default=lambda self: self.env.user)
     on_hand_qty = fields.Float(string="On Hand Quantity", compute="_compute_on_hand_qty", store=True)
+    adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location",
+                                             domain="[('usage', '=', 'inventory')]")
 
     @api.depends('location_id', 'product_id', 'lot_id')
     def _compute_on_hand_qty(self):
@@ -179,8 +190,8 @@ class SemenAdjustmentLine(models.Model):
                 [('product_id', '=', line.product_id.id), ('location_id', '=', line.location_id.id), ('lot_id', '=', line.lot_id.id)]).quantity
             line.on_hand_qty = product_qty
 
-    @api.constrains('quantity')
-    def _check_quantity(self):
-        for line in self:
-            if line.quantity <= 0:
-                raise UserError(_("Quantity must be greater than 0"))
+    # @api.constrains('quantity')
+    # def _check_quantity(self):
+    #     for line in self:
+    #         if line.quantity <= 0:
+    #             raise UserError(_("Quantity must be greater than 0"))

@@ -16,7 +16,7 @@ class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'
 
-    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers')
+    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers', store=True)
     asc_count = fields.Integer('ASC Count', compute='_compute_asc')
 
     @api.depends('asc_ids')
@@ -117,7 +117,7 @@ class AreaSalesCenter(models.Model):
     # roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
     region_domain = fields.Binary(string='Region Domain', compute='_compute_region_domain')
 
-    can_edit_all = fields.Boolean(string='Can Edit All', default=False, compute='_compute_can_edit', copy=False)
+    can_edit_all = fields.Boolean(string='Can Edit All', default=lambda self:self.env.user.user_has_groups('area_sales_center.group_asc_view_edit'), compute='_compute_can_edit', copy=False)
 
     # district_domain = fields.Binary(string='District Domain', compute='_compute_district_domain')
     # upazila_domain = fields.Binary(string='Upazila Domain', compute='_compute_upazila_domain')

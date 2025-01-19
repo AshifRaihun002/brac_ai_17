@@ -192,10 +192,8 @@ class DistributionReportWizard(models.TransientModel):
                     ('date', '<=', date_from),
                     ('lot_id', '=', animal_profile.production_lot_id.id),
                     ('state', '=', 'done'),
-                    ('location_dest_id.warehouse_id', '=', self.bull_station_id.warehouse_id.id),
-                    # Stock moves INTO the warehouse
-                    ('location_id.warehouse_id', '!=', self.bull_station_id.warehouse_id.id),
-                    # Ensure it's a different source location
+                    ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                    ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id)
                 ]).mapped('quantity')
             )
 
@@ -205,10 +203,8 @@ class DistributionReportWizard(models.TransientModel):
                     ('date', '<=', date_from),
                     ('lot_id', '=', animal_profile.production_lot_id.id),
                     ('state', '=', 'done'),
-                    ('location_id.warehouse_id', '=', self.bull_station_id.warehouse_id.id),
-                    # Stock moves INTO the warehouse
-                    ('location_dest_id.warehouse_id', '!=', self.bull_station_id.warehouse_id.id),
-                    # Ensure it's a different destination
+                    ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                    ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id)
                 ]).mapped('quantity')
             )
 
@@ -222,48 +218,56 @@ class DistributionReportWizard(models.TransientModel):
             other_bull_station = self.env['bull.station'].search(
                 [('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)], limit=1)
             other_stock_location = other_bull_station.warehouse_id.lot_stock_id
+            da_locations = self.env['stock.location'].sudo().search([('is_da_location', '=', True)])
 
             received_from_lab = sum(
                 stock_move_obj.search([
                     ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '>=', self.start_date),
-                    ('date', '<=', self.end_date),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to),
                     ('state', '=', 'done'),
                     ('location_dest_id', '=', this_stock_location.id),
-                    ('location_id', '=', this_lab_location.id)
+                    ('location_id', '=', this_lab_location.id),
+                    ('lot_id', '=', animal_profile.production_lot_id.id)
                 ]).mapped('quantity'))
 
-            distribution_da = sum(self.env['transfer.distribution.line'].sudo().search([
+            distribution_da = sum(self.env['stock.move.line'].sudo().search([
                 ('product_id', '=', animal_profile.straw_product_id.id),
-                ('transfer_id.transfer_date', '>=', self.start_date),
-                ('transfer_id.transfer_date', '<=', self.end_date),
-                ('transfer_id.semen_distribution_type', '=', 'to_da'),
-                ('transfer_id.bull_warehouse_id', '=', self.bull_station_id.warehouse_id.id)
-            ]).mapped('demand_quantity'))
+                ('lot_id', '=', animal_profile.production_lot_id.id),
+                ('date', '>=', date_from),
+                ('date', '<=', date_to),
+                ('location_id', '=', this_stock_location.id),
+                ('location_dest_id', 'in', da_locations.ids)
+            ]).mapped('quantity'))
 
             distributed_to_other = sum(
                 stock_move_obj.search([
                     ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '>=', self.start_date),
-                    ('date', '<=', self.end_date),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to),
                     ('state', '=', 'done'),
                     ('location_dest_id', '=', other_stock_location.id),
-                    ('location_id', '=', this_stock_location.id)
+                    ('location_id', '=', this_stock_location.id),
+                    ('lot_id', '=', animal_profile.production_lot_id.id)
                 ]).mapped('quantity')
             )
 
             qc_check = sum(self.env['quality.check'].search(
-                [('qc_type', '=', 'post_thaw_motility'), ('animal_id', '=', animal_profile.id),
-                 ('post_thaw_date', '>=', self.start_date),
-                 ('post_thaw_date', '<=', self.end_date)]).mapped('post_thaw_total_loss'))
-            ncp = stock_move_obj.search([
+                [('qc_type', '=', 'post_thaw_motility'),
+                 ('animal_id', '=', animal_profile.id),
+                 ('post_thaw_date', '>=', date_from),
+                 ('post_thaw_date', '<=', date_to)])
+                           .mapped('post_thaw_total_loss'))
+
+            ncp = sum(stock_move_obj.search([
                 ('product_id', '=', animal_profile.straw_product_id.id),
                 ('is_ncp_move', '=', True),
-                ('date', '>=', self.start_date),
-                ('date', '<=', self.end_date),
+                ('date', '>=', date_from),
+                ('date', '<=', date_to),
                 ('state', '=', 'done'),
-                ('location_id', '=', this_stock_location.id)
-            ]).mapped('quantity')
+                ('location_id', '=', this_stock_location.id),
+                ('lot_id', '=', animal_profile.production_lot_id.id)
+            ]).mapped('quantity'))
 
             closing_inbound_moves = sum(
                 self.env['stock.move.line'].search([
@@ -271,10 +275,8 @@ class DistributionReportWizard(models.TransientModel):
                     ('date', '<=', date_to),
                     ('lot_id', '=', animal_profile.production_lot_id.id),
                     ('state', '=', 'done'),
-                    ('location_dest_id.warehouse_id', '=', self.bull_station_id.warehouse_id.id),
-                    # Stock moves INTO the warehouse
-                    ('location_id.warehouse_id', '!=', self.bull_station_id.warehouse_id.id),
-                    # Ensure it's a different source location
+                    ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                    ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
                 ]).mapped('quantity')
             )
 
@@ -284,15 +286,15 @@ class DistributionReportWizard(models.TransientModel):
                     ('date', '<=', date_to),
                     ('lot_id', '=', animal_profile.production_lot_id.id),
                     ('state', '=', 'done'),
-                    ('location_id.warehouse_id', '=', self.bull_station_id.warehouse_id.id),
-                    # Stock moves INTO the warehouse
-                    ('location_dest_id.warehouse_id', '!=', self.bull_station_id.warehouse_id.id),
-                    # Ensure it's a different destination
+                    ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                    ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
                 ]).mapped('quantity')
             )
 
             # Opening stock calculation
             closing_stock = closing_inbound_moves - closing_outbound_moves
+
+            closing = opening_stock + received_from_lab - distribution_da - distributed_to_other - qc_check - ncp
             # closing_stock = animal_profile.straw_product_id.with_context(
             #     {"to_date": date_to, "warehouse": self.bull_station_id.warehouse_id.id}, ).qty_available
             data['roadmap'] = animal_profile.roadmap_id.name
@@ -304,7 +306,7 @@ class DistributionReportWizard(models.TransientModel):
             data['distribute_to_other'] = distributed_to_other
             data['qc_check'] = qc_check
             data['ncp'] = ncp
-            data['closing_stock'] = closing_stock
+            data['closing_stock'] = closing
             report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name][
                 animal_profile.name].update(data)
         return report_data

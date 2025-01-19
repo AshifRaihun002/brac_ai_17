@@ -25,6 +25,8 @@
                             <field name="to_date" readonly="state == 'delivered'"/>
                             <field name="days" readonly="state == 'delivered'"/>
                             <field name="bull_station_id" readonly="state == 'delivered'" options="{'no_create': True}"/>
+                            <field name="bull_warehouse_id" invisible="1"/>
+                            <field name="location_id" readonly="state == 'delivered'" options="{'no_create': True}" required="1"/>
                             <field name="stage" readonly="state == 'delivered'"/>
 <!--                            <field name="is_delivered" widget="boolean_toggle"/>-->
                             <field name="picking_id" invisible="picking_id == False" readonly="1"/>

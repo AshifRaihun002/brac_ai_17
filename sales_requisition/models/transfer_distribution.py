@@ -46,9 +46,9 @@ class TransferDistributionLine(models.Model):
     semen_requisition_id = fields.Many2one('sales.requisition', string='Semen Requisition')
     semen_requisition_line_id = fields.Many2one('sales.requisition.line', string='Requisition Line')
     product_domain = fields.Binary('Product Domain', compute='_compute_product_domain')
-    transfer_demand_qty = fields.Float(string='Transfer Demand Quantity', compute='_compute_demand_qty')
+    # transfer_demand_qty = fields.Float(string='Transfer Demand Quantity', compute='_compute_demand_qty')
 
-    def _compute_demand_qty(self):
+    def _compute_transfer_quantity(self):
         for line in self:
             qty = 0.0
             outgoing_moves, incoming_moves = line._get_outgoing_incoming_moves()
@@ -56,19 +56,30 @@ class TransferDistributionLine(models.Model):
                 qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
                                                           rounding_method='HALF-UP')
             for move in incoming_moves:
-                qty += move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
+                qty -= move.product_uom._compute_quantity(move.product_uom_qty, line.product_uom_id,
                                                           rounding_method='HALF-UP')
-            line.transfer_demand_qty = qty
+
+            total_demand_qty = sum(self.env['transfer.distribution.line'].search([('transfer_id', '=', line.transfer_id.id), ('product_id', '=', line.product_id.id)]).mapped('demand_quantity'))
+            if qty == 0:
+                line.transfer_quantity = 0
+            elif total_demand_qty <= qty:
+                line.transfer_quantity = line.demand_quantity
+
+            elif total_demand_qty > qty:
+                total_assigned_qty = sum(self.env['transfer.distribution.line'].search([('transfer_id', '=', line.transfer_id.id), ('product_id', '=', line.product_id.id)]).mapped('transfer_quantity'))
+                remaining_qty = total_demand_qty - total_assigned_qty
+                line.transfer_quantity = line.demand_quantity if line.demand_quantity < remaining_qty else remaining_qty
+
 
     def _get_outgoing_incoming_moves(self):
 
         outgoing_moves = self.env['stock.move']
         incoming_moves = self.env['stock.move']
         if self.transfer_id.type == 'semen_distribution':
-            picking_ids = self.env['stock.picking'].search([('transfer_id', '=', self.transfer_id.id)])
+            picking_ids = self.env['stock.picking'].search([('transfer_id', '=', self.transfer_id.id), ('sales_requisition_id', '=', False), ('state', '!=', 'cancel')])
 
             moves = picking_ids.move_ids.filtered(
-                lambda r: r.state != 'cancel' and not r.scrapped and self.product_id == r.product_id and self.semen_requisition_line_id == r.requisition_line_id)
+                lambda r: r.state == 'done' and not r.scrapped and self.product_id == r.product_id)
 
             for move in moves:
                 if move.location_dest_id.warehouse_id.id == self.transfer_id.bull_warehouse_id.id:
@@ -102,8 +113,6 @@ class TransferDistributionLine(models.Model):
             else:
                 rec.total_price = 0.0
 
-    # semen_product_domain_ids = fields.Many2many('product.product', compute='_compute_semen_product_domain_ids')
-
     @api.depends('transfer_id.picking_id.move_line_ids.quantity')
     def _compute_received_quantity(self):
         for rec in self:
@@ -123,27 +132,27 @@ class TransferDistributionLine(models.Model):
 
             rec.received_quantity = received_quantity
 
-    @api.depends('transfer_id.picking_id.move_line_ids.quantity')
-    def _compute_transfer_quantity(self):
-        for rec in self:
-            transfer_quantity = 0.0  # Initialize the transferred quantity for the current record
-
-            # Check if the picking_id is defined
-            if rec.transfer_id.picking_id and rec.transfer_id.picking_id.state == 'done':
-                # Filter pickings where state == 'done'
-                picking_lines = rec.transfer_id.picking_id.move_line_ids.filtered(
-                    lambda m: m.state == 'done')
-
-                # Loop through each line in the picking and accumulate the transferred quantity for matching products
-                for line in picking_lines:
-                    # Check if the product in the move line matches the product in the distribution line
-                    if line.product_id == rec.product_id:
-                        transfer_quantity += line.quantity  # Add the quantity transferred for this product
-
-            if rec.transfer_id.type == 'semen_distribution':
-                rec.transfer_quantity = transfer_quantity
-            else:
-                rec.transfer_quantity = rec.demand_quantity
+    # @api.depends('transfer_id.picking_id.move_line_ids.quantity')
+    # def _compute_transfer_quantity(self):
+    #     for rec in self:
+    #         transfer_quantity = 0.0  # Initialize the transferred quantity for the current record
+    #
+    #         # Check if the picking_id is defined
+    #         if rec.transfer_id.picking_id and rec.transfer_id.picking_id.state == 'done':
+    #             # Filter pickings where state == 'done'
+    #             picking_lines = rec.transfer_id.picking_id.move_line_ids.filtered(
+    #                 lambda m: m.state == 'done')
+    #
+    #             # Loop through each line in the picking and accumulate the transferred quantity for matching products
+    #             for line in picking_lines:
+    #                 # Check if the product in the move line matches the product in the distribution line
+    #                 if line.product_id == rec.product_id:
+    #                     transfer_quantity += line.quantity  # Add the quantity transferred for this product
+    #
+    #         if rec.transfer_id.type == 'semen_distribution':
+    #             rec.transfer_quantity = transfer_quantity
+    #         else:
+    #             rec.transfer_quantity = rec.demand_quantity
 
     @api.constrains('demand_quantity')
     def _check_demand_quantity(self):
@@ -197,7 +206,7 @@ class TransferDistribution(models.Model):
     asc_warehouse = fields.Many2one('stock.warehouse', related='asc_id.warehouse_id', string="ASC Warehouse")
     bull_warehouse_id = fields.Many2one('stock.warehouse', string="Source Warehouse")
     source_location = fields.Many2one('stock.location', string="Source Location", tracking=True,
-                                      domain="[('id', 'in', location_domain_ids)]")
+                                      domain="[('warehouse_id', '=', bull_warehouse_id), ('usage', '=', 'internal')]")
     destination_location = fields.Many2one('stock.location', string="Destination Location", tracking=True,
                                            domain="[('id', 'in', location_domain_ids)]")
 
@@ -230,24 +239,96 @@ class TransferDistribution(models.Model):
     distribution_status = fields.Selection([('pending', 'Pending'), ('distributed', 'Distributed')],
                                            string="Distribution Status", default='pending',
                                            compute='_compute_distribution_status')
+    qc_status = fields.Selection(
+        [('qc_passed', 'QC Passed'), ('qc_pending', 'QC Pending'), ('qc_failed', 'QC Failed')],
+        string="QC Status", default='qc_pending', compute='_compute_qc_status')
+    allow_transfer = fields.Boolean(string='Allow Transfer', compute='_compute_allow_transfer')
+    is_distribution_lines_generated = fields.Boolean(string='Is Distribution Lines Generated', default=False)
+    receive_status = fields.Selection([('pending', 'Pending'), ('received', 'Received'), ('partially_received', 'Partially Received')], string="Receive Status",
+                                      default='pending', compute='_compute_receive_status', store=False)
 
-    @api.depends('distribution_line_ids.demand_quantity', 'distribution_line_ids.transfer_quantity')
-    def _compute_distribution_status(self):
+    def _compute_receive_status(self):
         for rec in self:
             if rec.distribution_line_ids:
-                if all(line.demand_quantity == line.transfer_quantity for line in rec.distribution_line_ids):
-                    rec.distribution_status = 'distributed'
-                else:
-                    rec.distribution_status = 'pending'
+                for line in rec.distribution_line_ids:
+                    if rec.type == 'semen_distribution':
+                        if line.received_quantity == line.transfer_quantity or line.received_quantity > line.transfer_quantity:
+                            rec.receive_status = 'received'
+                        elif line.received_quantity == 0:
+                            rec.receive_status = 'pending'
+                        else:
+                            rec.receive_status = 'partially_received'
+
+                    elif rec.type == 'ln2_distribution':
+                        if line.received_quantity == line.demand_quantity or line.received_quantity > line.demand_quantity:
+                            rec.receive_status = 'received'
+                        elif line.received_quantity == 0:
+                            rec.receive_status = 'pending'
+                        else:
+                            rec.receive_status = 'partially_received'
+
             else:
-                rec.distribution_status = 'pending'
+                rec.receive_status = 'pending'
+
+    def _compute_qc_status(self):
+        for rec in self:
+            transfer = self.env['stock.picking'].sudo().search([('transfer_id', '=', rec.id),
+                                                                 ('sales_requisition_id', '=', False),
+                                                                 ('state', '!=', 'cancel')], limit=1)
+
+            if transfer:
+                if transfer.state in ('assigned', 'waiting', 'confirmed', 'draft'):
+                    rec.qc_status = 'qc_pending'
+                elif transfer.state == 'qc_failed':
+                    rec.qc_status = 'qc_failed'
+                else:
+                    rec.qc_status = 'qc_passed'
+            else:
+                rec.qc_status = 'qc_pending'
+
+    def _compute_allow_transfer(self):
+        for distribution in self:
+            if distribution.type == 'semen_distribution':
+                transfers = self.env['stock.picking'].sudo().search([('transfer_id', '=', distribution.id),
+                                                              ('sales_requisition_id', '=', False),
+                                                              ('state', '!=', 'cancel')])
+                if len(transfers) > 0:
+                    distribution.allow_transfer = False
+
+                else:
+                    distribution.allow_transfer = True
+
+            else:
+                if distribution.ln2_distribution_type == 'to_asc':
+                    distribution.allow_transfer = False
+                else:
+                    transfers = self.env['stock.picking'].sudo().search([('transfer_id', '=', distribution.id),
+                                                                  ('sales_requisition_id', '=', False),
+                                                                  ('state', '!=', 'cancel')])
+                    if len(transfers) > 0:
+                        distribution.allow_transfer = False
+
+                    else:
+                        distribution.allow_transfer = True
+
+    def _compute_distribution_status(self):
+        for rec in self:
+            transfers = self.env['stock.picking'].sudo().search([('transfer_id', '=', rec.id),
+                                                                 ('sales_requisition_id', '=', False),
+                                                                 ('state', '=', 'done')])
+
+            rec.distribution_status = 'pending' if len(transfers) == 0 else 'distributed'
+            # if rec.distribution_line_ids:
+            #     if all(line.demand_quantity == line.transfer_quantity for line in rec.distribution_line_ids):
+            #         rec.distribution_status = 'distributed'
+            #     else:
+            #         rec.distribution_status = 'pending'
+            # else:
+            #     rec.distribution_status = 'pending'
 
     def button_cancel(self):
         for rec in self:
-            if rec.picking_id:
-                raise UserError(_("You cannot cancel a distribution that has already been transferred!"))
-            else:
-                rec.state = 'cancel'
+            rec.state = 'cancel'
 
     def button_generate_distribution_line(self):
         self.ensure_one()
@@ -257,17 +338,14 @@ class TransferDistribution(models.Model):
 
         self.distribution_line_ids.sudo().unlink()
 
-        # Get products where is_ln2_product is True
         ln2_products = self.env['product.product'].sudo().search([('is_ln2_product', '=', True)])
 
-        # Find ASCs that match the selected zone, region, and roadmap
         matching_ascs = self.env['misl.area.sales.center'].sudo().search([
             ('zone_id', '=', self.zone_id.id),
             ('region_id', '=', self.region_id.id),
             ('roadmap_id', '=', self.roadmap_id.id),
         ])
 
-        # Generate distribution lines for each matching ASC and LN2 product
         distribution_lines = []
         for asc in matching_ascs:
             for product in ln2_products:
@@ -278,9 +356,8 @@ class TransferDistribution(models.Model):
                     'demand_quantity': 1.0,
                 }))
 
-        # Create the distribution lines
         if distribution_lines:
-            self.update({'distribution_line_ids': distribution_lines})
+            self.update({'distribution_line_ids': distribution_lines, 'is_distribution_lines_generated': True})
         else:
             raise UserError(_("No matching distribution lines were found for the selected zone, region, and roadmap!"))
 
@@ -422,7 +499,7 @@ class TransferDistribution(models.Model):
             destination_location = self.delivery_agent_location_id
         elif self.type == 'ln2_distribution' and self.ln2_distribution_type == 'to_da':
             warehouse = self.bull_warehouse_id
-            source_location = self.bull_warehouse_id.lot_stock_id
+            source_location = self.source_location
             destination_location = self.delivery_agent_location_id
         elif self.type == 'ln2_distribution' and self.ln2_distribution_type == 'to_asc':
             warehouse = self.delivery_agent_location_id.warehouse_id
@@ -433,28 +510,27 @@ class TransferDistribution(models.Model):
 
         picking_lines = []
 
-        # for line in self.distribution_line_ids:
-        #     if line.product_id.id not in dist_line_obj:
-        #         dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
-        #                                              'product_id': line.product_id.id,
-        #                                              'product_uom_qty': line.demand_quantity,
-        #                                              'quantity': line.demand_quantity,
-        #                                              'location_id': source_location.id,
-        #                                              'location_dest_id': destination_location.id
-        #                                              }
-        #     else:
-        #         dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
-        #         dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
-
         for line in self.distribution_line_ids:
+            if line.product_id.id not in dist_line_obj:
+                dist_line_obj[line.product_id.id] = {'name': line.product_id.name,
+                                                     'product_id': line.product_id.id,
+                                                     'product_uom_qty': line.demand_quantity,
+                                                     'quantity': line.demand_quantity,
+                                                     'location_id': source_location.id,
+                                                     'location_dest_id': destination_location.id
+                                                     }
+            else:
+                dist_line_obj[line.product_id.id]['product_uom_qty'] += line.demand_quantity
+                dist_line_obj[line.product_id.id]['quantity'] += line.demand_quantity
+
+        for line in dist_line_obj:
             picking_lines.append((0, 0, {
-                'name': line.product_id.name,
-                'product_id': line.product_id.id,
-                'product_uom_qty': line.demand_quantity,
-                'quantity': line.demand_quantity,
+                'name': dist_line_obj[line].get('name'),
+                'product_id': dist_line_obj[line].get('product_id'),
+                'product_uom_qty': dist_line_obj[line].get('product_uom_qty'),
+                'quantity': dist_line_obj[line].get('product_uom_qty'),
                 'location_id': source_location.id,
                 'location_dest_id':  destination_location.id,
-                'requisition_line_id': line.semen_requisition_line_id.id if line.semen_requisition_line_id else False
             }))
         # Create the picking record
         picking_vals = {
@@ -467,9 +543,10 @@ class TransferDistribution(models.Model):
             'move_ids_without_package': picking_lines,
             'transfer_id': self.id,
             'origin': self.name,
-            'scheduled_date': fields.Datetime.now(),
+            'scheduled_date': fields.Datetime.now()
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
+        picking.action_toggle_is_locked()
 
         if self.type == 'semen_distribution' and self.semen_distribution_type == 'to_da':
             picking.is_semen_distribution_to_da = True
@@ -497,6 +574,6 @@ class TransferDistribution(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'tree,form',
             'domain': [('transfer_id', '=', self.id)],
-            'context': dict(self._context, create=False),
+            'context': dict(create=False),
         }
         return action

@@ -106,7 +106,7 @@ class ComparativeStatement(models.Model):
 
         return record_url
 
-    def action_send_email(self):
+    def action_send_email(self, next_stage):
         """Send mail to Next approver with CS Item visit link"""
         template = self.env.ref('comparative_statement.cs_send_mail_template')
         # prepare current website url
@@ -114,28 +114,28 @@ class ComparativeStatement(models.Model):
         approval_config = self.env["approval.config"].search([("approval_type", "=", 'cs')], limit=1)
         if not approval_config:
             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
-        current_stage_sequence = self.stage_id.sequence
-
-        # Find the next stage based on the current stage's sequence
-        next_stage = self.env['approval.line'].sudo().search(
-            [
-                ('config_id', '=', approval_config.id),
-                ('sequence', '>', current_stage_sequence),
-            ],
-            order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-            limit=1
-        )
+        # current_stage_sequence = self.stage_id.sequence
+        #
+        # # Find the next stage based on the current stage's sequence
+        # next_stage = self.env['approval.line'].sudo().search(
+        #     [
+        #         ('config_id', '=', approval_config.id),
+        #         ('sequence', '>', current_stage_sequence),
+        #     ],
+        #     order='sequence asc',  # Ensure it's ascending to get the immediate next stage
+        #     limit=1
+        # )
         approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
         template.send_mail(
             self.id,
             email_values={
-                'email_to': self.env.user.email,
-                'email_from': ','.join(approval_user_emails),
+                'email_to': ','.join(approval_user_emails),
+                'email_from': self.env.user.email,
                 'subject': "Comparative Statement approval mail",
                 'body_html': Markup(
                     f"""Dear Sir / Madam,  
                         <p>
-                            A Comparative Statement item waiting for your approval</br> 
+                            A Comparative Statement item waiting ({next_stage.name}) for your approval</br> 
                             Please click on the link below to see the requisition. </br>
                             <a class="btn btn-info" target="_blank" href='{current_url}'>CS Link</a>
                         </p>
@@ -316,7 +316,7 @@ class ComparativeStatement(models.Model):
 
                 # Send email if configured to do so
                 if next_stage.is_email_send:
-                    self.action_send_email()
+                    self.action_send_email(next_stage)
 
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError(_("You are not allowed to approve this stage."))
@@ -330,8 +330,8 @@ class ComparativeStatement(models.Model):
                     if len(selected_lines) > 1:
                         raise ValidationError(_("Only one line can be selected for PTN. Please deselect other lines."))
 
-                if next_stage.is_email_send:
-                    self.action_send_email()
+                # if next_stage.is_email_send:
+                #     self.action_send_email(next_stage)
 
                 # Check if the vendor's status allows it to be awarded
                 if selected_lines:

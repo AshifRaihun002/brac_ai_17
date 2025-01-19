@@ -37,6 +37,7 @@
                             <field name="semen_adjustment_line_ids" readonly="is_approved == True">
                                 <tree editable="bottom">
                                     <field name="location_id" options="{'no_create': 'True'}"/>
+                                    <field name="adjustment_location_id" options="{'no_create': 'True'}"/>
                                     <field name="product_id" options="{'no_create': 'True'}"/>
                                     <field name="uom_id"/>
                                     <field name="lot_id" options="{'no_create': 'True'}"/>

@@ -567,7 +567,7 @@ class PurchaseRequisition(models.Model):
 
         return super(PurchaseRequisition, self).unlink()
 
-    def action_send_email(self):
+    def action_send_email(self, next_stage):
         """Send mail to Next approver with RFQ Item visit link"""
         self.ensure_one()
         template = self.env.ref('brac_procurement.req_send_mail_template')
@@ -580,28 +580,17 @@ class PurchaseRequisition(models.Model):
         if not approval_config:
             raise ValidationError(_("No Approval Data Added to Approval Config. Please Add Data to Proceed."))
 
-        current_stage_sequence = self.stage_id.sequence
-
-        # Find the next stage based on the current stage's sequence
-        next_stage = self.env['approval.line'].sudo().search(
-            [
-                ('config_id', '=', approval_config.id),
-                ('sequence', '>', current_stage_sequence),
-            ],
-            order='sequence asc',  # Ensure it's ascending to get the immediate next stage
-            limit=1
-        )
         approval_user_emails = [email_list.email for email_list in next_stage.user_ids]
         template.send_mail(
                 self.id,
                 email_values={
-                    'email_to': self.env.user.email if self.env.user.email else self.company_id.email,
-                    'email_from': ','.join(approval_user_emails),
+                    'email_to': ','.join(approval_user_emails),
+                    'email_from': self.env.user.email if self.env.user.email else self.company_id.email,
                     'subject': "Purchase Requisition approval mail",
                     'body_html': Markup(
                         f"""Dear Sir / Madam,  
                             <p>
-                                A Requisition is waiting for your approval</br> 
+                                A Requisition is waiting ({next_stage.name}) for your approval</br> 
                                 Please click on the link below to see the requisition. </br>
                                 <a target="_blank" href='{current_url}'>REQ Link</a>
                             </p>
@@ -783,7 +772,7 @@ class PurchaseRequisition(models.Model):
                 self.env['req.approval.history'].create(history_data)
                 # send mail to next approver
                 if next_stage.is_email_send:
-                    self.action_send_email()
+                    self.action_send_email(next_stage)
 
             elif next_stage and self.env.user not in next_stage.user_ids:
                 raise UserError("You are not allowed to approve this stage.")
@@ -798,8 +787,8 @@ class PurchaseRequisition(models.Model):
                 record.line_ids.state = 'done'
                 self.env['req.approval.history'].create(history_data)
                 # send mail to next approver
-                if next_stage.is_email_send:
-                    self.action_send_email()
+                # if next_stage.is_email_send:
+                #     self.action_send_email(next_stage)
             else:
                 # If no next stage, raise an error (this should technically not happen)
                 raise ValidationError(_("No Approval Remaining"))

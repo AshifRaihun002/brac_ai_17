@@ -8,11 +8,17 @@ class SaleOrder(models.Model):
 
     # aisp_id = fields.Many2one('res.partner', string='AISP ID')
     aisp_insurance_amount = fields.Float(string='Insurance Amount (AISP)', help='Insurance Amount paid by AISP',
-                                         readonly=True,store=True)
+                                        store=True)
     brac_insurance_amount = fields.Float(string='Insurance Amount (BRAC)', help='Insurance Amount paid by BRAC',
-                                         readonly=True,store=True)
+                                        store=True)
     is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
+    has_edit_insurance = fields.Boolean(string='Has Edit Permission',
+                                         default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                         compute='_compute_has_edit_permission')
 
+    def _compute_has_edit_permission(self):
+        for rec in self:
+            rec.has_edit_insurance = self.env.user.has_group('base.group_erp_manager')
     def get_fiscal_year_start(self):
         today = fields.Date.today()
         fiscal_last_day = self.company_id.fiscalyear_last_day
