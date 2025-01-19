@@ -16,27 +16,27 @@ class StockPicking(models.Model):
     #
     #     return res
 
-    def button_validate(self):
-        for rec in self:
-            if rec.picking_type_id.code in ['internal', 'outgoing'] and rec.location_id.usage == 'internal':
-                for line in rec.move_line_ids:
-                    lot = line.lot_id
-                    if not lot:
-                        available_qty = line.product_id.with_context(location=rec.location_id.id).qty_available
-                        # actual_available_qty = available_qty + line.quantity
-                    else:
-                        available_qty = line.product_id.with_context(location=rec.location_id.id,
-                                                                     lot_id=line.lot_id.id).qty_available
-                        # actual_available_qty = available_qty + line.quantity
-
-                    if available_qty < line.quantity:
-                        raise UserError(_(
-                            "The product '%s' is not available in the required quantity at the location '%s'.\n") % (
-                                        line.product_id.display_name, rec.location_id.display_name))
-
-        res = super(StockPicking, self).button_validate()
-
-        return res
+    # def button_validate(self):
+    #     for rec in self:
+    #         if rec.picking_type_id.code in ['internal', 'outgoing'] and rec.location_id.usage == 'internal':
+    #             for line in rec.move_line_ids:
+    #                 lot = line.lot_id
+    #                 if not lot:
+    #                     available_qty = line.product_id.with_context(location=rec.location_id.id).qty_available
+    #                     # actual_available_qty = available_qty + line.quantity
+    #                 else:
+    #                     available_qty = line.product_id.with_context(location=rec.location_id.id,
+    #                                                                  lot_id=line.lot_id.id).qty_available
+    #                     # actual_available_qty = available_qty + line.quantity
+    #
+    #                 if available_qty < line.quantity:
+    #                     raise UserError(_(
+    #                         "The product '%s' is not available in the required quantity at the location '%s'.\n") % (
+    #                                     line.product_id.display_name, rec.location_id.display_name))
+    #
+    #     res = super(StockPicking, self).button_validate()
+    #
+    #     return res
 
     def write(self, vals):
         res = super(StockPicking, self).write(vals)

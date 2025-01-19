@@ -76,9 +76,10 @@
                     <page string="AISP Profile" invisible="is_aisp != True">
                         <group>
                             <group>
-                                <field name="aisp_id" readonly="1" invisible="is_aisp != True"/>
-                                <field name="aisp_status" invisible="1"/>
+
                                 <field name="can_edit_aisp" invisible="1"/>
+                                <field name="aisp_id" readonly="not can_edit_aisp" invisible="is_aisp != True"/>
+                                <field name="aisp_status" invisible="1"/>
                                 <!--                                <field name="division_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="district_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="thana_id" invisible="is_aisp != True"/>-->

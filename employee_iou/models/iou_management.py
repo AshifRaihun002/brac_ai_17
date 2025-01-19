@@ -295,6 +295,7 @@ class EmployeeIouManagement(models.Model):
                     'date': expense_line.expense_date,
                     'debit': expense_line.expense_amount,
                     'credit': 0,
+                    'analytic_distribution': {self.analytic_account_id.id: 100},
                 })]
 
             iou_credit = {
@@ -312,7 +313,8 @@ class EmployeeIouManagement(models.Model):
                 'account_id': self.repayment_journal_id.default_account_id.id,
                 'date': fields.Date.context_today(self),
                 'debit': 0,
-                'credit': 0
+                'credit': 0,
+                'analytic_distribution': {self.analytic_account_id.id: 100},
             }
             if self.borrow_amount < self.total_expense:
                 # payment_line = {
@@ -381,6 +383,7 @@ class EmployeeIouManagement(models.Model):
                         'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
                         'debit': iou.borrow_amount,  # Debit the loan amount with interest
                         'credit': 0.0,
+                        'analytic_distribution': {self.analytic_account_id.id: 100},
                     }),
                     # Credit entry for the Payment Journal
                     (0, 0, {
@@ -388,6 +391,7 @@ class EmployeeIouManagement(models.Model):
                         'name': "{}-{}-{}".format(iou.name, iou.employee_id.name, iou.reason_of_iou, ''),
                         'credit': iou.borrow_amount,  # Credit the loan amount with interest
                         'debit': 0.0,
+                        'analytic_distribution': {self.analytic_account_id.id: 100},
                     }),
                 ],
             }

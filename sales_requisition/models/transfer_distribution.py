@@ -546,6 +546,7 @@ class TransferDistribution(models.Model):
             'scheduled_date': fields.Datetime.now()
         }
         picking = self.env['stock.picking'].sudo().create(picking_vals)
+        picking.action_toggle_is_locked()
 
         if self.type == 'semen_distribution' and self.semen_distribution_type == 'to_da':
             picking.is_semen_distribution_to_da = True

@@ -9,9 +9,10 @@
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <page string="Joint Saving Scheme" invisible="is_aisp != True">
                         <group>
-                            <field name="eligible_for_jss" readonly="1"/>
-                            <field name="opening_jss_amount" readonly="1"/>
-                            <field name="jss_interest" readonly="1"/>
+                            <field name="has_edit_permission" invisible="1"/>
+                            <field name="eligible_for_jss" readonly="not has_edit_permission"/>
+                            <field name="opening_jss_amount" readonly="not has_edit_permission"/>
+                            <field name="jss_interest" readonly="not has_edit_permission"/>
                             <field name="jss_start_date"/>
                             <field name="total_jss_amount" readonly="1"/>
                             <field name="grand_total_jss" readonly="1"/>
