@@ -436,9 +436,9 @@ class VoucherEntry(models.Model):
 
                 # Validate that debit equals credit across all lines
 
-                total_debit = sum(line.debit for line in voucher.jv_line_ids)
+                total_debit = round(sum(line.debit for line in voucher.jv_line_ids), 2)
 
-                total_credit = sum(line.credit for line in voucher.jv_line_ids)
+                total_credit = round(sum(line.credit for line in voucher.jv_line_ids), 2)
 
                 if total_debit != total_credit:
                     raise UserError(_('The total debit must equal the total credit for a valid journal voucher.'))
