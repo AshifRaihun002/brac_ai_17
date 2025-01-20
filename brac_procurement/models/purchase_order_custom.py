@@ -652,9 +652,16 @@ class PurchaseOrderLine(models.Model):
         """
         for po_line in self:
             if po_line.requisition_line_id:
+
+                if po_line.product_uom != po_line.requisition_line_id.uom_id:
+                    raise ValidationError(
+                        _('The Unit of Measure (UOM) for product %s in the purchase order line '
+                          'must be the same as the UOM in the requisition line.')
+                        % po_line.product_id.display_name
+                    )
                 # Recompute the total quantity for the requisition line
                 total_ordered_qty = sum(
-                    line.product_uom_qty for line in po_line.requisition_line_id.purchase_order_line_ids
+                    line.product_qty for line in po_line.requisition_line_id.purchase_order_line_ids
                     if line.state != 'cancel'
                 )
 
