@@ -110,14 +110,14 @@ class MaterialConsumption(models.Model):
                             'name': f"Inventory Adjustment for {self.name} - {product.name}",
                             'debit': amount,
                             'credit': 0.0,
-                            'analytic_distribution': {analytic_account.id: 100} if analytic_account else {},
+                             **({'analytic_distribution': {analytic_account.id: 100}} if analytic_account else {})
                         }),
                         (0, 0, {
                             'account_id': account.id,
                             'name': f"Inventory Adjustment for {self.name} - {product.name}",
                             'debit': 0.0,
                             'credit': amount,
-                            'analytic_distribution': {analytic_account.id: 100} if analytic_account else {},
+                             **({'analytic_distribution': {analytic_account.id: 100}} if analytic_account else {})
                         }),
                     ],
                 }
