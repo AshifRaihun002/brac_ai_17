@@ -820,7 +820,7 @@ class PurchaseDeliverySchedule(models.Model):
     # quantity = fields.Float('Delivery Quantity', required=True)
     # order_line_id = fields.Many2one('purchase.order.line', string="Purchase Order Line")
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', store=True)
 
     @api.constrains('product_id', 'quantity')
     def _check_product_and_qty(self):
@@ -836,13 +836,13 @@ class PurchaseDeliverySchedule(models.Model):
                     'The delivery quantity (%s) for product %s exceeds the available quantity (%s) in the RFQ line.'
                 ) % (schedule.quantity, schedule.product_id.name, order_line.product_qty))
 
-    @api.depends('product_id')
-    def _compute_uom_id(self):
-        for line in self:
-            if line.product_id:
-                line.uom_id = line.product_id.uom_id.id
-            else:
-                line.uom_id = False
+    # @api.depends('product_id')
+    # def _compute_uom_id(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.uom_id = line.product_id.uom_id.id
+    #         else:
+    #             line.uom_id = False
 
     def delivery_schedule_time_extension_wizard(self):
         self.ensure_one()
