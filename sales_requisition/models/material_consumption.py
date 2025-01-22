@@ -11,6 +11,8 @@ class MaterialConsumption(models.Model):
     warehouse_id = fields.Many2one('stock.warehouse', string='Warehouse', tracking=True, required=True)
     location_id = fields.Many2one('stock.location', string='Location', tracking=True, required=True,
                                   domain="[('usage', '=', 'internal'), ('warehouse_id', '=', warehouse_id)]")
+    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True,
+                                             required=True)
     company_id = fields.Many2one('res.company', string='Company', tracking=True,
                                  default=lambda self: self.env.company)
     user_id = fields.Many2one('res.users', string='User', tracking=True, default=lambda self: self.env.user)
@@ -36,8 +38,7 @@ class MaterialConsumption(models.Model):
                 rec.state = 'confirm'
 
     def button_consumption(self):
-        inventory_location = self.env['stock.location'].sudo().search(
-            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+        inventory_location = self.adjustment_location_id
 
         for line in self.line_ids:
             consumption_qty = line.quantity
