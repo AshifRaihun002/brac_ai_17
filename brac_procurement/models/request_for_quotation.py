@@ -65,7 +65,6 @@ class RequestForQuotationLine(models.Model):
     uom_id = fields.Many2one(
         comodel_name='uom.uom',
         string='Unit of Measure',
-        compute='_compute_uom_id',
         store=True
     )
     subtotal = fields.Float(
@@ -107,13 +106,13 @@ class RequestForQuotationLine(models.Model):
         for rec in self:
             rec.display_name = f"{rec.lot_number} - {rec.product_id.name}"
 
-    @api.depends('product_id')
-    def _compute_uom_id(self):
-        for line in self:
-            if line.product_id:
-                line.uom_id = line.product_id.uom_id.id
-            else:
-                line.uom_id = False
+    # @api.depends('product_id')
+    # def _compute_uom_id(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.uom_id = line.product_id.uom_id.id
+    #         else:
+    #             line.uom_id = False
 
     @api.depends('product_uom_qty', 'selected_qty')
     def _compute_remaining_qty(self):
@@ -161,7 +160,7 @@ class RequestForQuotationDeliverySchedule(models.Model):
     delivery_qty = fields.Float(string='Delivery Quantity', required=True)
     receive_date = fields.Datetime(string='Delivery Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', store=True)
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
@@ -177,13 +176,13 @@ class RequestForQuotationDeliverySchedule(models.Model):
                     'The delivery quantity (%s) for product %s exceeds the available quantity (%s) in the RFQ line.'
                 ) % (schedule.delivery_qty, schedule.product_id.name, rfq_line.product_uom_qty))
 
-    @api.depends('product_id')
-    def _compute_uom_id(self):
-        for line in self:
-            if line.product_id:
-                line.uom_id = line.product_id.uom_id.id
-            else:
-                line.uom_id = False
+    # @api.depends('product_id')
+    # def _compute_uom_id(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.uom_id = line.product_id.uom_id.id
+    #         else:
+    #             line.uom_id = False
 
 
 class RequestForQuotation(models.Model):

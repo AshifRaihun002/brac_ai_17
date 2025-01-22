@@ -103,7 +103,7 @@
                                 <t t-esc="doc.title"/>
                             </p>
                             <div class="pb-2">
-                                <p>Dear,</p>
+                                <p>Dear Sir,</p>
                                 <t t-esc="doc.body"/>
                             </div>
 

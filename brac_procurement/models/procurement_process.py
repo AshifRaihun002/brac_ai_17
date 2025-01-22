@@ -85,13 +85,13 @@ class ProcurementProcessLine(models.Model):
         for line in self:
             line.subtotal = line.product_uom_qty * line.price_unit
 
-    @api.depends('product_id')
-    def _compute_uom_id(self):
-        for line in self:
-            if line.product_id:
-                line.uom_id = line.product_id.uom_id.id
-            else:
-                line.uom_id = False
+    # @api.depends('product_id')
+    # def _compute_uom_id(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.uom_id = line.product_id.uom_id.id
+    #         else:
+    #             line.uom_id = False
 
 
 class ProcurementProcessSchedule(models.Model):
@@ -112,7 +112,7 @@ class ProcurementProcessSchedule(models.Model):
     receive_date = fields.Datetime(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.location', string='Delivery Location', auto_join=True)
     source_location = fields.Many2one('stock.location', string='Source Location', auto_join=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', store=True)
 
     @api.constrains('product_id', 'delivery_qty')
     def _check_product_and_qty(self):
