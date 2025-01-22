@@ -76,11 +76,11 @@ class StockPicking(models.Model):
 
                 quality_check = quality_check_obj.sudo().create({
                     'qc_type': qc_type,
-                    'picking_id': picking.id,  # Link to this picking id
-                    'measure_on': 'move_line',  # Assuming 'operation' is the correct measure_on value
+                    'picking_id': picking.id,
+                    'measure_on': 'move_line',
                     'team_id': team_id,
-                    'post_thaw_initial_qty': move.quantity,  # Quantity from the stock picking line
-                    'product_id': move.product_id.id,  # Assign the product from the stock move
+                    'post_thaw_initial_qty': move.quantity,
+                    'product_id': move.product_id.id,
                     'lot_id': move.lot_id.id,
                     'animal_id': move.lot_id.animal_id.id,
                     'test_type_id': test_type,
@@ -237,7 +237,8 @@ class StockPicking(models.Model):
                                 'delivery_agent_id': transfer_id.delivery_agent_id.id,
                                 'delivery_agent_location_id': transfer_id.delivery_agent_id.delivery_location_id.id,
                                 'source_location': transfer_id.delivery_agent_id.delivery_location_id.id,
-                                'destination_location': asc_id.warehouse_id.lot_stock_id.id
+                                'destination_location': asc_id.warehouse_id.lot_stock_id.id,
+                                'distribution_id': transfer_id.id
                             })
 
                             distribution_lines = []
@@ -268,7 +269,6 @@ class StockReturnPicking(models.TransientModel):
         picking = self.env[active_model].sudo().browse(active_id)
 
         if picking.is_semen_distribution_to_da and res.get('res_id'):
-            # Identify the return picking and update the field
             return_picking = self.env['stock.picking'].sudo().browse(res['res_id'])
             return_picking.write({'is_semen_distribution_to_da': False,
                                   'is_picking_readonly': False})

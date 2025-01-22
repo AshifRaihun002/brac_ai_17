@@ -25,6 +25,7 @@ class SemenAdjustment(models.Model):
                                                 string="Semen Adjustment Lines")
     approval_history_line_ids = fields.One2many('ncp.approval.history', 'semen_adjustment_id',
                                                 string="Approval History")
+    accounting_date = fields.Date(string="Accounting Date", tracking=True, default=fields.Date.context_today)
 
     @api.constrains('from_date', 'to_date')
     def _check_date_range(self):
@@ -41,6 +42,8 @@ class SemenAdjustment(models.Model):
     def button_adjustment_semen(self):
         # adjustment_location = self.env['stock.location'].sudo().search(
         #     [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+        if not self.accounting_date:
+            raise UserError(_("Please select accounting date!"))
 
         for line in self.semen_adjustment_line_ids:
             product_qty = self.env['stock.quant'].sudo().search(
@@ -86,6 +89,11 @@ class SemenAdjustment(models.Model):
 
             picking = self.env['stock.picking'].sudo().create(picking_vals)
             picking.sudo().button_validate()
+
+            for move in picking.move_ids_without_package:
+                account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
+                if account_move:
+                    account_move.sudo().write({'date': self.accounting_date})
 
             self.message_post(
                 body=_("Product '%s' quantity updated from %s to %s in location '%s'.") % (

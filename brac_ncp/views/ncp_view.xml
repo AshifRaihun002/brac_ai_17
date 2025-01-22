@@ -42,9 +42,14 @@
                         <group string="General Information">
                             <field name="ncp_type" readonly="is_approved == True" widget="selection_badge"/>
                             <field name="date" readonly="is_approved == True"/>
-                            <field name="animal_id" invisible="ncp_type == 'others'" readonly="is_approved == True"/>
-                            <field name="animal_name" invisible="ncp_type == 'others'" readonly="is_approved == True"/>
-                            <field name="location_id" domain="[('usage', '=', 'internal')]" readonly="is_approved == True"/>
+<!--                            <field name="animal_id" invisible="ncp_type == 'others'" readonly="is_approved == True"/>-->
+<!--                            <field name="animal_name" invisible="ncp_type == 'others'" readonly="is_approved == True"/>-->
+                            <field name="location_id" domain="[('usage', '=', 'internal')]" readonly="is_approved == True" options="{'no_create': 'True'}" required="1"/>
+                            <field name="adjustment_location_id" readonly="is_approved == True" options="{'no_create': 'True'}" domain="[('usage', '=', 'inventory')]" required="1"/>
+                        </group>
+
+                        <group string="Accounting Information" invisible="is_approved == False">
+                            <field name="accounting_date" invisible="is_approved == False" readonly="is_adjusted == True"/>
                         </group>
                     </group>
                     <notebook>
@@ -52,8 +57,9 @@
                             <field name="ncp_line_ids" readonly="is_adjusted == True">
                                 <tree string="NCP Lines" editable="bottom">
                                     <field name="product_domain_ids" column_invisible="1"/>
-                                    <field name="product_id"/>
-                                    <field name="lot_id" column_invisible="parent.ncp_type == 'others'"/>
+                                    <field name="product_id" options="{'no_create': 'True'}"/>
+                                    <field name="lot_id" column_invisible="parent.ncp_type == 'others'"
+                                           options="{'no_create': 'True'}"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
                                     <field name="remarks"/>

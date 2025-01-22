@@ -9,6 +9,7 @@ class StockLocation(models.Model):
     is_da_location = fields.Boolean(string='Is DA Location', default=False)
     is_damage_location = fields.Boolean(string='Is Damage Location', default=False)
     is_gene_bank_location = fields.Boolean(string='Is Gene Bank', default=False)
+    is_asc_location = fields.Boolean(string='Is ASC Location', default=False)
 
 
 class StockWarehouse(models.Model):

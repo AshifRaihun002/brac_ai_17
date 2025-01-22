@@ -31,6 +31,7 @@ class VaccinationSchedule(models.Model):
     doses = fields.Integer(string="Doses", default=1, tracking=True, help="Doses of the Medicine")
     stock_move_id = fields.Many2one('stock.move', string="Stock Move Reference")
     account_move_id = fields.Many2one('account.move', string="Account Move")
+    accounting_date = fields.Date(string="Accounting Date", tracking=True, default=fields.Date.context_today)
 
     @api.model
     def create(self, values):
@@ -52,6 +53,9 @@ class VaccinationSchedule(models.Model):
         self.ensure_one()
         if self.picking_id:
             raise UserError(_('Already Vaccination is done for this record!'))
+
+        if not self.accounting_date:
+            raise UserError(_('Please set an accounting date!'))
 
         quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.product_id.id), (
             'location_id', '=', self.location_id.id)], limit=1).quantity
@@ -86,6 +90,8 @@ class VaccinationSchedule(models.Model):
 
         picking.sudo().button_validate()
 
+        self._set_accounting_date(picking)
+
         move = self.env['stock.move'].sudo().search([('vaccination_id', '=', self.id)], limit=1)
         self.stock_move_id = move.id
 
@@ -110,7 +116,7 @@ class VaccinationSchedule(models.Model):
             # Copy the account move to create a new journal entry
             new_move = account_move.copy({
                 "name": "/",
-                "date": fields.Date.context_today(self),
+                "date": self.accounting_date,
                 "ref": self.name,
                 "vaccination_id": self.id,
             })
@@ -132,6 +138,12 @@ class VaccinationSchedule(models.Model):
             # Assign the newly created move to the corresponding feed delivery line
             self.account_move_id = new_move.id
             new_move.action_post()
+
+    def _set_accounting_date(self, picking):
+        for move in picking.move_ids_wothout_package:
+            account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
+            if account_move:
+                account_move.sudo().write({'date': self.accounting_date})
 
     def button_confirm(self):
         for rec in self:
