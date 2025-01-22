@@ -164,14 +164,24 @@ class BracOrder(models.Model):
 
             need_to_move = (warehouse['total'] * total_product_qty) / ratio_sum
 
-            if need_to_move <= 0:
-                continue
+            if (reminder_product_qty - round(need_to_move)) < 0:
+                need_to_move = reminder_product_qty
+            else:
+                need_to_move = round(need_to_move)
+
+
 
             # Get the first quant in the list (ensure the list isn't empty)
             first_quant = self.env['stock.quant'].browse(warehouse['quant_id'][0]) if warehouse['quant_id'] else None
 
             if not first_quant or not first_quant.lot_id:
                 raise UserError(_("No valid quant or lot found for the selected warehouse."))
+
+            if need_to_move <= 0:
+                if need_to_move == 0 and line_id.product_id.id == first_quant.lot_id.product_id.id:
+                    line_id.write({'product_uom_qty': round(need_to_move),
+                        "is_ratio_done": True})
+                continue
 
             # Search for an existing sale order line for this product, order, and warehouse
             existing_order_line = self.env['sale.order.line'].search([
@@ -217,26 +227,43 @@ class BracOrder(models.Model):
         if vals_list:
             self.env['sale.order.line'].create(vals_list)
 
-        if reminder_product_qty > 0 and reminder_product_qty !=total_product_qty:
+        if reminder_product_qty > 0:
             existing_order_line = self.env['sale.order.line'].search([
                 ('order_id', '=', self.id),
                 ('product_template_id', '=', line_id.product_template_id.id),
                 # Add other conditions if necessary, e.g., lot_id if you're dealing with lots:
                 # ('lot_id', '=', first_quant.lot_id.id)
             ])
-            for line in existing_order_line:
-                qty_available = line.product_id.with_context(
-                    warehouse=self.warehouse_id.id
-                ).qty_available
+            if reminder_product_qty !=total_product_qty:
+                for line in existing_order_line:
+                    qty_available = line.product_id.with_context(
+                        warehouse=self.warehouse_id.id
+                    ).qty_available
 
-                if qty_available>reminder_product_qty:
-                    line.write({
-                        'product_uom_qty': line.product_uom_qty + reminder_product_qty,
-                        # You can update other fields like price, discount, etc. if needed
-                        # 'price_unit': self.price_unit,  # For example, if you want to update the price
-                        "is_ratio_done": True
-                    })
-                    break
+                    if qty_available>reminder_product_qty:
+                        line.write({
+                            'product_uom_qty': line.product_uom_qty + reminder_product_qty,
+                            # You can update other fields like price, discount, etc. if needed
+                            # 'price_unit': self.price_unit,  # For example, if you want to update the price
+                            "is_ratio_done": True
+                        })
+                        break
+            #This for Qty 1 handle
+            if reminder_product_qty == 1 and total_product_qty == 1:
+                for line in existing_order_line:
+                    qty_available = line.product_id.with_context(
+                        warehouse=self.warehouse_id.id
+                    ).qty_available
+
+                    if qty_available > reminder_product_qty:
+                        line.write({
+                            'product_uom_qty': reminder_product_qty,
+                            # You can update other fields like price, discount, etc. if needed
+                            # 'price_unit': self.price_unit,  # For example, if you want to update the price
+                            "is_ratio_done": True
+                        })
+                        break
+
 
 
     def action_confirm(self):

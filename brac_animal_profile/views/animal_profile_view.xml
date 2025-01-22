@@ -450,7 +450,7 @@
         <field name="name">animal.profile.tree</field>
         <field name="model">animal.profile</field>
         <field name="arch" type="xml">
-            <tree string="Animal Profile">
+            <tree string="Animal Profile" create="0">
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="animal_name"/>

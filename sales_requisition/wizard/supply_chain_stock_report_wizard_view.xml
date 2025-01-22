@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="supply_chain_report_wizard" model="ir.ui.view">
+        <field name="name">supply.chain.report.wizard</field>
+        <field name="model">supply.chain.stock.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Stock Report">
+                <sheet>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="bull_station_id"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="download_excel_action" string="Download Report" type="object"
+                            class="btn-outline-success" />
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_supply_chain_stock_report_wizard" model="ir.actions.act_window">
+        <field name="name">Stock Report Wizard</field>
+        <field name="res_model">supply.chain.stock.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="supply_chain_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_supply_chain_stock_report_wizard"
+              name="Stock Report"
+              action="sales_requisition.action_supply_chain_stock_report_wizard"
+              parent="stock.menu_warehouse_report"
+              sequence="120"/>
+</odoo>

@@ -83,6 +83,7 @@
                                        domain="[('zone_id', '=', zone_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_asc'"/>
                                 <field name="region_id" options="{'no_create_edit': True, 'no_create':True} "
                                        domain="[('roadmap_id', '=', roadmap_id)]" readonly="state in ('confirm' , 'cancel')" invisible="type == 'semen_distribution' or ln2_distribution_type == 'to_asc'"/>
+                                <field name="distribution_id" readonly="True" force_save="1" invisible="type == 'semen_distribution' or ln2_distribution_type != 'to_asc'"/>
                             </group>
                         </group>
 
@@ -182,12 +183,13 @@
                 <tree string="Transfer Distribution" decoration-success="state == 'confirm'" decoration-info="state == 'draft'">
                     <field name="name"/>
                     <field name="type"/>
-                    <field name="bull_station_id"/>
+                    <field name="distribution_id"/>
+                    <field name="bull_warehouse_id"/>
                     <field name="asc_id"/>
 <!--                    <field name="source_location"/>-->
-                    <field name="zone_id"/>
-                    <field name="region_id"/>
-                    <field name="roadmap_id"/>
+<!--                    <field name="zone_id"/>-->
+<!--                    <field name="region_id"/>-->
+<!--                    <field name="roadmap_id"/>-->
                     <field name="delivery_agent_location_id"/>
                     <field name="transfer_date"/>
                     <field name="receive_status" widget="badge" decoration-success="receive_status == 'received'" decoration-info="receive_status == 'partially_received'" decoration-warning="receive_status == 'pending'" optional="show"/>
