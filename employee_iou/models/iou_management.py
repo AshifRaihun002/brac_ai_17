@@ -94,7 +94,7 @@ class EmployeeIouManagement(models.Model):
         for rec in self:
             # Check if the user is a manager or in the admin group
             if not self.env.user.has_group(
-                    'employee_iou.group_iou_admin') and rec.employee_id.parent_id.user_id != self.env.user:
+                    'employee_iou.group_iou_admin') and rec.employee_id.coach_id.user_id != self.env.user:
                 raise ValidationError(
                     "You are not authorized to approve this IOU. Only a manager or admin can take this action.")
 
@@ -304,6 +304,7 @@ class EmployeeIouManagement(models.Model):
                 'date': fields.Datetime.now(),
                 'debit': 0,
                 'credit': self.borrow_amount,
+                'analytic_distribution': {self.analytic_account_id.id: 100},
             }
 
             lines += [(0, 0, iou_credit)]
