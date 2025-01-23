@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="approval_config_view_inherit_ncp" model="ir.ui.view">
+        <field name="name">approval.config.view.inherit.ncp</field>
+        <field name="model">approval.config</field>
+        <field name="inherit_id" ref="brac_approval.view_approval_config_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='approval_type']" position="after">
+                <field name="ncp_approval_subtype" invisible="approval_type != 'ncp'" required="approval_type == 'ncp'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
