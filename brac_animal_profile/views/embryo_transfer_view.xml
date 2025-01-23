@@ -93,6 +93,7 @@
                                             <field name="embryo_product_id" options="{'no_create': 1}"
                                                    invisible="type != 'embryo'"/>
                                             <field name="hormone_on_hand_qty" invisible="type != 'hormone'"/>
+                                            <field name="hormone_consumption_qty" invisible="type != 'hormone'" required="type == 'hormone'"/>
                                             <field name="embryo_on_hand_qty" invisible="type != 'embryo'"/>
                                             <field name="day_no"/>
                                         </group>
@@ -130,6 +131,7 @@
                                     <field name="embryo_product_id" options="{'no_create': 1}"
                                            invisible="type != 'embryo'"/>
                                     <field name="hormone_on_hand_qty" invisible="type != 'hormone'"/>
+                                    <field name="hormone_consumption_qty" invisible="type != 'hormone'"/>
                                     <field name="embryo_on_hand_qty" invisible="type != 'embryo'"/>
                                     <field name="day_no"/>
                                     <field name="heat_check"/>

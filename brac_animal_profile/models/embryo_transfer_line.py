@@ -39,6 +39,7 @@ class EmbryoTransferLine(models.Model):
     number_of_calves = fields.Integer(string="Number of Calves", help="Number of Calves born", default=1)
     calving_ease = fields.Selection([('normal', 'Normal'), ('dystocia', 'Dystocia'),
                                      ('c_section', 'C Section')], string="Calving Ease")
+    hormone_consumption_qty = fields.Float(string='Consumption Quantity', help='Amount of hormone used.')
 
     @api.constrains('number_of_calves')
     def _check_number_of_calves(self):
@@ -94,8 +95,8 @@ class EmbryoTransferLine(models.Model):
         move_lines = [(0, 0, {
             'name': self.product_id.name,
             'product_id': self.product_id.id,
-            'product_uom_qty': 1,
-            'quantity': 1,
+            'product_uom_qty': self.hormone_consumption_qty,
+            'quantity': self.hormone_consumption_qty,
             'location_id': self.location_id.id,
             'location_dest_id': self.adjustment_Location_id.id,
         })]
