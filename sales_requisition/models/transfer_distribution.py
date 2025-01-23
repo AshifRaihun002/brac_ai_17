@@ -246,6 +246,7 @@ class TransferDistribution(models.Model):
     is_distribution_lines_generated = fields.Boolean(string='Is Distribution Lines Generated', default=False)
     receive_status = fields.Selection([('pending', 'Pending'), ('received', 'Received'), ('partially_received', 'Partially Received')], string="Receive Status",
                                       default='pending', compute='_compute_receive_status', store=False)
+    distribution_id = fields.Many2one('transfer.distribution', string='Source Distribution')
 
     def _compute_receive_status(self):
         for rec in self:

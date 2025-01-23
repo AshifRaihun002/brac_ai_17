@@ -16,6 +16,22 @@
             <xpath expr="//button[@name='action_cancel']" position="attributes">
                 <attribute name="groups">brac_stock.group_picking_cancel_button</attribute>
             </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='location_id'][1]" position="attributes">
+                <attribute name="domain">[('usage', '=', 'internal')]</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='location_dest_id'][1]" position="attributes">
+                <attribute name="domain">[('usage', '=', 'internal')]</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='location_id'][2]" position="attributes">
+                <attribute name="domain">[('usage', '=', 'internal')]</attribute>
+            </xpath>
+
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='location_dest_id'][2]" position="attributes">
+                <attribute name="domain">[('usage', '=', 'internal')]</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

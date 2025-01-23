@@ -57,7 +57,18 @@ class MarketReturn(models.Model):
     approval_history_line_ids = fields.One2many('market.return.request.approval.history', 'return_id',
                                                 string="Approval History")
     stock_picking_id = fields.Many2one('stock.picking', string='Stock Picking', readonly=True)
-
+    has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
+                                           default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                           compute='_compute_has_edit_permission')
+    def _compute_has_edit_permission(self):
+        for rec in self:
+            if rec.env.user.has_group('base.group_erp_manager'):
+                rec.has_cancel_permission = True
+            else:
+                if rec.state in ('approved', 'canceled'):
+                    rec.has_cancel_permission = False
+                else:
+                    rec.has_cancel_permission = True
     def _get_distribution_domain(self):
         """
         Return a domain for permitted distributions based on the current user.

@@ -20,6 +20,7 @@ class EvaporationLoss(models.Model):
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='Unit of Measure')
     quantity = fields.Float(string='Balance', tracking=True)
+    reserved_quantity = fields.Float(string='Reserved Quantity', tracking=True, compute="_compute_reserved_quantity")
     is_evaporation_loss_done = fields.Boolean(string='Evaporation Loss Done', default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm')], default='draft', string='Status',
@@ -28,19 +29,40 @@ class EvaporationLoss(models.Model):
     evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
     consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
+    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True)
 
-    @api.depends('quantity', 'on_hand_quantity', 'consumption_qty')
+    @api.constrains('quantity')
+    def _check_balance(self):
+        for rec in self:
+            actual_on_hand_quantity = rec.on_hand_quantity - rec.reserved_quantity
+            if rec.quantity > actual_on_hand_quantity:
+                raise UserError(_("Balance must be less than or equal to the Actual On Hand Quantity: %s" % actual_on_hand_quantity))
+
+    @api.depends('quantity', 'on_hand_quantity', 'consumption_qty', 'reserved_quantity')
     def _compute_evaporation_loss(self):
         for rec in self:
-            if rec.quantity and rec.on_hand_quantity and rec.consumption_qty:
-                rec.evaporation_loss = rec.on_hand_quantity - rec.quantity - rec.consumption_qty
+            if rec.quantity or rec.on_hand_quantity or rec.consumption_qty or rec.reserved_quantity:
+                rec.evaporation_loss = rec.on_hand_quantity - rec.quantity - rec.consumption_qty - rec.reserved_quantity
 
     @api.depends('location_id', 'product_id')
     def _compute_on_hand_quantity(self):
         for rec in self:
             if rec.location_id and rec.product_id:
-                rec.on_hand_quantity = self.env['stock.quant'].sudo().search(
-                    [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)]).quantity
+                quant = self.env['stock.quant'].sudo().search(
+                    [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+                rec.on_hand_quantity = sum(quant.mapped('quantity'))
+            else:
+                rec.on_hand_quantity = 0
+
+    @api.depends('location_id', 'product_id')
+    def _compute_reserved_quantity(self):
+        for rec in self:
+            if rec.location_id and rec.product_id:
+                quant = self.env['stock.quant'].sudo().search(
+                    [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+                rec.reserved_quantity = sum(quant.mapped('reserved_quantity'))
+            else:
+                rec.reserved_quantity = 0
 
     @api.depends('asc_warehouse_id', 'warehouse_id')
     def _compute_location_domain_ids(self):
@@ -81,8 +103,7 @@ class EvaporationLoss(models.Model):
         picking_vals = {
             'origin': self.name,
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search([('usage', '=', 'inventory'),
-                                                                          ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_location_id.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)], limit=1).id,
             'scheduled_date': fields.Date.context_today(self),
@@ -93,9 +114,7 @@ class EvaporationLoss(models.Model):
                 'product_uom_qty': evaporation_loss,
                 'location_id': self.location_id.id,
                 'evaporation_loss_id': self.id,
-                'location_dest_id': self.env['stock.location'].sudo().search([('usage', '=', 'inventory'),
-                                                                              ('scrap_location', '=', False)],
-                                                                             limit=1).id})]
+                'location_dest_id': self.adjustment_location_id.id})]
         }
 
         picking = self.env['stock.picking'].sudo().create(picking_vals)
@@ -116,6 +135,7 @@ class EvaporationLoss(models.Model):
             'date': fields.Date.context_today(self),
             'warehouse_id': self.location_id.warehouse_id.id,
             'location_id': self.location_id.id,
+            'adjustment_location_id': self.adjustment_location_id.id,
             'line_ids': [(0, 0, {
                 'product_id': self.product_id.id,
                 'quantity': consumption_qty
