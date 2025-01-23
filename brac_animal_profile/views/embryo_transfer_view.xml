@@ -82,10 +82,14 @@
                                         <group>
                                             <field name="date"/>
                                             <field name="type"/>
+                                            <field name="location_id" options="{'no_create': 1}"
+                                                   invisible="type not in ('embryo', 'hormone')"
+                                                   required="type in ('hormone', 'embryo')"/>
+                                            <field name="adjustment_Location_id" options="{'no_create': 1}"
+                                                   invisible="type not in ('embryo', 'hormone')"
+                                                   domain="[('usage', '=', 'inventory')]" required="type in ('hormone', 'embryo')"/>
                                             <field name="product_id" options="{'no_create': 1}"
                                                    invisible="type != 'hormone'"/>
-                                            <field name="location_id" options="{'no_create': 1}"
-                                                   invisible="type not in ('embryo', 'hormone')"/>
                                             <field name="embryo_product_id" options="{'no_create': 1}"
                                                    invisible="type != 'embryo'"/>
                                             <field name="hormone_on_hand_qty" invisible="type != 'hormone'"/>
@@ -109,8 +113,8 @@
                                                    required="type == 'delivery'"/>
                                             <field name="calving_ease" invisible="type != 'delivery'"/>
                                             <field name="remarks"/>
-                                            <button name="button_hormone_push_done" type="object" class="btn-info"
-                                                    string="Hormone Push Done" invisible="type != 'hormone'"/>
+<!--                                            <button name="button_hormone_push_done" type="object" class="btn-info"-->
+<!--                                                    string="Hormone Push Done" invisible="type != 'hormone'"/>-->
 <!--                                            <button name="button_embryo_transfer_done" type="object" class="btn-success"-->
 <!--                                                    string="Embryo Transfer Done" invisible="type != 'embryo'"/>-->
                                             <field name="bull_station_warehouse_id" invisible="1"/>
