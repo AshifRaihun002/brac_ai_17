@@ -10,6 +10,7 @@
                     <header>
                         <field name="is_approved" invisible="1"/>
                         <field name="is_fully_returned" invisible="1"/>
+                        <field name="has_cancel_permission" invisible="1" />
                         <field name="is_fully_replaced" invisible="1"/>
                         <button name="action_approve_stage" type="object" string="Approve"
                                 class="btn-success"
@@ -19,7 +20,7 @@
                                 invisible="is_approved == True or state in ('draft','cancel')"/>
                         <button name="action_cancel" type="object" string="Cancel"
                                 class="btn-danger"
-                                invisible="is_approved == True or state == 'cancel'"/>
+                                invisible="not has_cancel_permission"/>
                         <button name="action_replace" type="object" string="Replace"
                                 class="btn-primary" groups="sales_requisition.damage_replacement_can_replace"
                                 invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp') or is_fully_replaced == True"/>
