@@ -13,14 +13,20 @@ class NCP(models.Model):
     date = fields.Date(string="Date", required=True, tracking=True)
     animal_id = fields.Many2one('animal.profile', string="Animal", help="Bull of the NCP", tracking=True)
     animal_name = fields.Char(related="animal_id.animal_name", string="Animal Name")
-    location_id = fields.Many2one('stock.location', string="Location", tracking=True)
+    location_id = fields.Many2one('stock.location', string="Location", tracking=True,
+                                  domain="[('id', 'in', location_domain_ids)]")
+    location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids',
+                                           store=True)
     adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location", tracking=True)
     ncp_line_ids = fields.One2many('ncp.line', 'ncp_id', string="NCP Line")
+    approval_subtype = fields.Selection([('asc', 'ASC'), ('lab', 'Lab'), ('supply_chain', 'Supply Chain')],
+                                        string="Approval Type", tracking=True, default='lab')
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-                                        domain="[('config_id.approval_type', '=', 'ncp')]", readonly=True,
-                                        help="Current approval stage.",
+                                        domain="[('config_id.approval_type', '=', 'ncp'), ('config_id.ncp_approval_subtype', '=', approval_subtype)]",
+                                        readonly=True, help="Current approval stage.",
                                         default=lambda self: self.env["approval.line"].search(
-                                            [('config_id.approval_type', '=', 'ncp')],
+                                            [('config_id.approval_type', '=', 'ncp'),
+                                             ('config_id.ncp_approval_subtype', '=', self.approval_subtype)],
                                             order="sequence asc", limit=1))
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the ncp process is fully approved.")
@@ -30,6 +36,31 @@ class NCP(models.Model):
     is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     accounting_date = fields.Date(string="Accounting Date", tracking=True, default=fields.Date.context_today)
+
+    @api.onchange('approval_subtype')
+    def onchange_approval_subtype(self):
+        domain = [('config_id.approval_type', '=', 'ncp')]
+        for rec in self:
+            if rec.approval_subtype == 'asc':
+                domain.append(('config_id.ncp_approval_subtype', '=', 'asc'))
+            elif rec.approval_subtype == 'lab':
+                domain.append(('config_id.ncp_approval_subtype', '=', 'lab'))
+            elif rec.approval_subtype == 'supply_chain':
+                domain.append(('config_id.ncp_approval_subtype', '=', 'supply_chain'))
+
+            rec.approval_stage_id = self.env['approval.line'].sudo().search(domain, order='sequence', limit=1).id
+
+    @api.depends('approval_subtype')
+    def _compute_location_domain_ids(self):
+        for rec in self:
+            if rec.approval_subtype == 'asc':
+                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),('is_damage_location', '=', True)])
+            elif rec.approval_subtype == 'lab':
+                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),('is_lab_location', '=', True)])
+            elif rec.approval_subtype == 'supply_chain':
+                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal')])
+            else:
+                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal')])
 
     @api.model
     def create(self, vals):
@@ -53,6 +84,7 @@ class NCP(models.Model):
         current_stage = self.approval_stage_id
         next_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'ncp'),
+            ('config_id.ncp_approval_subtype', '=', self.approval_subtype),
             ('sequence', '>', current_stage.sequence)
         ], order='sequence', limit=1)
 
@@ -77,6 +109,7 @@ class NCP(models.Model):
         # Find the previous stage
         previous_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'ncp'),
+            ('config_id.ncp_approval_subtype', '=', self.approval_subtype),
             ('sequence', '<', current_stage.sequence)
         ], order='sequence DESC', limit=1)
 

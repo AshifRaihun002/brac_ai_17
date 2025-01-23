@@ -8,3 +8,6 @@ class ApprovalConfig(models.Model):
                                                     ('semen_adjustment', 'Semen Adjustment')],
                                      ondelete={'ncp': 'set default', 'rm_adjustment': 'set default',
                                                'semen_adjustment': 'set default'})
+
+    ncp_approval_subtype = fields.Selection([('asc', 'ASC'), ('lab', 'Lab'), ('supply_chain', 'Supply Chain')],
+                                            string="Approval Sub-type", tracking=True)
