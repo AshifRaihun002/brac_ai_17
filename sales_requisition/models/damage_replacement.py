@@ -137,7 +137,19 @@ class DamageReplacement(models.Model):
                                        ('fully_replaced', 'Fully Replaced')], string='Replace Status',
                                       default='pending',
                                       compute='_compute_replace_status')
+    has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
+                                           default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                           compute='_compute_has_edit_permission')
 
+    def _compute_has_edit_permission(self):
+        for rec in self:
+            if rec.env.user.has_group('base.group_erp_manager'):
+                rec.has_cancel_permission = True
+            else:
+                if rec.state in ('approved', 'canceled'):
+                    rec.has_cancel_permission = False
+                else:
+                    rec.has_cancel_permission = True
     @api.depends('damage_replacement_lines.replaced_quantity', 'damage_replacement_lines.quantity')
     def _compute_replace_status(self):
         for rec in self:
