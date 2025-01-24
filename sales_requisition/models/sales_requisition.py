@@ -53,7 +53,7 @@ class SalesRequisitionLine(models.Model):
     today_stock = fields.Float(string="Current Stock", digits=(16, 0), readonly=True, store=True)
     transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
     sale_order_line_ids = fields.One2many('sale.order.line', 'requisition_line_id')
-    ordered_qty = fields.Float(string="Ordered Quantity", compute='_compute_ordered_qty', store=True)
+    ordered_qty = fields.Float(string="Ordered Quantity", compute='_compute_ordered_qty', store=False, compute_sudo=True)
     remaining_ordered_qty = fields.Float(string="Remaining Quantity", compute='_compute_ordered_qty', compute_sudo=True)
 
     @api.depends('sale_order_line_ids.product_uom_qty', 'sale_order_line_ids.order_id.state')

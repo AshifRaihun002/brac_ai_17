@@ -73,6 +73,7 @@ class EmployeeIouManagement(models.Model):
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal', required=False, store=True,
                                          tracking=True)
     disbursed_date = fields.Date(string='Disbursed Date', readonly=False, tracking=True, default=fields.Date.today)
+    adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
     adjustment_account_id = fields.Many2one('account.account', string='Iou Adjust Account', required=False, store=True,
                                             tracking=True)
     account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', tracking=True, readonly=True)
@@ -283,6 +284,9 @@ class EmployeeIouManagement(models.Model):
         if self.state == 'disbursed' and not self.analytic_account_id:
             raise ValidationError(_("You need to add Const Center."))
 
+        if not self.adjustment_date:
+            raise ValidationError(_("Please input the adjustment date first"))
+
         if self.state == 'disbursed' and self.analytic_account_id:
             if not self.repayment_journal_id:
                 raise ValidationError(_('Input Repayment Journal First!!!'))
@@ -304,6 +308,7 @@ class EmployeeIouManagement(models.Model):
                 'date': fields.Datetime.now(),
                 'debit': 0,
                 'credit': self.borrow_amount,
+                'analytic_distribution': {self.analytic_account_id.id: 100},
             }
 
             lines += [(0, 0, iou_credit)]
@@ -317,24 +322,11 @@ class EmployeeIouManagement(models.Model):
                 'analytic_distribution': {self.analytic_account_id.id: 100},
             }
             if self.borrow_amount < self.total_expense:
-                # payment_line = {
-                #     'name': self.name,
-                #     'account_id': self.repayment_journal_id.default_account_id.id,
-                #     'date': fields.Date.context_today(self),
-                #     'debit': 0,
-                #     'credit': self.total_expense - self.borrow_amount,
-                # }
                 payment_line.update({'credit': self.total_expense - self.borrow_amount})
                 lines += [(0, 0, payment_line)]
 
             elif self.borrow_amount > self.total_expense:
-                # payment_line = {
-                #     'name': self.name,
-                #     'account_id': self.repayment_journal_id.default_account_id.id,
-                #     'date': fields.Date.context_today(self),
-                #     'debit': self.borrow_amount - self.total_expense,
-                #     'credit': 0,
-                # }
+
                 payment_line.update({'debit': self.borrow_amount - self.total_expense})
                 lines += [(0, 0, payment_line)]
             elif self.borrow_amount == self.total_expense:
@@ -344,7 +336,7 @@ class EmployeeIouManagement(models.Model):
                 'narration': self.name,
                 'ref': self.name,
                 'journal_id': self.iou_journal_id.id,
-                'date': fields.Date.context_today(self),
+                'date': self.adjustment_date,
                 'line_ids': lines
             })
             move.action_post()
@@ -374,7 +366,7 @@ class EmployeeIouManagement(models.Model):
             # Prepare the journal entry values
             move_vals = {
                 'ref': iou.name,  # Reference to the loan name
-                'date': fields.Date.context_today(self),  # Use the current date
+                'date': iou.disbursed_date,  # Use the current date
                 'journal_id': iou.iou_journal_id.id,  # Payment journal
                 'line_ids': [
                     # Debit entry for the Loan Account

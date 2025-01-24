@@ -16,10 +16,9 @@ class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'
 
-    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers', store=True)
+    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers', store=False)
     asc_count = fields.Integer('ASC Count', compute='_compute_asc')
 
-    @api.depends('asc_ids')
     def _compute_asc(self):
         asc_sudo = self.env['misl.area.sales.center'].sudo()
         for rec in self:
