@@ -39,6 +39,8 @@ class QualityCheck(models.Model):
     production_date = fields.Date(string='Production Date', tracking=True)
     post_thaw_percentage = fields.Float(string='Post Thaw Motility (%)', tracking=True)
     post_thaw_intensity = fields.Float(string='Intensity', tracking=True)
+    ptm_intensity = fields.Selection([('1', '+'), ('2', '++'), ('3', '+++'), ('4', '++++'),
+                                                 ('5', '+++++')], string='Intensity', tracking=True)
     post_thaw_user_id = fields.Many2one('res.users', string='Post Thaw Test By', tracking=True,
                                         default=lambda self: self.env.user)
     post_thaw_remarks = fields.Text(string='Remarks')
@@ -53,6 +55,14 @@ class QualityCheck(models.Model):
                                         compute='_compute_post_thaw_total_loss', store=True)
     post_thaw_total_stored = fields.Float(string='Total Stored', tracking=True, store=True,
                                           compute='_compute_post_thaw_total_stored')
+
+    @api.onchange('post_thaw_percentage')
+    def onchange_post_thaw_percentage(self):
+        for rec in self:
+            if rec.post_thaw_percentage and rec.post_thaw_percentage <= 50:
+                rec.ptm_intensity = '3'
+            elif rec.post_thaw_percentage and rec.post_thaw_percentage > 50:
+                rec.ptm_intensity = '4'
 
     @api.onchange('qc_motility_qty')
     def _onchange_qc_motility_qty(self):
@@ -130,8 +140,11 @@ class QualityCheck(models.Model):
                 })
         if self.qc_type == 'post_thaw_motility':
             if self.picking_id:
+                if self.animal_id and self.animal_id.animal_type == 'bull' and self.post_thaw_percentage < 50:
+                    raise UserError(_("Motility % should be greater than 50% and Intensity should be selected"))
+
                 self._move_post_thaw_loss_to_stock()
-                # Update the move quantity with the post thaw total stored
+
                 # for move in self.picking_id.move_ids_without_package:
                 #     if move.product_id.id == self.product_id.id:  # Ensure this matches the QC's product
                 #         move.quantity = self.post_thaw_total_stored
