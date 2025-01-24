@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="supply_chain_wizard_report_xlxs_action" model="ir.actions.report">
+        <field name="name">Supply Chain Excel Report</field>
+        <field name="model">supply.chain.stock.report.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">sales_requisition.supply_chain_report_xlsx</field>
+        <field name="report_file">sales_requisition.supply_chain_report_xlsx</field>
+        <field name="binding_model_id" ref="sales_requisition.model_supply_chain_stock_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

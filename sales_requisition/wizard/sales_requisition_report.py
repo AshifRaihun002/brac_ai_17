@@ -177,11 +177,11 @@ class SalesRequisitionReportWizard(models.TransientModel):
                     requisition_date = requisition.requisition_date
 
                     for month_name, (start, end) in months_in_range.items():
-                        if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name]:
-                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'] = [0, 0, 0, 0]
                         if start <= requisition_date <= end:
                             # Initialize monthly and weekly sales with 0 for all weeks and months
-
+                            if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name][product_name]:
+                                monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'] = [0, 0, 0,
+                                                                                                               0]
                             # For both weekly and monthly reports, accumulate monthly totals
                             monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
                                 0] += product_qty

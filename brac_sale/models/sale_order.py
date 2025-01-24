@@ -9,6 +9,17 @@ class SaleOrder(models.Model):
          ('nothing', 'Invoice Not Created')], string="Payment Status", compute="_compute_payment_status",
         copy=False, store=True, readonly=True, default="not_paid")
 
+    has_date_edit_permission = fields.Boolean(string='Has Date Edit Permission',
+                                           default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                           compute='_compute_has_date_edit_permission')
+
+    def _compute_has_date_edit_permission(self):
+        for rec in self:
+            if rec.env.user.has_group('base.group_erp_manager'):
+                rec.has_date_edit_permission = True
+            else:
+                rec.has_date_edit_permission = False
+
     @api.depends('invoice_ids.payment_state', 'invoice_ids.amount_residual')
     def _compute_payment_status(self):
         for rec in self:

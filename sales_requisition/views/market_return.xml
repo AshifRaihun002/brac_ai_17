@@ -8,6 +8,7 @@
                 <form string="Market Return">
                     <header>
                         <field name="is_approved" invisible="1"/>
+                        <field name="has_cancel_permission" invisible="1" />
                         <button name="action_approve_stage" type="object" string="Approve"
                                 class="btn-success"
                                 invisible="is_approved == True"/>
@@ -16,7 +17,7 @@
                                 invisible="is_approved == True or state in ('draft','cancel')"/>
                         <button name="action_cancel" type="object" string="Cancel"
                                 class="btn-danger"
-                                invisible="is_approved == True or state == 'canceled'"/>
+                                invisible="not has_cancel_permission"/>
                         <button name="action_create_picking" type="object" string="Create Transfer"
                                 class="btn-primary"
                                 invisible="state != 'approved'"/>

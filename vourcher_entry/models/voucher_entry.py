@@ -302,7 +302,7 @@ class VoucherEntry(models.Model):
             # Prepare common journal entry values
             move_vals = {
                 'ref': voucher.name,
-                'date': fields.Date.context_today(self),
+                'date': voucher.date,
                 'journal_id': journal_id,  # Use the validated journal_id
                 'line_ids': []
             }

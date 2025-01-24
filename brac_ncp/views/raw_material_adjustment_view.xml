@@ -31,6 +31,9 @@
                             <field name="from_date" readonly="is_approved == True"/>
                             <field name="to_date" readonly="is_approved == True"/>
                         </group>
+                        <group>
+                            <field name="accounting_date" readonly="is_adjusted == True" invisible="is_approved == False"/>
+                        </group>
                     </group>
                     <notebook>
                         <page name="raw_material_adjustment_line_tab" string="Material Adjustment Lines">

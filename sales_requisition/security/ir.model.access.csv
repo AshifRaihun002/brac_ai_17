@@ -45,3 +45,5 @@ sales_requisition.access_material_consumption_line_erp_manager,access_material_c
 
 
 sales_requisition.access_distribution_report_wizard,access_distribution_report_wizard,sales_requisition.model_distribution_report_wizard,base.group_user,1,1,1,1
+
+sales_requisition.access_supply_chain_stock_report_wizard,access_supply_chain_stock_report_wizard,sales_requisition.model_supply_chain_stock_report_wizard,base.group_user,1,1,1,1
