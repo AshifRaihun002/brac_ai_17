@@ -85,7 +85,7 @@ class AdvanceReturn(models.Model):
                 'line_ids': [(0, 0, line_debit), (0, 0, line_credit)],
                 'narration': _(f'Advance Return for AISP: {ar.name}'),
                 'ref': ar.name,
-                'date': fields.Date.context_today(self),
+                'date': ar.return_date,
                 'company_id': company.id,
                 'advance_return_id': ar.id,
                 'move_type': 'entry'
