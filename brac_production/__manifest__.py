@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.33',
+    'version': '17.0.0.34',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'portal', 'mrp', 'brac_animal_profile', 'quality_control', 'quality_mrp', 'report_xlsx', 'brac_account_budget', 'joint_saving_scheme'],
@@ -35,6 +35,7 @@ Long description of module's purpose
         'report/straw_loss_report.xml',
         # 'report/straw_use_report.xml',
         'report/straw_use_date_report.xml',
+        'report/lab_stock_report.xml',
 
         'views/production_grouping.xml',
         'views/production_planning.xml',
@@ -48,6 +49,7 @@ Long description of module's purpose
         'wizard/production_budget_wizard_view.xml',
         'wizard/straw_loss_wizard_view.xml',
         'wizard/straw_user_wizard_view.xml',
+        'wizard/lab_stock_report_wizard_view.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
