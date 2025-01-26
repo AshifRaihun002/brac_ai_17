@@ -33,6 +33,7 @@ class InheritAccountMove(models.Model):
                             # 'name': 'Insurance-'+line.move_name,
                             'move_type': 'entry',
                             'ref': 'Insurance-' + line.move_name,
+                            'date': line.sale_line_ids[0].order_id.date_order,
                             'journal_id': int(insurance_journal),
                             'line_ids': [(0, 0, {
                                 'name': 'Insurance-' + line.move_name + '-' + line.move_id.partner_id.display_name,
