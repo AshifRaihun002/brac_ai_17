@@ -169,22 +169,60 @@ class DistributionReportWizard(models.TransientModel):
         date_to = datetime.combine(self.end_date, datetime.max.time())
 
         # Step 1: Filter animals based on selected bull station
-        animal_profiles = self.env['animal.profile'].sudo().search([('bull_station_id', '=', self.bull_station_id.id)
-                                                                    ])
+        animal_profiles = self.env['animal.profile'].sudo().search([('bull_station_id', '=', self.bull_station_id.id)])
         stock_move_obj = self.env['stock.move.line']
+
         for animal_profile in animal_profiles:
             data = {}
             if animal_profile.roadmap_id.name not in report_data:
                 report_data[animal_profile.roadmap_id.name] = {}
-            if animal_profile.breed_id.name not in report_data[animal_profile.roadmap_id.name]:
-                report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name] = {}
+            if animal_profile.straw_product_id.name not in report_data[animal_profile.roadmap_id.name]:
+                report_data[animal_profile.roadmap_id.name][animal_profile.straw_product_id.name] = {}
             if animal_profile.name not in report_data[animal_profile.roadmap_id.name][
-                animal_profile.breed_id.name]:
-                report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name][
+                animal_profile.straw_product_id.name]:
+                report_data[animal_profile.roadmap_id.name][animal_profile.straw_product_id.name][
                     animal_profile.name] = {}
             # opening_stock = animal_profile.straw_product_id.with_context(
             #     {"to_date": date_from, "warehouse": self.bull_station_id.warehouse_id.id,
             #      "lot_id": animal_profile.production_lot_id.id}, ).qty_available
+
+            # inbound_moves = sum(
+            #     self.env['stock.move.line'].search([
+            #         ('product_id', '=', animal_profile.straw_product_id.id),
+            #         ('date', '<=', date_from),
+            #         ('lot_id', '=', animal_profile.production_lot_id.id),
+            #         ('state', '=', 'done'),
+            #         ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+            #         ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id)
+            #     ]).mapped('quantity')
+            # )
+            #
+            # outbound_moves = sum(
+            #     self.env['stock.move.line'].search([
+            #         ('product_id', '=', animal_profile.straw_product_id.id),
+            #         ('date', '<=', date_from),
+            #         ('lot_id', '=', animal_profile.production_lot_id.id),
+            #         ('state', '=', 'done'),
+            #         ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+            #         ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id)
+            #     ]).mapped('quantity')
+            # )
+            #
+            # Opening stock calculation
+            # opening_stock = inbound_moves - outbound_moves
+
+            this_lab_location = self.env['stock.location'].sudo().search(
+                [('is_lab_location', '=', True), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)])
+            other_lab_location = self.env['stock.location'].sudo().search(
+                [('is_lab_location', '=', True), ('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)])
+            this_stock_location = self.bull_station_id.warehouse_id.lot_stock_id
+            other_bull_station = self.env['bull.station'].search(
+                [('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)], limit=1)
+            other_stock_location = other_bull_station.warehouse_id.lot_stock_id
+            da_locations = self.env['stock.location'].sudo().search([('is_da_location', '=', True)])
+            asc_locations = self.env['stock.location'].sudo().search([('is_asc_location', '=', True)])
+            adjustment_locations = self.env['stock.location'].sudo().search([('usage', '=', 'inventory'),
+                                                                             ('scrap_location', '=', False)])
 
             inbound_moves = sum(
                 self.env['stock.move.line'].search([
@@ -208,17 +246,7 @@ class DistributionReportWizard(models.TransientModel):
                 ]).mapped('quantity')
             )
 
-            # Opening stock calculation
             opening_stock = inbound_moves - outbound_moves
-            this_lab_location = self.env['stock.location'].sudo().search(
-                [('is_lab_location', '=', True), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)])
-            other_lab_location = self.env['stock.location'].sudo().search(
-                [('is_lab_location', '=', True), ('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)])
-            this_stock_location = self.bull_station_id.warehouse_id.lot_stock_id
-            other_bull_station = self.env['bull.station'].search(
-                [('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)], limit=1)
-            other_stock_location = other_bull_station.warehouse_id.lot_stock_id
-            da_locations = self.env['stock.location'].sudo().search([('is_da_location', '=', True)])
 
             received_from_lab = sum(
                 stock_move_obj.search([
@@ -240,6 +268,28 @@ class DistributionReportWizard(models.TransientModel):
                 ('location_dest_id', 'in', da_locations.ids)
             ]).mapped('quantity'))
 
+            distribution_asc = sum(self.env['stock.move.line'].sudo().search([
+                ('product_id', '=', animal_profile.straw_product_id.id),
+                ('lot_id', '=', animal_profile.production_lot_id.id),
+                ('date', '>=', date_from),
+                ('date', '<=', date_to),
+                ('location_id', '=', this_stock_location.id),
+                ('location_dest_id', 'in', asc_locations.ids)
+            ]).mapped('quantity'))
+
+            return_asc = sum(self.env['stock.move.line'].sudo().search(
+                [('product_id', '=', animal_profile.straw_product_id.id), ('location_id', 'in', asc_locations.ids),
+                 ('date', '>=', date_from), ('date', '<=', date_to), ('state', '=', 'done'),
+                 ('location_dest_id', '=', this_stock_location.id)]).mapped('quantity'))
+
+            return_da = sum(self.env['stock.move.line'].sudo().search(
+                [('product_id', '=', animal_profile.straw_product_id.id), ('location_id', 'in', da_locations.ids),
+                 ('date', '>=', date_from), ('date', '<=', date_to), ('state', '=', 'done'),
+                 ('location_dest_id', '=', this_stock_location.id)]).mapped('quantity'))
+
+            total_return = return_asc + return_da
+            total_distribution_to_da_asc = distribution_da + distribution_asc - total_return
+
             distributed_to_other = sum(
                 stock_move_obj.search([
                     ('product_id', '=', animal_profile.straw_product_id.id),
@@ -252,14 +302,45 @@ class DistributionReportWizard(models.TransientModel):
                 ]).mapped('quantity')
             )
 
-            qc_check = sum(self.env['quality.check'].search(
+            receive_from_other_bull_station = sum(self.env['stock.move.line'].search(
+                [('product_id', '=', animal_profile.straw_product_id.id),
+                 ('location_id', '=', other_stock_location.id),
+                 ('date', '>=', date_from), ('date', '<=', date_to), ('state', '=', 'done'),
+                 ('location_dest_id', '=', this_stock_location.id)]).mapped('quantity'))
+
+            receive_from_other_lab_moves = sum(self.env['stock.move.line'].search([('product_id', '=', animal_profile.straw_product_id.id),
+                                            ('location_id', '=', other_lab_location.id), ('date', '>=', date_from),
+                                            ('date', '<=', date_to), ('state', '=', 'done'),
+                                            ('location_dest_id', '=', this_stock_location.id)]).mapped('quantity'))
+
+            total_receive_from_other_bull_station = receive_from_other_bull_station + receive_from_other_lab_moves
+
+            positive_adjustment = self.env['stock.move.line'].sudo().search(
+                [('product_id', '=', animal_profile.straw_product_id.id),
+                 ('location_id', 'in', adjustment_locations.ids),
+                 ('date', '>=', date_from), ('date', '<=', date_to), ('state', '=', 'done'),
+                 ('location_dest_id', '=', this_stock_location.id)])
+
+            negative_adjustment = self.env['stock.move.line'].sudo().search(
+                [('product_id', '=', animal_profile.straw_product_id.id), (
+                    'location_id', '=', this_stock_location.id),
+                 ('date', '>=', date_from), ('date', '<=', date_to),
+                 ('state', '=', 'done'),
+                 ('location_dest_id', 'in', adjustment_locations.ids)])
+
+            positive_adjustment_qty = sum(positive_adjustment.mapped('quantity'))
+            negative_adjustment_qty = sum(negative_adjustment.mapped('quantity'))
+
+            total_adjustment_qty = positive_adjustment_qty - negative_adjustment_qty
+
+            qc_check = sum(self.env['quality.check'].sudo().search(
                 [('qc_type', '=', 'post_thaw_motility'),
                  ('animal_id', '=', animal_profile.id),
                  ('post_thaw_date', '>=', date_from),
                  ('post_thaw_date', '<=', date_to)])
                            .mapped('post_thaw_total_loss'))
 
-            ncp = sum(stock_move_obj.search([
+            ncp = sum(stock_move_obj.sudo().search([
                 ('product_id', '=', animal_profile.straw_product_id.id),
                 ('is_ncp_move', '=', True),
                 ('date', '>=', date_from),
@@ -269,46 +350,49 @@ class DistributionReportWizard(models.TransientModel):
                 ('lot_id', '=', animal_profile.production_lot_id.id)
             ]).mapped('quantity'))
 
-            closing_inbound_moves = sum(
-                self.env['stock.move.line'].search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '<=', date_to),
-                    ('lot_id', '=', animal_profile.production_lot_id.id),
-                    ('state', '=', 'done'),
-                    ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                    ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                ]).mapped('quantity')
-            )
+            # closing_inbound_moves = sum(
+            #     self.env['stock.move.line'].search([
+            #         ('product_id', '=', animal_profile.straw_product_id.id),
+            #         ('date', '<=', date_to),
+            #         ('lot_id', '=', animal_profile.production_lot_id.id),
+            #         ('state', '=', 'done'),
+            #         ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+            #         ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+            #     ]).mapped('quantity')
+            # )
+            #
+            # closing_outbound_moves = sum(
+            #     self.env['stock.move.line'].search([
+            #         ('product_id', '=', animal_profile.straw_product_id.id),
+            #         ('date', '<=', date_to),
+            #         ('lot_id', '=', animal_profile.production_lot_id.id),
+            #         ('state', '=', 'done'),
+            #         ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+            #         ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+            #     ]).mapped('quantity')
+            # )
+            #
+            # # Opening stock calculation
+            # closing_stock = closing_inbound_moves - closing_outbound_moves
 
-            closing_outbound_moves = sum(
-                self.env['stock.move.line'].search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '<=', date_to),
-                    ('lot_id', '=', animal_profile.production_lot_id.id),
-                    ('state', '=', 'done'),
-                    ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                    ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                ]).mapped('quantity')
-            )
+            closing = (opening_stock + received_from_lab + total_receive_from_other_bull_station + total_adjustment_qty -
+                           total_distribution_to_da_asc - distributed_to_other - qc_check - ncp)
 
-            # Opening stock calculation
-            closing_stock = closing_inbound_moves - closing_outbound_moves
-
-            closing = opening_stock + received_from_lab - distribution_da - distributed_to_other - qc_check - ncp
-            # closing_stock = animal_profile.straw_product_id.with_context(
-            #     {"to_date": date_to, "warehouse": self.bull_station_id.warehouse_id.id}, ).qty_available
             data['roadmap'] = animal_profile.roadmap_id.name
-            data['breed_name'] = animal_profile.breed_id.name
+            data['breed_name'] = animal_profile.straw_product_id.name
             data['bull_name'] = animal_profile.name
             data['opening_stock'] = opening_stock
             data['received_from_lab'] = received_from_lab
-            data['distribute_to_da'] = distribution_da
+            data['receive_from_other_bull_station'] = total_receive_from_other_bull_station
+            data['total_adjustment'] = total_adjustment_qty
+            data['distribute_to_da'] = total_distribution_to_da_asc
             data['distribute_to_other'] = distributed_to_other
             data['qc_check'] = qc_check
             data['ncp'] = ncp
             data['closing_stock'] = closing
-            report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name][
+            report_data[animal_profile.roadmap_id.name][animal_profile.straw_product_id.name][
                 animal_profile.name].update(data)
+
         return report_data
 
     def fetch_data(self):
