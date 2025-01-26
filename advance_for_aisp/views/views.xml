@@ -111,7 +111,7 @@
         <record id="action_advance_management" model="ir.actions.act_window">
             <field name="name">Advance Management</field>
             <field name="res_model">brac.advance.management</field>
-            <field name="view_mode">tree,form</field>
+            <field name="view_mode">tree,form,pivot</field>
             <!--            <field name="view_id" ref="view_brac_advance_management_tree"/>-->
         </record>
 
