@@ -30,8 +30,9 @@ class InheritAccountMove(models.Model):
                     if len(line.sale_line_ids) == 1:
                         jss_move = self.env['account.move'].sudo().create({
                             'move_type': 'entry',
-                            'ref': 'JSS-' + line.move_name  + '-' + line.move_id.partner_id.display_name,
+                            'ref': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
                             'journal_id': int(jss_journal),
+                            'date': line.sale_line_ids[0].order_id.date_order,
                             'line_ids': [(0, 0, {
                                 'name': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
                                 'account_id': int(payable_account),

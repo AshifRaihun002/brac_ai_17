@@ -10,6 +10,7 @@
                         <field name="invoice_id" readonly="1"/>
                         <field name="amount" readonly="1"/>
                         <field name="aisp_id" readonly="1"/>
+                        <field name="adjustment_date"/>
                         <field name="advance_id" options="{'no_create_edit': True, 'no_create':True}"/>
                     </group>
 

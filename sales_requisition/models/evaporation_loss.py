@@ -25,8 +25,8 @@ class EvaporationLoss(models.Model):
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm')], default='draft', string='Status',
                              tracking=True)
-    on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=True)
-    evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
+    on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=False)
+    evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=False)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
     consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
     adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True)
@@ -43,6 +43,8 @@ class EvaporationLoss(models.Model):
         for rec in self:
             if rec.quantity or rec.on_hand_quantity or rec.consumption_qty or rec.reserved_quantity:
                 rec.evaporation_loss = rec.on_hand_quantity - rec.quantity - rec.consumption_qty - rec.reserved_quantity
+            else:
+                rec.evaporation_loss = 0
 
     @api.depends('location_id', 'product_id')
     def _compute_on_hand_quantity(self):
@@ -132,7 +134,7 @@ class EvaporationLoss(models.Model):
         Creates a Material Consumption record for the given quantity.
         """
         material_consumption_vals = {
-            'date': fields.Date.context_today(self),
+            'date': self.date,
             'warehouse_id': self.location_id.warehouse_id.id,
             'location_id': self.location_id.id,
             'adjustment_location_id': self.adjustment_location_id.id,
@@ -179,8 +181,7 @@ class EvaporationLoss(models.Model):
         ):
             amount = product.standard_price * self.evaporation_loss  # Cost Price * Quantity
             accounts_data = product.product_tmpl_id.get_product_accounts()
-            location = self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+            location = self.adjustment_location_id
             if location.valuation_in_account_id:
                 account = location.valuation_in_account_id
             else:

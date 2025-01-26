@@ -10,7 +10,8 @@ class DistributionReportWizard(models.TransientModel):
     end_date = fields.Date(string='End Date', required=True)
     bull_station_id = fields.Many2one('bull.station', required=True)
     roadmap_ids = fields.Many2many('misl.roadmap', string='Roadmaps')
-    breed_ids = fields.Many2many('animal.breed', string='Breeds')
+    # breed_ids = fields.Many2many('animal.breed', string='Breeds')
+    product_ids = fields.Many2many('product.product', domain=[('is_eligible_jss', '=', True)], string='Breeds')
 
     def _get_detailed_report_data(self):
         """ Fetches detailed data for the distribution report based on selected filters """
@@ -31,6 +32,9 @@ class DistributionReportWizard(models.TransientModel):
             self.roadmap_ids = self.env['misl.roadmap'].search([])  # Get all roadmaps if none selected
         if not self.breed_ids:
             self.breed_ids = self.env['animal.breed'].search([])  # Get all breeds if none selected
+        if not self.product_ids:
+            self.product_ids = self.env['product.product'].search(
+                [('is_eligible_jss', '=', True)])  # Get all breeds if none selected
 
         for animal in animal_profiles:
             # Step 2.1: Group by roadmap_id
@@ -169,146 +173,412 @@ class DistributionReportWizard(models.TransientModel):
         date_to = datetime.combine(self.end_date, datetime.max.time())
 
         # Step 1: Filter animals based on selected bull station
-        animal_profiles = self.env['animal.profile'].sudo().search([('bull_station_id', '=', self.bull_station_id.id)
-                                                                    ])
+        # animal_profiles = self.env['animal.profile'].sudo().search([('bull_station_id', '=', self.bull_station_id.id)])
         stock_move_obj = self.env['stock.move.line']
-        for animal_profile in animal_profiles:
+        road_maps = self.env['misl.roadmap'].search([])
+        product_ids = self.env['product.product'].search([('is_eligible_jss', '=', True)])
+        if self.roadmap_ids:
+            road_maps = self.roadmap_ids
+        if self.product_ids:
+            product_ids = self.product_ids
+
+        lot_ids = self.env['stock.lot'].search([('product_id', 'in', product_ids.ids)])
+
+        for road_map in road_maps:
             data = {}
-            if animal_profile.roadmap_id.name not in report_data:
-                report_data[animal_profile.roadmap_id.name] = {}
-            if animal_profile.breed_id.name not in report_data[animal_profile.roadmap_id.name]:
-                report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name] = {}
-            if animal_profile.name not in report_data[animal_profile.roadmap_id.name][
-                animal_profile.breed_id.name]:
-                report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name][
-                    animal_profile.name] = {}
-            # opening_stock = animal_profile.straw_product_id.with_context(
-            #     {"to_date": date_from, "warehouse": self.bull_station_id.warehouse_id.id,
-            #      "lot_id": animal_profile.production_lot_id.id}, ).qty_available
+            if road_map.name not in report_data:
+                report_data[road_map.name] = {}
+            for product_id in product_ids:
+                op_sum = 0
+                rec_lab_sum = 0
+                rec_oth_sum = 0
+                adj_sum = 0
+                da_sum = 0
+                dis_oth_sum = 0
+                qc_sum = 0
+                ncp_sum = 0
+                cls_sum = 0
+                if product_id.display_name not in report_data[road_map.name]:
+                    report_data[road_map.name][product_id.display_name] = {}
+                for lot in lot_ids:
+                    if lot.product_id.id == product_id.id:
+                        if not lot.animal_id.id:
+                            continue
+                        if lot.name not in report_data[road_map.name][
+                            product_id.display_name]:
+                            report_data[road_map.name][product_id.display_name][lot.name] = {}
 
-            inbound_moves = sum(
-                self.env['stock.move.line'].search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '<=', date_from),
-                    ('lot_id', '=', animal_profile.production_lot_id.id),
-                    ('state', '=', 'done'),
-                    ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                    ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id)
-                ]).mapped('quantity')
-            )
+                        # for animal_profile in animal_profiles:
+                        #     data = {}
+                        #     if animal_profile.roadmap_id.name not in report_data:
+                        #         report_data[animal_profile.roadmap_id.name] = {}
+                        #
+                        #     if animal_profile.straw_product_id in product_ids.ids:
+                        #         if animal_profile.straw_product_id.display_name not in report_data[animal_profile.roadmap_id.name]:
+                        #             report_data[animal_profile.roadmap_id.name][animal_profile.straw_product_id.display_name] = {}
+                        #         for lot in lot_ids:
+                        #             if lot.product_id.id == animal_profile.straw_product_id.id and lot.name not in report_data[
+                        #                 animal_profile.roadmap_id.name][animal_profile.straw_product_id.display_name]:
+                        #                 report_data[animal_profile.roadmap_id.name][animal_profile.straw_product_id.display_name][
+                        #                     lot.name] = {}
 
-            outbound_moves = sum(
-                self.env['stock.move.line'].search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '<=', date_from),
-                    ('lot_id', '=', animal_profile.production_lot_id.id),
-                    ('state', '=', 'done'),
-                    ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                    ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id)
-                ]).mapped('quantity')
-            )
+                        # if animal_profile.name not in report_data[animal_profile.roadmap_id.name][
+                        #     animal_profile.straw_product_id.name]:
+                        #     report_data[animal_profile.roadmap_id.name][animal_profile.straw_product_id.name][
+                        #         animal_profile.name] = {}
 
-            # Opening stock calculation
-            opening_stock = inbound_moves - outbound_moves
-            this_lab_location = self.env['stock.location'].sudo().search(
-                [('is_lab_location', '=', True), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)])
-            other_lab_location = self.env['stock.location'].sudo().search(
-                [('is_lab_location', '=', True), ('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)])
-            this_stock_location = self.bull_station_id.warehouse_id.lot_stock_id
-            other_bull_station = self.env['bull.station'].search(
-                [('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)], limit=1)
-            other_stock_location = other_bull_station.warehouse_id.lot_stock_id
-            da_locations = self.env['stock.location'].sudo().search([('is_da_location', '=', True)])
+                        this_lab_location = self.env['stock.location'].sudo().search(
+                            [('is_lab_location', '=', True),
+                             ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)])
+                        other_lab_location = self.env['stock.location'].sudo().search(
+                            [('is_lab_location', '=', True),
+                             ('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)])
+                        this_stock_location = self.bull_station_id.warehouse_id.lot_stock_id
+                        other_bull_station = self.env['bull.station'].search(
+                            [('warehouse_id', '!=', self.bull_station_id.warehouse_id.id)], limit=1)
+                        other_stock_location = other_bull_station.warehouse_id.lot_stock_id
+                        da_locations = self.env['stock.location'].sudo().search([('is_da_location', '=', True)])
+                        asc_locations = self.env['stock.location'].sudo().search([('is_asc_location', '=', True)])
+                        adjustment_locations = self.env['stock.location'].sudo().search([('usage', '=', 'inventory'),
+                                                                                         (
+                                                                                             'scrap_location', '=',
+                                                                                             False)])
+                        sql_inbound_outbound = """
+                        SELECT
+                            SUM(
+                              CASE 
+                                WHEN location_dest_id = %(stock_loc)s 
+                                 AND location_id <> %(stock_loc)s 
+                                THEN quantity 
+                                ELSE 0 
+                              END
+                            ) AS inbound_moves,
 
-            received_from_lab = sum(
-                stock_move_obj.search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '>=', date_from),
-                    ('date', '<=', date_to),
-                    ('state', '=', 'done'),
-                    ('location_dest_id', '=', this_stock_location.id),
-                    ('location_id', '=', this_lab_location.id),
-                    ('lot_id', '=', animal_profile.production_lot_id.id)
-                ]).mapped('quantity'))
+                            SUM(
+                              CASE 
+                                WHEN location_id = %(stock_loc)s
+                                 AND location_dest_id <> %(stock_loc)s
+                                THEN quantity
+                                ELSE 0
+                              END
+                            ) AS outbound_moves
 
-            distribution_da = sum(self.env['stock.move.line'].sudo().search([
-                ('product_id', '=', animal_profile.straw_product_id.id),
-                ('lot_id', '=', animal_profile.production_lot_id.id),
-                ('date', '>=', date_from),
-                ('date', '<=', date_to),
-                ('location_id', '=', this_stock_location.id),
-                ('location_dest_id', 'in', da_locations.ids)
-            ]).mapped('quantity'))
+                          FROM stock_move_line
+                         WHERE product_id = %(product_id)s
+                           AND lot_id = %(lot_id)s
+                           AND state = 'done'
+                           AND date <= %(date_from)s
+                           -- Filter only lines that actually involve this_stock_location 
+                           AND (
+                                location_id = %(stock_loc)s 
+                             OR location_dest_id = %(stock_loc)s
+                           )
+                        """
 
-            distributed_to_other = sum(
-                stock_move_obj.search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '>=', date_from),
-                    ('date', '<=', date_to),
-                    ('state', '=', 'done'),
-                    ('location_dest_id', '=', other_stock_location.id),
-                    ('location_id', '=', this_stock_location.id),
-                    ('lot_id', '=', animal_profile.production_lot_id.id)
-                ]).mapped('quantity')
-            )
+                        params_inbound_outbound = {
+                            'stock_loc': this_stock_location.id,
+                            'product_id': product_id.id,
+                            'lot_id': lot.id,
+                            'date_from': date_from,
+                        }
+                        self.env.cr.execute(sql_inbound_outbound, params_inbound_outbound)
+                        row = self.env.cr.fetchone()
+                        inbound_moves, outbound_moves = row[0] or 0, row[1] or 0
+                        opening_stock = inbound_moves - outbound_moves
 
-            qc_check = sum(self.env['quality.check'].search(
-                [('qc_type', '=', 'post_thaw_motility'),
-                 ('animal_id', '=', animal_profile.id),
-                 ('post_thaw_date', '>=', date_from),
-                 ('post_thaw_date', '<=', date_to)])
-                           .mapped('post_thaw_total_loss'))
+                        self.env.cr.execute("""
+                                    SELECT COALESCE(SUM(quantity), 0)
+                                      FROM stock_move_line
+                                     WHERE product_id = %s
+                                       AND date >= %s
+                                       AND date <= %s
+                                       AND state = 'done'
+                                       AND location_dest_id = %s
+                                       AND location_id = %s
+                                       AND lot_id = %s
+                                """, (
+                            product_id.id,
+                            date_from,
+                            date_to,
+                            this_stock_location.id,
+                            this_lab_location.id,
+                            lot.id
+                        ))
+                        row = self.env.cr.fetchone()
+                        received_from_lab = row[0] if row else 0.0
 
-            ncp = sum(stock_move_obj.search([
-                ('product_id', '=', animal_profile.straw_product_id.id),
-                ('is_ncp_move', '=', True),
-                ('date', '>=', date_from),
-                ('date', '<=', date_to),
-                ('state', '=', 'done'),
-                ('location_id', '=', this_stock_location.id),
-                ('lot_id', '=', animal_profile.production_lot_id.id)
-            ]).mapped('quantity'))
+                        sql_dist_return = """
+                        SELECT
+                            SUM(
+                              CASE WHEN location_id = %(stock_loc)s
+                                     AND location_dest_id IN %(da_locs)s
+                                   THEN quantity ELSE 0 END
+                            ) AS distribution_da,
 
-            closing_inbound_moves = sum(
-                self.env['stock.move.line'].search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '<=', date_to),
-                    ('lot_id', '=', animal_profile.production_lot_id.id),
-                    ('state', '=', 'done'),
-                    ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                    ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                ]).mapped('quantity')
-            )
+                            SUM(
+                              CASE WHEN location_id = %(stock_loc)s
+                                     AND location_dest_id IN %(asc_locs)s
+                                   THEN quantity ELSE 0 END
+                            ) AS distribution_asc,
 
-            closing_outbound_moves = sum(
-                self.env['stock.move.line'].search([
-                    ('product_id', '=', animal_profile.straw_product_id.id),
-                    ('date', '<=', date_to),
-                    ('lot_id', '=', animal_profile.production_lot_id.id),
-                    ('state', '=', 'done'),
-                    ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                    ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
-                ]).mapped('quantity')
-            )
+                            SUM(
+                              CASE WHEN location_id IN %(asc_locs)s
+                                     AND location_dest_id = %(stock_loc)s
+                                   THEN quantity ELSE 0 END
+                            ) AS return_asc,
 
-            # Opening stock calculation
-            closing_stock = closing_inbound_moves - closing_outbound_moves
+                            SUM(
+                              CASE WHEN location_id IN %(da_locs)s
+                                     AND location_dest_id = %(stock_loc)s
+                                   THEN quantity ELSE 0 END
+                            ) AS return_da
 
-            closing = opening_stock + received_from_lab - distribution_da - distributed_to_other - qc_check - ncp
-            # closing_stock = animal_profile.straw_product_id.with_context(
-            #     {"to_date": date_to, "warehouse": self.bull_station_id.warehouse_id.id}, ).qty_available
-            data['roadmap'] = animal_profile.roadmap_id.name
-            data['breed_name'] = animal_profile.breed_id.name
-            data['bull_name'] = animal_profile.name
-            data['opening_stock'] = opening_stock
-            data['received_from_lab'] = received_from_lab
-            data['distribute_to_da'] = distribution_da
-            data['distribute_to_other'] = distributed_to_other
-            data['qc_check'] = qc_check
-            data['ncp'] = ncp
-            data['closing_stock'] = closing
-            report_data[animal_profile.roadmap_id.name][animal_profile.breed_id.name][
-                animal_profile.name].update(data)
+                          FROM stock_move_line
+                         WHERE product_id = %(product_id)s
+                           AND lot_id = %(lot_id)s
+                           AND state = 'done'
+                           AND date >= %(date_from)s
+                           AND date <= %(date_to)s
+                           AND (
+                                location_id = %(stock_loc)s
+                             OR location_dest_id = %(stock_loc)s
+                             OR location_id IN %(da_locs)s
+                             OR location_id IN %(asc_locs)s
+                             -- Possibly refine to only lines relevant to your distribution flows
+                           )
+                        """
+
+                        params_dist_return = {
+                            'stock_loc': this_stock_location.id,
+                            'da_locs': tuple(da_locations.ids),
+                            'asc_locs': tuple(asc_locations.ids),
+                            'product_id': product_id.id,
+                            'lot_id': lot.id,
+                            'date_from': date_from,
+                            'date_to': date_to,
+                        }
+                        self.env.cr.execute(sql_dist_return, params_dist_return)
+                        dist_row = self.env.cr.fetchone()
+                        distribution_da, distribution_asc, return_asc, return_da = dist_row[0] or 0, dist_row[1] or 0, \
+                                                                                   dist_row[2] or 0, dist_row[3] or 0
+                        total_return = return_asc + return_da
+                        total_distribution_to_da_asc = (distribution_da or 0 + distribution_asc or 0) - total_return
+
+                        self.env.cr.execute("""
+                                    SELECT COALESCE(SUM(quantity), 0)
+                                      FROM stock_move_line
+                                     WHERE product_id = %s
+                                       AND date >= %s
+                                       AND date <= %s
+                                       AND state = 'done'
+                                       AND location_dest_id = %s
+                                       AND location_id = %s
+                                       AND lot_id = %s
+                                """, (
+                            product_id.id,
+                            date_from,
+                            date_to,
+                            other_stock_location.id,
+                            this_stock_location.id,
+                            lot.id
+                        ))
+                        row = self.env.cr.fetchone()
+                        distributed_to_other = row[0] if row else 0.0
+
+                        query_received = """
+                                SELECT COALESCE(SUM(quantity), 0)
+                                  FROM stock_move_line
+                                 WHERE product_id = %s
+                                   AND lot_id = %s
+                                   AND date >= %s
+                                   AND date <= %s
+                                   AND state = 'done'
+                                   AND location_dest_id = %s
+                                   AND location_id IN %s
+                            """
+
+                        # 3) Execute with parameters
+                        self.env.cr.execute(query_received, (
+                            product_id.id,
+                            lot.id,
+                            date_from,
+                            date_to,
+                            this_stock_location.id,
+                            (other_stock_location.id, other_lab_location.id)
+                        ))
+                        row = self.env.cr.fetchone()
+                        total_receive_from_other_bull_station = row[0] if row else 0.0
+
+
+
+                        query = """
+                                SELECT 
+                                    COALESCE(
+                                      SUM(
+                                        CASE 
+                                          WHEN (location_id IN %(adj_locs)s 
+                                                AND location_dest_id = %(stock_loc)s) 
+                                          THEN quantity 
+                                          ELSE 0 
+                                        END
+                                      ), 0
+                                    ) AS positive_adjustment_qty,
+
+                                    COALESCE(
+                                      SUM(
+                                        CASE 
+                                          WHEN (location_id = %(stock_loc)s 
+                                                AND location_dest_id IN %(adj_locs)s) 
+                                          THEN quantity
+                                          ELSE 0
+                                        END
+                                      ), 0
+                                    ) AS negative_adjustment_qty
+
+                                  FROM stock_move_line
+                                 WHERE product_id = %(product_id)s
+                                   AND lot_id = %(lot_id)s
+                                   AND date >= %(date_from)s
+                                   AND date <= %(date_to)s
+                                   AND state = 'done'
+                                   -- Only consider lines that match EITHER 'positive' OR 'negative' criteria
+                                   AND (
+                                        (location_id IN %(adj_locs)s AND location_dest_id = %(stock_loc)s)
+                                     OR (location_id = %(stock_loc)s AND location_dest_id IN %(adj_locs)s)
+                                   )
+                            """
+
+                        params = {
+                            'adj_locs': tuple(adjustment_locations.ids),
+                            'stock_loc': this_stock_location.id,
+                            'product_id': product_id.id,
+                            'lot_id': lot.id,
+                            'date_from': date_from,
+                            'date_to': date_to,
+                        }
+
+                        self.env.cr.execute(query, params)
+                        row = self.env.cr.fetchone()
+                        positive_adjustment_qty, negative_adjustment_qty = row[0] or 0, row[1] or 0
+                        total_adjustment_qty = positive_adjustment_qty - negative_adjustment_qty
+
+                        self.env.cr.execute("""
+                               SELECT COALESCE(SUM(quantity), 0)
+                                 FROM stock_move_line
+                                WHERE product_id = %s
+                                  AND is_ncp_move = TRUE
+                                  AND date >= %s
+                                  AND date <= %s
+                                  AND state = 'done'
+                                  AND location_id = %s
+                                  AND lot_id = %s
+                           """, (
+                            product_id.id,
+                            date_from,
+                            date_to,
+                            this_stock_location.id,
+                            lot.id
+                        ))
+                        row = self.env.cr.fetchone()
+                        ncp = row[0] if row else 0.0
+
+                        self.env.cr.execute("""
+                                SELECT COALESCE(SUM(post_thaw_total_loss), 0)
+                                  FROM quality_check
+                                 WHERE qc_type = 'post_thaw_motility'
+                                   AND animal_id = %s
+                                   AND post_thaw_date >= %s
+                                   AND post_thaw_date <= %s
+                            """, (
+                            lot.animal_id.id,
+                            date_from,
+                            date_to
+                        ))
+                        row = self.env.cr.fetchone()
+                        qc_check = row[0] if row else 0.0
+
+                        # qc_check = sum(self.env['quality.check'].sudo().search(
+                        #     [('qc_type', '=', 'post_thaw_motility'),
+                        #      ('animal_id', '=', lot.animal_id.id),
+                        #      ('post_thaw_date', '>=', date_from),
+                        #      ('post_thaw_date', '<=', date_to)])
+                        #                .mapped('post_thaw_total_loss'))
+
+                        # ncp = sum(stock_move_obj.sudo().search([
+                        #     ('product_id', '=', product_id.id),
+                        #     ('is_ncp_move', '=', True),
+                        #     ('date', '>=', date_from),
+                        #     ('date', '<=', date_to),
+                        #     ('state', '=', 'done'),
+                        #     ('location_id', '=', this_stock_location.id),
+                        #     ('lot_id', '=', lot.id)
+                        # ]).mapped('quantity'))
+
+                        # closing_inbound_moves = sum(
+                        #     self.env['stock.move.line'].search([
+                        #         ('product_id', '=', animal_profile.straw_product_id.id),
+                        #         ('date', '<=', date_to),
+                        #         ('lot_id', '=', animal_profile.production_lot_id.id),
+                        #         ('state', '=', 'done'),
+                        #         ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                        #         ('location_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                        #     ]).mapped('quantity')
+                        # )
+                        #
+                        # closing_outbound_moves = sum(
+                        #     self.env['stock.move.line'].search([
+                        #         ('product_id', '=', animal_profile.straw_product_id.id),
+                        #         ('date', '<=', date_to),
+                        #         ('lot_id', '=', animal_profile.production_lot_id.id),
+                        #         ('state', '=', 'done'),
+                        #         ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                        #         ('location_dest_id', '!=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                        #     ]).mapped('quantity')
+                        # )
+                        #
+                        # # Opening stock calculation
+                        # closing_stock = closing_inbound_moves - closing_outbound_moves
+
+                        closing = (
+                                opening_stock + received_from_lab + total_receive_from_other_bull_station + total_adjustment_qty -
+                                total_distribution_to_da_asc - distributed_to_other - qc_check - ncp)
+
+                        data['roadmap'] = road_map.name
+                        data['breed_name'] = product_id.display_name
+                        data['bull_name'] = lot.name
+                        data['opening_stock'] = opening_stock
+                        op_sum += opening_stock
+                        data['received_from_lab'] = received_from_lab
+                        rec_lab_sum += received_from_lab
+                        data['receive_from_other_bull_station'] = total_receive_from_other_bull_station
+                        rec_oth_sum += total_receive_from_other_bull_station
+                        data['total_adjustment'] = total_adjustment_qty
+                        adj_sum += total_adjustment_qty
+                        data['distribute_to_da'] = total_distribution_to_da_asc
+                        da_sum += total_adjustment_qty
+                        data['distribute_to_other'] = distributed_to_other
+                        dis_oth_sum += distributed_to_other
+                        data['qc_check'] = qc_check
+                        qc_sum += qc_check
+                        data['ncp'] = ncp
+                        ncp_sum += ncp
+                        data['closing_stock'] = closing
+                        cls_sum += closing
+                        report_data[road_map.name][product_id.display_name][lot.name].update(data)
+                sum_data = {}
+                sum_data['roadmap'] = road_map.name
+                sum_data['breed_name'] = product_id.display_name
+                sum_data['bull_name'] = 'Total'
+                sum_data['opening_stock'] = op_sum
+                sum_data['received_from_lab'] = rec_lab_sum
+                sum_data['receive_from_other_bull_station'] = rec_oth_sum
+                sum_data['total_adjustment'] = adj_sum
+                sum_data['distribute_to_da'] = da_sum
+                sum_data['distribute_to_other'] = dis_oth_sum
+                sum_data['qc_check'] = qc_sum
+                sum_data['ncp'] = ncp_sum
+                sum_data['closing_stock'] = cls_sum
+                report_data[road_map.name][product_id.display_name]['Total'] = sum_data
         return report_data
 
     def fetch_data(self):
