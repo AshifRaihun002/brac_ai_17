@@ -89,8 +89,7 @@ class MaterialConsumption(models.Model):
             ):
                 amount = product.standard_price * line.quantity  # Cost Price * Quantity
                 accounts_data = product.product_tmpl_id.get_product_accounts()
-                location = self.env['stock.location'].sudo().search(
-                    [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+                location = self.adjustment_location_id
                 if location.valuation_in_account_id:
                     account = location.valuation_in_account_id
                 else:
@@ -99,7 +98,7 @@ class MaterialConsumption(models.Model):
 
                 # Create Journal Entry
                 journal_entry_vals = {
-                    'date': fields.Date.context_today(self),
+                    'date': self.date,
                     'ref': f"{self.name} - {product.name}",
                     'company_id': self.env.company.id,
                     'journal_id': self.env['account.journal'].sudo().search(

@@ -14,23 +14,27 @@ class JSSConfiguration(models.TransientModel):
     _inherit = 'res.config.settings'
 
     advance_payable_account = fields.Many2one('account.account',
-                                          string='Advance payable Account',
-                                          domain=[('account_type', 'in', ('liability_current', 'liability_payable'))],
-                                          config_parameter='advance_for_aisp.advance_payable_account',
-                                          help='Payable account for Advance Management', )
+                                              string='Advance payable Account',
+                                              domain=[
+                                                  ('account_type', 'in', ('liability_current', 'liability_payable'))],
+                                              config_parameter='advance_for_aisp.advance_payable_account',
+                                              help='Payable account for Advance Management', )
+
+
 class AdvanceManagement(models.Model):
     _name = 'brac.advance.management'
     _description = 'Advance'
     _order = 'id desc'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
-    company_id = fields.Many2one('res.company', string='Company', default=lambda self:self.env.company.id)
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company.id)
 
     name = fields.Char(string="Name", readonly=True, default='New', required=True, copy=False)
     aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='restrict', tracking=True,
                               domain=[('is_aisp', '=', True)])
-    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='aisp_id.asc_id', store=True)
+    aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id', store=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='aisp_id.asc_id',
+                             store=True)
     zone = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', store=True)
     region = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True)
     date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.today(), required=True)
@@ -144,7 +148,7 @@ class AdvanceManagement(models.Model):
                 'line_ids': [(0, 0, line_debit), (0, 0, line_credit)],
                 'narration': _(f'Advance for AISP: {adv.name}'),
                 'ref': adv.name,
-                'date': fields.Date.context_today(self),
+                'date': adv.date_of_advance,
                 'company_id': company.id,
                 'advance_id': adv.id,
                 'move_type': 'entry'
