@@ -14,6 +14,8 @@ class AispLoan(models.Model):
     aisp_id = fields.Many2one("res.partner", string="AISP Name", domain="""[('is_aisp','=',True)]""")
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
+    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region', store=True)
+    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone', store=True)
     asc_code = fields.Char('ASC Code', related='asc_id.code')
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     fathers_name = fields.Char(string="Father's/Husband's Name", related='aisp_id.father_name')
@@ -164,9 +166,10 @@ class AispLoan(models.Model):
         if loan_id:
             for rec in loan_id.filtered(lambda l: l.state == 'draft' and l.due_date < fields.Date.today()):
                 rec.status = 'due'
-        for rec in self.env['aisp.installment'].search([('status', '=', 'draft'), ('aisp_loan_id.state', '=', 'approved'), ('due_date', '<', fields.Date.today())]):
+        for rec in self.env['aisp.installment'].search(
+                [('status', '=', 'draft'), ('aisp_loan_id.state', '=', 'approved'),
+                 ('due_date', '<', fields.Date.today())]):
             rec.status = 'due'
-
 
     def action_approve_stage(self):
         self.ensure_one()
