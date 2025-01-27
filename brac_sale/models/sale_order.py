@@ -20,14 +20,15 @@ class SaleOrder(models.Model):
             else:
                 rec.has_date_edit_permission = False
 
-    @api.depends('invoice_ids.payment_state', 'invoice_ids.amount_residual')
+    @api.depends('invoice_ids.payment_state', 'invoice_ids.amount_residual', 'invoice_ids.state')
     def _compute_payment_status(self):
         for rec in self:
             if rec.invoice_ids:
+                invoices = rec.invoice_ids.filtered(lambda x: x.state == 'posted')
                 full_paid = 0
                 partial_paid = 0
                 no_paid = 0
-                for lines in rec.invoice_ids:
+                for lines in invoices:
                     if lines.amount_residual == 0.0:
                         full_paid += 1
                     elif lines.amount_residual < lines.amount_total and lines.amount_residual > 0:
