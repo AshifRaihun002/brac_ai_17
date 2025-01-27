@@ -1,6 +1,5 @@
 <odoo>
     <data>
-
         <record model="ir.ui.view" id="view_advance_return_form">
             <field name="name">advance.return.form</field>
             <field name="model">advance.return</field>
