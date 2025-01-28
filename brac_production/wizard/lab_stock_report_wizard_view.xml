@@ -4,13 +4,14 @@
         <field name="name">lab.stock.report.wizard</field>
         <field name="model">lab.stock.report.wizard</field>
         <field name="arch" type="xml">
-            <form string="Lab Semen Stock Report">
+            <form string="Breed wise Lab Semen Stock Report">
                 <sheet>
                     <group>
                         <field name="from_date"/>
                         <field name="to_date"/>
-                        <field name="bull_station_id"/>
-                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="bull_station_id" options="{'no_create': True}"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('is_eligible_jss', '=', True)]"/>
                     </group>
                 </sheet>
                 <footer>
@@ -23,7 +24,7 @@
     </record>
 
     <record id="action_lab_stock_report_wizard" model="ir.actions.act_window">
-        <field name="name">Lab Semen Report Wizard</field>
+        <field name="name">Breed wise Lab Semen Report</field>
         <field name="res_model">lab.stock.report.wizard</field>
         <field name="view_mode">form</field>
         <field name="view_id" ref="brac_production.lab_stock_report_wizard_view"/>
@@ -31,7 +32,7 @@
     </record>
 
     <menuitem id="lab_stock_report_wizard"
-              name="Lab Semen Stock Report"
+              name="Breed wise Lab Semen Stock Report"
               action="brac_production.action_lab_stock_report_wizard"
               parent="stock.menu_warehouse_report"
               sequence="120"/>
