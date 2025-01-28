@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-        <record id="stock_report_wizard_view" model="ir.ui.view">
+    <record id="stock_report_wizard_view" model="ir.ui.view">
         <field name="name">stock.report.wizard.view</field>
         <field name="model">stock.report.wizard</field>
         <field name="arch" type="xml">
@@ -10,21 +10,19 @@
                         <field name="from_date"/>
                         <field name="to_date"/>
                         <field name="product_ids" options="{'no_create': True}" widget="many2many_tags"/>
-                        <field name="warehouse_ids" options="{'no_create': True}" widget="many2many_tags"/>
-                        <field name="location_type" widget="selection_badge"/>
+                        <field name="location_id" options="{'no_create': True}" domain="[('usage', '=', 'internal')]"/>
                     </group>
                 </group>
                 <footer>
-                    <button name="preview_pdf" string="Preview" type="object" class="btn-outline-success"/>
-                    <button name="print_pdf" string="Print PDF" icon="fa-print" type="object"
-                            class="btn-outline-info"/>
+                    <button name="download_excel_action" string="Download Excel" type="object"
+                            class="btn-outline-success" confirm="Are you sure want to download excel report"/>
                     <button string="Cancel" class="btn-outline-danger" special="cancel"/>
                 </footer>
             </form>
         </field>
     </record>
 
-    <record id="action_stock_report_wizard" model="ir.actions.act_window">
+    <record id="action_main_stock_report_wizard" model="ir.actions.act_window">
         <field name="name">Stock Report</field>
         <field name="res_model">stock.report.wizard</field>
         <field name="type">ir.actions.act_window</field>
@@ -33,8 +31,11 @@
         <field name="target">new</field>
     </record>
 
-<!--    <menuitem id="menu_stock_report_wizard"-->
-<!--              name="Stock Report"-->
-<!--              action="action_stock_report_wizard"-->
-<!--              parent="stock.menu_warehouse_report"/>-->
+    <menuitem id="menu_stock_report_wizard"
+              name="Stock Report"
+              action="action_main_stock_report_wizard"
+              sequence="10"
+              groups="brac_stock.group_inventory_main_report"
+              web_icon="brac_stock,static/description/presentation.png"/>
+
 </odoo>
