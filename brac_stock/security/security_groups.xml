@@ -40,6 +40,10 @@
         <field name="name">Inventory Configuration</field>
         <field name="category_id" ref="base.module_category_inventory_inventory"/>
     </record>
+    <record id="group_inventory_main_report" model="res.groups">
+        <field name="name">Main Inventory Report</field>
+        <field name="category_id" ref="base.module_category_inventory_inventory"/>
+    </record>
 
     <record model="ir.ui.menu" id="stock.stock_picking_type_menu">
         <field name="groups_id" eval="[(6,0,[ref('brac_stock.group_inventory_overview')])]"/>

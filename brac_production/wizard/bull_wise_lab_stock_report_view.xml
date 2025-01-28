@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="lab_bull_stock_report_wizard_view" model="ir.ui.view">
+        <field name="name">lab.bull.stock.report.wizard</field>
+        <field name="model">lab.bull.stock.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bull wise Lab Semen Stock Report">
+                <sheet>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="bull_station_id" options="{'no_create': True}"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('is_eligible_jss', '=', True)]"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="download_excel_action" string="Download Report" type="object"
+                            class="btn-outline-success" />
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lab_bull_stock_report_wizard" model="ir.actions.act_window">
+        <field name="name">Bull wise Lab Semen Report</field>
+        <field name="res_model">lab.bull.stock.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="brac_production.lab_bull_stock_report_wizard_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="lab_bull_stock_report_wizard"
+              name="Bull wise Lab Semen Stock Report"
+              action="brac_production.action_lab_bull_stock_report_wizard"
+              parent="stock.menu_warehouse_report"
+              sequence="130"/>
+</odoo>
