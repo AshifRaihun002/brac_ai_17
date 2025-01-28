@@ -78,11 +78,7 @@ class EvaporationLoss(models.Model):
 
     def button_confirm(self):
         for rec in self:
-            if rec.quantity <= 0:
-                raise UserError(_("Balance must be greater than 0!"))
-
             rec.state = 'confirm'
-
 
     @api.model
     def create(self, vals):
@@ -126,7 +122,8 @@ class EvaporationLoss(models.Model):
 
         self.picking_id = picking.id
         self.is_evaporation_loss_done = True
-        self._create_material_consumption(self.consumption_qty)
+        if self.consumption_qty:
+            self._create_material_consumption(self.consumption_qty)
         self.action_post_journal_entry()
 
     def _create_material_consumption(self, consumption_qty):
