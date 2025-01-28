@@ -274,3 +274,8 @@ class AdvanceAdjustment(models.Model):
     amount = fields.Float(string='Amount')
     advance_id = fields.Many2one('brac.advance.management', string='Advance')
     adjustment_date = fields.Date(string='Adjustment Date', default=fields.Date.today)
+    aisp_brac_id = fields.Char(string="AISP ID", related='advance_id.aisp_brac_id', store=True)
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='advance_id.asc_id',
+                             store=True)
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='advance_id.zone', store=True)
+    region_id = fields.Many2one('misl.region', string="Region", related='advance_id.region', store=True)

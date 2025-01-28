@@ -12,7 +12,8 @@
                                 invisible="state in ('approved', 'cancel')"/>
                         <field name="move_id" invisible="1"/>
                         <button name="cancel" type="object" string="Cancel" class="oe_highlight"
-                                invisible="state in ('approved', 'cancel')" confirm="Are you sure to cancel the advance?"/>
+                                invisible="state in ('approved', 'cancel')"
+                                confirm="Are you sure to cancel the advance?"/>
 
                         <field name="state" widget="statusbar"/>
 
@@ -61,7 +62,8 @@
                                 <field name="asc_id"/>
                                 <field name="region"/>
                                 <field name="zone"/>
-                                <field name="account_id" readonly="1" force_save="1" options="{'no_create': True, 'no_edit':True}"/>
+                                <field name="account_id" readonly="1" force_save="1"
+                                       options="{'no_create': True, 'no_edit':True}"/>
                                 <field name="journal_id" readonly="state in ('approved', 'cancel')"
                                        options="{'no_create': True, 'no_edit':True}"/>
                             </group>
@@ -108,6 +110,66 @@
                 </tree>
             </field>
         </record>
+        <record id="view_brac_advance_management_search" model="ir.ui.view">
+            <field name="name">brac.advance.management.search</field>
+            <field name="model">brac.advance.management</field>
+            <field name="arch" type="xml">
+                <search>
+                    <!-- Searchable fields -->
+                    <field name="name"/>
+                    <field name="aisp_id"/>
+                    <field name="aisp_brac_id"/>
+                    <field name="date_of_advance"/>
+                    <field name="asc_id"/>
+                    <field name="zone"/>
+                    <field name="region"/>
+                    <field name="advance_received"/>
+                    <field name="adjusted_amount"/>
+                    <field name="remaining_amount"/>
+                    <field name="state"/>
+
+                    <!-- Example filters; adjust domain values as appropriate -->
+                    <filter name="state_draft"
+                            string="Draft"
+                            domain="[('state', '=', 'draft')]"/>
+                    <filter name="state_approved"
+                            string="Approved"
+                            domain="[('state', '=', 'approved')]"/>
+                    <filter name="state_cancel"
+                            string="Cancel"
+                            domain="[('state', '=', 'cancel')]"/>
+                    <separator/>
+                    <filter name="today_advances"
+                            string="Today's Advance"
+                            domain="[('date_of_advance','=', context_today())]"
+                            help="Show records where the Adjustment Date is today."/>
+                    <filter name="this_month_advance"
+                            string="This Month"
+                            domain="[('date_of_advance','&gt;=', (context_today() + relativedelta(day=1))),
+                            ('date_of_advance','&lt;', (context_today() + relativedelta(months=1, day=1)))]"
+                            help="Show records for the current month."/>
+
+                    <filter name="last_month_advance"
+                            string="Last Month"
+                            domain="[('date_of_advance','&gt;=', (context_today() + relativedelta(months=-1, day=1))),
+                            ('date_of_advance','&lt;', (context_today() + relativedelta(day=1)))]"
+                            help="Show records for the previous month."/>
+                    <group expand="1" string="Group By">
+                        <filter name="group_by_zone"
+                                string="Zone"
+                                context="{'group_by': 'zone'}"/>
+                        <filter name="group_by_region"
+                                string="Region"
+                                context="{'group_by': 'region'}"/>
+                        <filter name="group_by_asc"
+                                string="ASC"
+                                context="{'group_by': 'asc_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+
         <record id="action_advance_management" model="ir.actions.act_window">
             <field name="name">Advance Management</field>
             <field name="res_model">brac.advance.management</field>

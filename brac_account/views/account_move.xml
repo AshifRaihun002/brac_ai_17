@@ -4,13 +4,19 @@
         <field name="context">{'create': 0, 'edit': 0, 'delete': 0}</field>
     </record>
 
-    <record id="inherit_account_move" model="ir.ui.view">
-        <field name="name">inherit.account.move</field>
+    <record id="inherit_account_move_brac" model="ir.ui.view">
+        <field name="name">inherit.account.move.brac</field>
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='tax_ids']" position="attributes">
-                <attribute name="string">VAT</attribute>
+<!--            <xpath expr="//field[@name='tax_ids']" position="attributes">-->
+<!--                <attribute name="string">VAT</attribute>-->
+<!--            </xpath>-->
+            <xpath expr="//button[@name='%(account.action_view_account_move_reversal)d']" position="attributes">
+                <attribute name="groups">brac_account.group_accounting_cancel_reverse_access</attribute>
+            </xpath>
+            <xpath expr="//button[@name='button_cancel']" position="attributes">
+                <attribute name="groups">brac_account.group_accounting_cancel_reverse_access</attribute>
             </xpath>
         </field>
     </record>
