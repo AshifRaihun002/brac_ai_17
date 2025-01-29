@@ -10,7 +10,7 @@
                     <header>
                         <field name="is_approved" invisible="1"/>
                         <field name="is_fully_returned" invisible="1"/>
-                        <field name="has_cancel_permission" invisible="1" />
+                        <field name="has_cancel_permission" invisible="1"/>
                         <field name="is_fully_replaced" invisible="1"/>
                         <button name="action_approve_stage" type="object" string="Approve"
                                 class="btn-success"
@@ -233,7 +233,66 @@
         <!--                </tree>-->
         <!--            </field>-->
         <!--        </record>-->
+        <record id="view_damage_replacement_request_search" model="ir.ui.view">
+            <field name="name">damage.replacement.request.search</field>
+            <field name="model">damage.replacement.request</field>
+            <field name="arch" type="xml">
+                <search string="Damage Replacement Requests">
+                    <!-- Basic searchable fields -->
+                    <field name="name"/>
+                    <field name="damage_type"/>
+                    <field name="date"/>
+                    <field name="requested_by"/>
+                    <field name="aisp_id"/>
+                    <field name="asc_id"/>
+                    <field name="bull_station_id"/>
+                    <field name="delivery_agent_id"/>
+                    <field name="state"/>
+                    <field name="approval_stage_id"/>
+                    <field name="stock_picking_id"/>
+                    <filter name="state_draft"
+                            string="Draft"
+                            domain="[('state', '=', 'draft')]"/>
+                    <filter name="state_approved"
+                            string="Approved"
+                            domain="[('state', '=', 'approved')]"/>
+                    <filter name="state_approved_pending"
+                            string="Approved Pending"
+                            domain="[('state', '=', 'approval_pending')]"/>
+                    <filter name="state_cancel"
+                            string="Cancel"
+                            domain="[('state', '=', 'canceled')]"/>
+                    <separator/>
+                    <filter name="today_replacement"
+                            string="Today's Replacement"
+                            domain="[('date','=', context_today())]"
+                            help="Show records where the Adjustment Date is today."/>
+                    <filter name="this_month"
+                            string="This Month"
+                            domain="[('date','&gt;=', (context_today() + relativedelta(day=1))),
+                            ('date','&lt;', (context_today() + relativedelta(months=1, day=1)))]"
+                            help="Show records for the current month."/>
 
+                    <filter name="last_month"
+                            string="Last Month"
+                            domain="[('date','&gt;=', (context_today() + relativedelta(months=-1, day=1))),
+                            ('date','&lt;', (context_today() + relativedelta(day=1)))]"
+                            help="Show records for the previous month."/>
+
+                    <group expand="1" string="Group By">
+                        <filter name="group_by_zone"
+                                string="Zone"
+                                context="{'group_by': 'zone_id'}"/>
+                        <filter name="group_by_region"
+                                string="Region"
+                                context="{'group_by': 'region_id'}"/>
+                        <filter name="group_by_asc"
+                                string="ASC"
+                                context="{'group_by': 'asc_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
         <!-- Action for Damage Replacement -->
         <record id="action_damage_replacement_sc" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>

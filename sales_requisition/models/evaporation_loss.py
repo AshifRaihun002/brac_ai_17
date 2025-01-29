@@ -20,16 +20,30 @@ class EvaporationLoss(models.Model):
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='Unit of Measure')
     quantity = fields.Float(string='Balance', tracking=True)
-    reserved_quantity = fields.Float(string='Reserved Quantity', tracking=True, compute="_compute_reserved_quantity")
+    reserved_quantity = fields.Float(string='Reserved Quantity', tracking=True, compute="_compute_reserved_quantity",
+                                     store=True)
     is_evaporation_loss_done = fields.Boolean(string='Evaporation Loss Done', default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm')], default='draft', string='Status',
                              tracking=True)
-    on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=False)
-    evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=False)
+    on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=True)
+    evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
     consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
     adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True)
+
+    def button_compute_on_hand_quantity(self):
+        for rec in self:
+            quant_on_hand = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+            on_hand_quantity = sum(quant_on_hand.mapped('quantity'))
+
+            reserve_on_hand = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+            reserved_quantity = sum(reserve_on_hand.mapped('reserved_quantity'))
+
+            rec.on_hand_quantity = on_hand_quantity
+            rec.reserved_quantity = reserved_quantity
 
     @api.constrains('quantity')
     def _check_balance(self):
@@ -78,11 +92,7 @@ class EvaporationLoss(models.Model):
 
     def button_confirm(self):
         for rec in self:
-            if rec.quantity <= 0:
-                raise UserError(_("Balance must be greater than 0!"))
-
             rec.state = 'confirm'
-
 
     @api.model
     def create(self, vals):
@@ -94,11 +104,16 @@ class EvaporationLoss(models.Model):
         self.ensure_one()
         warehouse = self.location_id.warehouse_id
 
-        product_qty = self.env['stock.quant'].sudo().search(
-            [('product_id', '=', self.product_id.id), ('location_id', '=', self.location_id.id)]).quantity
+        quant = self.env['stock.quant'].sudo().search(
+            [('product_id', '=', self.product_id.id), ('location_id', '=', self.location_id.id)])
+
+        product_qty = sum(quant.mapped('quantity'))
 
         if product_qty < self.quantity:
             raise UserError(_("Not enough quantity for the product!"))
+
+        if self.on_hand_quantity > product_qty:
+            raise UserError(_("Please re-compute the On Hand Quantity!"))
 
         evaporation_loss = self.evaporation_loss
 
@@ -126,7 +141,8 @@ class EvaporationLoss(models.Model):
 
         self.picking_id = picking.id
         self.is_evaporation_loss_done = True
-        self._create_material_consumption(self.consumption_qty)
+        if self.consumption_qty:
+            self._create_material_consumption(self.consumption_qty)
         self.action_post_journal_entry()
 
     def _create_material_consumption(self, consumption_qty):

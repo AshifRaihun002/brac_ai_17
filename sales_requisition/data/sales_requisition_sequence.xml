@@ -64,10 +64,28 @@
             <field name="prefix">Dist-</field>
             <field name="padding">4</field>
         </record>
-        <record id="damage_replacement" model="ir.sequence">
-            <field name="name">Damage Replacement</field>
-            <field name="code">damage.replacement.request</field>
-            <field name="prefix">DMG/</field>
+        <record id="damage_replacement_asc" model="ir.sequence">
+            <field name="name">Damage Replacement ASC</field>
+            <field name="code">damage.replacement.request.asc</field>
+            <field name="prefix">DMG/ASC/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="damage_replacement_aisp" model="ir.sequence">
+            <field name="name">Damage Replacement AISP</field>
+            <field name="code">damage.replacement.request.aisp</field>
+            <field name="prefix">DMG/AISP/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="damage_replacement_da" model="ir.sequence">
+            <field name="name">Damage Replacement DA</field>
+            <field name="code">damage.replacement.request.da</field>
+            <field name="prefix">DMG/DA/</field>
+            <field name="padding">4</field>
+        </record>
+        <record id="damage_replacement_sc" model="ir.sequence">
+            <field name="name">Damage Replacement SC</field>
+            <field name="code">damage.replacement.request.sc</field>
+            <field name="prefix">DMG/SC/</field>
             <field name="padding">4</field>
         </record>
         <record id="market_return" model="ir.sequence">

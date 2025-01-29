@@ -91,7 +91,9 @@ class DamageReplacement(models.Model):
     aisp_id = fields.Many2one('res.partner', string='AISP')
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     note = fields.Text(string='Note')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', store=True)
+    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region', store=True)
+    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone', store=True)
     asc_code = fields.Char('ASC Code', related='asc_id.code')
     asm = fields.Many2one('hr.employee', string='ASM', related='asc_id.asm_id')
     asm_id = fields.Char(string='ASM ID', related='asc_id.asm_id.employee_identification')
@@ -150,6 +152,7 @@ class DamageReplacement(models.Model):
                     rec.has_cancel_permission = False
                 else:
                     rec.has_cancel_permission = True
+
     @api.depends('damage_replacement_lines.replaced_quantity', 'damage_replacement_lines.quantity')
     def _compute_replace_status(self):
         for rec in self:
