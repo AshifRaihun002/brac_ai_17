@@ -20,16 +20,30 @@ class EvaporationLoss(models.Model):
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='Unit of Measure')
     quantity = fields.Float(string='Balance', tracking=True)
-    reserved_quantity = fields.Float(string='Reserved Quantity', tracking=True, compute="_compute_reserved_quantity")
+    reserved_quantity = fields.Float(string='Reserved Quantity', tracking=True, compute="_compute_reserved_quantity",
+                                     store=True)
     is_evaporation_loss_done = fields.Boolean(string='Evaporation Loss Done', default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm')], default='draft', string='Status',
                              tracking=True)
-    on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=False)
-    evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=False)
+    on_hand_quantity = fields.Float(string='On Hand Quantity', compute='_compute_on_hand_quantity', store=True)
+    evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
     consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
     adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True)
+
+    def button_compute_on_hand_quantity(self):
+        for rec in self:
+            quant_on_hand = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+            on_hand_quantity = sum(quant_on_hand.mapped('quantity'))
+
+            reserve_on_hand = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+            reserved_quantity = sum(reserve_on_hand.mapped('reserved_quantity'))
+
+            rec.on_hand_quantity = on_hand_quantity
+            rec.reserved_quantity = reserved_quantity
 
     @api.constrains('quantity')
     def _check_balance(self):
