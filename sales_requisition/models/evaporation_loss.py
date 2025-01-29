@@ -104,11 +104,16 @@ class EvaporationLoss(models.Model):
         self.ensure_one()
         warehouse = self.location_id.warehouse_id
 
-        product_qty = self.env['stock.quant'].sudo().search(
-            [('product_id', '=', self.product_id.id), ('location_id', '=', self.location_id.id)]).quantity
+        quant = self.env['stock.quant'].sudo().search(
+            [('product_id', '=', self.product_id.id), ('location_id', '=', self.location_id.id)])
+
+        product_qty = sum(quant.mapped('quantity'))
 
         if product_qty < self.quantity:
             raise UserError(_("Not enough quantity for the product!"))
+
+        if self.on_hand_quantity > product_qty:
+            raise UserError(_("Please re-compute the On Hand Quantity!"))
 
         evaporation_loss = self.evaporation_loss
 

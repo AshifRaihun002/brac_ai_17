@@ -94,6 +94,30 @@
         </field>
     </record>
 
+    <record id="evaporation_loss_search_view" model="ir.ui.view">
+            <field name="name">evaporation.loss.search</field>
+            <field name="model">evaporation.loss</field>
+            <field name="arch" type="xml">
+                <search>
+                    <group>
+                        <field name="name"/>
+                        <field name="asc_id"/>
+                        <field name="state"/>
+                    </group>
+
+                    <filter name="state_draft"
+                            string="Draft"
+                            domain="[('state', '=', 'draft')]"/>
+                    <filter name="state_confirm"
+                            string="Confirm"
+                            domain="[('state', '=', 'confirm')]"/>
+                    <filter name="is_evaporation_loss_done"
+                            string="Evaporation Loss Done"
+                            domain="[('is_evaporation_loss_done', '=', True)]"/>
+                </search>
+            </field>
+    </record>
+
     <record id="action_evaporation_loss_asc" model="ir.actions.act_window">
         <field name="name">ASC Evaporation Loss</field>
         <field name="res_model">evaporation.loss</field>
