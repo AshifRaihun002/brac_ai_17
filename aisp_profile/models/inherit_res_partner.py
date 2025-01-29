@@ -184,6 +184,13 @@ class AISP(models.Model):
     is_inactive_mail_sent = fields.Boolean(string='is_inactive_mail_sent', default=False, copy=False)
     can_edit_aisp = fields.Boolean(string='Can edit aisp', default=True, compute='_has_edit_permission', copy=False)
 
+    is_admin = fields.Boolean(string='Is admin', default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                              compute='_is_admin_permission')
+
+    def _is_admin_permission(self):
+        for rec in self:
+            rec.is_admin = self.env.user.has_group('base.group_erp_manager')
+
     @api.constrains
     def _check_joining_date(self):
         for rec in self:

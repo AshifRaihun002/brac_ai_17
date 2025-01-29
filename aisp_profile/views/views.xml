@@ -58,6 +58,9 @@
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='title']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
+                <xpath expr="//sheet/div[@class='oe_title mb24']/div[@class='o_row']/field[@name='parent_id']" position="attributes">
+                    <attribute name="invisible">not company_name or company_name == '' or is_company or is_aisp</attribute>
+                </xpath>
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
@@ -78,17 +81,18 @@
                             <group>
 
                                 <field name="can_edit_aisp" invisible="1"/>
+                                <field name="is_admin" invisible="1"/>
                                 <field name="aisp_id" readonly="not can_edit_aisp" invisible="is_aisp != True"/>
                                 <field name="aisp_status" invisible="1"/>
                                 <!--                                <field name="division_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="district_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="thana_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="union_id" invisible="is_aisp != True"/>-->
-                                <field name="date_of_birth" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="date_of_birth" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
-                                <field name="father_name" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="father_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
-                                <field name="mother_name" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="mother_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="blood_group" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
@@ -98,9 +102,9 @@
                                        readonly="not can_edit_aisp"/>
                                 <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"
                                        widget="pdf_viewer"/>
-                                <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
@@ -123,7 +127,7 @@
                                 <field name="education" invisible="is_aisp != True" /> <!-- need to make it required-->
                                 <field name="education_certificate" invisible="is_aisp != True"
                                         widget="pdf_viewer"/> <!-- need to make it required-->
-                                <field name="application_file" invisible="is_aisp != True" required="is_aisp == True"
+                                <field name="application_file" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        widget="pdf_viewer"/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" invisible="is_aisp != True"/>
@@ -137,15 +141,15 @@
                                 <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
                                 <field name="training_certificate" invisible="is_aisp != True or aisp_status == 'selection'" widget="pdf_viewer"
-                                       required="aisp_status=='training'"/>
+                                       required="aisp_status=='training' and not is_admin"/>
                                 <field name="training_institution" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="training_duration" invisible="is_aisp != True or aisp_status == 'selection'"/>
+                                <field name="training_duration" invisible="is_aisp != True or aisp_status == 'selection' or not is_admin"/>
                                 <field name="internship_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
                                 <field name="internship_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
-                                       required="aisp_status=='training'"/>
-                                <field name="internship_duration" invisible="aisp_status != 'training'"/>
+                                       required="aisp_status=='training' "/>
+                                <field name="internship_duration" invisible="aisp_status != 'training' or not is_admin"/>
                             </group>
                         </group>
                     </page>

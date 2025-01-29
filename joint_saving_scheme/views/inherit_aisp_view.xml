@@ -13,7 +13,7 @@
                             <field name="eligible_for_jss" readonly="not has_edit_permission"/>
                             <field name="opening_jss_amount" readonly="not has_edit_permission"/>
                             <field name="jss_interest" readonly="not has_edit_permission"/>
-                            <field name="jss_start_date"/>
+                            <field name="jss_start_date" readonly="not has_edit_permission"/>
                             <field name="total_jss_amount" readonly="1"/>
                             <field name="grand_total_jss" readonly="1"/>
                         </group>
