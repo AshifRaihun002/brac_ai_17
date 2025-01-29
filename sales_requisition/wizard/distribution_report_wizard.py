@@ -176,7 +176,7 @@ class DistributionReportWizard(models.TransientModel):
         # animal_profiles = self.env['animal.profile'].sudo().search([('bull_station_id', '=', self.bull_station_id.id)])
         stock_move_obj = self.env['stock.move.line']
         road_maps = self.env['misl.roadmap'].search([])
-        product_ids = self.env['product.product'].search([('is_eligible_jss', '=', True)])
+        product_ids = self.env['product.product'].search([('is_eligible_jss', '=', True), ('tracking', '=', 'lot')])
         if self.roadmap_ids:
             road_maps = self.roadmap_ids
         if self.product_ids:
@@ -408,8 +408,6 @@ class DistributionReportWizard(models.TransientModel):
                         ))
                         row = self.env.cr.fetchone()
                         total_receive_from_other_bull_station = row[0] if row else 0.0
-
-
 
                         query = """
                                 SELECT 
