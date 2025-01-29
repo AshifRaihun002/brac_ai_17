@@ -8,7 +8,7 @@
                 <form string="Sales Requisition">
                     <header>
                         <field name="is_approved" invisible="1"/>
-                        <field name="has_cancel_permission" invisible="1" />
+                        <field name="has_cancel_permission" invisible="1"/>
                         <field name="distribution_id" invisible="1"/>
 
                         <button name="action_approve_stage" type="object" string="Approve"
@@ -52,10 +52,12 @@
                             </button>
 
                             <button name="action_view_transfer_distribution" type="object" class="oe_stat_button"
-                                    icon="fa-gift" invisible="transfer_distribution_count == 0" groups="sales_requisition.group_distribution_all_document">
+                                    icon="fa-gift" invisible="transfer_distribution_count == 0"
+                                    groups="sales_requisition.group_distribution_all_document">
                                 <div class="o_field_widget o_stat_info">
                                     <span class="o_stat_value">
-                                        <field name="transfer_distribution_count" groups="sales_requisition.group_distribution_all_document"/>
+                                        <field name="transfer_distribution_count"
+                                               groups="sales_requisition.group_distribution_all_document"/>
                                     </span>
                                     <span class="o_stat_text">Distribution</span>
                                 </div>
@@ -72,7 +74,8 @@
                                        invisible="type in ('semen_requisition', 'material_non_saleable')" readonly="1"/>
                                 <field name="sales_requisition_type" invisible="type != 'material_non_saleable'"
                                        widget="selection_badge" required="1" readonly="1" force_save="1"/>
-                                <field name="asc_id" required="type == 'semen_requisition' or sales_requisition_type == 'asc'"
+                                <field name="asc_id"
+                                       required="type == 'semen_requisition' or sales_requisition_type == 'asc'"
                                        readonly="is_approved == True or state == 'canceled'"
                                        invisible="type == 'material_non_saleable' and sales_requisition_type == 'lab'"
                                        options="{'no_create_edit': True, 'no_create':True}"/>
@@ -117,7 +120,7 @@
                                 <field name="transfer_status"/>
                                 <field name="processing_status"/>
                                 <field name="distribution_status" invisible="type != 'semen_requisition'"/>
-                                <field name="is_fully_ordered" invisible="type != 'material_saleable'" />
+                                <field name="is_fully_ordered" invisible="type != 'material_saleable'"/>
                             </group>
                         </group>
                         <notebook>
@@ -291,6 +294,49 @@
                         <field name="requisition_month"/>
                         <field name="requested_by"/>
                     </group>
+
+                    <filter name="state_draft"
+                            string="Draft"
+                            domain="[('state', '=', 'draft')]"/>
+                    <filter name="state_approved"
+                            string="Approved"
+                            domain="[('state', '=', 'approved')]"/>
+                    <filter name="state_approved_pending"
+                            string="Approved Pending"
+                            domain="[('state', '=', 'approval_pending')]"/>
+                    <filter name="state_cancel"
+                            string="Cancel"
+                            domain="[('state', '=', 'canceled')]"/>
+                    <separator/>
+                    <filter name="today_requisition"
+                            string="Today's Requisition"
+                            domain="[('requisition_date','=', context_today())]"
+                            help="Show records where the Adjustment Date is today."/>
+                    <filter name="this_month"
+                            string="This Month"
+                            domain="[('requisition_date','&gt;=', (context_today() + relativedelta(day=1))),
+                            ('requisition_date','&lt;', (context_today() + relativedelta(months=1, day=1)))]"
+                            help="Show records for the current month."/>
+
+                    <filter name="last_month"
+                            string="Last Month"
+                            domain="[('requisition_date','&gt;=', (context_today() + relativedelta(months=-1, day=1))),
+                            ('requisition_date','&lt;', (context_today() + relativedelta(day=1)))]"
+                            help="Show records for the previous month."/>
+                    <group expand="1" string="Group By">
+                        <filter name="group_by_zone"
+                                string="Zone"
+                                context="{'group_by': 'zone_id'}"/>
+                        <filter name="group_by_roadmap"
+                                string="Roadmap"
+                                context="{'group_by': 'roadmap_id'}"/>
+                        <filter name="group_by_region"
+                                string="Region"
+                                context="{'group_by': 'region_id'}"/>
+                        <filter name="group_by_asc"
+                                string="ASC"
+                                context="{'group_by': 'asc_id'}"/>
+                    </group>
                 </search>
             </field>
         </record>
@@ -320,7 +366,9 @@
             <field name="res_model">sales.requisition</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'semen_requisition')]</field>
-            <field name="context">{'default_type': 'semen_requisition', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree'}</field>
+            <field name="context">{'default_type': 'semen_requisition', 'tree_view_ref':
+                'sales_requisition.view_sale_requisition_tree'}
+            </field>
         </record>
 
         <!-- Action for Material Requisition (Non-Saleable) -->
@@ -329,7 +377,9 @@
             <field name="res_model">sales.requisition</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'material_non_saleable')]</field>
-            <field name="context">{'default_type': 'material_non_saleable', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree2'}</field>
+            <field name="context">{'default_type': 'material_non_saleable', 'tree_view_ref':
+                'sales_requisition.view_sale_requisition_tree2'}
+            </field>
         </record>
 
         <!-- Action for Material Requisition ASC -->
@@ -339,7 +389,8 @@
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'material_non_saleable'), ('sales_requisition_type', '=', 'asc')]
             </field>
-            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'asc', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree2'}
+            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'asc',
+                'tree_view_ref': 'sales_requisition.view_sale_requisition_tree2'}
             </field>
         </record>
 
@@ -350,7 +401,8 @@
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'material_non_saleable'), ('sales_requisition_type', '=', 'lab')]
             </field>
-            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'lab', 'tree_view_ref': 'sales_requisition.material_requisition_lab_tree_view'}
+            <field name="context">{'default_type': 'material_non_saleable', 'default_sales_requisition_type': 'lab',
+                'tree_view_ref': 'sales_requisition.material_requisition_lab_tree_view'}
             </field>
         </record>
 
@@ -360,7 +412,9 @@
             <field name="res_model">sales.requisition</field>
             <field name="view_mode">tree,form</field>
             <field name="domain">[('type', '=', 'material_saleable')]</field>
-            <field name="context">{'default_type': 'material_saleable', 'tree_view_ref': 'sales_requisition.view_sale_requisition_tree2'}</field>
+            <field name="context">{'default_type': 'material_saleable', 'tree_view_ref':
+                'sales_requisition.view_sale_requisition_tree2'}
+            </field>
         </record>
 
         <menuitem id="submenu_semen_requisition"

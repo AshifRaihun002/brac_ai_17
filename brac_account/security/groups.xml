@@ -17,6 +17,10 @@
             <field name="name">Accounting Debit-Credit Notes Access</field>
             <field name="category_id" ref="module_category_accounting_menu_access"/>
         </record>
+        <record id="group_accounting_cancel_reverse_access" model="res.groups">
+            <field name="name">Accounting Cancel or Reverse Notes Access</field>
+            <field name="category_id" ref="module_category_accounting_menu_access"/>
+        </record>
 
         <record model="ir.ui.menu" id="account.menu_finance_payables">
             <field name="groups_id" eval="[(6,0,[ref('brac_account.group_accounting_vendor_view')])]"/>
