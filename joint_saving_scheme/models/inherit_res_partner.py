@@ -12,13 +12,13 @@ class JSSInheritAISP(models.Model):
     total_jss_by_aisp = fields.Float(string='Total JSS by AISP', compute='_compute_total_jss_amount', store=True)
     total_jss_by_brac = fields.Float(string='Total JSS by BRAC', compute='_compute_total_jss_amount', store=True)
     total_jss_amount = fields.Float(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
-    jss_start_date = fields.Date(string='JSS Start Date', readonly=True)
+    jss_start_date = fields.Date(string='JSS Start Date')
     grand_total_jss = fields.Float(string='JSS Grand Total', compute='_compute_total_jss_amount', store=True)
-    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group('base.group_erp_manager'),compute='_compute_has_edit_permission')
+    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group('joint_saving_scheme.group_edit_jss'),compute='_compute_has_edit_permission')
 
     def _compute_has_edit_permission(self):
         for rec in self:
-            rec.has_edit_permission = self.env.user.has_group('base.group_erp_manager')
+            rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
 
     def _compute_eligible_for_jss(self):
         for rec in self:

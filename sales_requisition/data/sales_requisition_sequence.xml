@@ -64,19 +64,19 @@
             <field name="prefix">Dist-</field>
             <field name="padding">4</field>
         </record>
-        <record id="damage_replacement_asc" model="ir.sequence">
+        <record id="damage_replacement_asc_seq" model="ir.sequence">
             <field name="name">Damage Replacement ASC</field>
             <field name="code">damage.replacement.request.asc</field>
             <field name="prefix">DMG/ASC/</field>
             <field name="padding">4</field>
         </record>
-        <record id="damage_replacement_aisp" model="ir.sequence">
+        <record id="damage_replacement_aisp_seq" model="ir.sequence">
             <field name="name">Damage Replacement AISP</field>
             <field name="code">damage.replacement.request.aisp</field>
             <field name="prefix">DMG/AISP/</field>
             <field name="padding">4</field>
         </record>
-        <record id="damage_replacement_da" model="ir.sequence">
+        <record id="damage_replacement_da_seq" model="ir.sequence">
             <field name="name">Damage Replacement DA</field>
             <field name="code">damage.replacement.request.da</field>
             <field name="prefix">DMG/DA/</field>
