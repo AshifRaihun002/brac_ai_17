@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="group_edit_jss" model="res.groups">
+            <field name="category_id" ref="base.module_category_sales_sales"/>
+            <field name="name">Can Edit JSS</field>
+        </record>
+    </data>
+</odoo>
