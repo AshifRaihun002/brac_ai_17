@@ -30,7 +30,8 @@ class EvaporationLoss(models.Model):
     evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
     consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
-    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True)
+    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True,
+                                             default=lambda self: self.env['stock.location'].sudo().search([('is_ln2_adjustment_location', '=', True)], limit=1))
 
     def button_compute_on_hand_quantity(self):
         for rec in self:
