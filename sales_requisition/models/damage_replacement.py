@@ -370,7 +370,14 @@ class DamageReplacement(models.Model):
     @api.model
     def create(self, vals):
         if vals.get('name', 'New') == 'New':
-            vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request') or 'New'
+            if self.env.context.get('default_damage_type') == 'damage_replacement_asc':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.asc') or 'New'
+            elif self.env.context.get('default_damage_type') == 'damage_replacement_aisp':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.aisp') or 'New'
+            elif self.env.context.get('default_damage_type') == 'damage_replacement_supply_chain':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.sc') or 'New'
+            elif self.env.context.get('default_damage_type') == 'damage_replacement_delivery_agent':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.da') or 'New'
         return super(DamageReplacement, self).create(vals)
 
     def action_approve_stage(self):
