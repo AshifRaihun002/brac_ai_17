@@ -92,6 +92,8 @@
                                                    invisible="type != 'hormone'"/>
                                             <field name="embryo_product_id" options="{'no_create': 1}"
                                                    invisible="type != 'embryo'"/>
+                                            <field name="embryo_lot_id" options="{'no_create': 1}"
+                                                   invisible="type != 'embryo'" domain="[('product_id', '=', embryo_product_id)]"/>
                                             <field name="hormone_on_hand_qty" invisible="type != 'hormone'"/>
                                             <field name="hormone_consumption_qty" invisible="type != 'hormone'" required="type == 'hormone'"/>
                                             <field name="embryo_on_hand_qty" invisible="type != 'embryo'"/>
@@ -129,6 +131,8 @@
                                     <field name="location_id" options="{'no_create': 1}"
                                            invisible="type not in ('embryo', 'hormone')"/>
                                     <field name="embryo_product_id" options="{'no_create': 1}"
+                                           invisible="type != 'embryo'"/>
+                                    <field name="embryo_lot_id" options="{'no_create': 1}"
                                            invisible="type != 'embryo'"/>
                                     <field name="hormone_on_hand_qty" invisible="type != 'hormone'"/>
                                     <field name="hormone_consumption_qty" invisible="type != 'hormone'"/>

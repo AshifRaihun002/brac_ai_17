@@ -40,6 +40,7 @@ class EmbryoTransferLine(models.Model):
     calving_ease = fields.Selection([('normal', 'Normal'), ('dystocia', 'Dystocia'),
                                      ('c_section', 'C Section')], string="Calving Ease")
     hormone_consumption_qty = fields.Float(string='Consumption Quantity', help='Amount of hormone used.')
+    embryo_lot_id = fields.Many2one('stock.lot', string='Select Lot')
 
     @api.constrains('number_of_calves')
     def _check_number_of_calves(self):
@@ -126,17 +127,18 @@ class EmbryoTransferLine(models.Model):
         if self.picking_id:
             raise UserError(_('Already Embryo is moved out from stock!'))
 
-        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.embryo_product_id.id), (
-            'location_id', '=', self.location_id.id)], limit=1).quantity
+        quant_lines = self.env['stock.quant'].sudo().search([('product_id', '=', self.embryo_product_id.id), (
+            'location_id', '=', self.location_id.id), ('lot_id', '=', self.embryo_lot_id.id)])
+
+        quant = sum(quant_lines.mapped('quantity'))
 
         if quant < 1:
             raise UserError(_('Quantity is not enough in the stock!'))
 
         move_lines = [(0, 0, {
-            'name': self.embryo_product_id.name,
             'product_id': self.embryo_product_id.id,
-            'product_uom_qty': 1,
             'quantity': 1,
+            'lot_id': self.embryo_lot_id.id,
             'location_id': self.location_id.id,
             'location_dest_id': self.adjustment_Location_id.id,
         })]
@@ -147,7 +149,7 @@ class EmbryoTransferLine(models.Model):
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'),
                  ('warehouse_id', '=', self.location_id.warehouse_id.id)], limit=1).id,
-            'move_ids_without_package': move_lines,
+            'move_line_ids': move_lines,
             'origin': f"Hormone Push Ref - {self.embryo_transfer_id.name}",
             'scheduled_date': fields.Date.context_today(self),
         }
