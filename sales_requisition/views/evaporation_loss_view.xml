@@ -62,6 +62,7 @@
                             <field name="quantity" readonly="is_evaporation_loss_done" required="1"/>
                             <field name="consumption_qty" readonly="is_evaporation_loss_done" required="type == 'asc'"/>
                             <field name="evaporation_loss" force_save="1"/>
+                            <field name="evaporation_loss_percentage" force_save="1"/>
                             <field name="picking_id" invisible="1" readonly="1"/>
                         </group>
                     </group>
