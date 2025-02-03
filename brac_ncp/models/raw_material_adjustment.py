@@ -6,6 +6,7 @@ class RawMaterialAdjustment(models.Model):
     _name = 'raw.material.adjustment'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Raw Material Adjustment'
+    _order = 'id desc'
 
     name = fields.Char(string="Reference", readonly=True, default='New', required=True, copy=False)
     from_date = fields.Date(string="From Date", required=True, tracking=True)
