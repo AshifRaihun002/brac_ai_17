@@ -82,6 +82,7 @@
                 <field name="from_date"/>
                 <field name="to_date"/>
                 <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
+                <field name="is_adjusted" widget="boolean_toggle"/>
             </tree>
         </field>
     </record>
