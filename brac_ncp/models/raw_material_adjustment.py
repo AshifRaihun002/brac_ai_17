@@ -81,16 +81,16 @@ class RawMaterialAdjustment(models.Model):
                     [('code', '=', 'internal'), ('warehouse_id', '=', line.location_id.warehouse_id.id)],
                     limit=1).id,
                 'origin': self.name,
-                'scheduled_date': fields.Date.context_today(self),
+                'scheduled_date': self.accounting_date,
             }
 
             picking = self.env['stock.picking'].sudo().create(picking_vals)
-            picking.sudo().button_validate()
+            picking.sudo().with_context(force_period_date=self.accounting_date).button_validate()
 
-            for move in picking.move_ids_without_package:
-                account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
-                if account_move:
-                    account_move.sudo().write({'date': self.accounting_date})
+            # for move in picking.move_ids_without_package:
+            #     account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
+            #     if account_move:
+            #         account_move.sudo().write({'date': self.accounting_date})
 
             self.message_post(
                 body=_("Product '%s' quantity adjusted to %s in location '%s'.") % (
