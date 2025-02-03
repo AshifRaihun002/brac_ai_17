@@ -6,6 +6,7 @@ class EvaporationLoss(models.Model):
     _name = 'evaporation.loss'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Location wise Evaporation Loss'
+    _order = 'id desc'
 
     name = fields.Char(string="Reference", default='New', required=True, copy=False, readonly=True)
     type = fields.Selection([('vie', 'VIE Loss'), ('da', 'DA Loss'), ('asc', 'ASC Loss')], string='Type',
@@ -32,6 +33,19 @@ class EvaporationLoss(models.Model):
     consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
     adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True,
                                              default=lambda self: self.env['stock.location'].sudo().search([('is_ln2_adjustment_location', '=', True)], limit=1))
+    evaporation_loss_percentage = fields.Float(string='Evaporation Loss (%)', tracking=True,
+                                               compute='_compute_evaporation_loss_percentage', store=True)
+
+    @api.depends('evaporation_loss', 'on_hand_quantity')
+    def _compute_evaporation_loss_percentage(self):
+        for rec in self:
+            if rec.on_hand_quantity and rec.evaporation_loss:
+                if rec.on_hand_quantity > 0:
+                    rec.evaporation_loss_percentage = (rec.evaporation_loss / rec.on_hand_quantity) * 100
+                else:
+                    rec.evaporation_loss_percentage = 0
+            else:
+                rec.evaporation_loss_percentage = 0
 
     def button_compute_on_hand_quantity(self):
         for rec in self:
