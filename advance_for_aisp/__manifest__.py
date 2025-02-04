@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.20',
+    'version': '17.0.0.22',
 
     # any module necessary for this one to work correctly
     'depends': ['area_sales_center', 'aisp_profile', 'base', 'account', 'sale', 'sale_management', 'brac_approval',
@@ -28,6 +28,7 @@ Long description of module's purpose
         'security/rules.xml',
         'views/views.xml',
         'views/advance_return_views.xml',
+        'views/adjustment_view.xml',
         'views/inherit_sales_requisition.xml',
         'views/templates.xml',
         'data/advance_sequence.xml',

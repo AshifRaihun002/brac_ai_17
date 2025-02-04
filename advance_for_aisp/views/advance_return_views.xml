@@ -1,6 +1,5 @@
 <odoo>
     <data>
-
         <record model="ir.ui.view" id="view_advance_return_form">
             <field name="name">advance.return.form</field>
             <field name="model">advance.return</field>
@@ -70,7 +69,7 @@
         <record id="action_advance_return" model="ir.actions.act_window">
             <field name="name">Advance Return</field>
             <field name="res_model">advance.return</field>
-            <field name="view_mode">tree,form</field>
+            <field name="view_mode">tree,form,pivot</field>
         </record>
 
         <menuitem id="menu_advance_return" name="Advance Return" parent="menu_advance_root"

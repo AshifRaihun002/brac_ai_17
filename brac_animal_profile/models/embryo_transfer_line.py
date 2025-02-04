@@ -12,7 +12,8 @@ class EmbryoTransferLine(models.Model):
     bull_station_warehouse_id = fields.Many2one('stock.warehouse', related='embryo_transfer_id.bull_station_id.warehouse_id',
                                                 string="Bull Station Warehouse")
     location_id = fields.Many2one('stock.location', string='Location',
-                                  domain="[('usage', '=', 'internal'), ('is_gene_bank_location', '=', True), ('warehouse_id', '=', bull_station_warehouse_id)]")
+                                  domain="[('usage', '=', 'internal'), ('warehouse_id', '=', bull_station_warehouse_id)]")
+    adjustment_Location_id = fields.Many2one('stock.location', string='Adjustment/Consumption Location')
     type = fields.Selection([('hormone', 'Hormone Push'), ('embryo', 'Embryo Transfer'), ('pregnancy', 'Pregnancy Test'), ('delivery', 'Delivery')], string="Type")
     embryo_product_id = fields.Many2one('product.product', string='Embryo', help="Embryo used for ET")
     day_no = fields.Integer(string="Day No", help="Day No of the Task")
@@ -38,6 +39,8 @@ class EmbryoTransferLine(models.Model):
     number_of_calves = fields.Integer(string="Number of Calves", help="Number of Calves born", default=1)
     calving_ease = fields.Selection([('normal', 'Normal'), ('dystocia', 'Dystocia'),
                                      ('c_section', 'C Section')], string="Calving Ease")
+    hormone_consumption_qty = fields.Float(string='Consumption Quantity', help='Amount of hormone used.')
+    embryo_lot_id = fields.Many2one('stock.lot', string='Select Lot')
 
     @api.constrains('number_of_calves')
     def _check_number_of_calves(self):
@@ -93,17 +96,15 @@ class EmbryoTransferLine(models.Model):
         move_lines = [(0, 0, {
             'name': self.product_id.name,
             'product_id': self.product_id.id,
-            'product_uom_qty': 1,
-            'quantity': 1,
+            'product_uom_qty': self.hormone_consumption_qty,
+            'quantity': self.hormone_consumption_qty,
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_Location_id.id,
         })]
 
         picking_vals = {
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_Location_id.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', self.location_id.warehouse_id.id)],
                 limit=1).id,
@@ -126,30 +127,29 @@ class EmbryoTransferLine(models.Model):
         if self.picking_id:
             raise UserError(_('Already Embryo is moved out from stock!'))
 
-        quant = self.env['stock.quant'].sudo().search([('product_id', '=', self.embryo_product_id.id), (
-            'location_id', '=', self.location_id.id)], limit=1).quantity
+        quant_lines = self.env['stock.quant'].sudo().search([('product_id', '=', self.embryo_product_id.id), (
+            'location_id', '=', self.location_id.id), ('lot_id', '=', self.embryo_lot_id.id)])
+
+        quant = sum(quant_lines.mapped('quantity'))
 
         if quant < 1:
             raise UserError(_('Quantity is not enough in the stock!'))
 
         move_lines = [(0, 0, {
-            'name': self.embryo_product_id.name,
             'product_id': self.embryo_product_id.id,
-            'product_uom_qty': 1,
             'quantity': 1,
+            'lot_id': self.embryo_lot_id.id,
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_Location_id.id,
         })]
 
         picking_vals = {
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_Location_id.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'),
                  ('warehouse_id', '=', self.location_id.warehouse_id.id)], limit=1).id,
-            'move_ids_without_package': move_lines,
+            'move_line_ids': move_lines,
             'origin': f"Hormone Push Ref - {self.embryo_transfer_id.name}",
             'scheduled_date': fields.Date.context_today(self),
         }

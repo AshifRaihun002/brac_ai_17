@@ -23,7 +23,7 @@
     </record>
 
     <record id="action_supply_chain_stock_report_wizard" model="ir.actions.act_window">
-        <field name="name">Stock Report Wizard</field>
+        <field name="name">Breed wise Stock Report Wizard</field>
         <field name="res_model">supply.chain.stock.report.wizard</field>
         <field name="view_mode">form</field>
         <field name="view_id" ref="supply_chain_report_wizard"/>
@@ -31,7 +31,7 @@
     </record>
 
     <menuitem id="menu_supply_chain_stock_report_wizard"
-              name="Stock Report"
+              name="Breed wise Supply Chain Stock Report"
               action="sales_requisition.action_supply_chain_stock_report_wizard"
               parent="stock.menu_warehouse_report"
               sequence="120"/>

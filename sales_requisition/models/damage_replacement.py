@@ -91,7 +91,9 @@ class DamageReplacement(models.Model):
     aisp_id = fields.Many2one('res.partner', string='AISP')
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id')
     note = fields.Text(string='Note')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', store=True)
+    region_id = fields.Many2one('misl.region', related='asc_id.region_id', string='Region', store=True)
+    zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', string='Zone', store=True)
     asc_code = fields.Char('ASC Code', related='asc_id.code')
     asm = fields.Many2one('hr.employee', string='ASM', related='asc_id.asm_id')
     asm_id = fields.Char(string='ASM ID', related='asc_id.asm_id.employee_identification')
@@ -137,6 +139,19 @@ class DamageReplacement(models.Model):
                                        ('fully_replaced', 'Fully Replaced')], string='Replace Status',
                                       default='pending',
                                       compute='_compute_replace_status')
+    has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
+                                           default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                           compute='_compute_has_edit_permission')
+
+    def _compute_has_edit_permission(self):
+        for rec in self:
+            if rec.env.user.has_group('base.group_erp_manager'):
+                rec.has_cancel_permission = True
+            else:
+                if rec.state in ('approved', 'canceled'):
+                    rec.has_cancel_permission = False
+                else:
+                    rec.has_cancel_permission = True
 
     @api.depends('damage_replacement_lines.replaced_quantity', 'damage_replacement_lines.quantity')
     def _compute_replace_status(self):
@@ -355,7 +370,14 @@ class DamageReplacement(models.Model):
     @api.model
     def create(self, vals):
         if vals.get('name', 'New') == 'New':
-            vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request') or 'New'
+            if self.env.context.get('default_damage_type') == 'damage_replacement_asc':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.asc') or 'New'
+            elif self.env.context.get('default_damage_type') == 'damage_replacement_aisp':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.aisp') or 'New'
+            elif self.env.context.get('default_damage_type') == 'damage_replacement_supply_chain':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.sc') or 'New'
+            elif self.env.context.get('default_damage_type') == 'damage_replacement_delivery_agent':
+                vals['name'] = self.env['ir.sequence'].next_by_code('damage.replacement.request.da') or 'New'
         return super(DamageReplacement, self).create(vals)
 
     def action_approve_stage(self):

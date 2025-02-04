@@ -30,6 +30,7 @@ class FeedDelivery(models.Model):
     bull_warehouse_id = fields.Many2one('stock.warehouse', related='bull_station_id.warehouse_id')
     location_id = fields.Many2one('stock.location', string="Location", tracking=True,
                                   domain="[('warehouse_id', '=', bull_warehouse_id), ('usage', '=', 'internal')]")
+    adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location", tracking=True)
 
     @api.model
     def create(self, values):
@@ -80,8 +81,7 @@ class FeedDelivery(models.Model):
             raise UserError(_("No delivery line is added for delivery!"))
 
         source_warehouse = self.bull_station_id.warehouse_id
-        destination_location = self.env['stock.location'].sudo().search(
-            [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+        destination_location = self.adjustment_location_id
 
         picking_vals = {
             'origin': self.name,

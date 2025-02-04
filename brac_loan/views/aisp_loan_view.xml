@@ -25,7 +25,8 @@
 
                         <group>
                             <group name="aisp_info" string="AISP Information">
-                                <field name="aisp_id" readonly="state in ('approved', 'cancelled') or requisition_id != False"/>
+                                <field name="aisp_id"
+                                       readonly="state in ('approved', 'cancelled') or requisition_id != False"/>
                                 <field name="aisp_brac_id"/>
                                 <field name="asc_id" readonly="state in ('approved', 'cancelled')"/>
                                 <field name="id_no"/>
@@ -36,7 +37,7 @@
                                 <field name="union_id"/>
                                 <field name="thana_id"/>
                                 <field name="district_id"/>
-<!--                                <field name="division_id"/>-->
+                                <!--                                <field name="division_id"/>-->
                                 <field name="aisp_emp_type" readonly="state in ('approved', 'cancelled')"/>
                                 <field name="is_settled"/>
                             </group>
@@ -145,7 +146,71 @@
                 </tree>
             </field>
         </record>
+        <record id="view_aisp_loan_search" model="ir.ui.view">
+            <field name="name">aisp.loan.search</field>
+            <field name="model">aisp.loan</field>
+            <field name="arch" type="xml">
+                <search string="AISP Loans">
+                    <!-- Basic searchable fields -->
+                    <field name="name"/>
+                    <field name="aisp_id"/>
+                    <field name="asc_id"/>
+                    <field name="state"/>
+                    <field name="installment_category"/>
+                    <field name="installment_qty"/>
+                    <field name="date"/>
+                    <field name="is_approved"/>
+                    <field name="is_settled"/>
 
+                    <!-- Example filters: Filter on state -->
+                    <filter name="filter_draft"
+                            string="Draft"
+                            domain="[('state','=','draft')]"
+                            help="Show only loans currently in Draft state."/>
+                    <filter name="filter_approval_pending"
+                            string="Approval Pending"
+                            domain="[('state','=','approval_pending')]"
+                            help="Show only loans awaiting approval."/>
+                    <filter name="filter_approved"
+                            string="Approved"
+                            domain="[('state','=','approved')]"
+                            help="Show only loans already approved."/>
+                    <filter name="filter_canceled"
+                            string="Canceled"
+                            domain="[('state','=','canceled')]"
+                            help="Show only loans that have been canceled."/>
+
+
+                    <separator/>
+                    <filter name="today_replacement"
+                            string="Today's Replacement"
+                            domain="[('date','=', context_today())]"
+                            help="Show records where the Adjustment Date is today."/>
+                    <filter name="this_month"
+                            string="This Month"
+                            domain="[('date','&gt;=', (context_today() + relativedelta(day=1))),
+                            ('date','&lt;', (context_today() + relativedelta(months=1, day=1)))]"
+                            help="Show records for the current month."/>
+
+                    <filter name="last_month"
+                            string="Last Month"
+                            domain="[('date','&gt;=', (context_today() + relativedelta(months=-1, day=1))),
+                            ('date','&lt;', (context_today() + relativedelta(day=1)))]"
+                            help="Show records for the previous month."/>
+                    <group expand="1" string="Group By">
+                        <filter name="group_by_zone"
+                                string="Zone"
+                                context="{'group_by': 'zone_id'}"/>
+                        <filter name="group_by_region"
+                                string="Region"
+                                context="{'group_by': 'region_id'}"/>
+                        <filter name="group_by_asc"
+                                string="ASC"
+                                context="{'group_by': 'asc_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
         <record id="action_aisp_loan" model="ir.actions.act_window">
             <field name="name">AISP Loan</field>
             <field name="type">ir.actions.act_window</field>

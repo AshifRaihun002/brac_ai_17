@@ -81,6 +81,7 @@
                         <group>
                             <field name="analytic_account_id" readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')" required="1"/>
                             <field name="disbursed_date" widget="datetime" readonly="state in ('done', 'disbursed', 'cancel', 'adjusted')"/>
+                            <field name="adjustment_date" readonly="state != 'disbursed'"/>
                             <field name="reason_of_iou" widget="text" readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')"/>
                             <field name="return_day" readonly="state in ('done', 'disbursed', 'adjusted', 'cancel')"/>
                             <field name="return_date" widget="date" readonly="state not in ('draft', 'approval_pending')" force_save="1"/>

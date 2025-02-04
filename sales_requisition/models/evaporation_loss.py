@@ -6,6 +6,7 @@ class EvaporationLoss(models.Model):
     _name = 'evaporation.loss'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Location wise Evaporation Loss'
+    _order = 'id desc'
 
     name = fields.Char(string="Reference", default='New', required=True, copy=False, readonly=True)
     type = fields.Selection([('vie', 'VIE Loss'), ('da', 'DA Loss'), ('asc', 'ASC Loss')], string='Type',
@@ -20,7 +21,8 @@ class EvaporationLoss(models.Model):
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='Unit of Measure')
     quantity = fields.Float(string='Balance', tracking=True)
-    reserved_quantity = fields.Float(string='Reserved Quantity', tracking=True, compute="_compute_reserved_quantity")
+    reserved_quantity = fields.Float(string='Reserved Quantity', tracking=True, compute="_compute_reserved_quantity",
+                                     store=True)
     is_evaporation_loss_done = fields.Boolean(string='Evaporation Loss Done', default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     state = fields.Selection([('draft', 'Draft'), ('confirm', 'Confirm')], default='draft', string='Status',
@@ -29,7 +31,34 @@ class EvaporationLoss(models.Model):
     evaporation_loss = fields.Float(string='Evaporation Loss', compute='_compute_evaporation_loss', store=True)
     location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids')
     consumption_qty = fields.Float(string='Consumption Quantity', tracking=True)
-    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True)
+    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location', tracking=True,
+                                             default=lambda self: self.env['stock.location'].sudo().search([('is_ln2_adjustment_location', '=', True)], limit=1))
+    evaporation_loss_percentage = fields.Float(string='Evaporation Loss (%)', tracking=True,
+                                               compute='_compute_evaporation_loss_percentage', store=True)
+
+    @api.depends('evaporation_loss', 'on_hand_quantity')
+    def _compute_evaporation_loss_percentage(self):
+        for rec in self:
+            if rec.on_hand_quantity and rec.evaporation_loss:
+                if rec.on_hand_quantity > 0:
+                    rec.evaporation_loss_percentage = (rec.evaporation_loss / rec.on_hand_quantity) * 100
+                else:
+                    rec.evaporation_loss_percentage = 0
+            else:
+                rec.evaporation_loss_percentage = 0
+
+    def button_compute_on_hand_quantity(self):
+        for rec in self:
+            quant_on_hand = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+            on_hand_quantity = sum(quant_on_hand.mapped('quantity'))
+
+            reserve_on_hand = self.env['stock.quant'].sudo().search(
+                [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+            reserved_quantity = sum(reserve_on_hand.mapped('reserved_quantity'))
+
+            rec.on_hand_quantity = on_hand_quantity
+            rec.reserved_quantity = reserved_quantity
 
     @api.constrains('quantity')
     def _check_balance(self):
@@ -43,6 +72,8 @@ class EvaporationLoss(models.Model):
         for rec in self:
             if rec.quantity or rec.on_hand_quantity or rec.consumption_qty or rec.reserved_quantity:
                 rec.evaporation_loss = rec.on_hand_quantity - rec.quantity - rec.consumption_qty - rec.reserved_quantity
+            else:
+                rec.evaporation_loss = 0
 
     @api.depends('location_id', 'product_id')
     def _compute_on_hand_quantity(self):
@@ -76,11 +107,7 @@ class EvaporationLoss(models.Model):
 
     def button_confirm(self):
         for rec in self:
-            if rec.quantity <= 0:
-                raise UserError(_("Balance must be greater than 0!"))
-
             rec.state = 'confirm'
-
 
     @api.model
     def create(self, vals):
@@ -92,11 +119,16 @@ class EvaporationLoss(models.Model):
         self.ensure_one()
         warehouse = self.location_id.warehouse_id
 
-        product_qty = self.env['stock.quant'].sudo().search(
-            [('product_id', '=', self.product_id.id), ('location_id', '=', self.location_id.id)]).quantity
+        quant = self.env['stock.quant'].sudo().search(
+            [('product_id', '=', self.product_id.id), ('location_id', '=', self.location_id.id)])
+
+        product_qty = sum(quant.mapped('quantity'))
 
         if product_qty < self.quantity:
             raise UserError(_("Not enough quantity for the product!"))
+
+        if self.on_hand_quantity > product_qty:
+            raise UserError(_("Please re-compute the On Hand Quantity!"))
 
         evaporation_loss = self.evaporation_loss
 
@@ -124,7 +156,8 @@ class EvaporationLoss(models.Model):
 
         self.picking_id = picking.id
         self.is_evaporation_loss_done = True
-        self._create_material_consumption(self.consumption_qty)
+        if self.consumption_qty:
+            self._create_material_consumption(self.consumption_qty)
         self.action_post_journal_entry()
 
     def _create_material_consumption(self, consumption_qty):
@@ -132,7 +165,7 @@ class EvaporationLoss(models.Model):
         Creates a Material Consumption record for the given quantity.
         """
         material_consumption_vals = {
-            'date': fields.Date.context_today(self),
+            'date': self.date,
             'warehouse_id': self.location_id.warehouse_id.id,
             'location_id': self.location_id.id,
             'adjustment_location_id': self.adjustment_location_id.id,
@@ -179,8 +212,7 @@ class EvaporationLoss(models.Model):
         ):
             amount = product.standard_price * self.evaporation_loss  # Cost Price * Quantity
             accounts_data = product.product_tmpl_id.get_product_accounts()
-            location = self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1)
+            location = self.adjustment_location_id
             if location.valuation_in_account_id:
                 account = location.valuation_in_account_id
             else:

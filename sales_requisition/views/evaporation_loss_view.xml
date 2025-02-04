@@ -8,9 +8,13 @@
                 <header>
                     <field name="is_evaporation_loss_done" invisible="1"/>
 
+                    <button name="button_compute_on_hand_quantity" type="object" string="Compute On Hand Quantity"
+                            class="btn-success" invisible="state != 'confirm' or is_evaporation_loss_done"/>
+
                     <button name="button_evaporation_loss" type="object" string="Evaporation Loss Done"
                             class="btn-info" invisible="state != 'confirm' or picking_id != False"
-                            groups="sales_requisition.group_evaporation_loss_done"/>
+                            groups="sales_requisition.group_evaporation_loss_done"
+                            confirm="Are you sure want to Evaporation Loss?"/>
 
                     <button name="button_confirm" type="object" string="Confirm" class="btn-success"
                             invisible="state == 'confirm'" groups="sales_requisition.group_evaporation_loss_confirm"/>
@@ -55,9 +59,10 @@
                             <field name="uom_id" options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="on_hand_quantity" force_save="1"/>
                             <field name="reserved_quantity" force_save="1"/>
-                            <field name="quantity" readonly="state == 'confirm'" required="1"/>
-                            <field name="consumption_qty" readonly="state == 'confirm'" required="type == 'asc'"/>
+                            <field name="quantity" readonly="is_evaporation_loss_done" required="1"/>
+                            <field name="consumption_qty" readonly="is_evaporation_loss_done" required="type == 'asc'"/>
                             <field name="evaporation_loss" force_save="1"/>
+                            <field name="evaporation_loss_percentage" force_save="1"/>
                             <field name="picking_id" invisible="1" readonly="1"/>
                         </group>
                     </group>
@@ -88,6 +93,30 @@
                 <field name="quantity"/>
             </tree>
         </field>
+    </record>
+
+    <record id="evaporation_loss_search_view" model="ir.ui.view">
+            <field name="name">evaporation.loss.search</field>
+            <field name="model">evaporation.loss</field>
+            <field name="arch" type="xml">
+                <search>
+                    <group>
+                        <field name="name"/>
+                        <field name="asc_id"/>
+                        <field name="state"/>
+                    </group>
+
+                    <filter name="state_draft"
+                            string="Draft"
+                            domain="[('state', '=', 'draft')]"/>
+                    <filter name="state_confirm"
+                            string="Confirm"
+                            domain="[('state', '=', 'confirm')]"/>
+                    <filter name="is_evaporation_loss_done"
+                            string="Evaporation Loss Done"
+                            domain="[('is_evaporation_loss_done', '=', True)]"/>
+                </search>
+            </field>
     </record>
 
     <record id="action_evaporation_loss_asc" model="ir.actions.act_window">

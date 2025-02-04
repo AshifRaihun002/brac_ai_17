@@ -373,4 +373,14 @@
         <field name="report_file">brac_stock.report_brac_stock</field>
         <field name="binding_type">report</field>
     </record>
+
+    <record id="main_stock_report_xlxs_action" model="ir.actions.report">
+        <field name="name">Stock Excel Report</field>
+        <field name="model">stock.report.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">brac_stock.main_stock_report_xlsx</field>
+        <field name="report_file">brac_stock.main_stock_report_xlsx</field>
+        <field name="binding_model_id" ref="brac_stock.model_stock_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
 </odoo>
