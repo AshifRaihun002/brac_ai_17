@@ -1,73 +1,41 @@
-from odoo import models
+from odoo import fields, models, api
+from odoo.exceptions import ValidationError
+from datetime import datetime, timedelta
+import io
+import xlsxwriter
 
-
-class LabStockReportXlsx(models.AbstractModel):
-    _name = 'report.brac_production.lab_stock_monthly_report_xlxs'
+class BreedMonthlyStockXlsx(models.AbstractModel):
+    _name = 'report.brac_production.breed_monthly_production_xlsx'
     _inherit = 'report.report_xlsx.abstract'
+    _description = 'Breed Wise Monthly Stock Report'
 
-    def generate_xlsx_report(self, workbook, data, docs):
-        report_data = docs._get_detailed_report_data()
-        company = self.env.user.company_id
+    def generate_xlsx_report(self, workbook, data, wizard):
+        report_data = data['report_data']
+        month_names = data['month_names']
+        sheet = workbook.add_worksheet('Breed Stock Production Report')
 
-        company_header_format = workbook.add_format({
-            'align': 'center', 'valign': 'vcenter', 'bold': True,
-            'bg_color': '#ff18af', 'border': 1, 'text_wrap': True
-        })
+        bold_center = workbook.add_format({'bold': True, 'align': 'center', 'valign': 'vcenter', 'border': 1})
+        normal_center = workbook.add_format({'align': 'center', 'valign': 'vcenter', 'border': 1})
+        bold = workbook.add_format({'bold': True, 'border': 1})
+        border = workbook.add_format({'border': 1})
 
-        company_address_format = workbook.add_format({
-            'align': 'center', 'valign': 'vcenter', 'bold': True,
-            'bg_color': '#85c9f2', 'border': 1, 'text_wrap': True
-        })
+        sheet.set_column(0, 0, 25)
+        sheet.set_column(1, len(month_names), 18)
 
-        report_format = workbook.add_format({
-            'align': 'center', 'valign': 'vcenter', 'bold': True,
-            'bg_color': '#85f2ef', 'border': 1, 'text_wrap': True
-        })
+        sheet.write(1, 0, 'Product', bold)
+        col_size = 0
+        for col, month in enumerate(month_names, start=1):
+            sheet.write(1, col, month.capitalize(), bold)
+        row = 2
 
-        center_format = workbook.add_format(
-            {'align': 'center', 'valign': 'vcenter', 'border': 1, 'bg_color': '#82c5ed'})
-        bold_format = workbook.add_format({'bold': True, 'border': 1})
-        number_format = workbook.add_format({'border': 1, 'align': 'right', 'bg_color': '#82c5ed'})
-        total_row_format = workbook.add_format({'bold': True, 'border': 1, 'align': 'center', 'bg_color': '#85f2ef'})
-        final_row_number_format = workbook.add_format({'border': 1, 'align': 'right', 'bg_color': '#85f2ef'})
-
-        worksheet = workbook.add_worksheet("Monthly Lab Semen Stock Report")
-
-        worksheet.merge_range(0, 0, 0, 4, company.name, company_header_format)
-        worksheet.merge_range(1, 0, 1, 4, f"{company.street}", company_address_format)
-        worksheet.merge_range(2, 0, 2, 4, "Monthly Lab Semen Stock Report", report_format)
-        worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
-        worksheet.write(3, 4, f"To: {docs[0].to_date}", bold_format)
-        headers = [
-            "Product Name",
-        ]
-        headers.extend(report_data.get('month_names'))
-
-        row = 5
-        for col, header in enumerate(headers):
-            worksheet.write(row, col, header, report_format)
-
-        row += 1
-
-        for product in report_data['report_data']:
-
-            worksheet.write(row, 0, product['product_name'], center_format)
-            worksheet.write(row, 1, product['opening_qty'], number_format)
-            worksheet.write(row, 2, product['manufacture_qty'], number_format)
-            worksheet.write(row, 3, product['actual_transfer_to_supply_chain_qty'], number_format)
-            worksheet.write(row, 4, product['closing_qty'], number_format)
+        for product, months in report_data.items():
+            sheet.write(row, 0, product, border)
+            for col, month in enumerate(month_names, start=1):
+                sheet.write(row, col, months.get(month, 0), normal_center)
+                col_size = col
             row += 1
+        col_size = col_size
+        sheet.merge_range(0,0,0,col_size, 'Breed Wise Monthly Stock Report', bold_center)
 
-        worksheet.set_column(0, 0, 20)
-        worksheet.set_column(1, 4, 15)
 
-        worksheet.write(row, 0, "Total", total_row_format)
-        worksheet.write(row, 1, sum([prod['opening_qty'] for prod in report_data['report_data']]),
-                        final_row_number_format)
-        worksheet.write(row, 2, sum([prod['manufacture_qty'] for prod in report_data['report_data']]),
-                        final_row_number_format)
-        worksheet.write(row, 3,
-                        sum([prod['actual_transfer_to_supply_chain_qty'] for prod in report_data['report_data']]),
-                        final_row_number_format)
-        worksheet.write(row, 4, sum([prod['closing_qty'] for prod in report_data['report_data']]),
-                        final_row_number_format)
+

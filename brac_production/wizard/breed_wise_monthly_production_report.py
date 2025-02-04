@@ -60,8 +60,8 @@ class BreedReport(models.Model):
         return months
 
     def download_excel_action(self):
-        # report = self.env.ref("brac_production.lab_stock_monthly_report_xlxs_action")
+        report = self.env.ref("brac_production.action_breed_monthly_excel_xlxs")
         data = self._get_detailed_report_data()
-        # action = report.report_action(self, data)
-        # action.update({'close_on_report_download': True})
-        # return action
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
