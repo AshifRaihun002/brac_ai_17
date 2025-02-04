@@ -227,7 +227,17 @@ class FeedDeliveryLine(models.Model):
     stock_move_id = fields.Many2one('stock.move', string="Stock Move")
     account_move_id = fields.Many2one('account.move', string="Account Move")
     cost = fields.Monetary(related='account_move_id.amount_total', string="Cost", help="Cost of the Feed")
+    feed_cost = fields.Float(string="Feed Cost", help="Cost of the Feed", compute="_compute_feed_cost", store=True)
     currency_id = fields.Many2one('res.currency', string="Currency")
+
+    @api.depends('product_id', 'quantity', 'product_id.standard_price', 'feed_delivery_id.state')
+    def _compute_feed_cost(self):
+        for line in self:
+            if line.feed_delivery_id.state == 'delivered':
+                if line.product_id and line.quantity:
+                    line.feed_cost = line.product_id.standard_price * line.quantity
+            else:
+                line.feed_cost = 0
 
 
 class AccountMove(models.Model):

@@ -388,7 +388,7 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
     accepted_date = fields.Datetime(string='Accepted Date')
     receive_date = fields.Date(string='Receive Date', required=True)
     delivery_place = fields.Many2one('stock.warehouse', string='Delivery Location', auto_join=True)
-    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', compute='_compute_uom_id', store=True)
+    uom_id = fields.Many2one('uom.uom', string='Unit of Measure', store=True)
 
     # Overriding the unlink() method to add custom functionality
 
@@ -407,13 +407,13 @@ class PurchaseRequisitionDeliverySchedule(models.Model):
                     'The delivery quantity (%s) for product %s exceeds the available quantity (%s) in the requisition line.'
                 ) % (schedule.delivery_qty, schedule.product_id.name, requisition_line.product_uom_qty))
 
-    @api.depends('product_id')
-    def _compute_uom_id(self):
-        for line in self:
-            if line.product_id:
-                line.uom_id = line.product_id.uom_id.id
-            else:
-                line.uom_id = False
+    # @api.depends('product_id')
+    # def _compute_uom_id(self):
+    #     for line in self:
+    #         if line.product_id:
+    #             line.uom_id = line.product_id.uom_id.id
+    #         else:
+    #             line.uom_id = False
 
 
 class PurchaseRequisition(models.Model):
