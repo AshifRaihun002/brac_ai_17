@@ -21,7 +21,7 @@ class BreedingAnimalStatusXlsx(models.AbstractModel):
         number_format = workbook.add_format({'align': 'right', 'valign': 'vcenter', 'border': 1, 'num_format': '#,##0'})
         title_format = workbook.add_format({'bold': True, 'font_size': 14, 'align': 'center', 'valign': 'vcenter'})
 
-        sheet.merge_range('A1:F1', 'Breeding Status of Animal', title_format)
+        sheet.merge_range('A1:F1', 'Present Status of Breeding Animal', title_format)
 
         # Column headers
         headers = ['Sl/No.', 'Breed', 'Certified Amount', 'Trial Amount', 'Quarantine Amount', 'Total Amount']
