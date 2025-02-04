@@ -66,69 +66,69 @@
                             <div class="row mt-4" style="margin-left: auto; margin-right: auto;">
                                 <div class="col-12 text-center">
                                     <!--                                        <t t-if="doc.is_monthly">-->
-                                    <t t-if="doc.report_type == 'supply_chain'">
-                                        <t t-if="doc.warehouse_ids">
-                                            <t t-set="line" t-value="doc.action_new_fetch_data()"/>
-                                            <!--                                            <h3 class="text-center">Monthly Evaporation Loss Report</h3>-->
-                                            <t t-foreach="line['data'].items()" t-as="wh_rec">
-                                                <div class="mx-auto">
-                                                    <!--                                                    <h4 clss="text-primary">-->
-                                                    <!--                                                        <t t-esc="month_data[0].capitalize()"/>-->
-                                                    <!--                                                    </h4>-->
-                                                    <!--                                                    <t t-foreach="month_data[1].items()" t-as="warehouse_data">-->
-                                                    <h5>
-                                                        <t t-esc="wh_rec[0]"/>
-                                                    </h5>
-                                                    <table class="table table-bordered">
-                                                        <thead>
-                                                            <tr>
-                                                                <th>ASC Name</th>
-                                                                <th>Distribution</th>
-                                                                <th>Received</th>
-                                                                <th>Loss</th>
-                                                                <th>Loss (%)</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <tr>
-                                                                <td>
-                                                                    <t t-esc="wh_rec[0]"/>
-                                                                </td>
-                                                                <td>
-                                                                    <t t-esc="wh_rec[1].get('Distribution', 0)"/>
-                                                                </td>
-                                                                <td>
-                                                                    <t t-esc="wh_rec[1].get('Received', 0)"/>
-                                                                </td>
-                                                                <td>
-                                                                    <t t-esc="wh_rec[1].get('Loss', 0)"/>
-                                                                </td>
-                                                                <td>
-                                                                    <t t-esc="'%.2f' % wh_rec[1].get('Loss(%)', 0)"/>
-                                                                    %
-                                                                </td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                    <!--                                                    </t>-->
-                                                </div>
-                                            </t>
-                                        </t>
-                                        <t t-else="">
-                                            <h4 class="text-center">Please select Warehouses to see the report!
-                                            </h4>
-                                            <h6 class="text-center text-muted">[ Click Evaporation Loss Report -->
-                                                Select
-                                                From
-                                                Date,To Date, Warehouses --> Click Preview Evaporation Loss-Report/Print
-                                                Evaporation Loss-Report ]
-                                            </h6>
-                                        </t>
+<!--                                    <t t-if="doc.report_type == 'supply_chain'">-->
+<!--                                        <t t-if="doc.warehouse_ids">-->
+<!--                                            <t t-set="line" t-value="doc.action_new_fetch_data()"/>-->
+<!--                                            &lt;!&ndash;                                            <h3 class="text-center">Monthly Evaporation Loss Report</h3>&ndash;&gt;-->
+<!--                                            <t t-foreach="line['data'].items()" t-as="wh_rec">-->
+<!--                                                <div class="mx-auto">-->
+<!--                                                    &lt;!&ndash;                                                    <h4 clss="text-primary">&ndash;&gt;-->
+<!--                                                    &lt;!&ndash;                                                        <t t-esc="month_data[0].capitalize()"/>&ndash;&gt;-->
+<!--                                                    &lt;!&ndash;                                                    </h4>&ndash;&gt;-->
+<!--                                                    &lt;!&ndash;                                                    <t t-foreach="month_data[1].items()" t-as="warehouse_data">&ndash;&gt;-->
+<!--                                                    <h5>-->
+<!--                                                        <t t-esc="wh_rec[0]"/>-->
+<!--                                                    </h5>-->
+<!--                                                    <table class="table table-bordered">-->
+<!--                                                        <thead>-->
+<!--                                                            <tr>-->
+<!--                                                                <th>ASC Name</th>-->
+<!--                                                                <th>Distribution</th>-->
+<!--                                                                <th>Received</th>-->
+<!--                                                                <th>Loss</th>-->
+<!--                                                                <th>Loss (%)</th>-->
+<!--                                                            </tr>-->
+<!--                                                        </thead>-->
+<!--                                                        <tbody>-->
+<!--                                                            <tr>-->
+<!--                                                                <td>-->
+<!--                                                                    <t t-esc="wh_rec[0]"/>-->
+<!--                                                                </td>-->
+<!--                                                                <td>-->
+<!--                                                                    <t t-esc="wh_rec[1].get('Distribution', 0)"/>-->
+<!--                                                                </td>-->
+<!--                                                                <td>-->
+<!--                                                                    <t t-esc="wh_rec[1].get('Received', 0)"/>-->
+<!--                                                                </td>-->
+<!--                                                                <td>-->
+<!--                                                                    <t t-esc="wh_rec[1].get('Loss', 0)"/>-->
+<!--                                                                </td>-->
+<!--                                                                <td>-->
+<!--                                                                    <t t-esc="'%.2f' % wh_rec[1].get('Loss(%)', 0)"/>-->
+<!--                                                                    %-->
+<!--                                                                </td>-->
+<!--                                                            </tr>-->
+<!--                                                        </tbody>-->
+<!--                                                    </table>-->
+<!--                                                    &lt;!&ndash;                                                    </t>&ndash;&gt;-->
+<!--                                                </div>-->
+<!--                                            </t>-->
+<!--                                        </t>-->
+<!--                                        <t t-else="">-->
+<!--                                            <h4 class="text-center">Please select Warehouses to see the report!-->
+<!--                                            </h4>-->
+<!--                                            <h6 class="text-center text-muted">[ Click Evaporation Loss Report &ndash;&gt;-->
+<!--                                                Select-->
+<!--                                                From-->
+<!--                                                Date,To Date, Warehouses &ndash;&gt; Click Preview Evaporation Loss-Report/Print-->
+<!--                                                Evaporation Loss-Report ]-->
+<!--                                            </h6>-->
+<!--                                        </t>-->
 
-                                    </t>
+<!--                                    </t>-->
 
                                     <!--                                        <t t-if="not doc.is_monthly">-->
-                                    <t t-if="doc.report_type == 'sales'">
+<!--                                    <t t-if="doc.report_type == 'sales'">-->
                                         <t t-if="doc.asc_ids">
                                             <t t-set="line" t-value="doc.action_new_fetch_data()"/>
 
@@ -146,6 +146,7 @@
                                                         <th>Opening Stock</th>
                                                         <th>Total Received</th>
                                                         <th>Total Consumption</th>
+                                                        <th>Delivery</th>
                                                         <th>Total Loss</th>
                                                         <th>Closing Balance</th>
                                                         <th>Evaporation Loss (%)</th>
@@ -165,6 +166,9 @@
                                                             </td>
                                                             <td>
                                                                 <t t-esc="asc_data[1].get('total_consumption', 0)"/>
+                                                            </td>
+                                                            <td>
+                                                                <t t-esc="asc_data[1].get('delivery', 0)"/>
                                                             </td>
                                                             <td>
                                                                 <t t-esc="asc_data[1].get('total_loss', 0)"/>
@@ -192,67 +196,67 @@
                                                 Evaporation Loss-Report ]
                                             </h6>
                                         </t>
-                                    </t>
+<!--                                    </t>-->
                                     <!--                                        </t>-->
 
-                                    <t t-if="doc.report_type == 'vie'">
-                                        <t t-if="doc.warehouse_ids">
-                                            <t t-set="data" t-value="docs.action_new_fetch_data().get('data', [])"/>
-                                            <table class="table table-bordered">
-                                                <thead>
-                                                    <tr style="text-align: center;">
-                                                        <th>Warehouse</th>
-                                                        <th>Opening Balance</th>
-                                                        <th>Received</th>
-                                                        <th>Distributed to Labs</th>
-                                                        <th>Distributed to ASC</th>
-                                                        <th>Closing Balance</th>
-                                                        <th>Evaporation Loss</th>
-                                                        <th>Loss (%)</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <t t-foreach="data" t-as="row">
-                                                        <tr>
-                                                            <td>
-                                                                <t t-esc="row['location_name']"/>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <t t-esc="row['opening_balance']"/>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <t t-esc="row['received']"/>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <t t-esc="row['lab_distributed']"/>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <t t-esc="row['asc_distributed']"/>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <t t-esc="row['closing_balance']"/>
-                                                            </td>
-                                                            <td class="text-end">
-                                                                <t t-esc="row['ev_loss']"/>
-                                                            </td>
-                                                            <td class="text-end"><t t-esc="'%.2f' % row['loss(%)']"/>%
-                                                            </td>
-                                                        </tr>
-                                                    </t>
-                                                </tbody>
-                                            </table>
-                                        </t>
-                                        <t t-else="">
-                                            <h4 class="text-center">Please select Warehouses to see the report!
-                                            </h4>
-                                            <h6 class="text-center text-muted">[ Click Evaporation Loss Report -->
-                                                Select
-                                                From
-                                                Date,To Date, Warehouses --> Click Preview Evaporation Loss-Report/Print
-                                                Evaporation Loss-Report ]
-                                            </h6>
-                                        </t>
-                                    </t>
+<!--                                    <t t-if="doc.report_type == 'vie'">-->
+<!--                                        <t t-if="doc.warehouse_ids">-->
+<!--                                            <t t-set="data" t-value="docs.action_new_fetch_data().get('data', [])"/>-->
+<!--                                            <table class="table table-bordered">-->
+<!--                                                <thead>-->
+<!--                                                    <tr style="text-align: center;">-->
+<!--                                                        <th>Warehouse</th>-->
+<!--                                                        <th>Opening Balance</th>-->
+<!--                                                        <th>Received</th>-->
+<!--                                                        <th>Distributed to Labs</th>-->
+<!--                                                        <th>Distributed to ASC</th>-->
+<!--                                                        <th>Closing Balance</th>-->
+<!--                                                        <th>Evaporation Loss</th>-->
+<!--                                                        <th>Loss (%)</th>-->
+<!--                                                    </tr>-->
+<!--                                                </thead>-->
+<!--                                                <tbody>-->
+<!--                                                    <t t-foreach="data" t-as="row">-->
+<!--                                                        <tr>-->
+<!--                                                            <td>-->
+<!--                                                                <t t-esc="row['location_name']"/>-->
+<!--                                                            </td>-->
+<!--                                                            <td class="text-end">-->
+<!--                                                                <t t-esc="row['opening_balance']"/>-->
+<!--                                                            </td>-->
+<!--                                                            <td class="text-end">-->
+<!--                                                                <t t-esc="row['received']"/>-->
+<!--                                                            </td>-->
+<!--                                                            <td class="text-end">-->
+<!--                                                                <t t-esc="row['lab_distributed']"/>-->
+<!--                                                            </td>-->
+<!--                                                            <td class="text-end">-->
+<!--                                                                <t t-esc="row['asc_distributed']"/>-->
+<!--                                                            </td>-->
+<!--                                                            <td class="text-end">-->
+<!--                                                                <t t-esc="row['closing_balance']"/>-->
+<!--                                                            </td>-->
+<!--                                                            <td class="text-end">-->
+<!--                                                                <t t-esc="row['ev_loss']"/>-->
+<!--                                                            </td>-->
+<!--                                                            <td class="text-end"><t t-esc="'%.2f' % row['loss(%)']"/>%-->
+<!--                                                            </td>-->
+<!--                                                        </tr>-->
+<!--                                                    </t>-->
+<!--                                                </tbody>-->
+<!--                                            </table>-->
+<!--                                        </t>-->
+<!--                                        <t t-else="">-->
+<!--                                            <h4 class="text-center">Please select Warehouses to see the report!-->
+<!--                                            </h4>-->
+<!--                                            <h6 class="text-center text-muted">[ Click Evaporation Loss Report &ndash;&gt;-->
+<!--                                                Select-->
+<!--                                                From-->
+<!--                                                Date,To Date, Warehouses &ndash;&gt; Click Preview Evaporation Loss-Report/Print-->
+<!--                                                Evaporation Loss-Report ]-->
+<!--                                            </h6>-->
+<!--                                        </t>-->
+<!--                                    </t>-->
                                 </div>
                             </div>
 

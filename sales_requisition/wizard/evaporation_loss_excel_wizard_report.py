@@ -69,16 +69,16 @@ class EvaporationLossReportXlsx(models.AbstractModel):
         worksheet = workbook.add_worksheet("Evaporation Loss (Overall)")
 
         # Title and company info
-        worksheet.merge_range(0, 0, 0, 6, company.name, header_format)
-        worksheet.merge_range(1, 0, 1, 6, f"{company.street}", header_format)
-        worksheet.merge_range(2, 0, 2, 6, "Evaporation Loss Report (Overall)", header_format)
+        worksheet.merge_range(0, 0, 0, 7, company.name, header_format)
+        worksheet.merge_range(1, 0, 1, 7, f"{company.street}", header_format)
+        worksheet.merge_range(2, 0, 2, 7, "Evaporation Loss Report (Overall)", header_format)
         worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
-        worksheet.write(3, 6, f"To: {docs[0].to_date}", bold_format)
+        worksheet.write(3, 7, f"To: {docs[0].to_date}", bold_format)
 
         # Table headers
         headers = [
             "ASC Name", "Opening Stock", "Total Received",
-            "Total Consumption", "Total Loss", "Closing Balance",
+            "Total Consumption", "Delivery", "Total Loss", "Closing Balance",
             "Evaporation Loss (%)"
         ]
         for col_num, header in enumerate(headers):
@@ -93,10 +93,10 @@ class EvaporationLossReportXlsx(models.AbstractModel):
             worksheet.write(row, 1, values.get('opening_stock', 0), center_format)
             worksheet.write(row, 2, values.get('total_received', 0), center_format)
             worksheet.write(row, 3, values.get('total_consumption', 0), center_format)
-            worksheet.write(row, 3, values.get('delivery', 0), center_format)
-            worksheet.write(row, 4, values.get('total_loss', 0), center_format)
-            worksheet.write(row, 5, values.get('Balance', 0), center_format)
-            worksheet.write(row, 6, values.get('loss_percentage', 0) / 100, percent_format)
+            worksheet.write(row, 4, values.get('delivery', 0), center_format)
+            worksheet.write(row, 5, values.get('total_loss', 0), center_format)
+            worksheet.write(row, 6, values.get('Balance', 0), center_format)
+            worksheet.write(row, 7, values.get('loss_percentage', 0) / 100, percent_format)
 
             # Summing totals
             total_opening_stock += values.get('opening_stock', 0)
@@ -113,13 +113,14 @@ class EvaporationLossReportXlsx(models.AbstractModel):
             worksheet.write(row, 1, total_opening_stock, bold_format)
             worksheet.write(row, 2, total_received, bold_format)
             worksheet.write(row, 3, total_consumption, bold_format)
-            worksheet.write(row, 4, total_loss, bold_format)
-            worksheet.write(row, 5, total_closing_balance, bold_format)
-            worksheet.write(row, 6, "", bold_format)
+            worksheet.write(row, 4, total_delivery, bold_format)
+            worksheet.write(row, 5, total_loss, bold_format)
+            worksheet.write(row, 6, total_closing_balance, bold_format)
+            worksheet.write(row, 7, "", bold_format)
 
             # Set column widths
             worksheet.set_column(0, 0, 20)
-            worksheet.set_column(1, 6, 15)
+            worksheet.set_column(1, 7, 15)
 
         # if docs[0].report_type == 'vie':
         #     doc = docs[0]
