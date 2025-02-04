@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_breeding_status_animal">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="col-12 text-center mb-3" style="font-weight: bold !important;">
+                            <h2 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                Present Status of Breeding Animal
+                            </h2>
+                            <h2 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                Bull Station Name: <span t-esc="doc.bull_station_id.name"/>
+                            </h2>
+                        </div>
+
+                        <table class="table table-bordered" style="width: 100%">
+                            <thead class="text-center" style="color: black;">
+                                <tr style="background-color: #a1d1f0;">
+                                    <th>Sl/No.</th>
+                                    <th>Breed</th>
+                                    <th>Certified Amount</th>
+                                    <th>Trial Amount</th>
+                                    <th>Quarantine Amount</th>
+                                    <th>Total Amount</th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="text-center">
+                                <t t-set="breed_func" t-value="doc.get_detailed_report_data()"/>
+                                <t t-set="breed_data_set" t-value="breed_func['report_list']"/>
+                                <t t-foreach="breed_data_set" t-as="breed_data">
+<!--                                    <t t-esc="breed_data"/>-->
+
+                                    <tr>
+                                        <td>
+                                            <t t-esc="breed_data.get('sl_no', '')"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data.get('breed_name', 'N/A')"/>
+                                        </td>
+
+                                        <td>
+                                            <t t-esc="breed_data.get('certified_amount', 0)"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data.get('trial_amount', 0)"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data.get('quarantine_amount', 0)"/>
+                                        </td>
+                                        <td>
+                                            <t t-esc="breed_data.get('row_total', 0)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_breeding_status_animal_report" model="ir.actions.report">
+        <field name="name">Breeding Status of Animal</field>
+        <field name="model">breeding.animal.status.wizard</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_animal_profile.report_breeding_status_animal</field>
+        <field name="report_file">brac_animal_profile.report_breeding_status_animal</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_breeding_animal_status_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_xl_report_breeding_status_animal_report" model="ir.actions.report">
+        <field name="name">Breeding Animal Present of Animal Excel-Report</field>
+        <field name="model">breeding.animal.status.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">brac_animal_profile.breeding_animal_status_xlsx</field>
+        <field name="report_file">brac_animal_profile.breeding_animal_status_xlsx</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_breeding_animal_status_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

@@ -13,7 +13,7 @@
                 <xpath expr="//field[@name='date_order'][1]" position="before">
                     <field name="has_date_edit_permission" invisible="1"/>
                 </xpath>
-                <xpath expr="//field[@name='date_order'][1]" position="attributes">
+                <xpath expr="//field[@name='date_order'][2]" position="attributes">
                     <attribute name="groups">sales_team.group_sale_salesman</attribute>
                     <attribute name="readonly">not has_date_edit_permission</attribute>
                 </xpath>
