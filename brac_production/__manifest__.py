@@ -50,7 +50,8 @@ Long description of module's purpose
         'wizard/straw_loss_wizard_view.xml',
         'wizard/straw_user_wizard_view.xml',
         'wizard/lab_stock_report_wizard_view.xml',
-        'wizard/bull_wise_lab_stock_report_view.xml'
+        'wizard/bull_wise_lab_stock_report_view.xml',
+        'wizard/breed_wise_monthly_production.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
