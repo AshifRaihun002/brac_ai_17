@@ -297,7 +297,7 @@
         <record id="action_damage_replacement_sc" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
-            <field name="view_mode">tree,form</field>
+            <field name="view_mode">tree,form,pivot</field>
             <field name="domain">[('damage_type', '=', 'damage_replacement_supply_chain')]</field>
             <field name="context">{'default_damage_type': 'damage_replacement_supply_chain'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
@@ -305,7 +305,7 @@
         <record id="action_damage_replacement_da" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
-            <field name="view_mode">tree,form</field>
+            <field name="view_mode">tree,form,pivot</field>
             <field name="domain">[('damage_type', '=', 'damage_replacement_delivery_agent')]</field>
             <field name="context">{'default_damage_type': 'damage_replacement_delivery_agent'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
@@ -313,7 +313,7 @@
         <record id="action_damage_replacement_asc" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
-            <field name="view_mode">tree,form</field>
+            <field name="view_mode">tree,form,pivot</field>
             <field name="domain">[('damage_type', '=', 'damage_replacement_asc')]</field>
             <field name="context">{'default_damage_type': 'damage_replacement_asc'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
@@ -321,7 +321,7 @@
         <record id="action_damage_replacement_aisp" model="ir.actions.act_window">
             <field name="name">Damage Replacement</field>
             <field name="res_model">damage.replacement.request</field>
-            <field name="view_mode">tree,form</field>
+            <field name="view_mode">tree,form,pivot</field>
             <field name="domain">[('damage_type', '=', 'damage_replacement_aisp')]</field>
             <field name="context">{'default_damage_type': 'damage_replacement_aisp'}</field>
             <field name="view_id" ref="view_damage_replacement_tree"/>
