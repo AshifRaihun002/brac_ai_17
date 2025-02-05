@@ -20,6 +20,7 @@ class EvaporationLossReportWizard(models.TransientModel):
         tracking=True,
         default=lambda self: self.env.company,
     )
+
     # report_type = fields.Selection(
     #     [("supply_chain", "Supply Chain"), ("sales", "Sales"), ("vie", "VIE")],
     #     default="supply_chain",
@@ -246,14 +247,14 @@ class EvaporationLossReportWizard(models.TransientModel):
             ev_sudo = self.env["evaporation.loss"].sudo()
             dist_sudo = self.env["transfer.distribution"].sudo()
             consumption_sudo = self.env["material.consumption"].sudo()
-            to_asc = dist_sudo.search(
-                [("ln2_distribution_type", "=", "to_asc"), ("transfer_date", ">=", self.from_date),
-                 ("transfer_date", "<=", self.to_date), ("asc_id", "=", asc_id.id)]
-            )
-            to_asc_ln2 = sum(
-                to_asc.mapped("distribution_line_ids")
-                .filtered(lambda x: x.product_id.is_ln2_product)
-                .mapped("transfer_quantity")
+            to_asc_ln2 = self.env["stock.move.line"].search(
+                [
+                    ("product_id.is_ln2_product", "=", True),
+                    ("state", "=", "done"),
+                    ("date", ">=", self.from_date),
+                    ("date", "<=", self.to_date),
+                    ("location_dest_id.warehouse_id", "=", asc_id.warehouse_id.id),
+                ]
             )
             from_asc_delivery = self.env["stock.move.line"].search(
                 [
@@ -262,11 +263,11 @@ class EvaporationLossReportWizard(models.TransientModel):
                     ("date", ">=", self.from_date),
                     ("date", "<=", self.to_date),
                     ("picking_id.picking_type_id.code", "=", "outgoing"),
-                    ("picking_id.location_id.warehouse_id", "=", asc_id.warehouse_id.id),
+                    ("location_id.warehouse_id", "=", asc_id.warehouse_id.id),
                 ]
             )
-            delivery_qty =sum(from_asc_delivery.mapped('quantity'))
-            received_ln2 += to_asc_ln2
+            delivery_qty = sum(from_asc_delivery.mapped('quantity'))
+            received_ln2 = sum(to_asc_ln2.mapped('quantity'))
             result[asc_id.name] = {
                 "opening_stock": warehouse_opening_stock,
                 "total_received": received_ln2,
@@ -281,7 +282,7 @@ class EvaporationLossReportWizard(models.TransientModel):
             ev_loss = ev_sudo.search(domain)
             balance = sum(ev_loss.mapped("evaporation_loss"))
             consume = sum(ev_loss.mapped("consumption_qty"))
-            result[asc_id.name]["Balance"] = balance
+
             result[asc_id.name]["Consume"] = consume
             consumption_domain = [
                 ("date", ">=", self.from_date),
@@ -298,9 +299,12 @@ class EvaporationLossReportWizard(models.TransientModel):
             result[asc_id.name]["delivery"] = delivery_qty
             ep_loss = balance
             result[asc_id.name]["total_loss"] = ep_loss
+            result[asc_id.name][
+                "Balance"] = warehouse_opening_stock + received_ln2 - delivery_qty - total_consumption - ep_loss
 
             result[asc_id.name]["loss_percentage"] = (
-                ep_loss * 100 / (warehouse_opening_stock + received_ln2) if (warehouse_opening_stock + received_ln2) > 0 else 0
+                ep_loss * 100 / (warehouse_opening_stock + received_ln2) if (
+                                                                                        warehouse_opening_stock + received_ln2) > 0 else 0
                 if (warehouse_opening_stock + received_ln2) > 0
                 else 0
             )

@@ -16,3 +16,7 @@ from . import distribution_report_wizard
 from . import distribution_report_wizard_excel
 from . import supply_chain_stock_report_wizard
 from . import supply_chain_excel_report
+from . import supply_chain_evaporation_loss_wizard
+from . import supply_chain_evaporation_loss_excel
+from . import vie_evaporation_loss_wizard
+from . import vie_evaporation_loss_excel
