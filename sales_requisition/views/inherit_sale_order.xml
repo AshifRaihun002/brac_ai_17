@@ -8,7 +8,7 @@
             <field name="inherit_id" ref="area_sales_center.view_order_form_with_carrier"/>
             <field name="arch" type="xml">
                 <xpath expr="//field[@name='asc_id']" position="after">
-                    <field name="requisition_id" readonly="state in ('sale', 'cancel')"/>
+                    <field name="requisition_id" domain="[('payment_type','=','credit'),('is_fully_ordered','!=',True)]" readonly="state in ('sale', 'cancel')"/>
                     <field name="payment_type"/>
                 </xpath>
                 <xpath expr="//field[@name='order_line']/tree/field[@name='product_uom_category_id']" position="after">

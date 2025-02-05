@@ -4,7 +4,6 @@ from datetime import timedelta
 
 class JSSInheritAISP(models.Model):
     _inherit = 'res.partner'
-    _description = 'Artificial Insemination Service Provider (AISP)'
     total_insurance_amount = fields.Integer(string='Total Insurance Amount', compute='_compute_total_insurance_amount',
                                             store=True)
 

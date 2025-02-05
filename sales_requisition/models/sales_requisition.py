@@ -53,14 +53,15 @@ class SalesRequisitionLine(models.Model):
     today_stock = fields.Float(string="Current Stock", digits=(16, 0), readonly=True, store=True)
     transfer_distribution_line_ids = fields.One2many('transfer.distribution.line', 'semen_requisition_line_id')
     sale_order_line_ids = fields.One2many('sale.order.line', 'requisition_line_id')
-    ordered_qty = fields.Float(string="Ordered Quantity", compute='_compute_ordered_qty', store=False, compute_sudo=True)
+    ordered_qty = fields.Float(string="Ordered Quantity", compute='_compute_ordered_qty', store=False,
+                               compute_sudo=True)
     remaining_ordered_qty = fields.Float(string="Remaining Quantity", compute='_compute_ordered_qty', compute_sudo=True)
 
     @api.depends('sale_order_line_ids.product_uom_qty', 'sale_order_line_ids.order_id.state')
     def _compute_ordered_qty(self):
         for record in self:
             record.ordered_qty = sum(
-                sl.product_uom_qty for sl in record.sale_order_line_ids if sl.order_id.state != 'cancel')
+                sl.product_uom_qty for sl in record.sale_order_line_ids if sl.order_id.state not in ('cancel', 'draft'))
             record.remaining_ordered_qty = max(record.product_qty - record.ordered_qty, 0.0)
             if record.remaining_ordered_qty != 0.0:
                 record.requisition_id.is_fully_ordered = False
@@ -171,7 +172,7 @@ class SalesRequisitionLine(models.Model):
                     r: r.state == 'done' and not r.scrapped and self.product_variant_id == r.product_id)
 
         if self.requisition_id.type in (
-        'semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
+                'semen_requisition', 'material_saleable') or self.requisition_id.sales_requisition_type == 'asc':
             for move in moves:
                 if move.location_dest_id.warehouse_id.id == self.requisition_id.asc_id.warehouse_id.id:
                     incoming_moves |= move
@@ -347,8 +348,8 @@ class SalesRequisition(models.Model):
                                   ('done', "Done"), ], compute='_compute_qa_status', compute_sudo=True)
 
     has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
-                                         default=lambda self: self.env.user.has_group('base.group_erp_manager'),
-                                         compute='_compute_has_edit_permission')
+                                           default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                           compute='_compute_has_edit_permission')
 
     def _compute_has_edit_permission(self):
         for rec in self:
@@ -359,7 +360,6 @@ class SalesRequisition(models.Model):
                     rec.has_cancel_permission = False
                 else:
                     rec.has_cancel_permission = True
-
 
     def _compute_qa_status(self):
         for rec in self:
@@ -420,7 +420,7 @@ class SalesRequisition(models.Model):
 
     @api.depends('requisition_line_ids', 'requisition_line_ids.remaining_ordered_qty',
                  'requisition_line_ids.ordered_qty', 'requisition_line_ids.sale_order_line_ids',
-                 'requisition_line_ids.product_qty')
+                 'requisition_line_ids.product_qty', 'approval_stage_id', )
     def _compute_is_fully_ordered(self):
         for rec in self:
             rec.is_fully_ordered = True

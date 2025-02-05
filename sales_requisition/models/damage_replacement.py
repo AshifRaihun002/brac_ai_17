@@ -134,11 +134,11 @@ class DamageReplacement(models.Model):
                                                  string='Distribution Assistant Location', tracking=True, store=True)
     return_status = fields.Selection([('pending', 'Pending'), ('partially_returned', 'Partially Returned'),
                                       ('fully_returned', 'Fully Returned')], string='Return Status', default='pending',
-                                     compute='_compute_return_status')
+                                     compute='_compute_return_status',store=True)
     replace_status = fields.Selection([('pending', 'Pending'), ('partially_replaced', 'Partially Replaced'),
                                        ('fully_replaced', 'Fully Replaced')], string='Replace Status',
                                       default='pending',
-                                      compute='_compute_replace_status')
+                                      compute='_compute_replace_status',store=True)
     has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
                                            default=lambda self: self.env.user.has_group('base.group_erp_manager'),
                                            compute='_compute_has_edit_permission')

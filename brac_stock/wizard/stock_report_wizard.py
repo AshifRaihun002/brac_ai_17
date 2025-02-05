@@ -55,6 +55,7 @@ class StockReportWizard(models.TransientModel):
             product_dict = {
                 'id': product.id,
                 'name': product.display_name,
+                'product_uom': product.uom_id.name,
                 'opening_qty': opening_qty,
                 'total_incoming': total_incoming,
                 'total_outgoing': total_outgoing,

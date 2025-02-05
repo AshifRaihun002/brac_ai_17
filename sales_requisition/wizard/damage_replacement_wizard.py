@@ -1,6 +1,7 @@
 from odoo import models, fields, api
-from odoo.exceptions import ValidationError,UserError
+from odoo.exceptions import ValidationError, UserError
 from collections import defaultdict
+
 
 class DamageReplacementReportWizard(models.TransientModel):
     _name = 'damage.replacement.report.wizard'
@@ -13,12 +14,16 @@ class DamageReplacementReportWizard(models.TransientModel):
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
     bull_station_ids = fields.Many2many('bull.station', string='Bull Stations')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
+    product_ids = fields.Many2many('product.product', string='Products')
+
     remarks = fields.Text(string='Remarks')
+
     @api.constrains
     def _check_to_date(self):
         for rec in self:
             if rec.to_date < rec.from_date:
                 raise UserError('To Date should be greater than From Date')
+
     def action_fetch_data(self):
         """Fetch damage replacement data based on the given filters and group by bull_station, zone, region, and ASC."""
         self.ensure_one()
@@ -32,7 +37,12 @@ class DamageReplacementReportWizard(models.TransientModel):
             ('damage_type', 'in', ['damage_replacement_asc', 'damage_replacement_aisp']),  # Only 'asc' and 'aisp' types
             ('state', '=', 'approved'),  # Only approved replacements
         ]
-
+        if self.product_ids:
+            product_ids = self.product_ids
+        else:
+            product_ids = self.env['product.product'].search(
+                ['|', ('is_eligible_jss', '=', True), ('is_semen_container', '=', True)])
+        domain.append(('damage_replacement_lines.product_id', 'in', product_ids.ids))
         if self.zone_ids:
             domain.append(('asc_id.zone_id', 'in', self.zone_ids.ids))
         if self.region_ids:
@@ -46,7 +56,8 @@ class DamageReplacementReportWizard(models.TransientModel):
         damage_replacements = self.env['damage.replacement.request'].search(domain)
 
         # Prepare data for the report using nested dictionaries for grouping
-        aggregated_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0])))))
+        aggregated_data = defaultdict(
+            lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0])))))
         bull_station_details = {}  # Store details for each bull station
 
         for request in damage_replacements:
@@ -65,47 +76,48 @@ class DamageReplacementReportWizard(models.TransientModel):
 
             # Aggregate the replaced products and quantities
             for line in request.damage_replacement_lines:
-                product_name = line.product_id.name
-                dmg_qty = line.quantity
-                replaced_qty = line.replaced_quantity
-                returned_quantity = line.returned_quantity
+                if line.product_id.id in product_ids.ids:
+                    product_name = line.product_id.name
+                    dmg_qty = line.quantity
+                    replaced_qty = line.replaced_quantity
+                    returned_quantity = line.returned_quantity
 
-                # Aggregate product quantities for each bull station, zone, region, and ASC
-                aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][0] += dmg_qty
-                aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][1] += returned_quantity
-                aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][2] += replaced_qty
-                    
-        # Flatten the aggregated data into a list for the final report
-        final_report_data = []
-        serial_no = 1
+                    # Aggregate product quantities for each bull station, zone, region, and ASC
+                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][0] += dmg_qty
+                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][
+                        1] += returned_quantity
+                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][2] += replaced_qty
 
-        for bull_station, zone_data in aggregated_data.items():
-            for zone, region_data in zone_data.items():
-                for region, asc_data in region_data.items():
-                    for asc, products in asc_data.items():
-                        for product_name, total_qty in products.items():
-                            # Create a row for each aggregated product quantity
-                            row = {
-                                'serial_no': serial_no,
-                                'bull_station': bull_station,
-                                'zone': zone,
-                                'region': region,
-                                'asc_name': asc,
-                                'product_name': product_name,
-                                'product_quantity': total_qty[0],
-                                'returned_quantity': total_qty[1],
-                                'replaced_quantity': total_qty[2],
-                            }
-                            final_report_data.append(row)
-                            serial_no += 1
+            # Flatten the aggregated data into a list for the final report
+            final_report_data = []
+            serial_no = 1
 
-        return {
-            'data': final_report_data,
-            'from_date': self.from_date,
-            'to_date': self.to_date,
-            'remarks': self.remarks,
-        }
+            for bull_station, zone_data in aggregated_data.items():
+                for zone, region_data in zone_data.items():
+                    for region, asc_data in region_data.items():
+                        for asc, products in asc_data.items():
+                            for product_name, total_qty in products.items():
+                                # Create a row for each aggregated product quantity
+                                row = {
+                                    'serial_no': serial_no,
+                                    'bull_station': bull_station,
+                                    'zone': zone,
+                                    'region': region,
+                                    'asc_name': asc,
+                                    'product_name': product_name,
+                                    'product_quantity': total_qty[0],
+                                    'returned_quantity': total_qty[1],
+                                    'replaced_quantity': total_qty[2],
+                                }
+                                final_report_data.append(row)
+                                serial_no += 1
 
+            return {
+                'data': final_report_data,
+                'from_date': self.from_date,
+                'to_date': self.to_date,
+                'remarks': self.remarks,
+            }
 
     def preview_pdf_report(self, report_type='qweb-html'):
         report = self.env.ref('sales_requisition.action_damage_replacement_report')
