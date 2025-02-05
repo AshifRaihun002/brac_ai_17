@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.1.29',
+    'version': '17.0.1.30',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
@@ -65,6 +65,8 @@ Long description of module's purpose
         'wizard/ln2_transfer_wizard_view.xml',
         'wizard/distribution_report_wizard_view.xml',
         'wizard/supply_chain_stock_report_wizard_view.xml',
+        'wizard/supply_chain_evaporation_loss_wizard_view.xml',
+        'wizard/vie_evaporation_loss_wizard_view.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
