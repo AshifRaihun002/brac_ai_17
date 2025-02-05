@@ -10,9 +10,7 @@
                     <group>
                         <field name="from_date"/>
                         <field name="to_date"/>
-                        <field name="report_type" widget="selection"/>
-                        <field name="warehouse_ids" widget="many2many_tags" invisible="report_type == 'sales'"/>
-                        <field name="asc_ids" widget="many2many_tags" invisible="report_type == 'supply_chain'"/>
+                        <field name="asc_ids" widget="many2many_tags"/>
                         <field name="is_monthly" invisible="1"/>
                     </group>
                     <footer>
