@@ -39,4 +39,10 @@
                   parent="sales_requisition.root_evaporation_loss_report_menu"
                   sequence="10"
                   action="action_evaporation_loss_sc_report_wizard"/>
+
+    <menuitem id="menu_evaporation_loss_report"
+              name="Evaporation Loss Report (ASC)"
+              parent="sales_requisition.root_evaporation_loss_report_menu"
+              sequence="90"
+              action="sales_requisition.action_evaporation_loss_report_wizard"/>
 </odoo>
