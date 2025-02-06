@@ -55,7 +55,7 @@ class BreedReport(models.Model):
             next_month = (current_date.month % 12) + 1
             year = current_date.year if current_date.month != 12 else current_date.year + 1
             start_of_next_month = datetime(year, next_month, 1)
-            months[month_name] = (current_date, min(end_date, start_of_next_month - timedelta(days=1)))
+            months[month_name] = (current_date-timedelta(hours=6), min(end_date-timedelta(hours=6), start_of_next_month-timedelta(hours=6)))
             current_date = start_of_next_month
         return months
 
