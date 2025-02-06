@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="supply_chain_evaporation_loss_report_wizard" model="ir.ui.view">
+        <field name="name">supply.chain.evaporation.loss.wizard.view</field>
+        <field name="model">supply.chain.evaporation.loss.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Supply Chain Evaporation Loss Report">
+                <sheet>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="bull_station_id" options="{'no_create': True}"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="download_excel_action" string="Download Report" type="object"
+                            class="btn-outline-success" />
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_evaporation_loss_sc_report_wizard" model="ir.actions.act_window">
+        <field name="name">Evaporation Loss Report (Supply Chain)</field>
+        <field name="res_model">supply.chain.evaporation.loss.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="supply_chain_evaporation_loss_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="root_evaporation_loss_report_menu"
+                  name="Evaporation Loss Reports"
+                  parent="sales_requisition.menu_distribution"
+                  sequence="60"/>
+
+    <menuitem id="menu_sc_evaporation_loss_report"
+                  name="Evaporation Loss Report (Supply Chain)"
+                  parent="sales_requisition.root_evaporation_loss_report_menu"
+                  sequence="10"
+                  action="action_evaporation_loss_sc_report_wizard"/>
+</odoo>

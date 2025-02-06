@@ -28,8 +28,6 @@ class BreedingAnimalStatusWizard(models.TransientModel):
             if self.bull_station_id:
                 domain.append(('bull_station_id', '=', self.bull_station_id.id))
 
-            # animals = self.env['animal.profile'].sudo().search(domain)
-
             certified_count = self.env['animal.profile'].sudo().search_count(domain + [('state', '=', 'production')])
             trial_count = self.env['animal.profile'].sudo().search_count(domain + [('state', '=', 'trial')])
             quarantine_count = self.env['animal.profile'].sudo().search_count(domain + [('state', '=', 'quarantine')])

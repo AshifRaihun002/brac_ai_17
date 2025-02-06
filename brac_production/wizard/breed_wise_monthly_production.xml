@@ -25,7 +25,7 @@
             </field>
         </record>
         <record id="action_breed_wise_monthly_report" model="ir.actions.act_window">
-            <field name="name">Breed Wise Monthly Production Wizard</field>
+            <field name="name">Breed Wise Monthly Production Report</field>
             <field name="res_model">breed.monthly.stock.report.wizard</field>
             <field name="type">ir.actions.act_window</field>
             <field name="view_mode">form</field>
@@ -33,9 +33,9 @@
             <field name="target">new</field>
         </record>
         <menuitem id="breed_wise_monthly_report_wizard"
-                  name="Breed wise Monthly report"
+                  name="Breed wise Monthly Production report"
                   action="brac_production.action_breed_wise_monthly_report"
-                  parent="stock.menu_warehouse_report"
+                  parent="mrp.menu_mrp_reporting"
                   sequence="125"
         />
     </data>

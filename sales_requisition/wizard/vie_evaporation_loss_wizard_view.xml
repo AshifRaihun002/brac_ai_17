@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="vie_evaporation_loss_report_wizard" model="ir.ui.view">
+        <field name="name">vie.evaporation.loss.wizard.view</field>
+        <field name="model">vie.evaporation.loss.wizard</field>
+        <field name="arch" type="xml">
+            <form string="VIE Evaporation Loss Report">
+                <sheet>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="location_id" options="{'no_create': True}"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="download_excel_action" string="Download Report" type="object"
+                            class="btn-outline-success" />
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_evaporation_loss_vie_report_wizard" model="ir.actions.act_window">
+        <field name="name">Evaporation Loss Report (VIE)</field>
+        <field name="res_model">vie.evaporation.loss.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="vie_evaporation_loss_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+
+    <menuitem id="menu_vie_evaporation_loss_report"
+                  name="Evaporation Loss Report (VIE)"
+                  parent="sales_requisition.root_evaporation_loss_report_menu"
+                  sequence="10"
+                  action="action_evaporation_loss_vie_report_wizard"/>
+</odoo>
