@@ -11,6 +11,11 @@ class DamageReplacementReportWizard(models.TransientModel):
     to_date = fields.Date(string='To Date', required=True)
     zone_ids = fields.Many2many('misl.zone', string='Zones')
     region_ids = fields.Many2many('misl.region', string='Regions')
+    damage_type = fields.Selection(
+        [('damage_replacement_supply_chain', 'Supply Chain'), ('damage_replacement_delivery_agent', 'Delivery Agent'),
+         ('damage_replacement_asc', 'Area Sales Center'),
+         ('damage_replacement_aisp', 'AISP')], string='Damage Type', default='damage_replacement_supply_chain',
+        required=True)
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
     bull_station_ids = fields.Many2many('bull.station', string='Bull Stations')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
@@ -51,7 +56,7 @@ class DamageReplacementReportWizard(models.TransientModel):
             domain.append(('asc_id', 'in', self.asc_ids.ids))
         if self.bull_station_ids:
             domain.append(('bull_station_for_returning', 'in', self.bull_station_ids.ids))
-
+        domain.append(('damage_type', '=', self.damage_type))
         # Fetch damage replacement requests based on the filtered domain
         damage_replacements = self.env['damage.replacement.request'].search(domain)
 
@@ -59,8 +64,10 @@ class DamageReplacementReportWizard(models.TransientModel):
         aggregated_data = defaultdict(
             lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0])))))
         bull_station_details = {}  # Store details for each bull station
-
+        final_report_data = []
+        serial_no = 1
         for request in damage_replacements:
+
             bull_station_name = request.bull_station_for_returning.name if request.bull_station_for_returning else 'N/A'
             zone_name = request.asc_id.zone_id.name if request.asc_id.zone_id else 'N/A'
             region_name = request.asc_id.region_id.name if request.asc_id.region_id else 'N/A'
@@ -86,38 +93,37 @@ class DamageReplacementReportWizard(models.TransientModel):
                     aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][0] += dmg_qty
                     aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][
                         1] += returned_quantity
-                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][2] += replaced_qty
+                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][
+                        2] += replaced_qty
 
             # Flatten the aggregated data into a list for the final report
-            final_report_data = []
-            serial_no = 1
 
-            for bull_station, zone_data in aggregated_data.items():
-                for zone, region_data in zone_data.items():
-                    for region, asc_data in region_data.items():
-                        for asc, products in asc_data.items():
-                            for product_name, total_qty in products.items():
-                                # Create a row for each aggregated product quantity
-                                row = {
-                                    'serial_no': serial_no,
-                                    'bull_station': bull_station,
-                                    'zone': zone,
-                                    'region': region,
-                                    'asc_name': asc,
-                                    'product_name': product_name,
-                                    'product_quantity': total_qty[0],
-                                    'returned_quantity': total_qty[1],
-                                    'replaced_quantity': total_qty[2],
-                                }
-                                final_report_data.append(row)
-                                serial_no += 1
+        for bull_station, zone_data in aggregated_data.items():
+            for zone, region_data in zone_data.items():
+                for region, asc_data in region_data.items():
+                    for asc, products in asc_data.items():
+                        for product_name, total_qty in products.items():
+                            # Create a row for each aggregated product quantity
+                            row = {
+                                'serial_no': serial_no,
+                                'bull_station': bull_station,
+                                'zone': zone,
+                                'region': region,
+                                'asc_name': asc,
+                                'product_name': product_name,
+                                'product_quantity': total_qty[0],
+                                'returned_quantity': total_qty[1],
+                                'replaced_quantity': total_qty[2],
+                            }
+                            final_report_data.append(row)
+                            serial_no += 1
 
-            return {
-                'data': final_report_data,
-                'from_date': self.from_date,
-                'to_date': self.to_date,
-                'remarks': self.remarks,
-            }
+        return {
+            'data': final_report_data,
+            'from_date': self.from_date,
+            'to_date': self.to_date,
+            'remarks': self.remarks,
+        }
 
     def preview_pdf_report(self, report_type='qweb-html'):
         report = self.env.ref('sales_requisition.action_damage_replacement_report')
