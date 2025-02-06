@@ -173,7 +173,7 @@ class RawMaterialAdjustmentLine(models.Model):
 
     raw_material_adjustment_id = fields.Many2one('raw.material.adjustment', string="Raw Material Adjustment")
     product_id = fields.Many2one('product.product', string="Product")
-    quantity = fields.Float(string="Adjusted Quantity")
+    quantity = fields.Float(string="Actual On hand Quantity")
     uom_id = fields.Many2one('uom.uom', related="product_id.uom_id", string="UoM")
     location_id = fields.Many2one('stock.location', string="Location", domain="[('usage', '=', 'internal')]")
     adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location",
