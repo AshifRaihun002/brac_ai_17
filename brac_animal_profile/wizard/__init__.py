@@ -3,3 +3,5 @@ from . import sent_back_wizard, stage_change_wizard, quarantine_report_wizard, b
 from . import breeding_animal_present_status_wizard
 from . import milk_production_production_xl
 from . import breeding_animal_status_excel
+from . import health_card_wizard
+from . import health_card_excel

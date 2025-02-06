@@ -76,4 +76,14 @@
         <field name="binding_model_id" ref="brac_animal_profile.model_herd_health_report_wizard"/>
         <field name="binding_type">report</field>
     </record>
+
+    <record id="health_card_xlxs_action" model="ir.actions.report">
+        <field name="name">Health Card Excel Report</field>
+        <field name="model">health.card.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">brac_animal_profile.health_card_report_xlsx</field>
+        <field name="report_file">brac_animal_profile.health_card_report_xlsx</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_health_card_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
 </odoo>
