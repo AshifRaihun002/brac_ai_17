@@ -34,9 +34,9 @@
             <field name="view_id" ref="breed_wise_report_view"/>
             <field name="target">new</field>
         </record>
-        <menuitem id="breed_wise_report_wizard"
-                  name="Breed wise report"
-                  action="action_breed_wise_report"
-                  parent="mrp.menu_mrp_reporting"/>
+<!--        <menuitem id="breed_wise_report_wizard"-->
+<!--                  name="Breed wise report"-->
+<!--                  action="action_breed_wise_report"-->
+<!--                  parent="mrp.menu_mrp_reporting"/>-->
     </data>
 </odoo>

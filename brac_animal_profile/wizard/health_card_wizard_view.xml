@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_health_card_report_wizard" model="ir.ui.view">
+        <field name="name">health.card.wizard.form</field>
+        <field name="model">health.card.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Health Card">
+                <group>
+                    <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                </group>
+                <footer>
+                    <button name="download_excel_action" type="object" string="Download Excel" class="btn-success"/>
+                    <button string="Cancel" class="btn-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_health_card_wizard" model="ir.actions.act_window">
+        <field name="name">Health Card</field>
+        <field name="res_model">health.card.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_health_card_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="health_card_wizard_menu"
+              name="Health Card"
+              action="brac_animal_profile.action_health_card_wizard"
+              parent="brac_animal_profile.root_brac_animal_reporting"/>
+</odoo>

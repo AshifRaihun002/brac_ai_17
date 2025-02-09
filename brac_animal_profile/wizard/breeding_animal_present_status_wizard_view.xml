@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="breeding_animal_present_status_report_wizard_view" model="ir.ui.view">
+        <field name="name">breeding.animal.status.wizard.view</field>
+        <field name="model">breeding.animal.status.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="breed_ids" widget="many2many_tags" options="{'no_create_edit': True, 'no_create':True}"/>
+                        <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="preview_pdf" string="Preview" type="object" class="btn-outline-success"/>
+<!--                    <button name="print_pdf" string="Download PDF" icon="fa-print" type="object" class="btn-outline-info"/>-->
+                    <button name="print_excel_breeding_status_animal_report" string="Download Excel Report" type="object" class="btn-success"/>
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_breeding_animal_present_status_wizard" model="ir.actions.act_window">
+        <field name="name">Present Status of Breeding Animal</field>
+        <field name="res_model">breeding.animal.status.wizard</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="breeding_animal_present_status_report_wizard_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="breeding_animal_present_status_report_wizard"
+              name="Present Status of Breeding Animal"
+              action="action_breeding_animal_present_status_wizard"
+              parent="brac_animal_profile.root_brac_animal_reporting"/> 
+</odoo>

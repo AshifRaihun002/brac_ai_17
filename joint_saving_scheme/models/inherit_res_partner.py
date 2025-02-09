@@ -4,7 +4,6 @@ from datetime import timedelta
 
 class JSSInheritAISP(models.Model):
     _inherit = 'res.partner'
-    _description = 'Artificial Insemination Service Provider (AISP)'
 
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', default=False)
     opening_jss_amount = fields.Float(string='Opening JSS Amount')
@@ -14,7 +13,8 @@ class JSSInheritAISP(models.Model):
     total_jss_amount = fields.Float(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
     jss_start_date = fields.Date(string='JSS Start Date')
     grand_total_jss = fields.Float(string='JSS Grand Total', compute='_compute_total_jss_amount', store=True)
-    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group('joint_saving_scheme.group_edit_jss'),compute='_compute_has_edit_permission')
+    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group(
+        'joint_saving_scheme.group_edit_jss'), compute='_compute_has_edit_permission')
 
     def _compute_has_edit_permission(self):
         for rec in self:
@@ -53,7 +53,8 @@ class JSSInheritAISP(models.Model):
             return total_years
         return 0
 
-    @api.depends('opening_jss_amount', 'sale_order_ids.state', 'sale_order_ids.brac_contribution_jss', 'sale_order_ids.aisp_contribution_jss', 'jss_interest')
+    @api.depends('opening_jss_amount', 'sale_order_ids.state', 'sale_order_ids.brac_contribution_jss',
+                 'sale_order_ids.aisp_contribution_jss', 'jss_interest')
     def _compute_total_jss_amount(self):
         sale_order = self.env['sale.order'].sudo()
         for record in self:

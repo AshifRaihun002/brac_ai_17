@@ -33,13 +33,13 @@ class MainStockReportXlsx(models.AbstractModel):
 
         worksheet = workbook.add_worksheet("Stock Report")
 
-        worksheet.merge_range(0, 0, 0, 4, company.name, company_header_format)
-        worksheet.merge_range(1, 0, 1, 4, f"{company.street}", company_address_format)
-        worksheet.merge_range(2, 0, 2, 4, "Stock Report", report_format)
+        worksheet.merge_range(0, 0, 0, 5, company.name, company_header_format)
+        worksheet.merge_range(1, 0, 1, 5, f"{company.street}", company_address_format)
+        worksheet.merge_range(2, 0, 2, 5, "Stock Report", report_format)
         worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
-        worksheet.write(3, 4, f"To: {docs[0].to_date}", bold_format)
+        worksheet.write(3, 5, f"To: {docs[0].to_date}", bold_format)
         headers = [
-            "Product Name", "Opening Quantity", "Total Incoming",
+            "Product Name", "UoM", "Opening Quantity", "Total Incoming",
             "Total Outgoing", "Closing Stock"
         ]
 
@@ -51,22 +51,24 @@ class MainStockReportXlsx(models.AbstractModel):
 
         for product in report_data['report_data']:
             worksheet.write(row, 0, product['name'], center_format)
-            worksheet.write(row, 1, product['opening_qty'], number_format)
-            worksheet.write(row, 2, product['total_incoming'], number_format)
-            worksheet.write(row, 3, product['total_outgoing'], number_format)
-            worksheet.write(row, 4, product['closing_qty'], number_format)
+            worksheet.write(row, 1, product['product_uom'], center_format)
+            worksheet.write(row, 2, product['opening_qty'], number_format)
+            worksheet.write(row, 3, product['total_incoming'], number_format)
+            worksheet.write(row, 4, product['total_outgoing'], number_format)
+            worksheet.write(row, 5, product['closing_qty'], number_format)
             row += 1
 
         worksheet.set_column(0, 0, 20)
-        worksheet.set_column(1, 4, 15)
+        worksheet.set_column(1, 5, 15)
 
         worksheet.write(row, 0, "Total", total_row_format)
-        worksheet.write(row, 1, sum([prod['opening_qty'] for prod in report_data['report_data']]),
+        worksheet.write(row, 1, "", total_row_format)
+        worksheet.write(row, 2, sum([prod['opening_qty'] for prod in report_data['report_data']]),
                         final_row_number_format)
-        worksheet.write(row, 2, sum([prod['total_incoming'] for prod in report_data['report_data']]),
+        worksheet.write(row, 3, sum([prod['total_incoming'] for prod in report_data['report_data']]),
                         final_row_number_format)
-        worksheet.write(row, 3,
+        worksheet.write(row, 4,
                         sum([prod['total_outgoing'] for prod in report_data['report_data']]),
                         final_row_number_format)
-        worksheet.write(row, 4, sum([prod['closing_qty'] for prod in report_data['report_data']]),
+        worksheet.write(row, 5, sum([prod['closing_qty'] for prod in report_data['report_data']]),
                         final_row_number_format)

@@ -286,7 +286,7 @@ class NCP(models.Model):
             'location_dest_id': destination_location.id,
             'picking_type_id': picking_type_id,
             'origin': self.name,
-            'scheduled_date': fields.Date.context_today(self),
+            'scheduled_date': self.accounting_date,
         }
 
     def _link_picking_to_ncp(self, picking):

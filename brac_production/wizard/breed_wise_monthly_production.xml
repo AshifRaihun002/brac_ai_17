@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="breed_wise_report_view" model="ir.ui.view">
+            <field name="name">Breed Wise Monthly Report</field>
+            <field name="model">breed.monthly.stock.report.wizard</field>
+            <field name="priority" eval="6"/>
+            <field name="arch" type="xml">
+                <form string="Breed Wise Monthly Report Wizard">
+                    <group>
+                        <field name="from_date" required="1"/>
+                        <field name="to_date" required="1"/>
+                        <field name="bull_station_id" widget="many2one_tags"
+                               options="{'no_create_edit': True, 'no_create':True}"/>
+                        <field name="product_ids" widget="many2many_tags" domain="[('is_eligible_jss', '=', True)]"
+                               options="{'no_create_edit': True, 'no_create':True}"/>
+                    </group>
+                    <footer>
+                        <button name="download_excel_action" string="Download Excel Report" type="object"
+                                class="btn-outline-success"/>
+                        <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+        <record id="action_breed_wise_monthly_report" model="ir.actions.act_window">
+            <field name="name">Breed Wise Monthly Production Report</field>
+            <field name="res_model">breed.monthly.stock.report.wizard</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="breed_wise_report_view"/>
+            <field name="target">new</field>
+        </record>
+        <menuitem id="breed_wise_monthly_report_wizard"
+                  name="Breed wise Monthly Production report"
+                  action="brac_production.action_breed_wise_monthly_report"
+                  parent="mrp.menu_mrp_reporting"
+                  sequence="125"
+        />
+    </data>
+</odoo>

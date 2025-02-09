@@ -9,4 +9,24 @@
         <field name="binding_model_id" ref="sales_requisition.model_supply_chain_stock_report_wizard"/>
         <field name="binding_type">report</field>
     </record>
+
+    <record id="evaporation_loss_report_xlxs_action" model="ir.actions.report">
+        <field name="name">Supply Chain Evaporation Loss Excel Report</field>
+        <field name="model">supply.chain.evaporation.loss.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">sales_requisition.supply_chain_evaporation_report_xlsx</field>
+        <field name="report_file">sales_requisition.supply_chain_evaporation_report_xlsx</field>
+        <field name="binding_model_id" ref="sales_requisition.model_supply_chain_evaporation_loss_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="vie_evaporation_loss_report_xlxs_action" model="ir.actions.report">
+        <field name="name">VIE Evaporation Loss Excel Report</field>
+        <field name="model">vie.evaporation.loss.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">sales_requisition.vie_evaporation_report_xlsx</field>
+        <field name="report_file">sales_requisition.vie_evaporation_report_xlsx</field>
+        <field name="binding_model_id" ref="sales_requisition.model_vie_evaporation_loss_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
 </odoo>

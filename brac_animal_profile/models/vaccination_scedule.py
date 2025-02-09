@@ -13,7 +13,12 @@ class VaccinationSchedule(models.Model):
     vaccination_due_date = fields.Date(string="Vaccination Expected Date", required=True, tracking=True)
     date = fields.Date(string="Vaccination Actual Date", required=True, tracking=True)
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True, tracking=True)
-    location_id = fields.Many2one('stock.location', string='Location')
+    bull_station_warehouse_id = fields.Many2one('stock.warehouse',
+                                                related='bull_station_id.warehouse_id',
+                                                string="Bull Station Warehouse")
+    location_id = fields.Many2one('stock.location', string='Location',
+                                  domain="[('usage', '=', 'internal'), ('warehouse_id', '=', bull_station_warehouse_id)]")
+    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location')
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True)
     animal_stage = fields.Selection(related='animal_id.state', string="Current Stage of the Animal", store=True)
     product_id = fields.Many2one('product.product', string="Vaccine Name", tracking=True)
@@ -31,7 +36,7 @@ class VaccinationSchedule(models.Model):
     doses = fields.Integer(string="Doses", default=1, tracking=True, help="Doses of the Medicine")
     stock_move_id = fields.Many2one('stock.move', string="Stock Move Reference")
     account_move_id = fields.Many2one('account.move', string="Account Move")
-    accounting_date = fields.Date(string="Accounting Date", tracking=True, default=fields.Date.context_today)
+    accounting_date = fields.Date(string="Accounting Date", tracking=True)
 
     @api.model
     def create(self, values):
@@ -69,28 +74,26 @@ class VaccinationSchedule(models.Model):
             'product_uom_qty': self.doses,
             'quantity': self.doses,
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_location_id.id,
             'vaccination_id': self.id
         })]
 
         picking_vals = {
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_location_id.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', self.animal_id.bull_station_id.warehouse_id.id)],
                 limit=1).id,
             'move_ids_without_package': move_lines,
             'origin': f"Vaccination Ref - {self.name}",
-            'scheduled_date': fields.Datetime.now()
+            'scheduled_date': self.accounting_date
         }
 
         picking = self.env['stock.picking'].sudo().create(picking_vals)
 
         picking.sudo().button_validate()
 
-        self._set_accounting_date(picking)
+        # self._set_accounting_date(picking)
 
         move = self.env['stock.move'].sudo().search([('vaccination_id', '=', self.id)], limit=1)
         self.stock_move_id = move.id
@@ -139,11 +142,11 @@ class VaccinationSchedule(models.Model):
             self.account_move_id = new_move.id
             new_move.action_post()
 
-    def _set_accounting_date(self, picking):
-        for move in picking.move_ids_wothout_package:
-            account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
-            if account_move:
-                account_move.sudo().write({'date': self.accounting_date})
+    # def _set_accounting_date(self, picking):
+    #     for move in picking.move_ids_wothout_package:
+    #         account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
+    #         if account_move:
+    #             account_move.sudo().write({'date': self.accounting_date})
 
     def button_confirm(self):
         for rec in self:
