@@ -14,7 +14,12 @@ class DewormingSchedule(models.Model):
     sequence = fields.Integer(string='Sequence', help="Used to order stages")
     date = fields.Date(string="Deworming Date", required=True, tracking=True)
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", required=True, tracking=True)
-    location_id = fields.Many2one('stock.location', string='Location')
+    bull_station_warehouse_id = fields.Many2one('stock.warehouse',
+                                                related='bull_station_id.warehouse_id',
+                                                string="Bull Station Warehouse")
+    location_id = fields.Many2one('stock.location', string='Location',
+                                  domain="[('usage', '=', 'internal'), ('warehouse_id', '=', bull_station_warehouse_id)]")
+    adjustment_location_id = fields.Many2one('stock.location', string='Adjustment Location')
     animal_id = fields.Many2one('animal.profile', string="Animal ID", required=True, tracking=True)
     animal_stage = fields.Selection(related='animal_id.state', string="Current Stage of the Animal", store=True)
     product_id = fields.Many2one('product.product', string="Medicine Name", tracking=True)
@@ -32,6 +37,7 @@ class DewormingSchedule(models.Model):
     doses = fields.Integer(string="Doses", default=1, tracking=True, help="Doses of the Medicine")
     stock_move_id = fields.Many2one('stock.move', string="Stock Move")
     account_move_id = fields.Many2one('account.move', string="Account Move")
+    accounting_date = fields.Date(string="Accounting Date", tracking=True)
 
     @api.model
     def create(self, values):
@@ -66,21 +72,19 @@ class DewormingSchedule(models.Model):
             'product_uom_qty': self.doses,
             'quantity': self.doses,
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_location_id.id,
             'deworming_id': self.id
         })]
 
         picking_vals = {
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.adjustment_location_id.id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', self.animal_id.bull_station_id.warehouse_id.id)],
                 limit=1).id,
             'move_ids_without_package': move_lines,
-            'origin': f"Vaccination Ref - {self.name}",
-            'scheduled_date': fields.Datetime.now()
+            'origin': f"Deworming Ref - {self.name}",
+            'scheduled_date': self.accounting_date
         }
 
         picking = self.env['stock.picking'].sudo().create(picking_vals)
@@ -110,7 +114,7 @@ class DewormingSchedule(models.Model):
             # Copy the account move to create a new journal entry
             new_move = account_move.copy({
                 "name": "/",
-                "date": fields.Date.context_today(self),
+                "date": self.accounting_date,
                 "ref": self.name,
                 "deworming_id": self.id,
             })
