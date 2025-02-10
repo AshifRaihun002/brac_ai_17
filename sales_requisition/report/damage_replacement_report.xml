@@ -29,7 +29,7 @@
                             }
                         </style>
                         <div class="page">
-                            <t t-set="line" t-value="o.action_fetch_data()"/>
+                            <t t-set="line" t-value="o.action_fetch_data() or {}"/>
                             <!-- <t t-set="no_of_months" t-value="line['months']"/>-->
 
                             <div class="row pb-3" style="margin-left: auto; margin-right: auto;">
@@ -92,55 +92,65 @@
                                             <th t-att-colspan="asc_name" class="text-center">Asc Name</th>
 
                                             <th rowspan="2" class="text-center" valign="middle">Product Name</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-wrap">Damage Quantity</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-wrap">Returned Quantity</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle" class="text-wrap">Replaced Quantity</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle"
+                                                class="text-wrap">Damage Quantity
+                                            </th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle"
+                                                class="text-wrap">Returned Quantity
+                                            </th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle"
+                                                class="text-wrap">Replaced Quantity
+                                            </th>
 
                                             <th rowspan="2" style="text-align: center;" valign="middle">Remarks</th>
                                         </tr>
                                     </thead>
 
                                     <tbody style="text-align: left;">
-                                        <t t-foreach="line['data']" t-as="damage_line">
-                                            <tr>
-                                                <td class="text-center">
-                                                    <t t-if="damage_line['serial_no']">
-                                                        <t t-esc="damage_line['serial_no']"/>
-                                                    </t>
-                                                </td>
+                                        <t t-if="line.get('data', [])">
+                                            <t t-foreach="line.get('data', [])" t-as="damage_line">
+                                                <tr>
+                                                    <td class="text-center">
+                                                        <t t-if="damage_line['serial_no']">
+                                                            <t t-esc="damage_line['serial_no']"/>
+                                                        </t>
+                                                    </td>
 
-                                                <td class="text-center">
-                                                    <t t-esc="damage_line['bull_station']"/>
-                                                </td>
-                                                <td class="text-center">
-                                                    <t t-esc="damage_line['zone']"/>
-                                                </td>
-                                                <td class="text-center">
-                                                    <t t-esc="damage_line['region']"/>
-                                                </td>
-                                                <td class="text-center">
-                                                    <t t-esc="damage_line['asc_name']"/>
-                                                </td>
-                                                <td class="text-center">
-                                                    <t t-esc="damage_line['product_name']"/>
-                                                </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line['bull_station']"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line['zone']"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line['region']"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line['asc_name']"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line['product_name']"/>
+                                                    </td>
 
-                                                <td class="text-center">
-                                                    <t t-esc="damage_line.get('product_quantity',  0)"/>
-                                                </td>
-                                                 <td class="text-center">
-                                                    <t t-esc="damage_line.get('returned_quantity', 0)"/>
-                                                </td>
-                                                 <td class="text-center">
-                                                    <t t-esc="damage_line.get('replaced_quantity', 0)"/>
-                                                </td>
-                                                <td class="text-center manual_signature">
-                                                    <t t-esc="line['remarks']"/>
-                                                </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line.get('product_quantity',  0)"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line.get('returned_quantity', 0)"/>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-esc="damage_line.get('replaced_quantity', 0)"/>
+                                                    </td>
+                                                    <td class="text-center manual_signature">
+                                                        <t t-esc="line['remarks']"/>
+                                                    </td>
 
-                                            </tr>
+                                                </tr>
+                                            </t>
                                         </t>
-
+                                        <t t-else="">
+                                            <h5 class="text-center text-muted">No Damage Replacement Records are Found!</h5>
+                                        </t>
                                     </tbody>
                                 </table>
                             </div>

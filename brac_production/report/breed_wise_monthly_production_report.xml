@@ -158,5 +158,15 @@
             <field name="binding_model_id" ref="brac_production.model_breed_wise_production_report_wizard"/>
             <field name="binding_type">report</field>
         </record>
+
+        <record id="action_breed_monthly_excel_xlxs" model="ir.actions.report">
+            <field name="name">Breed Wise Monthly Production Excel Report</field>
+            <field name="model">breed.monthly.stock.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">brac_production.breed_monthly_production_xlsx</field>
+            <field name="report_file">brac_production.breed_monthly_production_xlsx</field>
+            <field name="binding_model_id" ref="brac_production.model_breed_monthly_stock_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
     </data>
 </odoo>

@@ -25,7 +25,7 @@ class SemenAdjustment(models.Model):
                                                 string="Semen Adjustment Lines")
     approval_history_line_ids = fields.One2many('ncp.approval.history', 'semen_adjustment_id',
                                                 string="Approval History")
-    accounting_date = fields.Date(string="Accounting Date", tracking=True, default=fields.Date.context_today)
+    accounting_date = fields.Date(string="Accounting Date", tracking=True)
 
     @api.constrains('from_date', 'to_date')
     def _check_date_range(self):
@@ -84,7 +84,7 @@ class SemenAdjustment(models.Model):
                     [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
                     limit=1).id,
                 'origin': self.name,
-                'scheduled_date': fields.Date.context_today(self),
+                'scheduled_date': self.accounting_date,
             }
 
             picking = self.env['stock.picking'].sudo().create(picking_vals)
@@ -185,7 +185,7 @@ class SemenAdjustmentLine(models.Model):
     uom_id = fields.Many2one('uom.uom', related="product_id.uom_id", string="UoM")
     lot_id = fields.Many2one('stock.lot', string='Lot', domain="[('product_id', '=', product_id)]",
                              help='Lot of the straw you want to select for NCP')
-    quantity = fields.Integer(string="Adjusted Quantity", required=True)
+    quantity = fields.Integer(string="Actual On hand Quantity", required=True)
     user_id = fields.Many2one('res.users', string="User", default=lambda self: self.env.user)
     on_hand_qty = fields.Float(string="On Hand Quantity", compute="_compute_on_hand_qty", store=True)
     adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location",
