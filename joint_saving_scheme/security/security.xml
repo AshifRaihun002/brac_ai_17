@@ -3,7 +3,7 @@
     <data>
         <record id="group_edit_jss" model="res.groups">
             <field name="category_id" ref="base.module_category_sales_sales"/>
-            <field name="name">Can Edit JSS</field>
+            <field name="name">Can Edit JSS and Invoice</field>
         </record>
     </data>
 </odoo>
