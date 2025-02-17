@@ -185,6 +185,8 @@
         <field name="arch" type="xml">
             <field name="name" position="after">
                 <field name="bull_station_id"/>
+                <field name="animal_domain_ids" column_invisible="1"/>
+                <field name="animal_id"/>
             </field>
 
             <field name="activity_ids" position="attributes">
