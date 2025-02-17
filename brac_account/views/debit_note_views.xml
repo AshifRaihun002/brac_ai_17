@@ -7,7 +7,7 @@
                 <header>
                     <field name="is_send" invisible="1"/>
                     <field name="is_receive" invisible="1"/>
-                    <button name="confirm" type="object" string="confirm" class="oe_highlight" invisible="state in ('confirmed', 'sent', 'received','cancel')" confirm="Are you sure to confirm the note?"/>
+                    <button name="confirm" type="object" string="Confirm" class="oe_highlight" invisible="state in ('confirmed', 'sent', 'received','cancel')" confirm="Are you sure to confirm the note?"/>
                     <button name="send_debit_note" type="object" string="Send" class="oe_highlight" invisible="state in ('draft', 'cancel', 'sent', 'received') or not is_send" confirm="Are you sure to send the note?"/>
                     <button name="receive_debit_note" type="object" string="Receive"
                             class="oe_highlight"
@@ -26,7 +26,8 @@
                     <group>
                         <group>
                             <field name="note_type" widget="selection_badge" readonly="state in ('sent', 'received', 'cancel')"/>
-                            <field name="date" readonly="state in ('sent', 'received', 'cancel')" required="1"/>
+                            <field name="date" readonly="state in ('sent', 'received', 'cancel')" required="is_send" invisible="is_receive"/>
+                            <field name="received_date" readonly="state in ('sent', 'received', 'cancel')" required="is_receive" invisible="is_send"/>
                             <field name="from_ho_account_id" invisible="note_type == 'inter_company'" readonly="state in ('sent', 'received', 'cancel')" required="1" options="{'no_create': True, 'no_edit':True}"/>
                             <field name="from_ho_account_id" invisible="note_type == 'inter_cost_center'" string="HO Account" readonly="state in ('sent', 'received', 'cancel')" required="1"/>
                             <field name="to_ho_account_id" invisible="note_type == 'inter_company'" readonly="state in ('sent', 'received', 'cancel')" required="1" options="{'no_create': True, 'no_edit':True}"/>
@@ -37,6 +38,8 @@
                                    options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}" readonly="state in ('sent', 'received', 'cancel')"/>
                             <field name="from_analytic_account_id" invisible="note_type == 'inter_company'" required="1"
                                    options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}" readonly="state in ('sent', 'received', 'cancel')"/>
+                            <field name="from_warehouse_id" invisible="1"/>
+                            <field name="to_warehouse_id" invisible="1"/>
                             <field name="from_analytic_account_id" invisible="note_type == 'inter_cost_center'" string="Cost Center" required="1"
                                    options="{'no_create': True, 'no_edit':True, 'no_create_edit': True}" readonly="state in ('sent', 'received', 'cancel')"/>
                             <field name="to_analytic_account_id" invisible="note_type == 'inter_company'" required="1"
