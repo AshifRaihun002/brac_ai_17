@@ -1,63 +1,45 @@
 from odoo import api, models, fields
 from datetime import datetime, time
 
+
 class StrawUseReport(models.Model):
     _name = 'straw.use.report.wizard'
     from_date = fields.Date(string='From Date', required=True, default=fields.Date.today)
     to_date = fields.Date(string='To Date', required=True, default=fields.Date.today)
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
 
-
     def action_fetch_data(self):
-        date_from = datetime.combine(self.from_date, time.min)
-        date_to = datetime.combine(self.to_date, time.max)
-
-        # Search for manufacturing orders in the given date range
-        manufacturing_order_ids = self.env['mrp.production'].search([
-            ('date_finished', '>=', date_from),  # Replace `date_finish` with `date_planned_finished`
-            ('date_finished', '<=', date_to),
-            ('state', '=', 'done'),
-            # ('move_finished_ids.product_id.is_straw', '=', True)
-        ])
-
-
-        # Initialize report data
         report_data = []
+        date_from = datetime.combine(self.from_date, datetime.min.time())
+        date_to = datetime.combine(self.to_date, datetime.max.time())
 
+        lab_location = self.bull_station_id.warehouse_id.lab_location_id
+        products = self.env['product.product'].sudo().search([('is_straw', '=', True)])
 
-        # Iterate through the quality checks and collect relevant information
-        for record in manufacturing_order_ids.move_raw_ids:
-            # if record.product_id.is_straw == True:
+        for product in products:
+            move_line = self.env['stock.move.line'].sudo()
 
-            if record.product_id.is_straw:
+            consumption_moves = move_line.search(
+                [('product_id', '=', product.id), ('date', '>=', date_from), ('date', '<=', date_to),
+                 ('location_id', '=', lab_location.id), ('state', '=', 'done'),
+                 ('location_dest_id.usage', '=', 'production')])
 
-                to_consume = record.product_uom_qty
-                qty = record.quantity
-                uom = record.product_uom.name
-                if manufacturing_order_ids[0]:
-                      date_ended = manufacturing_order_ids[0].date_finished.date().strftime('%Y-%m-%d')
-                else:
-                      date_ended = None
-                report_row = {
-                    'to_consume':  to_consume,
-                    'quantity':  qty,
-                    'product_uom': uom,
-                    'date_ended':  date_ended,
-                    'product_id': record.product_id.name,
-                }
-                report_data.append(report_row)
+            consumption_qty = sum(consumption_moves.mapped('quantity'))
 
-        return report_data
+            report_dict = {
+                'product_id': product.id,
+                'product_name': product.display_name,
+                'consumption_qty': consumption_qty
+            }
 
+            report_data.append(report_dict)
 
-    def preview_straw_use_report(self, report_type: str = "qweb-html"):
-        report = self.env.ref("brac_production.action_straw_use")
-        report.sudo().write({"report_type": report_type})
-        return report.report_action(self)
+        return {'report_data': report_data}
 
-
-    def print_straw_user_report(self):
-        report = self.env.ref("brac_production.action_straw_use")
-        report.sudo().write({"report_type": "qweb-pdf"})
-        return report.report_action(self)
-        # return report.report_action(self)
+    def download_excel_action(self):
+        report = self.env.ref("brac_production.straw_use_report_xlxs_action")
+        data = self.action_fetch_data()
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
