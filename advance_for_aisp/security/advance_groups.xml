@@ -46,12 +46,19 @@
             <field name="implied_ids" eval="[(4, ref('advance_for_aisp.group_advance_only_view'))]"/>
             <field name="comment">the user will have the access to see all the advance records</field>
         </record>
+        <record id="group_advance_admin" model="res.groups">
+            <field name="name">Advance Admin</field>
+            <field name="category_id" ref="module_category_advance"/>
+            <field name="implied_ids" eval="[(4, ref('advance_for_aisp.group_advance_only_view'))]"/>
+            <field name="comment">the user will have the access to see and edit the advance records</field>
+        </record>
 
         <record id="group_advance_report" model="res.groups">
             <field name="name">See Advance Report</field>
             <field name="category_id" ref="aisp_profile.module_category_sales_report"/>
             <field name="comment">the user will have the access to see the advance report</field>
         </record>
+
 
     </data>
 </odoo>

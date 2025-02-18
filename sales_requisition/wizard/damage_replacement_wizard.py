@@ -38,8 +38,7 @@ class DamageReplacementReportWizard(models.TransientModel):
         # Define search domain based on the selected filters
         domain = [
             ('date', '>=', self.from_date),
-            ('date', '<=', self.to_date),
-            ('damage_type', 'in', ['damage_replacement_asc', 'damage_replacement_aisp']),  # Only 'asc' and 'aisp' types
+            ('date', '<=', self.to_date),  # Only 'asc' and 'aisp' types
             ('state', '=', 'approved'),  # Only approved replacements
         ]
         if self.product_ids:
@@ -68,17 +67,23 @@ class DamageReplacementReportWizard(models.TransientModel):
         serial_no = 1
         for request in damage_replacements:
 
-            bull_station_name = request.bull_station_for_returning.name if request.bull_station_for_returning else 'N/A'
+            if self.damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent'):
+                bull_station_name = request.bull_station_id.name if request.bull_station_id else 'N/A'
+            else:
+                bull_station_name = request.bull_station_for_returning.name if request.bull_station_for_returning else 'N/A'
             zone_name = request.asc_id.zone_id.name if request.asc_id.zone_id else 'N/A'
             region_name = request.asc_id.region_id.name if request.asc_id.region_id else 'N/A'
             asc_name = request.asc_id.name if request.asc_id else 'N/A'
-
+            aisp_name = request.aisp_id.name if request.aisp_id else 'N/A'
+            da_name = request.delivery_agent_id.name if request.delivery_agent_id else 'N/A'
             # Store bull station details for later use
             if bull_station_name not in bull_station_details:
                 bull_station_details[bull_station_name] = {
                     'zone': zone_name,
                     'region': region_name,
                     'asc_name': asc_name,
+                    'aisp_name': aisp_name,
+                    'da_name': da_name
                 }
 
             # Aggregate the replaced products and quantities
@@ -110,6 +115,9 @@ class DamageReplacementReportWizard(models.TransientModel):
                                 'zone': zone,
                                 'region': region,
                                 'asc_name': asc,
+                                'aisp_name': bull_station_details[bull_station].get('aisp_name', 'N/A'),
+                                'da_name': bull_station_details[bull_station].get('da_name', 'N/A'),
+
                                 'product_name': product_name,
                                 'product_quantity': total_qty[0],
                                 'returned_quantity': total_qty[1],
@@ -122,6 +130,7 @@ class DamageReplacementReportWizard(models.TransientModel):
             'data': final_report_data,
             'from_date': self.from_date,
             'to_date': self.to_date,
+            'type': self.damage_type,
             'remarks': self.remarks,
         }
 

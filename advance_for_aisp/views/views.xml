@@ -46,6 +46,7 @@
                             <group>
                                 <field name="name"/>
                                 <field name="company_id" readonly="1"/>
+                                <field name="is_admin" readonly="1" invisible="1"/>
                                 <field name="date_of_advance" readonly="state in ('approved', 'cancel')"/>
                                 <field name="advance_received" readonly="state in ('approved', 'cancel')"/>
                                 <field name="adjusted_amount"/>
