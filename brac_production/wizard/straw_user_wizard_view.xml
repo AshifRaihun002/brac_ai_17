@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data>
-
-        <!-- Form View for the Straw Loss Report Wizard -->
         <record id="straw_use_report_view" model="ir.ui.view">
             <field name="name">Straw Use Report Wizard</field>
             <field name="model">straw.use.report.wizard</field>
@@ -11,16 +9,17 @@
                     <group>
                         <field name="from_date" required="1"/>
                         <field name="to_date" required="1"/>
+                        <field name="bull_station_id" required="1"/>
                     </group>
                     <footer>
-                        <button name="preview_straw_use_report" string="Preview Pdf-Report" type="object" class="btn-outline-warning"/>
-                        <button name="print_straw_user_report" string="Print Pdf-Report" type="object" class="btn-outline-info"/>
+                        <button name="download_excel_action" string="Download Report" type="object"
+                                class="btn-outline-success"/>
+                        <button string="Cancel" class="btn-outline-danger" special="cancel"/>
                     </footer>
                 </form>
             </field>
         </record>
 
-        <!-- Action to open the wizard -->
         <record id="action_straw_use_report" model="ir.actions.act_window">
             <field name="name">Straw Use Report Wizard</field>
             <field name="res_model">straw.use.report.wizard</field>
@@ -30,10 +29,10 @@
             <field name="target">new</field>
         </record>
 
-        <!-- Menu item to access the wizard -->
         <menuitem id="straw_use_report_wizard_menu"
                   name="Straw Use Report"
                   action="action_straw_use_report"
-                  parent="mrp.menu_mrp_reporting"/>
+                  parent="mrp.menu_mrp_reporting"
+                  groups="brac_production.group_straw_use_report"/>
     </data>
 </odoo>

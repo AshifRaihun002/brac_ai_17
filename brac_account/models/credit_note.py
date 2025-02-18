@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class CreditNote(models.Model):
@@ -10,7 +11,8 @@ class CreditNote(models.Model):
     name = fields.Char(string="Reference", required=True, copy=False, readonly=True, default='New')
     note_type = fields.Selection([('inter_company', 'Inter-Company'), ('inter_cost_center', 'Inter-Cost-Center')],
                                  string="Type", required=True, default='inter_company')
-    date = fields.Date(string="Date")
+    date = fields.Date(string="Sending Date")
+    received_date = fields.Date(string="Received Date")
     line_ids = fields.One2many('credit.note.line', 'credit_note_id', string="Credit Lines")
     total_cost = fields.Float(string='Total Amount', compute='_compute_total_cost')
     from_analytic_account_id = fields.Many2one('account.analytic.account', string='From Cost Center')
@@ -28,9 +30,32 @@ class CreditNote(models.Model):
     from_ho_account_id = fields.Many2one('account.account', string='From C/A')
     to_ho_account_id = fields.Many2one('account.account', string='To C/A')
     move_id = fields.Many2one('account.move', string='Journal Entry')
+    from_warehouse_id = fields.Many2one('stock.warehouse', string='From Warehouse',
+                                        compute='_compute_from_warehouse_id', store=True)
+    to_warehouse_id = fields.Many2one('stock.warehouse', string='To Warehouse',
+                                      compute='_compute_to_warehouse_id', store=True)
+
+    @api.depends('from_analytic_account_id')
+    def _compute_from_warehouse_id(self):
+        for rec in self:
+            warehouse = self.env['stock.warehouse'].sudo().search(
+                [('analytic_account_id', '=', rec.from_analytic_account_id.id)],
+                limit=1)
+            rec.from_warehouse_id = warehouse if warehouse else False
+
+    @api.depends('to_analytic_account_id')
+    def _compute_to_warehouse_id(self):
+        for rec in self:
+            warehouse = self.env['stock.warehouse'].sudo().search(
+                [('analytic_account_id', '=', rec.to_analytic_account_id.id)],
+                limit=1)
+            rec.to_warehouse_id = warehouse if warehouse else False
 
     def send_credit_note(self):
         for rec in self:
+            if rec.from_warehouse_id and rec.from_warehouse_id.id not in self.env.user.allowed_warehouse_ids:
+                raise UserError(_("You do not have access to send from this warehouse."))
+
             if rec.state == 'confirmed' and rec.is_send:
                 lines = []
                 for line in rec.line_ids:
@@ -39,17 +64,17 @@ class CreditNote(models.Model):
                         'account_id': line.account_id.id,
                         'journal_id': rec.journal_id.id,
                         'date': rec.date,
-                        'debit': line.cost,
-                        'credit': 0,
+                        'debit': 0,
+                        'credit': line.cost,
                         'analytic_distribution': {rec.from_analytic_account_id.id: 100}
                     })]
 
                 credit = {
                     'name': rec.name,
                     'account_id': rec.from_ho_account_id.id,
-                    'date': fields.Datetime.now(),
-                    'debit': 0,
-                    'credit': rec.total_cost,
+                    'date': rec.date,
+                    'debit': rec.total_cost,
+                    'credit': 0,
                     'analytic_distribution': {rec.from_analytic_account_id.id: 100}
                 }
 
@@ -59,7 +84,7 @@ class CreditNote(models.Model):
                     'narration': rec.name,
                     'ref': rec.name,
                     'journal_id': rec.journal_id.id,
-                    'date': fields.Date.context_today(self),
+                    'date': rec.date,
                     'line_ids': lines
                 })
 
@@ -93,6 +118,9 @@ class CreditNote(models.Model):
 
     def receive_credit_note(self):
         for rec in self:
+            if rec.to_warehouse_id and rec.to_warehouse_id.id not in self.env.user.allowed_warehouse_ids:
+                raise UserError(_("You do not have access to receive at this warehouse."))
+
             if rec.state == 'confirmed' and rec.is_receive:
                 lines = []
                 for line in rec.line_ids:
@@ -100,9 +128,9 @@ class CreditNote(models.Model):
                         'name': rec.name,
                         'account_id': line.account_id.id,
                         'journal_id': rec.journal_id.id,
-                        'date': rec.date,
-                        'debit': line.cost,
-                        'credit': 0,
+                        'date': rec.received_date,
+                        'debit': 0,
+                        'credit': line.cost,
                         'analytic_distribution': {rec.to_analytic_account_id.id: 100}
                     })]
 
@@ -110,9 +138,9 @@ class CreditNote(models.Model):
                 debit = {
                     'name': rec.name,
                     'account_id': rec.to_ho_account_id.id,
-                    'date': fields.Datetime.now(),
-                    'debit': 0,
-                    'credit': rec.total_cost,
+                    'date': rec.received_date,
+                    'debit': rec.total_cost,
+                    'credit': 0,
                     'analytic_distribution': {rec.to_analytic_account_id.id: 100}
                 }
 
@@ -122,7 +150,7 @@ class CreditNote(models.Model):
                     'narration': rec.name,
                     'ref': rec.name,
                     'journal_id': rec.journal_id.id,
-                    'date': fields.Date.context_today(self),
+                    'date': rec.received_date,
                     'line_ids': lines
                 })
                 move.action_post()

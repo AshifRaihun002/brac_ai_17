@@ -345,5 +345,25 @@
             <field name="name">LN2 Consumption</field>
             <field name="category_id" ref="sales_requisition.module_category_consumption"/>
         </record>
+
+        <record id="group_breed_wise_sc_semen_stock_report" model="res.groups">
+            <field name="name">Breed wise Supply Chain Stock Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
+
+        <record id="group_bull_wise_sc_semen_stock_report" model="res.groups">
+            <field name="name">Bull wise Supply Chain Stock Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
+
+        <record id="group_evaporation_loss_sc_report" model="res.groups">
+            <field name="name">Supply Chain Evaporation Loss Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
+
+        <record id="group_evaporation_loss_vie_report" model="res.groups">
+            <field name="name">VIE Evaporation Loss Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
     </data>
 </odoo>

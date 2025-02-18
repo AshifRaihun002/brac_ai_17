@@ -31,11 +31,11 @@
                                 <field name="to_bullstation" readonly="state in ('done', 'cancel')" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                             </group>
                             <group>
-                                <field name="from_warehouse" readonly="1" force_save="1" options="{'no_open': True, 'no_create': True}"/>
+                                <field name="from_warehouse" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                                 <field name="from_location" readonly="state in ('done', 'cancel')" force_save="1"
                                        options="{'no_open': True, 'no_create': True}"
                                        domain="[('warehouse_id','=',from_warehouse), ('usage','=', 'internal')]"/>
-                                <field name="to_warehouse" readonly="1" force_save="1" options="{'no_open': True, 'no_create': True}"/>
+                                <field name="to_warehouse" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                                 <field name="to_location" readonly="state in ('done', 'cancel')" force_save="1"
                                        options="{'no_open': True, 'no_create': True}"
                                        domain="[('warehouse_id','=',to_warehouse), ('usage','=', 'internal')]"/>

@@ -36,6 +36,7 @@
                   name="Breed wise Monthly Production report"
                   action="brac_production.action_breed_wise_monthly_report"
                   parent="mrp.menu_mrp_reporting"
+                  groups="brac_production.group_breed_wise_monthly_production_report"
                   sequence="125"
         />
     </data>

@@ -35,5 +35,6 @@
               name="Breed wise Lab Semen Stock Report"
               action="brac_production.action_lab_stock_report_wizard"
               parent="stock.menu_warehouse_report"
+              groups="brac_production.group_breed_wise_lab_semen_stock_report"
               sequence="120"/>
 </odoo>

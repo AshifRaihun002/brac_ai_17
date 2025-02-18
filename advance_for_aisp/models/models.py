@@ -57,17 +57,13 @@ class AdvanceManagement(models.Model):
     returned_amount = fields.Float(string="Returned Amount", compute='_compute_returned_amount', store=True)
     invoice_count = fields.Integer(string="Invoice Count", compute='_compute_invoice_count')
     note = fields.Char(string="Remarks/Notes")
+    is_admin = fields.Boolean(string='Is Admin', default=lambda self: self.env.user.has_group(
+        'advance_for_aisp.group_advance_admin'), compute='_compute_has_edit_permission')
 
-    # approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
-    #                                     domain="[('config_id.approval_type', '=', 'aisp_advance')]",
-    #                                     readonly=True, default=lambda self: self.env['approval.line'].search([
-    #         ('config_id.approval_type', '=', 'aisp_advance')
-    #     ], order='sequence', limit=1).id,
-    #                                     help="Current approval stage.")
-    # is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
-    #                              help="Indicates if the approval process is fully approved.")
-    # approval_history_line_ids = fields.One2many('advance.approval.history', 'advance_id',
-    #                                             string="Approval History")
+    def _compute_has_edit_permission(self):
+        for rec in self:
+            rec.is_admin = self.env.user.has_group('advance_for_aisp.group_advance_admin')
+
 
     def _compute_invoice_count(self):
         for rec in self:
@@ -108,7 +104,11 @@ class AdvanceManagement(models.Model):
             rec.remaining_amount = rec.advance_received - rec.adjusted_amount - rec.returned_amount
 
     def confirm(self):
+        this_day = fields.datetime.today()
         for advance in self:
+            if not advance.is_admin:
+                if this_day.month > advance.date_of_advance.month or this_day.year > advance.date_of_advance.year:
+                    raise ValidationError('You are not allowed for backdated entry')
             if advance.state == 'draft':
                 advance.action_post_journal()
                 advance.state = 'approved'

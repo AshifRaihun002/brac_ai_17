@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="report_animal_calf">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="brac_animal_profile.brac_animal_calf_external_layout">
+                    <div class="page">
+                        <div class="col-12 text-center mb-3" style="font-weight: bold !important;">
+                            <h2 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                Calf Report
+                            </h2>
+                        </div>
+
+                        <div class="row mb3">
+                            <div class="col-12 text-center">
+                                <h4 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
+                                    Bull Station:
+                                    <span t-field="o.bull_station_id"/>
+                                </h4>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                Bull Station ID:
+                                <span t-field="o.bs_animal_id"/>
+                                <br/>
+                                System ID:
+                                <span t-field="o.name"/>
+                                <br/>
+                                Breed:
+                                <span t-field="o.breed_id"/>
+                                <br/>
+                                Genotype / Blood Percentage:
+                                <span t-field="o.blood_percentage_id"/>
+                                <br/>
+                                Sex:
+                                <span t-field="o.gender"/>
+                                <br/>
+                                Date of Birth:
+                                <span t-field="o.date_of_birth"/>
+                                <br/>
+                                Age (In Years):
+                                <span t-field="o.age"/>
+                                <br/>
+                            </div>
+
+                            <div class="col-6 text-end">
+                                Dam:
+                                <span t-field="o.dam_id"/>
+                                <br/>
+                                Dam Breed:
+                                <span t-field="o.dam_breed_id"/>
+                                <br/>
+                                Dam Genotype:
+                                <span t-field="o.dam_blood_percentage_id"/>
+                                <br/>
+                                Sire:
+                                <span t-field="o.sire_id"/>
+                                <br/>
+                                Sire Breed:
+                                <span t-field="o.sire_breed_id"/>
+                                <br/>
+                                Sire Genotype:
+                                <span t-field="o.sire_blood_percentage_id"/>
+                                <br/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <table class="table table-bordered" style="width: 100%; border: 1px solid black;">
+                                    <thead class="text-center" style="color: black; border: 1px solid black;">
+                                        <tr style="border: 1px solid black;">
+                                            <th>Date</th>
+                                            <th>Body Weight (KG)</th>
+                                            <th>Stage</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody class="text-center" style="border: 1px solid black;">
+                                        <t t-foreach="o.body_weight_line_ids" t-as="line">
+                                            <tr style="border: 1px solid black;">
+                                                <td>
+                                                    <t t-esc="line.date"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="line.body_weight"/>
+                                                </td>
+                                                <td>
+                                                    <t t-esc="line.stage"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="brac_animal_calf_external_layout">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+
+        <t t-if="not company">
+            <!-- Multicompany -->
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+
+        <t t-call="brac_animal_profile.brac_animal_calf_external_layout_standard">
+            <t t-out="0"/>
+        </t>
+
+    </template>
+
+    <template id="brac_animal_calf_external_layout_standard">
+        <div t-attf-class="header o_company_#{company.id}_layout" t-att-style="report_header_style">
+            <div class="row pt-2">
+                <div class="col-8">
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 150px;"
+                         alt="Logo"/>
+                </div>
+            </div>
+        </div>
+
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout {{  'o_report_layout_background' if company.layout_background in ['Geometric', 'Custom']  else  '' }}"
+             t-attf-style="background-image: url({{ 'data:image/png;base64,%s' % company.layout_background_image.decode('utf-8') if company.layout_background_image and company.layout_background == 'Custom' else '/base/static/img/bg_background_template.jpg' if company.layout_background == 'Geometric' else ''}});"
+             t-att-data-oe-model="o and o._name" t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <div class="pt-2">
+                <!-- This div ensures that the address is not cropped by the header. -->
+                <t t-call="web.address_layout"/>
+            </div>
+            <t t-out="0"/>
+        </div>
+
+        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
+        <div class="row" style="font-size: 9pt;">
+            <div class="col-6">
+                <strong>Printing Date &amp; Time:</strong>
+                <t t-esc="(datetime.datetime.now()+relativedelta(hours=6)).strftime('%d-%m-%Y %H:%M:%S')"/>
+            </div>
+        </div>
+        </div>
+    </template>
+
+    <record id="action_brac_calf_report" model="ir.actions.report">
+        <field name="name">Calf Report</field>
+        <field name="model">animal.profile</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_animal_profile.report_animal_calf</field>
+        <field name="report_file">brac_animal_profile.report_animal_calf</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_animal_profile"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

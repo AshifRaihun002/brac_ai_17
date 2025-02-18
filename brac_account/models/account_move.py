@@ -26,12 +26,26 @@ class AccountMoveLine(models.Model):
                 "company_id": line.company_id.id,
             })
             if arguments not in cache:
-                cache[arguments] = self.env['account.analytic.distribution.model']._get_distribution(arguments)
+                if line.move_id.move_type == 'in_invoice' and line.move_id.bill_bull_station_id and line.move_id.bill_bull_station_id.analytic_account_id:
+                    cache[arguments] = {str(line.move_id.bill_bull_station_id.analytic_account_id.id): 100}
+                elif line.move_id.move_type == 'entry' and line.payment_id and line.payment_id.bull_station_id and line.payment_id.bull_station_id.analytic_account_id:
+                    cache[arguments] = {str(line.payment_id.bull_station_id.analytic_account_id.id): 100}
+                else:
+                    cache[arguments] = self.env['account.analytic.distribution.model']._get_distribution(arguments)
             line.analytic_distribution = cache[arguments] or line.analytic_distribution
 
 
 class AccountMove(models.Model):
     _inherit = 'account.move'
+
+    bill_bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+
+    def action_register_payment(self):
+        result = super().action_register_payment()
+
+        result['context']['default_bull_station_id'] = self.bill_bull_station_id.id if self.bill_bull_station_id else False
+
+        return result
 
     # @api.model
     # def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
