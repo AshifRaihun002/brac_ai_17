@@ -46,5 +46,13 @@
             <field name="perm_unlink" eval="0"/>
             <field name="groups" eval="[(4, ref('employee_iou.group_iou_manager'))]"/>
         </record>
+
+        <record id="iou_analytic_account_wise_rule" model="ir.rule">
+            <field name="name">IOU Analytic Account Wise Rule</field>
+            <field name="model_id" ref="employee_iou.model_employee_iou_management"/>
+            <field name="domain_force">['|', ('warehouse_id', 'in', warehouse_ids), ('warehouse_id', '=', False)]
+            </field>
+            <field eval="True" name="global"/>
+        </record>
     </data>
 </odoo>

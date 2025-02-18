@@ -40,9 +40,10 @@
     </record>
 
     <menuitem id="menu_semen_stock_report_wizard"
-              name="Semen Stock Report"
+              name="Bull wise Supply Chain Semen Stock Report"
               action="sales_requisition.action_semen_stock_report_wizard"
               parent="stock.menu_warehouse_report"
+              groups="sales_requisition.group_bull_wise_sc_semen_stock_report"
               sequence="100"/>
 
 </odoo>

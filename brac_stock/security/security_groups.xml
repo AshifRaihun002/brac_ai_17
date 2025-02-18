@@ -61,5 +61,8 @@
         <field name="groups_id" eval="[(6,0,[ref('brac_stock.group_inventory_configuration')])]"/>
     </record>
 
-
+    <record id="module_category_brac_reporting" model="ir.module.category">
+        <field name="name">Reporting</field>
+        <field name="description">Helps you handle your reporting access.</field>
+    </record>
 </odoo>
