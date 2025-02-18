@@ -34,5 +34,6 @@
               name="Breed wise Supply Chain Stock Report"
               action="sales_requisition.action_supply_chain_stock_report_wizard"
               parent="stock.menu_warehouse_report"
+              groups="sales_requisition.group_breed_wise_sc_semen_stock_report"
               sequence="120"/>
 </odoo>

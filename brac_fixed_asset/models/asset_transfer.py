@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class AssetTransfer(models.Model):
@@ -24,10 +25,17 @@ class AssetTransfer(models.Model):
     to_analytic_account_id = fields.Many2one('account.analytic.account', string='To Cost Center')
     book_value = fields.Float(string='Book Value')
     debit_note_id = fields.Many2one('debit.note', string='Debit Note')
+    credit_note_id = fields.Many2one('credit.note', string='Credit Note')
     from_user_id = fields.Many2one('hr.employee', string='From User')
     to_user_id = fields.Many2one('hr.employee', string='To User')
     from_department_id = fields.Many2one('hr.department', string='From Department')
     to_department_id = fields.Many2one('hr.department', string='To Department')
+    fixed_asset_account_id = fields.Many2one('account.account', string='Fixed Asset Account',
+                                             domain="[('account_type', 'in', ('asset_fixed', 'asset_non_current', 'asset_current'))]")
+    depreciation_account_id = fields.Many2one('account.account', string='Depreciation Account',
+                                             domain="[('account_type', 'in', ('asset_fixed', 'asset_non_current', 'asset_current'))]")
+    from_ho_account_id = fields.Many2one('account.account', string='From C/A')
+    to_ho_account_id = fields.Many2one('account.account', string='To C/A')
 
     @api.onchange('asset_id')
     def onchange_asset_id(self):
@@ -37,6 +45,8 @@ class AssetTransfer(models.Model):
                 rec.from_department_id = rec.asset_id.department_id
                 rec.from_user_id = rec.asset_id.asset_user_id
                 rec.book_value = rec.asset_id.book_value
+                rec.fixed_asset_account_id = rec.asset_id.account_asset_id
+                rec.depreciation_account_id = rec.asset_id.account_depreciation_id
 
     @api.model
     def create(self, vals):
@@ -79,35 +89,65 @@ class AssetTransfer(models.Model):
             'type': 'ir.actions.act_window',
             'res_id': picking.id,
         }
-        # Add additional logic as needed (e.g., update asset location)
 
     def create_debit_note(self):
-        debit_note = self.env['debit.note'].create(
-            {
-                'note_type': 'inter_cost_center',
-                'date': self.transfer_date,
-                # 'from_ho_account_id': False,
-                # 'to_ho_account_id': False,
-                'from_analytic_account_id': self.from_analytic_account_id.id,
-                'to_analytic_account_id': self.to_analytic_account_id.id,
-                'line_ids': [(0, 0, {
-                    'product_id': self.product_id.id,
-                    'account_id': self.asset_id.account_asset_id.id,
-                    'cost': self.book_value,
-                })]
-            }
-        )
+        for rec in self:
+            if not all([
+                rec.from_ho_account_id, rec.to_ho_account_id,
+                rec.from_analytic_account_id, rec.to_analytic_account_id,
+                rec.depreciation_account_id, rec.fixed_asset_account_id
+            ]):
+                raise UserError(_('Please select all the required fields!'))
 
-        self.debit_note_id = self.debit_note_id.id
+            original_value = rec.asset_id.original_value
+            depreciated_value = original_value - rec.asset_id.book_value
 
-        return {
-            'name': _('Debit Note'),
-            'view_type': 'form',
-            'view_mode': 'form',
-            'res_model': 'debit.note',
-            'type': 'ir.actions.act_window',
-            'res_id': debit_note.id,
-        }
+            debit_note = rec.prepare_debit_note(
+                rec.from_ho_account_id, rec.to_ho_account_id,
+                rec.from_analytic_account_id, rec.to_analytic_account_id,
+                rec.depreciation_account_id, depreciated_value, rec.transfer_date
+            )
+
+            credit_note = rec.prepare_credit_note(
+                rec.from_ho_account_id, rec.to_ho_account_id,
+                rec.from_analytic_account_id, rec.to_analytic_account_id,
+                rec.fixed_asset_account_id, original_value, rec.transfer_date
+            )
+
+            rec.debit_note_id = debit_note.id
+            rec.credit_note_id = credit_note.id
+
+    def prepare_debit_note(self, from_ho_account_id, to_ho_account_id, from_analytic_account_id, to_analytic_account_id,
+                           depreciation_account_id, depreciated_value, transfer_date):
+        return self.env['debit.note'].sudo().create({
+            'note_type': 'inter_cost_center',
+            'date': transfer_date,
+            'from_ho_account_id': from_ho_account_id.id,
+            'to_ho_account_id': to_ho_account_id.id,
+            'from_analytic_account_id': from_analytic_account_id.id,
+            'to_analytic_account_id': to_analytic_account_id.id,
+            'line_ids': [(0, 0, {
+                'product_id': self.product_id.id,
+                'account_id': depreciation_account_id.id,
+                'cost': depreciated_value,
+            })]
+        })
+
+    def prepare_credit_note(self, from_ho_account_id, to_ho_account_id, from_analytic_account_id,
+                            to_analytic_account_id, fixed_asset_account_id, original_value, transfer_date):
+        return self.env['credit.note'].sudo().create({
+            'note_type': 'inter_cost_center',
+            'date': transfer_date,
+            'from_ho_account_id': from_ho_account_id.id,
+            'to_ho_account_id': to_ho_account_id.id,
+            'from_analytic_account_id': from_analytic_account_id.id,
+            'to_analytic_account_id': to_analytic_account_id.id,
+            'line_ids': [(0, 0, {
+                'product_id': self.product_id.id,
+                'account_id': fixed_asset_account_id.id,
+                'cost': original_value,
+            })]
+        })
 
     def action_close(self):
         for rec in self:

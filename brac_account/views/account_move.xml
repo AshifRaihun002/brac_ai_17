@@ -18,6 +18,10 @@
             <xpath expr="//button[@name='button_cancel']" position="attributes">
                 <attribute name="groups">brac_account.group_accounting_cancel_reverse_access</attribute>
             </xpath>
+
+            <xpath expr="//sheet/group[1]/group[2]/field[@name='currency_id']" position="after">
+                <field name="bill_bull_station_id" readonly="1" force_save="1" invisible="move_type != 'in_invoice'"/>
+            </xpath>
         </field>
     </record>
 </odoo>

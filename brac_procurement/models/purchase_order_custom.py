@@ -115,6 +115,23 @@ class PurchaseOrder(models.Model):
     #     default=lambda self: self.env.company.currency_id, tracking=True
     # )
     # foreign_currency_id = fields.Many2one('res.currency', string='Foreign Currency', tracking=True)
+    payment_status = fields.Selection([('unpaid', 'Unpaid'), ('partially_paid', 'Partially Paid'), ('paid', 'Paid')],
+                                     string='Payment Status', compute='_compute_payment_status', store=False)
+
+    @api.depends('invoice_ids.state','invoice_ids.amount_residual', 'invoice_ids.amount_residual', 'amount_total')
+    def _compute_payment_status(self):
+        for order in self:
+            invoices = order.invoice_ids.filtered(lambda inv: inv.state not in ['draft', 'cancel'])
+            total_paid = sum(invoices.mapped('amount_total')) - sum(invoices.mapped('amount_residual'))
+            total_due = order.amount_total
+
+            if total_paid == 0:
+                order.payment_status = 'unpaid'
+            elif total_paid >= total_due:
+                order.payment_status = 'paid'
+            else:
+                order.payment_status = 'partially_paid'
+
 
     @api.onchange('approval_config_id')
     def onchange_approval_config_id(self):

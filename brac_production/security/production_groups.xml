@@ -20,5 +20,25 @@
             <field name="name">Processing Unit</field>
             <field name="category_id" ref="brac_production.module_category_brac_production"/>
         </record>
+
+        <record id="group_breed_wise_lab_semen_stock_report" model="res.groups">
+            <field name="name">Breed wise Lab Stock Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
+
+        <record id="group_bull_wise_lab_semen_stock_report" model="res.groups">
+            <field name="name">Bull wise Lab Stock Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
+
+        <record id="group_breed_wise_monthly_production_report" model="res.groups">
+            <field name="name">Breed wise Monthly Production Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
+
+        <record id="group_straw_use_report" model="res.groups">
+            <field name="name">Straw Use Report</field>
+            <field name="category_id" ref="brac_stock.module_category_brac_reporting"/>
+        </record>
     </data>
 </odoo>
