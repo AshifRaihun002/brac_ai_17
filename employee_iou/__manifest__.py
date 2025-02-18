@@ -1,12 +1,12 @@
 {
     'name': 'Employee IOU Management',
-    'version': '17.0.1.0',
+    'version': '17.0.1.1',
     'category': 'Human Resources',
     'sequence': 1,
     'summary': 'Manage Employee IOU',
     'description': """Module for Employee Loan Management.""",
     'author': 'Your Name',
-    'depends': ['base', 'hr', 'mail', 'analytic', 'account','brac_employee'],
+    'depends': ['base', 'hr', 'mail', 'analytic', 'account','brac_employee', 'brac_account'],
     'data': [
         'security/iou_management_security.xml',
         'security/ir.model.access.csv',
