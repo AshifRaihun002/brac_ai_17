@@ -90,6 +90,15 @@ class EmployeeIouManagement(models.Model):
     is_user_approver = fields.Boolean(compute='_compute_is_user_approver')
     remaining_amount = fields.Float(compute='_compute_remaining_amount', store=True)
     return_day = fields.Integer(string='Return Day', default=7)
+    warehouse_id = fields.Many2one('stock.warehouse', string='Warehouse', compute='_compute_warehouse_id', store=True)
+
+    @api.depends('analytic_account_id')
+    def _compute_warehouse_id(self):
+        for rec in self:
+            warehouse = self.env['stock.warehouse'].search([('analytic_account_id', '=', rec.analytic_account_id.id)],
+                                                           limit=1)
+            rec.warehouse_id = warehouse if warehouse else False
+
 
     def action_manager_approve(self):
         for rec in self:

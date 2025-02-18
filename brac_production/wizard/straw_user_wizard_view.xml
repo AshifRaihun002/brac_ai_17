@@ -32,6 +32,7 @@
         <menuitem id="straw_use_report_wizard_menu"
                   name="Straw Use Report"
                   action="action_straw_use_report"
-                  parent="mrp.menu_mrp_reporting"/>
+                  parent="mrp.menu_mrp_reporting"
+                  groups="brac_production.group_straw_use_report"/>
     </data>
 </odoo>
