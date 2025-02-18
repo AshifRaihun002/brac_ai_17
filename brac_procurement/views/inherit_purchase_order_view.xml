@@ -118,6 +118,7 @@
                     <field name="delivery_days" style="width: 3rem;"/>
                     <field name="period_type" class="oe_inline"/>
                 </div>
+                <field name="payment_status"/>
             </xpath>
 
             <xpath expr="//field[@name='fiscal_position_id']" position="after">
@@ -337,6 +338,18 @@
 <!--                    <attribute name="icon">fa-truck-custom</attribute>-->
                 </xpath>
             </field>
+    </record>
+
+    <record id="view_purchase_order_tree_payment_status_inherit" model="ir.ui.view">
+        <field name="name">purchase.order.tree.inherit.payment.status</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='invoice_status']" position="after">
+                <field name="payment_status" widget="badge" decoration-success="payment_status == 'paid'"
+                decoration-info="payment_status == 'partially_paid'" decoration-danger="payment_status == 'unpaid'"/>
+            </xpath>
+        </field>
     </record>
 
 
