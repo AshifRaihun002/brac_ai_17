@@ -8,6 +8,14 @@ class PurchaseOrder(models.Model):
 
     analytic_account_id = fields.Many2one('account.analytic.account', related='bull_station_id.analytic_account_id')
 
+    def _prepare_invoice(self):
+        invoice_vals = super()._prepare_invoice()
+        if self.bull_station_id:
+            invoice_vals.update({
+                'bill_bull_station_id': self.bull_station_id.id,
+            })
+        return invoice_vals
+
 
 class PurchaseOrderLine(models.Model):
     _inherit = 'purchase.order.line'

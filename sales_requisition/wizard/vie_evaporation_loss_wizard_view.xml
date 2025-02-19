@@ -31,8 +31,9 @@
 
 
     <menuitem id="menu_vie_evaporation_loss_report"
-                  name="Evaporation Loss Report (VIE)"
-                  parent="sales_requisition.root_evaporation_loss_report_menu"
-                  sequence="10"
-                  action="action_evaporation_loss_vie_report_wizard"/>
+              name="Evaporation Loss Report (VIE)"
+              parent="sales_requisition.root_evaporation_loss_report_menu"
+              sequence="10"
+              action="action_evaporation_loss_vie_report_wizard"
+              groups="sales_requisition.group_evaporation_loss_vie_report"/>
 </odoo>

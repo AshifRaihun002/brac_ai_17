@@ -14,7 +14,7 @@
                 </sheet>
                 <footer>
                     <button name="download_excel_action" string="Download Report" type="object"
-                            class="btn-outline-success" />
+                            class="btn-outline-success"/>
                     <button string="Cancel" class="btn-outline-danger" special="cancel"/>
                 </footer>
             </form>
@@ -30,15 +30,16 @@
     </record>
 
     <menuitem id="root_evaporation_loss_report_menu"
-                  name="Evaporation Loss Reports"
-                  parent="sales_requisition.menu_distribution"
-                  sequence="60"/>
+              name="Evaporation Loss Reports"
+              parent="sales_requisition.menu_distribution"
+              sequence="60"/>
 
     <menuitem id="menu_sc_evaporation_loss_report"
-                  name="Evaporation Loss Report (Supply Chain)"
-                  parent="sales_requisition.root_evaporation_loss_report_menu"
-                  sequence="10"
-                  action="action_evaporation_loss_sc_report_wizard"/>
+              name="Evaporation Loss Report (Supply Chain)"
+              parent="sales_requisition.root_evaporation_loss_report_menu"
+              sequence="10"
+              action="action_evaporation_loss_sc_report_wizard"
+              groups="sales_requisition.group_evaporation_loss_sc_report"/>
 
     <menuitem id="menu_evaporation_loss_report"
               name="Evaporation Loss Report (ASC)"
