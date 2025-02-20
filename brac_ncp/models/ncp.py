@@ -35,7 +35,7 @@ class NCP(models.Model):
     approval_history_line_ids = fields.One2many('ncp.approval.history', 'ncp_id', string="Approval History")
     is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
-    accounting_date = fields.Date(string="Accounting Date", tracking=True, default=fields.Date.context_today)
+    accounting_date = fields.Date(string="Accounting Date", tracking=True)
 
     @api.onchange('approval_subtype')
     def onchange_approval_subtype(self):
@@ -106,7 +106,6 @@ class NCP(models.Model):
         self.ensure_one()
         current_stage = self.approval_stage_id
 
-        # Find the previous stage
         previous_stage = self.env['approval.line'].search([
             ('config_id.approval_type', '=', 'ncp'),
             ('config_id.ncp_approval_subtype', '=', self.approval_subtype),
@@ -116,7 +115,6 @@ class NCP(models.Model):
         if not previous_stage:
             raise UserError(_("This is the first stage, you cannot send it back further."))
 
-        # Check if the user is allowed to send back to the previous stage
         if previous_stage and self.env.user in current_stage.user_ids:
             self._log_approval_history(current_stage, previous_stage, notes=notes)
             self.approval_stage_id = previous_stage.id
@@ -224,33 +222,29 @@ class NCP(models.Model):
             raise UserError(_("Please select a destination location!"))
 
         for line in self.ncp_line_ids:
-            self._validate_line(line)
+            # self._validate_line(line)
             picking = self._create_adjustment_picking(line, source_location, destination_location)
+            picking.sudo().action_assign()
             picking.sudo().button_validate()
 
             self._link_picking_to_ncp(picking)
-            self._update_journal_entries(picking)
+            # self._update_journal_entries(picking)
 
         self.is_adjusted = True
 
     def _get_destination_location(self):
         return self.adjustment_location_id
 
-    def _validate_line(self, line):
-        if self.ncp_type == 'frozen_straw' and not line.lot_id:
-            raise UserError(_("Please select a lot for straw products!"))
+    # def _validate_line(self, line):
+    #     if self.ncp_type == 'frozen_straw' and not line.lot_id:
+    #         raise UserError(_("Please select a lot for straw products!"))
 
     def _create_adjustment_picking(self, line, source_location, destination_location):
         warehouse = source_location.warehouse_id
         picking_type_id = self._get_picking_type_id(warehouse)
 
-        if self.ncp_type == 'frozen_straw':
-            move_line_data = self._prepare_frozen_straw_move_line(line, source_location, destination_location)
-            picking_vals = self._prepare_picking_vals(move_line_data, source_location, destination_location,
-                                                      picking_type_id)
-        else:
-            move_data = self._prepare_others_move(line, source_location, destination_location)
-            picking_vals = self._prepare_picking_vals(move_data, source_location, destination_location, picking_type_id)
+        move_data = self._prepare_others_move(line, source_location, destination_location)
+        picking_vals = self._prepare_picking_vals(move_data, source_location, destination_location, picking_type_id)
 
         return self.env['stock.picking'].sudo().create(picking_vals)
 
@@ -258,21 +252,21 @@ class NCP(models.Model):
         return self.env['stock.picking.type'].sudo().search(
             [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)], limit=1).id
 
-    def _prepare_frozen_straw_move_line(self, line, source_location, destination_location):
-        return [(0, 0, {
-            'product_id': line.product_id.id,
-            'location_id': source_location.id,
-            'location_dest_id': destination_location.id,
-            'quantity': line.quantity,
-            'lot_id': line.lot_id.id,
-        })]
+    # def _prepare_frozen_straw_move_line(self, line, source_location, destination_location):
+    #     return [(0, 0, {
+    #         'product_id': line.product_id.id,
+    #         'location_id': source_location.id,
+    #         'location_dest_id': destination_location.id,
+    #         'product_uom_qty': line.quantity,
+    #         'quantity': line.quantity,
+    #         # 'lot_id': line.lot_id.id,
+    #     })]
 
     def _prepare_others_move(self, line, source_location, destination_location):
         return [(0, 0, {
             'name': line.product_id.name,
             'product_id': line.product_id.id,
             'product_uom_qty': line.quantity,
-            'quantity': line.quantity,
             'location_id': source_location.id,
             'location_dest_id': destination_location.id,
             'ncp_id': self.id
@@ -280,13 +274,14 @@ class NCP(models.Model):
 
     def _prepare_picking_vals(self, move_data, source_location, destination_location, picking_type_id):
         return {
-            'move_ids_without_package': move_data if self.ncp_type == 'others' else [],
-            'move_line_ids': move_data if self.ncp_type == 'frozen_straw' else [],
+            'move_ids_without_package': move_data if move_data else [],
+            # 'move_line_ids': move_data if self.ncp_type == 'frozen_straw' else [],
             'location_id': source_location.id,
             'location_dest_id': destination_location.id,
             'picking_type_id': picking_type_id,
             'origin': self.name,
             'scheduled_date': self.accounting_date,
+            'ncp_id': self.id,
         }
 
     def _link_picking_to_ncp(self, picking):
@@ -297,11 +292,11 @@ class NCP(models.Model):
         for move_line in move_lines:
             move_line.is_ncp_move = True
 
-    def _update_journal_entries(self, picking):
-        for move in picking.move_ids_without_package:
-            account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
-            if account_move:
-                account_move.write({'date': self.accounting_date})
+    # def _update_journal_entries(self, picking):
+    #     for move in picking.move_ids_without_package:
+    #         account_move = self.env['account.move'].sudo().search([('stock_move_id', '=', move.id)], limit=1)
+    #         if account_move:
+    #             account_move.write({'date': self.accounting_date})
 
     def action_view_ncp_picking(self):
         self.ensure_one()
