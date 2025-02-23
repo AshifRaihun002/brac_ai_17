@@ -7,7 +7,7 @@ class AdvanceToThirdParty(models.Model):
     _name = 'advance.third.party'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Advance To Third Party'
-    _order = 'name desc'
+    _order = 'id desc'
 
     name = fields.Char(string="Ref", readonly=True, default='New', required=True, copy=False)
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", tracking=True)
@@ -30,6 +30,8 @@ class AdvanceToThirdParty(models.Model):
     adjustment_start_date = fields.Date(string="Adjustment Start Date", help="Adjustment Start Date of the Advance",
                                         tracking=True)
     lease_land_id = fields.Many2one('lease.land', string="Lease Land", tracking=True)
+    land_quantity = fields.Float(related='lease_land_id.amount_of_land', string="Land Quantity", store=True)
+    leasing_period = fields.Float(related='lease_land_id.leasing_period', string="Leasing Period", store=True)
     payment_schedule_id = fields.Many2one('payment.schedule.line', string='Payment Schedule Reference', tracking=True)
     adjustment_line_ids = fields.One2many('adjustment.line', 'advance_id', string="Adjustment Lines")
 

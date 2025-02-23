@@ -69,6 +69,7 @@
                             <field name="total_month_remaining"/>
                             <field name="adjustment_start_date"/>
                             <field name="lease_land_id" readonly="1"/>
+                            <field name="land_quantity" readonly="1"/>
                             <field name="payment_schedule_id" readonly="1"/>
                         </group>
 
@@ -123,6 +124,7 @@
             <tree>
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
+                <field name="partner_id"/>
                 <field name="date"/>
                 <field name="total_month"/>
                 <field name="total_amount"/>
@@ -133,6 +135,8 @@
                 <field name="total_month_remaining"/>
                 <field name="adjustment_start_date"/>
                 <field name="lease_land_id"/>
+                <field name="land_quantity"/>
+                <field name="leasing_period"/>
             </tree>
         </field>
     </record>

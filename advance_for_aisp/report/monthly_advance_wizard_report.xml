@@ -104,11 +104,13 @@
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Name of AISP
                                             </th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">AISP ID
+                                            </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Opening
                                                 Balance
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Deposit</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Sale</th>
+                                            <th rowspan="2" style="text-align: center;" valign="middle">Adjustment</th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Closing Amount
                                             </th>
 
@@ -132,6 +134,9 @@
                                                 </td>
                                                 <td class="text-center">
                                                     <t t-esc="adv_line['aisp']"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-esc="adv_line['aisp_id']"/>
                                                 </td>
                                                 <td class="text-break">
                                                     <t t-esc="adv_line['opening_balance']"/>
