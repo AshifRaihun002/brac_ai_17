@@ -80,6 +80,7 @@ class AdvanceWizard(models.TransientModel):
             region_name = advance.asc_id.region_id.name if advance.asc_id.region_id else 'No Region'
             asc_name = advance.asc_id.name
             aisp_name = advance.aisp_id.name
+            brac_aisp_id = advance.aisp_id.aisp_id
             if zone_name not in advance_data:
                 advance_data[zone_name] = {}
 
@@ -96,6 +97,7 @@ class AdvanceWizard(models.TransientModel):
                     [('date_of_advance', '<', self.from_date), ('aisp_id', '=', advance.aisp_id.id)]).mapped(
                     'remaining_amount'))
             advance_data[zone_name][region_name][asc_name][aisp_name]['opening_balance'] = opening_balance
+            advance_data[zone_name][region_name][asc_name][aisp_name]['brac_aisp_id'] = brac_aisp_id
             if 'deposit' not in advance_data[zone_name][region_name][asc_name][aisp_name]:
                 advance_data[zone_name][region_name][asc_name][aisp_name]['deposit'] = 0
             advance_data[zone_name][region_name][asc_name][aisp_name]['deposit'] += advance.advance_received
@@ -117,6 +119,7 @@ class AdvanceWizard(models.TransientModel):
                             'region': region,
                             'asc': asc,
                             'aisp': aisp,
+                            'aisp_id': aisp_data.get('brac_aisp_id', ''),
                             'opening_balance': aisp_data.get('opening_balance', 0),
                             'deposit': aisp_data.get('deposit', 0),
                             'sale': aisp_data.get('sale', 0),
