@@ -1,6 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.tools import frozendict, format_date, float_compare, Query
-
+from odoo.exceptions import UserError
 
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
@@ -46,6 +46,11 @@ class AccountMove(models.Model):
         result['context']['default_bull_station_id'] = self.bill_bull_station_id.id if self.bill_bull_station_id else False
 
         return result
+    def js_remove_outstanding_partial(self,partial_id):
+        if not self.env.user.has_group('brac_account.group_accounting_unreconcile_access'):
+            raise UserError(_('You are not allowed to undo reconciliation.'))
+        result = super().js_remove_outstanding_partial(partial_id)
+        return result
 
     # @api.model
     # def fields_view_get(self, view_id=None, view_type='form', toolbar=False, submenu=False):
@@ -55,3 +60,4 @@ class AccountMove(models.Model):
     #     if view_type == 'form' and not self.move_type == 'entry':  # Example condition
     #         res['arch'] = res['arch'].replace('create="true"', 'create="false"')
     #     return res
+

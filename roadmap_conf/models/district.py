@@ -16,6 +16,7 @@ class RoadmapDist(models.Model):
 class District(models.Model):
     _name = 'misl.district'
     _description = 'District configuration in roadmap_conf'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
     name = fields.Char(required=True)
     region_id = fields.Many2one('misl.region', string='Region', required=True)

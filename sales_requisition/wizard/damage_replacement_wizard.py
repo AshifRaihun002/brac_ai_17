@@ -16,6 +16,19 @@ class DamageReplacementReportWizard(models.TransientModel):
          ('damage_replacement_asc', 'Area Sales Center'),
          ('damage_replacement_aisp', 'AISP')], string='Damage Type', default='damage_replacement_supply_chain',
         required=True)
+
+    def _get_report_base_filename(self):
+        damage_type_names = {
+            'damage_replacement_supply_chain': 'Damage Replacement Supply Chain',
+            'damage_replacement_delivery_agent': 'Damage Replacement Delivery Agent',
+            'damage_replacement_asc': 'Damage Replacement Asc',
+            'damage_replacement_aisp': 'Damage Replacement Aisp',
+        }
+        # Get the readable name for damage type or default to "General"
+        damage_type_label = damage_type_names.get(self.damage_type, 'General')
+
+        return f"{damage_type_label} Excel Report"
+
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Centers')
     bull_station_ids = fields.Many2many('bull.station', string='Bull Stations')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
@@ -132,12 +145,19 @@ class DamageReplacementReportWizard(models.TransientModel):
             'to_date': self.to_date,
             'type': self.damage_type,
             'remarks': self.remarks,
+            'damage_type': self.damage_type
+
         }
 
     def preview_pdf_report(self, report_type='qweb-html'):
         report = self.env.ref('sales_requisition.action_damage_replacement_report')
         report.sudo().write({"report_type": report_type})
         return report.report_action(self)
+
+        # elif self.damage_type == 'damage_replacement_delivery_agent':
+        #     report = self.env.ref('sales_requisition.action_damage_replacement_da_report')
+        #     report.sudo().write({"report_type": report_type})
+        #     return report.report_action(self)
 
     def print_pdf_report(self):
         report = self.env.ref('sales_requisition.action_damage_replacement_report')

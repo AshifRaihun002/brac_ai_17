@@ -15,6 +15,7 @@ class RoadmapThana(models.Model):
 
 class District(models.Model):
     _name = 'misl.thana'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Thana or Upazila configuration in roadmap_conf'
 
     name = fields.Char(required=True, string='Upazila')
