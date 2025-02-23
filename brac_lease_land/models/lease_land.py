@@ -19,7 +19,7 @@ class LeaseLand(models.Model):
     plot = fields.Char(string="Plot", tracking=True, help="Plot of the Land")
     leasing_from = fields.Date(string="Leasing From", tracking=True, help="Leasing From Date", required=True)
     leasing_to = fields.Date(string="Leasing To", tracking=True, help="Leasing To Date", required=True)
-    leasing_period = fields.Float(string="Leasing Period (In Years)", compute="_compute_leasing_period")
+    leasing_period = fields.Float(string="Leasing Period (In Years)", compute="_compute_leasing_period", store=True)
     total_price = fields.Float(string="Total Price", tracking=True, help="Total Price of the Land")
     advance_amount = fields.Float(string="Advance Amount", tracking=True, help="Advance Amount of the Land")
     advance_period = fields.Float(string="Advance Period (In Years)", tracking=True, help="Advance Period of the Land")
