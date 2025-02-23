@@ -14,10 +14,20 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
 
     start_date = fields.Date(string="Start Date", required=True)
     end_date = fields.Date(string="End Date", required=True)
+    partner_ids = fields.Many2many('res.partner', string="Supplier")
 
     def prepare_po_supplier_materials_received_query_data(self):
         """This method return `PO and Supplier Materials Received Information` listdict values based on raw query."""
         self.ensure_one()
+
+        # Convert partner_ids to a tuple
+        partner_ids = tuple(self.partner_ids.ids) if self.partner_ids else ()
+        if len(partner_ids) == 1:
+            partner_ids = f" AND po.partner_id = ({partner_ids[0]})"  # Convert single value to string '(1)'
+        elif len(partner_ids)==0:
+            partner_ids = f""
+        else:
+            partner_ids = f" AND po.partner_id = {str(partner_ids)}"  # Convert to string '(1,2,3)'
 
         # Define the SQL query with placeholders for filters
         sql_query = f"""
@@ -58,8 +68,9 @@ class PoAndSupplierMaterialsReceivedInfo(models.TransientModel):
                     AND sp.state NOT IN ('cancel') -- Exclude cancelled pickings
                     AND sp.state = 'done' -- Only include completed pickings
                     AND po.date_order BETWEEN %s AND %s
+                    {partner_ids}
                 GROUP BY 
-                    po.id, po.name, po.date_order, pol.id, pol.product_id, pp.default_code, pt.name, 
+                    po.id, po.name, po.date_order, po.partner_id, pol.id, pol.product_id, pp.default_code, pt.name, 
                     pol.product_qty, pol.price_unit, sm.id, sm.picking_id, sp.name, sp.scheduled_date, 
                     sp.state, sml.id -- Include scheduled_date and stock_move_line_id in GROUP BY
             )
