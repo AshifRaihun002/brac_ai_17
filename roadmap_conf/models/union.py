@@ -15,6 +15,7 @@ class RoadmapUnion(models.Model):
 
 class Union(models.Model):
     _name = 'misl.union'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Union'
 
     name = fields.Char(required=True, string='Union')

@@ -149,7 +149,9 @@
                                             </t>
                                         </t>
                                         <t t-else="">
-                                            <h5 class="text-center text-muted">No Damage Replacement Records are Found!</h5>
+                                            <h5 class="text-center text-muted">No Damage Replacement Records are
+                                                Found!
+                                            </h5>
                                         </t>
                                     </tbody>
                                 </table>
@@ -295,13 +297,15 @@
         </record>
 
         <record id="damage_replacement_report_xl_action" model="ir.actions.report">
-            <field name="name">Damage Replacement Report Excel-Report</field>
+            <field name="name">Damage Replacement Excel Report</field>
+            <!--            <field name="print_report_name">'Damage Replacement - %s Report'  % (object.damage_type or '')</field>-->
             <field name="model">damage.replacement.report.wizard</field>
             <field name="report_type">xlsx</field>
             <field name="report_name">sales_requisition.damage_replacement_report_xlxs</field>
             <field name="report_file">sales_requisition.damage_replacement_report_xlxs</field>
             <field name="binding_model_id" ref="sales_requisition.model_damage_replacement_report_wizard"/>
             <field name="binding_type">report</field>
+            <field name="print_report_name">'%s' % (object.damage_type or 'General')</field>
         </record>
 
     </data>

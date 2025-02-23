@@ -68,6 +68,7 @@ class ThanaInherit(models.Model):
 class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
     _description = 'brac area_sales_center'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
     code = fields.Char(string='ASC Code', required=True)
     name = fields.Char(string='ASC Name', required=True)
