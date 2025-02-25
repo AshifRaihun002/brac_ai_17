@@ -57,8 +57,8 @@ class InheritAnimalProfile(models.Model):
 class AnimalRoadmapHistory(models.Model):
     _name = 'animal.roadmap.history'
 
-    animal_id = fields.Many2one('animal.profile', string='Animal')
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
+    animal_id = fields.Many2one('animal.profile', string='Animal', tracking=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', tracking=True)
     start_date = fields.Date(string='Roadmap Start Date', default=fields.Date.today())
     end_date = fields.Date(string='Roadmap End Date')
 
@@ -68,19 +68,19 @@ class RoadmapConf(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Roadmap configuration for brac Ai'
 
-    name = fields.Char(string='Name', required=True)
+    name = fields.Char(string='Name', required=True, tracking=True)
     code = fields.Char(string='Roadmap Code', required=True, copy=False, readonly=True, index=True, default='New',
-                       store=True)
+                       store=True, tracking=True)
 
-    zone_id = fields.Many2one('misl.zone', string='Zone')
-    region_ids = fields.One2many('misl.region', 'roadmap_id', domain="""[('zone_id','=',zone_id)]""", string='Regions')
-    district_ids = fields.One2many('misl.district', 'roadmap_id', string='Districts')
+    zone_id = fields.Many2one('misl.zone', string='Zone', tracking=True)
+    region_ids = fields.One2many('misl.region', 'roadmap_id', domain="""[('zone_id','=',zone_id)]""", string='Regions', tracking=True)
+    district_ids = fields.One2many('misl.district', 'roadmap_id', string='Districts', tracking=True)
     # division_ids = fields.One2many('misl.division', 'roadmap_id', string='Division')
 
-    zsm_id = fields.Many2one('hr.employee', string='ZSM', related='zone_id.zsm_id', store=True)
+    zsm_id = fields.Many2one('hr.employee', string='ZSM', related='zone_id.zsm_id', store=True, tracking=True)
 
     # bull_information_ids = fields.One2many('animal.profile', 'roadmap_id', string='Bull Information')
-    total_semen_straw = fields.Integer(string='Total Semen Straw', compute='_compute_total_semen_straw', store=True)
+    total_semen_straw = fields.Integer(string='Total Semen Straw', compute='_compute_total_semen_straw', store=True, tracking=True)
     animal_profile_ids = fields.One2many('animal.profile', 'roadmap_id', string='Animal Profiles', tracking=True)
 
     @api.model

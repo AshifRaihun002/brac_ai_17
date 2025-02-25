@@ -4,7 +4,7 @@ from odoo import models, fields, api
 class RoadmapDist(models.Model):
     _inherit = 'misl.roadmap'
 
-    district_ids = fields.One2many('misl.district', 'roadmap_id', string='districts')
+    district_ids = fields.One2many('misl.district', 'roadmap_id', string='districts', tracking=True)
     district_count = fields.Integer('Number of District', compute='_compute_district_count')
 
     @api.depends('district_ids')
@@ -18,11 +18,11 @@ class District(models.Model):
     _description = 'District configuration in roadmap_conf'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
-    name = fields.Char(required=True)
-    region_id = fields.Many2one('misl.region', string='Region', required=True)
-    rsm_id = fields.Many2one('hr.employee', related='region_id.rsm_id', string='RSM')
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
-    zone_id = fields.Many2one('misl.zone', string='Zone')
+    name = fields.Char(required=True, tracking=True)
+    region_id = fields.Many2one('misl.region', string='Region', required=True, tracking=True)
+    rsm_id = fields.Many2one('hr.employee', related='region_id.rsm_id', string='RSM', tracking=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', tracking=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone', tracking=True)
     zsm_id = fields.Many2one('hr.employee', related='zone_id.zsm_id', string='ZSM', store=True)
     # division_id = fields.Many2one('misl.division', string='Division')
     roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
