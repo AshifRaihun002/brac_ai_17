@@ -33,11 +33,11 @@ class MainStockReportXlsx(models.AbstractModel):
 
         worksheet = workbook.add_worksheet("Stock Report")
 
-        worksheet.merge_range(0, 0, 0, 5, company.name, company_header_format)
-        worksheet.merge_range(1, 0, 1, 5, f"{company.street}", company_address_format)
-        worksheet.merge_range(2, 0, 2, 5, "Stock Report", report_format)
+        worksheet.merge_range(0, 0, 0, 6, company.name, company_header_format)
+        worksheet.merge_range(1, 0, 1, 6, f"{company.street}", company_address_format)
+        worksheet.merge_range(2, 0, 2, 6, "Stock Report", report_format)
         worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
-        worksheet.write(3, 5, f"To: {docs[0].to_date}", bold_format)
+        worksheet.write(3, 6, f"To: {docs[0].to_date}", bold_format)
         headers = [
             "Location Name", "Product Name", "UoM", "Opening Quantity", "Total Incoming",
             "Total Outgoing", "Closing Stock"
