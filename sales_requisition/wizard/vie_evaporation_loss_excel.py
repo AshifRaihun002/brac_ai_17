@@ -32,14 +32,15 @@ class VieEvaporationLossReportXlsx(models.AbstractModel):
 
         worksheet = workbook.add_worksheet("VIE Evaporation Loss Report")
 
-        worksheet.merge_range(0, 0, 0, 5, company.name, company_header_format)
-        worksheet.merge_range(1, 0, 1, 5, f"{company.street}", company_address_format)
-        worksheet.merge_range(2, 0, 2, 5, "VIE Evaporation Loss Report", report_format)
+        worksheet.merge_range(0, 0, 0, 6, company.name, company_header_format)
+        worksheet.merge_range(1, 0, 1, 6, f"{company.street}", company_address_format)
+        worksheet.merge_range(2, 0, 2, 6, "VIE Evaporation Loss Report", report_format)
         worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
-        worksheet.write(3, 5, f"To: {docs[0].to_date}", bold_format)
+        worksheet.write(3, 6, f"To: {docs[0].to_date}", bold_format)
         headers = [
             "Product Name", "Opening Quantity", "Received Quantity",
-            "Distribution to ASC", "Distribution to Bull Station", "Evaporation Loss"
+            "Distribution to ASC", "Distribution to Bull Station", "Evaporation Loss",
+            "Evaporation Loss (%)"
         ]
 
         row = 5
@@ -55,10 +56,11 @@ class VieEvaporationLossReportXlsx(models.AbstractModel):
             worksheet.write(row, 3, product['distribution_to_asc'], number_format)
             worksheet.write(row, 4, product['distribution_to_bull_stations'], number_format)
             worksheet.write(row, 5, product['evaporation_loss_qty'], number_format)
+            worksheet.write(row, 6, product['evaporation_loss_percentage'], number_format)
             row += 1
 
         worksheet.set_column(0, 0, 20)
-        worksheet.set_column(1, 5, 15)
+        worksheet.set_column(1, 6, 15)
 
         worksheet.write(row, 0, "Total", total_row_format)
         worksheet.write(row, 1, sum([prod['opening_qty'] for prod in report_data['report_data']]),
@@ -72,4 +74,7 @@ class VieEvaporationLossReportXlsx(models.AbstractModel):
                         final_row_number_format)
         worksheet.write(row, 5,
                         sum([prod['evaporation_loss_qty'] for prod in report_data['report_data']]),
+                        final_row_number_format)
+        worksheet.write(row, 6,
+                        sum([prod['evaporation_loss_percentage'] for prod in report_data['report_data']]),
                         final_row_number_format)
