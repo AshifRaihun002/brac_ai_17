@@ -15,6 +15,7 @@ class RoadmapReg(models.Model):
 
 class BracRegion(models.Model):
     _name = 'misl.region'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Region configuration in roadmap_conf'
 
     name = fields.Char(required=True)

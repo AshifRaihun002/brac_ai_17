@@ -60,7 +60,7 @@
                                 <tree string="NCP Lines" editable="bottom">
                                     <field name="product_domain_ids" column_invisible="1"/>
                                     <field name="product_id" options="{'no_create': 'True'}"/>
-                                    <field name="lot_id" column_invisible="parent.ncp_type == 'others'"
+                                    <field name="lot_id" column_invisible="1"
                                            options="{'no_create': 'True'}"/>
                                     <field name="quantity"/>
                                     <field name="uom_id"/>
