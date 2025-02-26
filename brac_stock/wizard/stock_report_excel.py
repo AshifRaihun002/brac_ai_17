@@ -39,7 +39,7 @@ class MainStockReportXlsx(models.AbstractModel):
         worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
         worksheet.write(3, 5, f"To: {docs[0].to_date}", bold_format)
         headers = [
-            "Product Name", "UoM", "Opening Quantity", "Total Incoming",
+            "Location Name", "Product Name", "UoM", "Opening Quantity", "Total Incoming",
             "Total Outgoing", "Closing Stock"
         ]
 
@@ -50,12 +50,13 @@ class MainStockReportXlsx(models.AbstractModel):
         row += 1
 
         for product in report_data['report_data']:
-            worksheet.write(row, 0, product['name'], center_format)
-            worksheet.write(row, 1, product['product_uom'], center_format)
-            worksheet.write(row, 2, product['opening_qty'], number_format)
-            worksheet.write(row, 3, product['total_incoming'], number_format)
-            worksheet.write(row, 4, product['total_outgoing'], number_format)
-            worksheet.write(row, 5, product['closing_qty'], number_format)
+            worksheet.write(row, 0, product['location_name'], center_format)
+            worksheet.write(row, 1, product['name'], center_format)
+            worksheet.write(row, 2, product['product_uom'], center_format)
+            worksheet.write(row, 3, product['opening_qty'], number_format)
+            worksheet.write(row, 4, product['total_incoming'], number_format)
+            worksheet.write(row, 5, product['total_outgoing'], number_format)
+            worksheet.write(row, 6, product['closing_qty'], number_format)
             row += 1
 
         worksheet.set_column(0, 0, 20)
@@ -63,12 +64,13 @@ class MainStockReportXlsx(models.AbstractModel):
 
         worksheet.write(row, 0, "Total", total_row_format)
         worksheet.write(row, 1, "", total_row_format)
-        worksheet.write(row, 2, sum([prod['opening_qty'] for prod in report_data['report_data']]),
+        worksheet.write(row, 2, "", total_row_format)
+        worksheet.write(row, 3, sum([prod['opening_qty'] for prod in report_data['report_data']]),
                         final_row_number_format)
-        worksheet.write(row, 3, sum([prod['total_incoming'] for prod in report_data['report_data']]),
+        worksheet.write(row, 4, sum([prod['total_incoming'] for prod in report_data['report_data']]),
                         final_row_number_format)
-        worksheet.write(row, 4,
+        worksheet.write(row, 5,
                         sum([prod['total_outgoing'] for prod in report_data['report_data']]),
                         final_row_number_format)
-        worksheet.write(row, 5, sum([prod['closing_qty'] for prod in report_data['report_data']]),
+        worksheet.write(row, 6, sum([prod['closing_qty'] for prod in report_data['report_data']]),
                         final_row_number_format)
