@@ -62,7 +62,12 @@ class VieEvaporationLossWizard(models.TransientModel):
             [('product_id', '=', product.id), ('date', '<=', date_to), ('date', '>=', date_from),
              ('location_id', '=', self.location_id.id), ('is_evaporation_loss_done', '=', True)])
 
-        evaporation_loss_qty = sum(evaporation_loss.mapped('quantity'))
+        evaporation_loss_qty = sum(evaporation_loss.mapped('evaporation_loss'))
+
+        try:
+            evaporation_loss_percentage = (evaporation_loss_qty * 100) / (opening_qty + received_qty)
+        except ZeroDivisionError:
+            evaporation_loss_percentage = 0
 
         product_dict = {
             'product_id': product.id,
@@ -71,7 +76,8 @@ class VieEvaporationLossWizard(models.TransientModel):
             'received_qty': received_qty,
             'distribution_to_asc': total_distribution_to_asc,
             'distribution_to_bull_stations': distribution_to_bull_stations,
-            'evaporation_loss_qty': evaporation_loss_qty
+            'evaporation_loss_qty': evaporation_loss_qty,
+            'evaporation_loss_percentage': round(evaporation_loss_percentage, 2)
         }
 
         report_data.append(product_dict)
