@@ -55,6 +55,16 @@ class AdvanceToThirdParty(models.Model):
     already_adjusted_month = fields.Integer(string="Already Adjusted Month",
                                             help="Already Adjusted Month of the Advance", tracking=True)
     schedule_generated = fields.Boolean(string="Schedule Generated", default=False)
+    paid_amount = fields.Float(string="Paid Amount", help="Paid Amount of the Advance", tracking=True)
+    due_payment = fields.Float(string="Due Payment", help="Due Payment of the Advance", compute="_compute_due_payment", store=True)
+
+    @api.depends('total_amount', 'paid_amount')
+    def _compute_due_payment(self):
+        for rec in self:
+            if rec.total_amount or rec.paid_amount:
+                rec.due_payment = rec.total_amount - rec.paid_amount
+            else:
+                rec.due_payment = 0
 
     def button_cancel(self):
         for rec in self:
@@ -218,7 +228,7 @@ class AdvanceToThirdParty(models.Model):
             'res_model': 'payment.wizard',
             'view_id': self.env.ref('brac_lease_land.payment_wizard_view_form').id,
             'target': 'new',
-            'context': {'default_advance_to_third_party_id': self.id}
+            'context': {'default_advance_to_third_party_id': self.id, 'default_due_payment': self.due_payment}
         }
         # for rec in self:
         #     # Find the first adjustment line in the 'due' state
