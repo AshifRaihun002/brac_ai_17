@@ -62,6 +62,8 @@
                             <field name="already_adjusted_month" readonly="state in ('approved', 'paid', 'cancel')"/>
                             <field name="total_month" readonly="state in ('approved', 'paid', 'cancel')"/>
                             <field name="total_amount" readonly="state in ('approved', 'paid', 'cancel')"/>
+                            <field name="paid_amount" readonly="1" force_save="1"/>
+                            <field name="due_payment"/>
                             <field name="monthly_adjustment"/>
                             <field name="total_adjusted"/>
                             <field name="total_remaining"/>
@@ -128,6 +130,8 @@
                 <field name="date"/>
                 <field name="total_month"/>
                 <field name="total_amount"/>
+                <field name="paid_amount"/>
+                <field name="due_payment"/>
                 <field name="monthly_adjustment"/>
                 <field name="total_adjusted"/>
                 <field name="total_remaining"/>
