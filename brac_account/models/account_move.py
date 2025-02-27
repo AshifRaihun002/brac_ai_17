@@ -40,6 +40,15 @@ class AccountMove(models.Model):
 
     bill_bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
+    def action_post(self):
+        for move in self:
+            accounting_date = move.date
+            lock_date = self.env.company.period_lock_date
+            if accounting_date < lock_date:
+                raise UserError(_("You cannot post a journal entry before the accounting lock date!"))
+
+        return super().action_post()
+
     def action_register_payment(self):
         result = super().action_register_payment()
 
