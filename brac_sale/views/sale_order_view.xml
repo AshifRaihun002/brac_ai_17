@@ -17,7 +17,7 @@
         <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
         <field name="arch" type="xml">
             <button name="action_view_delivery" position="attributes">
-                <attribute name="invisible">payment_status != 'fully_paid'</attribute>
+                <attribute name="invisible">payment_type in ('cash', 'none') and payment_status != 'fully_paid' or delivery_count == 0</attribute>
             </button>
         </field>
     </record>
