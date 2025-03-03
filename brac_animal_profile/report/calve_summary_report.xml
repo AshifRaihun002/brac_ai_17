@@ -113,7 +113,7 @@
     </template>
 
     <record id="action_report_calve_report_summary" model="ir.actions.report">
-        <field name="name">Bull Mother Herd Animal Status</field>
+        <field name="name">Calve Summary Report</field>
         <field name="model">calve.summary.report.wizard</field>
         <field name="report_type">qweb-html</field>
         <field name="report_name">brac_animal_profile.report_calve_summary</field>

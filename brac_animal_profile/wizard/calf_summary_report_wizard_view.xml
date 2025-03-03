@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <form string="Calve Summary Report Wizard">
                 <group>
+                    <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}" required="1"/>
                     <field name="breed_ids" widget="many2many_tags" options="{'no_create_edit': True, 'no_create':True}"/>
                 </group>
                 <footer>
