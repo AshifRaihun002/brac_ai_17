@@ -83,7 +83,7 @@
     </record>
 
     <record id="action_ln2_consumption" model="ir.actions.act_window">
-        <field name="name">LN2 Consumption</field>
+        <field name="name">Material Consumption</field>
         <field name="res_model">material.consumption</field>
         <field name="view_mode">tree,form</field>
     </record>
@@ -96,7 +96,7 @@
 
 
     <menuitem id="menu_ln2_consumption"
-              name="LN2 Consumption"
+              name="Material Consumption"
               sequence="10"
               parent="sales_requisition.menu_material_consumption"
               groups="sales_requisition.group_ln2_consumption"
