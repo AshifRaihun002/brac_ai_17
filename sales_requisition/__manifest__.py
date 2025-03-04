@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.1.34',
+    'version': '17.0.1.35',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
