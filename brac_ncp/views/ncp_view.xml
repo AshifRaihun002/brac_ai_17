@@ -48,6 +48,7 @@
 <!--                            <field name="animal_name" invisible="ncp_type == 'others'" readonly="is_approved == True"/>-->
                             <field name="location_id" readonly="is_approved == True" options="{'no_create': 'True'}" required="1"/>
                             <field name="adjustment_location_id" readonly="is_approved == True" options="{'no_create': 'True'}" domain="[('usage', '=', 'inventory')]" required="1"/>
+                            <field name="total_quantity"/>
                         </group>
 
                         <group string="Accounting Information" invisible="is_approved == False">

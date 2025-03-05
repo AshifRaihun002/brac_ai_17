@@ -36,6 +36,15 @@ class NCP(models.Model):
     is_adjusted = fields.Boolean(string="Is Adjusted", readonly=True, default=False)
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     accounting_date = fields.Date(string="Accounting Date", tracking=True)
+    total_quantity = fields.Float(string="Total Quantity", compute='_compute_total_quantity')
+
+    @api.depends('ncp_line_ids')
+    def _compute_total_quantity(self):
+        for rec in self:
+            if rec.ncp_line_ids:
+                rec.total_quantity = sum(rec.ncp_line_ids.mapped('quantity'))
+            else:
+                rec.total_quantity = 0
 
     @api.onchange('approval_subtype')
     def onchange_approval_subtype(self):
