@@ -10,7 +10,7 @@
                     <group>
                         <field name="from_date"/>
                         <field name="to_date"/>
-                        <field name="asc_ids" widget="many2many_tags"/>
+                        <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="is_monthly" invisible="1"/>
                     </group>
                     <footer>

@@ -231,11 +231,12 @@ class EvaporationLossReportWizard(models.TransientModel):
         product_ids = self.env["product.product"].search(
             [("is_ln2_product", "=", True)]
         )
+
         result = {}
         if not self.asc_ids:
             raise ValidationError("Please select Area Sales Center.")
+
         for asc_id in self.asc_ids:
-            # Get opening stock of each warehouse
             warehouse_opening_stock = 0
             received_ln2 = 0
             for product in product_ids:
@@ -278,6 +279,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                 ("date", ">=", self.from_date),
                 ("date", "<=", self.to_date),
                 ("asc_warehouse_id", "=", asc_id.warehouse_id.id),
+                ("is_evaporation_loss_done", "=", True)
             ]
             ev_loss = ev_sudo.search(domain)
             balance = sum(ev_loss.mapped("evaporation_loss"))
@@ -288,6 +290,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                 ("date", ">=", self.from_date),
                 ("date", "<=", self.to_date),
                 ("warehouse_id", "=", asc_id.warehouse_id.id),
+                ("state", "=", "done"),
             ]
             consumptions = consumption_sudo.search(consumption_domain)
             total_consumption = 0
@@ -311,115 +314,7 @@ class EvaporationLossReportWizard(models.TransientModel):
 
         return {"data": result}
 
-        # elif self.report_type == "supply_chain":
-        #     if not self.warehouse_ids:
-        #         raise ValidationError("Please select Warehouse.")
-        #     for warehouse in self.warehouse_ids:
-        #         # Get opening stock of each warehouse
-        #         warehouse_opening_stock = 0
-        #         for product in product_ids:
-        #             opening_stock = product.with_context(
-        #                 to_date=self.from_date, warehouse=warehouse.id
-        #             ).qty_available
-        #             warehouse_opening_stock += opening_stock
-        #
-        #         dist_sudo = self.env["transfer.distribution"].sudo()
-        #         to_da = dist_sudo.search(
-        #             [("ln2_distribution_type", "=", "to_da"), ("transfer_date", ">=", self.from_date),
-        #              ("transfer_date", "<=", self.to_date), ("bull_warehouse_id", "=", warehouse.id)]
-        #         )
-        #
-        #         for dist in to_da:
-        #             for line in dist.distribution_line_ids:
-        #                 if not line.asc_id.name in result:
-        #                     result[line.asc_id.name] = {}
-        #                     result[line.asc_id.name]["Distribution"] = 0
-        #                     to_asc = dist_sudo.search(
-        #                         [("ln2_distribution_type", "=", "to_asc"), ("bull_warehouse_id", "=", warehouse.id),
-        #                          ("transfer_date", ">=", self.from_date),
-        #                          ("transfer_date", "<=", self.to_date), ("asc_id", "=", line.asc_id.id)]
-        #                     )
-        #                     result[line.asc_id.name]["Received"] = sum(
-        #                         to_asc.mapped("distribution_line_ids")
-        #                         .filtered(lambda x: x.product_id.is_ln2_product)
-        #                         .mapped("received_quantity")
-        #                     )
-        #
-        #                 result[line.asc_id.name]["Distribution"] += line.demand_quantity
-        #
-        #     for key, value in result.items():
-        #         value["Loss"] = value["Distribution"] - value["Received"]
-        #         value["Loss(%)"] = (value["Distribution"] - value["Received"]) * 100 / value["Distribution"] if value["Distribution"] > 0 else 0
-        #
-        #     return {"data": result}
-        # elif self.report_type == "vie":
-        #     result = []
-        #     if not self.warehouse_ids:
-        #         raise ValidationError("Please select Warehouse.")
-        #     lab_locations = self.env['stock.location'].sudo().search(
-        #         [('is_lab_location', '=', True)])
-        #     for warehouse in self.warehouse_ids:
-        #         # Get opening stock of each warehouse
-        #         data={}
-        #         warehouse_opening_stock = 0
-        #         stock_move_obj = self.env['stock.move.line']
-        #         received_qty = 0
-        #         lab_distributed = 0
-        #         asc_distributed = 0
-        #         warehouse_closing_stock = 0
-        #         for product in product_ids:
-        #             opening_stock = product.with_context(
-        #                 to_date=self.from_date, warehouse=warehouse.id
-        #             ).qty_available
-        #             warehouse_opening_stock += opening_stock
-        #             closing_stock = product.with_context(
-        #                 to_date=self.to_date, warehouse=warehouse.id
-        #             ).qty_available
-        #             warehouse_closing_stock += closing_stock
-        #             received_in = sum(
-        #                 stock_move_obj.search([
-        #                     ('product_id', '=', product.id),
-        #                     ('date', '>=', self.from_date),
-        #                     ('date', '<=', self.to_date),
-        #                     ('state', '=', 'done'),
-        #                     ('location_dest_id', '=', warehouse.lot_stock_id.id)
-        #                 ]).mapped('quantity')
-        #             )
-        #             received_qty += received_in
-        #             distribution_asc = sum(self.env['transfer.distribution.line'].sudo().search([
-        #                 ('product_id', '=', product.id),
-        #                 ('transfer_id.transfer_date', '>=', self.from_date),
-        #                 ('transfer_id.transfer_date', '<=', self.to_date),
-        #                 # ('transfer_id.semen_distribution_type', '==', 'to_da'),
-        #                 ('transfer_id.semen_distribution_type', '=', 'to_da'),
-        #                 ('transfer_id.bull_warehouse_id', '=', warehouse.id)
-        #             ]).mapped('demand_quantity'))
-        #             asc_distributed += distribution_asc
-        #             distributed_to_labs = sum(
-        #                 stock_move_obj.search([
-        #                     ('product_id', '=', product.id),
-        #                     ('date', '>=', self.from_date),
-        #                     ('date', '<=', self.to_date),
-        #                     ('state', '=', 'done'),
-        #                     ('location_dest_id', 'in', lab_locations.ids),
-        #                     ('location_id', '=', warehouse.lot_stock_id.id)
-        #                 ]).mapped('quantity')
-        #             )
-        #             lab_distributed += distributed_to_labs
-        #         loss=warehouse_opening_stock + received_qty - lab_distributed - asc_distributed
-        #         data['location_name'] = warehouse.lot_stock_id.name
-        #         data['opening_balance'] = warehouse_opening_stock
-        #         data['received'] = received_qty
-        #         data['lab_distributed'] = lab_distributed
-        #         data['asc_distributed'] = asc_distributed
-        #         data['closing_balance'] = warehouse_closing_stock
-        #         data['ev_loss'] = loss
-        #         data['loss(%)'] = loss*100/(warehouse_opening_stock+received_qty) if (warehouse_opening_stock+received_qty) > 0 else 0
-        #         result.append(data)
-        #     return {"data": result}
-
     def action_preview_el_report(self, report_type: str = "qweb-html"):
-        # if self.report_type == "sales":
         report = self.env.ref(
             "sales_requisition.action_report_brac_evaporation_loss_wizard"
         )
@@ -433,7 +328,6 @@ class EvaporationLossReportWizard(models.TransientModel):
         report.sudo().write({"report_type": "qweb-pdf"})
 
         el_data = self.action_new_fetch_data()
-        # return report.report_action(self, data=el_data)
         return report.report_action(self)
 
     def download_el_excel(self):
