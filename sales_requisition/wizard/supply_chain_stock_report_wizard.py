@@ -22,7 +22,7 @@ class SupplyChainStockReportWizard(models.TransientModel):
             products = self.env['product.product'].sudo().search([])
 
         for product in products:
-            opening_qty = product.with_context(to_date=date_from, location=self.bull_station_id.warehouse_id.lot_stock_id.id).qty_available
+            # opening_qty = product.with_context(to_date=date_from, location=self.bull_station_id.warehouse_id.lot_stock_id.id).qty_available
 
             move_line = self.env['stock.move.line'].sudo()
 
@@ -34,6 +34,18 @@ class SupplyChainStockReportWizard(models.TransientModel):
             other_lab_location = other_bull_warehouse.lab_location_id
             adjustment_locations = self.env['stock.location'].sudo().search([('usage', '=', 'inventory'),
                                                                             ('scrap_location', '=', False)])
+
+            opening_in = sum(move_line.search([('product_id', '=', product.id),
+                                               ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                                               ('date', '<=', date_from),
+                                               ('state', '=', 'done')]).mapped('quantity'))
+
+            opening_out = sum(move_line.search([('product_id', '=', product.id),
+                                                ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                                                ('date', '<=', date_from),
+                                                ('state', '=', 'done')]).mapped('quantity'))
+
+            opening_qty = opening_in - opening_out
 
             receive_from_lab_moves = move_line.search(
                 [('product_id', '=', product.id),('location_id', 'in', lab_location.ids), ('date', '>=', date_from),
@@ -91,11 +103,12 @@ class SupplyChainStockReportWizard(models.TransientModel):
 
             positive_adjustment = move_line.search([('product_id', '=', product.id), ('location_id', 'in', adjustment_locations.ids),
                                                     ('date', '>=', date_from), ('date', '<=', date_to), ('state', '=', 'done'),
-                                                    ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id)])
+                                                    ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                                                    ('is_ncp_move', '=', False)])
 
             negative_adjustment = move_line.search([('product_id', '=', product.id), ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
                                                     ('date', '>=', date_from), ('date', '<=', date_to), ('state', '=', 'done'),
-                                                    ('location_dest_id', 'in', adjustment_locations.ids)])
+                                                    ('location_dest_id', 'in', adjustment_locations.ids), ('is_ncp_move', '=', False)])
 
             positive_adjustment_qty = sum(positive_adjustment.mapped('quantity'))
             negative_adjustment_qty = sum(negative_adjustment.mapped('quantity'))
@@ -112,8 +125,19 @@ class SupplyChainStockReportWizard(models.TransientModel):
             total_receive_from_other_bull_station = receive_from_other_bull_station_qty + receive_from_other_lab_qty
             total_return = sum(return_da_moves.mapped('quantity')) + sum(return_asc_moves.mapped('quantity'))
             total_distribution_to_asc = da_moves_qty + asc_moves_qty - total_return
-            closing_qty = (opening_qty + receive_from_lab_qty + total_receive_from_other_bull_station + total_adjustment_qty -
-                           total_distribution_to_asc - distribution_to_other_bull_station_qty - qc_check_qty - ncp_qty)
+            # closing_qty = (opening_qty + receive_from_lab_qty + total_receive_from_other_bull_station + total_adjustment_qty -
+            #                total_distribution_to_asc - distribution_to_other_bull_station_qty - qc_check_qty - ncp_qty)
+            closing_in = sum(move_line.search([('product_id', '=', product.id),
+                                               ('location_dest_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                                               ('date', '<=', date_to),
+                                               ('state', '=', 'done')]).mapped('quantity'))
+
+            closing_out = sum(move_line.search([('product_id', '=', product.id),
+                                                ('location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                                                ('date', '<=', date_to),
+                                                ('state', '=', 'done')]).mapped('quantity'))
+
+            closing_qty = closing_in - closing_out
 
             product_dict = {
                 'product_id': product.id,
