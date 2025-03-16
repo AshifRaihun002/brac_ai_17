@@ -1,5 +1,7 @@
 from odoo import models, fields, api, _, Command
 
+from odoo.exceptions import ValidationError
+
 
 class AccountMove(models.Model):
     _inherit = 'account.move'
@@ -9,6 +11,10 @@ class AccountMove(models.Model):
     advance_return_id = fields.Many2one('advance.return', string='Advance Return', readonly=True)
 
     def action_adjustment_wizard(self):
+        for rec in self:
+            if rec.move_type == 'out_invoice':
+                if rec.line_ids[0].sale_line_ids[0].order_id.state != 'sale':
+                    raise ValidationError('Ensure Sale order is confirmed')
         return {
             'name': "Advance Adjustment",
             'type': 'ir.actions.act_window',

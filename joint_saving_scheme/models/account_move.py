@@ -34,14 +34,22 @@ class InheritAccountMove(models.Model):
     def button_cancel(self):
         payment_obj = self.env['account.payment']
         for rec in self:
-            payment = payment_obj.search([('ref', '=', rec.name), ('state', '!=', 'cancel')])
-            if payment.ids or (rec.payment_id and rec.payment_id.state != 'cancel') or (
-                    rec.jss_move_id and rec.jss_move_id.state != 'cancel'):
-                raise ValidationError("Ensure all the payments and JSS are cancelled")
+            if rec.move_type == 'out_invoice':
+                payment = payment_obj.search([('ref', '=', rec.name), ('state', '!=', 'cancel')])
+                if payment.ids or (rec.payment_id and rec.payment_id.state != 'cancel') or (
+                        rec.jss_move_id and rec.jss_move_id.state != 'cancel'):
+                    raise ValidationError("Ensure all the payments and JSS are cancelled")
+                else:
+                    rec.write({'state': 'cancel'})
             else:
                 rec.write({'state': 'cancel'})
 
-
+    def action_register_payment(self):
+        for rec in self:
+            if rec.move_type == 'out_invoice':
+                if rec.line_ids[0].sale_line_ids[0].order_id.state != 'sale':
+                    raise ValidationError('Ensure Sale order is confirmed')
+        return super().action_register_payment()
     def _compute_has_edit_permission(self):
         for rec in self:
             rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
@@ -51,7 +59,8 @@ class InheritAccountMove(models.Model):
             if (not record.jss_move_id.id or record.jss_move_id.state == 'cancel'):
                 for line in record.line_ids:
                     if line.is_jss_line:
-                        jss_journal = self.env['ir.config_parameter'].sudo().get_param('joint_saving_scheme.jss_journal')
+                        jss_journal = self.env['ir.config_parameter'].sudo().get_param(
+                            'joint_saving_scheme.jss_journal')
                         expense_account = self.env['ir.config_parameter'].sudo().get_param(
                             'joint_saving_scheme.jss_expense_account')
                         payable_account = self.env['ir.config_parameter'].sudo().get_param(
