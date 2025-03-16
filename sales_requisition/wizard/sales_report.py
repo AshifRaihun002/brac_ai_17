@@ -71,7 +71,7 @@ class SalesReportWizard(models.TransientModel):
         sale_orders = self.env['sale.order'].search(domain)
 
         # If `is_details` is selected, return sale order details based on `detail_type`
-        partner_name_map = {partner.id: partner.name for partner in self.env['res.partner'].search([])}
+        partner_name_map = {partner.aisp_id: partner.name for partner in self.env['res.partner'].search([])}
         if self.is_details:
 
             detail_report_data = []
@@ -285,7 +285,7 @@ class SalesReportWizard(models.TransientModel):
                     'zone': zone,
                     'region': region,
                     # 'aisp_name': customer_name,
-                    'aisp_id': order.partner_id.id,
+                    'aisp_id': order.partner_id.aisp_id,
                     'sales_day': sales_day
                 }
 
@@ -296,7 +296,7 @@ class SalesReportWizard(models.TransientModel):
                     product_id = line.product_id.id
                     # product_name = line.product_id.display_name
                     aisp_name = line.order_id.partner_id.name if line.order_id.partner_id else 'N/A'
-                    aisp_id = line.order_id.partner_id.id if line.order_id.partner_id else 'N/A'
+                    aisp_id = line.order_id.partner_id.aisp_id if line.order_id.partner_id else 'N/A'
                     product_qty = line.product_uom_qty
                     order_date = line.order_id.date_order.date()
                     subtotal = line.price_subtotal
