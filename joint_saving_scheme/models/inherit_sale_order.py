@@ -80,6 +80,9 @@ class SaleOrder(models.Model):
     def action_cancel(self):
         result = super().action_cancel()
         for order in self:
+            not_cancel_invs=order.invoice_ids.filtered(lambda inv: inv.state != 'cancel')
+            if not_cancel_invs.ids:
+                raise ValidationError('Please cancel the invoices before order cancellation')
             order._compute_aisp_contribution_jss()
             order.partner_id._compute_eligible_for_jss()
             # order.order_line.filtered(lambda ol:ol.is_jss_line).unlink()
@@ -89,7 +92,7 @@ class SaleOrder(models.Model):
     def action_draft(self):
         result = super().action_draft()
         for order in self:
-            order.order_line.filtered(lambda ol:ol.is_jss_line).unlink()
+            order.order_line.filtered(lambda ol: ol.is_jss_line).unlink()
         return result
 
 
