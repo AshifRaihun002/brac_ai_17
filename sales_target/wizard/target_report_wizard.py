@@ -286,7 +286,7 @@ class SalesTargetWizard(models.TransientModel):
                     'roadmap': roadmap,
                     'asc_name': asc_name,
                     'asm_name': sales_target.asm_id.name,
-                    'aisp_no': sales_target.asc_id.number_of_AISP,
+                    'aisp_no': 'N/A',
                     'remarks': self.remarks or '',
                     'target_data': [],
                 }
@@ -368,7 +368,7 @@ class SalesTargetWizard(models.TransientModel):
                             achieved_value = line.target_achieved
                             line_data[target_key] += target_value
                             line_data[achieve_key] += achieved_value
-                            line_data[percent_key] = (achieved_value / target_value) * 100 if target_value else 0
+                            line_data[percent_key] = (line_data[achieve_key] / line_data[target_key]) * 100 if target_value else 0
                             # if not line_data.get('total_target'):
                             if not line_data.get('total_target'):
                                 line_data['total_target'] = 0

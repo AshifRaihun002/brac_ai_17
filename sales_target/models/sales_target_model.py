@@ -45,8 +45,8 @@ class SalesTarget(models.Model):
     _name = 'brac.sales.target'
     _description = 'Sales Target'
     _sql_constraints = [
-        ('unique_target', 'UNIQUE(fiscal_year, asc_id)',
-         'An asc can exists only in a specific fiscal year.')
+        ('unique_target', 'UNIQUE(fiscal_year, asc_id, month)',
+         'An asc can exists only in a specific month of a fiscal year.')
     ]
     name = fields.Char(string="Name", required=True, copy=False, readonly=True, index=True, default='New')
 
@@ -61,6 +61,13 @@ class SalesTarget(models.Model):
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
     date_from = fields.Date(string="From Date", related='fiscal_year.date_from', required=True)
     date_to = fields.Date(string="To Date", related='fiscal_year.date_to', required=True)
+    month = fields.Selection(
+        selection=lambda self: self._get_month_selection(),
+        string='Month',
+        required=True,
+        default=lambda self: self._get_month_selection()[0][0],
+        help="Select a month for which the target is set."
+    )
     yearly_sales_target_quantity = fields.Float(string="Yearly Sales Target Quantity (Dosage)",
                                                 compute='_compute_yearly_sales_target_quantity')
     weekly_target_quantity = fields.Float(string="Weekly Target Quantity", compute='_compute_weekly_target_quantity',
@@ -87,6 +94,9 @@ class SalesTarget(models.Model):
                                                     string="Sales product Target Lines")
     approval_history_line_ids = fields.One2many('target.approval.history', 'target_id', string="Approval History")
     company_id = fields.Many2one('res.company', string='Company', required=True, default=lambda self: self.env.company)
+
+    def _get_month_selection(self):
+        return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
 
     @api.model
     def create(self, vals):
@@ -244,24 +254,31 @@ class ProductSalesTargetLine(models.Model):
          'A product can only have one target per month in a specific sales target.')
     ]
 
-    name = fields.Char(string="Description")
+    name = fields.Char(string="Name", required=True, copy=False, readonly=True, index=True, default='New')
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target', required=True)
     product_id = fields.Many2one('product.template', string='Product', required=True, ondelete='cascade')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
-                             related='sales_target_id.asc_id')
+                             related='sales_target_id.asc_id', store=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone', related='sales_target_id.zone_id', store=True)
+    region_id = fields.Many2one('misl.region', string='Region', related='sales_target_id.region_id', store=True)
     target_value = fields.Float(string="Target (Dozes)", default=0.0)
     target_achieved = fields.Float(string="Sales", store=True)
     month = fields.Selection(
-        selection=lambda self: self._get_month_selection(),
+        related='sales_target_id.month',
         string='Month',
         required=True,
-        default=lambda self: self._get_month_selection()[0][0],
-        help="Select a month for which the target is set."
+        store=True,
     )
     weekly_target_quantity = fields.Integer(string="Weekly Target", default=0,
                                             compute='_calculate_weekly_target_quantity')
     weekly_target_lines = fields.One2many('brac.weekly.target', 'target_line_id', string="Weekly Target")
     completion_percentage = fields.Float(string="Achievement (%)", store=True)
+
+    @api.model
+    def create(self, vals):
+        if vals.get('name', 'New') == 'New':
+            vals['name'] = self.env['ir.sequence'].next_by_code('product.sales.target.sequence') or 'New'
+        return super(ProductSalesTargetLine, self).create(vals)
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):

@@ -93,10 +93,10 @@ class AdvanceManagement(models.Model):
             else:
                 rec.account_id = False
 
-    @api.depends('adjustment_lines.amount')
+    @api.depends('adjustment_lines.amount','adjustment_lines.invoice_state')
     def _compute_adjusted_amount(self):
         for rec in self:
-            rec.adjusted_amount = sum(line.amount for line in rec.adjustment_lines)
+            rec.adjusted_amount = sum(line.amount for line in rec.adjustment_lines if line.invoice_state == 'posted')
 
     @api.depends('adjusted_amount', 'advance_received', 'returned_amount')
     def _compute_remaining_amount(self):

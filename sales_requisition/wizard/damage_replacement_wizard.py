@@ -74,7 +74,8 @@ class DamageReplacementReportWizard(models.TransientModel):
 
         # Prepare data for the report using nested dictionaries for grouping
         aggregated_data = defaultdict(
-            lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0])))))
+            lambda: defaultdict(lambda: defaultdict(
+                lambda: defaultdict(lambda: defaultdict(lambda: (defaultdict(lambda: [0.0, 0.0, 0.0])))))))
         bull_station_details = {}  # Store details for each bull station
         final_report_data = []
         serial_no = 1
@@ -106,12 +107,18 @@ class DamageReplacementReportWizard(models.TransientModel):
                     dmg_qty = line.quantity
                     replaced_qty = line.replaced_quantity
                     returned_quantity = line.returned_quantity
-
+                    if line.damage_replacement_id.damage_type == 'damage_replacement_aisp':
+                        aisp_name = line.damage_replacement_id.aisp_id.name
+                    elif line.damage_replacement_id.damage_type == 'damage_replacement_delivery_agent':
+                        aisp_name = line.damage_replacement_id.delivery_agent_id.name
+                    else:
+                        aisp_name = 'N/A'
                     # Aggregate product quantities for each bull station, zone, region, and ASC
-                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][0] += dmg_qty
-                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][
+                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][aisp_name][product_name][
+                        0] += dmg_qty
+                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][aisp_name][product_name][
                         1] += returned_quantity
-                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][product_name][
+                    aggregated_data[bull_station_name][zone_name][region_name][asc_name][aisp_name][product_name][
                         2] += replaced_qty
 
             # Flatten the aggregated data into a list for the final report
@@ -119,25 +126,25 @@ class DamageReplacementReportWizard(models.TransientModel):
         for bull_station, zone_data in aggregated_data.items():
             for zone, region_data in zone_data.items():
                 for region, asc_data in region_data.items():
-                    for asc, products in asc_data.items():
-                        for product_name, total_qty in products.items():
-                            # Create a row for each aggregated product quantity
-                            row = {
-                                'serial_no': serial_no,
-                                'bull_station': bull_station,
-                                'zone': zone,
-                                'region': region,
-                                'asc_name': asc,
-                                'aisp_name': bull_station_details[bull_station].get('aisp_name', 'N/A'),
-                                'da_name': bull_station_details[bull_station].get('da_name', 'N/A'),
-
-                                'product_name': product_name,
-                                'product_quantity': total_qty[0],
-                                'returned_quantity': total_qty[1],
-                                'replaced_quantity': total_qty[2],
-                            }
-                            final_report_data.append(row)
-                            serial_no += 1
+                    for asc, aisp_data in asc_data.items():
+                        for aisp_name, products in aisp_data.items():
+                            for product_name, total_qty in products.items():
+                                # Create a row for each aggregated product quantity
+                                row = {
+                                    'serial_no': serial_no,
+                                    'bull_station': bull_station,
+                                    'zone': zone,
+                                    'region': region,
+                                    'asc_name': asc,
+                                    'aisp_name': aisp_name,
+                                    'da_name': aisp_name,
+                                    'product_name': product_name,
+                                    'product_quantity': total_qty[0],
+                                    'returned_quantity': total_qty[1],
+                                    'replaced_quantity': total_qty[2],
+                                }
+                                final_report_data.append(row)
+                                serial_no += 1
 
         return {
             'data': final_report_data,
