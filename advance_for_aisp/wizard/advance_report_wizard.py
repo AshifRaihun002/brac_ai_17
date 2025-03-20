@@ -56,8 +56,8 @@ class AdvanceWizard(models.TransientModel):
         return from_month_date.date(), end_date.date()
 
     def action_fetch_data(self):
-        advance_sudo = self.env['brac.advance.management']
-        domain = [('state', '=', 'approved')]
+
+        domain = []
         if self.zone_ids:
             # domain.append(('zone_id', 'in', self.zone_ids.ids))
             domain.append(('zone', 'in', self.zone_ids.ids))
@@ -69,13 +69,22 @@ class AdvanceWizard(models.TransientModel):
 
         if self.report_type == 'month':
             self.from_date, self.to_date = self._get_month_dates(self.fiscal_year, self.month_selection)
+        advance_sudo = self.env['brac.advance.management']
 
+        aisp_domain = domain + [('aisp_id', '!=', False), ('advance_remaining', '>', 0)]
+        aisp_advance_ids = self.env['res.partner'].sudo().search(
+            aisp_domain).advance_ids.ids
+        adjustment_domain = domain + [('adjustment_date', '>=', self.from_date),
+                                      ('adjustment_date', '<=', self.to_date)]
+        adjustment_advance_ids = self.env['advance.adjustment'].sudo().search(adjustment_domain).advance_id.ids
         domain.append(('date_of_advance', '>=', self.from_date))
         domain.append(('date_of_advance', '<=', self.to_date))
-
+        domain.append(('state', '=', 'approved'))
+        advance_ids = advance_sudo.search(domain).ids
+        all_advance_ids = list(set(aisp_advance_ids + adjustment_advance_ids + advance_ids))
         advance_data = {}
         sl_no = 1
-        for advance in advance_sudo.search(domain):
+        for advance in advance_sudo.search([('id', 'in', all_advance_ids)]):
             zone_name = advance.asc_id.zone_id.name if advance.asc_id.zone_id else 'No Zone'
             region_name = advance.asc_id.region_id.name if advance.asc_id.region_id else 'No Region'
             asc_name = advance.asc_id.name
@@ -95,12 +104,13 @@ class AdvanceWizard(models.TransientModel):
             opening_balance = sum(
                 advance_sudo.search(
                     [('date_of_advance', '<', self.from_date), ('aisp_id', '=', advance.aisp_id.id)]).mapped(
-                    'remaining_amount'))
+                    'advance_received'))
             advance_data[zone_name][region_name][asc_name][aisp_name]['opening_balance'] = opening_balance
             advance_data[zone_name][region_name][asc_name][aisp_name]['brac_aisp_id'] = brac_aisp_id
             if 'deposit' not in advance_data[zone_name][region_name][asc_name][aisp_name]:
                 advance_data[zone_name][region_name][asc_name][aisp_name]['deposit'] = 0
-            advance_data[zone_name][region_name][asc_name][aisp_name]['deposit'] += advance.advance_received
+            if advance.date_of_advance >= self.from_date and advance.date_of_advance <= self.to_date:
+                advance_data[zone_name][region_name][asc_name][aisp_name]['deposit'] += advance.advance_received
             if 'sale' not in advance_data[zone_name][region_name][asc_name][aisp_name]:
                 advance_data[zone_name][region_name][asc_name][aisp_name]['sale'] = 0
             advance_data[zone_name][region_name][asc_name][aisp_name]['sale'] += sum(
