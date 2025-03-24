@@ -283,7 +283,7 @@ class SalesRequisition(models.Model):
                              ('material_non_saleable', 'Material Non Saleable')],
                             string="Type", required=True, readonly=False)
 
-    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Sales Requisition From',
+    sales_requisition_type = fields.Selection([('asc', 'ASC'), ('lab', 'LAB')], string='Requisition From',
                                               tracking=True)
 
     payment_type = fields.Selection([('cash', 'Cash'), ('credit', 'Credit'), ('none', 'None')], string="Payment Type",
@@ -350,6 +350,8 @@ class SalesRequisition(models.Model):
     has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
                                            default=lambda self: self.env.user.has_group('base.group_erp_manager'),
                                            compute='_compute_has_edit_permission')
+    destination_location_id = fields.Many2one('stock.location', string='Destination Location')
+    bull_station_warehouse_id = fields.Many2one('stock.warehouse', related='bull_station_id.warehouse_id', string='Bull Station Warehouse')
 
     def _compute_has_edit_permission(self):
         for rec in self:
@@ -718,6 +720,9 @@ class SalesRequisition(models.Model):
                 }
 
         if self.type == 'material_non_saleable' and self.sales_requisition_type == 'lab':
+            if not self.destination_location_id:
+                raise UserError(_("Please select a destination location!"))
+
             picking_vals = {
                 'bull_station_id': self.bull_station_id.id,
                 'move_ids_without_package': [(0, 0, {
@@ -726,12 +731,12 @@ class SalesRequisition(models.Model):
                     'product_uom_qty': line.product_qty,
                     'quantity': line.product_qty,
                     'location_id': line.requisition_id.bull_station_id.warehouse_id.lot_stock_id.id,
-                    'location_dest_id': line.requisition_id.bull_station_id.warehouse_id.lab_location_id.id,
+                    'location_dest_id': line.requisition_id.destination_location_id.id,
                     'requisition_line_id': line.id
                 }) for line in self.requisition_line_ids],
                 'sales_requisition_id': self.id,
                 'location_id': self.bull_station_id.warehouse_id.lot_stock_id.id,
-                'location_dest_id': self.bull_station_id.warehouse_id.lab_location_id.id,
+                'location_dest_id': self.destination_location_id.id,
                 'picking_type_id': self.env['stock.picking.type'].sudo().search(
                     [('code', '=', 'internal'), ('warehouse_id', '=', self.bull_station_id.warehouse_id.id)],
                     limit=1).id,
