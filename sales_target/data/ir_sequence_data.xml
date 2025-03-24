@@ -8,4 +8,20 @@
             <field name="padding">3</field>
         </record>
     </data>
+    <data noupdate="1">
+        <record id="product_sales_target_seq" model="ir.sequence">
+            <field name="name">Product Sales Target</field>
+            <field name="code">product.sales.target.sequence</field>
+            <field name="prefix">PR-ST-</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
+    <data noupdate="1">
+        <record id="aisp_sales_target_seq" model="ir.sequence">
+            <field name="name">AISP Sales Target</field>
+            <field name="code">aisp.sales.target.sequence</field>
+            <field name="prefix">AISP-ST-</field>
+            <field name="padding">4</field>
+        </record>
+    </data>
 </odoo>
