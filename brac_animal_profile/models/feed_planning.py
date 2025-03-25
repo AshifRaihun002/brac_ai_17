@@ -53,7 +53,7 @@ class FeedPlanningLine(models.Model):
     std_actual_weight = fields.Float(string="STD - ACT", compute="_compute_std_actual_weight", store=True,
                                      help="Difference between the actual body weight and standard body weight. "
                                           "N.B: Here actual body weight is the last month's body weight of the Animal")
-    quantity = fields.Float(string="Quantity", required=True, help="Quantity of the Feed")
+    quantity = fields.Float(string="Quantity", required=True, help="Quantity of the Feed", digits=(16, 3))
     feed_planning_id = fields.Many2one('feed.planning', string="Feed Planning")
 
     @api.depends('animal_id')
