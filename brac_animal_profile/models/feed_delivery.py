@@ -222,7 +222,7 @@ class FeedDeliveryLine(models.Model):
     shed_id = fields.Many2one('animal.shed', related="animal_id.shed_id", string="Shed", help="Shed of the Animal")
     stage = fields.Selection(related="animal_id.state", string="Stage", help="Stage of the Animal")
     product_id = fields.Many2one('product.product', string="Product", required=True, help="Feed you want to Delivery")
-    quantity = fields.Float(string="Quantity", required=True, help="Quantity of the Feed")
+    quantity = fields.Float(string="Quantity", required=True, help="Quantity of the Feed", digits=(16, 3))
     uom_id = fields.Many2one('uom.uom', string="UoM", required=True, help="UoM of the Feed")
     stock_move_id = fields.Many2one('stock.move', string="Stock Move")
     account_move_id = fields.Many2one('account.move', string="Account Move")
