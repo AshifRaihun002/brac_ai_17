@@ -1,5 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_brac_sales_target_view,brac.sales.target.view,model_brac_sales_target,sales_target.group_sale_target_view,1,0,0,0
+access_brac_sales_target_revision_view,brac.sales.target.revision.view,model_sales_target_revision,sales_target.group_sale_target_view,1,0,0,0
+access_brac_sales_target_revision_line_view,brac.sales.target.revision.line.view,model_sales_target_revision_line,sales_target.group_sale_target_view,1,0,0,0
 access_brac_sales_target_line_view,brac.sales.target.line,model_brac_sales_target_line,sales_target.group_sale_target_view,1,0,0,0
 access_brac_product_sales_target_line_view,brac.product.sales.target.line,model_brac_product_sales_target_line,sales_target.group_sale_target_view,1,1,0,0
 access_brac_weekly_target_view,brac.weekly.target,model_brac_weekly_target,sales_target.group_sale_target_view,1,0,0,0
@@ -10,6 +12,8 @@ sales_target.access_sales_target_wizard,sales.target.wizard,sales_target.model_s
 sales_target.access_custom_month_selection,custom.month.selection,sales_target.model_custom_month_selection,sales_target.group_sale_target_view,1,1,1,1
 
 access_brac_sales_target_edit,brac.sales.target.edit,model_brac_sales_target,sales_target.group_sale_target_view_edit,1,1,1,1
+access_brac_sales_target_revision_edit,brac.sales.target.revision.edit,model_sales_target_revision,sales_target.group_sale_target_view_edit,1,1,1,1
+access_brac_sales_target_revision_line_edit,brac.sales.target.revision.line.edit,model_sales_target_revision_line,sales_target.group_sale_target_view_edit,1,1,1,1
 access_brac_sales_target_line_edit,brac.sales.target.line.edit,model_brac_sales_target_line,sales_target.group_sale_target_view_edit,1,1,1,1
 access_brac_product_sales_target_line_edit,brac.product.sales.target.line.edit,model_brac_product_sales_target_line,sales_target.group_sale_target_view_edit,1,1,1,1
 access_brac_weekly_target_edit,brac.weekly.target,model_brac_weekly_target,sales_target.group_sale_target_view_edit,1,1,1,1

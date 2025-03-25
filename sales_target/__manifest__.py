@@ -39,6 +39,7 @@ Long description of module's purpose
         'report/weekly_aisp_target_achieve_wizard_report.xml',
         'views/views.xml',
         'views/templates.xml',
+        'views/revise_view.xml',
         'wizard/send_back_view.xml',
         'wizard/sales_target_wizard_views.xml',
     ],
