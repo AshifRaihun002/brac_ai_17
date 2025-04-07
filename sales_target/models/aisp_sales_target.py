@@ -56,6 +56,8 @@ class AISPSalesTargetLine(models.Model):
                          "UNIQUE(aisp_id, month)",
                          "Duplicated Target for this Month.")
                         ]
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
+
     name = fields.Char(string="Name", required=True, copy=False, readonly=True, index=True, default='New')
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target Line', required=True)
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
