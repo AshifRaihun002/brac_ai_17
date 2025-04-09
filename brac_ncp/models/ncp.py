@@ -13,10 +13,8 @@ class NCP(models.Model):
     date = fields.Date(string="Date", required=True, tracking=True)
     animal_id = fields.Many2one('animal.profile', string="Animal", help="Bull of the NCP", tracking=True)
     animal_name = fields.Char(related="animal_id.animal_name", string="Animal Name")
-    location_id = fields.Many2one('stock.location', string="Location", tracking=True,
-                                  domain="[('id', 'in', location_domain_ids)]")
-    location_domain_ids = fields.Many2many('stock.location', compute='_compute_location_domain_ids',
-                                           store=True)
+    location_id = fields.Many2one('stock.location', string="Location", tracking=True)
+    # location_domain_ids = fields.Many2many('stock.location')
     adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location", tracking=True)
     ncp_line_ids = fields.One2many('ncp.line', 'ncp_id', string="NCP Line")
     approval_subtype = fields.Selection([('asc', 'ASC'), ('lab', 'Lab'), ('supply_chain', 'Supply Chain')],
@@ -37,6 +35,11 @@ class NCP(models.Model):
     picking_id = fields.Many2one('stock.picking', string='Picking Ref')
     accounting_date = fields.Date(string="Accounting Date", tracking=True)
     total_quantity = fields.Float(string="Total Quantity", compute='_compute_total_quantity')
+    picking_count = fields.Integer(string="Picking Count", compute='_compute_picking_count')
+
+    def _compute_picking_count(self):
+        for rec in self:
+            rec.picking_count = self.env['stock.picking'].sudo().search_count([('ncp_id', '=', rec.id)])
 
     @api.depends('ncp_line_ids')
     def _compute_total_quantity(self):
@@ -59,17 +62,17 @@ class NCP(models.Model):
 
             rec.approval_stage_id = self.env['approval.line'].sudo().search(domain, order='sequence', limit=1).id
 
-    @api.depends('approval_subtype')
-    def _compute_location_domain_ids(self):
-        for rec in self:
-            if rec.approval_subtype == 'asc':
-                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),('is_damage_location', '=', True)])
-            elif rec.approval_subtype == 'lab':
-                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),('is_lab_location', '=', True)])
-            elif rec.approval_subtype == 'supply_chain':
-                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal')])
-            else:
-                rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal')])
+    # @api.depends('approval_subtype')
+    # def _compute_location_domain_ids(self):
+    #     for rec in self:
+    #         if rec.approval_subtype == 'asc':
+    #             rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),('is_damage_location', '=', True)])
+    #         elif rec.approval_subtype == 'lab':
+    #             rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal'),('is_lab_location', '=', True)])
+    #         elif rec.approval_subtype == 'supply_chain':
+    #             rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal')])
+    #         else:
+    #             rec.location_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'internal')])
 
     @api.model
     def create(self, vals):
@@ -218,48 +221,67 @@ class NCP(models.Model):
     #     self.is_adjusted = True
 
     def button_adjustment(self):
-        source_location = self.location_id
-        destination_location = self._get_destination_location()
-
-        if not source_location:
-            raise UserError(_("Please select a source location!"))
-
         if not self.accounting_date:
             raise UserError(_("Please select an accounting date!"))
 
-        if not destination_location:
-            raise UserError(_("Please select a destination location!"))
+        if not self.adjustment_location_id:
+            raise UserError(_("Please select an adjustment location!"))
 
         for line in self.ncp_line_ids:
-            # self._validate_line(line)
-            picking = self._create_adjustment_picking(line, source_location, destination_location)
-            picking.sudo().action_assign()
-            picking.sudo().button_validate()
+            warehouse = line.location_id.warehouse_id
+            move_lines = [(0, 0, {
+                'name': line.product_id.name,
+                'product_id': line.product_id.id,
+                'product_uom_qty': line.quantity,
+                'location_id': line.location_id.id,
+                'location_dest_id': self.adjustment_location_id.id,
+                'ncp_id': self.id
+            })]
 
-            self._link_picking_to_ncp(picking)
-            # self._update_journal_entries(picking)
+            picking_vals = {
+                'move_ids_without_package': move_lines,
+                # 'move_line_ids': move_line,
+                'location_id': line.location_id.id,
+                'location_dest_id': self.adjustment_location_id.id,
+                'picking_type_id': self.env['stock.picking.type'].sudo().search(
+                    [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)],
+                    limit=1).id,
+                'origin': self.name,
+                'scheduled_date': self.accounting_date,
+                'ncp_id': self.id
+            }
+
+            picking = self.env['stock.picking'].sudo().create(picking_vals)
+            for move_line in picking.move_line_ids:
+                move_line.is_ncp_move = True
+
+            picking.action_assign()
+            picking.button_validate()
+
+
+
 
         self.is_adjusted = True
 
-    def _get_destination_location(self):
-        return self.adjustment_location_id
+    # def _get_destination_location(self):
+    #     return self.adjustment_location_id
 
     # def _validate_line(self, line):
     #     if self.ncp_type == 'frozen_straw' and not line.lot_id:
     #         raise UserError(_("Please select a lot for straw products!"))
 
-    def _create_adjustment_picking(self, line, source_location, destination_location):
-        warehouse = source_location.warehouse_id
-        picking_type_id = self._get_picking_type_id(warehouse)
+    # def _create_adjustment_picking(self, line, source_location, destination_location):
+    #     warehouse = source_location.warehouse_id
+    #     picking_type_id = self._get_picking_type_id(warehouse)
+    #
+    #     move_data = self._prepare_others_move(line, source_location, destination_location)
+    #     picking_vals = self._prepare_picking_vals(move_data, source_location, destination_location, picking_type_id)
+    #
+    #     return self.env['stock.picking'].sudo().create(picking_vals)
 
-        move_data = self._prepare_others_move(line, source_location, destination_location)
-        picking_vals = self._prepare_picking_vals(move_data, source_location, destination_location, picking_type_id)
-
-        return self.env['stock.picking'].sudo().create(picking_vals)
-
-    def _get_picking_type_id(self, warehouse):
-        return self.env['stock.picking.type'].sudo().search(
-            [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)], limit=1).id
+    # def _get_picking_type_id(self, warehouse):
+    #     return self.env['stock.picking.type'].sudo().search(
+    #         [('code', '=', 'internal'), ('warehouse_id', '=', warehouse.id)], limit=1).id
 
     # def _prepare_frozen_straw_move_line(self, line, source_location, destination_location):
     #     return [(0, 0, {
@@ -271,35 +293,35 @@ class NCP(models.Model):
     #         # 'lot_id': line.lot_id.id,
     #     })]
 
-    def _prepare_others_move(self, line, source_location, destination_location):
-        return [(0, 0, {
-            'name': line.product_id.name,
-            'product_id': line.product_id.id,
-            'product_uom_qty': line.quantity,
-            'location_id': source_location.id,
-            'location_dest_id': destination_location.id,
-            'ncp_id': self.id
-        })]
+    # def _prepare_others_move(self, line, source_location, destination_location):
+    #     return [(0, 0, {
+    #         'name': line.product_id.name,
+    #         'product_id': line.product_id.id,
+    #         'product_uom_qty': line.quantity,
+    #         'location_id': source_location.id,
+    #         'location_dest_id': destination_location.id,
+    #         'ncp_id': self.id
+    #     })]
 
-    def _prepare_picking_vals(self, move_data, source_location, destination_location, picking_type_id):
-        return {
-            'move_ids_without_package': move_data if move_data else [],
-            # 'move_line_ids': move_data if self.ncp_type == 'frozen_straw' else [],
-            'location_id': source_location.id,
-            'location_dest_id': destination_location.id,
-            'picking_type_id': picking_type_id,
-            'origin': self.name,
-            'scheduled_date': self.accounting_date,
-            'ncp_id': self.id,
-        }
+    # def _prepare_picking_vals(self, move_data, source_location, destination_location, picking_type_id):
+    #     return {
+    #         'move_ids_without_package': move_data if move_data else [],
+    #         # 'move_line_ids': move_data if self.ncp_type == 'frozen_straw' else [],
+    #         'location_id': source_location.id,
+    #         'location_dest_id': destination_location.id,
+    #         'picking_type_id': picking_type_id,
+    #         'origin': self.name,
+    #         'scheduled_date': self.accounting_date,
+    #         'ncp_id': self.id,
+    #     }
 
-    def _link_picking_to_ncp(self, picking):
-        picking.ncp_id = self.id
-        self.picking_id = picking.id
-
-        move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
-        for move_line in move_lines:
-            move_line.is_ncp_move = True
+    # def _link_picking_to_ncp(self, picking):
+    #     picking.ncp_id = self.id
+    #     self.picking_id = picking.id
+    #
+    #     move_lines = self.env['stock.move.line'].sudo().search([('picking_id', '=', picking.id)])
+    #     for move_line in move_lines:
+    #         move_line.is_ncp_move = True
 
     # def _update_journal_entries(self, picking):
     #     for move in picking.move_ids_without_package:
@@ -326,6 +348,7 @@ class NCPLine(models.Model):
 
     name = fields.Char(string="Reference", readonly=True, copy=False)
     ncp_id = fields.Many2one('ncp.ncp', string="NCP")
+    location_id = fields.Many2one('stock.location', string="Location", help="Location of the NCP")
     product_id = fields.Many2one('product.product', string="Product", help="Product of the NCP",
                                  domain="[('id', 'in', product_domain_ids)]")
     lot_id = fields.Many2one('stock.lot', string='Lot', domain="[('product_id', '=', product_id)]",
@@ -334,6 +357,20 @@ class NCPLine(models.Model):
     uom_id = fields.Many2one('uom.uom', string="UoM", related="product_id.uom_id", help="UoM of the NCP")
     remarks = fields.Text(string="Cause of NCP", help="Cause of the NCP")
     product_domain_ids = fields.Many2many('product.product', compute='_compute_product_domain_ids')
+    current_stock = fields.Float(string="Current Stock", compute='_compute_current_stock')
+
+    @api.depends('product_id', 'location_id')
+    def _compute_current_stock(self):
+        for rec in self:
+            if rec.location_id and rec.product_id:
+                quant = self.env['stock.quant'].sudo().search(
+                    [('product_id', '=', rec.product_id.id), ('location_id', '=', rec.location_id.id)])
+                on_hand_quantity = sum(quant.mapped('quantity'))
+                reserved_quantity = sum(quant.mapped('reserved_quantity'))
+
+                rec.current_stock = on_hand_quantity - reserved_quantity
+            else:
+                rec.current_stock = 0
 
     @api.depends('ncp_id.ncp_type')
     def _compute_product_domain_ids(self):
