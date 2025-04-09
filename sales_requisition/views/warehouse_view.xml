@@ -11,6 +11,7 @@
                     <field name="wh_disp_loc_id"/>
                     <field name="wh_da_loc_id"/>
                     <field name="wh_dmg_loc_id"/>
+                    <field name="qc_location_id" options="{'no_create': True}"/>
                 </xpath>
             </field>
         </record>
