@@ -4,8 +4,8 @@ from odoo import models, fields, api
 class Partner(models.Model):
     _inherit = 'res.partner'
 
-    advance_remaining = fields.Float(compute='_compute_advance_remaining')
-    advance_ids = fields.One2many('brac.advance.management', 'aisp_id', string="Generated Advances")
+    advance_remaining = fields.Float(compute='_compute_advance_remaining', trcking=True)
+    advance_ids = fields.One2many('brac.advance.management', 'aisp_id', string="Generated Advances", tracking=True)
 
     def _compute_advance_remaining(self):
         for partner in self:
