@@ -87,24 +87,24 @@ class QualityCheck(models.Model):
     def _move_post_thaw_loss_to_stock(self):
         for rec in self:
             if rec.qc_type == 'post_thaw_motility' and rec.picking_id and rec.post_thaw_total_loss > 0:
-                lot_id = False
-                for move_line in rec.picking_id.move_line_ids:
-                    if move_line.product_id == rec.product_id:
-                        lot_id = move_line.lot_id
-                        break
+                # lot_id = False
+                # for move_line in rec.picking_id.move_line_ids:
+                #     if move_line.product_id == rec.product_id:
+                #         lot_id = move_line.lot_id
+                #         break
 
                 move_lines = [(0, 0, {
                     'product_id': rec.product_id.id,
                     'product_uom_id': rec.product_id.uom_id.id,
                     'quantity': rec.post_thaw_total_loss,
                     'location_id': rec.picking_id.location_id.id,
-                    'location_dest_id': rec.picking_id.location_id.warehouse_id.wh_dmg_loc_id.id,
-                    'lot_id': lot_id.id if lot_id else False,
+                    'location_dest_id': rec.picking_id.location_id.warehouse_id.qc_location_id.id,
+                    'lot_id': rec.lot_id.id if rec.lot_id else False,
                 })]
 
                 picking_vals = {
                     'location_id': rec.picking_id.location_id.id,
-                    'location_dest_id': rec.picking_id.location_id.warehouse_id.wh_dmg_loc_id.id,
+                    'location_dest_id': rec.picking_id.location_id.warehouse_id.qc_location_id.id,
                     'picking_type_id': self.env['stock.picking.type'].sudo().search(
                         [('code', '=', 'internal'),
                          ('warehouse_id', '=', rec.picking_id.location_id.warehouse_id.id)],limit=1).id,

@@ -338,7 +338,8 @@
             <field name="arch" type="xml">
                 <form string="Select Bull Station">
                     <group>
-                        <field name="bull_station_id"/>
+                        <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                        <field name="damage_location_id" options="{'no_create_edit': True, 'no_create':True}" readonly="1" force_save="1"/>
                     </group>
                     <footer>
                         <button string="Confirm" type="object" name="action_confirm" class="btn-primary"/>

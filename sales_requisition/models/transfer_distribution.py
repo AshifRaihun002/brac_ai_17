@@ -6,6 +6,11 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
+class AreaSalesCenter(models.Model):
+    _inherit = 'misl.area.sales.center'
+
+    damage_location_id = fields.Many2one('stock.location', string='Damage Location')
+
 
 class StockWarehouse(models.Model):
     _inherit = 'stock.warehouse'
@@ -16,6 +21,7 @@ class StockWarehouse(models.Model):
                                    help="Location where all the products that are to the distribution agent")
     wh_dmg_loc_id = fields.Many2one('stock.location', string="Damage Location",
                                     help="Location where all the damaged products will be placed")
+    qc_location_id = fields.Many2one('stock.location', string='QC Location', help="Location for Quality Control")
 
 
 class TransferDistributionLine(models.Model):
