@@ -29,21 +29,21 @@ class VoucherEntry(models.Model):
                           store=True, )
     description = fields.Text(string="Description")
     account_id = fields.One2many(comodel_name='credit.line.entry', inverse_name='voucher_id',
-                                     string="Credit Line Entry", copy=True,
-                                     auto_join=True, tracking=True)
+                                 string="Credit Line Entry", copy=True,
+                                 auto_join=True)
     journal_id = fields.Many2one('account.journal', string="Credit Journal", tracking=True)
-    voucher_number = fields.Many2one('account.move', string="Journal Entry", readonly=True, tracking=True)
+    voucher_number = fields.Many2one('account.move', string="Journal Entry", readonly=True)
     payment_journal_id = fields.Many2one('account.journal', string='Credit Payment Journal', required=False, store=True,
                                          tracking=True)
 
     deb_account_id = fields.One2many(comodel_name='debit.line.entry', inverse_name='voucher_id',
                                      string="Debit Line Entry", copy=True,
-                                     auto_join=True, tracking=True)
-    deb_journal_id = fields.Many2one('account.journal', string="Debit Journal", tracking=True)
+                                     auto_join=True)
+    deb_journal_id = fields.Many2one('account.journal', string="Debit Journal")
     deb_payment_journal_id = fields.Many2one('account.journal', string='Debit Payment Journal', required=False,
-                                             store=True, tracking=True)
-    to_journal_id = fields.Many2one('account.journal', string="TO Journal", tracking=True)
-    from_journal_id = fields.Many2one('account.journal', string="From Journal", tracking=True)
+                                             store=True)
+    to_journal_id = fields.Many2one('account.journal', string="TO Journal")
+    from_journal_id = fields.Many2one('account.journal', string="From Journal")
 
     bank_name = fields.Char(string="Bank Name", tracking=True)
     cheque_number = fields.Text(string="Cheque Number", tracking=True)
@@ -66,7 +66,7 @@ class VoucherEntry(models.Model):
         string="Voucher Entry Line",
         copy=True,
         auto_join=True,
-        tracking=True
+
     )
 
     stage_id = fields.Many2one(
@@ -258,6 +258,20 @@ class VoucherEntry(models.Model):
 
             # Set the journal_id based on the voucher type
 
+            if voucher.voucher_number:
+                existing_move = self.env['account.move'].browse(voucher.voucher_number.id)
+                # If move exists and is in 'draft', update it
+                if existing_move and existing_move.state == 'draft':
+                    move_vals = {'line_ids': []}  # Reset line items
+                else:
+                    # If no existing draft move, create a new one
+                    move_vals = {
+                        'ref': voucher.name,
+                        'date': voucher.date,
+                        'journal_id': None,  # Will be assigned later
+                        'line_ids': []
+                    }
+
             journal_id = None
 
             if voucher.voucher_type == 'debit_voucher':
@@ -313,7 +327,7 @@ class VoucherEntry(models.Model):
                     move_vals['line_ids'].append(
                         (0, 0, {
                             'account_id': line.deb_account.id,  # Debit account from each line
-                            'name':  line.remarks,
+                            'name': line.remarks,
                             'debit': line.amount,  # Debit amount from each line
                             'credit': 0.0,
                             'analytic_distribution': {
@@ -490,6 +504,7 @@ class VoucherEntry(models.Model):
             # Now reset the voucher itself to draft state and set to first stage
             voucher.state = 'draft'
             voucher.stage_id = first_stage.id
+
     def send_back_note(self):
         return {
             'type': 'ir.actions.act_window',
@@ -681,7 +696,7 @@ class DebitLinesEntry(models.Model):
         index=True,
         copy=False
     )
-    deb_account = fields.Many2one('account.account', string="Debit Account", tracking=True)
+    deb_account = fields.Many2one('account.account', string="Debit Account")
 
     remarks = fields.Text(
         string='Remarks',
@@ -703,7 +718,7 @@ class CreditLinesEntry(models.Model):
         index=True,
         copy=False
     )
-    credit_account = fields.Many2one('account.account', string="Credit Account", tracking=True)
+    credit_account = fields.Many2one('account.account', string="Credit Account")
 
     remarks = fields.Text(
         string='Remarks',
@@ -711,6 +726,7 @@ class CreditLinesEntry(models.Model):
     )
 
     amount = fields.Float(string="Amount", tracking=True)
+
 
 class VoucherApproval(models.Model):
     _name = 'voucher.approval.history'

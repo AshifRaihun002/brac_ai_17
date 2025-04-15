@@ -129,6 +129,7 @@ class StockPendingReportWizard(models.TransientModel):
     WHERE
         po.state != 'cancel'
             AND po.date_order BETWEEN %s AND %s
+            AND po.receipt_status != 'full'
         """
 
         # Execute SQL query with date parameters
@@ -163,8 +164,10 @@ class StockPendingReportWizard(models.TransientModel):
     def generate_xlsx_report(data, sheet, workbook):
         # Define formats
         header_format = workbook.add_format({'align': 'center', 'bold': True, 'bg_color': '#FFFF99', 'border': 1})
+        header_format_title = workbook.add_format({'align': 'center', 'bold': True, 'bg_color': '#228B22', 'border': 1})
         text_format = workbook.add_format({'border': 1, 'valign': 'vcenter', 'text_wrap': True})
         number_format = workbook.add_format({'border': 1, 'valign': 'vcenter'})
+        total_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#D9EAD3'})
 
         # Headers
         headers = [
@@ -176,12 +179,14 @@ class StockPendingReportWizard(models.TransientModel):
         ]
 
         # Write header
+        sheet.merge_range(0, 0, 0, 26, 'BRAC AI Enterise Srock Pending Report', header_format_title)
+
         for col, header in enumerate(headers):
-            sheet.write(0, col, header, header_format)
+            sheet.write(1, col, header, header_format)
             sheet.set_column(col, col, len(header) + 5)  # Adjust column width
 
         # Write data rows
-        for row, record in enumerate(data['products'], start=1):
+        for row, record in enumerate(data['products'], start=2):
             sheet.set_row(row, 28)
             sheet.write(row, 0, record['project_name'], text_format)
             sheet.write(row, 1, record['req_id'], text_format)
@@ -210,4 +215,12 @@ class StockPendingReportWizard(models.TransientModel):
             sheet.write(row, 24, record['received_qty'], number_format)
             sheet.write(row, 25, record['pending_qty'], number_format)
             sheet.write(row, 26, record['receipt_status'], text_format)
+        total_row = len(data['products']) + 2  # 2 header rows + data rows
+        total_subtotal = sum(record['subtotal'] for record in data['products'])
+        total_quantity = sum(record['product_qty'] for record in data['products'])
+
+        # Write totals
+        sheet.write(total_row, 10, 'TOTAL', total_format)  # Label cell (e.g., under 'Product UOM')
+        sheet.write(total_row, 11, total_quantity, total_format)  # PO Quantity total
+        sheet.write(total_row, 13, total_subtotal, total_format)  # Subtotal t
 
