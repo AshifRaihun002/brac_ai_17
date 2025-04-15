@@ -27,6 +27,7 @@
                             <group>
                                 <field name="name" readonly="1" force_save="1"/>
                                 <field name="inisiator" readonly="1" force_save="1"/>
+                                <field name="date" readonly="1" force_save="1"/>
                                 <field name="from_bullstation" readonly="state in ('done', 'cancel')" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                                 <field name="to_bullstation" readonly="state in ('done', 'cancel')" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                             </group>
@@ -70,6 +71,12 @@
                             </page>
                         </notebook>
                     </sheet>
+
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
                 </form>
             </field>
         </record>
@@ -81,6 +88,7 @@
                 <tree>
                     <field name="name"/>
                     <field name="inisiator"/>
+                    <field name="date"/>
                     <field name="from_bullstation"/>
                     <field name="to_bullstation"/>
                     <field name="from_warehouse"/>
