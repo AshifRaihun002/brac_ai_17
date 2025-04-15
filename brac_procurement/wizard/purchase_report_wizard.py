@@ -25,7 +25,8 @@ class PurchaseOrderReportWizard(models.TransientModel):
         ('item_wise', 'Item Wise'),
         ('pm_wise', 'Procurement Method Wise'),
         ('requisition_wise', 'Requisition Wise'),
-        ('category_wise', 'Category Wise')
+        ('category_wise', 'Category Wise'),
+        ('po', 'Purchase Order')
     ], string='Report Type')
     vendor_ids = fields.Many2many('res.partner', string="Vendor", domain="[('is_vendor', '=', True)]")
     product_ids = fields.Many2many('product.product', string="Product")
@@ -41,6 +42,15 @@ class PurchaseOrderReportWizard(models.TransientModel):
     )
     req_ids = fields.Many2many('brac.purchase.requisition', string="Purchase Requisitions")
     category_ids = fields.Many2many('product.category', string='Category')
+    po_ids = fields.Many2many('purchase.order', string='Purchase Order')
+    purchase_type = fields.Selection(
+        [
+            ('local', 'BS Own Purchase'),
+            ('central', 'Via Supply Chain')
+        ],
+        string='Purchase Type',
+        default='central',
+    )
 
     @staticmethod
     def check_tuple_value_for_query(value_list: list):
@@ -78,7 +88,8 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 po.date_planned AS delivery_date,
                 hr.name AS company_person_name,
                 pc.name AS category_name,
-                po.state AS state                
+                po.state AS state,
+                po.purchase_type AS purchase_type                
             FROM
                 purchase_order po
             LEFT JOIN
@@ -125,6 +136,12 @@ class PurchaseOrderReportWizard(models.TransientModel):
         if self.category_ids:
             sql_query += f" AND pc.id IN {self.check_tuple_value_for_query(self.category_ids)}"
 
+        if self.po_ids:
+            sql_query += f" AND po.id IN {self.check_tuple_value_for_query(self.po_ids)}"
+
+        if self.purchase_type:
+            sql_query += f" AND po.purchase_type = '{self.purchase_type}'"
+
         # Execute the SQL query
         self.env.cr.execute(sql_query, tuple(params))
         result = self.env.cr.dictfetchall()
@@ -151,6 +168,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 'po_issue_date': query_row_data['po_issue_date'],
                 'po_name': query_row_data['po_name'],
                 'name_of_method': query_row_data['name_of_method'],
+                'purchase_type': query_row_data['purchase_type'],
                 'lot_number': query_row_data['lot_number'],
                 'vendor_name': query_row_data['vendor_name'],
                 'product_name': query_row_data['product_name'],
@@ -271,12 +289,14 @@ class PurchaseOrderXlsx(models.AbstractModel):
     _inherit = 'report.report_xlsx.abstract'
 
     def generate_xlsx_report(self, workbook, data, docs):
-        worksheet = workbook.add_worksheet()
+        sheet = workbook.add_worksheet('Purchase Register Report')
 
         # Define cell formats
         header_format = workbook.add_format({
             'valign': 'vcenter', 'align': 'center', 'bold': True, 'bg_color': '#FFFF99', 'border': 1
         })
+        header_format_title = workbook.add_format({'align': 'center', 'bold': True, 'bg_color': '#228B22', 'border': 1})
+        total_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#D9EAD3'})
         text_format = workbook.add_format({
             'border': 1, 'valign': 'vcenter', 'indent': 1
         })
@@ -290,33 +310,45 @@ class PurchaseOrderXlsx(models.AbstractModel):
             'Category Name', 'State'
         ]
 
+        sheet.merge_range(0, 0, 0, 26, 'BRAC AI Enterise Purchase Regester Report', header_format_title)
+
         # Set column widths for better spacing
         for index, header in enumerate(headers):
-            worksheet.set_column(index, index, len(header) + 5)
+            sheet.set_column(index, index, len(header) + 5)
 
         for col, header in enumerate(headers):
-            worksheet.write(0, col, header, header_format)
+            sheet.write(1, col, header, header_format)
 
         # Write data rows
-        for row, record in enumerate(data['products'], start=1):
-            worksheet.write(row, 0, record['project_name'], text_format)
-            worksheet.write(row, 1, record['req_id'], text_format)
-            worksheet.write(row, 2, record['req_name'], text_format)
-            worksheet.write(row, 3, str(record['req_date']), text_format)
-            worksheet.write(row, 4, record['po_name'], text_format)
-            worksheet.write(row, 5, record['name_of_method'], text_format)
-            worksheet.write(row, 6, record['lot_number'], text_format)
-            worksheet.write(row, 7, str(record['po_issue_date']), text_format)
-            worksheet.write(row, 8, record['vendor_name'], text_format)
-            worksheet.write(row, 9, record['product_name'], text_format)
-            worksheet.write(row, 10, record['product_uom'], text_format)
-            worksheet.write(row, 11, record['product_qty'], number_format)
-            worksheet.write(row, 12, record['unit_price'], number_format)
-            worksheet.write(row, 13, record['subtotal'], number_format)
-            worksheet.write(row, 14, str(record['delivery_date']), text_format)
-            worksheet.write(row, 15, record['company_person_name'], text_format)
-            worksheet.write(row, 16, record['category_name'], text_format)
-            worksheet.write(row, 17, record['state'], text_format)
+        for row, record in enumerate(data['products'], start=2):
+            sheet.write(row, 0, record['project_name'], text_format)
+            sheet.write(row, 1, record['req_id'], text_format)
+            sheet.write(row, 2, record['req_name'], text_format)
+            sheet.write(row, 3, str(record['req_date']), text_format)
+            sheet.write(row, 4, record['po_name'], text_format)
+            sheet.write(row, 5, record['name_of_method'], text_format)
+            sheet.write(row, 5, record['purchase_type'], text_format)
+            sheet.write(row, 6, record['lot_number'], text_format)
+            sheet.write(row, 7, str(record['po_issue_date']), text_format)
+            sheet.write(row, 8, record['vendor_name'], text_format)
+            sheet.write(row, 9, record['product_name'], text_format)
+            sheet.write(row, 10, record['product_uom'], text_format)
+            sheet.write(row, 11, record['product_qty'], number_format)
+            sheet.write(row, 12, record['unit_price'], number_format)
+            sheet.write(row, 13, record['subtotal'], number_format)
+            sheet.write(row, 14, str(record['delivery_date']), text_format)
+            sheet.write(row, 15, record['company_person_name'], text_format)
+            sheet.write(row, 16, record['category_name'], text_format)
+            sheet.write(row, 17, record['state'], text_format)
+
+        total_row = len(data['products']) + 2  # 2 header rows + data rows
+        total_subtotal = sum(record['subtotal'] for record in data['products'])
+        total_quantity = sum(record['product_qty'] for record in data['products'])
+
+        # Write totals
+        sheet.write(total_row, 10, 'TOTAL', total_format)  # Label cell (e.g., under 'Product UOM')
+        sheet.write(total_row, 11, total_quantity, total_format)  # PO Quantity total
+        sheet.write(total_row, 13, total_subtotal, total_format)  # Subtotal t
 
         # Close the workbook and prepare the binary data
         workbook.close()
