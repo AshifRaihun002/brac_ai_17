@@ -16,8 +16,12 @@
 
                     <button name="action_approve_stage" type="object" string="Approve"
                             class="btn-success" invisible="is_approved == True"/>
+
                     <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
                             invisible="is_approved == True"/>
+
+                    <button name="button_generate_ncp_lines" type="object" string="Generate NCP Lines" class="btn-outline-info"
+                            invisible="state == 'approved'"/>
 
                     <field name="state" widget="statusbar"/>
                     <field name="approval_stage_id" widget="statusbar" force_save="1"/>
@@ -49,8 +53,9 @@
                             <field name="date" readonly="is_approved == True"/>
 <!--                            <field name="animal_id" invisible="ncp_type == 'others'" readonly="is_approved == True"/>-->
 <!--                            <field name="animal_name" invisible="ncp_type == 'others'" readonly="is_approved == True"/>-->
-                            <field name="location_id" readonly="is_approved == True" options="{'no_create': 'True'}" invisible="1"/>
-                            <field name="adjustment_location_id" readonly="is_approved == True" options="{'no_create': 'True'}" domain="[('usage', '=', 'inventory')]" required="1"/>
+                            <field name="location_ids" widget="many2many_tags" readonly="is_approved == True" options="{'no_create': 'True'}" domain="[('is_damage_location', '=', True)]"/>
+                            <field name="adjustment_domain_ids" invisible="1"/>
+                            <field name="adjustment_location_id" readonly="is_approved == True" options="{'no_create': 'True'}" required="1"/>
                             <field name="total_quantity"/>
                         </group>
 

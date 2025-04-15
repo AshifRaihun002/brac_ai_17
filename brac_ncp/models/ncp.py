@@ -14,8 +14,10 @@ class NCP(models.Model):
     animal_id = fields.Many2one('animal.profile', string="Animal", help="Bull of the NCP", tracking=True)
     animal_name = fields.Char(related="animal_id.animal_name", string="Animal Name")
     location_id = fields.Many2one('stock.location', string="Location", tracking=True)
+    location_ids = fields.Many2many('stock.location', string="Locations", tracking=True)
     # location_domain_ids = fields.Many2many('stock.location')
-    adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location", tracking=True)
+    adjustment_location_id = fields.Many2one('stock.location', string="Adjustment Location", tracking=True, domain="[('id', 'in', adjustment_domain_ids)]")
+    adjustment_domain_ids = fields.Many2many('stock.location', compute='_compute_adjustment_domain_ids')
     ncp_line_ids = fields.One2many('ncp.line', 'ncp_id', string="NCP Line")
     approval_subtype = fields.Selection([('asc', 'ASC'), ('lab', 'Lab'), ('supply_chain', 'Supply Chain')],
                                         string="Approval Type", tracking=True, default='lab')
@@ -36,6 +38,47 @@ class NCP(models.Model):
     accounting_date = fields.Date(string="Accounting Date", tracking=True)
     total_quantity = fields.Float(string="Total Quantity", compute='_compute_total_quantity')
     picking_count = fields.Integer(string="Picking Count", compute='_compute_picking_count')
+
+    @api.depends('ncp_type')
+    def _compute_adjustment_domain_ids(self):
+        for rec in self:
+            if rec.ncp_type == 'frozen_straw':
+                rec.adjustment_domain_ids = self.env['stock.location'].sudo().search([('is_semen_adjustment_location', '=', True)])
+            else:
+                rec.adjustment_domain_ids = self.env['stock.location'].sudo().search([('usage', '=', 'inventory'), ('is_semen_adjustment_location', '=', False)])
+
+    def button_generate_ncp_lines(self):
+        for rec in self:
+            if rec.location_ids:
+                rec.ncp_line_ids.unlink()
+
+                quants = self.env['stock.quant'].sudo().search([
+                    ('location_id', 'in', rec.location_ids.ids),
+                    ('quantity', '>', 0)
+                ])
+
+                grouped_data = {}
+                for quant in quants:
+                    available_qty = quant.quantity - quant.reserved_quantity
+                    if available_qty <= 0:
+                        continue
+
+                    key = (quant.product_id.id, quant.location_id.id)
+                    grouped_data.setdefault(key, 0)
+                    grouped_data[key] += available_qty
+
+                lines = []
+                for (product_id, location_id), quantity in grouped_data.items():
+                    line_vals = {
+                        'ncp_id': rec.id,
+                        'product_id': product_id,
+                        'location_id': location_id,
+                        'quantity': quantity,
+                    }
+                    lines.append((0, 0, line_vals))
+
+                if lines:
+                    rec.write({'ncp_line_ids': lines})
 
     def _compute_picking_count(self):
         for rec in self:
