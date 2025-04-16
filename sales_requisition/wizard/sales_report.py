@@ -26,6 +26,7 @@ class SalesReportWizard(models.TransientModel):
     )
 
     is_details = fields.Boolean(string="Is Details", help="Is Detailed report", default=False)
+    is_summary = fields.Boolean(string="Is Summary", help="Is Summary report", default=False)
     detail_type = fields.Selection(
         [('asc', 'ASC'), ('aisp', 'AISP'), ('product', 'Product')],
         string="Detail Type",
