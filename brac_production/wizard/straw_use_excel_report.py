@@ -31,11 +31,11 @@ class StrawUseReportXlsx(models.AbstractModel):
         total_row_format = workbook.add_format({'bold': True, 'border': 1, 'align': 'center', 'bg_color': '#85f2ef'})
         final_row_number_format = workbook.add_format({'border': 1, 'align': 'right', 'bg_color': '#85f2ef'})
 
-        worksheet = workbook.add_worksheet("Straw Use Report")
+        worksheet = workbook.add_worksheet(f"Straw Use Report - {docs[0].bull_station_id.name}")
 
         worksheet.merge_range(0, 0, 0, 1, company.name, company_header_format)
         worksheet.merge_range(1, 0, 1, 1, f"{company.street}", company_address_format)
-        worksheet.merge_range(2, 0, 2, 1, "Straw Use Report", report_format)
+        worksheet.merge_range(2, 0, 2, 1, f"Straw Use Report - {docs[0].bull_station_id.name}", report_format)
         worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
         worksheet.write(3, 1, f"To: {docs[0].to_date}", bold_format)
 

@@ -22,20 +22,26 @@ class BreedMonthlyStockXlsx(models.AbstractModel):
         sheet.set_column(0, 0, 25)
         sheet.set_column(1, len(month_names), 18)
 
+        sheet.merge_range(0, 0, 0, len(month_names), f"Breed Wise Monthly Production Report", bold_center)
         sheet.write(1, 0, 'Product', bold)
         col_size = 0
         for col, month in enumerate(month_names, start=1):
             sheet.write(1, col, month.capitalize(), bold)
+
         row = 2
+        monthly_totals = {month: 0 for month in month_names}
 
         for product, months in report_data.items():
             sheet.write(row, 0, product, border)
             for col, month in enumerate(month_names, start=1):
-                sheet.write(row, col, months.get(month, 0), normal_center)
-                col_size = col
+                value = months.get(month, 0)
+                monthly_totals[month] += value
+                sheet.write(row, col, value, normal_center)
             row += 1
-        col_size = col_size
-        sheet.merge_range(0,0,0,col_size, 'Breed Wise Monthly Stock Report', bold_center)
+
+        sheet.write(row, 0, 'Grand Total', bold_center)
+        for col, month in enumerate(month_names, start=1):
+            sheet.write(row, col, monthly_totals.get(month, 0), bold_center)
 
 
 
