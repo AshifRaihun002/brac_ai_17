@@ -81,4 +81,14 @@
         <field name="binding_model_id" ref="brac_animal_profile.model_breeding_animal_status_wizard"/>
         <field name="binding_type">report</field>
     </record>
+
+    <record id="breeding_animal_information_xlxs_action" model="ir.actions.report">
+        <field name="name">Breeding Animal Information Report</field>
+        <field name="model">breeding.animal.information.wizard</field>
+        <field name="report_type">xlsx</field>
+        <field name="report_name">brac_animal_profile.breeding_animal_information_xlsx</field>
+        <field name="report_file">brac_animal_profile.breeding_animal_information_xlsx</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_breeding_animal_information_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
 </odoo>

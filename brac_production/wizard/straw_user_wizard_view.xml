@@ -5,11 +5,11 @@
             <field name="name">Straw Use Report Wizard</field>
             <field name="model">straw.use.report.wizard</field>
             <field name="arch" type="xml">
-                <form string="Straw Use Report Wizard">
+                <form string="Straw Use / Loss Report">
                     <group>
                         <field name="from_date" required="1"/>
                         <field name="to_date" required="1"/>
-                        <field name="bull_station_id" required="1"/>
+                        <field name="bull_station_id" required="1" options="{'no_create': True}"/>
                     </group>
                     <footer>
                         <button name="download_excel_action" string="Download Report" type="object"
@@ -21,7 +21,7 @@
         </record>
 
         <record id="action_straw_use_report" model="ir.actions.act_window">
-            <field name="name">Straw Use Report Wizard</field>
+            <field name="name">Straw Use / Loss Report</field>
             <field name="res_model">straw.use.report.wizard</field>
             <field name="type">ir.actions.act_window</field>
             <field name="view_mode">form</field>
@@ -30,7 +30,7 @@
         </record>
 
         <menuitem id="straw_use_report_wizard_menu"
-                  name="Straw Use Report"
+                  name="Straw Use / Loss Report"
                   action="action_straw_use_report"
                   parent="mrp.menu_mrp_reporting"
                   groups="brac_production.group_straw_use_report"/>
