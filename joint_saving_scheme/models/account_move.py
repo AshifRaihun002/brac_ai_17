@@ -8,12 +8,15 @@ class InheritAccountMoveLine(models.Model):
     _inherit = 'account.move.line'
 
     is_jss_line = fields.Boolean(string='Is a JSS Line', default=False)
-    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group(
-        'joint_saving_scheme.group_edit_jss'), compute='_compute_has_edit_permission')
+    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=False,
+                                         compute='_compute_has_edit_permission')
 
     def _compute_has_edit_permission(self):
         for rec in self:
-            rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
+            if rec.move_type != 'out_invoice':
+                rec.has_edit_permission = True
+            else:
+                rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
 
 
 class InheritAccountPayment(models.Model):
@@ -28,8 +31,8 @@ class InheritAccountMove(models.Model):
     jss_move_id = fields.Many2one('account.move', string='JSS Journal Entry')
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center', related='partner_id.asc_id',
                              store=True)
-    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group(
-        'joint_saving_scheme.group_edit_jss'), compute='_compute_has_edit_permission')
+    has_edit_permission = fields.Boolean(string='Has Edit Permission', default=False,
+                                         compute='_compute_has_edit_permission')
 
     def button_cancel(self):
         payment_obj = self.env['account.payment']
@@ -50,9 +53,14 @@ class InheritAccountMove(models.Model):
                 if rec.line_ids[0].sale_line_ids[0].order_id.state != 'sale':
                     raise ValidationError('Ensure Sale order is confirmed')
         return super().action_register_payment()
+
+    @api.depends('move_type')
     def _compute_has_edit_permission(self):
         for rec in self:
-            rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
+            if rec.move_type != 'out_invoice':
+                rec.has_edit_permission = self.env.user.has_group('account.group_account_invoice')
+            else:
+                rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
 
     def _check_has_jss_line(self):
         for record in self:
