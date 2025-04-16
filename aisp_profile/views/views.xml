@@ -108,11 +108,11 @@
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
+                                <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
                                        invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_name" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_relation" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>

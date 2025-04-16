@@ -17,7 +17,7 @@
                 </xpath>
                 <xpath expr="//field[@name='partner_id']" position="after">
                     <field name="asc_id"/>
-                    <field name="has_edit_permission" invisible="1"/>
+                    <field name="has_edit_permission" invisible="1" force_save="1"/>
                 </xpath>
                 <xpath expr="//field[@name='invoice_line_ids']" position="attributes">
                     <attribute name="readonly">not has_edit_permission</attribute>

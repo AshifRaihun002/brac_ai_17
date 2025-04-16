@@ -33,22 +33,31 @@ class AISP(models.Model):
     _inherit = 'res.partner'
 
     country_id = fields.Many2one(default=lambda self: self.env['res.country'].search([('code', '=', 'BD')], limit=1))
-    aisp_id = fields.Char(string='AISP ID', required=True, default='New', copy=False)
+    aisp_id = fields.Char(string='AISP ID', required=True, default='New', copy=False, tracking=True)
+
+    @api.constrains('aisp_id')
+    def unique_aisp_id(self):
+        for rec in self:
+            if rec.aisp_id:
+                if len(self.search([('aisp_id', '=', rec.aisp_id)])) > 1:
+                    raise ValidationError(_("AISP ID must be unique."))
+
     # company_type = fields.Selection([('individual', 'Individual'), ('company', 'Company')], string='Company Type',
     #                                 required=True, default='individual')
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=False, copy=False)
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', required=False, copy=False,
+                             tracking=True)
     asc_code = fields.Char(related='asc_id.code', string='Area Sales Center Code', copy=False)
-    district_id = fields.Many2one('misl.district', string='District', copy=False)
+    district_id = fields.Many2one('misl.district', string='District', copy=False, tracking=True)
     zone_id = fields.Many2one('misl.zone', related='asc_id.zone_id', store=True, string='Zone', copy=False)
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', store=True, string='Region', copy=False)
-    union_id = fields.Many2one('misl.union', string='Union', copy=False)
-    thana_id = fields.Many2one('misl.thana', string='Upazila', copy=False)
+    union_id = fields.Many2one('misl.union', string='Union', copy=False, tracking=True)
+    thana_id = fields.Many2one('misl.thana', string='Upazila', copy=False, tracking=True)
     target_value = fields.Integer(string='Target Value', copy=False)
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
-    father_name = fields.Char(string=r"Father's/Husband's Name", copy=False)
-    mother_name = fields.Char(string="Mother Name", copy=False)
-    date_of_birth = fields.Date(string='Date of Birth', copy=False)
-    village = fields.Char(string="Village Name", copy=False)
+    father_name = fields.Char(string=r"Father's/Husband's Name", copy=False, tracking=True)
+    mother_name = fields.Char(string="Mother Name", copy=False, tracking=True)
+    date_of_birth = fields.Date(string='Date of Birth', copy=False, tracking=True)
+    village = fields.Char(string="Village Name", copy=False, tracking=True)
     blood_group = fields.Selection([
         ('a+', 'A+'),
         ('a-', 'A-'),
@@ -58,8 +67,8 @@ class AISP(models.Model):
         ('ab-', 'AB-'),
         ('o+', 'O+'),
         ('o-', 'O-'),
-    ], string='Blood Group', copy=False)
-    nid = fields.Char(string='NID', copy=False)
+    ], string='Blood Group', copy=False, tracking=True)
+    nid = fields.Char(string='NID', copy=False, tracking=True)
     nid_attachment = fields.Binary(string='NID Attachment', copy=False)
     education = fields.Selection([
         ('ssc', 'SSC'),
@@ -92,7 +101,7 @@ class AISP(models.Model):
          ('daughter', 'Daughter'), ('sister', 'Sister'), ('brother', 'Brother'), ('other', 'Other')],
         string='1st Nominee Relation', copy=False)
     nominee_pic = fields.Binary(string='1st Nominee Picture', copy=False)
-    nominee_share = fields.Integer(string='1st Nominee Share', copy=False)
+    nominee_share = fields.Integer(string='1st Nominee Share', default=100, copy=False)
 
     @api.constrains('nominee_share')
     def _check_value(self):
@@ -125,13 +134,13 @@ class AISP(models.Model):
         ('terminated', 'Terminated'),
     ], string='Status', default='selection', tracking=True, copy=False)
     aisp_dls_id = fields.Char(string='AISP DLS ID', copy=False)
-    date_of_joining = fields.Date(string='Date of Joining', copy=False)
-    date_of_closing_aie = fields.Date(string='Date of Closing with AIE', copy=False)
+    date_of_joining = fields.Date(string='Date of Joining', copy=False, tracking=True)
+    date_of_closing_aie = fields.Date(string='Date of Closing with AIE', copy=False, tracking=True)
     age = fields.Integer(string='Age', compute='_compute_aisp_age', copy=False)
-    date_of_discontinuation = fields.Date(string='Date of Discontinuation', copy=False)
-    training_date_from = fields.Date(string='Training Date From', copy=False)
-    training_date_to = fields.Date(string='Training Date To', copy=False)
-    training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False)
+    date_of_discontinuation = fields.Date(string='Date of Discontinuation', copy=False, tracking=True)
+    training_date_from = fields.Date(string='Training Date From', copy=False, tracking=True)
+    training_date_to = fields.Date(string='Training Date To', copy=False, tracking=True)
+    training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False, tracking=True)
     training_institution = fields.Selection([
         ('bau', 'Bangladesh Agricultural University (BAU)'),
         ('sau', 'Sylhet Agricultural University (SAU)'),
@@ -142,7 +151,7 @@ class AISP(models.Model):
         ('sba', 'Sher-E Bangla Agricultural University (SBAU)'),
         ('bmr', 'Bangobandu Seikh Mojibur Rahman Agricultural University (BMRAU)'),
         ('ccbf', 'Central Cattle Breeding Farm & AI Lab (CCBF) Savar')
-    ], string='Training Institution', copy=False)
+    ], string='Training Institution', copy=False, tracking=True)
     internship_date_from = fields.Date(string='Internship Date From', copy=False)
     internship_date_to = fields.Date(string='Internship Date To', copy=False)
     internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration', copy=False)
