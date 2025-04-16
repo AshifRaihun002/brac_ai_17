@@ -17,6 +17,8 @@
                         <field name="procurement_method" readonly="report_type != 'pm_wise'"/>
                         <field name="req_ids" widget="many2many_tags" readonly="report_type != 'requisition_wise'"/>
                         <field name="category_ids" widget="many2many_tags" readonly="report_type != 'category_wise'"/>
+                        <field name="po_ids" widget="many2many_tags" readonly="report_type != 'po'"/>
+                        <field name="purchase_type" widget="selection" required="1"/>
                     </group>
                 </sheet>
                 <footer>

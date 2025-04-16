@@ -56,9 +56,14 @@ class AISPSalesTargetLine(models.Model):
                          "UNIQUE(aisp_id, month)",
                          "Duplicated Target for this Month.")
                         ]
-    name = fields.Char(string="Description")
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
+
+    name = fields.Char(string="Name", required=True, copy=False, readonly=True, index=True, default='New')
     sales_target_id = fields.Many2one('brac.sales.target', string='Sales Target Line', required=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', related='sales_target_id.asc_id')
+    asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
+                             related='sales_target_id.asc_id',store=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone', related='sales_target_id.zone_id', store=True)
+    region_id = fields.Many2one('misl.region', string='Region', related='sales_target_id.region_id', store=True)
     aisp_id = fields.Many2one(
         'res.partner',
         string='AISP',
@@ -79,6 +84,12 @@ class AISPSalesTargetLine(models.Model):
         help="Select a month for which the target is set."
     )
     completion_percentage = fields.Float(string="Completion Percentage", compute='_compute_completion_percentage')
+
+    @api.model
+    def create(self, vals):
+        if vals.get('name', 'New') == 'New':
+            vals['name'] = self.env['ir.sequence'].next_by_code('aisp.sales.target.sequence') or 'New'
+        return super(AISPSalesTargetLine, self).create(vals)
 
     @api.onchange('sales_target_id')
     def _onchange_sales_target_id(self):

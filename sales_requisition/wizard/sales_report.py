@@ -15,14 +15,13 @@ class SalesReportWizard(models.TransientModel):
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)s')
     company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company)
     remarks = fields.Text(string='Remarks')
-    product_category_ids = fields.Many2many(
-        'product.category', string='Product Categories',
-        help="Select product categories to apply this report."
-    )
+    # product_category_ids = fields.Many2many(
+    #     'product.category', string='Product Categories',
+    #     help="Select product categories to apply this report."
+    # )
     product_ids = fields.Many2many(
         'product.product', string='Products',
-        help="Select specific products to apply this incentive rule.",
-        domain="[('categ_id', 'in', product_category_ids),('is_eligible_jss','=', True)]"
+        help="Select specific products to apply this incentive rule."
     )
 
     is_details = fields.Boolean(string="Is Details", help="Is Detailed report", default=False)
@@ -63,8 +62,8 @@ class SalesReportWizard(models.TransientModel):
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
 
-        if self.product_category_ids:
-            domain.append(('order_line.product_id.categ_id', 'in', self.product_category_ids.ids))
+        # if self.product_category_ids:
+        #     domain.append(('order_line.product_id.categ_id', 'in', self.product_category_ids.ids))
         if self.product_ids:
             domain.append(('order_line.product_id', 'in', self.product_ids.ids))
 
@@ -72,7 +71,7 @@ class SalesReportWizard(models.TransientModel):
         sale_orders = self.env['sale.order'].search(domain)
 
         # If `is_details` is selected, return sale order details based on `detail_type`
-        partner_name_map = {partner.id: partner.name for partner in self.env['res.partner'].search([])}
+        partner_name_map = {partner.aisp_id: partner.name for partner in self.env['res.partner'].search([])}
         if self.is_details:
 
             detail_report_data = []
@@ -91,8 +90,7 @@ class SalesReportWizard(models.TransientModel):
                             'insurance_premium.insurance_product_id')
                         if line.product_id.id in (int(product_id_jss), int(insurance_product)):
                             continue
-                        if (not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
-                                (not self.product_ids or line.product_id in self.product_ids):
+                        if (not self.product_ids or line.product_id in self.product_ids):
                             product_grouped_data[line.product_id.display_name].append(
                                 (order, line))  # Group by product_name
 
@@ -174,9 +172,7 @@ class SalesReportWizard(models.TransientModel):
                                 # Iterate through each order in the grouped orders
                                 for order in orders:
                                     for line in order.order_line:
-                                        if (
-                                                not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
-                                                (not self.product_ids or line.product_id in self.product_ids):
+                                        if (not self.product_ids or line.product_id in self.product_ids):
 
                                             product_id_jss = self.env['ir.config_parameter'].sudo().get_param(
                                                 'joint_saving_scheme.jss_product_id')
@@ -286,18 +282,17 @@ class SalesReportWizard(models.TransientModel):
                     'zone': zone,
                     'region': region,
                     # 'aisp_name': customer_name,
-                    'aisp_id': order.partner_id.id,
+                    'aisp_id': order.partner_id.aisp_id,
                     'sales_day': sales_day
                 }
 
             for line in order.order_line:
                 # Filter products based on selected categories or specific products
-                if (not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
-                        (not self.product_ids or line.product_id in self.product_ids):
+                if (not self.product_ids or line.product_id in self.product_ids):
                     product_id = line.product_id.id
                     # product_name = line.product_id.display_name
                     aisp_name = line.order_id.partner_id.name if line.order_id.partner_id else 'N/A'
-                    aisp_id = line.order_id.partner_id.id if line.order_id.partner_id else 'N/A'
+                    aisp_id = line.order_id.partner_id.aisp_id if line.order_id.partner_id else 'N/A'
                     product_qty = line.product_uom_qty
                     order_date = line.order_id.date_order.date()
                     subtotal = line.price_subtotal

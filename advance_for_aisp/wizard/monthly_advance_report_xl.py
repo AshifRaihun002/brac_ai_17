@@ -23,7 +23,7 @@ class BracAdvanceMonthlyReport(models.AbstractModel):
         th_format = workbook.add_format({"bold": True, "font_size": 11, "align": "center", "valign": "vcenter"})
         merge_format = workbook.add_format({'bold': True, 'align': 'center', 'valign': 'vcenter'})
 
-        headers = ['Sl No.', 'Name of ASC', 'Name of Region', 'Name of AISP', 'Opening Balance', 'Deposit', 'Sale', 'Closing Amount']
+        headers = ['Sl No.', 'Name of ASC', 'Name of Region', 'Name of AISP', 'AISP ID', 'Opening Balance', 'Deposit', 'Adjustment', 'Closing Amount']
 
         # Write headers
         for col_num, header in enumerate(headers):
@@ -37,9 +37,10 @@ class BracAdvanceMonthlyReport(models.AbstractModel):
                 sheet.write(row_num, 1, line.get('asc', ''))
                 sheet.write(row_num, 2, line.get('region', ''))
                 sheet.write(row_num, 3, line.get('aisp', ''))
-                sheet.write(row_num, 4, line.get('opening_balance', ''))
-                sheet.write(row_num, 5, line.get('deposit', ''))
-                sheet.write(row_num, 6, line.get('sale', ''))
-                sheet.write(row_num, 7, line.get('closing_amount', ''))
+                sheet.write(row_num, 4, line.get('aisp_id', ''))
+                sheet.write(row_num, 5, line.get('opening_balance', ''))
+                sheet.write(row_num, 6, line.get('deposit', ''))
+                sheet.write(row_num, 7, line.get('sale', ''))
+                sheet.write(row_num, 8, line.get('closing_amount', ''))
                 row_num += 1
 

@@ -9,6 +9,7 @@
                 <field name="name"/>
                 <field name="analytic_account_id"/>
                 <field name="employee_id"/>
+                <field name="employee_identification"/>
                 <field name="department_name"/>
                 <field name="designation"/>
 <!--                <field name="number_of_installment"/>-->

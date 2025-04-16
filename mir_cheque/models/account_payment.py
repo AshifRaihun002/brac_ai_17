@@ -181,19 +181,20 @@ class CheckInhandPayment(models.Model):
 
     def action_cancel(self):
         for rec in self:
-            rec.cheque_page_id.write(
-                {
-                    'state': 'cancel',
-                    'record_state': 'Cancel',
-                }
-            )
-
-            rec.sudo().message_post(
-                body=_(
-                    "The payment has been cancelled from %s",
-                    rec.cheque_page_id._get_html_link(),
+            if rec.cheque_page_id:
+                rec.cheque_page_id.write(
+                    {
+                        'state': 'cancel',
+                        'record_state': 'Cancel',
+                    }
                 )
-            )
+
+                rec.sudo().message_post(
+                    body=_(
+                        "The payment has been cancelled from %s",
+                        rec.cheque_page_id._get_html_link(),
+                    )
+                )
 
         return super().action_cancel()
 

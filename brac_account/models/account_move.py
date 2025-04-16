@@ -1,6 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.tools import frozendict, format_date, float_compare, Query
-
+from odoo.exceptions import UserError
 
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
@@ -40,11 +40,26 @@ class AccountMove(models.Model):
 
     bill_bull_station_id = fields.Many2one('bull.station', string='Bull Station')
 
+    def action_post(self):
+        for move in self:
+            accounting_date = move.date
+            lock_date = self.env.company.period_lock_date
+            if lock_date:
+                if accounting_date < lock_date and not self.env.user.has_group('account.group_account_manager'):
+                    raise UserError(_("You cannot post a journal entry before the accounting lock date!"))
+
+        return super().action_post()
+
     def action_register_payment(self):
         result = super().action_register_payment()
 
         result['context']['default_bull_station_id'] = self.bill_bull_station_id.id if self.bill_bull_station_id else False
 
+        return result
+    def js_remove_outstanding_partial(self,partial_id):
+        if not self.env.user.has_group('brac_account.group_accounting_unreconcile_access'):
+            raise UserError(_('You are not allowed to undo reconciliation.'))
+        result = super().js_remove_outstanding_partial(partial_id)
         return result
 
     # @api.model
@@ -55,3 +70,4 @@ class AccountMove(models.Model):
     #     if view_type == 'form' and not self.move_type == 'entry':  # Example condition
     #         res['arch'] = res['arch'].replace('create="true"', 'create="false"')
     #     return res
+

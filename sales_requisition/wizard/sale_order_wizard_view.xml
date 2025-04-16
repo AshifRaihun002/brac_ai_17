@@ -19,8 +19,8 @@
                     </group>
 
                     <group string="Product Filters">
-                        <field name="product_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('categ_id', 'in', product_category_ids)]"/>
+<!--                        <field name="product_category_ids" widget="many2many_tags" options="{'no_create': True}"/>-->
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}" domain="['|','|','|',('is_eligible_jss', '=', True),('is_semen_container','=',True),('can_material_saleable_req','=',True),('is_ln2_product','=',True)]"/>
                         <field name="is_details"/>
                         <field name="detail_type" invisible="is_details == False"/>
                         <field name="report_type" invisible="is_details == True"/>

@@ -9,27 +9,29 @@ class PaymentWizard(models.TransientModel):
     payment_journal_id = fields.Many2one('account.journal', string='Payment Journal',
                                          domain=[('type', 'in', ('bank', 'cash'))], required=True)
     payment_date = fields.Date(string='Payment Date', required=True)
+    due_amount = fields.Float(string='Due Amount', readonly=True)
+    amount = fields.Float(string='Amount', required=True)
     attp_id = fields.Many2one('advance.third.party', string="Advance To Third Party Ref", readonly=True)
 
     @api.model
     def default_get(self, fields):
         res = super(PaymentWizard, self).default_get(fields)
-        # Get the context animal_id and set it as default
         if self.env.context.get('default_advance_to_third_party_id'):
             res['attp_id'] = self.env.context['default_advance_to_third_party_id']
+            res['due_amount'] = self.env.context['default_due_payment']
         return res
 
     def button_register_payment(self):
         for rec in self:
-            # Find the first adjustment line in the 'due' state
-            due_amount = rec.attp_id.total_amount
+            due_amount = rec.due_amount
 
+            if rec.amount > due_amount or rec.amount <= 0:
+                raise UserError(_("Payment amount cannot be greater than due amount or less than or equal to zero"))
             if not due_amount:
                 raise UserError(_("There are no due amount to register payment"))
             if not rec.payment_journal_id:
                 raise UserError(_("Please select a Payment Journal"))
 
-            # Create the payment move (this assumes you have the necessary logic to create the move)
             move_vals = {
                 'name': '/',
                 'state': 'draft',
@@ -41,7 +43,7 @@ class PaymentWizard(models.TransientModel):
                     (0, 0, {
                         'account_id': rec.attp_id.debit_account_id.id,
                         'name': f"Payment for {rec.attp_id.name} - {rec.attp_id.payment_schedule_id.name}",
-                        'debit': due_amount,
+                        'debit': rec.amount,
                         'credit': 0.0,
                         'analytic_distribution': {rec.attp_id.analytic_account_id.id: 100}
                     }),
@@ -49,7 +51,7 @@ class PaymentWizard(models.TransientModel):
                         'account_id': rec.payment_journal_id.default_account_id.id,
                         'name': f"Payment for {rec.attp_id.name} - {rec.attp_id.payment_schedule_id.name}",
                         'debit': 0.0,
-                        'credit': due_amount,
+                        'credit': rec.amount,
                         'analytic_distribution': {rec.attp_id.analytic_account_id.id: 100}
                     }),
                 ],
@@ -59,10 +61,13 @@ class PaymentWizard(models.TransientModel):
             move.action_post()
 
             rec.attp_id.payment_schedule_id.status = 'paid'
+            rec.attp_id.paid_amount += rec.amount
 
-            rec.attp_id.state = 'paid'
+            if rec.attp_id.due_payment == 0:
+                rec.attp_id.state = 'paid'
+
             rec.attp_id.message_post(body=_(
-                f"Payment is done for {rec.attp_id.name} {rec.attp_id.payment_schedule_id.name} ."
+                f"Payment is done for {rec.attp_id.name} {rec.attp_id.payment_schedule_id.name if rec.attp_id.payment_schedule_id else ''} ."
             ))
 
 

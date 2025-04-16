@@ -16,7 +16,8 @@ class ASCRoadmapConf(models.Model):
     _inherit = 'misl.roadmap'
     _description = 'Roadmap configuration for brac Ai'
 
-    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers', store=False)
+    asc_ids = fields.Many2many('misl.area.sales.center', compute='_compute_asc', string='Area Sales Centers',
+                               store=False)
     asc_count = fields.Integer('ASC Count', compute='_compute_asc')
 
     def _compute_asc(self):
@@ -43,7 +44,7 @@ class UnionInherit(models.Model):
     _description = 'Union configuration'
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)',
-                             domain='[("region_id", "=", region_id)]', readonly=True)
+                             domain='[("region_id", "=", region_id)]', readonly=True, tracking=True)
 
 
 class ThanaInherit(models.Model):
@@ -51,7 +52,7 @@ class ThanaInherit(models.Model):
     _description = 'Thana or Upazila configuration in roadmap_conf'
 
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)',
-                               domain='[("region_id", "=", region_id)]', compute='_compute_ascs')
+                               domain='[("region_id", "=", region_id)]', compute='_compute_ascs', tracking=True)
 
     def _compute_ascs(self):
         for record in self:
@@ -68,22 +69,23 @@ class ThanaInherit(models.Model):
 class AreaSalesCenter(models.Model):
     _name = 'misl.area.sales.center'
     _description = 'brac area_sales_center'
+    _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
 
-    code = fields.Char(string='ASC Code', required=True)
-    name = fields.Char(string='ASC Name', required=True)
+    code = fields.Char(string='ASC Code', required=True, tracking=True)
+    name = fields.Char(string='ASC Name', required=True, tracking=True)
     # Relationships
     asm_id = fields.Many2one('hr.employee', string='ASM',
-                             required=True)
+                             required=True, tracking=True)
     asm_ident = fields.Char(string='ASM Identification', related='asm_id.employee_identification', store=True)
-    zone_id = fields.Many2one('misl.zone', string='Zone', required=True)
+    zone_id = fields.Many2one('misl.zone', string='Zone', required=True, tracking=True)
     zsm_id = fields.Many2one('hr.employee', related='region_id.zone_id.zsm_id', string='ZSM', readonly=True,
                              store=True)
-    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', store=True)
-    region_id = fields.Many2one('misl.region', string='Region', required=True)
+    roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap', store=True, tracking=True)
+    region_id = fields.Many2one('misl.region', string='Region', required=True, tracking=True)
     rsm_id = fields.Many2one('hr.employee', related='region_id.rsm_id', string='RSM', readonly=True,
                              store=True)
 
-    district_ids = fields.Many2many('misl.district', string='District')
+    district_ids = fields.Many2many('misl.district', string='District', tracking=True)
 
     # division_id = fields.Many2one('misl.division', related='district_id.division_id', string='Division', readonly=True,
     #                               store=True)
@@ -96,11 +98,11 @@ class AreaSalesCenter(models.Model):
         ('fri', 'Friday'),
         ('sat', 'Saturday'),
         ('sun', 'Sunday')
-    ], string="Sales Day", required=True)
+    ], string="Sales Day", required=True,tracking=True)
     # sales_days_ids = fields.Many2many('misl.sale.day', string='Sales Days')
     # Computed fields
-    number_of_ln2 = fields.Integer(string='Number of LN2 container')
-    ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', default=0)
+    number_of_ln2 = fields.Integer(string='Number of LN2 container',tracking=True)
+    ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', default=0,tracking=True)
     # number_of_ln2 = fields.Integer(string='Number of LN2')
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container')
@@ -110,13 +112,14 @@ class AreaSalesCenter(models.Model):
     # Other fields
     number_of_union = fields.Integer(string='Number of Total Unions', compute='_compute_union_numbers')
 
-    thana_ids = fields.Many2many('misl.thana', string='Upazila Names')
+    thana_ids = fields.Many2many('misl.thana', string='Upazila Names', tracking=True)
     number_of_thana = fields.Integer(string='Number of Upazilas', compute='_compute_thana_ids')
 
     # roadmap_domain = fields.Binary(string='Roadmap Domain', compute='_compute_roadmap_domain')
     region_domain = fields.Binary(string='Region Domain', compute='_compute_region_domain')
 
-    can_edit_all = fields.Boolean(string='Can Edit All', default=lambda self:self.env.user.user_has_groups('area_sales_center.group_asc_view_edit'), compute='_compute_can_edit', copy=False)
+    can_edit_all = fields.Boolean(string='Can Edit All', default=lambda self: self.env.user.user_has_groups(
+        'area_sales_center.group_asc_view_edit'), compute='_compute_can_edit', copy=False)
 
     # district_domain = fields.Binary(string='District Domain', compute='_compute_district_domain')
     # upazila_domain = fields.Binary(string='Upazila Domain', compute='_compute_upazila_domain')

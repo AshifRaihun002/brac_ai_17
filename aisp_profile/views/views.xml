@@ -101,24 +101,24 @@
                                 <field name="nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"
-                                       widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'/>
+                                       widget='image' class="oe_avatar m-0" options='{"zoom": true}'/>
                                 <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'
-                                       readonly="not can_edit_aisp"/>
-                                <field name="nominee_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'
-                                       invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+                                       invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_name" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_relation" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'
+                                <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee1_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'
+                                <field name="nominee1_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
                                        invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                             </group>
@@ -126,9 +126,9 @@
                                 <field name="aisp_status" invisible="1"/>
                                 <field name="education" invisible="is_aisp != True" /> <!-- need to make it required-->
                                 <field name="education_certificate" invisible="is_aisp != True"
-                                        widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'/> <!-- need to make it required-->
+                                        widget='image' class="oe_avatar m-0" options='{"zoom": true }'/> <!-- need to make it required-->
                                 <field name="application_file" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
-                                       widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'/>
+                                       widget='image' class="oe_avatar m-0" options='{"zoom": true }'/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" invisible="is_aisp != True"/>
                                 <field name="date_of_discontinuation" invisible="is_aisp != True"/>
@@ -140,7 +140,7 @@
                                        required="aisp_status=='training'"/>
                                 <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="training_certificate" invisible="is_aisp != True or aisp_status == 'selection'" widget='image' class="oe_avatar m-0" options='{"zoom": true, "preview_image":"avatar_128"}'
+                                <field name="training_certificate" invisible="is_aisp != True or aisp_status == 'selection'" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
                                        required="aisp_status=='training' and not is_admin"/>
                                 <field name="training_institution" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>

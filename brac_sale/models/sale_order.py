@@ -10,8 +10,24 @@ class SaleOrder(models.Model):
         copy=False, store=True, readonly=True, default="not_paid")
 
     has_date_edit_permission = fields.Boolean(string='Has Date Edit Permission',
-                                           default=lambda self: self.env.user.has_group('base.group_erp_manager'),
-                                           compute='_compute_has_date_edit_permission')
+                                              default=lambda self: self.env.user.has_group('base.group_erp_manager'),
+                                              compute='_compute_has_date_edit_permission')
+    can_show_delivery_button = fields.Boolean(string='Can Show Delivery Button',
+                                              compute='_compute_can_show_delivery_button', default=False)
+
+    @api.depends('payment_type', 'payment_status', 'delivery_count')
+    def _compute_can_show_delivery_button(self):
+        for rec in self:
+            rec.can_show_delivery_button = False
+            if rec.env.user.has_group('base.group_erp_manager'):
+                rec.can_show_delivery_button = True
+            else:
+                if rec.payment_status == 'fully_paid':
+                    rec.can_show_delivery_button = True
+                else:
+                    if rec.payment_type == 'credit' and rec.delivery_count > 0 and rec.invoice_ids:
+                        rec.can_show_delivery_button = True
+
 
     def _compute_has_date_edit_permission(self):
         for rec in self:

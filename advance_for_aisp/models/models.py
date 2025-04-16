@@ -64,7 +64,6 @@ class AdvanceManagement(models.Model):
         for rec in self:
             rec.is_admin = self.env.user.has_group('advance_for_aisp.group_advance_admin')
 
-
     def _compute_invoice_count(self):
         for rec in self:
             rec.invoice_count = len(rec.adjustment_lines.invoice_id)
@@ -93,10 +92,10 @@ class AdvanceManagement(models.Model):
             else:
                 rec.account_id = False
 
-    @api.depends('adjustment_lines.amount')
+    @api.depends('adjustment_lines.amount', 'adjustment_lines.invoice_state')
     def _compute_adjusted_amount(self):
         for rec in self:
-            rec.adjusted_amount = sum(line.amount for line in rec.adjustment_lines)
+            rec.adjusted_amount = sum(line.amount for line in rec.adjustment_lines if line.invoice_state == 'posted')
 
     @api.depends('adjusted_amount', 'advance_received', 'returned_amount')
     def _compute_remaining_amount(self):
@@ -274,6 +273,7 @@ class AdvanceAdjustment(models.Model):
     amount = fields.Float(string='Amount')
     advance_id = fields.Many2one('brac.advance.management', string='Advance')
     adjustment_date = fields.Date(string='Adjustment Date', default=fields.Date.today)
+    aisp_id = fields.Many2one('res.partner', string="AISP", related='advance_id.aisp_id', store=True)
     aisp_brac_id = fields.Char(string="AISP ID", related='advance_id.aisp_brac_id', store=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='advance_id.asc_id',
                              store=True)
