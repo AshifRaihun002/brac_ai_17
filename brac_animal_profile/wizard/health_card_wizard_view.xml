@@ -7,6 +7,8 @@
             <form string="Health Card">
                 <group>
                     <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                    <field name="animal_ids" options="{'no_create_edit': True, 'no_create':True}" required="1"
+                           domain="[('bull_station_id', '=', bull_station_id)]" widget="many2many_tags"/>
                 </group>
                 <footer>
                     <button name="download_excel_action" type="object" string="Download Excel" class="btn-success"/>
