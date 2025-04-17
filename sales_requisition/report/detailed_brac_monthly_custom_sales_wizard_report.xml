@@ -79,13 +79,10 @@
                                             Summary
                                             Product-wise Monthly BRAC Sales Report
                                         </t>
-                                        <!--                                        <span class="text-capitalize">-->
-                                        <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
-                                        <!--                                            [ Months: <t t-esc="m_name"/> ]-->
-                                        <!--                                        </span>-->
+
                                         <span class="text-capitalize">
                                             -
-                                            <!--                                            <t t-esc="o.date_from.strftime('%G')"/>-->
+
                                         </span>
                                     </h5>
                                 </div>
@@ -110,22 +107,6 @@
                                         <t t-if="doc.detail_type == 'product' and doc.is_summary">
                                             <tr>
                                                 <th rowspan="2" style="text-align: center;" valign="middle">Sl No.</th>
-
-                                                <!--                                                    <th rowspan="2" style="text-align: center;" valign="middle">Order Id-->
-                                                <!--                                                    </th>-->
-                                                <!--                                                    <th rowspan="2" style="text-align: center;" valign="middle">Date-->
-                                                <!--                                                        Order-->
-                                                <!--                                                    </th>-->
-                                                <!--                                                    <th rowspan="2" style="text-align: center;" valign="middle">Zone-->
-                                                <!--                                                    </th>-->
-                                                <!--                                                    <th rowspan="2" style="text-align: center;" valign="middle">Region-->
-                                                <!--                                                    </th>-->
-                                                <!--                                                    <th rowspan="2" style="text-align: center;" valign="middle">ASC Name-->
-                                                <!--                                                    </th>-->
-                                                <!--                                                    <th rowspan="2" style="text-align: center;" valign="middle">Aisp-->
-                                                <!--                                                        Name-->
-                                                <!--                                                    </th>-->
-                                                <!--                                               -->
 
                                                 <th rowspan="2" style="text-align: center;" valign="middle">Product Name
                                                 </th>
@@ -419,27 +400,7 @@
                                                                 <t t-esc="so_line['serial_no']"/>
                                                             </t>
                                                         </td>
-                                                        <!--                                                        <td class="text-center">-->
-                                                        <!--                                                            &lt;!&ndash;     <t t-esc="so_line['order_id']"/>&ndash;&gt;-->
-                                                        <!--                                                            <t t-esc="so_line.get('order_id', '')"/>-->
-                                                        <!--                                                        </td>-->
 
-                                                        <!--                                                        <td class="text-center">-->
-                                                        <!--                                                            <t t-esc="so_line.get('date_order', '')"/>-->
-                                                        <!--                                                        </td>-->
-                                                        <!--                                                        <td class="text-center">-->
-                                                        <!--                                                            <t t-esc="so_line.get('zone', '')"/>-->
-                                                        <!--                                                        </td>-->
-                                                        <!--                                                        <td class="text-center">-->
-                                                        <!--                                                            <t t-esc="so_line.get('region', '')"/>-->
-                                                        <!--                                                        </td>-->
-
-                                                        <!--                                                        <td class="text-center text-wrap">-->
-                                                        <!--                                                            <t t-esc="so_line.get('asc_name', '')"/>-->
-                                                        <!--                                                        </td>-->
-                                                        <!--                                                        <td class="text-center text-wrap">-->
-                                                        <!--                                                            <t t-esc="so_line.get('aisp_name', '')"/>-->
-                                                        <!--                                                        </td>-->
                                                         <td class="text-center text-wrap">
                                                             <t t-esc="so_line.get('product_name', '')"/>
                                                         </td>
@@ -657,6 +618,16 @@
             <field name="report_type">xlsx</field>
             <field name="report_name">sales_requisition.detailed_sales_order_report_xlsx</field>
             <field name="report_file">sales_requisition.detailed_sales_order_report_xlsx</field>
+            <field name="binding_model_id" ref="sales_requisition.model_sales_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="brac_detailed_summary_sales_order_report_xl_action" model="ir.actions.report">
+            <field name="name">Detailed Sales Order Excel-Report</field>
+            <field name="model">sales.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_requisition.summary_sales_order_report_xlsx</field>
+            <field name="report_file">sales_requisition.summary_sales_order_report_xlsx</field>
             <field name="binding_model_id" ref="sales_requisition.model_sales_report_wizard"/>
             <field name="binding_type">report</field>
         </record>

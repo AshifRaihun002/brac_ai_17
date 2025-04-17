@@ -587,3 +587,10 @@ class SalesReportWizard(models.TransientModel):
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
             return action
+
+        elif self.is_summary == True:
+            report = self.env.ref("sales_requisition.brac_detailed_summary_sales_order_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
