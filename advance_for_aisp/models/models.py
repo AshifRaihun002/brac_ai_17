@@ -117,7 +117,7 @@ class AdvanceManagement(models.Model):
             if advance.state == 'approved':
                 if len(self.adjustment_lines) > 0 and 'posted' in self.adjustment_lines.mapped('invoice_state'):
                     raise ValidationError(_('This advance is already adjusted with invoices'))
-                advance.state = 'cancel'
+            advance.state = 'cancel'
 
     def action_post_journal(self):
         for adv in self:
