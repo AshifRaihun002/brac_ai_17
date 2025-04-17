@@ -566,7 +566,7 @@ class SalesReportWizard(models.TransientModel):
 
     # print excel-report(for SO - monthly only):
     def print_xlxs_report(self):
-        if self.report_type == 'monthly' and self.is_details == False:
+        if self.report_type == 'monthly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref("sales_requisition.brac_sales_order_report_xl_action")
             data = self.action_fetch_data()
             action = report.report_action(self, data)
@@ -574,7 +574,7 @@ class SalesReportWizard(models.TransientModel):
             return action
 
         # print excel-report(for SO - weekly only):
-        elif self.report_type == 'weekly' and self.is_details == False:
+        elif self.report_type == 'weekly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref("sales_requisition.brac_sales_order_weekly_report_xl_action")
             data = self.action_fetch_data()
             action = report.report_action(self, data)
