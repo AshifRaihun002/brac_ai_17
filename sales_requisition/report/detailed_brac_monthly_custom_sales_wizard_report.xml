@@ -54,13 +54,26 @@
                             <div class="row mt-3">
                                 <div class="col-12 text-center">
                                     <h5 style="font-weight:bold; color: #ff169d; text-decoration: underline;">
-                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'aisp'">Detailed
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'aisp' and doc.is_details == True">
+                                            Detailed
                                             AISP-wise Monthly BRAC Sales
                                             Report
                                         </t>
-                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'asc'">Detailed ASC-wise Monthly BRAC Sales Report
+
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'aisp' and doc.is_summary == True">
+                                            <span>Summary AISP-Wise BRAC Sales Report</span>
                                         </t>
-                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'product'">Detailed Product-wise Monthly BRAC Sales Report
+
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'asc'">Detailed
+                                            ASC-wise Monthly BRAC Sales Report
+                                        </t>
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'product' and doc.is_details == True">
+                                            Detailed
+                                            Product-wise Monthly BRAC Sales Report
+                                        </t>
+                                        <t t-if="doc.report_type != 'weekly' and doc.detail_type == 'product' and doc.is_summary == True">
+                                            Summary
+                                            Product-wise Monthly BRAC Sales Report
                                         </t>
                                         <!--                                        <span class="text-capitalize">-->
                                         <!--                                            <t t-set="m_name" t-value="month_data[data] + '_sales'"/>-->
@@ -92,18 +105,18 @@
                                     <thead class="bg-warning">
                                         <tr>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Sl No.</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Order Id</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Date Order
-                                            </th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Zone
-                                            </th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Region</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">ASC Name</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Aisp Name</th>
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Order Id</th>-->
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Date Order-->
+                                            <!--                                            </th>-->
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Zone-->
+                                            <!--                                            </th>-->
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Region</th>-->
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">ASC Name</th>-->
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Aisp Name</th>-->
                                             <th rowspan="2" style="text-align: center;" valign="middle">Product Name
                                             </th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Product Qty</th>
-                                            <th rowspan="2" style="text-align: center;" valign="middle">Unit Price</th>
+                                            <!--                                            <th rowspan="2" style="text-align: center;" valign="middle">Unit Price</th>-->
                                             <th rowspan="2" style="text-align: center;" valign="middle">Total Price</th>
                                             <th rowspan="2" style="text-align: center;" valign="middle">Detail Level
                                             </th>
@@ -114,68 +127,136 @@
                                     <tbody style="text-align: left;">
                                         <t t-if="doc.detail_type == 'aisp'">
                                             <t t-foreach="line['data']" t-as="so_line">
-                                                <tr>
-                                                    <td class="text-center fw-bold">
-                                                        <t t-if="so_line['serial_no']">
-                                                            <t t-esc="so_line['serial_no']"/>
-                                                        </t>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['order_id']"/>
-                                                    </td>
+                                                <t t-if="so_line.get('aisp_name', '')  and doc.is_summary">
+                                                    <tr>
+                                                        <td class="text-center fw-bold">
+                                                            <t t-if="so_line.get('serial_no', '')">
+                                                                <t t-esc="so_line.get('serial_no', '')"/>
+                                                            </t>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <!--     <t t-esc="so_line['order_id']"/>-->
+                                                            <t t-esc="so_line.get('order_id', '')"/>
+                                                        </td>
 
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['date_order']"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['zone']"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['region']"/>
-                                                    </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('date_order', '')"/>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('zone', '')"/>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('region', '')"/>
+                                                        </td>
 
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['asc_name']"/>
-                                                    </td>
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['aisp_name']"/>
-                                                    </td>
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['product_name']"/>
-                                                    </td>
-                                                    <td class="text-end text-wrap">
-                                                        <t t-esc="so_line['product_qty']"/>
-                                                    </td>
-                                                    <td class="text-end text-wrap">
-                                                        <t t-esc="so_line['unit_price']"/>
-                                                    </td>
-                                                    <td class="text-end text-wrap">
-                                                        <t t-esc="so_line['total_price']"/>
-                                                    </td>
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['detail_level']"/>
-                                                    </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('asc_name', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('aisp_name', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('product_name', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('product_qty', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('unit_price', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('total_price', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('detail_level', '')"/>
+                                                        </td>
 
 
-                                                    <!--                                                <t t-set="mk" t-value="data[so_line_index]['month_data']"/>-->
-                                                    <!--                                                <t t-set="len_month" t-value="len(data[so_line_index]['month_data'].keys())"/>-->
+                                                        <!--                                                <t t-set="mk" t-value="data[so_line_index]['month_data']"/>-->
+                                                        <!--                                                <t t-set="len_month" t-value="len(data[so_line_index]['month_data'].keys())"/>-->
 
-                                                    <!--                                                <t t-set="seen_items" t-value="[]"/>-->
-                                                    <!--                                                <t t-foreach="range(0, len_month)" t-as="dt">-->
-                                                    <!--                                                    <t t-foreach="data[dt_index]['month_data']" t-as="md">-->
-                                                    <!--                                                        <t t-if="md not in seen_items">-->
-                                                    <!--                                                            <td class="text-center">-->
-                                                    <!--                                                                <t t-esc="mk[md]['product_qty']"/>-->
-                                                    <!--                                                            </td>-->
-                                                    <!--                                                            <td class="text-center">-->
-                                                    <!--                                                                <t t-esc="mk[md]['sale_amount']"/>-->
-                                                    <!--                                                            </td>-->
-                                                    <!--                                                            <t t-set="seen_items" t-value="seen_items + [md]"/>-->
-                                                    <!--                                                        </t>-->
-                                                    <!--                                                    </t>-->
-                                                    <!--                                                </t>-->
+                                                        <!--                                                <t t-set="seen_items" t-value="[]"/>-->
+                                                        <!--                                                <t t-foreach="range(0, len_month)" t-as="dt">-->
+                                                        <!--                                                    <t t-foreach="data[dt_index]['month_data']" t-as="md">-->
+                                                        <!--                                                        <t t-if="md not in seen_items">-->
+                                                        <!--                                                            <td class="text-center">-->
+                                                        <!--                                                                <t t-esc="mk[md]['product_qty']"/>-->
+                                                        <!--                                                            </td>-->
+                                                        <!--                                                            <td class="text-center">-->
+                                                        <!--                                                                <t t-esc="mk[md]['sale_amount']"/>-->
+                                                        <!--                                                            </td>-->
+                                                        <!--                                                            <t t-set="seen_items" t-value="seen_items + [md]"/>-->
+                                                        <!--                                                        </t>-->
+                                                        <!--                                                    </t>-->
+                                                        <!--                                                </t>-->
 
-                                                </tr>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="doc.is_details">
+                                                    <tr>
+                                                        <td class="text-center fw-bold">
+                                                            <t t-if="so_line.get('serial_no', '')">
+                                                                <t t-esc="so_line.get('serial_no', '')"/>
+                                                            </t>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <!--     <t t-esc="so_line['order_id']"/>-->
+                                                            <t t-esc="so_line.get('order_id', '')"/>
+                                                        </td>
+
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('date_order', '')"/>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('zone', '')"/>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('region', '')"/>
+                                                        </td>
+
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('asc_name', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('aisp_name', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('product_name', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('product_qty', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('unit_price', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('total_price', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('detail_level', '')"/>
+                                                        </td>
+
+
+                                                        <!--                                                <t t-set="mk" t-value="data[so_line_index]['month_data']"/>-->
+                                                        <!--                                                <t t-set="len_month" t-value="len(data[so_line_index]['month_data'].keys())"/>-->
+
+                                                        <!--                                                <t t-set="seen_items" t-value="[]"/>-->
+                                                        <!--                                                <t t-foreach="range(0, len_month)" t-as="dt">-->
+                                                        <!--                                                    <t t-foreach="data[dt_index]['month_data']" t-as="md">-->
+                                                        <!--                                                        <t t-if="md not in seen_items">-->
+                                                        <!--                                                            <td class="text-center">-->
+                                                        <!--                                                                <t t-esc="mk[md]['product_qty']"/>-->
+                                                        <!--                                                            </td>-->
+                                                        <!--                                                            <td class="text-center">-->
+                                                        <!--                                                                <t t-esc="mk[md]['sale_amount']"/>-->
+                                                        <!--                                                            </td>-->
+                                                        <!--                                                            <t t-set="seen_items" t-value="seen_items + [md]"/>-->
+                                                        <!--                                                        </t>-->
+                                                        <!--                                                    </t>-->
+                                                        <!--                                                </t>-->
+
+                                                    </tr>
+                                                </t>
                                             </t>
                                         </t>
                                         <t t-if="doc.detail_type == 'asc'">
@@ -187,7 +268,8 @@
                                                         </t>
                                                     </td>
                                                     <td class="text-center">
-                                                        <t t-esc="so_line['order_id']"/>
+                                                        <!--                                                        <t t-esc="so_line['order_id']"/>-->
+                                                        <t t-esc="so_line.get('order_id', '')"/>
                                                     </td>
 
                                                     <td class="text-center">
@@ -227,49 +309,98 @@
                                         </t>
                                         <t t-if="doc.detail_type == 'product'">
                                             <t t-foreach="line['data']" t-as="so_line">
-                                                <tr>
-                                                    <td class="text-center fw-bold">
-                                                        <t t-if="so_line['serial_no']">
-                                                            <t t-esc="so_line['serial_no']"/>
-                                                        </t>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['order_id']"/>
-                                                    </td>
+                                                <t t-if="so_line.get('product_name', '')  and doc.is_summary">
+                                                    <tr>
+                                                        <td class="text-center fw-bold">
+                                                            <t t-if="so_line.get('serial_no', '')">
+                                                                <t t-esc="so_line['serial_no']"/>
+                                                            </t>
+                                                        </td>
+                                                        <!--                                                        <td class="text-center">-->
+                                                        <!--                                                            &lt;!&ndash;     <t t-esc="so_line['order_id']"/>&ndash;&gt;-->
+                                                        <!--                                                            <t t-esc="so_line.get('order_id', '')"/>-->
+                                                        <!--                                                        </td>-->
 
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['date_order']"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['zone']"/>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <t t-esc="so_line['region']"/>
-                                                    </td>
+                                                        <!--                                                        <td class="text-center">-->
+                                                        <!--                                                            <t t-esc="so_line.get('date_order', '')"/>-->
+                                                        <!--                                                        </td>-->
+                                                        <!--                                                        <td class="text-center">-->
+                                                        <!--                                                            <t t-esc="so_line.get('zone', '')"/>-->
+                                                        <!--                                                        </td>-->
+                                                        <!--                                                        <td class="text-center">-->
+                                                        <!--                                                            <t t-esc="so_line.get('region', '')"/>-->
+                                                        <!--                                                        </td>-->
 
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['asc_name']"/>
-                                                    </td>
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['aisp_name']"/>
-                                                    </td>
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['product_name']"/>
-                                                    </td>
-                                                    <td class="text-end text-wrap">
-                                                        <t t-esc="so_line['product_qty']"/>
-                                                    </td>
-                                                    <td class="text-end text-wrap">
-                                                        <t t-esc="so_line['unit_price']"/>
-                                                    </td>
-                                                    <td class="text-end text-wrap">
-                                                        <t t-esc="so_line['total_price']"/>
-                                                    </td>
-                                                    <td class="text-center text-wrap">
-                                                        <t t-esc="so_line['detail_level']"/>
-                                                    </td>
+                                                        <!--                                                        <td class="text-center text-wrap">-->
+                                                        <!--                                                            <t t-esc="so_line.get('asc_name', '')"/>-->
+                                                        <!--                                                        </td>-->
+                                                        <!--                                                        <td class="text-center text-wrap">-->
+                                                        <!--                                                            <t t-esc="so_line.get('aisp_name', '')"/>-->
+                                                        <!--                                                        </td>-->
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('product_name', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('product_qty', '')"/>
+                                                        </td>
+                                                        <!--                                                        <td class="text-end text-wrap">-->
+                                                        <!--                                                            <t t-esc="so_line.get('unit_price', '')"/>-->
+                                                        <!--                                                        </td>-->
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('total_price', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('detail_level', '')"/>
+                                                        </td>
 
-                                                </tr>
+                                                    </tr>
+                                                </t>
+                                                <t t-if="doc.is_details">
+                                                    <tr>
+                                                        <td class="text-center fw-bold">
+                                                            <t t-if="so_line['serial_no']">
+                                                                <t t-esc="so_line['serial_no']"/>
+                                                            </t>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <!--     <t t-esc="so_line['order_id']"/>-->
+                                                            <t t-esc="so_line.get('order_id', '')"/>
+                                                        </td>
+
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('date_order', '')"/>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('zone', '')"/>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('region', '')"/>
+                                                        </td>
+
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('asc_name', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('aisp_name', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('product_name', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('product_qty', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('unit_price', '')"/>
+                                                        </td>
+                                                        <td class="text-end text-wrap">
+                                                            <t t-esc="so_line.get('total_price', '')"/>
+                                                        </td>
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('detail_level', '')"/>
+                                                        </td>
+
+                                                    </tr>
+                                                </t>
                                             </t>
                                         </t>
                                     </tbody>
