@@ -134,16 +134,14 @@ class BreedingLine(models.Model):
             'quantity': 1,
             'lot_id': self.straw_lot_id.id,
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.env['stock.location'].sudo().search([('is_semen_adjustment_location', '=', True)], limit=1).id,
             'breeding_line_id': self.id,
             'breeding_id': self.breeding_id.id,
         })]
 
         picking_vals = {
             'location_id': self.location_id.id,
-            'location_dest_id': self.env['stock.location'].sudo().search(
-                [('usage', '=', 'inventory'), ('scrap_location', '=', False)], limit=1).id,
+            'location_dest_id': self.env['stock.location'].sudo().search([('is_semen_adjustment_location', '=', True)], limit=1).id,
             'picking_type_id': self.env['stock.picking.type'].sudo().search(
                 [('code', '=', 'internal'), ('warehouse_id', '=', self.breeding_id.bull_station_id.warehouse_id.id)],
                 limit=1).id,
