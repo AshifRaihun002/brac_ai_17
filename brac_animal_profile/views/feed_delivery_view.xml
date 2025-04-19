@@ -51,7 +51,7 @@
                                     <field name="stock_move_id" column_invisible="1"/>
                                     <field name="account_move_id" column_invisible="1"/>
                                     <field name="cost" column_invisible="1"/>
-                                    <field name="feed_cost"/>
+                                    <field name="feed_cost" readonly="1" force_save="1"/>
                                 </tree>
                             </field>
                         </page>
