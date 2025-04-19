@@ -107,7 +107,12 @@
                                         <t t-if="doc.detail_type == 'product' and doc.is_summary">
                                             <tr>
                                                 <th rowspan="2" style="text-align: center;" valign="middle">Sl No.</th>
-
+                                                <th rowspan="2" style="text-align: center;" valign="middle">Zone
+                                                </th>
+                                                <th rowspan="2" style="text-align: center;" valign="middle">Region
+                                                </th>
+                                                <th rowspan="2" style="text-align: center;" valign="middle">ASC Name
+                                                </th>
                                                 <th rowspan="2" style="text-align: center;" valign="middle">Product Name
                                                 </th>
                                                 <th rowspan="2" style="text-align: center;" valign="middle">Product
@@ -400,7 +405,16 @@
                                                                 <t t-esc="so_line['serial_no']"/>
                                                             </t>
                                                         </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('zone', '')"/>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <t t-esc="so_line.get('region', '')"/>
+                                                        </td>
 
+                                                        <td class="text-center text-wrap">
+                                                            <t t-esc="so_line.get('asc_name', '')"/>
+                                                        </td>
                                                         <td class="text-center text-wrap">
                                                             <t t-esc="so_line.get('product_name', '')"/>
                                                         </td>
