@@ -43,7 +43,7 @@ class SalesReportXlsx(models.AbstractModel):
 
         # Header for Summary Report
         headers = [
-            'Sl No.', 'Product Name', 'Product Qty', 'Total Price', 'Detail Level'
+            'Sl No.',   'Zone', 'Region', 'ASC Name',   'Product Name', 'Product Qty', 'Total Price', 'Detail Level'
         ]
         sheet.write_row('A4', headers, bold)
 
@@ -54,18 +54,27 @@ class SalesReportXlsx(models.AbstractModel):
                 row += 1
                 sheet.write(row, 0, so_line.get('serial_no', ''),
                             center_bold if so_line.get('serial_no', '') == 'Total' else center)
-                sheet.write(row, 1, so_line['product_name'],
+                sheet.write(row, 1, so_line.get('zone', ''),
+                            center_bold if so_line.get('serial_no', '') == 'Total' else center)
+                sheet.write(row, 2, so_line.get('region', ''),
+                            center_bold if so_line.get('serial_no', '') == 'Total' else center)
+                sheet.write(row, 3, so_line.get('asc_name', ''),
+                            center_bold if so_line.get('serial_no', '') == 'Total' else center)
+                sheet.write(row, 4, so_line['product_name'],
                             wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
-                sheet.write(row, 2, so_line['product_qty'],
+                sheet.write(row, 5, so_line['product_qty'],
                             right_align_format_bold if so_line.get('serial_no', '') == 'Total' else right_align_format)
-                sheet.write(row, 3, so_line['total_price'],
+                sheet.write(row, 6, so_line['total_price'],
                             right_align_format_bold if so_line.get('serial_no', '') == 'Total' else right_align_format)
-                sheet.write(row, 4, so_line['detail_level'],
+                sheet.write(row, 7, so_line['detail_level'],
                             wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
 
         # Adjust column width for the summary
         sheet.set_column('A:A', 15)  # Sl No.
-        sheet.set_column('B:B', 30)  # Product Name
-        sheet.set_column('C:C', 15)  # Product Qty
-        sheet.set_column('D:D', 20)  # Total Price
-        sheet.set_column('E:E', 15)  # Detail Level
+        sheet.set_column('B:B', 15)  # Zone
+        sheet.set_column('C:C', 15)  # Region
+        sheet.set_column('D:D', 15)  # ASC Name
+        sheet.set_column('E:E', 30)  # Product Name
+        sheet.set_column('F:F', 15)  # Product Qty
+        sheet.set_column('G:G', 20)  # Total Price
+        sheet.set_column('H:H', 25)  # Detail Level
