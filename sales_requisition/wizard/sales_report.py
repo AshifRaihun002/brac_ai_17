@@ -35,12 +35,17 @@ class SalesReportWizard(models.TransientModel):
     )
 
     report_type = fields.Selection(
-        [('weekly', 'Weekly'), ('monthly', 'Monthly')],
+        [('none', 'None'), ('weekly', 'Weekly'), ('monthly', 'Monthly')],
         string="Report Type",
         required=True,
         default='monthly',
         help="Select the type of report to generate"
     )
+
+    @api.onchange('is_details', 'is_summary')
+    def _onchange_report_flags(self):
+        if self.is_details or self.is_summary:
+            self.report_type = 'none'
 
     def action_fetch_data(self):
         """Fetch sales data, aggregate product quantities, and group by zone, region, asc, aisp, and month or week."""
@@ -72,7 +77,8 @@ class SalesReportWizard(models.TransientModel):
 
         # If `is_details` is selected, return sale order details based on `detail_type`
         partner_name_map = {partner.aisp_id: partner.name for partner in self.env['res.partner'].search([])}
-        if self.is_details:
+        # if self.is_details:
+        if self.is_details or self.is_summary:
 
             detail_report_data = []
             serial_no = 1
@@ -101,20 +107,23 @@ class SalesReportWizard(models.TransientModel):
 
                     for order, line in order_lines:
                         # Prepare detail row for each order line
-                        detail_row = {
-                            'serial_no': serial_no,
-                            'order_id': order.name,
-                            'date_order': order.date_order,
-                            'zone': order.asc_id.zone_id.name if order.asc_id.zone_id else 'N/A',
-                            'region': order.asc_id.region_id.name if order.asc_id.region_id else 'N/A',
-                            'asc_name': order.asc_id.name if order.asc_id else 'N/A',
-                            'aisp_name': order.partner_id.name if order.partner_id else 'N/A',
-                            'product_name': product_name,
-                            'product_qty': line.product_uom_qty,
-                            'unit_price': line.price_unit,
-                            'total_price': line.price_subtotal,
-                            'detail_level': 'Product Details'
-                        }
+                        if self.is_details:
+                            detail_row = {
+                                'serial_no': serial_no,
+                                'order_id': order.name,
+                                'date_order': order.date_order,
+                                'zone': order.asc_id.zone_id.name if order.asc_id.zone_id else 'N/A',
+                                'region': order.asc_id.region_id.name if order.asc_id.region_id else 'N/A',
+                                'asc_name': order.asc_id.name if order.asc_id else 'N/A',
+                                'aisp_name': order.partner_id.name if order.partner_id else 'N/A',
+                                'product_name': product_name,
+                                'product_qty': line.product_uom_qty,
+                                'unit_price': line.price_unit,
+                                'total_price': line.price_subtotal,
+                                'detail_level': 'Product Details'
+                            }
+                        elif self.is_summary:
+                            detail_row = {}
 
                         # Append detail row
                         detail_report_data.append(detail_row)
@@ -125,21 +134,24 @@ class SalesReportWizard(models.TransientModel):
                         serial_no += 1
 
                     # Optionally, add a total row for the current product (Remove this block if not needed)
-                    product_total_row = {
-                        'serial_no': 'Total',
-                        'order_id': '',
-                        'date_order': '',
-                        'zone': '',
-                        'region': '',
-                        'asc_name': '',
-                        'aisp_name': '',
-                        'product_name': f'Total Sales for {product_name}',
-                        'product_qty': product_total_qty,
-                        'unit_price': '',
-                        'total_price': product_total_amount,
-                        'detail_level': 'Product Details Total'
-                    }
-                    detail_report_data.append(product_total_row)
+                    if self.detail_type == 'product':
+                        product_total_row = {
+                            'serial_no': 'Total',
+                            'order_id': '',
+                            'date_order': '',
+                            'zone': order.asc_id.zone_id.name if order.asc_id.zone_id else 'N/A',
+                            'region': order.asc_id.region_id.name if order.asc_id.region_id else 'N/A',
+                            'asc_name': order.asc_id.name if order.asc_id else 'N/A',
+                            'aisp_name': '',
+                            'product_name': f'Total Sales for {product_name}',
+                            'product_qty': product_total_qty,
+                            'unit_price': '',
+                            'total_price': product_total_amount,
+                            'detail_level': 'Product Details Total'
+                        }
+                        detail_report_data.append(product_total_row)
+
+                    # elif self.detail_type == 'aisp' and self.is_summary:
 
                 return {
                     'data': detail_report_data
@@ -181,26 +193,29 @@ class SalesReportWizard(models.TransientModel):
                                             if line.product_id.id in (int(product_id_jss), int(insurance_product)):
                                                 continue
                                             # Prepare detail row based on `detail_type`
-                                            detail_row = {
-                                                'serial_no': serial_no,
-                                                'order_id': order.name,
-                                                'date_order': order.date_order,
-                                                'zone': zone,
-                                                'region': region,
-                                                'asc_name': asc_name,
-                                                'aisp_name': aisp_name,
-                                                'product_name': line.product_id.name,
-                                                'product_qty': line.product_uom_qty,
-                                                'unit_price': line.price_unit,
-                                                'total_price': line.price_subtotal,
-                                            }
+                                            if self.is_details:
+                                                detail_row = {
+                                                    'serial_no': serial_no,
+                                                    'order_id': order.name,
+                                                    'date_order': order.date_order,
+                                                    'zone': zone,
+                                                    'region': region,
+                                                    'asc_name': asc_name,
+                                                    'aisp_name': aisp_name,
+                                                    'product_name': line.product_id.name,
+                                                    'product_qty': line.product_uom_qty,
+                                                    'unit_price': line.price_unit,
+                                                    'total_price': line.price_subtotal,
+                                                }
+                                            elif self.is_summary:
+                                                detail_row = {}
 
                                             # Modify the detail_row based on the selected `detail_type`
-                                            if self.detail_type == 'asc':
+                                            if self.detail_type == 'asc' and not self.is_summary:
                                                 detail_row['detail_level'] = 'ASC'
-                                            elif self.detail_type == 'aisp':
+                                            elif self.detail_type == 'aisp' and not self.is_summary:
                                                 detail_row['detail_level'] = 'AISP'
-                                            elif self.detail_type == 'product':
+                                            elif self.detail_type == 'product' and not self.is_summary:
                                                 detail_row['detail_level'] = 'Product'
 
                                             detail_report_data.append(detail_row)
@@ -383,6 +398,7 @@ class SalesReportWizard(models.TransientModel):
                                     }
 
                                     # Add the row with month data for the AISP
+
                                 row = {
                                     'serial_no': serial_no,
                                     'zone': zone,
@@ -420,7 +436,6 @@ class SalesReportWizard(models.TransientModel):
                         # total initialize:
                         # total_month_data = {month: {'product_qty': 0, 'sale_amount': 0} for month in all_months if month not in aisp_monthly_data.values()}
 
-
                         # Format each AISP's data for the report
                         for aisp_id, month_data in aisp_monthly_data.items():
                             # Create a row for each AISP with aggregated data for each month
@@ -448,8 +463,10 @@ class SalesReportWizard(models.TransientModel):
                                 }
                                 # print("....month_name:",month_name, "month-product_qty:", row['month_data'][month_name]['product_qty'])
                                 # total row wise for each month :
-                                total_month_data[month_name]['product_qty'] += row['month_data'][month_name]['product_qty']
-                                total_month_data[month_name]['sale_amount'] += row['month_data'][month_name]['sale_amount']
+                                total_month_data[month_name]['product_qty'] += row['month_data'][month_name][
+                                    'product_qty']
+                                total_month_data[month_name]['sale_amount'] += row['month_data'][month_name][
+                                    'sale_amount']
 
                             #
                             for month_name in all_months:
@@ -460,12 +477,12 @@ class SalesReportWizard(models.TransientModel):
 
                                 # print("### month_name:", month_name, "total_month-product_qty:",  row['month_data'][month_name]['total_product_qty'])
 
-
-                    # Append the formatted row for each AISP to the final report
+                            # Append the formatted row for each AISP to the final report
                             final_report_data.append(row)
                             serial_no += 1
 
-        return {'data': final_report_data, 'month_index': month_week_index}
+        return {'data': final_report_data, 'month_index': month_week_index, 'is_summary': self.is_summary,
+                'is_details': self.is_details}
 
     def _get_months_in_range(self, start_date, end_date):
         """Get the months between the start_date and end_date."""
@@ -507,37 +524,40 @@ class SalesReportWizard(models.TransientModel):
         return weeks
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        if self.report_type != 'weekly' and self.is_details == False:
+        if self.report_type != 'weekly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref("sales_requisition.action_sales_order_report")
+            data = self.action_fetch_data()
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
-        elif self.report_type != 'weekly' and self.is_details == True:
+        # elif self.report_type != 'weekly' and self.is_details == True:
+        elif self.report_type != 'weekly' and self.is_details == True or self.is_summary == True:
             report = self.env.ref("sales_requisition.action_detailed_monthly_sales_order_report")
             report.sudo().write({"report_type": report_type})
+            data = self.action_fetch_data()
             return report.report_action(self)
 
-        elif self.report_type == 'weekly' and self.is_details == False:
+        elif self.report_type == 'weekly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref('sales_requisition.action_weekly_sales_order_report')
             report.sudo().write({"report_type": report_type})
             return report.report_action(self)
 
     def print_pdf_report(self):
-        if self.report_type != 'weekly' and self.is_details == False:
+        if self.report_type != 'weekly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref("sales_requisition.action_sales_order_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
             # return report.report_action(self, data=data)
             return report.report_action(self)
 
-        elif self.report_type != 'weekly' and self.is_details == True:
+        elif self.report_type != 'weekly' and self.is_details == True or self.is_summary == True:
             report = self.env.ref("sales_requisition.action_detailed_monthly_sales_order_report")
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
             # return report.report_action(self, data=data)
             return report.report_action(self)
 
-        elif self.report_type == 'weekly':
+        elif self.report_type == 'weekly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref('sales_requisition.action_weekly_sales_order_report')
             report.sudo().write({"report_type": "qweb-pdf"})
             data = self.action_fetch_data()
@@ -546,7 +566,7 @@ class SalesReportWizard(models.TransientModel):
 
     # print excel-report(for SO - monthly only):
     def print_xlxs_report(self):
-        if self.report_type == 'monthly' and self.is_details == False:
+        if self.report_type == 'monthly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref("sales_requisition.brac_sales_order_report_xl_action")
             data = self.action_fetch_data()
             action = report.report_action(self, data)
@@ -554,7 +574,7 @@ class SalesReportWizard(models.TransientModel):
             return action
 
         # print excel-report(for SO - weekly only):
-        elif self.report_type == 'weekly' and self.is_details == False:
+        elif self.report_type == 'weekly' and self.is_details == False and self.is_summary == False:
             report = self.env.ref("sales_requisition.brac_sales_order_weekly_report_xl_action")
             data = self.action_fetch_data()
             action = report.report_action(self, data)
@@ -563,6 +583,13 @@ class SalesReportWizard(models.TransientModel):
 
         elif self.is_details == True:
             report = self.env.ref("sales_requisition.brac_detailed_sales_order_report_xl_action")
+            data = self.action_fetch_data()
+            action = report.report_action(self, data)
+            action.update({'close_on_report_download': True})
+            return action
+
+        elif self.is_summary == True:
+            report = self.env.ref("sales_requisition.brac_detailed_summary_sales_order_report_xl_action")
             data = self.action_fetch_data()
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
