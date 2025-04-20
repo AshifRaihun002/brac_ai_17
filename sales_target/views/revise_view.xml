@@ -41,6 +41,7 @@
                             <field name="asc_id" readonly="state != 'draft'"/>
                             <field name="fiscal_year" readonly="state != 'draft'"/>
                             <field name="target_id" force_save="1" readonly="1"/>
+                            <field name="month" readonly="state != 'draft'"/>
                             <field name="approval_stage_id" readonly="1"/>
                             <field name="is_approved" readonly="1"/>
                         </group>
@@ -51,7 +52,7 @@
                             <field name="revision_line_ids" readonly="state != 'draft'">
                                 <tree editable="bottom">
                                     <field name="product_target_line_id" readonly="1" force_save="1"/>
-                                    <field name="month"/>
+                                    <field name="month" readonly="1" />
                                     <field name="product_id" domain="[('is_eligible_jss', '=', True)]"/>
                                     <field name="previous_target_value"/>
                                     <field name="new_target_value"/>

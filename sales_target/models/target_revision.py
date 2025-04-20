@@ -14,12 +14,13 @@ class RevisionLine(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     product_target_line_id = fields.Many2one('brac.product.sales.target.line', string='Sales Target Line',
                                              ondelete='cascade', store=True)
+    product_revision_line_id = fields.Many2one('sales.target.revision', string="Revision", required=True)
     month = fields.Selection(
         selection=lambda self: self._get_month_selection(),
         string='Month',
-        default=lambda self: self._get_month_selection()[0][0],
+        related='product_revision_line_id.month',
         help="Select a month for which the target is set.",
-        required=True,
+        readonly=True,
         store=True,
     )
 
@@ -27,7 +28,6 @@ class RevisionLine(models.Model):
                                          related='product_target_line_id.target_value', store=True)
     new_target_value = fields.Float(string="New Target (Dozes)", store=True)
     product_id = fields.Many2one('product.template', string='Product', required=True, ondelete='cascade')
-    product_revision_line_id = fields.Many2one('sales.target.revision', string="Revision", required=True)
 
     @api.onchange('month', 'product_id')
     def _onchange_month_product_id(self):
@@ -49,6 +49,17 @@ class TargetRevision(models.Model):
     asc_id = fields.Many2one('misl.area.sales.center', string="ASC", required=True)
     fiscal_year = fields.Many2one('account.fiscal.year', string='Fiscal Year', required=True)
     target_id = fields.Many2one('brac.sales.target', string="Sales Target", store=True)
+    month = fields.Selection(
+        selection=lambda self: self._get_month_selection(),
+        string='Month',
+        default=lambda self: self._get_month_selection()[0][0],
+        help="Select a month for which the target is set.",
+        required=True,
+        store=True,
+    )
+
+    def _get_month_selection(self):
+        return [(str(i), calendar.month_name[i]) for i in range(1, 13)]
 
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
@@ -141,14 +152,33 @@ class TargetRevision(models.Model):
             'notes': notes
         })
 
-    @api.onchange('asc_id', 'fiscal_year')
+    @api.onchange('asc_id', 'fiscal_year', 'month')
     def _onchange_asc_fiscal_year(self):
-        self.ensure_one()
-        if self.asc_id and self.fiscal_year:
-            self.target_id = self.env['brac.sales.target'].search(
-                [('asc_id', '=', self.asc_id.id), ('fiscal_year', '=', self.fiscal_year.id)], limit=1)
+        """
+        Populate revision_line_ids with lines from product_sales_target_line_ids
+        that match the selected month.
+        """
+        for record in self:
+            if record.asc_id and record.fiscal_year and record.month:
+                target = record.env['brac.sales.target'].search(
+                    [('asc_id', '=', record.asc_id.id), ('fiscal_year', '=', record.fiscal_year.id)], limit=1)
+                record.target_id = target
 
-            self.revision_line_ids = [(6, 0, [])]
+                # Clear existing lines
+                record.revision_line_ids = [(6, 0, [])]
+
+                if target:
+                    revision_lines = []
+                    for line in target.product_sales_target_line_ids.filtered(lambda l: l.month == record.month):
+                        revision_lines.append((0, 0, {
+                            'product_id': line.product_id.id,
+                            'month': line.month,
+                            'product_target_line_id': line.id,
+                            'previous_target_value': line.target_value,
+                            'new_target_value': line.target_value,
+                        }))
+                    record.revision_line_ids = revision_lines
+
 
     def _action_approve(self):
         self.ensure_one()

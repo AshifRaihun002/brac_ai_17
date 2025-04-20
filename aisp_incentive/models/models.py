@@ -80,15 +80,16 @@ class AISPIncentiveLine(models.Model):
     asc_code = fields.Char('ASC Code', related='asc_id.code')
     aisp_code = fields.Char(string='AISP Code', related='aisp_id.aisp_id', readonly=True)
     sales_quantity = fields.Integer(string='Sales Quantity', compute='_compute_sales_quantity', store=True)
-    incentive_amount = fields.Integer(string='Incentive Amount', compute='_compute_incentive_amount', store=True)
+    incentive_amount = fields.Float(string='Incentive Amount', compute='_compute_incentive_amount', store=True)
     average_sales_qty = fields.Float(string='Average Sales Quantity', compute='_compute_average_sales_qty', store=True)
 
     def get_number_of_months(self):
         self.ensure_one()
         delta = relativedelta(self.to_date, self.from_date)
         months = delta.years * 12 + delta.months
-        if self.to_date.day >= self.from_date.day:
-            months += 1
+        if self.to_date and self.from_date:
+            if self.to_date.day >= self.from_date.day:
+                months += 1
         return months
 
     @api.constrains
@@ -121,6 +122,8 @@ class AISPIncentiveLine(models.Model):
     @api.depends('average_sales_qty')
     def _compute_incentive_amount(self):
         for rec in self:
+            if rec.sales_quantity == 0:
+                continue
             incentive_rule_id = self.env['ir.config_parameter'].sudo().get_param('aisp_incentive.incentive_rule_id')
             if not incentive_rule_id:
                 raise ValueError('Incentive Rule not set')
@@ -134,13 +137,14 @@ class AISPIncentiveLine(models.Model):
             exiting_to_amount = 0
             for slab in incentive_rule.incentive_slab_ids:
                 exiting_to_amount = slab.to_amount
-                if slab.from_amount <= rec.average_sales_qty <= slab.to_amount:
+                if slab.from_amount <= rec.sales_quantity <= slab.to_amount:
                     rec.incentive_amount = slab.incentive_amount * rec.sales_quantity
                     break
-            if exiting_to_amount < rec.average_sales_qty:
-                rec.incentive_amount = incentive_rule.incentive_slab_ids[-1].incentive_amount * rec.sales_quantity
-            # if rec.incentive_amount == 0:
-            #     rec.unlink()
+            if exiting_to_amount < rec.sales_quantity:
+                rec.incentive_amount = incentive_rule.incentive_slab_ids.sorted(key=lambda x: x.to_amount)[
+                                           -1].incentive_amount * rec.sales_quantity
+            if rec.incentive_amount == 0:
+                rec.unlink()
 
 
 class AISPIncentive(models.Model):
@@ -346,8 +350,17 @@ class AISPIncentive(models.Model):
         if not self.from_date or not self.to_date:
             raise UserError('Please set From Date and To Date')
         aisps = self.env['res.partner'].sudo().search([('asc_id', '=', self.asc_id.id), ('is_aisp', '=', True)])
+        order_lines = self.env['sale.order.line'].sudo().search([
+            ('order_id.date_order', '>=', self.from_date),
+            ('order_id.date_order', '<=', self.to_date),
+            ('product_id.is_incentive', '=', True),
+            ('order_id.state', '=', 'sale'),
+            ('order_id.partner_id', 'in', aisps.ids)
+        ])
+        order_count = {line.order_id.partner_id.id: line.product_uom_qty for line in order_lines}
         for aisp in aisps:
             # TODO PUSH in LINE NOT COMPUTE
-            a = self.incentive_lines.create(
-                {'name': aisp.name + ' - ' + aisp.aisp_id, 'incentive_id': self.id, 'aisp_id': aisp.id})
-            print(a)
+            if order_count.get(aisp.id, 0) > 0:
+                a = self.incentive_lines.create(
+                    {'name': aisp.name + ' - ' + aisp.aisp_id, 'incentive_id': self.id, 'aisp_id': aisp.id,
+                     'sales_quantity': order_count.get(aisp.id, 0)})
