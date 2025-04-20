@@ -118,6 +118,36 @@ class PurchaseOrder(models.Model):
     payment_status = fields.Selection([('unpaid', 'Unpaid'), ('partially_paid', 'Partially Paid'), ('paid', 'Paid')],
                                      string='Payment Status', compute='_compute_payment_status', store=False)
 
+
+    def action_create_invoice(self):
+        # Step 1: Before calling super(), get pickings not yet invoiced
+        pickings_to_invoice_per_order = {}
+
+        for order in self:
+            # Get pickings that are 'done' and haven't been marked invoiced
+            pickings_to_invoice = order.picking_ids.filtered(lambda p: p.state == 'done' and not p.invoice_created)
+            pickings_to_invoice_per_order[order.id] = pickings_to_invoice
+
+        # Step 2: Call super() to create the invoice(s)
+        res = super().action_create_invoice()
+
+        # Step 3: Now link only the NEW invoice to the new pickings
+        for order in self:
+            uninvoiced_pickings = pickings_to_invoice_per_order.get(order.id)
+            if not uninvoiced_pickings:
+                continue
+
+            # Find the newest invoice just created (assuming invoice created during super())
+            new_invoice = order.invoice_ids.sorted('create_date', reverse=True)[0]
+
+            # Attach only new pickings to the new invoice
+            new_invoice.picking_ids = [(6, 0, uninvoiced_pickings.ids)]
+
+            # Mark these pickings as invoiced
+            uninvoiced_pickings.write({'invoice_created': True})
+
+        return res
+
     @api.depends('invoice_ids.state','invoice_ids.amount_residual', 'invoice_ids.amount_residual', 'amount_total')
     def _compute_payment_status(self):
         for order in self:

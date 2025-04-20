@@ -38,6 +38,8 @@ class StockPicking(models.Model):
         ('qc_failed', 'QC Failed'),
     ], string="Receive status State", default='store_confirm', store=True)
 
+    invoice_created = fields.Boolean(string="Invoice Created", default=False)
+
     @api.onchange('is_qc_process')
     def _onchange_is_qc_process(self):
         """Set product_uom_qty to quantity if is_qc_process is True."""
