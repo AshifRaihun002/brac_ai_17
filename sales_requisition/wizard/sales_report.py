@@ -101,11 +101,14 @@ class SalesReportWizard(models.TransientModel):
                                 (order, line))  # Group by product_name
 
                 # Iterate through product-wise grouped data
+                summery_list = []
+                product_summery_dict = {}
                 for product_name, order_lines in product_grouped_data.items():
                     product_total_qty = 0  # Total quantity for the current product group
                     product_total_amount = 0  # Total amount for the current product group
 
                     for order, line in order_lines:
+                        detail_row = {}
                         # Prepare detail row for each order line
                         if self.is_details:
                             detail_row = {
@@ -123,7 +126,20 @@ class SalesReportWizard(models.TransientModel):
                                 'detail_level': 'Product Details'
                             }
                         elif self.is_summary:
-                            detail_row = {}
+                            if order.asc_id not in product_summery_dict:
+
+                                product_summery_dict[order.asc_id] = {}
+                            if product_name not in product_summery_dict[order.asc_id]:
+                                product_summery_dict[order.asc_id][product_name] = {}
+                                product_summery_dict[order.asc_id][product_name][
+                                    'product_name'] = f'Total Sales for {product_name}'
+                                product_summery_dict[order.asc_id][product_name]['product_qty'] = 0
+                                product_summery_dict[order.asc_id][product_name]['total_price'] = 0
+
+                            product_summery_dict[order.asc_id][product_name][
+                                'product_qty'] += line.product_uom_qty
+                            product_summery_dict[order.asc_id][product_name][
+                                'total_price'] += line.price_subtotal
 
                         # Append detail row
                         detail_report_data.append(detail_row)
@@ -152,7 +168,27 @@ class SalesReportWizard(models.TransientModel):
                         detail_report_data.append(product_total_row)
 
                     # elif self.detail_type == 'aisp' and self.is_summary:
+                if self.is_summary and self.detail_type == 'product':
+                    sum_dict_core = {'serial_no': 'Total',
+                                     'order_id': '',
+                                     'date_order': '',
+                                     'detail_level': 'Product Details Total',
+                                     'aisp_name': '',
+                                     'unit_price': ''}
+                    for asc_id, product_data in product_summery_dict.items():
+                        for product_name, total_data in product_data.items():
+                            sum_dict = {**sum_dict_core, 'asc_name': asc_id.name,
+                                        'zone': asc_id.zone_id.name if asc_id.zone_id else 'N/A',
+                                        'region': asc_id.region_id.name if asc_id.region_id else 'N/A',
+                                        'product_name': f'Total Sales for {product_name}',
+                                        'product_qty': total_data['product_qty'],
+                                        'total_price': total_data['total_price']
+                                        }
+                            summery_list.append(sum_dict)
 
+                    return {
+                        'data': summery_list
+                    }
                 return {
                     'data': detail_report_data
                 }
