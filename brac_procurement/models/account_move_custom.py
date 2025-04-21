@@ -33,6 +33,17 @@ class AccountInvoiceCustom(models.Model):
     )
     custom_conversion_rate = fields.Float(string="Conversion Rate", default=1.0)
 
+    picking_ids = fields.Many2many('stock.picking', string='Pickings')
+
+    pic_count = fields.Integer(
+        string="Picking Count", compute="_compute_picking_count", store=True
+    )
+
+    @api.depends('picking_ids')
+    def _compute_picking_count(self):
+        for order in self:
+            order.pic_count = len(order.picking_ids)
+
     # @api.depends('custom_conversion_rate', 'invoice_line_ids.price_unit', 'invoice_line_ids.quantity')
     # def _recompute_dynamic_lines(self, recompute_tax_base_amount=False):
     #     """
@@ -87,6 +98,19 @@ class AccountInvoiceCustom(models.Model):
             #     is_erp_manager = True
 
             rec.is_user_approver = has_approval_access
+
+    def action_view_pickings(self):
+        """Return an action to view the pickings linked to this invoice."""
+        self.ensure_one()
+        action = {
+            'type': 'ir.actions.act_window',
+            'name': 'Related Pickings',
+            'view_mode': 'tree,form',
+            'res_model': 'stock.picking',
+            'domain': [('id', 'in', self.picking_ids.ids)],
+            'context': self._context,
+        }
+        return action
 
     def approve_invoice(self):
         for record in self:
