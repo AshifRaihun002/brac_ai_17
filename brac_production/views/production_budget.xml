@@ -6,19 +6,19 @@
         <field name="model">brac.production.budget</field>
         <field name="arch" type="xml">
             <form string="Production Budget">
-                <sheet>
-                    <header>
-                        <button name="calculate_practical_amount" string="Generate Practical Amount" type="object"
-                                class="btn-outline-success"/>
-                        <field name="is_approved" invisible="1"/>
-                        <button name="action_approve_stage" type="object" string="Approve"
-                                class="btn-success" invisible="is_approved == True"/>
-                        <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
-                                invisible="is_approved == True or state in ('draft','cancel')"/>
+                <header>
+                    <button name="calculate_practical_amount" string="Generate Practical Amount" type="object"
+                            class="btn-outline-success"/>
+                    <field name="is_approved" invisible="1"/>
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="is_approved == True or state in ('draft','cancel')"/>
 
-                        <field name="state" widget="statusbar"/>
-                        <field name="approval_stage_id" widget="statusbar"/>
-                    </header>
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+                <sheet>
 
                     <group>
                         <field name="name"/>
@@ -34,7 +34,7 @@
                             <field name="production_budget_line_ids">
                                 <tree editable="bottom">
                                     <field name="name"/>
-                                    <field name="product_id"/>
+                                    <field name="product_id" domain="[('is_eligible_jss', '=', True)]"/>
                                     <field name="month"/>
                                     <field name="planned_amount"/>
                                     <field name="practical_amount"/>
