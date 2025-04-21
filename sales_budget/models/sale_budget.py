@@ -77,7 +77,8 @@ class SaleBudget(models.Model):
                         move_qty = move_line.quantity  # or move_line.product_uom_qty, depending on your need
 
                         # Print or process the sale price and move quantity
-                        actual_sale += sale_price * move_qty
+                        # actual_sale += sale_price * move_qty
+                        actual_sale +=  move_qty
                 line.actual = actual_sale
 
     # ================================================================================
