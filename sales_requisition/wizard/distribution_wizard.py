@@ -134,7 +134,7 @@ class DistributionWizardLine(models.TransientModel):
     uom_id = fields.Many2one('uom.uom', related='product_id.uom_id', string='UoM')
     qty = fields.Float(string='Quantity')
     location_id = fields.Many2one('stock.location', domain=[('usage', '=', 'internal')], string='Location')
-    on_hand_qty = fields.Float(string='On Hand Qty', compute='_compute_on_hand_qty')
+    on_hand_qty = fields.Float(string='On Hand Qty')
     distribution_qty = fields.Float(string='Distribution Qty')
     price_unit = fields.Float(string='Unit Price')
     total_price = fields.Float(string='Total Price')
@@ -148,18 +148,18 @@ class DistributionWizardLine(models.TransientModel):
     wizard_id = fields.Many2one('distribution.wizard')
     remaining_qty = fields.Float(string='Remaining Qty', compute='_compute_remaining_qty')
 
-    @api.depends('product_id', 'roadmap_id', 'location_id')
-    def _compute_on_hand_qty(self):
-        for rec in self:
-            qty = 0
-            if rec.product_id and rec.location_id and rec.roadmap_id:
-                quant_lines = self.env['stock.quant'].sudo().search([
-                    ('product_id', '=', rec.product_id.id),
-                    ('roadmap_id', '=', rec.roadmap_id.id),
-                    ('location_id', '=', rec.location_id.id)
-                ])
-                qty = sum(quant_line.quantity for quant_line in quant_lines)
-            rec.on_hand_qty = qty
+    # @api.depends('product_id', 'roadmap_id', 'location_id')
+    # def _compute_on_hand_qty(self):
+    #     for rec in self:
+    #         qty = 0
+    #         if rec.product_id and rec.location_id and rec.roadmap_id:
+    #             quant_lines = self.env['stock.quant'].sudo().search([
+    #                 ('product_id', '=', rec.product_id.id),
+    #                 ('roadmap_id', '=', rec.roadmap_id.id),
+    #                 ('location_id', '=', rec.location_id.id)
+    #             ])
+    #             qty = sum(quant_line.quantity for quant_line in quant_lines)
+    #         rec.on_hand_qty = qty
 
     @api.depends('qty', 'distribution_qty')
     def _compute_remaining_qty(self):
