@@ -16,12 +16,8 @@
 
                     <button name="action_approve_stage" type="object" string="Approve"
                             class="btn-success" invisible="is_approved == True"/>
-
                     <button name="button_sent_back" type="object" string="Sent Back" class="btn-info"
                             invisible="is_approved == True"/>
-
-                    <button name="button_generate_ncp_lines" type="object" string="Generate NCP Lines" class="btn-outline-info"
-                            invisible="state == 'approved'"/>
 
                     <field name="state" widget="statusbar"/>
                     <field name="approval_stage_id" widget="statusbar" force_save="1"/>
@@ -30,11 +26,8 @@
                     <div class="oe_button_box" name="button_box">
                         <field name="picking_id" invisible="1"/>
                         <button name="action_view_ncp_picking" type="object" class="oe_stat_button"
-                                icon="fa-car" invisible="picking_count == 0">
+                                icon="fa-car" invisible="picking_id == False">
                             <div class="o_field_widget o_stat_info">
-                                <span class="o_stat_value">
-                                    <field name="picking_count"/>
-                                </span>
                                 <span class="o_stat_text">View Picking</span>
                             </div>
                         </button>
@@ -47,15 +40,14 @@
                     </div>
                     <group>
                         <group string="General Information">
-<!--                            <field name="location_domain_ids" invisible="1"/>-->
+                            <field name="location_domain_ids" invisible="1"/>
                             <field name="approval_subtype" readonly="is_approved == True" required="1" force_save="1"/>
                             <field name="ncp_type" readonly="is_approved == True" widget="selection_badge" required="1"/>
                             <field name="date" readonly="is_approved == True"/>
 <!--                            <field name="animal_id" invisible="ncp_type == 'others'" readonly="is_approved == True"/>-->
 <!--                            <field name="animal_name" invisible="ncp_type == 'others'" readonly="is_approved == True"/>-->
-                            <field name="location_ids" widget="many2many_tags" readonly="is_approved == True" options="{'no_create': 'True'}" domain="[('is_damage_location', '=', True)]"/>
-                            <field name="adjustment_domain_ids" invisible="1"/>
-                            <field name="adjustment_location_id" readonly="is_approved == True" options="{'no_create': 'True'}" required="1"/>
+                            <field name="location_id" readonly="is_approved == True" options="{'no_create': 'True'}" required="1"/>
+                            <field name="adjustment_location_id" readonly="is_approved == True" options="{'no_create': 'True'}" domain="[('usage', '=', 'inventory')]" required="1"/>
                             <field name="total_quantity"/>
                         </group>
 
@@ -67,10 +59,8 @@
                         <page string="NCP Lines">
                             <field name="ncp_line_ids" readonly="is_adjusted == True">
                                 <tree string="NCP Lines" editable="bottom">
-                                    <field name="location_id" options="{'no_create': 'True'}"/>
                                     <field name="product_domain_ids" column_invisible="1"/>
                                     <field name="product_id" options="{'no_create': 'True'}"/>
-                                    <field name="current_stock"/>
                                     <field name="lot_id" column_invisible="1"
                                            options="{'no_create': 'True'}"/>
                                     <field name="quantity"/>
