@@ -55,7 +55,7 @@
                                 <sheet>
                                     <field name="line_ids" readonly="state != 'draft'" >
                                         <tree editable="bottom" string="Budget Line">
-                                            <field name="product_id"/>
+                                            <field name="product_id" domain="[('is_eligible_jss', '=', True)]"/>
                                             <field name="month"/>
                                             <field name="year"/>
                                             <field name="start_date"/>

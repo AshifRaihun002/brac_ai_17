@@ -13,6 +13,14 @@ class StockPendingReportWizard(models.TransientModel):
 
     start_date = fields.Date(string="Start Date", required=True)
     end_date = fields.Date(string="End Date", required=True)
+    purchase_type = fields.Selection(
+        [
+            ('local', 'BS Own Purchase'),
+            ('central', 'Via Supply Chain')
+        ],
+        string='Purchase Type',
+        default='central',
+    )
 
     def get_report_query_data(self):
         """Return purchase order report data based on SQL query with the selected date range."""
@@ -38,6 +46,7 @@ class StockPendingReportWizard(models.TransientModel):
         pc.name AS category_name,
         po.state AS state,
         po.receipt_status,
+        po.purchase_type AS purchase_type,
         
         -- Calculate received quantity from stock_move based on whether backorder exists
         COALESCE(received_data.received_qty, 0) AS received_qty,
@@ -129,12 +138,16 @@ class StockPendingReportWizard(models.TransientModel):
     WHERE
         po.state != 'cancel'
             AND po.date_order BETWEEN %s AND %s
+            AND po.receipt_status != 'full'
         """
 
         # Execute SQL query with date parameters
         params = [self.start_date, self.end_date]
+        if self.purchase_type:
+            sql_query += f" AND po.purchase_type = '{self.purchase_type}'"
         self.env.cr.execute(sql_query, params)
         return self.env.cr.dictfetchall()
+
 
     def print_xl(self):
         """Generate the XLSX report and return it."""
@@ -163,51 +176,64 @@ class StockPendingReportWizard(models.TransientModel):
     def generate_xlsx_report(data, sheet, workbook):
         # Define formats
         header_format = workbook.add_format({'align': 'center', 'bold': True, 'bg_color': '#FFFF99', 'border': 1})
+        header_format_title = workbook.add_format({'align': 'center', 'bold': True, 'bg_color': '#228B22', 'border': 1})
         text_format = workbook.add_format({'border': 1, 'valign': 'vcenter', 'text_wrap': True})
         number_format = workbook.add_format({'border': 1, 'valign': 'vcenter'})
+        total_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#D9EAD3'})
 
         # Headers
         headers = [
             'Project Name', 'Requisition ID', 'Requisition Name', 'Requisition Date', 'PO Name',
-            'Procurement Method', 'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name',
+            'Procurement Method','Purchase Type', 'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name',
             'Product UOM', 'PO Quantity', 'Unit Price', 'Subtotal', 'Delivery Date',
             'Company Person Name', 'Category Name', 'State','Assigned Person Name','Delivery Quantity Based On Schedule','Receiving Date Based On Schedule',
             'Delivery Location','Final Approve Date','Final Approver Name', 'Received Qty', 'Pending Qty','Receipt Status'
         ]
 
         # Write header
+        sheet.merge_range(0, 0, 0, len(headers), 'BRAC AI Enterise Srock Pending Report', header_format_title)
+
         for col, header in enumerate(headers):
-            sheet.write(0, col, header, header_format)
+            sheet.write(1, col, header, header_format)
             sheet.set_column(col, col, len(header) + 5)  # Adjust column width
 
         # Write data rows
-        for row, record in enumerate(data['products'], start=1):
-            sheet.set_row(row, 28)
+        for row, record in enumerate(data['products'], start=2):
+            sheet.set_row(row, 29)
             sheet.write(row, 0, record['project_name'], text_format)
             sheet.write(row, 1, record['req_id'], text_format)
             sheet.write(row, 2, record['req_name'], text_format)
             sheet.write(row, 3, str(record['req_date']), text_format)
             sheet.write(row, 4, record['po_name'], text_format)
             sheet.write(row, 5, record['name_of_method'], text_format)
-            sheet.write(row, 6, record['lot_number'], text_format)
-            sheet.write(row, 7, str(record['po_issue_date']), text_format)
-            sheet.write(row, 8, record['vendor_name'], text_format)
-            sheet.write(row, 9, record['product_name'], text_format)
-            sheet.write(row, 10, record['product_uom'], text_format)
-            sheet.write(row, 11, record['product_qty'], number_format)
-            sheet.write(row, 12, record['unit_price'], number_format)
-            sheet.write(row, 13, record['subtotal'], number_format)
-            sheet.write(row, 14, str(record['delivery_date']), text_format)
-            sheet.write(row, 15, record['company_person_name'], text_format)
-            sheet.write(row, 16, record['category_name'], text_format)
-            sheet.write(row, 17, record['state'], text_format)
-            sheet.write(row, 18, record['delivery_assign_person_name'],text_format)
-            sheet.write(row, 19, record['delivery_quantity'], number_format)
-            sheet.write(row, 20, str(record['receive_date']), text_format)
-            sheet.write(row, 21, record['delivery_location'], text_format)
-            sheet.write(row, 22, str(record['last_approval_date']), text_format)
-            sheet.write(row, 23, record['approval_user_name'], text_format)
-            sheet.write(row, 24, record['received_qty'], number_format)
-            sheet.write(row, 25, record['pending_qty'], number_format)
-            sheet.write(row, 26, record['receipt_status'], text_format)
+            sheet.write(row, 6, record['purchase_type'], text_format)
+            sheet.write(row, 7, record['lot_number'], text_format)
+            sheet.write(row, 8, str(record['po_issue_date']), text_format)
+            sheet.write(row, 9, record['vendor_name'], text_format)
+            sheet.write(row, 10, record['product_name'], text_format)
+            sheet.write(row, 11, record['product_uom'], text_format)
+            sheet.write(row, 12, record['product_qty'], number_format)
+            sheet.write(row, 13, record['unit_price'], number_format)
+            sheet.write(row, 14, record['subtotal'], number_format)
+            sheet.write(row, 15, str(record['delivery_date']), text_format)
+            sheet.write(row, 16, record['company_person_name'], text_format)
+            sheet.write(row, 17, record['category_name'], text_format)
+            sheet.write(row, 18, record['state'], text_format)
+            sheet.write(row, 19, record['delivery_assign_person_name'],text_format)
+            sheet.write(row, 20, record['delivery_quantity'], number_format)
+            sheet.write(row, 21, str(record['receive_date']), text_format)
+            sheet.write(row, 22, record['delivery_location'], text_format)
+            sheet.write(row, 23, str(record['last_approval_date']), text_format)
+            sheet.write(row, 24, record['approval_user_name'], text_format)
+            sheet.write(row, 25, record['received_qty'], number_format)
+            sheet.write(row, 26, record['pending_qty'], number_format)
+            sheet.write(row, 27, record['receipt_status'], text_format)
+        total_row = len(data['products']) + 2  # 2 header rows + data rows
+        total_subtotal = sum(record['subtotal'] for record in data['products'])
+        total_quantity = sum(record['product_qty'] for record in data['products'])
+
+        # Write totals
+        sheet.write(total_row, 10, 'TOTAL', total_format)  # Label cell (e.g., under 'Product UOM')
+        sheet.write(total_row, 12, total_quantity, total_format)  # PO Quantity total
+        sheet.write(total_row, 14, total_subtotal, total_format)  # Subtotal t
 

@@ -99,20 +99,20 @@
                                 <field name="age" invisible="is_aisp != True"
                                        readonly="1"/>
                                 <field name="nid" invisible="is_aisp != True"
-                                       readonly="not can_edit_aisp"/>
-                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"
+                                       readonly="not can_edit_aisp" required="is_aisp == True and not is_admin"/>
+                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp" required="is_aisp == True and not is_admin"
                                        widget='image' class="oe_avatar m-0" options='{"zoom": true}'/>
                                 <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid" invisible="is_aisp != True"
-                                       readonly="not can_edit_aisp"/>
+                                       readonly="not can_edit_aisp" required="is_aisp == True and not is_admin"/>
+                                <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
                                        invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_name" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_relation" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
@@ -124,8 +124,8 @@
                             </group>
                             <group>
                                 <field name="aisp_status" invisible="1"/>
-                                <field name="education" invisible="is_aisp != True" /> <!-- need to make it required-->
-                                <field name="education_certificate" invisible="is_aisp != True"
+                                <field name="education" invisible="is_aisp != True" required="is_aisp == True and not is_admin"/> <!-- need to make it required-->
+                                <field name="education_certificate" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                         widget='image' class="oe_avatar m-0" options='{"zoom": true }'/> <!-- need to make it required-->
                                 <field name="application_file" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        widget='image' class="oe_avatar m-0" options='{"zoom": true }'/>

@@ -182,7 +182,7 @@ class DistributionReportWizard(models.TransientModel):
         if self.product_ids:
             product_ids = self.product_ids
 
-        lot_ids = self.env['stock.lot'].search([('product_id', 'in', product_ids.ids)])
+        lot_ids = self.env['stock.lot'].search([('product_id', 'in', product_ids.ids),('product_qty', '>', 0)])
 
         for road_map in road_maps:
             data = {}
@@ -202,7 +202,7 @@ class DistributionReportWizard(models.TransientModel):
                     report_data[road_map.name][product_id.display_name] = {}
                 for lot in lot_ids:
                     if lot.product_id.id == product_id.id:
-                        if not lot.animal_id.id:
+                        if not lot.animal_id.id or lot.animal_id.roadmap_id.id != road_map.id:
                             continue
                         if lot.name not in report_data[road_map.name][
                             product_id.display_name]:
@@ -439,6 +439,7 @@ class DistributionReportWizard(models.TransientModel):
                                    AND date >= %(date_from)s
                                    AND date <= %(date_to)s
                                    AND state = 'done'
+                                   AND is_ncp_move = FALSE
                                    -- Only consider lines that match EITHER 'positive' OR 'negative' criteria
                                    AND (
                                         (location_id IN %(adj_locs)s AND location_dest_id = %(stock_loc)s)

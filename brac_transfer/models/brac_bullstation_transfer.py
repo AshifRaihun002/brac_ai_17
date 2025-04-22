@@ -7,6 +7,7 @@ from odoo.exceptions import ValidationError, UserError
 
 class BullStationTransfer(models.Model):
     _name = 'brac.bullstation.transfer'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Brac Bull Station Transfer'
     _order = 'id desc'
 
@@ -30,32 +31,32 @@ class BullStationTransfer(models.Model):
     from_bullstation = fields.Many2one(
         comodel_name='bull.station',
         string='From Bull Station',
-        required=True
+        required=True, tracking=True
     )
     to_bullstation = fields.Many2one(
         comodel_name='bull.station',
         string='To Bull Station',
-        required=True
+        required=True, tracking=True
     )
     from_warehouse = fields.Many2one(
         comodel_name='stock.warehouse',
         string='From Warehouse',
-        required=True
+        required=True, tracking=True
     )
     to_warehouse = fields.Many2one(
         comodel_name='stock.warehouse',
         string='To Warehouse',
-        required=True
+        required=True, tracking=True
     )
     from_location = fields.Many2one(
         comodel_name='stock.location',
         string='From Location',
-        required=True
+        required=True, tracking=True
     )
     to_location = fields.Many2one(
         comodel_name='stock.location',
         string='To Location',
-        required=True
+        required=True, tracking=True
     )
     transfer_status = fields.Selection(
         [
@@ -99,6 +100,9 @@ class BullStationTransfer(models.Model):
         string='Is User Approver',
         compute='_compute_is_user_approver',
         default=False
+    )
+    date = fields.Date(
+        string='Date', tracking=True, default=lambda self: fields.Date.context_today(self)
     )
 
     @api.depends('stage_id.user_ids')

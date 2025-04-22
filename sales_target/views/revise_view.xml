@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!--
+        1. Tree View
+    -->
+    <record id="view_sales_target_revision_tree" model="ir.ui.view">
+        <field name="name">sales.target.revision.tree</field>
+        <field name="model">sales.target.revision</field>
+        <field name="arch" type="xml">
+            <tree string="Sales Target Revisions">
+                <field name="asc_id"/>
+                <field name="fiscal_year"/>
+                <field name="target_id"/>
+                <field name="state"/>
+                <field name="is_approved"/>
+            </tree>
+        </field>
+    </record>
+
+    <!--
+        2. Form View
+    -->
+    <record id="view_sales_target_revision_form" model="ir.ui.view">
+        <field name="name">sales.target.revision.form</field>
+        <field name="model">sales.target.revision</field>
+        <field name="arch" type="xml">
+            <form string="Sales Target Revision" edit="true">
+                <header>
+                    <field name="is_approved" invisible="1"/>
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="is_approved == True or state in ('draft','cancel')"/>
+
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="asc_id" readonly="state != 'draft'"/>
+                            <field name="fiscal_year" readonly="state != 'draft'"/>
+                            <field name="target_id" force_save="1" readonly="1"/>
+                            <field name="month" readonly="state != 'draft'"/>
+                            <field name="approval_stage_id" readonly="1"/>
+                            <field name="is_approved" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Revision Lines">
+                            <field name="revision_line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="product_target_line_id" readonly="1" force_save="1"/>
+                                    <field name="month" readonly="1" />
+                                    <field name="product_id" domain="[('is_eligible_jss', '=', True)]"/>
+                                    <field name="previous_target_value"/>
+                                    <field name="new_target_value"/>
+                                </tree>
+                                <!--                                <form>-->
+                                <!--                                    <group>-->
+                                <!--                                        <field name="month"/>-->
+                                <!--                                        <field name="product_id" domain="[('is_eligible_jss', '=', True)]"/>-->
+                                <!--                                        <field name="previous_target_value"/>-->
+                                <!--                                        <field name="new_target_value"/>-->
+                                <!--                                    </group>-->
+                                <!--                                </form>-->
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                        <field name="message_follower_ids"/>
+                        <field name="activity_ids"/>
+                        <field name="message_ids"/>
+                    </div>
+            </form>
+        </field>
+    </record>
+
+    <!--
+        3. Search View
+    -->
+    <record id="view_sales_target_revision_search" model="ir.ui.view">
+        <field name="name">sales.target.revision.search</field>
+        <field name="model">sales.target.revision</field>
+        <field name="arch" type="xml">
+            <search string="Search Sales Target Revisions">
+                <field name="asc_id"/>
+                <field name="fiscal_year"/>
+                <field name="target_id"/>
+                <field name="state"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_approval_pending" string="Approval Pending"
+                        domain="[('state','=','approval_pending')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state','=','approved')]"/>
+            </search>
+        </field>
+    </record>
+
+    <!--
+        4. Action to open the views
+           This action can be called from a menu item.
+    -->
+    <record id="action_sales_target_revision" model="ir.actions.act_window">
+        <field name="name">Sales Target Revisions</field>
+        <field name="res_model">sales.target.revision</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_sales_target_revision_search"/>
+    </record>
+
+    <!--
+        5. (Optional) Menu Item to access the action
+           Adjust the parent menu (parent="your_module.menu_parent_id") to place it under the right menu.
+    -->
+    <menuitem id="menu_sales_target_revision"
+              name="Sales Target Revision"
+              parent="sales_target.menu_sales_target"
+              action="action_sales_target_revision"
+              sequence="10"/>
+</odoo>

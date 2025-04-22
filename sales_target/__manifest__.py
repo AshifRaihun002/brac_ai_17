@@ -16,7 +16,7 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.25',
+    'version': '17.0.0.27',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'hr', 'area_sales_center', 'sale', 'aisp_profile', 'digest', 'account_accountant',
@@ -39,6 +39,7 @@ Long description of module's purpose
         'report/weekly_aisp_target_achieve_wizard_report.xml',
         'views/views.xml',
         'views/templates.xml',
+        'views/revise_view.xml',
         'wizard/send_back_view.xml',
         'wizard/sales_target_wizard_views.xml',
     ],

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="da_evaporation_loss_report_wizard" model="ir.ui.view">
+        <field name="name">da.evaporation.loss.report.view</field>
+        <field name="model">da.evaporation.loss.report</field>
+        <field name="arch" type="xml">
+            <form string="DA Evaporation Loss Report">
+                <sheet>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="location_ids" options="{'no_create': True}" widget="many2many_tags"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="download_excel_action" string="Download Report" type="object"
+                            class="btn-outline-success"/>
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_evaporation_loss_da_report_wizard" model="ir.actions.act_window">
+        <field name="name">Evaporation Loss Report (DA)</field>
+        <field name="res_model">da.evaporation.loss.report</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="da_evaporation_loss_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_da_evaporation_loss_report"
+              name="Evaporation Loss Report (DA)"
+              parent="sales_requisition.root_evaporation_loss_report_menu"
+              sequence="40"
+              action="action_evaporation_loss_da_report_wizard"
+              groups="sales_requisition.group_evaporation_loss_sc_report"/>
+</odoo>

@@ -165,7 +165,7 @@ class SalesTargetWizard(models.TransientModel):
         results = []
         selected_months_numbers = [int(month.month) for month in selected_months]
         # Define search domain based on the selected filters
-        domain = []
+        domain = [('state', '=', 'approved')]
         if self.fiscal_year:
             domain.append(('fiscal_year', '=', self.fiscal_year.id))  # Add fiscal year to domain
         if self.zone_ids:
@@ -368,7 +368,8 @@ class SalesTargetWizard(models.TransientModel):
                             achieved_value = line.target_achieved
                             line_data[target_key] += target_value
                             line_data[achieve_key] += achieved_value
-                            line_data[percent_key] = (line_data[achieve_key] / line_data[target_key]) * 100 if target_value else 0
+                            line_data[percent_key] = (line_data[achieve_key] / line_data[
+                                target_key]) * 100 if target_value else 0
                             # if not line_data.get('total_target'):
                             if not line_data.get('total_target'):
                                 line_data['total_target'] = 0
@@ -412,6 +413,9 @@ class SalesTargetWizard(models.TransientModel):
                     product_name = line.product_id.name
                     if product_name not in product_data[zone_name][region_name]:
                         # Initialize the product data structure
+                        # if asc_name in product_data[zone_name][region_name].get('asc_name'):
+                        #     continue
+
                         product_data[zone_name][region_name][product_name] = {
                             'sl_no': sl_no,
                             'zone': zone_name,
@@ -429,7 +433,9 @@ class SalesTargetWizard(models.TransientModel):
                             product_data[zone_name][region_name][product_name][f'{month_name}_target'] = 0
                             product_data[zone_name][region_name][product_name][f'{month_name}_achieve'] = 0
                             product_data[zone_name][region_name][product_name][f'{month_name}_percentage'] = 0
-
+                    product_data[zone_name][region_name][product_name]['total_target'] = 0
+                    product_data[zone_name][region_name][product_name]['total_achieve'] = 0
+                    product_data[zone_name][region_name][product_name]['cumulative_percentage'] =0
                     # Populate the product data with sales target and achievement
                     month_name = calendar.month_name[int(line.month)].lower()
                     if int(line.month) in selected_months_numbers:
@@ -437,14 +443,12 @@ class SalesTargetWizard(models.TransientModel):
                             target_value = line.target_value
                             achieved_value = line.target_achieved
 
-                            product_data[zone_name][region_name][product_name][f'{month_name}_target'] += target_value
+                            product_data[zone_name][region_name][product_name][f'{month_name}_target'] = target_value
                             product_data[zone_name][region_name][product_name][
-                                f'{month_name}_achieve'] += achieved_value
+                                f'{month_name}_achieve'] = achieved_value
                             product_data[zone_name][region_name][product_name][f'{month_name}_percentage'] = (
                                 achieved_value / target_value * 100 if target_value else 0
                             )
-
-                            # Update totals
                             product_data[zone_name][region_name][product_name]['total_target'] += target_value
                             product_data[zone_name][region_name][product_name]['total_achieve'] += achieved_value
                             product_data[zone_name][region_name][product_name]['cumulative_percentage'] = (
@@ -453,19 +457,20 @@ class SalesTargetWizard(models.TransientModel):
                                 if product_data[zone_name][region_name][product_name]['total_target']
                                 else 0
                             )
+                            # Update totals
+
 
                         else:
-                            raise ValidationError(f"Product wise weekly sales targets vs achievements are not created for the following: {self.asc_type}")
+                            raise ValidationError(
+                                f"Product wise weekly sales targets vs achievements are not created for the following: {self.asc_type}")
 
+            sl_no += 1  # Increment serial number for each product
 
-                sl_no += 1  # Increment serial number for each product
-
-                # Convert the grouped data into a sorted list format
-                for zone_name in sorted(product_data.keys()):
-                    for region_name in sorted(product_data[zone_name].keys()):
-                        for product_name, product_info in product_data[zone_name][region_name].items():
-                            results.append(product_info)
-
+            # Convert the grouped data into a sorted list format
+            for zone_name in sorted(product_data.keys()):
+                for region_name in sorted(product_data[zone_name].keys()):
+                    for product_name, product_info in product_data[zone_name][region_name].items():
+                        results.append(product_info)
 
         # Pass selected months as part of the data for dynamic headers
         return {
@@ -578,7 +583,6 @@ class SalesTargetWizard(models.TransientModel):
             action = report.report_action(self, data)
             action.update({'close_on_report_download': True})
             return action
-
 
         # aisp-weekly: not implemented (hence commented)
         # elif self.report_type == 'aisp' and self.asc_type == 'weekly':

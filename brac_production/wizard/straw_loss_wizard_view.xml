@@ -33,9 +33,9 @@
         </record>
 
         <!-- Menu item to access the wizard -->
-        <menuitem id="straw_loss_report_wizard_menu"
-                  name="Straw Loss Report"
-                  action="action_straw_loss_report"
-                  parent="mrp.menu_mrp_reporting"/>
+<!--        <menuitem id="straw_loss_report_wizard_menu"-->
+<!--                  name="Straw Loss Report"-->
+<!--                  action="action_straw_loss_report"-->
+<!--                  parent="mrp.menu_mrp_reporting"/>-->
     </data>
 </odoo>

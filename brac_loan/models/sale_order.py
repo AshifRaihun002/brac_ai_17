@@ -11,7 +11,9 @@ class SaleOrder(models.Model):
     advance_amount = fields.Float(string='Advance Amount', related='loan_id.advance_deposit')
     installment_qty = fields.Integer(string='No. of Installment', related='loan_id.installment_qty')
     installment_start_date = fields.Date(string='Installment Start Date', related='loan_id.date')
-    installment_line_ids = fields.One2many('aisp.installment', compute='_compute_installment_line_ids', string='Installments')
+    installment_line_ids = fields.One2many('aisp.installment', compute='_compute_installment_line_ids',
+                                           string='Installments')
+    has_due = fields.Boolean(string="Has Due Installment", related='partner_id.has_due_installment')
 
     @api.onchange('requisition_id', 'partner_id')
     def _onchange_sales_requisition_id(self):
@@ -59,5 +61,3 @@ class SaleOrderLine(models.Model):
             }
         )
         return res
-
-

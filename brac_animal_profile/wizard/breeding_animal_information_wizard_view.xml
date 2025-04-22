@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_breeding_animal_information_report_wizard" model="ir.ui.view">
+        <field name="name">breeding.animal.information.wizard.form</field>
+        <field name="model">breeding.animal.information.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Health Card">
+                <group>
+                    <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}" required="1"/>
+                    <field name="animal_ids" options="{'no_create_edit': True, 'no_create':True}" required="1"
+                           domain="[('bull_station_id', '=', bull_station_id)]" widget="many2many_tags"/>
+                </group>
+                <footer>
+                    <button name="download_excel_action" type="object" string="Download Excel" class="btn-success"/>
+                    <button string="Cancel" class="btn-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_breeding_animal_information_report" model="ir.actions.act_window">
+        <field name="name">Breeding Animal Information</field>
+        <field name="res_model">breeding.animal.information.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_breeding_animal_information_report_wizard"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="breeding_animal_information_report_wizard_menu"
+              name="Breeding Animal Information Report"
+              action="brac_animal_profile.action_breeding_animal_information_report"
+              parent="brac_animal_profile.root_brac_animal_reporting"/>
+</odoo>

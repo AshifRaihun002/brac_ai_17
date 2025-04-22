@@ -6,6 +6,9 @@ from . import evaporation_loss_report
 from . import monthly_sales_order_wizard_xl_report
 from . import weekly_sales_order_wizard_xl_report
 from . import detailed_brac_sales_wizard_xl_report
+
+from . import detailed_summary_brac_so_wizard_xl_report
+
 from . import distribution_wizard
 from . import damage_replace_report_xl
 from . import ln2_transfer_wizard
@@ -20,3 +23,6 @@ from . import supply_chain_evaporation_loss_wizard
 from . import supply_chain_evaporation_loss_excel
 from . import vie_evaporation_loss_wizard
 from . import vie_evaporation_loss_excel
+
+from . import da_evaporation_loss_report
+from . import da_evaporation_loss_excel

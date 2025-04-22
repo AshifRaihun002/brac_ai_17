@@ -41,9 +41,24 @@ class BullStationReturnWizard(models.TransientModel):
     _name = 'bull.station.return.wizard'
     _description = 'Wizard to Select Bull Station for Returning'
 
-    bull_station_id = fields.Many2one('bull.station', string='Bull Station', required=True,
-                                      help="Select the bull station for returning.")
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station', help="Select the bull station for returning.")
+    damage_location_id = fields.Many2one('stock.location', string='Damage Location')
     action_type = fields.Selection([('replace', 'Replace'), ('return', 'Return')], string='Action Type', required=True)
+
+    # @api.model
+    # def default_get(self, fields_list):
+    #     res = super().default_get(fields_list)
+    #     damage_replacement_request = self.env['damage.replacement.request'].browse(self.env.context.get('active_id'))
+    #     if not damage_replacement_request:
+    #         return res
+    #
+    #     asc = damage_replacement_request.asc_id
+    #     if not asc.damage_location_id:
+    #         raise UserError(_(f"Please select a damage location for the area sales center {asc.name}"))
+    #
+    #     res["damage_location_id"] = asc.damage_location_id.id
+    #
+    #     return res
 
     def action_confirm(self):
         # Get the active damage replacement request record
@@ -62,6 +77,7 @@ class BullStationReturnWizard(models.TransientModel):
                                                               type_id=type_id, action_type='replace')
         if self.action_type == 'return':
             from_location_id = damage_replacement_request.asc_id.warehouse_id.lot_stock_id.id
+            # to_location_id = self.damage_location_id.id
             to_location_id = self.bull_station_id.warehouse_id.wh_dmg_loc_id.id
             type_id = damage_replacement_request.asc_id.warehouse_id.int_type_id.id
             return damage_replacement_request._create_picking(from_location_id=from_location_id,
@@ -326,7 +342,7 @@ class DamageReplacement(models.Model):
                     'damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp'):
                 from_location_id = rec.bull_station_id.warehouse_id.lot_stock_id if rec.damage_type in (
                     'damage_replacement_supply_chain', 'damage_replacement_aisp') else rec.delivery_agent_location_id
-                to_location_id = rec.bull_station_id.warehouse_id.wh_dmg_loc_id
+                to_location_id = rec.bull_station_id.warehouse_id.qc_location_id
                 type_id = rec.bull_station_id.warehouse_id.int_type_id.id
                 return rec._create_picking(from_location_id=from_location_id.id, to_location_id=to_location_id.id,
                                            type_id=type_id)

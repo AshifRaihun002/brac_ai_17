@@ -176,8 +176,11 @@
                                                 <!--                                                </td>-->
 
                                                 <t t-set="mk" t-value="data[so_line_index]['month_data']"/>
-                                                <t t-set="len_month"
-                                                   t-value="len(data[so_line_index]['month_data'].keys())"/>
+                                                <!--                                                <t t-set="len_month"-->
+                                                <!--                                                   t-value="len(data[so_line_index]['month_data'].keys())"/>-->
+                                                <t t-set="month_data"
+                                                   t-value="data[so_line_index].get('month_data', {})"/>
+                                                <t t-set="len_month" t-value="len(month_data.keys())"/>
 
                                                 <t t-set="seen_items" t-value="[]"/>
                                                 <t t-foreach="range(0, len_month)" t-as="dt">
@@ -206,7 +209,8 @@
                                         <tr>
                                             <td class="text-end fw-bold" colspan="5">Total</td>
                                             <t t-set="seen_items" t-value="[]"/>
-                                            <t t-foreach="range(0, len_month)" t-as="dt">
+                                            <!--                                            <t t-foreach="range(0, len_month)" t-as="dt">-->
+                                            <t t-foreach="range(0, len_month or 0)" t-as="dt">
                                                 <t t-if="dt &lt; len(data)">
                                                     <t t-if="'month_data' in data[dt]">
                                                         <t t-foreach="data[dt]['month_data']" t-as="md">

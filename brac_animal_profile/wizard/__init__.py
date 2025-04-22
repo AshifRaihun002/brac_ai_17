@@ -5,3 +5,5 @@ from . import milk_production_production_xl
 from . import breeding_animal_status_excel
 from . import health_card_wizard
 from . import health_card_excel
+from . import breeding_animal_information_wizard
+from . import breeding_animal_excel_report

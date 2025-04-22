@@ -16,10 +16,10 @@ Long description of module's purpose
     # for the full list
     'category': 'Uncategorized',
 
-    'version': '17.0.0.11',
+    'version': '17.0.0.13',
 
     # any module necessary for this one to work correctly
-    'depends': ['base','sale','brac_sale','brac_account_budget'],
+    'depends': ['base', 'sale', 'brac_sale', 'brac_account_budget'],
 
     # always loaded
     'data': [
@@ -27,7 +27,6 @@ Long description of module's purpose
         # 'views/menus.xml',
         'views/sales_budget_view.xml',
         'wizard/sales_budget_wizard_view.xml',
-
 
     ],
     # only loaded in demonstration mode

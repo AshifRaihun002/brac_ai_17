@@ -14,6 +14,7 @@
                 <field name="is_asc_location" invisible="usage != 'internal'"/>
                 <field name="is_ln2_adjustment_location" invisible="usage == 'internal'"/>
                 <field name="is_vie_location" invisible="usage != 'internal'"/>
+                <field name="is_semen_adjustment_location" invisible="usage == 'internal'"/>
             </xpath>
         </field>
     </record>

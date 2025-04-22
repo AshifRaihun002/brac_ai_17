@@ -130,7 +130,7 @@ class ProductionBudgetLine(models.Model):
     production_budget_id = fields.Many2one('brac.production.budget', string="Production Budget", required=True)
     product_id = fields.Many2one('product.product', string="Product", required=True)
     month = fields.Selection([(str(i), calendar.month_name[i]) for i in range(1, 13)], string="Month", required=True)
-    planned_amount = fields.Float(string="Planned Amount", required=True, default=0.0)
+    planned_amount = fields.Float(string="Budget Amount", required=True, default=0.0)
     practical_amount = fields.Float(string="Practical Amount", default=0.0, readonly=True)
     theoretical_amount = fields.Float(string="Theoretical Amount", compute='_compute_theoretical_amount', default=0.0)
     difference = fields.Float(string="Difference", compute='_compute_difference', default=0.0)
@@ -147,15 +147,21 @@ class ProductionBudgetLine(models.Model):
     def calculate_practical_amount(self):
         production_sudo = self.env['mrp.production'].sudo()
         for record in self:
+
+            from_date = date(record.production_budget_id.date_from.year, int(record.month), 1)
+            if from_date < record.production_budget_id.date_from:
+                from_date = date(record.production_budget_id.date_from.year + 1, int(record.month), 1)
             to_date = date(record.production_budget_id.date_from.year, int(record.month),
                            calendar.monthrange(record.production_budget_id.date_from.year, int(record.month))[1])
-            from_date = date(record.production_budget_id.date_from.year, int(record.month), 1)
+            if to_date < from_date:
+                to_date = date(record.production_budget_id.date_from.year + 1, int(record.month),
+                               calendar.monthrange(record.production_budget_id.date_from.year+1, int(record.month))[1])
             from_datetime = datetime.combine(from_date, datetime.min.time())
             to_datetime = datetime.combine(to_date, datetime.max.time())
             production_ids = production_sudo.search([('date_finished', '>=', from_datetime),
                                                      ('date_finished', '<=', to_datetime),
                                                      ('product_id', '=', record.product_id.id),
-                                                     ('picking_type_id.warehouse_id', '=',
+                                                     ('bull_station_id.warehouse_id', '=',
                                                       record.production_budget_id.bull_station_id.warehouse_id.id),
                                                      ('state', '=', 'done')])
 
