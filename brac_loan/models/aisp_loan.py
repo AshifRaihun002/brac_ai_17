@@ -4,6 +4,19 @@ from odoo.exceptions import ValidationError, UserError
 from dateutil.relativedelta import relativedelta
 
 
+class InheritAisp(models.Model):
+    _inherit = 'res.partner'
+
+    has_due_installment = fields.Boolean(string='Has Due Installment', default=False, readonly=True)
+
+    def _compute_has_due(self):
+        for rec in self:
+            installments = self.env['aisp.installment'].search([('aisp_loan_id.aisp_id', '=', rec.id)]).filtered(
+                lambda i: i.state == 'due')
+            if installments:
+                rec.has_due_installment = True
+
+
 class AispLoan(models.Model):
     _name = 'aisp.loan'
     _description = 'aisp loan management'
@@ -166,10 +179,12 @@ class AispLoan(models.Model):
         if loan_id:
             for rec in loan_id.filtered(lambda l: l.state == 'draft' and l.due_date < fields.Date.today()):
                 rec.status = 'due'
+                rec.aisp_id._compute_has_due()
         for rec in self.env['aisp.installment'].search(
                 [('status', '=', 'draft'), ('aisp_loan_id.state', '=', 'approved'),
                  ('due_date', '<', fields.Date.today())]):
             rec.status = 'due'
+            rec.aisp_id._compute_has_due()
 
     def action_approve_stage(self):
         self.ensure_one()

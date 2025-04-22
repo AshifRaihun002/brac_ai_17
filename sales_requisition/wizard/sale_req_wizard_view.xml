@@ -16,17 +16,19 @@
                         <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
                                domain="[('zone_id', 'in', zone_ids)]"/>
-<!--                        <field name="district_ids" widget="many2many_tags" options="{'no_create': True}"-->
-<!--                               domain="[('region_id', 'in', region_ids)]"/>-->
+                        <!--                        <field name="district_ids" widget="many2many_tags" options="{'no_create': True}"-->
+                        <!--                               domain="[('region_id', 'in', region_ids)]"/>-->
                         <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
                                domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
                     </group>
 
                     <group string="Product Filters">
-                        <field name="product_category_ids" widget="many2many_tags" options="{'no_create': True}"/>
-                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
-                               domain="[('categ_id', 'in', product_category_ids)]"/>
                         <field name="requisition_type"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="requisition_type == 'semen_requisition'"
+                               domain="['|','|',('can_material_saleable_req', '=', True),('can_material_non_saleable_req', '=', True),('can_material_lab_saleable_req', '=', True)]"/>
+                        <field name="product_template_ids" widget="many2many_tags" options="{'no_create': True}"
+                               invisible="requisition_type != 'semen_requisition'"/>
                         <field name="is_details"/>
                         <field name="report_type"/>
 
@@ -34,10 +36,11 @@
                 </group>
 
                 <footer>
-<!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
+                    <!--                    <button name="action_fetch_data" string="Fetch Data" type="object" class="btn-primary"/>-->
                     <button name="preview_pdf_report" string="Preview Report" type="object" class="btn-secondary"/>
                     <button name="print_pdf_report" string="Print Report" type="object" class="btn-info"/>
-                    <button name="download_sr_excel_report" string="Download Excel- Report" type="object" class="btn-warning"/>
+                    <button name="download_sr_excel_report" string="Download Excel- Report" type="object"
+                            class="btn-warning"/>
                     <button string="Cancel" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
@@ -53,7 +56,7 @@
     </record>
 
     <menuitem id="menu_sales_requisition_report_wizard"
-              name="Sales Requisition Report"
+              name=" Requisition Report"
               parent="brac_requisition.brac_requisition_root_menu"
               groups="sales_requisition.group_sales_requisition_report"
               action="action_sales_requisition_report_wizard"

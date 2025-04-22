@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 class SalesRequisitionReportWizard(models.TransientModel):
     _name = 'sales.requisition.report.wizard'
-    _description = 'Sales Requisition Report Wizard'
+    _description = 'Requisition Report Wizard'
 
     from_date = fields.Date(string='From Date', required=True)
     to_date = fields.Date(string='To Date', required=True)
@@ -23,12 +23,12 @@ class SalesRequisitionReportWizard(models.TransientModel):
     product_ids = fields.Many2many(
         'product.product', string='Products',
         help="Select specific products to apply this incentive rule.",
-        domain="[('categ_id', 'in', product_category_ids),('is_eligible_jss', '=', False),('is_animal_product', '=', False),('is_vehicle_cost', '=', False),('is_driver_cost', '=', False),('is_insurance', '=', False)]"
+
     )
     product_template_ids = fields.Many2many(
         'product.template', string='Product ',
-        help="Select specific products to apply this incentive rule.",
-        domain="[('categ_id', 'in', product_category_ids), ('is_eligible_jss', '=', True)]"
+        help="Select specific products to apply this requisition.",
+        domain="[('is_eligible_jss', '=', True)]"
     )
     is_details = fields.Boolean(string="Is Details", help="Is Detailed report")
     requisition_type = fields.Selection([

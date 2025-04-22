@@ -12,7 +12,8 @@
                     <page string="Loan Information" name="loan" invisible="payment_type != 'credit'">
                         <group>
                             <group>
-                                <field name="loan_id" domain="[('aisp_id', '=', partner_id)]" readonly="1" force_save="1"/>
+                                <field name="loan_id" domain="[('aisp_id', '=', partner_id)]" readonly="1"
+                                       force_save="1"/>
                                 <field name="installment_qty"/>
                                 <field name="installment_start_date"/>
                             </group>
@@ -41,6 +42,13 @@
                             invisible="not is_aisp or state=='sale'"
                             type="object"/>
                 </div>
+                <xpath expr="//header" position="after">
+                    <field name="has_due" invisible="1"/>
+                    <div class="alert alert-info" role="alert"
+                         invisible="not has_due">
+                        You have Due installment for this customer.
+                    </div>
+                </xpath>
             </field>
         </record>
     </data>
