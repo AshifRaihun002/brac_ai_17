@@ -439,6 +439,7 @@ class DistributionReportWizard(models.TransientModel):
                                    AND date >= %(date_from)s
                                    AND date <= %(date_to)s
                                    AND state = 'done'
+                                   AND is_ncp_move = FALSE
                                    -- Only consider lines that match EITHER 'positive' OR 'negative' criteria
                                    AND (
                                         (location_id IN %(adj_locs)s AND location_dest_id = %(stock_loc)s)

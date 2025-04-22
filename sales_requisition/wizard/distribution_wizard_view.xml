@@ -21,8 +21,8 @@
                                         <field name="product_id" domain="[('product_tmpl_id', '=', product_tmpl_id)]"
                                                required="1" options="{'no_create': True}"/>
                                         <field name="uom_id" force_save="1"/>
-                                        <field name="location_id" required="1" options="{'no_create': True}"/>
-                                        <field name="on_hand_qty"/>
+<!--                                        <field name="location_id" required="1" options="{'no_create': True}"/>-->
+<!--                                        <field name="on_hand_qty"/>-->
                                         <field name="qty" readonly="True" force_save="1"/>
                                         <field name="distribution_qty"/>
                                         <field name="remaining_qty"/>

@@ -23,3 +23,6 @@ from . import supply_chain_evaporation_loss_wizard
 from . import supply_chain_evaporation_loss_excel
 from . import vie_evaporation_loss_wizard
 from . import vie_evaporation_loss_excel
+
+from . import da_evaporation_loss_report
+from . import da_evaporation_loss_excel

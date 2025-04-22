@@ -70,7 +70,7 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
         worksheet.write(row, 2, sum([prod['receive_from_lab'] for prod in report_data['report_data']]), final_row_number_format)
         worksheet.write(row, 3, sum([prod['receive_from_other_bs'] for prod in report_data['report_data']]),
                         final_row_number_format)
-        worksheet.write(row, 4, sum([prod['total_return'] for prod in report_data['report_data']]),
+        worksheet.write(row, 4, sum([prod['total_adjustment'] for prod in report_data['report_data']]),
                         final_row_number_format)
         worksheet.write(row, 5, sum([prod['distribution_qty'] for prod in report_data['report_data']]), final_row_number_format)
         worksheet.write(row, 6, sum([prod['distribution_to_other_bs'] for prod in report_data['report_data']]),

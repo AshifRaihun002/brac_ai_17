@@ -406,5 +406,15 @@
             <field name="binding_type">report</field>
         </record>
 
+        <record id="evaporation_loss_report_da_xlxs_action" model="ir.actions.report">
+            <field name="name">Evaporation Loss Excel Report</field>
+            <field name="model">da.evaporation.loss.report</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_requisition.da_evaporation_loss_report_xlsx</field>
+            <field name="report_file">sales_requisition.da_evaporation_loss_report_xlsx</field>
+            <field name="binding_model_id" ref="sales_requisition.model_da_evaporation_loss_report"/>
+            <field name="binding_type">report</field>
+        </record>
+
     </data>
 </odoo>

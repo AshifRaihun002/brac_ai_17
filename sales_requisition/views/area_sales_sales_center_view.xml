@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="area_sales_center.view_area_sales_center_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/group[1]/group[2]/field[@name='creation_date']" position="after">
-                <field name="damage_location_id" options="{'no_create': True}"/>
+                <field name="damage_location_id" options="{'no_create': True}" groups="base.group_erp_manager"/>
             </xpath>
         </field>
     </record>
