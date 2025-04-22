@@ -68,8 +68,8 @@ class AISP(models.Model):
         ('o+', 'O+'),
         ('o-', 'O-'),
     ], string='Blood Group', copy=False, tracking=True)
-    nid = fields.Char(string='NID', copy=False, tracking=True)
-    nid_attachment = fields.Binary(string='NID Attachment', copy=False)
+    nid = fields.Char(string='NID/BRC', copy=False, tracking=True)
+    nid_attachment = fields.Binary(string='NID/BRC Attachment', copy=False)
     education = fields.Selection([
         ('ssc', 'SSC'),
         ('dakil', 'DAKIL'),
