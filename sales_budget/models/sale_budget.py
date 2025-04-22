@@ -5,6 +5,7 @@ from odoo import fields, models, api, _
 
 import xlsxwriter
 import calendar
+
 MONTH_DICT = {
     "01": "January", "02": "February", "03": "March",
     "04": "April", "05": "May", "06": "June", "07": "July",
@@ -78,7 +79,7 @@ class SaleBudget(models.Model):
 
                         # Print or process the sale price and move quantity
                         # actual_sale += sale_price * move_qty
-                        actual_sale +=  move_qty
+                        actual_sale += move_qty
                 line.actual = actual_sale
 
     # ================================================================================
@@ -111,27 +112,27 @@ class SaleBudget(models.Model):
                     "budget_unit": 0,
                     "actual_unit": 0,
                     "variance_unit": 0,
-                    "percentage_unit":  0,
+                    "percentage_unit": 0,
                     "budget_amount": 0,
                     "actual_amount": 0,
                     "variance_amount": 0,
                     "percentage_amount": 0
                 }
 
-
-
-            report_data[warehouse][product][mon]["budget_unit"]+=line.budget
-            report_data[warehouse][product][mon]["actual_unit"]+= line.actual
-            report_data[warehouse][product][mon]["variance_unit"] += abs(line.actual - line.budget)
-            report_data[warehouse][product][mon]["percentage_unit"] += ((line.actual - line.budget)/line.budget) * 100 if line.budget > 0 else 0
-            report_data[warehouse][product][mon]["budget_amount"]+= line.budget * line.unit
-            report_data[warehouse][product][mon]["actual_amount"]+=line.actual * line.unit
-            report_data[warehouse][product][mon]["variance_amount"]+= abs(line.actual - (line.budget * line.unit))
-            report_data[warehouse][product][mon]["percentage_amount"]+=((line.actual - (line.budget * line.unit))/line.budget) * 100 if line.budget > 0 else 0
-
+            report_data[warehouse][product][mon]["budget_unit"] += line.unit
+            report_data[warehouse][product][mon]["actual_unit"] += line.actual
+            report_data[warehouse][product][mon]["variance_unit"] += abs(line.actual - line.unit)
+            report_data[warehouse][product][mon]["percentage_unit"] += ((
+                                                                                    line.actual - line.unit) / line.unit) * 100 if line.budget > 0 else 0
+            report_data[warehouse][product][mon]["budget_amount"] += line.budget
+            report_data[warehouse][product][mon]["actual_amount"] += line.actual * line.product_id.lst_price
+            report_data[warehouse][product][mon]["variance_amount"] += abs(
+                line.actual * line.product_id.lst_price - (line.budget))
+            report_data[warehouse][product][mon]["percentage_amount"] += ((line.actual * line.product_id.lst_price - (
+                line.budget)) / line.budget) * 100 if line.budget > 0 else 0
 
         return {
-            'data' : report_data,
+            'data': report_data,
             'months': sorted_month_year,
         }
 
@@ -159,11 +160,9 @@ class SaleBudget(models.Model):
             {'bold': True, 'bg_color': '#FCD5B4', 'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
              'border': 1, 'border_color': 'black'})
         currency_format = workbook.add_format({'num_format': '#,##0.00', 'align': 'right'})
-        total_format =   workbook.add_format(
+        total_format = workbook.add_format(
             {'bold': True, 'bg_color': '#e9b4ed', 'align': 'center', 'valign': 'vcenter', 'text_wrap': True,
              'border': 1, 'border_color': 'black'})
-
-
 
         # Adding headers remains the same
         sheet.write(1, 0, 'Particulars', header_format)
@@ -173,7 +172,7 @@ class SaleBudget(models.Model):
         for month in month_data:
             split_month_year = month.split('_')
             sheet.merge_range(0, col, 0, col + 3, f"{MONTH_DICT.get(split_month_year[0])}-{split_month_year[1]}",
-                                  grand_total_header_format)
+                              grand_total_header_format)
             col += 4
 
         row = 0
@@ -197,10 +196,11 @@ class SaleBudget(models.Model):
 
         for warehouse, warehouse_data in data.items():
             month_wise_totals = {month: {'budget_unit': 0, 'actual_unit': 0, 'variance_unit': 0, 'percentage_unit': 0,
-                                         'budget_amount': 0, 'actual_amount': 0, 'variance_amount': 0, 'percentage_amount': 0}
+                                         'budget_amount': 0, 'actual_amount': 0, 'variance_amount': 0,
+                                         'percentage_amount': 0}
                                  for month in month_data}
             sheet.merge_range(row, 0, row, 12, warehouse, warehouse_format)
-            sheet.write(row+1, 0, 'Sales in quantity', bold_format)
+            sheet.write(row + 1, 0, 'Sales in quantity', bold_format)
 
             row += 2
             for product, months in warehouse_data.items():
@@ -220,23 +220,22 @@ class SaleBudget(models.Model):
                         variance = months[month_num].get('variance_unit', 0)
                         percentage = months[month_num].get('percentage_unit', 0)
 
-
                         sheet.write(row, col, budget, currency_format)
                         sheet.write(row, col + 1, actual, currency_format)
                         sheet.write(row, col + 2, variance, currency_format)
                         sheet.write(row, col + 3, percentage, currency_format)
 
-
                         # Accumulate month-wise totals
                         month_wise_totals[month_num]['budget_unit'] += budget
                         month_wise_totals[month_num]['actual_unit'] += actual
                         month_wise_totals[month_num]['variance_unit'] += abs(actual - budget)
-                        month_wise_totals[month_num]['percentage_unit'] += round(((actual - budget)/budget) * 100,2) if budget > 0 else 0
+                        month_wise_totals[month_num]['percentage_unit'] += round(((actual - budget) / budget) * 100,
+                                                                                 2) if budget > 0 else 0
 
                         grand_total_budget_unit += budget
                         grand_total_actual_unit += actual
                         grand_total_variance_unit += abs(actual - budget)
-                        grand_total_percentage_unit += round(((actual - budget)/budget) * 100,2) if budget > 0 else 0
+                        grand_total_percentage_unit += round(((actual - budget) / budget) * 100, 2) if budget > 0 else 0
 
                     col += 4
 
@@ -261,8 +260,8 @@ class SaleBudget(models.Model):
                 sheet.write(row, col + 3, total_variance, total_format)
 
                 col += 4
-            row+=1
-            sheet.write(row + 1, 0,  'Sales in Amount', bold_format)
+            row += 1
+            sheet.write(row + 1, 0, 'Sales in Amount', bold_format)
             row += 2
             for product, months in warehouse_data.items():
                 sheet.write(row, 0, product, center_format)
@@ -289,13 +288,15 @@ class SaleBudget(models.Model):
                         # Accumulate month-wise totals
                         month_wise_totals[month_num]['budget_amount'] += budget
                         month_wise_totals[month_num]['actual_amount'] += actual
-                        month_wise_totals[month_num]['variance_amount'] +=  actual-budget
-                        month_wise_totals[month_num]['percentage_amount'] += ((actual - budget)/budget) * 100 if budget > 0 else 0
+                        month_wise_totals[month_num]['variance_amount'] += actual - budget
+                        month_wise_totals[month_num]['percentage_amount'] += ((
+                                                                                      actual - budget) / budget) * 100 if budget > 0 else 0
 
                         grand_total_budget_amount += budget
                         grand_total_actual_amount += actual
-                        grand_total_variance_amount += abs(actual-budget)
-                        grand_total_percentage_amount += round(((actual - budget)/budget) * 100,2) if budget > 0 else 0
+                        grand_total_variance_amount += abs(actual - budget)
+                        grand_total_percentage_amount += round(((actual - budget) / budget) * 100,
+                                                               2) if budget > 0 else 0
 
                     col += 4
 
@@ -328,7 +329,6 @@ class SaleBudget(models.Model):
 
         for each_col in range(1, col):
             sheet.set_column(each_col, each_col, 12)
-
 
         workbook.close()
         output.seek(0)

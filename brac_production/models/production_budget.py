@@ -130,7 +130,7 @@ class ProductionBudgetLine(models.Model):
     production_budget_id = fields.Many2one('brac.production.budget', string="Production Budget", required=True)
     product_id = fields.Many2one('product.product', string="Product", required=True)
     month = fields.Selection([(str(i), calendar.month_name[i]) for i in range(1, 13)], string="Month", required=True)
-    planned_amount = fields.Float(string="Planned Amount", required=True, default=0.0)
+    planned_amount = fields.Float(string="Budget Amount", required=True, default=0.0)
     practical_amount = fields.Float(string="Practical Amount", default=0.0, readonly=True)
     theoretical_amount = fields.Float(string="Theoretical Amount", compute='_compute_theoretical_amount', default=0.0)
     difference = fields.Float(string="Difference", compute='_compute_difference', default=0.0)
