@@ -55,7 +55,9 @@
                     </div>
                     <group>
                         <group string="General Information">
-                            <field name="animal_id" readonly="is_approved == True" domain="[('state', '!=', 'culling')]"
+                            <field name="bull_station_id" options="{'no_create_edit': True, 'no_create':True}"
+                                   readonly="is_approved == True"/>
+                            <field name="animal_id" readonly="is_approved == True" domain="[('state', '!=', 'culling'), ('bull_station_id', '=', bull_station_id)]"/>
                                    options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="animal_name"/>
                             <field name="book_value"/>
@@ -111,6 +113,7 @@
         <field name="arch" type="xml">
             <tree string="Animal Culling">
                 <field name="name"/>
+                <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="animal_name"/>
                 <field name="culling_type"/>
@@ -118,6 +121,18 @@
                 <field name="state" string="Status" decoration-success="state == 'approved'" decoration-info="state == 'approval_pending'"/>
                 <field name="approval_stage_id"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_animal_culling_filter" model="ir.ui.view">
+        <field name="name">animal.culling.select</field>
+        <field name="model">animal.culling</field>
+        <field name="arch" type="xml">
+            <search string="Search Animal">
+                <field name="animal_id"/>
+                <field name="bull_station_id"/>
+                <field name="name"/>
+            </search>
         </field>
     </record>
 
