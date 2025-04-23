@@ -32,7 +32,7 @@
                                         <th rowspan="2">Breed</th>
                                         <th rowspan="2">Date Of Birth</th>
                                         <th rowspan="2">Body Weight</th>
-                                        <th rowspan="2">Height</th>
+<!--                                        <th rowspan="2">Height</th>-->
                                         <th rowspan="2">End of Quarantine and Rearing start date</th>
                                         <th colspan="2">Transfer to Regular shed</th>
                                         <th rowspan="2">Checked By QC</th>
@@ -68,9 +68,9 @@
                                             <td>
                                                 <t t-esc="animal.get('body_weight')"/>
                                             </td>
-                                            <td>
-                                                <t t-esc="animal.get('height')"/>
-                                            </td>
+<!--                                            <td>-->
+<!--                                                <t t-esc="animal.get('height')"/>-->
+<!--                                            </td>-->
                                             <td>
                                                 <t t-esc="animal.get('rearing_start_date')"/>
                                             </td>

@@ -49,6 +49,7 @@ class AnimalCulling(models.Model):
     approval_history_line_ids = fields.One2many('animal.approval.history', 'culling_id', string="Approval History")
     book_value = fields.Float(string="Book Value", compute='_compute_book_value', store=True)
     sale_reason = fields.Text(string="Sale Reason")
+    bull_station_id = fields.Many2one('bull.station', string="Bull Station", help="Bull Station of the Animal")
 
     @api.depends('animal_id')
     def _compute_book_value(self):
