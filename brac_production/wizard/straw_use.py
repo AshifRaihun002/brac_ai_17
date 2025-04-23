@@ -27,10 +27,35 @@ class StrawUseReport(models.Model):
 
             consumption_qty = sum(consumption_moves.mapped('quantity'))
 
+            produced_qty = 0
+            bom_lines = self.env['mrp.bom.line'].sudo().search([('product_id', '=', product.id)])
+            for bom_line in bom_lines:
+                bom = bom_line.bom_id
+                final_product = bom.product_id
+
+                produced_moves = move_line.search([
+                    ('product_id', '=', final_product.id),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to),
+                    ('location_dest_id', '=', lab_location.id),
+                    ('state', '=', 'done'),
+                    ('location_id.usage', '=', 'production'),
+                ])
+                produced_qty += sum(produced_moves.mapped('quantity'))
+
+            loss = consumption_qty - produced_qty
+            try:
+                loss_percentage = (loss / consumption_qty) * 100
+            except ZeroDivisionError:
+                loss_percentage = 0
+
             report_dict = {
                 'product_id': product.id,
                 'product_name': product.display_name,
-                'consumption_qty': consumption_qty
+                'consumption_qty': consumption_qty,
+                'produced_qty': produced_qty,
+                'loss': loss,
+                'loss_percentage': loss_percentage
             }
 
             report_data.append(report_dict)
