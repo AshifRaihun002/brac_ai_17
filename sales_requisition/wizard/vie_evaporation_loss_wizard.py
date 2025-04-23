@@ -26,6 +26,8 @@ class VieEvaporationLossWizard(models.TransientModel):
         asc_locations = self.env['stock.location'].sudo().search([('is_asc_location', '=', True)])
         bull_stations = self.env['bull.station'].sudo().search([])
         bs_warehouses = bull_stations.mapped('warehouse_id')
+        lab_locations = bs_warehouses.mapped('lab_location_id')
+        supply_chain_locations = bs_warehouses.mapped('lot_stock_id')
 
         received_qty = sum(move_line.search(
             [('product_id', '=', product.id), ('location_dest_id', '=', self.location_id.id),
@@ -58,6 +60,16 @@ class VieEvaporationLossWizard(models.TransientModel):
              ('location_dest_id.warehouse_id', 'in', bs_warehouses.ids), ('date', '<=', date_to),
              ('date', '>=', date_from), ('state', '=', 'done')]).mapped('quantity'))
 
+        distribution_to_labs = sum(move_line.search(
+            [('product_id', '=', product.id), ('location_id', '=', self.location_id.id),
+             ('location_dest_id', 'in', lab_locations.ids), ('date', '<=', date_to),
+             ('date', '>=', date_from), ('state', '=', 'done')]).mapped('quantity'))
+
+        distribution_to_supply_chain = sum(move_line.search(
+            [('product_id', '=', product.id), ('location_id', '=', self.location_id.id),
+             ('location_dest_id', 'in', supply_chain_locations.ids), ('date', '<=', date_to),
+             ('date', '>=', date_from), ('state', '=', 'done')]).mapped('quantity'))
+
         evaporation_loss = self.env['evaporation.loss'].sudo().search(
             [('product_id', '=', product.id), ('date', '<=', date_to), ('date', '>=', date_from),
              ('location_id', '=', self.location_id.id), ('is_evaporation_loss_done', '=', True)])
@@ -75,7 +87,8 @@ class VieEvaporationLossWizard(models.TransientModel):
             'opening_qty': opening_qty,
             'received_qty': received_qty,
             'distribution_to_asc': total_distribution_to_asc,
-            'distribution_to_bull_stations': distribution_to_bull_stations,
+            'distribution_to_labs': distribution_to_labs,
+            'distribution_to_supply_chain': distribution_to_supply_chain,
             'evaporation_loss_qty': evaporation_loss_qty,
             'evaporation_loss_percentage': round(evaporation_loss_percentage, 2)
         }
