@@ -36,6 +36,10 @@
             <!--              <attribute name="column_invisible">1 </attribute>-->
             <!--           </xpath>-->
 
+            <xpath expr="//sheet/notebook/page[@name='budget_lines']/field[@name='crossovered_budget_line']/tree/field[@name='percentage']" position="after">
+                <button type="object" name="action_open_practical_budget_entries" string="Journal Entries..." icon="fa-arrow-circle-o-right"/>
+            </xpath>
+
         </field>
     </record>
 </odoo>

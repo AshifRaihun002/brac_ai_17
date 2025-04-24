@@ -7,14 +7,21 @@ from dateutil.relativedelta import relativedelta
 class InheritAisp(models.Model):
     _inherit = 'res.partner'
 
-    has_due_installment = fields.Boolean(string='Has Due Installment', default=False, readonly=True)
+    loan_ids = fields.One2many(string="Loans", comodel_name='aisp.loan', inverse_name='aisp_id', readonly=True)
+    installment_ids = fields.One2many(string="Installments", comodel_name='aisp.installment', inverse_name='aisp_id', readonly=True)
+    has_due_installment = fields.Boolean(string='Has Due Installment', default=False, readonly=True,
+                                         compute='_compute_has_due')
 
+    @api.depends('installment_ids.status')
     def _compute_has_due(self):
         for rec in self:
-            installments = self.env['aisp.installment'].search([('aisp_loan_id.aisp_id', '=', rec.id)]).filtered(
-                lambda i: i.state == 'due')
+
+            installments = self.env['aisp.installment'].search([('aisp_loan_id', 'in', self.loan_ids.ids)]).filtered(
+                lambda i: i.status == 'due')
             if installments:
                 rec.has_due_installment = True
+            else:
+                rec.has_due_installment = False
 
 
 class AispLoan(models.Model):
@@ -184,7 +191,7 @@ class AispLoan(models.Model):
                 [('status', '=', 'draft'), ('aisp_loan_id.state', '=', 'approved'),
                  ('due_date', '<', fields.Date.today())]):
             rec.status = 'due'
-            rec.aisp_id._compute_has_due()
+            rec.aisp_loan_id.aisp_id._compute_has_due()
 
     def action_approve_stage(self):
         self.ensure_one()
