@@ -61,8 +61,8 @@
                                        options="{'no_create': True, 'no_edit':True}"/>
                                 <field name="aisp_brac_id"/>
                                 <field name="asc_id"/>
-                                <field name="region"/>
-                                <field name="zone"/>
+                                <field name="region_id"/>
+                                <field name="zone_id"/>
                                 <field name="account_id" readonly="1" force_save="1"
                                        options="{'no_create': True, 'no_edit':True}"/>
                                 <field name="journal_id" readonly="state in ('approved', 'cancel')"
@@ -102,8 +102,8 @@
                     <field name="aisp_brac_id"/>
                     <field name="date_of_advance"/>
                     <field name="asc_id"/>
-                    <field name="zone"/>
-                    <field name="region"/>
+                    <field name="zone_id"/>
+                    <field name="region_id"/>
                     <field name="advance_received"/>
                     <field name="adjusted_amount"/>
                     <field name="remaining_amount"/>
@@ -122,8 +122,8 @@
                     <field name="aisp_brac_id"/>
                     <field name="date_of_advance"/>
                     <field name="asc_id"/>
-                    <field name="zone"/>
-                    <field name="region"/>
+                    <field name="zone_id"/>
+                    <field name="region_id"/>
                     <field name="advance_received"/>
                     <field name="adjusted_amount"/>
                     <field name="remaining_amount"/>
@@ -158,10 +158,10 @@
                     <group expand="1" string="Group By">
                         <filter name="group_by_zone"
                                 string="Zone"
-                                context="{'group_by': 'zone'}"/>
+                                context="{'group_by': 'zone_id'}"/>
                         <filter name="group_by_region"
                                 string="Region"
-                                context="{'group_by': 'region'}"/>
+                                context="{'group_by': 'region_id'}"/>
                         <filter name="group_by_asc"
                                 string="ASC"
                                 context="{'group_by': 'asc_id'}"/>

@@ -7,6 +7,7 @@ class AispInstallment(models.Model):
 
     name = fields.Char(string="Installment No.", readonly=True)
     sequence = fields.Char(string='Installment')
+    aisp_id = fields.Many2one("res.partner")
     aisp_loan_id = fields.Many2one("aisp.loan")
     account_move_id = fields.Many2one("account.move")
     payment_id = fields.Many2one("account.payment")
@@ -21,3 +22,8 @@ class AispInstallment(models.Model):
 
     def pay(self):
         return self.with_context(loan_installment_id=self.id).aisp_loan_id.invoice_id.line_ids.action_register_payment()
+
+    @api.onchange('status')
+    def _set_aisp_due(self):
+        for rec in self:
+            rec.aisp_loan_id.aisp_id._compute_has_due()
