@@ -19,16 +19,16 @@
                     <field name="approval_stage_id" widget="statusbar"/>
                 </header>
                 <sheet>
-<!--                    <div class="oe_button_box" name="button_box">-->
-<!--                        <button name="action_view_production_budget_lines"-->
-<!--                                type="object"-->
-<!--                                class="oe_stat_button"-->
-<!--                                icon="fa-refresh">-->
-<!--                            <div class="o_field_widget o_stat_info">-->
-<!--                                <span class="o_stat_text">All Budget Lines</span>-->
-<!--                            </div>-->
-<!--                        </button>-->
-<!--                    </div>-->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_production_budget_lines"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-refresh">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">All Budget Lines</span>
+                            </div>
+                        </button>
+                    </div>
 
                     <group>
                         <field name="name"/>
