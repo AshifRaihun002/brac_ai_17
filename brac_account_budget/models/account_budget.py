@@ -93,18 +93,18 @@ class BracAccountBudget(models.Model):
                 month_num = month.split('_')[0]
                 if month_num in months:
                     planned_amount = abs(months[month_num].get('planned_amount', 0)) if head_type == 'positive' else \
-                    months[month_num].get('planned_amount', 0)
+                        months[month_num].get('planned_amount', 0)
                     budget_post_percent = (
-                                planned_amount / rev_month_wise_totals.get(month, {}).get('planned', 0) * 100) if (
-                                rev_month_wise_totals.get(month, {}).get('planned',
-                                                                         0) > 0 and head_name != 'Revenue') else 0
+                            planned_amount / rev_month_wise_totals.get(month, {}).get('planned', 0) * 100) if (
+                            rev_month_wise_totals.get(month, {}).get('planned',
+                                                                     0) > 0 and head_name != 'Revenue') else 0
 
                     practical_amount = abs(months[month_num].get('practical_amount', 0)) if head_type == 'positive' else \
-                    months[month_num].get('practical_amount', 0)
+                        months[month_num].get('practical_amount', 0)
                     actual_post_percent = (
-                                practical_amount / rev_month_wise_totals.get(month, {}).get('planned', 0) * 100) if (
-                                rev_month_wise_totals.get(month, {}).get('planned',
-                                                                         0) > 0 and head_name != 'Revenue') else 0
+                            practical_amount / rev_month_wise_totals.get(month, {}).get('planned', 0) * 100) if (
+                            rev_month_wise_totals.get(month, {}).get('planned',
+                                                                     0) > 0 and head_name != 'Revenue') else 0
                     percentage = abs(months[month_num].get('percentage', 0)) if head_type == 'positive' else months[
                         month_num].get('percentage', 0)
 
@@ -717,34 +717,42 @@ class BracAccountBudget(models.Model):
 
         budget_line = self.crossovered_budget_line
         row_data_dict = {}
+        grouped_data = {}
         month_list = []
         for line in budget_line:
+            if line.account_head.name not in grouped_data:
+                grouped_data[line.account_head.name] = []
+            grouped_data[line.account_head.name].append(line)
             # Append month items in list for header
             # month_list.append(line.month)
 
             # Updated row data month wise
-            row_data_dict.update(
-                {
-                    f'{MONTH_DICT.get(line.month)}_{line.year}': {
-                        'month': line.month,
-                        'year': line.year,
-                        # 'account_head': line.account_head.name,
-                        'account_head': line.account_head_name,
-                        'budget': line.planned_amount,
-                        'budget_percentage': 0,
-                        'actual': line.practical_amount,
-                        'actual_percentage': ((line.practical_amount * 100) / line.planned_amount),
-                        'difference': line.planned_amount - line.practical_amount if line.practical_amount != 0 else 0,
-                        'Variance_percentage': 100 - ((line.practical_amount * 100) / line.planned_amount),
+        for head_name, lines in grouped_data.items():
+            for line in lines:
+                month_list.append(f'{MONTH_DICT.get(line.month)}_{line.year}')
+                row_data_dict.update(
+                    {
+                        f'{MONTH_DICT.get(line.month)}_{line.year}_{head_name}': {
+                            'month': line.month,
+                            'year': line.year,
+                            'account_head': head_name,
+                            'account_name': line.account_id.name,
+                            # 'account_head': line.account_head_name,
+                            'budget': line.planned_amount,
+                            'budget_percentage': 0,
+                            'actual': line.practical_amount,
+                            'actual_percentage': ((line.practical_amount * 100) / line.planned_amount),
+                            'difference': line.planned_amount - line.practical_amount if line.practical_amount != 0 else 0,
+                            'Variance_percentage': 100 - ((line.practical_amount * 100) / line.planned_amount),
+                        }
                     }
-                }
-            )
+                )
         # update month index in data dict
         # row_data_dict.update({'month_name_list': month_list})
-        return row_data_dict
+        return row_data_dict, list(dict.fromkeys(month_list))
 
     @staticmethod
-    def _format_capex_xls(data, sheet, workbook):
+    def _format_capex_xls(data, month_set, sheet, workbook):
         """This script generates an Excel report for the Budgeted Capital Expenditure of BRAC AI Enterprises."""
 
         # Define formats for header and numbers
@@ -777,13 +785,15 @@ class BracAccountBudget(models.Model):
         """Prepare sub header"""
         sheet.merge_range(2, 0, 3, 0, 'SL. No.', sub_header_format)
         sheet.merge_range(2, 1, 3, 1, 'Heads of Expenditure', sub_header_format)
+        sheet.merge_range(2, 2, 3, 2, 'Account of Expenditure', sub_header_format)
         # Set Column Width
-        sheet.set_column(1, 1, len('Heads of Expenditure') + 5, None)
+        sheet.set_column(2, 2, len('Account of Expenditure') + 5, None)
 
         # Here goes to dynamic month name
         # month_name_list = [MONTH_DICT.get(name) for name in data.get('month_name_list')]
-        month_name_list = [name for name in data.keys()]
-        month_col = 2
+        month_name_list = list(month_set)
+        month_col = 3
+        month_col_dict = {month_name_list[i]: month_col + i * 6 for i in range(len(month_name_list))}
         for _, month_name in enumerate(month_name_list, start=2):
             # sheet.merge_range(2, 2, 2, 7, 'May-2024', sub_header_format)
             sheet.merge_range(2, month_col, 2, month_col + 5, month_name, sub_header_format)
@@ -801,14 +811,17 @@ class BracAccountBudget(models.Model):
         for index, row_data in enumerate(data, start=4):
             sheet.write(index, col_index, row_index)
             sheet.write(index, col_index + 1, data.get(row_data, {}).get('account_head', 'N/A'))
+            sheet.write(index, col_index + 2, data.get(row_data, {}).get('account_name', 'N/A'))
             row_index += 1
 
         """Writes budget-related 
         (budget, budget_percentage, actual, actual_percentage, difference, and Variance_percentage)
         data to a spreadsheet based on month.
         """
-        col2_index = 2
+        col2_index = 3
         for index, row_data in enumerate(data, start=4):
+            r_data = row_data.rsplit("_", 1)[0]
+            col2_index = month_col_dict.get(r_data, 3)
             sheet.write(index, col2_index, data.get(row_data, {}).get('budget', 'N/A') or 'N/A')
             sheet.write(index, col2_index + 1, data.get(row_data, {}).get('budget_percentage', 'N/A'))
             sheet.write(index, col2_index + 2, data.get(row_data, {}).get('actual', 'N/A'))
@@ -821,14 +834,14 @@ class BracAccountBudget(models.Model):
         """This function encapsulates the entire process of generating a CapEx budget report in Excel format,
         formatting it, saving/downloading the report.
         """
-        data = self.prepare_capex_xls_data()
+        data, month_set = self.prepare_capex_xls_data()
 
         output = io.BytesIO()
         workbook = xlsxwriter.Workbook(output, {'in_memory': True})
         # Add Work Sheet with name
         sheet = workbook.add_worksheet('CAPEX Budget Report')
 
-        self._format_capex_xls(data, sheet, workbook)
+        self._format_capex_xls(data, month_set, sheet, workbook)
         workbook.close()
         output.seek(0)
         output.read()
