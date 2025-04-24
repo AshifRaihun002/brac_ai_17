@@ -35,8 +35,8 @@ class AdvanceManagement(models.Model):
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id', store=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='aisp_id.asc_id',
                              store=True)
-    zone_id = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', store=True)
-    region_id = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True)
+    zone = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', store=True)
+    region = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True)
     date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.today(), required=True)
     advance_received = fields.Float(string="Advance received", required=True)
     account_id = fields.Many2one('account.account', string="Account", required=True, store=True)
@@ -277,5 +277,5 @@ class AdvanceAdjustment(models.Model):
     aisp_brac_id = fields.Char(string="AISP ID", related='advance_id.aisp_brac_id', store=True)
     asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='advance_id.asc_id',
                              store=True)
-    zone_id = fields.Many2one('misl.zone', string="Zone", related='advance_id.zone_id', store=True)
-    region_id = fields.Many2one('misl.region', string="Region", related='advance_id.region_id', store=True)
+    zone_id = fields.Many2one('misl.zone', string="Zone", related='advance_id.zone', store=True)
+    region_id = fields.Many2one('misl.region', string="Region", related='advance_id.region', store=True)
