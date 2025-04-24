@@ -117,6 +117,16 @@ class ProductionBudget(models.Model):
             for line in record.production_budget_line_ids:
                 line.calculate_practical_amount()
 
+    def action_view_production_budget_line(self):
+        return {
+            'name': "Production Budget Line",
+            'type': 'ir.actions.act_window',
+            'view_type': 'tree',
+            'view_mode': 'tree',
+            'res_model': 'brac.production.budget.line',
+            'domain': [('production_budget_id', '=', self.id)]
+        }
+
 
 class ProductionBudgetLine(models.Model):
     _name = 'brac.production.budget.line'

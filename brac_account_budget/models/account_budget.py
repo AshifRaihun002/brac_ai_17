@@ -17,6 +17,7 @@ MONTH_DICT = {
 
 class BracAccountBudgetHead(models.Model):
     _name = 'crossovered.budget.account.head'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Budget Account Head'
 
     name = fields.Char(string='Name')
@@ -941,3 +942,16 @@ class BracAccountBudgetLines(models.Model):
 
             self.env.cr.execute(select, where_clause_params)
             line.practical_amount = self.env.cr.fetchone()[0] or 0.0
+
+    def action_open_practical_budget_entries(self):
+        return {
+            'name': 'Practical Budget Entries',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'tree',
+            'res_model': 'account.move.line',
+            'domain': [('account_id', '=', self.account_id.id),
+                       ('date', '>=', self.date_from),
+                       ('date', '<=', self.date_to)],
+            'context': {'create': False, 'edit': False, 'delete': False},
+            'target': 'current',
+        }
