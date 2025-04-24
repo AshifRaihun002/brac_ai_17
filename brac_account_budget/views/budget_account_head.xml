@@ -7,12 +7,20 @@
             <form string="Budget Account Head">
                 <sheet>
                     <group>
-                        <field name="name"/>
-                        <field name="code"/>
-                        <field name="budget_type" readonly="False"/>
-<!--                        <field name="account_head_name" invisible="budget_type != 'budget_profitloss'"/>-->
+                        <group string="Budget Account Head">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="budget_type" readonly="False"/>
+                        </group>
+                        <!--                        <field name="account_head_name" invisible="budget_type != 'budget_profitloss'"/>-->
                     </group>
                 </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
