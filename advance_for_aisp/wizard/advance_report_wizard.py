@@ -58,24 +58,28 @@ class AdvanceWizard(models.TransientModel):
     def action_fetch_data(self):
 
         domain = []
+        adjust_domain = []
         if self.zone_ids:
             # domain.append(('zone_id', 'in', self.zone_ids.ids))
-            domain.append(('zone_id', 'in', self.zone_ids.ids))
+            domain.append(('zone', 'in', self.zone_ids.ids))
+            adjust_domain.append(('zone_id', 'in', self.zone_ids.ids))
         if self.region_ids:
             # domain.append(('region_id', 'in', self.region_ids.ids))
-            domain.append(('region_id', 'in', self.region_ids.ids))
+            domain.append(('region', 'in', self.region_ids.ids))
+            adjust_domain.append(('region_id', 'in', self.region_ids.ids))
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
+            adjust_domain.append(('asc_id', 'in', self.asc_ids.ids))
 
         if self.report_type == 'month':
             self.from_date, self.to_date = self._get_month_dates(self.fiscal_year, self.month_selection)
         advance_sudo = self.env['brac.advance.management']
 
-        aisp_domain = domain + [('aisp_id', '!=', False), ('advance_remaining', '>', 0)]
+        aisp_domain = adjust_domain + [('aisp_id', '!=', False), ('advance_remaining', '>', 0)]
         aisp_advance_ids = self.env['res.partner'].sudo().search(
             aisp_domain).advance_ids.ids
-        adjustment_domain = domain + [('adjustment_date', '>=', self.from_date),
-                                      ('adjustment_date', '<=', self.to_date)]
+        adjustment_domain = adjust_domain + [('adjustment_date', '>=', self.from_date),
+                                             ('adjustment_date', '<=', self.to_date)]
         adjustment_advance_ids = self.env['advance.adjustment'].sudo().search(adjustment_domain).advance_id.ids
         domain.append(('date_of_advance', '>=', self.from_date))
         domain.append(('date_of_advance', '<=', self.to_date))
