@@ -343,3 +343,13 @@ class SaleBudget(models.Model):
             "url": f"/web/content/{attachment_id.id}",
             "target": "download",
         }
+
+    def action_view_sales_budget_lines(self):
+        return {
+            'name': 'Sales Budget Entries',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'tree',
+            'res_model': 'sale.budget.line',
+            'domain': [('sale_budget_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False},
+        }

@@ -117,6 +117,16 @@ class ProductionBudget(models.Model):
             for line in record.production_budget_line_ids:
                 line.calculate_practical_amount()
 
+    def action_view_production_budget_lines(self):
+        return {
+            'name': "Production Budget Line",
+            'type': 'ir.actions.act_window',
+            'view_type': 'tree',
+            'view_mode': 'tree',
+            'res_model': 'brac.production.budget.line',
+            'domain': [('production_budget_id', '=', self.id)]
+        }
+
 
 class ProductionBudgetLine(models.Model):
     _name = 'brac.production.budget.line'
@@ -126,7 +136,7 @@ class ProductionBudgetLine(models.Model):
         ('unique_combination', 'unique( product_id, month)',
          'The combination of product and month must be unique!')
     ]
-    name = fields.Char(string="Name", required=True)
+    name = fields.Char(string="Name")
     production_budget_id = fields.Many2one('brac.production.budget', string="Production Budget", required=True)
     product_id = fields.Many2one('product.product', string="Product", required=True)
     month = fields.Selection([(str(i), calendar.month_name[i]) for i in range(1, 13)], string="Month", required=True)
@@ -138,10 +148,15 @@ class ProductionBudgetLine(models.Model):
 
     @api.constrains('product_id', 'month', 'production_budget_id')
     def _check_unique_combination(self):
-        if self.search_count([('product_id', '=', self.product_id.id), ('month', '=', self.month),
-                              ('production_budget_id.bull_station_id', '=',
-                               self.production_budget_id.bull_station_id.id)]) > 1:
-            raise ValidationError(_('The combination of product and month must be unique!'))
+        for rec in self:
+            domain = [
+                ('product_id', '=', rec.product_id.id),
+                ('month', '=', rec.month),
+                ('production_budget_id.bull_station_id', '=', rec.production_budget_id.bull_station_id.id),
+                ('id', '!=', rec.id)
+            ]
+            if self.search_count(domain) > 0:
+                raise ValidationError(_('The combination of product and month must be unique!'))
 
     @api.depends('planned_amount', 'practical_amount', 'month')
     def calculate_practical_amount(self):

@@ -16,11 +16,11 @@ class HealthCardReportXlsx(models.AbstractModel):
         worksheet.merge_range(1, 0, 1, 3, "Vaccination", header_format)
         worksheet.merge_range(1, 4, 1, 7, "Deworming", header_format)
 
-        worksheet.write(2, 0, "Bull ID", header_format)
+        worksheet.write(2, 0, "Animal ID", header_format)
         worksheet.write(2, 1, "Name of Vaccine", header_format)
         worksheet.write(2, 2, "Date", header_format)
         worksheet.write(2, 3, "Dose", header_format)
-        worksheet.write(2, 4, "Bull ID", header_format)
+        worksheet.write(2, 4, "Animal ID", header_format)
         worksheet.write(2, 5, "Medicine Name", header_format)
         worksheet.write(2, 6, "Date", header_format)
         worksheet.write(2, 7, "Dose", header_format)

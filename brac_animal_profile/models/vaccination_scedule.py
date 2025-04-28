@@ -31,7 +31,7 @@ class VaccinationSchedule(models.Model):
                                  default=lambda self: self.env.company)
     picking_id = fields.Many2one('stock.picking', string='Stock Picking Reference')
     user_id = fields.Many2one('res.users', string='Done By', default=lambda self: self.env.user)
-    state = fields.Selection([('draft', 'Draft'), ('done', 'Done')], string='State', default='draft',
+    state = fields.Selection([('draft', 'Draft'), ('done', 'Confirm')], string='State', default='draft',
                              tracking=True, readonly=True)
     doses = fields.Integer(string="Doses", default=1, tracking=True, help="Doses of the Medicine")
     stock_move_id = fields.Many2one('stock.move', string="Stock Move Reference")
@@ -152,6 +152,10 @@ class VaccinationSchedule(models.Model):
         for rec in self:
             if rec.state == 'draft':
                 rec.state = 'done'
+
+    def action_confirm(self):
+        for rec in self:
+            rec.button_confirm()
 
     def action_open_stock_picking(self):
         self.ensure_one()
