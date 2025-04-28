@@ -49,10 +49,10 @@ class StrawUseReportXlsx(models.AbstractModel):
         total_consumption = 0
         total_production = 0
         total_loss = 0
-        total_loss_percentage = 0
 
         for product in report_data['report_data']:
             worksheet.write(row, 0, product['product_name'], center_format)
+
             worksheet.write(row, 1, product['consumption_qty'], number_format)
             total_consumption += product['consumption_qty']
 
@@ -63,7 +63,6 @@ class StrawUseReportXlsx(models.AbstractModel):
             total_loss += product['loss']
 
             worksheet.write(row, 4, product['loss_percentage'], number_format)
-            total_loss_percentage += product['loss_percentage']
 
             row += 1
 
@@ -71,6 +70,11 @@ class StrawUseReportXlsx(models.AbstractModel):
         worksheet.write(row, 1, total_consumption, final_row_number_format)
         worksheet.write(row, 2, total_production, final_row_number_format)
         worksheet.write(row, 3, total_loss, final_row_number_format)
+        try:
+            total_loss_percentage = (total_loss / total_consumption) * 100
+        except ZeroDivisionError:
+            total_loss_percentage = 0
+
         worksheet.write(row, 4, total_loss_percentage, final_row_number_format)
 
 
