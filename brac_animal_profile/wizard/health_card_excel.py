@@ -20,7 +20,7 @@ class HealthCardReportXlsx(models.AbstractModel):
         worksheet.write(2, 1, "Name of Vaccine", header_format)
         worksheet.write(2, 2, "Date", header_format)
         worksheet.write(2, 3, "Dose", header_format)
-        worksheet.write(2, 4, "Bull ID", header_format)
+        worksheet.write(2, 4, "Animal ID", header_format)
         worksheet.write(2, 5, "Medicine Name", header_format)
         worksheet.write(2, 6, "Date", header_format)
         worksheet.write(2, 7, "Dose", header_format)
