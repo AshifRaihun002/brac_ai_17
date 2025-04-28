@@ -140,7 +140,6 @@ class SaleReportInherit(models.Model):
 
     asc_id = fields.Many2one('misl.area.sales.center', string='Area Sales Center(ASC)', help="Area Sales Center(ASC)",
                              readonly=True)
-    district_id = fields.Many2one('misl.district', string='District')
     region_id = fields.Many2one('misl.region', string='Region')
     roadmap_id = fields.Many2one('misl.roadmap', string='Roadmap')
     zone_id = fields.Many2one('misl.zone', string='Zone')
