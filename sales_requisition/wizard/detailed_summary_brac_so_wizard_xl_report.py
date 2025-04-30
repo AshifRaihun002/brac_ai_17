@@ -1,4 +1,5 @@
 from odoo import models
+from collections import defaultdict
 from datetime import datetime
 import io
 import xlsxwriter
@@ -34,47 +35,175 @@ class SalesReportXlsx(models.AbstractModel):
                 title = "Summary ASC-wise Monthly Brac Sales Report"
             elif detail_type == 'product':
                 title = "Summary Product-wise Monthly Brac Sales Report"
+        # if detail_type == 'aisp':
+        #     pivot_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0])))  # [qty, amount]
+        #     am_names = {}
+        #     for line in sales_data['data']:
+        #         asc = line['asc_name']
+        #         aisp_name = line['aisp_name']
+        #         prod = line['product_name']
+        #         if '(BBS)' in prod:
+        #             prod = prod.replace('(BBS)', '')
+        #         if '(MBS)' in prod:
+        #             prod = prod.replace('(MBS)', '')
+        #
+        #         qty = line.get('product_qty', 0.0)
+        #         amt = line.get('total_price', 0.0)
+        #         am = line.get('region', '')
+        #         am_names[asc] = asc
+        #         pivot_data[asc][prod][0] += qty
+        #         pivot_data[asc][prod][1] += amt
 
-        sheet.merge_range('A1:E1', title, bold)
+        if detail_type == 'product':
+            # Pivot structure for breed-wise semen data
+            pivot_data = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))  # [qty, amount]
+            am_names = {}
+            for line in sales_data['data']:
+                asc = line['asc_name']
+                prod = line['product_name']
+                if '(BBS)' in prod:
+                    prod = prod.replace('(BBS)', '')
+                if '(MBS)' in prod:
+                    prod = prod.replace('(MBS)', '')
 
-        # Date Range
-        sheet.write('A2', f"From: {docs[0].from_date}", bold)
-        sheet.write('E2', f"To: {docs[0].to_date}", bold)
+                qty = line.get('product_qty', 0.0)
+                amt = line.get('total_price', 0.0)
+                am = line.get('region', '')
+                am_names[asc] = am
+                pivot_data[asc][prod][0] += qty
+                pivot_data[asc][prod][1] += amt
 
-        # Header for Summary Report
-        headers = [
-            'Sl No.',   'Zone', 'Region', 'ASC Name',   'Product Name', 'Product Qty', 'Total Price', 'Detail Level'
-        ]
-        sheet.write_row('A4', headers, bold)
+            # Step 2: Define products and column layout
+            all_products = sorted({p for d in pivot_data.values() for p in d})
+            columns = ['SL No', 'Name of region', 'Name of ASC']
+            col_count = 3 + len(all_products) * 2 + 2  # +2 for Grand Total Qty and Amount
 
-        # Write data
-        row = 4
-        for so_line in sales_data['data']:
-            if so_line.get('serial_no') == 'Total' or so_line.get('product_name'):
+            # Step 3: Multi-header: first row product names (merged), second row: 'Qty' and 'Amount'
+            row_offset = 4
+            sheet.merge_range(row_offset - 4, 0, row_offset - 4, col_count - 1, title, bold)
+            sheet.merge_range(row_offset - 3, 0, row_offset - 3, 1, f"From: {docs[0].from_date}", bold)
+            sheet.merge_range(row_offset - 3, col_count - 2, row_offset - 3, col_count - 1, f"To: {docs[0].to_date}",
+                              bold)
+
+            sheet.merge_range(row_offset, 0, row_offset + 1, 0, 'SL No', bold)
+            sheet.merge_range(row_offset, 1, row_offset + 1, 1, 'Name of Region', bold)
+            sheet.merge_range(row_offset, 2, row_offset + 1, 2, 'Name of ASC', bold)
+
+            for i, prod in enumerate(all_products):
+                base_col = 3 + i * 2
+                sheet.merge_range(row_offset, base_col, row_offset, base_col + 1, prod, bold)
+                sheet.write(row_offset + 1, base_col, 'Qty', bold)
+                sheet.write(row_offset + 1, base_col + 1, 'Amount', bold)
+
+            sheet.write(row_offset, 3 + len(all_products) * 2, 'Grand Total Qty', bold)
+            sheet.write(row_offset, 3 + len(all_products) * 2 + 1, 'Grand Total Amount', bold)
+
+            # Step 4: Write data rows
+            row = row_offset + 2
+            for idx, asc in enumerate(pivot_data):
+                sheet.write(row, 0, idx + 1, center)
+                sheet.write(row, 1, am_names[asc], center)
+                sheet.write(row, 2, asc, center)
+                total_qty = 0.0
+                total_amt = 0.0
+                for j, prod in enumerate(all_products):
+                    qty, amt = pivot_data[asc][prod]
+                    sheet.write(row, 3 + j * 2, qty, right_align_format)
+                    sheet.write(row, 3 + j * 2 + 1, amt, right_align_format)
+                    total_qty += qty
+                    total_amt += amt
+                sheet.write(row, 3 + len(all_products) * 2, total_qty, right_align_format_bold)
+                sheet.write(row, 3 + len(all_products) * 2 + 1, total_amt, right_align_format_bold)
                 row += 1
-                sheet.write(row, 0, so_line.get('serial_no', ''),
-                            center_bold if so_line.get('serial_no', '') == 'Total' else center)
-                sheet.write(row, 1, so_line.get('zone', ''),
-                            center_bold if so_line.get('serial_no', '') == 'Total' else center)
-                sheet.write(row, 2, so_line.get('region', ''),
-                            center_bold if so_line.get('serial_no', '') == 'Total' else center)
-                sheet.write(row, 3, so_line.get('asc_name', ''),
-                            center_bold if so_line.get('serial_no', '') == 'Total' else center)
-                sheet.write(row, 4, so_line['product_name'],
-                            wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
-                sheet.write(row, 5, so_line['product_qty'],
-                            right_align_format_bold if so_line.get('serial_no', '') == 'Total' else right_align_format)
-                sheet.write(row, 6, so_line['total_price'],
-                            right_align_format_bold if so_line.get('serial_no', '') == 'Total' else right_align_format)
-                sheet.write(row, 7, so_line['detail_level'],
-                            wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
 
-        # Adjust column width for the summary
-        sheet.set_column('A:A', 15)  # Sl No.
-        sheet.set_column('B:B', 15)  # Zone
-        sheet.set_column('C:C', 15)  # Region
-        sheet.set_column('D:D', 15)  # ASC Name
-        sheet.set_column('E:E', 30)  # Product Name
-        sheet.set_column('F:F', 15)  # Product Qty
-        sheet.set_column('G:G', 20)  # Total Price
-        sheet.set_column('H:H', 25)  # Detail Level
+            # Step 5: Grand total row
+            sheet.write(row, 0, 'Grand Total', center_bold)
+            sheet.write(row, 1, '', center_bold)
+            sheet.write(row, 2, '', center_bold)
+            for j, prod in enumerate(all_products):
+                total_qty = sum(pivot_data[asc][prod][0] for asc in pivot_data)
+                total_amt = sum(pivot_data[asc][prod][1] for asc in pivot_data)
+                sheet.write(row, 3 + j * 2, total_qty, right_align_format_bold)
+                sheet.write(row, 3 + j * 2 + 1, total_amt, right_align_format_bold)
+
+            gt_qty = sum(sum(v[0] for v in d.values()) for d in pivot_data.values())
+            gt_amt = sum(sum(v[1] for v in d.values()) for d in pivot_data.values())
+            sheet.write(row, 3 + len(all_products) * 2, gt_qty, right_align_format_bold)
+            sheet.write(row, 3 + len(all_products) * 2 + 1, gt_amt, right_align_format_bold)
+
+            # Step 6: Adjust column width
+            for col in range(col_count):
+                sheet.set_column(col, col, 18)
+        else:
+            sheet.merge_range('A1:E1', title, bold)
+
+            # Date Range
+            sheet.write('A2', f"From: {docs[0].from_date}", bold)
+            sheet.write('E2', f"To: {docs[0].to_date}", bold)
+
+            # Header for Summary Report
+            if detail_type != 'aisp':
+                headers = [
+                    'Sl No.', 'Zone', 'Region', 'ASC Name', 'Product Name', 'Product Qty', 'Total Price', 'Detail Level'
+                ]
+            else:
+                headers = [
+                    'Sl No.', 'Zone', 'Region', 'ASC Name', 'AISP Name', 'Product Name', 'Product Qty', 'Total Price',
+                    'Detail Level'
+                ]
+            sheet.write_row('A4', headers, bold)
+
+            # Write data
+            row = 4
+            for so_line in sales_data['data']:
+                if so_line.get('serial_no') == 'Total' or so_line.get('product_name'):
+                    row += 1
+                    sheet.write(row, 0, so_line.get('serial_no', ''),
+                                center_bold if so_line.get('serial_no', '') == 'Total' else center)
+                    sheet.write(row, 1, so_line.get('zone', ''),
+                                center_bold if so_line.get('serial_no', '') == 'Total' else center)
+                    sheet.write(row, 2, so_line.get('region', ''),
+                                center_bold if so_line.get('serial_no', '') == 'Total' else center)
+                    sheet.write(row, 3, so_line.get('asc_name', ''),
+                                center_bold if so_line.get('serial_no', '') == 'Total' else center)
+                    if detail_type == 'aisp':
+                        sheet.write(row, 4, so_line['aisp_name'],
+                                    wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
+                        sheet.write(row, 5, so_line['product_name'],
+                                    wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
+                        sheet.write(row, 6, so_line['product_qty'],
+                                    right_align_format_bold if so_line.get('serial_no',
+                                                                           '') == 'Total' else right_align_format)
+                        sheet.write(row, 7, so_line['total_price'],
+                                    right_align_format_bold if so_line.get('serial_no',
+                                                                           '') == 'Total' else right_align_format)
+                        sheet.write(row, 8, so_line['detail_level'],
+                                    wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
+                    else:
+                        sheet.write(row, 4, so_line['product_name'],
+                                    wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
+                        sheet.write(row, 5, so_line['product_qty'],
+                                    right_align_format_bold if so_line.get('serial_no',
+                                                                           '') == 'Total' else right_align_format)
+                        sheet.write(row, 6, so_line['total_price'],
+                                    right_align_format_bold if so_line.get('serial_no',
+                                                                           '') == 'Total' else right_align_format)
+                        sheet.write(row, 7, so_line['detail_level'],
+                                    wrap_bold if so_line.get('serial_no', '') == 'Total' else wrap)
+
+            # Adjust column width for the summary
+            sheet.set_column('A:A', 15)  # Sl No.
+            sheet.set_column('B:B', 15)  # Zone
+            sheet.set_column('C:C', 15)  # Region
+            sheet.set_column('D:D', 15)  # ASC Name
+            if detail_type == 'aisp':
+                sheet.set_column('E:E', 30)  # AISP
+                sheet.set_column('F:F', 30)  # Product Name
+                sheet.set_column('G:G', 15)  # Quantity
+                sheet.set_column('H:H', 20)  # Total
+                sheet.set_column('H:H', 25)  # Detail Level
+            else:
+                sheet.set_column('E:E', 30)  # Product Name
+                sheet.set_column('F:F', 15)  # Product Qty
+                sheet.set_column('G:G', 20)  # Total Price
+                sheet.set_column('H:H', 25)  # Detail Level
