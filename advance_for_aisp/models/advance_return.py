@@ -1,5 +1,5 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError,UserError
 
 
 class AdvanceReturn(models.Model):
@@ -62,13 +62,17 @@ class AdvanceReturn(models.Model):
         }
 
     def post_journal_entry(self):
+        payable_account = self.env['ir.config_parameter'].sudo().get_param(
+            'advance_for_aisp.advance_payable_account')
+        if not payable_account:
+            raise UserError(_('Please Provide Advance account in setting'))
         for ar in self:
             company = self.env.company
             line_debit = {
                 'name': _('Advance Payable'),
                 'debit': ar.return_amount,
                 'credit': 0.0,
-                'account_id': ar.aisp_id.property_account_payable_id.id,  # bank account
+                'account_id': int(payable_account),  # bank account
                 'partner_id': ar.aisp_id.id,
                 'is_advance_return_line': True
             }

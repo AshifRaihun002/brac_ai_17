@@ -35,24 +35,91 @@ class SalesReportXlsx(models.AbstractModel):
                 title = "Summary ASC-wise Monthly Brac Sales Report"
             elif detail_type == 'product':
                 title = "Summary Product-wise Monthly Brac Sales Report"
-        # if detail_type == 'aisp':
-        #     pivot_data = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0])))  # [qty, amount]
-        #     am_names = {}
-        #     for line in sales_data['data']:
-        #         asc = line['asc_name']
-        #         aisp_name = line['aisp_name']
-        #         prod = line['product_name']
-        #         if '(BBS)' in prod:
-        #             prod = prod.replace('(BBS)', '')
-        #         if '(MBS)' in prod:
-        #             prod = prod.replace('(MBS)', '')
-        #
-        #         qty = line.get('product_qty', 0.0)
-        #         amt = line.get('total_price', 0.0)
-        #         am = line.get('region', '')
-        #         am_names[asc] = asc
-        #         pivot_data[asc][prod][0] += qty
-        #         pivot_data[asc][prod][1] += amt
+        if detail_type == 'aisp':
+            pivot_data = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))  # [qty, amount]
+            am_names = {}
+            asc_names = {}
+
+            for line in sales_data['data']:
+                aisp = line['aisp_name']
+                asc = line['asc_name']
+                am = line.get('am_name') or asc
+                prod = line['product_name']
+                qty = line.get('product_qty', 0.0)
+                amt = line.get('total_price', 0.0)
+
+                key = (aisp, asc)  # key per AISP
+                pivot_data[key][prod][0] += qty
+                pivot_data[key][prod][1] += amt
+                am_names[key] = am
+                asc_names[key] = asc
+
+            # 2. Unique products and columns
+            all_products = sorted({p for pdata in pivot_data.values() for p in pdata})
+            col_count = 4 + len(all_products) * 2 + 2  # 4 fixed cols + products + totals
+
+            # 3. Write headers (with 2-level product columns)
+            row_offset = 4
+            sheet.merge_range(row_offset - 4, 0, row_offset - 4, col_count - 1, title, bold)
+            sheet.merge_range(row_offset - 3, 0, row_offset - 3, 1, f"From: {docs[0].from_date}", bold)
+            sheet.merge_range(row_offset - 3, col_count - 2, row_offset - 3, col_count - 1, f"To: {docs[0].to_date}",
+                              bold)
+
+            sheet.merge_range(row_offset, 0, row_offset + 1, 0, 'SL No', bold)
+            sheet.merge_range(row_offset, 1, row_offset + 1, 1, 'Name of AM', bold)
+            sheet.merge_range(row_offset, 2, row_offset + 1, 2, 'Name of ASC', bold)
+            sheet.merge_range(row_offset, 3, row_offset + 1, 3, 'AISP Name', bold)
+
+            for i, prod in enumerate(all_products):
+                col_start = 4 + i * 2
+                sheet.merge_range(row_offset, col_start, row_offset, col_start + 1, prod, bold)
+                sheet.write(row_offset + 1, col_start, 'Qty', bold)
+                sheet.write(row_offset + 1, col_start + 1, 'Amount', bold)
+
+            sheet.write(row_offset, 4 + len(all_products) * 2, 'Grand Total Qty', bold)
+            sheet.write(row_offset, 4 + len(all_products) * 2 + 1, 'Grand Total Amount', bold)
+
+            # 4. Fill data
+            row = row_offset + 2
+            for idx, (asc, aisp) in enumerate(pivot_data):
+                am = am_names[(asc, aisp)]
+                sheet.write(row, 0, idx + 1, center)
+                sheet.write(row, 1, am, center)
+                sheet.write(row, 2, asc, center)
+                sheet.write(row, 3, aisp, center)
+
+                total_qty = 0.0
+                total_amt = 0.0
+                for j, prod in enumerate(all_products):
+                    qty, amt = pivot_data[(asc, aisp)].get(prod, [0.0, 0.0])
+                    sheet.write(row, 4 + j * 2, qty, right_align_format)
+                    sheet.write(row, 4 + j * 2 + 1, amt, right_align_format)
+                    total_qty += qty
+                    total_amt += amt
+
+                sheet.write(row, 4 + len(all_products) * 2, total_qty, right_align_format_bold)
+                sheet.write(row, 4 + len(all_products) * 2 + 1, total_amt, right_align_format_bold)
+                row += 1
+
+            # 5. Grand Total Row
+            sheet.write(row, 0, 'Grand Total', center_bold)
+            for col in range(1, 4):
+                sheet.write(row, col, '', center_bold)
+
+            for j, prod in enumerate(all_products):
+                total_qty = sum(pivot_data[k][prod][0] for k in pivot_data)
+                total_amt = sum(pivot_data[k][prod][1] for k in pivot_data)
+                sheet.write(row, 4 + j * 2, total_qty, right_align_format_bold)
+                sheet.write(row, 4 + j * 2 + 1, total_amt, right_align_format_bold)
+
+            gt_qty = sum(sum(p[0] for p in d.values()) for d in pivot_data.values())
+            gt_amt = sum(sum(p[1] for p in d.values()) for d in pivot_data.values())
+            sheet.write(row, 4 + len(all_products) * 2, gt_qty, right_align_format_bold)
+            sheet.write(row, 4 + len(all_products) * 2 + 1, gt_amt, right_align_format_bold)
+
+            # 6. Column width
+            for col in range(col_count):
+                sheet.set_column(col, col, 18)
 
         if detail_type == 'product':
             # Pivot structure for breed-wise semen data

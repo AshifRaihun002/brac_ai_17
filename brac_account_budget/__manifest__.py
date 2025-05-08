@@ -18,13 +18,15 @@ Long description of module's purpose
     'version': '17.0.0.9',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'account_budget', 'report_xlsx' , 'portal'],
+    'depends': ['base', 'account_budget', 'report_xlsx', 'portal', 'brac_animal_profile', 'brac_procurement'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
         'views/budget_account_head.xml',
         'views/budget_line.xml',
+        'views/capex_budget.xml',
+        'wizard/send_back_view.xml',
 
         'views/budget_menu.xml',
     ],
