@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View for CAPEX Budget -->
+    <record id="view_capex_budget_form" model="ir.ui.view">
+        <field name="name">CAPEX Budget Form</field>
+        <field name="model">brac.capex.budget</field>
+        <field name="arch" type="xml">
+            <form string="CAPEX Budget">
+                <header>
+                    <button name="calculate_practical_amount" string="Generate Practical Amount" type="object"
+                            class="btn-outline-success"/>
+                    <field name="is_approved" invisible="1"/>
+                    <button name="action_approve_stage" type="object" string="Approve" class="btn-success"
+                            invisible="is_approved == True"/>
+                    <button name="action_send_back" type="object" string="Send Back" class="btn-info"
+                            invisible="is_approved == True or state in ('draft','cancel')"/>
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_production_budget_lines"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-refresh">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">All Budget Lines</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="bull_station_id"/>
+                    </group>
+                    <group>
+                        <field name="fiscal_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                        <field name="date_from" readonly="1"/>
+                        <field name="date_to" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="CAPEX Budget Lines">
+                            <field name="budget_line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="month"/>
+                                    <field name="quantity"/>
+                                    <field name="requisition_quantity"/>
+                                    <field name="price_unit"/>
+                                    <field name="budget_amount" readonly="1"/>
+                                    <field name="account_id" domain="[('account_type','=', 'asset_fixed')]"/>
+                                    <field name="theoretical_amount" readonly="1"/>
+                                    <field name="difference" readonly="1"/>
+                                    <field name="achieve_percentage" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="approval_history" string="Approval History">
+                            <field name="approval_history_line_ids" readonly="1">
+                                <tree create="false" delete="false">
+                                    <field name="date"/>
+                                    <field name="from_stage_id"/>
+                                    <field name="to_stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for CAPEX Budget -->
+    <record id="view_capex_budget_tree" model="ir.ui.view">
+        <field name="name">CAPEX Budget Tree</field>
+        <field name="model">brac.capex.budget</field>
+        <field name="arch" type="xml">
+            <tree string="CAPEX Budgets">
+                <field name="name"/>
+                <field name="fiscal_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="bull_station_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View for CAPEX Budget Line -->
+    <record id="view_capex_budget_line_form" model="ir.ui.view">
+        <field name="name">CAPEX Budget Line Form</field>
+        <field name="model">brac.capex.budget.line</field>
+        <field name="arch" type="xml">
+            <form string="CAPEX Budget Line">
+                <sheet>
+                    <group>
+                        <field name="budget_id"/>
+                        <field name="account_id"/>
+                        <field name="product_id"/>
+                        <field name="month"/>
+                        <field name="quantity"/>
+                        <field name="requisition_quantity"/>
+                        <field name="price_unit"/>
+                        <field name="budget_amount" readonly="1"/>
+                        <field name="theoretical_amount" readonly="1"/>
+                        <field name="difference" readonly="1"/>
+                        <field name="achieve_percentage" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for CAPEX Budget Line -->
+    <record id="view_capex_budget_line_tree" model="ir.ui.view">
+        <field name="name">CAPEX Budget Line Tree</field>
+        <field name="model">brac.capex.budget.line</field>
+        <field name="arch" type="xml">
+            <tree string="CAPEX Budget Lines">
+                <field name="budget_id"/>
+                <field name="account_id"/>
+                <field name="product_id"/>
+                <field name="month"/>
+                <field name="quantity"/>
+                <field name="requisition_quantity"/>
+                <field name="price_unit"/>
+                <field name="budget_amount" readonly="1"/>
+                <field name="theoretical_amount" readonly="1"/>
+                <field name="difference" readonly="1"/>
+                <field name="achieve_percentage" readonly="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action for CAPEX Budget -->
+    <record id="action_new_capex_budget" model="ir.actions.act_window">
+        <field name="name">New CAPEX Budget</field>
+        <field name="res_model">brac.capex.budget</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first CAPEX Budget
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item for CAPEX Budget -->
+    <menuitem id="menu_capex_budget" name="New CAPEX Budget" parent="brac_account_budget.brac_account_budget_menu"
+              sequence="40" action="action_new_capex_budget"/>
+</odoo>
