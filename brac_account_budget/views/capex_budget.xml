@@ -19,7 +19,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_view_production_budget_lines"
+                        <button name="action_view_capex_budget_lines"
                                 type="object"
                                 class="oe_stat_button"
                                 icon="fa-refresh">
@@ -41,13 +41,13 @@
                         <page string="CAPEX Budget Lines">
                             <field name="budget_line_ids">
                                 <tree editable="bottom">
+                                    <field name="account_id" domain="[('account_type','=', 'asset_fixed')]"/>
                                     <field name="product_id"/>
                                     <field name="month"/>
                                     <field name="quantity"/>
                                     <field name="requisition_quantity"/>
                                     <field name="price_unit"/>
                                     <field name="budget_amount" readonly="1"/>
-                                    <field name="account_id" domain="[('account_type','=', 'asset_fixed')]"/>
                                     <field name="theoretical_amount" readonly="1"/>
                                     <field name="difference" readonly="1"/>
                                     <field name="achieve_percentage" readonly="1"/>

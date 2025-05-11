@@ -30,7 +30,7 @@ class CapexBudget(models.Model):
         ], order='sequence', limit=1).id,
                                         help="Current approval stage.")
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
-                                 help="Indicates if the Production Budget is fully approved.")
+                                 help="Indicates if the CAPEX Budget is fully approved.")
     approval_history_line_ids = fields.One2many('capex.budget.approval.history', 'capex_budget_id',
                                                 string="Approval History")
 
@@ -120,18 +120,19 @@ class CapexBudget(models.Model):
 
     def calculate_practical_amount(self):
         for record in self:
-            for line in record.production_budget_line_ids:
-                line.calculate_practical_amount()
+            for line in record.budget_line_ids:
+                line._calculate_theoretical_amount()
 
-    def action_view_production_budget_lines(self):
+    def action_view_capex_budget_lines(self):
         self.ensure_one()
         return {
-            'name': "Production Budget Line",
+            'name': "Capex Budget Line",
             'type': 'ir.actions.act_window',
             'view_type': 'tree',
             'view_mode': 'tree',
             'res_model': 'brac.capex.budget.line',
-            'domain': [('budget_id', '=', self.id)]
+            'domain': [('budget_id', '=', self.id)],
+            'context': {'create': False, 'edit': False, 'delete': False},
         }
 
 
@@ -142,52 +143,62 @@ class CapexBudgetLine(models.Model):
     budget_id = fields.Many2one('brac.capex.budget', required=True, ondelete='cascade')
     product_id = fields.Many2one('product.product', string="Product", required=True)
     month = fields.Selection([(str(i), calendar.month_name[i]) for i in range(1, 13)], string="Month", required=True)
-    account_id = fields.Many2one('account.account', "Account",
-                                 # check_company=True,
-                                 domain="[('deprecated', '=', False)]")
+    account_id = fields.Many2one('account.account', "Account")
     quantity = fields.Float(string="Quantity")
-    requisition_quantity = fields.Float(string="Requisition Quantity"
-                                       )
+    requisition_quantity = fields.Float(string="Requisition Quantity", compute='_compute_requisition_quantity')
     price_unit = fields.Float(string="Price Unit")
     budget_amount = fields.Float(string="Budget Amount", required=True, default=0.0, compute='_compute_budget_amount')
-    theoretical_amount = fields.Float(string="Theoretical Amount", default=0.0)
-    difference = fields.Float()
-    achieve_percentage = fields.Float()
+    theoretical_amount = fields.Float(string="Theoretical Amount", default=0.0, compute='_calculate_theoretical_amount')
+    difference = fields.Float(string="Difference", compute='_compute_difference')
+    achieve_percentage = fields.Float(string="Achieve Percentage", compute='_compute_achieve_percentage')
 
     @api.depends('account_id', 'product_id','month')
     def _calculate_theoretical_amount(self):
         account_mv_sudo = self.env['account.move.line'].sudo()
         for record in self:
-            from_date = date(record.production_budget_id.date_from.year, int(record.month), 1)
-            if from_date < record.production_budget_id.date_from:
-                from_date = date(record.production_budget_id.date_from.year + 1, int(record.month), 1)
-            to_date = date(record.production_budget_id.date_from.year, int(record.month),
-                           calendar.monthrange(record.production_budget_id.date_from.year, int(record.month))[1])
+            from_date = date(record.budget_id.date_from.year, int(record.month), 1)
+            if from_date < record.budget_id.date_from:
+                from_date = date(record.budget_id.date_from.year + 1, int(record.month), 1)
+            to_date = date(record.budget_id.date_from.year, int(record.month),
+                           calendar.monthrange(record.budget_id.date_from.year, int(record.month))[1])
             if to_date < from_date:
-                to_date = date(record.production_budget_id.date_from.year + 1, int(record.month),
-                               calendar.monthrange(record.production_budget_id.date_from.year + 1, int(record.month))[
+                to_date = date(record.budget_id.date_from.year + 1, int(record.month),
+                               calendar.monthrange(record.budget_id.date_from.year + 1, int(record.month))[
                                    1])
+
+            account_lines = account_mv_sudo.search(
+                [('account_id', '=', record.account_id.id), ('date', '<=', to_date),
+                 ('date', '>=', from_date), ('product_id', '=', record.product_id.id),
+                 ('parent_state', '=', 'posted'),
+                 ('analytic_distribution', 'ilike', f"{record.budget_id.bull_station_id.analytic_account_id.name}"),])
+
+            total = 0
+            for line in account_lines:
+                total += line.debit - line.credit
+            record.theoretical_amount = total
 
 
     @api.depends('product_id', 'month')
-    def _calculate_requisition_amount(self):
+    def _compute_requisition_quantity(self):
         requisition_sudo = self.env['brac.purchase.requisition.line']
         for record in self:
-            from_date = date(record.production_budget_id.date_from.year, int(record.month), 1)
-            if from_date < record.production_budget_id.date_from:
-                from_date = date(record.production_budget_id.date_from.year + 1, int(record.month), 1)
-            to_date = date(record.production_budget_id.date_from.year, int(record.month),
-                           calendar.monthrange(record.production_budget_id.date_from.year, int(record.month))[1])
+            from_date = date(record.budget_id.date_from.year, int(record.month), 1)
+            if from_date < record.budget_id.date_from:
+                from_date = date(record.budget_id.date_from.year + 1, int(record.month), 1)
+            to_date = date(record.budget_id.date_from.year, int(record.month),
+                           calendar.monthrange(record.budget_id.date_from.year, int(record.month))[1])
             if to_date < from_date:
-                to_date = date(record.production_budget_id.date_from.year + 1, int(record.month),
-                               calendar.monthrange(record.production_budget_id.date_from.year + 1, int(record.month))[
+                to_date = date(record.budget_id.date_from.year + 1, int(record.month),
+                               calendar.monthrange(record.budget_id.date_from.year + 1, int(record.month))[
                                    1])
-            # from_datetime = datetime.combine(from_date, datetime.min.time())
-            # to_datetime = datetime.combine(to_date, datetime.max.time())
-            record.requisition_quantity = sum(requisition_sudo.search(
+
+            requisition_lines = requisition_sudo.search(
                 [('product_id', '=', record.product_id.id), ('requisition_id.requisition_date', '<=', to_date),
-                 ('requisition_id.requisition_date', '>=', from_date), ('requisition_id.state', '=', 'done')]).mapped(
-                'product_uom_qty'))
+                 ('requisition_id.requisition_date', '>=', from_date), ('requisition_id.state', '=', 'done')])
+            if requisition_lines:
+                record.requisition_quantity = sum(requisition_lines.mapped('product_uom_qty'))
+            else:
+                record.requisition_quantity = 0
 
     @api.depends('product_id', 'quantity')
     def _compute_budget_amount(self):
@@ -205,6 +216,22 @@ class CapexBudgetLine(models.Model):
             ]
             if self.search_count(domain) > 0:
                 raise ValidationError(_('The combination of product and month must be unique!'))
+
+    @api.depends('budget_amount', 'theoretical_amount')
+    def _compute_difference(self):
+        for line in self:
+            if line.budget_amount or line.theoretical_amount:
+                line.difference = line.budget_amount - line.theoretical_amount
+            else:
+                line.difference = 0
+
+    @api.depends('budget_amount', 'theoretical_amount')
+    def _compute_achieve_percentage(self):
+        for line in self:
+            if line.budget_amount or line.theoretical_amount:
+                line.achieve_percentage = (line.budget_amount - line.theoretical_amount) / line.budget_amount * 100
+            else:
+                line.achieve_percentage = 0
 
 
 class ApprovalHistory(models.Model):
