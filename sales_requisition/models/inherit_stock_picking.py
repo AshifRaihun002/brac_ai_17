@@ -95,7 +95,7 @@ class StockPicking(models.Model):
     def confirm_source(self):
         user = self.env.user
         for rec in self:
-            if rec.location_id.warehouse_id.id not in user.allowed_warehouse_ids:
+            if not user.has_group('base.group_erp_manager') and rec.location_id.warehouse_id.id not in user.allowed_warehouse_ids.ids:
                 raise UserError(_("You do not have access to confirm this warehouse transfer!"))
 
             # if rec.picking_type_id.code in ['internal', 'outgoing'] and rec.location_id.usage == 'internal':
@@ -125,7 +125,7 @@ class StockPicking(models.Model):
     def confirm_destination(self):
         user = self.env.user
         for rec in self:
-            if rec.location_dest_id.warehouse_id.id not in user.allowed_warehouse_ids:
+            if not user.has_group('base.group_erp_manager') and rec.location_dest_id.warehouse_id.id not in user.allowed_warehouse_ids:
                 raise UserError(_("You do not have access to confirm this destination warehouse transfer!"))
 
             if rec.state == 'src_confirm':
