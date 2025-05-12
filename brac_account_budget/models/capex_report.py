@@ -7,9 +7,9 @@ import calendar
 from copy import deepcopy
 
 MONTH_DICT = {
-    "01": "January", "02": "February", "03": "March",
-    "04": "April", "05": "May", "06": "June", "07": "July",
-    "08": "August", "09": "September", "10": "October", "11": "November", "12": "December"
+    "1": "January", "2": "February", "3": "March",
+    "4": "April", "5": "May", "6": "June", "7": "July",
+    "8": "August", "9": "September", "10": "October", "11": "November", "12": "December"
 }
 
 
@@ -97,22 +97,23 @@ class CapexBudgetInherit(models.Model):
         sheet.merge_range(2, 1, 3, 1, 'Heads of Expenditure', sub_header_format)
         sheet.merge_range(2, 2, 3, 2, 'Product Name', sub_header_format)
         # Set Column Width
-        sheet.set_column(2, 2, len('Product Name') + 5, None)
+        sheet.set_column(2, 2, len('Product Name') + 3, None)
 
         # Here goes to dynamic month name
         # month_name_list = [MONTH_DICT.get(name) for name in data.get('month_name_list')]
         month_name_list = list(month_set)
         month_col = 3
-        month_col_dict = {month_name_list[i]: month_col + i * 6 for i in range(len(month_name_list))}
+        month_col_dict = {month_name_list[i]: month_col + i * 3 for i in range(len(month_name_list))}
         for _, month_name in enumerate(month_name_list, start=2):
             # sheet.merge_range(2, 2, 2, 7, 'May-2024', sub_header_format)
-            sheet.merge_range(2, month_col, 2, month_col + 5, month_name, sub_header_format)
+            sheet.merge_range(2, month_col, 2, month_col + 2, month_name, sub_header_format)
             # Here goes to dynamic month name wise subtitle
-            headers = ['Budget', '%', 'Actual', '%', 'Difference', 'Variance-%']
+            # headers = ['Budget', '%', 'Actual', '%', 'Difference', 'Variance-%']
+            headers = ['Budget',  'Actual',  'Difference']
             for col, header in enumerate(headers, start=month_col):
                 sheet.write(3, col, header, sub_header_format)
-                sheet.set_column(col, col, len(header) + 5, None)
-            month_col += 6
+                sheet.set_column(col, col, len(header) + 2, None)
+            month_col += 3
         """End Prepare sub header"""
 
         """Write row value here for SL and Heads of Expenditure"""
@@ -133,12 +134,12 @@ class CapexBudgetInherit(models.Model):
             r_data = row_data.rsplit("_", 1)[0]
             col2_index = month_col_dict.get(r_data, 3)
             sheet.write(index, col2_index, data.get(row_data, {}).get('budget', 'N/A') or 'N/A')
-            sheet.write(index, col2_index + 1, data.get(row_data, {}).get('budget_percentage', 'N/A'))
-            sheet.write(index, col2_index + 2, data.get(row_data, {}).get('actual', 'N/A'))
-            sheet.write(index, col2_index + 3, data.get(row_data, {}).get('actual_percentage', 'N/A'))
-            sheet.write(index, col2_index + 4, data.get(row_data, {}).get('difference', 'N/A'))
-            sheet.write(index, col2_index + 5, data.get(row_data, {}).get('Variance_percentage', 'N/A'))
-            col2_index += 6
+            # sheet.write(index, col2_index + 1, data.get(row_data, {}).get('budget_percentage', 'N/A'))
+            sheet.write(index, col2_index + 1, data.get(row_data, {}).get('actual', 'N/A'))
+            # sheet.write(index, col2_index + 3, data.get(row_data, {}).get('actual_percentage', 'N/A'))
+            sheet.write(index, col2_index + 2, data.get(row_data, {}).get('difference', 'N/A'))
+            # sheet.write(index, col2_index + 5, data.get(row_data, {}).get('Variance_percentage', 'N/A'))
+            col2_index += 3
 
     def generate_capex_xlsx_report(self):
         """This function encapsulates the entire process of generating a CapEx budget report in Excel format,
