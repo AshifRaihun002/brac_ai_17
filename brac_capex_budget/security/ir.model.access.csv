@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_brac_capex_budget_brac_capex_budget,brac_capex_budget.brac_capex_budget,model_brac_capex_budget_brac_capex_budget,base.group_user,1,1,1,1
