@@ -10,6 +10,7 @@
                     <button name="calculate_practical_amount" string="Generate Practical Amount" type="object"
                             class="btn-outline-success"/>
                     <field name="is_approved" invisible="1"/>
+                    <button string="XLSX" name="generate_capex_xlsx_report" type="object"/>
                     <button name="action_approve_stage" type="object" string="Approve" class="btn-success"
                             invisible="is_approved == True"/>
                     <button name="action_send_back" type="object" string="Send Back" class="btn-info"
@@ -45,7 +46,6 @@
                                     <field name="product_id"/>
                                     <field name="month"/>
                                     <field name="quantity"/>
-                                    <field name="requisition_quantity"/>
                                     <field name="price_unit"/>
                                     <field name="budget_amount" readonly="1"/>
                                     <field name="theoretical_amount" readonly="1"/>
@@ -99,7 +99,6 @@
                         <field name="product_id"/>
                         <field name="month"/>
                         <field name="quantity"/>
-                        <field name="requisition_quantity"/>
                         <field name="price_unit"/>
                         <field name="budget_amount" readonly="1"/>
                         <field name="theoretical_amount" readonly="1"/>
@@ -122,7 +121,6 @@
                 <field name="product_id"/>
                 <field name="month"/>
                 <field name="quantity"/>
-                <field name="requisition_quantity"/>
                 <field name="price_unit"/>
                 <field name="budget_amount" readonly="1"/>
                 <field name="theoretical_amount" readonly="1"/>
@@ -145,6 +143,6 @@
     </record>
 
     <!-- Menu Item for CAPEX Budget -->
-    <menuitem id="menu_capex_budget" name="New CAPEX Budget" parent="brac_account_budget.brac_account_budget_menu"
+    <menuitem id="menu_capex_budget" name="CAPEX Budget" parent="brac_account_budget.brac_account_budget_menu"
               sequence="40" action="action_new_capex_budget"/>
 </odoo>
