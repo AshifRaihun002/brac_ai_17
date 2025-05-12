@@ -1,7 +1,9 @@
+from http.cookiejar import month
+
 from odoo import fields, models, api, _
 from odoo.exceptions import UserError, ValidationError
 import calendar
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 
 class ApprovalConfig(models.Model):
@@ -151,56 +153,83 @@ class CapexBudgetLine(models.Model):
     theoretical_amount = fields.Float(string="Theoretical Amount", default=0.0, compute='_calculate_theoretical_amount')
     difference = fields.Float(string="Difference", compute='_compute_difference')
     achieve_percentage = fields.Float(string="Achieve Percentage", compute='_compute_achieve_percentage')
+    year = fields.Char(string="Year", compute='_compute_year', store=True)
+    date_from = fields.Date(string="Start Date", compute='_compute_start_end_date', store=True)
+    date_to = fields.Date(string="End Date", compute="_compute_start_end_date", store=True)
 
-    @api.depends('account_id', 'product_id','month')
+    @api.depends('budget_id.fiscal_id')
+    def _compute_year(self):
+        for record in self:
+            year = record.budget_id.fiscal_id.date_from.year
+
+            if int(record.month) < record.budget_id.fiscal_id.date_from.month:
+                year = record.budget_id.fiscal_id.date_to.year  # Return the year of the start date
+
+            record.year = year
+
+    @api.depends('year', 'month')
+    def _compute_start_end_date(self):
+        for record in self:
+            start_date = datetime(record.year, int(record.month), 1)
+            if month == 12:
+                end_date = datetime(record.year + 1, 1, 1) - timedelta(days=1)
+            else:
+                end_date = datetime(record.year, month + 1, 1) - timedelta(days=1)
+            record.date_from = start_date
+            record.date_to = end_date
+
+    @api.depends('account_id', 'product_id', 'month')
     def _calculate_theoretical_amount(self):
         account_mv_sudo = self.env['account.move.line'].sudo()
         for record in self:
-            from_date = date(record.budget_id.date_from.year, int(record.month), 1)
-            if from_date < record.budget_id.date_from:
-                from_date = date(record.budget_id.date_from.year + 1, int(record.month), 1)
-            to_date = date(record.budget_id.date_from.year, int(record.month),
-                           calendar.monthrange(record.budget_id.date_from.year, int(record.month))[1])
-            if to_date < from_date:
-                to_date = date(record.budget_id.date_from.year + 1, int(record.month),
-                               calendar.monthrange(record.budget_id.date_from.year + 1, int(record.month))[
-                                   1])
+            if record.account_id and record.product_id and record.month:
+                from_date = date(record.budget_id.date_from.year, int(record.month), 1)
+                if from_date < record.budget_id.date_from:
+                    from_date = date(record.budget_id.date_from.year + 1, int(record.month), 1)
+                to_date = date(record.budget_id.date_from.year, int(record.month),
+                               calendar.monthrange(record.budget_id.date_from.year, int(record.month))[1])
+                if to_date < from_date:
+                    to_date = date(record.budget_id.date_from.year + 1, int(record.month),
+                                   calendar.monthrange(record.budget_id.date_from.year + 1, int(record.month))[
+                                       1])
 
-            account_lines = account_mv_sudo.search(
-                [('account_id', '=', record.account_id.id), ('date', '<=', to_date),
-                 ('date', '>=', from_date), ('product_id', '=', record.product_id.id),
-                 ('parent_state', '=', 'posted'),
-                 ('analytic_distribution', 'ilike', f"{record.budget_id.bull_station_id.analytic_account_id.name}"),])
+                account_lines = account_mv_sudo.search(
+                    [('account_id', '=', record.account_id.id), ('date', '<=', to_date),
+                     ('date', '>=', from_date), ('product_id', '=', record.product_id.id),
+                     ('parent_state', '=', 'posted'),
+                     ('analytic_distribution', 'ilike',
+                      f"{record.budget_id.bull_station_id.analytic_account_id.name}"), ])
 
-            total = 0
-            for line in account_lines:
-                total += line.debit - line.credit
-            record.theoretical_amount = total
-
+                total = 0
+                for line in account_lines:
+                    total += line.debit - line.credit
+                record.theoretical_amount = total
+            else:
+                record.theoretical_amount = 0
 
     @api.depends('product_id', 'month')
     def _compute_requisition_quantity(self):
         requisition_sudo = self.env['brac.purchase.requisition.line']
         for record in self:
-            from_date = date(record.budget_id.date_from.year, int(record.month), 1)
-            if from_date < record.budget_id.date_from:
-                from_date = date(record.budget_id.date_from.year + 1, int(record.month), 1)
-            to_date = date(record.budget_id.date_from.year, int(record.month),
-                           calendar.monthrange(record.budget_id.date_from.year, int(record.month))[1])
-            if to_date < from_date:
-                to_date = date(record.budget_id.date_from.year + 1, int(record.month),
-                               calendar.monthrange(record.budget_id.date_from.year + 1, int(record.month))[
-                                   1])
+            record.requisition_quantity = 0
+            if record.month and record.product_id:
+                from_date = date(record.budget_id.date_from.year, int(record.month), 1)
+                if from_date < record.budget_id.date_from:
+                    from_date = date(record.budget_id.date_from.year + 1, int(record.month), 1)
+                to_date = date(record.budget_id.date_from.year, int(record.month),
+                               calendar.monthrange(record.budget_id.date_from.year, int(record.month))[1])
+                if to_date < from_date:
+                    to_date = date(record.budget_id.date_from.year + 1, int(record.month),
+                                   calendar.monthrange(record.budget_id.date_from.year + 1, int(record.month))[
+                                       1])
 
-            requisition_lines = requisition_sudo.search(
-                [('product_id', '=', record.product_id.id), ('requisition_id.requisition_date', '<=', to_date),
-                 ('requisition_id.requisition_date', '>=', from_date), ('requisition_id.state', '=', 'done')])
-            if requisition_lines:
-                record.requisition_quantity = sum(requisition_lines.mapped('product_uom_qty'))
-            else:
-                record.requisition_quantity = 0
+                requisition_lines = requisition_sudo.search(
+                    [('product_id', '=', record.product_id.id), ('requisition_id.requisition_date', '<=', to_date),
+                     ('requisition_id.requisition_date', '>=', from_date), ('requisition_id.state', '=', 'done')])
+                if requisition_lines.ids:
+                    record.requisition_quantity = sum(requisition_lines.mapped('product_uom_qty'))
 
-    @api.depends('product_id', 'quantity')
+    @api.depends('product_id', 'quantity', 'price_unit')
     def _compute_budget_amount(self):
         for line in self:
             line.budget_amount = line.quantity * line.price_unit
