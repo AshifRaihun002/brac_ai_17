@@ -1,0 +1,55 @@
+<odoo>
+    <record id="view_capex_budget_form_inherit_requisition_qty" model="ir.ui.view">
+        <field name="name">capex.budget.form.inherit.requisition.qty</field>
+        <field name="model">brac.capex.budget</field>
+        <field name="inherit_id" ref="brac_account_budget.view_capex_budget_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='quantity']" position="after">
+                <field name="requisition_quantity"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_capex_budget_form_inherit_requisition_qty_form" model="ir.ui.view">
+        <field name="name">capex.budget.form.inherit.requisition.qty.form</field>
+        <field name="model">brac.capex.budget.line</field>
+        <field name="inherit_id" ref="brac_account_budget.view_capex_budget_line_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='quantity']" position="after">
+                <field name="requisition_quantity"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_capex_budget_form_inherit_requisition_qty_tree" model="ir.ui.view">
+        <field name="name">capex.budget.form.inherit.requisition.qty.tree</field>
+        <field name="model">brac.capex.budget.line</field>
+        <field name="inherit_id" ref="brac_account_budget.view_capex_budget_line_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='quantity']" position="after">
+                <field name="requisition_quantity"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_purchase_requisition_form_inherit_capex" model="ir.ui.view">
+        <field name="name">purchase.requisition.form.inherit.capex</field>
+        <field name="model">brac.purchase.requisition</field>
+        <field name="inherit_id" ref="brac_procurement.view_purchase_requisition_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='action_approval_cancel']" position="after">
+                <div class="alert alert-info" role="alert"
+                     invisible="not is_exceeding_budget">
+                    Requisition Quantity Is More Than Budget
+                </div>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <field name="is_exceeding_budget" force_save="1" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//sheet/notebook/page[1]/field[@name='line_ids']/tree/field[@name='product_uom_qty']" position="after">
+                <field name="is_exceeding_budget" force_save="1" column_invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

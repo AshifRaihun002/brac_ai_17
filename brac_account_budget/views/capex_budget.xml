@@ -45,7 +45,6 @@
                                     <field name="product_id"/>
                                     <field name="month"/>
                                     <field name="quantity"/>
-                                    <field name="requisition_quantity"/>
                                     <field name="price_unit"/>
                                     <field name="budget_amount" readonly="1"/>
                                     <field name="theoretical_amount" readonly="1"/>
@@ -99,7 +98,6 @@
                         <field name="product_id"/>
                         <field name="month"/>
                         <field name="quantity"/>
-                        <field name="requisition_quantity"/>
                         <field name="price_unit"/>
                         <field name="budget_amount" readonly="1"/>
                         <field name="theoretical_amount" readonly="1"/>
@@ -122,7 +120,6 @@
                 <field name="product_id"/>
                 <field name="month"/>
                 <field name="quantity"/>
-                <field name="requisition_quantity"/>
                 <field name="price_unit"/>
                 <field name="budget_amount" readonly="1"/>
                 <field name="theoretical_amount" readonly="1"/>
