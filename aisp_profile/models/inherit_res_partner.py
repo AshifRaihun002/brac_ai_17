@@ -167,10 +167,6 @@ class AISP(models.Model):
     last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', copy=False)
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
-        ('death', 'Due to Death'),
-        ('retirement', 'Completion of service'),
-        ('force_retirement', 'Early Retirement'),
-        ('due_to_accident', 'Accident'),
         ('due_to_inactivity', 'Due to Inactivity'),
         ('due_to_discontinuation', 'Due to Discontinuation'),
         ('due_to_disagreement', 'Due to Disagreement'),
@@ -454,7 +450,8 @@ class AISP(models.Model):
             if not record.is_aisp or not record.is_customer:
                 record.first_sale_date = False
                 record.last_sale_date = False
-                record.date_of_joining = False
+                if not record.date_of_joining:
+                    record.date_of_joining = False
             first_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ['sale', 'sent'])],
                 # Replace 'partner_id' with the appropriate field
@@ -462,7 +459,8 @@ class AISP(models.Model):
                 limit=1
             )
             record.first_sale_date = first_sale_order.date_order.date() if first_sale_order else False
-            record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
+            if not record.date_of_joining:
+                record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
             # Get the last sale date
             last_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ('sale', 'done'))],

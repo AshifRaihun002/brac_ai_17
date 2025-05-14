@@ -17,7 +17,6 @@ class StageChangeWizardAISP(models.TransientModel):
     ], string='Status', default='training', tracking=True)
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
-        ('death', 'Due to Death'),
         ('due_to_inactivity', 'Due to Inactivity'),
         ('due_to_discontinuation', 'Due to Discontinuation'),
         ('due_to_disagreement', 'Due to Disagreement'),
