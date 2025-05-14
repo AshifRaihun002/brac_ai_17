@@ -8,9 +8,12 @@ class InheritAisp(models.Model):
     _inherit = 'res.partner'
 
     loan_ids = fields.One2many(string="Loans", comodel_name='aisp.loan', inverse_name='aisp_id', readonly=True)
-    installment_ids = fields.One2many(string="Installments", comodel_name='aisp.installment', inverse_name='aisp_id', readonly=True)
+    installment_ids = fields.One2many(string="Installments", comodel_name='aisp.installment', inverse_name='aisp_id',
+                                      readonly=True)
     has_due_installment = fields.Boolean(string='Has Due Installment', default=False, readonly=True,
                                          compute='_compute_has_due')
+    loan_sale_order_id = fields.Many2one('sale.order', string="Loan Sale Orders")
+
 
     @api.depends('installment_ids.status')
     def _compute_has_due(self):
@@ -20,9 +23,10 @@ class InheritAisp(models.Model):
                 lambda i: i.status == 'due')
             if installments:
                 rec.has_due_installment = True
+                rec.loan_sale_order_id = installments[0].aisp_loan_id.sale_order_id
             else:
                 rec.has_due_installment = False
-
+                rec.loan_sale_order_id = None
 
 class AispLoan(models.Model):
     _name = 'aisp.loan'
