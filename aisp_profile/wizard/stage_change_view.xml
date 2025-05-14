@@ -8,7 +8,9 @@
                 <group>
                     <field name="aisp_id" readonly="1"/>
                     <field name="aisp_status"/>
-                    <field name="discontinuation_reason" invisible="aisp_status in ('active','training')"/>
+                    <field name="discontinuation_reason" invisible="aisp_status in ('active','training','retired')"/>
+                    <field name="retirement_reason" invisible="aisp_status != 'retired'"/>
+                    <field name="retirement_form" required = "aisp_status == 'retired'" invisible="aisp_status != 'retired'"/>
                     <field name="discontinuation_note" invisible="discontinuation_reason != 'other'"
                            required="discontinuation_reason == 'other'"/>
                 </group>

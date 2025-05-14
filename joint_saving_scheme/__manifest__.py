@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+
+
 {
     'name': "joint_saving_scheme",
 
@@ -22,12 +24,14 @@ Joint saving scheme management
 
     # always loaded
     'data': [
-        # 'security/ir.model.access.csv',
+        'security/ir.model.access.csv',
         'security/security.xml',
         'views/views.xml',
+        'wizard/send_back_view.xml',
         'views/templates.xml',
         'views/jss_view.xml',
         'views/inherit_aisp_view.xml',
+        'views/view_jss_payment.xml',
         'views/inherit_sale_order.xml',
         'views/inherit_product.xml',
         'views/inherit_account_move.xml',

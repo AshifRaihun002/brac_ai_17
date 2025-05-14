@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_jss_payment_tree" model="ir.ui.view">
+        <field name="name">jss.payment.tree</field>
+        <field name="model">jss.payment</field>
+        <field name="arch" type="xml">
+            <tree string="JSS Payments">
+                <field name="aisp_id"/>
+                <field name="available_jss_balance"/>
+                <field name="jss_payment_date"/>
+                <field name="state"/>
+                <field name="is_paid"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_jss_payment_form" model="ir.ui.view">
+        <field name="name">jss.payment.form</field>
+        <field name="model">jss.payment</field>
+        <field name="arch" type="xml">
+            <form string="JSS Payment">
+                <header>
+                    <field name="is_approved" invisible="1"/>
+                    <field name="is_paid" invisible="1"/>
+                    <button name="action_approve_stage" type="object" string="Approve"
+                            class="btn-success" invisible="is_approved == True"/>
+                    <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
+                            invisible="is_approved == True or state in ('draft','cancel')"/>
+                    <button name="button_register_payment" string="Register Payment"
+                            groups="account.group_account_manager" type="object"
+                            class="btn-success" invisible="is_approved != True or is_paid == True"/>
+                    <field name="state" widget="statusbar"/>
+                    <field name="approval_stage_id" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="aisp_id" domain="[('aisp_status', '=', 'retired')]"/>
+                        <field name="opening_jss_amount" readonly="1"/>
+                        <field name="total_jss_amount" readonly="1"/>
+                        <field name="aisp_jss_interest" readonly="1"/>
+                        <field name="available_jss_balance" readonly="1"/>
+                        <field name="reference"/>
+                        <field name="jss_payment_date"/>
+                        <field name="journal_id"/>
+                        <field name="debit_account_id"/>
+                        <field name="move_id"/>
+                    </group>
+                    <notebook>
+                        <page string="Approval History">
+                            <field name="approval_history_line_ids">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="from_stage_id"/>
+                                    <field name="to_stage_id"/>
+                                    <field name="user_id"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+            </form>
+        </field>
+    </record>
+
+    <record id="action_jss_payment" model="ir.actions.act_window">
+        <field name="name">JSS Payments</field>
+        <field name="res_model">jss.payment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Joint Saving Scheme Payment
+            </p>
+        </field>
+    </record>
+
+<!--    <menuitem id="menu_jss_payment_root" name="Joint Saving Scheme" sequence="10"/>-->
+    <menuitem id="menu_jss_payment" name="JSS Payments" parent="aisp_profile.root_aisp_profile_menu"
+              action="action_jss_payment" sequence="20" groups="account.group_account_manager"/>
+</odoo>
