@@ -46,7 +46,7 @@
                     <field name="has_due" invisible="1"/>
                     <div class="alert alert-info" role="alert"
                          invisible="not has_due">
-                        You have Due installment for this customer.
+                        <field name="due_sale_order_number"/> You have Due installment  for this customer.
                     </div>
                 </xpath>
             </field>

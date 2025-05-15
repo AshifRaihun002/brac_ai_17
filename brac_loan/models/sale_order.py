@@ -14,6 +14,12 @@ class SaleOrder(models.Model):
     installment_line_ids = fields.One2many('aisp.installment', compute='_compute_installment_line_ids',
                                            string='Installments')
     has_due = fields.Boolean(string="Has Due Installment", related='partner_id.has_due_installment')
+    due_sale_order_number = fields.Char(string='Sale Number')
+
+    @api.onchange('partner_id')
+    def _onchange_partner_id(self):
+        for rec in self:
+            rec.due_sale_order_number = rec.partner_id.loan_sale_order_id.name
 
     @api.onchange('requisition_id', 'partner_id')
     def _onchange_sales_requisition_id(self):
