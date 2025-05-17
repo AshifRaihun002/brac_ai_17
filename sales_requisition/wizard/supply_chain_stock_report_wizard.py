@@ -95,7 +95,9 @@ class SupplyChainStockReportWizard(models.TransientModel):
             qc_check_qty = sum(self.env['quality.check'].sudo().search([('qc_type', '=', 'post_thaw_motility'),
                                                                  ('product_id', '=', product.id),
                                                                  ('post_thaw_date', '>=', date_from),
-                                                                 ('post_thaw_date', '<=', date_to)]).mapped('post_thaw_total_loss'))
+                                                                 ('post_thaw_date', '<=', date_to),
+                                                                 ('picking_id.location_id', '=', self.bull_station_id.warehouse_id.lot_stock_id.id),
+                                                                 ('quality_state', '!=', 'none')]).mapped('post_thaw_total_loss'))
 
             ncp_qty = sum(move_line.search([('product_id', '=', product.id), ('is_ncp_move', '=', True),
                                             ('date', '>=', date_from), ('date', '<=', date_to), ('state', '=', 'done'),

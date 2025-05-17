@@ -83,5 +83,11 @@
             <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
             <field name="category_id" ref="module_category_animal_profile"/>
         </record>
+
+        <record id="group_animal_stage_change" model="res.groups">
+            <field name="name">Change Animal Stage</field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="category_id" ref="module_category_animal_profile"/>
+        </record>
     </data>
 </odoo>

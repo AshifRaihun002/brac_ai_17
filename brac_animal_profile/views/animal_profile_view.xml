@@ -17,7 +17,8 @@
                             invisible="animal_type not in ('calf_male','calf_female','calf') or marked_as_heifer == True or marked_as_bull == True"
                             confirm="Are you sure want to mark the calf as Heifer?"/>
 
-                    <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"/>
+                    <button name="button_change_stage" type="object" string="Change Stage" class="btn-success"
+                            groups="brac_animal_profile.group_animal_stage_change"/>
 
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -78,6 +79,12 @@
                         <group string="Additional Information" invisible="animal_type not in ('bull_mother', 'cow', 'heifer')">
                             <field name="in_dry_stage" widget="boolean_toggle" invisible="animal_type not in ('bull_mother', 'cow', 'heifer')"/>
                             <field name="in_lactating_stage" widget="boolean_toggle" invisible="animal_type not in ('bull_mother', 'cow', 'heifer')"/>
+                        </group>
+
+                        <group string="Asset">
+                            <field name="asset_id" string="Select Asset" groups="account.group_account_invoice"
+                                   options="{'no_create_edit': True, 'no_create':True}"/>
+                            <field name="book_value" readonly="True" force_save="1"/>
                         </group>
                     </group>
 
