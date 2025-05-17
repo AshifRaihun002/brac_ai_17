@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <field name="payment_term_id" position="after">
                 <field name="payment_status"/>
+                <field name="brac_payment_method"/>
             </field>
         </field>
     </record>
@@ -34,6 +35,7 @@
                 <field name="payment_status" widget="badge" decoration-success="payment_status == 'fully_paid'"
                        decoration-info="payment_status == 'partial_paid'"
                        decoration-warning="payment_status == 'not_paid'"/>
+                <field name="brac_payment_method"/>
             </field>
         </field>
     </record>
