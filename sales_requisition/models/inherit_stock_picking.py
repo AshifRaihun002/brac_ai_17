@@ -272,6 +272,9 @@ class StockReturnPicking(models.TransientModel):
             return_picking = self.env['stock.picking'].sudo().browse(res['res_id'])
             return_picking.write({'is_semen_distribution_to_da': False,
                                   'is_picking_readonly': False})
+        if picking.is_ln2_distribution_to_da and res.get('res_id'):
+            return_picking = self.env['stock.picking'].sudo().browse(res['res_id'])
+            return_picking.write({'is_ln2_distribution_to_da': False})
 
         return res
 
