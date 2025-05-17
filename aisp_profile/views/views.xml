@@ -153,7 +153,6 @@
                                 <field name="last_sale_date" invisible="is_aisp != True"/>
 
                                 <field name="date_of_closing_aie" invisible="is_aisp != True"/>
-<<<<<<< Updated upstream
                                 <field name="training_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
                                 required="aisp_status=='training'"/>
                                 <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
@@ -174,7 +173,6 @@
                                 <field name="retirement_reason" invisible="is_aisp != True or aisp_status!='retired'" readonly="not can_edit_aisp"/>
                                 <field name="retirement_form" invisible="is_aisp != True or aisp_status!='retired'"  widget='image' class="oe_avatar m-0" options='{"zoom": true }' readonly="not can_edit_aisp"/>
 
-=======
                                 <field name="training_date_from"
                                        invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
@@ -197,7 +195,6 @@
                                        required="aisp_status=='training' "/>
                                 <field name="internship_duration"
                                        invisible="aisp_status != 'training' or not is_admin"/>
->>>>>>> Stashed changes
                             </group>
                         </group>
                     </page>
