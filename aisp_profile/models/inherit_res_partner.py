@@ -163,8 +163,8 @@ class AISP(models.Model):
     is_customer = fields.Boolean(string='Is Customer', default=False, copy=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False, copy=False)
     total_sales = fields.Float(string='Total Sales', copy=False)
-    first_sale_date = fields.Date(string='First Sale Date', copy=False)
-    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', copy=False)
+    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', store=True, copy=False)
+    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', store=True, copy=False)
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
         ('due_to_inactivity', 'Due to Inactivity'),
@@ -173,11 +173,11 @@ class AISP(models.Model):
         ('due_to_termination', 'Due to Termination'),
     ], copy=False)
     retirement_reason = fields.Selection(string='Retirement Reason', selection=[('death', 'Due to Death'),
-                                                                                     ('retirement',
-                                                                                      'Completion of service'),
-                                                                                     ('force_retirement',
-                                                                                      'Early Retirement'),
-                                                                                     ('due_to_accident', 'Accident'), ],
+                                                                                ('retirement',
+                                                                                 'Completion of service'),
+                                                                                ('force_retirement',
+                                                                                 'Early Retirement'),
+                                                                                ('due_to_accident', 'Accident'), ],
                                          copy=False)
     retirement_form = fields.Binary(string='Retirement Form Attachment')
     discontinuation_note = fields.Text(string='Discontinuation Note', copy=False)
@@ -442,6 +442,7 @@ class AISP(models.Model):
                         rec.date_of_discontinuation = fields.Date.today()
                         break
 
+    @api.depends('sale_order_ids', 'sale_order_ids.invoice_status','sale_order_ids.invoice_ids.payment_state')
     def _compute_sale_date(self):
         sale_order_obj = self.env['sale.order'].sudo()
 
