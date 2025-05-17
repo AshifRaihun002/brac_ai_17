@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_partner_zero_sales_wizard" model="ir.ui.view">
+            <field name="name">partner.zero.sales.wizard.form</field>
+            <field name="model">partner.zero.sales.wizard</field>
+            <field name="arch" type="xml">
+                <form string="AISP With Zero Sales">
+                    <group>
+                        <group string="Report Details">
+                            <field name="start_date" required="1"/>
+                            <field name="end_date" required="1"/>
+                        </group>
+                        <group string="Geographical Filters">
+                            <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   domain="[('zone_id', 'in', zone_ids)]"/>
+                            <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Show Partners" type="object" name="action_show_zero_sales_partners"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+        <record id="action_zero_sales_report_wizard" model="ir.actions.act_window">
+            <field name="name">AISP Zero Sales</field>
+            <field name="res_model">partner.zero.sales.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="view_partner_zero_sales_wizard"/>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem id="menu_sales_report_wizard"
+                  name="AISP Zero Sales"
+                  parent="root_aisp_profile_menu"
+                  action="action_zero_sales_report_wizard"
+                  sequence="100"/>
+
+
+    </data>
+</odoo>

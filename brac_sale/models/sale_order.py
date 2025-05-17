@@ -15,6 +15,47 @@ class SaleOrder(models.Model):
     can_show_delivery_button = fields.Boolean(string='Can Show Delivery Button',
                                               compute='_compute_can_show_delivery_button', default=False)
 
+    brac_payment_method = fields.Selection(
+        [('none', 'None'),
+         ('ho', 'HO'),
+         ('bkash', 'Bkash'),
+         ('advance', 'Advance'),
+         ('multi', 'Multi')
+         ],
+        string="BRAC Payment Method",
+        default='none',
+        compute='_compute_brac_payment_method',
+        copy=False,
+        store=True,
+    )
+
+    @api.depends('invoice_ids.payment_state', 'invoice_ids.amount_residual', 'invoice_ids.state')
+    def _compute_brac_payment_method(self):
+        for rec in self:
+            if rec.invoice_ids:
+                invoices = rec.invoice_ids.filtered(lambda x: x.state == 'posted')
+                all_payments = []
+                for invoice in invoices:
+
+                    if invoice.invoice_payments_widget:
+                        invoice_payment_widget = invoice.invoice_payments_widget.get('content')
+                        if invoice_payment_widget:
+                            invoice_payments = [x.get('journal_name') for x in invoice_payment_widget]
+                            all_payments.extend(invoice_payments)
+
+                unique_payments = list(set(all_payments))
+                if len(unique_payments) == 0:
+                    rec.brac_payment_method = 'none'
+                elif len(unique_payments) > 1:
+                    rec.brac_payment_method = 'multi'
+                else:
+                    if unique_payments[0] == 'Current Accounts with Ho':
+                        rec.brac_payment_method = 'ho'
+                    elif unique_payments[0] == 'Bkash':
+                        rec.brac_payment_method = 'bkash'
+                    else:
+                        rec.brac_payment_method = 'advance'
+
     @api.depends('payment_type', 'payment_status', 'delivery_count')
     def _compute_can_show_delivery_button(self):
         for rec in self:
@@ -27,7 +68,6 @@ class SaleOrder(models.Model):
                 else:
                     if rec.payment_type == 'credit' and rec.delivery_count > 0 and rec.invoice_ids:
                         rec.can_show_delivery_button = True
-
 
     def _compute_has_date_edit_permission(self):
         for rec in self:

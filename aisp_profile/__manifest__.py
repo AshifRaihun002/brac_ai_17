@@ -33,7 +33,7 @@ Long description of module's purpose
         'views/inherit_report_view.xml',
         'views/inherit_sale_order_view.xml',
         'views/aisp_setting_view.xml',
-
+        'wizard/zero_sell_wizard.xml',
         # 'views/inherit_sale_setting.xml',
         'views/templates.xml',
         'data/aisp_mail_template.xml',
