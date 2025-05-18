@@ -1,4 +1,5 @@
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError
 
 
 class MaterialConsumption(models.Model):
@@ -39,6 +40,8 @@ class MaterialConsumption(models.Model):
 
     def button_consumption(self):
         inventory_location = self.adjustment_location_id
+        if not self.date:
+            raise UserError(_("Please select a date!"))
 
         for line in self.line_ids:
             consumption_qty = line.quantity
@@ -61,7 +64,7 @@ class MaterialConsumption(models.Model):
                     [('code', '=', 'internal'), ('warehouse_id', '=', self.location_id.warehouse_id.id)],
                     limit=1).id,
                 'origin': self.name,
-                'scheduled_date': fields.Date.context_today(self),
+                'scheduled_date': self.date,
             }
 
             picking = self.env['stock.picking'].sudo().create(picking_vals)
