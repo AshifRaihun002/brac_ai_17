@@ -1,0 +1,37 @@
+<odoo>
+    <record id="damage_report_wizard_view" model="ir.ui.view">
+        <field name="name">damage.report.wizard.view</field>
+        <field name="model">damage.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="NCP Report">
+                <sheet>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="ncp_type"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="download_excel_action" string="Download Report" type="object"
+                            class="btn-outline-success" icon="fa-file-excel-o"/>
+                    <button string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_damage_report_wizard" model="ir.actions.act_window">
+        <field name="name">NCP Report</field>
+        <field name="res_model">damage.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="damage_report_wizard_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_damage_report_wizard"
+              name="NCP Report"
+              action="brac_ncp.action_damage_report_wizard"
+              parent="stock.menu_warehouse_report"
+              sequence="120"/>
+</odoo>
