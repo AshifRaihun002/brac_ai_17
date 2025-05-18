@@ -19,3 +19,4 @@ brac_ncp.access_semen_adjustment_line_erp_manager,access_semen_adjustment_line_e
 brac_ncp.access_ncp_approval_history_erp_manager,access_ncp_approval_history_erp_manager,brac_ncp.model_ncp_approval_history,base.group_erp_manager,1,1,1,1
 
 
+brac_ncp.access_damage_report_wizard,access_damage_report_wizard,brac_ncp.model_damage_report_wizard,base.group_user,1,1,1,1
