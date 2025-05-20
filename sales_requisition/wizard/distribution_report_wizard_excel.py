@@ -30,6 +30,7 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
             {'align': 'center', 'valign': 'vcenter', 'border': 1, 'bg_color': 'cyan', 'text_wrap': True})
         bold_format = workbook.add_format({'bold': True, 'border': 1})
         number_format = workbook.add_format({'border': 1, 'align': 'right', 'bg_color': '#b5d9ef'})
+        roadmap_number_format = workbook.add_format({'border': 1, 'align': 'right', 'bg_color': '#85e3ff'})
 
         worksheet = workbook.add_worksheet("Roadmap Report")
 
@@ -55,9 +56,39 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
                 worksheet.set_row(row, 25)
             row += 1
 
+            roadmap_totals = {
+                'opening_stock': 0,
+                'received_from_lab': 0,
+                'receive_from_other_bull_station': 0,
+                'total_adjustment': 0,
+                'distribute_to_da': 0,
+                'distribute_to_other': 0,
+                'qc_check': 0,
+                'ncp': 0,
+                'closing_stock': 0,
+            }
+
             for breed, bulls in breeds.items():
                 group_count = 0
                 for bull, details in bulls.items():
+                    if str(bull).strip().lower() == "total":
+                        worksheet.write(row, 0, breed, number_format)
+                        worksheet.write(row, 1, bull, number_format)
+                        worksheet.write(row, 2, details.get('opening_stock', 0), number_format)
+                        worksheet.write(row, 3, details.get('received_from_lab', 0), number_format)
+                        worksheet.write(row, 4, details.get('receive_from_other_bull_station', 0), number_format)
+                        worksheet.write(row, 5, details.get('total_adjustment', 0), number_format)
+                        worksheet.write(row, 6, details.get('distribute_to_da', 0), number_format)
+                        worksheet.write(row, 7, details.get('distribute_to_other', 0), number_format)
+                        worksheet.write(row, 8, details.get('qc_check', 0), number_format)
+                        worksheet.write(row, 9, details.get('ncp', 0), number_format)
+                        worksheet.write(row, 10, details.get('closing_stock', 0), number_format)
+                        row += 1
+                        continue
+
+                    for key in roadmap_totals:
+                        roadmap_totals[key] += details.get(key, 0)
+
                     if group_count == 0:
                         worksheet.write(row, 0, breed, center_format)
                     else:
@@ -77,8 +108,19 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
                     worksheet.write(row, 10, details.get('closing_stock', 0), number_format)
                     row += 1
 
-        worksheet.set_column(0, 2, 20)
-        worksheet.set_column(3, 7, 18)
+            worksheet.write(row, 0, 'Roadmap Total', roadmap_number_format)
+            worksheet.write(row, 1, '', roadmap_number_format)
+            worksheet.write(row, 2, roadmap_totals['opening_stock'], roadmap_number_format)
+            worksheet.write(row, 3, roadmap_totals['received_from_lab'], roadmap_number_format)
+            worksheet.write(row, 4, roadmap_totals['receive_from_other_bull_station'], roadmap_number_format)
+            worksheet.write(row, 5, roadmap_totals['total_adjustment'], roadmap_number_format)
+            worksheet.write(row, 6, roadmap_totals['distribute_to_da'], roadmap_number_format)
+            worksheet.write(row, 7, roadmap_totals['distribute_to_other'], roadmap_number_format)
+            worksheet.write(row, 8, roadmap_totals['qc_check'], roadmap_number_format)
+            worksheet.write(row, 9, roadmap_totals['ncp'], roadmap_number_format)
+            worksheet.write(row, 10, roadmap_totals['closing_stock'], roadmap_number_format)
+            worksheet.set_row(row, 24)
+            row += 1
 
         worksheet.set_row(5, 25)
         for row_size_id in range(8, row + 1):
