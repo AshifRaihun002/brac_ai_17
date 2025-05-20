@@ -76,7 +76,7 @@
         </field>
     </record>
 
-<!--    <menuitem id="menu_jss_payment_root" name="Joint Saving Scheme" sequence="10"/>-->
-    <menuitem id="menu_jss_payment" name="JSS Payments" parent="aisp_profile.root_aisp_profile_menu"
+    <menuitem id="menu_jss_payment_root"  parent="aisp_profile.root_aisp_profile_menu" name="Joint Saving Scheme" sequence="10"/>
+    <menuitem id="menu_jss_payment" name="JSS Payments" parent="menu_jss_payment_root"
               action="action_jss_payment" sequence="20" groups="account.group_account_manager"/>
 </odoo>

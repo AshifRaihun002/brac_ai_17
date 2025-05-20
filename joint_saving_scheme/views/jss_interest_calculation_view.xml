@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+    <record id="view_brac_jss_interest_tree" model="ir.ui.view">
+        <field name="name">brac.jss.interest.tree</field>
+        <field name="model">brac.jss.interest</field>
+        <field name="arch" type="xml">
+            <tree string="JSS Interest">
+                <field name="name"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_brac_jss_interest_form" model="ir.ui.view">
+        <field name="name">brac.jss.interest.form</field>
+        <field name="model">brac.jss.interest</field>
+        <field name="arch" type="xml">
+            <form string="JSS Interest">
+                <header>
+                    <field name="status" widget="statusbar"/>
+                    <button name="calculate_jss_interest" string="Calculate Interest" type="object"
+                            class="btn-success"/>
+                    <button name="action_confirm" string="Confirm Interest" type="object"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_interest_lines"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-refresh">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">All Lines</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="region_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('zone_id', 'in', zone_ids)]"/>
+                        <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}" domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
+                    </group>
+                    <notebook>
+                        <page string="Interest Lines">
+                            <field name="jss_interest_lines">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="aisp_id"/>
+                                    <field name="opening_balance"/>
+                                    <field name="closing_balance"/>
+                                    <field name="cumulative_jss_contribution_brac"/>
+                                    <field name="cumulative_jss_contribution_aisp"/>
+                                    <field name="jss_interest"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_brac_jss_interest_line_tree" model="ir.ui.view">
+        <field name="name">brac.jss.interest.line.tree</field>
+        <field name="model">brac.jss.interest.line</field>
+        <field name="arch" type="xml">
+            <tree string="JSS Interest Line">
+                <field name="date"/>
+                <field name="aisp_id"/>
+                <field name="brac_aisp_id"/>
+                <field name="opening_balance"/>
+                <field name="closing_balance"/>
+                <field name="cumulative_jss_contribution_brac"/>
+                <field name="cumulative_jss_contribution_aisp"/>
+                <field name="jss_interest"/>
+                <field name="jss_interest_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_brac_jss_interest_line_form" model="ir.ui.view">
+        <field name="name">brac.jss.interest.line.form</field>
+        <field name="model">brac.jss.interest.line</field>
+        <field name="arch" type="xml">
+            <form string="JSS Interest Line">
+                <sheet>
+                    <group>
+                        <field name="jss_interest_id"/>
+                        <field name="date"/>
+                        <field name="aisp_id"/>
+                        <field name="opening_balance"/>
+                        <field name="closing_balance"/>
+                        <field name="cumulative_jss_contribution_brac"/>
+                        <field name="cumulative_jss_contribution_aisp"/>
+                        <field name="jss_interest"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_brac_jss_interest" model="ir.actions.act_window">
+        <field name="name">JSS Interest</field>
+        <field name="res_model">brac.jss.interest</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create JSS Interest records.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_brac_jss_interest_line" model="ir.actions.act_window">
+        <field name="name">JSS Interest Lines</field>
+        <field name="res_model">brac.jss.interest.line</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menus -->
+<!--    <menuitem id="menu_brac_jss_interest_root" name="JSS Interest" parent="menu_jss_payment_root" sequence="10"/>-->
+    <menuitem id="menu_brac_jss_interest" name="JSS Interest" parent="menu_jss_payment_root" action="action_brac_jss_interest" sequence="10"/>
+<!--    <menuitem id="menu_brac_jss_interest_line" name="JSS Interest Lines" parent="menu_brac_jss_interest_root" action="action_brac_jss_interest_line" sequence="20"/>-->
+</odoo>

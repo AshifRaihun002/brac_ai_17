@@ -1,6 +1,4 @@
 # -*- coding: utf-8 -*-
-
-
 {
     'name': "joint_saving_scheme",
 
@@ -30,8 +28,10 @@ Joint saving scheme management
         'wizard/send_back_view.xml',
         'views/templates.xml',
         'views/jss_view.xml',
-        'views/inherit_aisp_view.xml',
         'views/view_jss_payment.xml',
+        'views/jss_rule_view.xml',
+        'views/jss_interest_calculation_view.xml',
+        'views/inherit_aisp_view.xml',
         'views/inherit_sale_order.xml',
         'views/inherit_product.xml',
         'views/inherit_account_move.xml',

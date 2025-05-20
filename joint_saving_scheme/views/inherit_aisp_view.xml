@@ -8,13 +8,25 @@
             <data>
                 <xpath expr="//sheet/notebook/page[@name='internal_notes']" position="after">
                     <page string="Joint Saving Scheme" invisible="is_aisp != True">
+                        <header>
+                            <button name="calculate_opening_balance_interest" string="Compute Interest" type="object"
+                                    class="btn-success" />
+                        </header>
                         <group>
                             <field name="has_edit_permission" invisible="1"/>
                             <field name="eligible_for_jss" readonly="not has_edit_permission"/>
                             <field name="opening_jss_amount" readonly="not has_edit_permission"/>
+                            <field name="opening_calculated_jss_amount" readonly="not has_edit_permission"/>
+                            <field name="last_interest_calculated_at" readonly="not has_edit_permission"/>
                             <field name="jss_interest" readonly="not has_edit_permission"/>
+                            <field name="jss_interest_calculated" readonly="not has_edit_permission"/>
+                            <field name="total_jss_by_aisp" readonly="not has_edit_permission"/>
+                            <field name="cumulative_jss_by_aisp" readonly="not has_edit_permission"/>
+                            <field name="total_jss_by_brac" readonly="not has_edit_permission"/>
+                            <field name="cumulative_jss_by_brac" readonly="not has_edit_permission"/>
                             <field name="jss_start_date" readonly="not has_edit_permission"/>
                             <field name="total_jss_amount" readonly="1"/>
+                            <field name="total_jss_interest_amount" readonly="1"/>
                             <field name="grand_total_jss" readonly="1"/>
                         </group>
                     </page>

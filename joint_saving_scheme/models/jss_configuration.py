@@ -41,6 +41,20 @@ class JSSEligibleProduct(models.Model):
 #     brac_contributed_jss = fields.Integer(string='JSS amount contributed by BRAC')
 #
 
+class RetirementJSSRule(models.Model):
+    _name = 'brac.jss.retirement.rule'
+
+    rule_name = fields.Char(string="Rule Name")
+    retirement_jss_line_ids = fields.One2many('brac.jss.retirement.rule.line', 'retirement_jss_id', string='Rule Lines')
+
+
+class RetirementJssRuleLine(models.Model):
+    _name = 'brac.jss.retirement.rule.line'
+    served_years = fields.Float(string='Served Years')
+    brac_contribution_percentage = fields.Float(string='BRAC Contribution Percentage (%)')
+    retirement_jss_id = fields.Many2one('brac.jss.retirement.rule', string='Rule')
+
+
 class JSSConfiguration(models.TransientModel):
     _inherit = 'res.config.settings'
 
@@ -75,3 +89,9 @@ class JSSConfiguration(models.TransientModel):
                                           domain=[('account_type', 'in', ('liability_current', 'liability_payable'))],
                                           config_parameter='joint_saving_scheme.jss_payable_account',
                                           help='Payable account for JSS Management', )
+
+    jss_interest_percentage = fields.Integer(string='JSS Interest Percentage (%)',
+                                             config_parameter='joint_saving_scheme.jss_interest_percentage')
+    jss_retirement_rule_id = fields.Many2one('brac.jss.retirement.rule',
+                                             config_parameter='joint_saving_scheme.jss_retirement_rule_id',
+                                             string='Retirement Rule')

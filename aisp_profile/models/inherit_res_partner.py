@@ -165,6 +165,7 @@ class AISP(models.Model):
     total_sales = fields.Float(string='Total Sales', copy=False)
     first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', store=True, copy=False)
     last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', store=True, copy=False)
+    retirement_date = fields.Date(string='Retirement Date', copy=False)
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
         ('due_to_inactivity', 'Due to Inactivity'),

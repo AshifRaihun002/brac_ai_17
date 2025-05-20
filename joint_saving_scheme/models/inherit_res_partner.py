@@ -1,4 +1,7 @@
+import datetime
+
 from odoo import models, fields, api, _
+from odoo.exceptions import UserError, ValidationError
 from datetime import timedelta
 
 
@@ -7,10 +10,19 @@ class JSSInheritAISP(models.Model):
 
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', default=False, tracking=True)
     opening_jss_amount = fields.Float(string='Opening JSS Amount', tracking=True)
-    jss_interest = fields.Float(string='JSS Interest Amount', tracking=True)
+    opening_calculated_jss_amount = fields.Float(string='Opening Calculated JSS Amount',
+                                                 tracking=True)
+    jss_interest = fields.Float(string='Opening JSS Interest Amount', tracking=True)
+    last_interest_calculated_at = fields.Datetime(string='Last Opening Balance Calculated at',
+                                                  default=datetime.datetime(2024, 12, 1, 0, 0, 0), tracking=True)
+    jss_interest_calculated = fields.Float(string='JSS Interest Amount',
+                                           store=True, tracking=True)
     total_jss_by_aisp = fields.Float(string='Total JSS by AISP', compute='_compute_total_jss_amount', store=True)
+    cumulative_jss_by_aisp = fields.Float(string='Cumulative JSS by AISP')
     total_jss_by_brac = fields.Float(string='Total JSS by BRAC', compute='_compute_total_jss_amount', store=True)
+    cumulative_jss_by_brac = fields.Float(string='Cumulative JSS by BRAC')
     total_jss_amount = fields.Float(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
+    total_jss_interest_amount = fields.Float(string='Total JSS Interest Amount')
     jss_start_date = fields.Date(string='JSS Start Date')
     grand_total_jss = fields.Float(string='JSS Grand Total', compute='_compute_total_jss_amount', store=True)
     has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group(
@@ -20,12 +32,46 @@ class JSSInheritAISP(models.Model):
         for rec in self:
             rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
 
+    @api.depends('opening_calculated_jss_amount')
+    def _jss_interest_calculated(self):
+        for rec in self:
+            jss_interest_percentage = self.env['ir.config_parameter'].sudo().get_param(
+                'joint_saving_scheme.jss_interest_percentage')
+            if rec.opening_calculated_jss_amount:
+                rec.jss_interest_calculated = rec.opening_calculated_jss_amount * int(
+                    jss_interest_percentage) / 100 if jss_interest_percentage else 0
+            else:
+                rec.jss_interest_calculated = rec.opening_jss_amount * int(
+                    jss_interest_percentage) / 100 if jss_interest_percentage else 0
+
+    @api.depends('jss_interest', 'jss_interest_calculated')
+    def _compute_total_jss_interest_amount(self):
+        for rec in self:
+            rec.total_jss_interest_amount = rec.jss_interest + rec.jss_interest_calculated
+
+    def calculate_opening_balance_interest(self):
+        for rec in self:
+            jss_interest_percentage = self.env['ir.config_parameter'].sudo().get_param(
+                'joint_saving_scheme.jss_interest_percentage')
+            if not jss_interest_percentage:
+                raise UserError(_("Please set brac contributed jss interest amount before calculation"))
+            sale_order_objs = self.env['sale.order'].sudo()
+            orders_before_last_interest = sale_order_objs.search([('partner_id', '=', rec.id), ('state', '=', 'sale')])
+            if not rec.opening_calculated_jss_amount:
+                rec.opening_calculated_jss_amount = rec.opening_jss_amount+rec.cumulative_jss_by_aisp + rec.cumulative_jss_by_brac + rec.total_jss_interest_amount
+            else:
+
+                rec.opening_calculated_jss_amount = rec.cumulative_jss_by_aisp + rec.cumulative_jss_by_brac + rec.total_jss_interest_amount
+            rec.jss_interest = rec.total_jss_interest_amount
+            rec.last_interest_calculated_at = fields.datetime.now()
+
     def _compute_eligible_for_jss(self):
         for rec in self:
             # rec.eligible_for_jss = False
             rec.total_jss_by_aisp = 0
             rec.total_jss_by_brac = 0
-            if not rec.is_aisp:
+            if not rec.is_aisp or rec.aisp_status != 'active':
+                rec.eligible_for_jss = False
                 continue
             sale_order = self.env['sale.order'].sudo()
             eligible_years = self.env['ir.config_parameter'].sudo().get_param(
@@ -45,6 +91,7 @@ class JSSInheritAISP(models.Model):
                 rec.eligible_for_jss = True
 
     def _calculate_total_years(self):
+        self.ensure_one()
         if self.date_of_joining:
             join_date = fields.Date.from_string(self.date_of_joining)
             current_date = fields.Date.today()
@@ -54,14 +101,22 @@ class JSSInheritAISP(models.Model):
         return 0
 
     @api.depends('opening_jss_amount', 'sale_order_ids.state', 'sale_order_ids.brac_contribution_jss',
-                 'sale_order_ids.aisp_contribution_jss', 'jss_interest')
+                 'sale_order_ids.aisp_contribution_jss', 'jss_interest', 'last_interest_calculated_at')
     def _compute_total_jss_amount(self):
         sale_order = self.env['sale.order'].sudo()
         for record in self:
             sale_orders = sale_order.search([('partner_id', '=', record.id), ('state', '=', 'sale')])
+            # cumulative_sale_orders = sale_order.search(
+            #     [('partner_id', '=', record.id), ('date_order', '>=', record.last_interest_calculated_at),
+            #      ('date_order', '<=', fields.datetime.now()),
+            #      ('state', '=', 'sale')])
             total_brac_contribution = sum(sale_orders.mapped('brac_contribution_jss'))
             total_aisp_contribution = sum(sale_orders.mapped('aisp_contribution_jss'))
+            # cumulative_brac_contribution = sum(cumulative_sale_orders.mapped('brac_contribution_jss'))
+            # cumulative_aisp_contribution = sum(cumulative_sale_orders.mapped('aisp_contribution_jss'))
+            # record.cumulative_jss_by_aisp = cumulative_aisp_contribution
+            # record.cumulative_jss_by_brac = cumulative_brac_contribution
             record.total_jss_by_aisp = total_aisp_contribution
             record.total_jss_by_brac = total_brac_contribution
             record.total_jss_amount = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
-            record.grand_total_jss = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount + record.jss_interest
+            record.grand_total_jss = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount + record.total_jss_interest_amount

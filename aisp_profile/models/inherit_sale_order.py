@@ -8,7 +8,7 @@ from odoo.tools import float_compare
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
-    aisp_id = fields.Char(string='AISP ID', related='partner_id.aisp_id')
+    aisp_id = fields.Char(string='AISP ID', related='partner_id.aisp_id', store=True)
     has_edit_permission = fields.Boolean(string='Has edit permission', compute='_has_edit_permission')
 
     @api.depends('user_id', 'company_id', 'asc_id', 'partner_id')
