@@ -132,6 +132,7 @@ class AISP(models.Model):
         ('inactive', 'Inactive'),
         ('drop_out', 'Drop Out'),
         ('terminated', 'Terminated'),
+        ('retired', 'Retired'),
     ], string='Status', default='selection', tracking=True, copy=False)
     aisp_dls_id = fields.Char(string='AISP DLS ID', copy=False)
     date_of_joining = fields.Date(string='Date of Joining', copy=False, tracking=True)
@@ -162,16 +163,23 @@ class AISP(models.Model):
     is_customer = fields.Boolean(string='Is Customer', default=False, copy=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False, copy=False)
     total_sales = fields.Float(string='Total Sales', copy=False)
-    first_sale_date = fields.Date(string='First Sale Date', copy=False)
-    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', copy=False)
+    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', store=True, copy=False)
+    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', store=True, copy=False)
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
-        ('death', 'Due to Death'),
         ('due_to_inactivity', 'Due to Inactivity'),
         ('due_to_discontinuation', 'Due to Discontinuation'),
         ('due_to_disagreement', 'Due to Disagreement'),
         ('due_to_termination', 'Due to Termination'),
     ], copy=False)
+    retirement_reason = fields.Selection(string='Retirement Reason', selection=[('death', 'Due to Death'),
+                                                                                ('retirement',
+                                                                                 'Completion of service'),
+                                                                                ('force_retirement',
+                                                                                 'Early Retirement'),
+                                                                                ('due_to_accident', 'Accident'), ],
+                                         copy=False)
+    retirement_form = fields.Binary(string='Retirement Form Attachment')
     discontinuation_note = fields.Text(string='Discontinuation Note', copy=False)
 
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
@@ -412,7 +420,7 @@ class AISP(models.Model):
         }
 
     def action_inactive_aisp(self):
-        for rec in self.env['res.partner'].search([('is_aisp', '=', True), ('aisp_status', '=', 'active')]):
+        for rec in self:
             if rec.is_aisp:
                 sale_order_obj = self.env['sale.order'].sudo()
                 buffer_days = self.env['ir.config_parameter'].sudo().get_param(
@@ -426,30 +434,34 @@ class AISP(models.Model):
                     )
                     if not rec.is_inactive_mail_sent and last_sale_order and (
                             fields.date.today() - last_sale_order.date_order.date()).days >= int(buffer_days) - 7:
-                        rec.send_inactivation_email()
+                        # rec.send_inactivation_email()
                         rec.is_inactive_mail_sent = True
                     if last_sale_order and (fields.date.today() - last_sale_order.date_order.date()).days >= int(
                             buffer_days):
                         rec.aisp_status = 'inactive'
                         rec.date_of_discontinuation = fields.Date.today()
+                        break
 
+    @api.depends('sale_order_ids', 'sale_order_ids.invoice_status','sale_order_ids.invoice_ids.payment_state')
     def _compute_sale_date(self):
         sale_order_obj = self.env['sale.order'].sudo()
 
         for record in self:
             # Get the first sale date
             if not record.is_aisp or not record.is_customer:
-                # record.first_sale_date = False
+                record.first_sale_date = False
                 record.last_sale_date = False
-                # record.date_of_joining = False
+                if not record.date_of_joining:
+                    record.date_of_joining = False
             first_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ['sale', 'sent'])],
                 # Replace 'partner_id' with the appropriate field
                 order='date_order asc',
                 limit=1
             )
-            # record.first_sale_date = first_sale_order.date_order.date() if first_sale_order else False
-            # record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
+            record.first_sale_date = first_sale_order.date_order.date() if first_sale_order else False
+            if not record.date_of_joining:
+                record.date_of_joining = first_sale_order.date_order.date() if first_sale_order else False
             # Get the last sale date
             last_sale_order = sale_order_obj.search(
                 [('partner_id', '=', record.id), ('state', 'in', ('sale', 'done'))],
@@ -458,6 +470,7 @@ class AISP(models.Model):
                 limit=1
             )
             record.last_sale_date = last_sale_order.date_order if last_sale_order else False
+            record.action_inactive_aisp()
 
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')

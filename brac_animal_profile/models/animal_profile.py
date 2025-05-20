@@ -298,6 +298,15 @@ class AnimalProfile(models.Model):
     in_dry_stage = fields.Boolean(string="In Dry Stage", tracking=True)
     in_lactating_stage = fields.Boolean(string="In Lactating Stage", tracking=True)
     embryo_transfer_id = fields.Many2one('embryo.transfer', string="Embryo Transfer")
+    asset_id = fields.Many2one('account.asset', string="Asset")
+    book_value = fields.Float(string="Book Value")
+
+    @api.onchange('asset_id')
+    def onchange_asset_id(self):
+        if self.asset_id:
+            self.book_value = self.asset_id.book_value
+        else:
+            self.book_value = 0
 
     def _compute_et_count(self):
         for record in self:

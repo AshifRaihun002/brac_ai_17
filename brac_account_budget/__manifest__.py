@@ -15,16 +15,18 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.9',
+    'version': '17.0.0.10',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'account_budget', 'report_xlsx' , 'portal'],
+    'depends': ['base', 'account_budget', 'report_xlsx', 'portal', 'brac_animal_profile'],
 
     # always loaded
     'data': [
         'security/ir.model.access.csv',
         'views/budget_account_head.xml',
         'views/budget_line.xml',
+        'views/capex_budget.xml',
+        'wizard/send_back_view.xml',
 
         'views/budget_menu.xml',
     ],

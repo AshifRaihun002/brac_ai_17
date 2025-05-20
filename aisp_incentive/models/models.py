@@ -137,10 +137,10 @@ class AISPIncentiveLine(models.Model):
             exiting_to_amount = 0
             for slab in incentive_rule.incentive_slab_ids:
                 exiting_to_amount = slab.to_amount
-                if slab.from_amount <= rec.sales_quantity <= slab.to_amount:
+                if slab.from_amount <= rec.average_sales_qty <= slab.to_amount:
                     rec.incentive_amount = slab.incentive_amount * rec.sales_quantity
                     break
-            if exiting_to_amount < rec.sales_quantity:
+            if exiting_to_amount < rec.average_sales_qty:
                 rec.incentive_amount = incentive_rule.incentive_slab_ids.sorted(key=lambda x: x.to_amount)[
                                            -1].incentive_amount * rec.sales_quantity
             if rec.incentive_amount == 0:

@@ -58,8 +58,10 @@
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='title']" position="attributes">
                     <attribute name="invisible">1</attribute>
                 </xpath>
-                <xpath expr="//sheet/div[@class='oe_title mb24']/div[@class='o_row']/field[@name='parent_id']" position="attributes">
-                    <attribute name="invisible">not company_name or company_name == '' or is_company or is_aisp</attribute>
+                <xpath expr="//sheet/div[@class='oe_title mb24']/div[@class='o_row']/field[@name='parent_id']"
+                       position="attributes">
+                    <attribute name="invisible">not company_name or company_name == '' or is_company or is_aisp
+                    </attribute>
                 </xpath>
                 <xpath expr="//sheet/group[1]/group[2]/field[@name='category_id']" position="attributes">
                     <attribute name="invisible">1</attribute>
@@ -82,74 +84,117 @@
 
                                 <field name="can_edit_aisp" invisible="1"/>
                                 <field name="is_admin" invisible="1"/>
-                                <field name="aisp_id" readonly="not can_edit_aisp" invisible="is_aisp != True"/>
+                                <field name="aisp_id" readonly="not is_admin" invisible="is_aisp != True"/>
                                 <field name="aisp_status" invisible="1"/>
                                 <!--                                <field name="division_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="district_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="thana_id" invisible="is_aisp != True"/>-->
                                 <!--                                <field name="union_id" invisible="is_aisp != True"/>-->
-                                <field name="date_of_birth" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
+                                <field name="date_of_birth" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
-                                <field name="father_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
+                                <field name="father_name" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
-                                <field name="mother_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
+                                <field name="mother_name" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="blood_group" invisible="is_aisp != True"
-                                       readonly="not can_edit_aisp"/>
+                                       readonly="not can_edit_aisp" required="is_aisp == True and not is_admin"/>
                                 <field name="age" invisible="is_aisp != True"
                                        readonly="1"/>
                                 <field name="nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp" required="is_aisp == True and not is_admin"/>
-                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp" required="is_aisp == True and not is_admin"
+                                <field name="nid_attachment" invisible="is_aisp != True" readonly="not can_edit_aisp"
+                                       required="is_aisp == True and not is_admin"
                                        widget='image' class="oe_avatar m-0" options='{"zoom": true}'/>
-                                <field name="nominee_name" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
+                                <field name="nominee_name" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee_relation" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
+                                <field name="nominee_relation" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_nid" invisible="is_aisp != True"
                                        readonly="not can_edit_aisp" required="is_aisp == True and not is_admin"/>
                                 <field name="nominee_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+                                <field name="nominee_nid_attachment" invisible="is_aisp != True" widget='image'
+                                       class="oe_avatar m-0" options='{"zoom": true }'
                                        readonly="not can_edit_aisp"/>
                                 <field name="nominee_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
-                                       invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee1_name" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee1_relation" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+                                       invisible="is_aisp != True" required="is_aisp == True and not is_admin"
                                        readonly="not can_edit_aisp"/>
-                                <field name="nominee1_pic" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+
+
+                                <field name="nominee1_name" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_relation" invisible="is_aisp != True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee1_nid" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="nominee1_nid_attachment" invisible="is_aisp != True" widget='image'
+                                       class="oe_avatar m-0" options='{"zoom": true }'
+                                       readonly="not can_edit_aisp"/>
+                                <field name="nominee1_pic" widget='image' class="oe_avatar m-0"
+                                       options='{"zoom": true }'
                                        invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="nominee1_share" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                             </group>
                             <group>
                                 <field name="aisp_status" invisible="1"/>
-                                <field name="education" invisible="is_aisp != True" required="is_aisp == True and not is_admin"/> <!-- need to make it required-->
-                                <field name="education_certificate" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
-                                        widget='image' class="oe_avatar m-0" options='{"zoom": true }'/> <!-- need to make it required-->
-                                <field name="application_file" invisible="is_aisp != True" required="is_aisp == True and not is_admin"
+                                <field name="education" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"/> <!-- need to make it required-->
+                                <field name="education_certificate" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"
+                                       widget='image' class="oe_avatar m-0"
+                                       options='{"zoom": true }'/> <!-- need to make it required-->
+                                <field name="application_file" invisible="is_aisp != True"
+                                       required="is_aisp == True and not is_admin"
                                        widget='image' class="oe_avatar m-0" options='{"zoom": true }'/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
                                 <field name="date_of_joining" invisible="is_aisp != True"/>
-                                <field name="date_of_discontinuation" invisible="is_aisp != True"/>
-                                <field name="discontinuation_reason" invisible="is_aisp != True"/>
-                                <field name="discontinuation_note" invisible="is_aisp != True"/>
+                                <field name="last_sale_date" invisible="is_aisp != True"/>
 
                                 <field name="date_of_closing_aie" invisible="is_aisp != True"/>
                                 <field name="training_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
+                                required="aisp_status=='training'"/>
+                                <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
+                                required="aisp_status=='training'"/>
+                                <field name="training_certificate" invisible="is_aisp != True or aisp_status == 'selection'" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+                                required="aisp_status=='training' and not is_admin"/>
+                                <field name="training_institution" invisible="is_aisp != True or aisp_status == 'selection'"
+                                required="aisp_status=='training'"/>
+                                <field name="training_duration" invisible="is_aisp != True or aisp_status == 'selection' or not is_admin"/>
+                                <field name="internship_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
+                                required="aisp_status=='training'"/>
+                                <field name="internship_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
+                                required="aisp_status=='training' "/>
+                                <field name="internship_duration" invisible="aisp_status != 'training' or not is_admin"/>
+                                <field name="date_of_discontinuation" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
+                                <field name="discontinuation_reason" invisible="is_aisp != True or aisp_status=='retired'" readonly="not can_edit_aisp"/>
+                                <field name="discontinuation_note" invisible="is_aisp != True or aisp_status=='retired'" readonly="not can_edit_aisp"/>
+                                <field name="retirement_reason" invisible="is_aisp != True or aisp_status!='retired'" readonly="not can_edit_aisp"/>
+                                <field name="retirement_form" invisible="is_aisp != True or aisp_status!='retired'"  widget='image' class="oe_avatar m-0" options='{"zoom": true }' readonly="not can_edit_aisp"/>
+
+                                <field name="training_date_from"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
                                 <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="training_certificate" invisible="is_aisp != True or aisp_status == 'selection'" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+                                <field name="training_certificate"
+                                       invisible="is_aisp != True or aisp_status == 'selection'" widget='image'
+                                       class="oe_avatar m-0" options='{"zoom": true }'
                                        required="aisp_status=='training' and not is_admin"/>
-                                <field name="training_institution" invisible="is_aisp != True or aisp_status == 'selection'"
+                                <field name="training_institution"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="training_duration" invisible="is_aisp != True or aisp_status == 'selection' or not is_admin"/>
-                                <field name="internship_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
+                                <field name="training_duration"
+                                       invisible="is_aisp != True or aisp_status == 'selection' or not is_admin"/>
+                                <field name="internship_date_from"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training'"/>
-                                <field name="internship_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
+                                <field name="internship_date_to"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
                                        required="aisp_status=='training' "/>
-                                <field name="internship_duration" invisible="aisp_status != 'training' or not is_admin"/>
+                                <field name="internship_duration"
+                                       invisible="aisp_status != 'training' or not is_admin"/>
                             </group>
                         </group>
                     </page>
@@ -195,6 +240,10 @@
                 <field name="name" position="after">
                     <field name="aisp_id"/>
                 </field>
+                <xpath expr="//filter[@name='type_company']" position="after">
+                    <separator/>
+                    <filter string="Last Order Date" name="last_sale_date" date="last_sale_date"/>
+                </xpath>
             </field>
         </record>
 

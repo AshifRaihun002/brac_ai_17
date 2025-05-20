@@ -64,13 +64,6 @@
         <field name="context">{'default_budget_type': 'budget_profitloss'}</field>
     </record>
 
-    <record id="action_capex_budget" model="ir.actions.act_window">
-        <field name="name">CAPEX Budget</field>
-        <field name="res_model">crossovered.budget</field>
-        <field name="view_mode">tree,form</field>
-        <field name="domain">[('budget_type', '=', 'budget_capex')]</field>
-        <field name="context">{'default_budget_type': 'budget_capex'}</field>
-    </record>
 
     <record id="action_opex_budget" model="ir.actions.act_window">
         <field name="name">Opex Budget</field>

@@ -248,13 +248,14 @@ class EvaporationLossReportWizard(models.TransientModel):
             ev_sudo = self.env["evaporation.loss"].sudo()
             dist_sudo = self.env["transfer.distribution"].sudo()
             consumption_sudo = self.env["material.consumption"].sudo()
-            to_asc_ln2 = self.env["stock.move.line"].search(
+            to_asc_ln2 = self.env["transfer.distribution.line"].sudo().search(
                 [
                     ("product_id.is_ln2_product", "=", True),
-                    ("state", "=", "done"),
-                    ("date", ">=", self.from_date),
-                    ("date", "<=", self.to_date),
-                    ("location_dest_id.warehouse_id", "=", asc_id.warehouse_id.id),
+                    ("transfer_id.transfer_date", ">=", self.from_date),
+                    ("transfer_id.transfer_date", "<=", self.to_date),
+                    ("transfer_id.asc_id", "=", asc_id.id),
+                    ("transfer_id.ln2_distribution_type", "=", "to_asc"),
+                    ("transfer_id.state", "=", "confirm"),
                 ]
             )
             from_asc_delivery = self.env["stock.move.line"].search(
@@ -268,7 +269,7 @@ class EvaporationLossReportWizard(models.TransientModel):
                 ]
             )
             delivery_qty = sum(from_asc_delivery.mapped('quantity'))
-            received_ln2 = sum(to_asc_ln2.mapped('quantity'))
+            received_ln2 = sum(to_asc_ln2.mapped('received_quantity'))
             result[asc_id.name] = {
                 "opening_stock": warehouse_opening_stock,
                 "total_received": received_ln2,

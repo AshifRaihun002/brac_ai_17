@@ -75,9 +75,11 @@ class VieEvaporationLossWizard(models.TransientModel):
              ('location_id', '=', self.location_id.id), ('is_evaporation_loss_done', '=', True)])
 
         evaporation_loss_qty = sum(evaporation_loss.mapped('evaporation_loss'))
+        evp_loss_percentage = sum(evaporation_loss.mapped('evaporation_loss_percentage'))
+        length = len(evaporation_loss)
 
         try:
-            evaporation_loss_percentage = (evaporation_loss_qty * 100) / (opening_qty + received_qty)
+            evaporation_loss_percentage = evp_loss_percentage / length
         except ZeroDivisionError:
             evaporation_loss_percentage = 0
 
