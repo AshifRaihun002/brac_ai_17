@@ -28,6 +28,20 @@ class JSSInheritAISP(models.Model):
     has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group(
         'joint_saving_scheme.group_edit_jss'), compute='_compute_has_edit_permission')
 
+    brac_jss_calculated_line_ids = fields.One2many('brac.jss.interest.line', 'aisp_id',
+                                                   string='BRAC JSS Calculated Line')
+
+    def action_view_interest_lines(self):
+        self.ensure_one()
+        return {
+            'name': 'JSS Interest Lines',
+            'type': 'ir.actions.act_window',
+            'view_mode': 'tree,form',
+            'res_model': 'brac.jss.interest.line',
+            'domain': [('aisp_id', '=', self.id), ('is_calculated', '=', True),
+                       ('jss_interest_id.status', '=', 'confirmed')],
+        }
+
     def _compute_has_edit_permission(self):
         for rec in self:
             rec.has_edit_permission = self.env.user.has_group('joint_saving_scheme.group_edit_jss')
@@ -49,21 +63,21 @@ class JSSInheritAISP(models.Model):
         for rec in self:
             rec.total_jss_interest_amount = rec.jss_interest + rec.jss_interest_calculated
 
-    def calculate_opening_balance_interest(self):
-        for rec in self:
-            jss_interest_percentage = self.env['ir.config_parameter'].sudo().get_param(
-                'joint_saving_scheme.jss_interest_percentage')
-            if not jss_interest_percentage:
-                raise UserError(_("Please set brac contributed jss interest amount before calculation"))
-            sale_order_objs = self.env['sale.order'].sudo()
-            orders_before_last_interest = sale_order_objs.search([('partner_id', '=', rec.id), ('state', '=', 'sale')])
-            if not rec.opening_calculated_jss_amount:
-                rec.opening_calculated_jss_amount = rec.opening_jss_amount+rec.cumulative_jss_by_aisp + rec.cumulative_jss_by_brac + rec.total_jss_interest_amount
-            else:
-
-                rec.opening_calculated_jss_amount = rec.cumulative_jss_by_aisp + rec.cumulative_jss_by_brac + rec.total_jss_interest_amount
-            rec.jss_interest = rec.total_jss_interest_amount
-            rec.last_interest_calculated_at = fields.datetime.now()
+    # def calculate_opening_balance_interest(self):
+    #     for rec in self:
+    #         jss_interest_percentage = self.env['ir.config_parameter'].sudo().get_param(
+    #             'joint_saving_scheme.jss_interest_percentage')
+    #         if not jss_interest_percentage:
+    #             raise UserError(_("Please set brac contributed jss interest amount before calculation"))
+    #         sale_order_objs = self.env['sale.order'].sudo()
+    #         orders_before_last_interest = sale_order_objs.search([('partner_id', '=', rec.id), ('state', '=', 'sale')])
+    #         if not rec.opening_calculated_jss_amount:
+    #             rec.opening_calculated_jss_amount = rec.opening_jss_amount+rec.cumulative_jss_by_aisp + rec.cumulative_jss_by_brac + rec.total_jss_interest_amount
+    #         else:
+    #
+    #             rec.opening_calculated_jss_amount = rec.cumulative_jss_by_aisp + rec.cumulative_jss_by_brac + rec.total_jss_interest_amount
+    #         rec.jss_interest = rec.total_jss_interest_amount
+    #         rec.last_interest_calculated_at = fields.datetime.now()
 
     def _compute_eligible_for_jss(self):
         for rec in self:
@@ -118,5 +132,7 @@ class JSSInheritAISP(models.Model):
             # record.cumulative_jss_by_brac = cumulative_brac_contribution
             record.total_jss_by_aisp = total_aisp_contribution
             record.total_jss_by_brac = total_brac_contribution
-            record.total_jss_amount = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
-            record.grand_total_jss = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount + record.total_jss_interest_amount
+            total_jss_amount = (
+                    total_brac_contribution + total_aisp_contribution + record.opening_calculated_jss_amount) if record.opening_calculated_jss_amount else total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
+            record.total_jss_interest_amount = total_jss_amount
+            record.grand_total_jss = total_jss_amount + record.jss_interest_calculated if record.jss_interest_calculated else total_jss_amount + record.jss_interest
