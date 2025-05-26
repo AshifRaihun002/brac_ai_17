@@ -22,29 +22,38 @@
                                 </div>
                             </header>
                             <sheet>
-                                <group>
-                                    <group string="JSS Details" >
 
-                                        <field name="has_edit_permission" invisible="1"/>
-                                        <field name="eligible_for_jss" readonly="not has_edit_permission"/>
-                                        <field name="opening_jss_amount" readonly="not has_edit_permission"/>
-                                        <field name="jss_interest" readonly="not has_edit_permission"/>
-                                        <field name="total_jss_by_aisp" readonly="not has_edit_permission"/>
-                                        <field name="total_jss_by_brac" readonly="not has_edit_permission"/>
-                                        <field name="total_jss_amount" readonly="1"/>
-                                        <field name="total_jss_interest_amount" readonly="1"/>
-                                        <field name="grand_total_jss" readonly="1"/>
-                                    </group>
-                                    <group string="JSS Interest Calculation">
-                                        <field name="opening_calculated_jss_amount" readonly="not has_edit_permission"/>
-                                        <field name="last_interest_calculated_at" readonly="not has_edit_permission"/>
-                                        <field name="jss_interest_calculated" readonly="not has_edit_permission"/>
-                                        <field name="cumulative_jss_by_aisp" readonly="not has_edit_permission"/>
-                                        <field name="cumulative_jss_by_brac" readonly="not has_edit_permission"/>
-                                        <field name="jss_start_date" readonly="not has_edit_permission"/>
-                                    </group>
-
+                                <group string="JSS Details">
+                                    <field name="has_edit_permission" invisible="1"/>
+                                    <field name="eligible_for_jss" readonly="not has_edit_permission"/>
+                                    <field name="jss_start_date" readonly="not has_edit_permission"/>
+                                    <field name="opening_jss_amount" readonly="not has_edit_permission"/>
+                                    <field name="jss_interest" readonly="not has_edit_permission"/>
+                                    <field name="total_jss_by_aisp" readonly="not has_edit_permission"/>
+                                    <field name="total_jss_by_brac" readonly="not has_edit_permission"/>
+                                    <field name="total_jss_amount" readonly="1"/>
+                                    <field name="grand_total_jss" readonly="1"/>
                                 </group>
+                                <group string="JSS Interest Calculation">
+                                    <group string="AISP JSS Calculation">
+                                        <field name="last_interest_calculated_at"
+                                               readonly="not has_edit_permission"/>
+                                        <field name="opening_aisp_calculated_jss"
+                                               readonly="not has_edit_permission"/>
+                                        <field name="jss_interest_aisp" readonly="not has_edit_permission"/>
+                                        <field name="cumulative_jss_by_aisp" readonly="not has_edit_permission"/>
+
+                                    </group>
+                                    <group string="BRAC JSS Calculation">
+                                        <field name="opening_brac_calculated_jss"
+                                               readonly="not has_edit_permission"/>
+                                        <field name="jss_interest_brac" readonly="not has_edit_permission"/>
+                                        <field name="total_jss_interest_amount" readonly="1"/>
+                                        <field name="cumulative_jss_by_brac" readonly="not has_edit_permission"/>
+                                    </group>
+                                </group>
+
+
                             </sheet>
                         </form>
                     </page>

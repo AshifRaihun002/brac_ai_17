@@ -9,21 +9,27 @@ class JSSInheritAISP(models.Model):
     _inherit = 'res.partner'
 
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', default=False, tracking=True)
+    jss_start_date = fields.Date(string='JSS Start Date')
+
     opening_jss_amount = fields.Float(string='Opening JSS Amount', tracking=True)
-    opening_calculated_jss_amount = fields.Float(string='Opening Calculated JSS Amount',
-                                                 tracking=True)
-    jss_interest = fields.Float(string='Opening JSS Interest Amount', tracking=True)
+    opening_aisp_calculated_jss = fields.Float(string='Opening Calculated JSS AISP', tracking=True)
+    opening_brac_calculated_jss = fields.Float(string='Opening Calculated JSS BRAC', tracking=True)
+
+    jss_interest = fields.Float(string='Opening Interest Amount', tracking=True)
+    jss_interest_aisp = fields.Float(string='Opening Interest AISP', tracking=True)
+    jss_interest_brac = fields.Float(string='Opening Interest BRAC', tracking=True)
+
     last_interest_calculated_at = fields.Datetime(string='Last Opening Balance Calculated at',
                                                   default=datetime.datetime(2024, 12, 1, 0, 0, 0), tracking=True)
-    jss_interest_calculated = fields.Float(string='JSS Interest Amount',
-                                           store=True, tracking=True)
-    total_jss_by_aisp = fields.Float(string='Total JSS by AISP', compute='_compute_total_jss_amount', store=True)
+    total_jss_by_aisp = fields.Float(string='Total Contribution by AISP', compute='_compute_total_jss_amount',
+                                     store=True)
     cumulative_jss_by_aisp = fields.Float(string='Cumulative JSS by AISP')
-    total_jss_by_brac = fields.Float(string='Total JSS by BRAC', compute='_compute_total_jss_amount', store=True)
-    cumulative_jss_by_brac = fields.Float(string='Cumulative JSS by BRAC')
+    total_jss_by_brac = fields.Float(string='Total Contribution by BRAC', compute='_compute_total_jss_amount',
+                                     store=True)
+    cumulative_jss_by_brac = fields.Float(string='Cumulative Contribution by BRAC')
+
     total_jss_amount = fields.Float(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
     total_jss_interest_amount = fields.Float(string='Total JSS Interest Amount')
-    jss_start_date = fields.Date(string='JSS Start Date')
     grand_total_jss = fields.Float(string='JSS Grand Total', compute='_compute_total_jss_amount', store=True)
     has_edit_permission = fields.Boolean(string='Has Edit Permission', default=lambda self: self.env.user.has_group(
         'joint_saving_scheme.group_edit_jss'), compute='_compute_has_edit_permission')
@@ -132,7 +138,6 @@ class JSSInheritAISP(models.Model):
             # record.cumulative_jss_by_brac = cumulative_brac_contribution
             record.total_jss_by_aisp = total_aisp_contribution
             record.total_jss_by_brac = total_brac_contribution
-            total_jss_amount = (
-                    total_brac_contribution + total_aisp_contribution + record.opening_calculated_jss_amount) if record.opening_calculated_jss_amount else total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
+            total_jss_amount = record.opening_aisp_calculated_jss + record.opening_brac_calculated_jss if record.opening_aisp_calculated_jss else total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
             record.total_jss_interest_amount = total_jss_amount
-            record.grand_total_jss = total_jss_amount + record.jss_interest_calculated if record.jss_interest_calculated else total_jss_amount + record.jss_interest
+            record.grand_total_jss = total_jss_amount + record.jss_interest_aisp + record.jss_interest_brac if record.jss_interest_aisp else total_jss_amount + record.jss_interest

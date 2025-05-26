@@ -10,6 +10,11 @@
                 <field name="from_date"/>
                 <field name="to_date"/>
                 <field name="status"/>
+                <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
+                       domain="[('zone_id', 'in', zone_ids)]"/>
+                <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
+                       domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
             </tree>
         </field>
     </record>
@@ -54,21 +59,25 @@
                                     <field name="date"/>
                                     <field name="aisp_id"/>
                                     <field name="brac_aisp_id"/>
-                                    <field name="zone_id"/>
-                                    <field name="region_id"/>
-                                    <field name="asc_id"/>
-                                    <field name="from_date"/>
-                                    <field name="to_date"/>
-                                    <field name="opening_balance"/>
-                                    <field name="closing_balance"/>
-                                    <field name="cumulative_jss_contribution_brac"/>
+                                    <field name="opening_balance_aisp"/>
+                                    <field name="jss_interest_aisp"/>
                                     <field name="cumulative_jss_contribution_aisp"/>
-                                    <field name="jss_interest"/>
+                                    <field name="closing_balance_aisp"/>
+
+                                    <field name="opening_balance_brac"/>
+                                    <field name="jss_interest_brac"/>
+                                    <field name="cumulative_jss_contribution_brac"/>
+                                    <field name="closing_balance_brac"/>
                                 </tree>
                             </field>
                         </page>
                     </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -81,17 +90,23 @@
                 <field name="date"/>
                 <field name="aisp_id"/>
                 <field name="brac_aisp_id"/>
-                <field name="zone_id"/>
-                <field name="region_id"/>
                 <field name="asc_id"/>
                 <field name="from_date"/>
                 <field name="to_date"/>
-                <field name="opening_balance"/>
-                <field name="closing_balance"/>
-                <field name="cumulative_jss_contribution_brac"/>
+                <field name="opening_balance_aisp"/>
+                <field name="jss_interest_aisp"/>
                 <field name="cumulative_jss_contribution_aisp"/>
-                <field name="jss_interest"/>
-                <field name="jss_interest_id"/>
+                <field name="closing_balance_aisp"/>
+
+                <field name="opening_balance_brac"/>
+                <field name="jss_interest_brac"/>
+                <field name="cumulative_jss_contribution_brac"/>
+                <field name="closing_balance_brac"/>
+
+                <field name="total_opening_balance"/>
+                <field name="total_jss_interest"/>
+                <field name="total_closing_balance"/>
+
             </tree>
         </field>
     </record>
@@ -113,24 +128,42 @@
                         </button>
                     </div>
                     <group>
-                        <field name="jss_interest_id"/>
-                        <field name="date"/>
-                        <field name="aisp_id"/>
-                        <field name="brac_aisp_id"/>
-                        <field name="zone_id"/>
-                        <field name="region_id"/>
-                        <field name="asc_id"/>
-                        <field name="from_date"/>
-                        <field name="to_date"/>
-                    </group>
-                    <group>
-                        <field name="opening_balance"/>
-                        <field name="closing_balance"/>
-                        <field name="cumulative_jss_contribution_brac"/>
-                        <field name="cumulative_jss_contribution_aisp"/>
-                        <field name="jss_interest"/>
+
+                        <group string="JSS Details">
+                            <field name="jss_interest_id"/>
+                            <field name="date"/>
+                            <field name="aisp_id"/>
+                            <field name="brac_aisp_id"/>
+                            <field name="zone_id"/>
+                            <field name="region_id"/>
+                            <field name="asc_id"/>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                            <field name="total_opening_balance"/>
+                            <field name="total_jss_interest"/>
+                            <field name="total_closing_balance"/>
+                        </group>
+                        <group string="Balance Calculation">
+                            <group string="AISP Balance">
+                                <field name="opening_balance_aisp"/>
+                                <field name="jss_interest_aisp"/>
+                                <field name="cumulative_jss_contribution_aisp"/>
+                                <field name="closing_balance_aisp"/>
+                            </group>
+                            <group string="BRAC's Balance">
+                                <field name="opening_balance_brac"/>
+                                <field name="jss_interest_brac"/>
+                                <field name="cumulative_jss_contribution_brac"/>
+                                <field name="closing_balance_brac"/>
+                            </group>
+                        </group>
                     </group>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
