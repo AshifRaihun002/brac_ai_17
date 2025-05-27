@@ -258,6 +258,15 @@ class EvaporationLossReportWizard(models.TransientModel):
                     ("transfer_id.state", "=", "confirm"),
                 ]
             )
+            to_asc_stock_move_lines = self.env["stock.move.line"].search(
+                [
+                    ("product_id.is_ln2_product", "=", True),
+                    ("state", "=", "done"),
+                    ("date", ">=", self.from_date),
+                    ("date", "<=", self.to_date),
+                    ("location_dest_id.warehouse_id", "=", asc_id.warehouse_id.id),
+                ]
+            )
             from_asc_delivery = self.env["stock.move.line"].search(
                 [
                     ("product_id.is_ln2_product", "=", True),
@@ -269,11 +278,14 @@ class EvaporationLossReportWizard(models.TransientModel):
                 ]
             )
             delivery_qty = sum(from_asc_delivery.mapped('quantity'))
+            total_ln2_received = sum(to_asc_stock_move_lines.mapped('quantity'))
             received_ln2 = sum(to_asc_ln2.mapped('received_quantity'))
+            ln2_received_without_distribution = total_ln2_received - received_ln2
             result[asc_id.name] = {
                 "opening_stock": warehouse_opening_stock,
                 "total_received": received_ln2,
-                "total": warehouse_opening_stock + received_ln2,
+                "total_ln2_received_without_dist": ln2_received_without_distribution,
+                "total": warehouse_opening_stock + received_ln2 + ln2_received_without_distribution,
             }
             domain = [
                 ("type", "=", "asc"),
@@ -304,12 +316,12 @@ class EvaporationLossReportWizard(models.TransientModel):
             ep_loss = balance
             result[asc_id.name]["total_loss"] = ep_loss
             result[asc_id.name][
-                "Balance"] = warehouse_opening_stock + received_ln2 - delivery_qty - total_consumption - ep_loss
+                "Balance"] = warehouse_opening_stock + received_ln2 + ln2_received_without_distribution - delivery_qty - total_consumption - ep_loss
 
             result[asc_id.name]["loss_percentage"] = (
-                ep_loss * 100 / (warehouse_opening_stock + received_ln2) if (
-                                                                                        warehouse_opening_stock + received_ln2) > 0 else 0
-                if (warehouse_opening_stock + received_ln2) > 0
+                ep_loss * 100 / (warehouse_opening_stock + received_ln2 + ln2_received_without_distribution) if (
+                                                                                        warehouse_opening_stock + received_ln2 + ln2_received_without_distribution) > 0 else 0
+                if (warehouse_opening_stock + received_ln2 + ln2_received_without_distribution) > 0
                 else 0
             )
 
