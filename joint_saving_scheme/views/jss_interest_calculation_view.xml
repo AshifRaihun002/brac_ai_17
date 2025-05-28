@@ -127,35 +127,33 @@
                             </div>
                         </button>
                     </div>
-                    <group>
 
-                        <group string="JSS Details">
-                            <field name="jss_interest_id"/>
-                            <field name="date"/>
-                            <field name="aisp_id"/>
-                            <field name="brac_aisp_id"/>
-                            <field name="zone_id"/>
-                            <field name="region_id"/>
-                            <field name="asc_id"/>
-                            <field name="from_date"/>
-                            <field name="to_date"/>
-                            <field name="total_opening_balance"/>
-                            <field name="total_jss_interest"/>
-                            <field name="total_closing_balance"/>
+                    <group string="JSS Details">
+                        <field name="jss_interest_id" readonly="1"/>
+                        <field name="date"  readonly="1"/>
+                        <field name="aisp_id" readonly="1"/>
+                        <field name="brac_aisp_id" readonly="1"/>
+                        <field name="zone_id" readonly="1"/>
+                        <field name="region_id" readonly="1"/>
+                        <field name="asc_id" readonly="1"/>
+                        <field name="from_date" readonly="1"/>
+                        <field name="to_date" readonly="1"/>
+                        <field name="total_opening_balance" readonly="1"/>
+                        <field name="total_jss_interest" readonly="1"/>
+                        <field name="total_closing_balance" readonly="1"/>
+                    </group>
+                    <group string="Balance Calculation">
+                        <group string="AISP Balance">
+                            <field name="opening_balance_aisp" readonly="1"/>
+                            <field name="jss_interest_aisp" readonly="1"/>
+                            <field name="cumulative_jss_contribution_aisp" readonly="1"/>
+                            <field name="closing_balance_aisp" readonly="1"/>
                         </group>
-                        <group string="Balance Calculation">
-                            <group string="AISP Balance">
-                                <field name="opening_balance_aisp"/>
-                                <field name="jss_interest_aisp"/>
-                                <field name="cumulative_jss_contribution_aisp"/>
-                                <field name="closing_balance_aisp"/>
-                            </group>
-                            <group string="BRAC's Balance">
-                                <field name="opening_balance_brac"/>
-                                <field name="jss_interest_brac"/>
-                                <field name="cumulative_jss_contribution_brac"/>
-                                <field name="closing_balance_brac"/>
-                            </group>
+                        <group string="BRAC's Balance">
+                            <field name="opening_balance_brac" readonly="1"/>
+                            <field name="jss_interest_brac" readonly="1"/>
+                            <field name="cumulative_jss_contribution_brac" readonly="1"/>
+                            <field name="closing_balance_brac" readonly="1"/>
                         </group>
                     </group>
                 </sheet>

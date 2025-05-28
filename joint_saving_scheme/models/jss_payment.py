@@ -12,77 +12,168 @@ class ApprovalConfig(models.Model):
                                      ondelete={'jss_payment': 'set default'})
 
 
-# class IncentiveConfiguration(models.TransientModel):
-#     _inherit = 'res.config.settings'
-#
-#     minimum_sales_quantity = fields.Integer(string=' Minimum Sales Quantity for Incentive eligibility',
-#                                             config_parameter='aisp_incentive.minimum_sales_quantity')
-#
-#     jss_journal = fields.Many2one('account.journal',
-#                                   string='JSS Journal',
-#                                   domain=[('type', 'in', ('bank', 'cash'))],
-#                                   config_parameter='joint_saving_scheme.jss_journal',
-#                                   help='journal associated with JSS Journal configuration.', )
-#
-#     jss_expense_account = fields.Many2one('account.account',
-#                                           string='JSS Expense Account',
-#                                           domain=[('account_type', '=', 'expense')],
-#                                           config_parameter='joint_saving_scheme.jss_expense_account',
-#                                           help='Expense account for JSS Management', )
-#
+class SaleOrder(models.Model):
+    _inherit = 'sale.order'
+
+    is_jss_paid = fields.Boolean(string='Is JSS Paid', default=False)
+
 
 class JSSPayment(models.Model):
     _name = 'jss.payment'
     _description = 'Joint Saving Scheme payment'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     aisp_id = fields.Many2one('res.partner', string="AISP ID", tracking=True)
     opening_jss_amount = fields.Float(
         string='Opening JSS Amount',
         related='aisp_id.opening_jss_amount',
-        store=True,
-        readonly=True
+        store=True
     )
+    # aisp jss informations
+    opening_aisp_calculated_jss = fields.Float(
+        string='AISP Calculated JSS',
+        related='aisp_id.opening_aisp_calculated_jss',
+        store=True
+    )
+    jss_interest_aisp = fields.Float(
+        string='AISP JSS Interest',
+        related='aisp_id.jss_interest_aisp',
+        store=True
+    )
+
+    total_jss_by_aisp = fields.Float(
+        string='Total AISP JSS',
+        related='aisp_id.total_jss_by_aisp',
+        store=True
+    )
+    cumulative_jss_by_aisp = fields.Float(
+        string='AISP Contribution',
+        related='aisp_id.cumulative_jss_by_aisp',
+        store=True
+    )
+    remaining_jss_by_aisp = fields.Float(
+        string='AISP Remaining JSS',
+        compute='_compute_remaining_jss',
+        default=0.0,
+        store=True
+    )
+
+    opening_brac_calculated_jss = fields.Float(
+        string='BRAC Calculated JSS',
+        related='aisp_id.opening_brac_calculated_jss',
+        store=True
+    )
+
+    # brac contributions
+    total_jss_by_brac = fields.Float(
+        string='Total BRAC JSS',
+        related='aisp_id.total_jss_by_brac',
+        store=True
+    )
+    jss_interest_brac = fields.Float(
+        string='BRAC JSS Interest',
+        related='aisp_id.jss_interest_brac',
+        store=True
+    )
+
+    cumulative_jss_by_brac = fields.Float(
+        string='BRAC Contribution',
+        related='aisp_id.cumulative_jss_by_brac',
+        store=True
+    )
+    remaining_jss_by_brac = fields.Float(
+        string='BRAC Remaining JSS',
+        compute='_compute_remaining_jss',
+        default=0.0,
+        store=True)
+    aisp_total_calculated_jss = fields.Float(
+        string='Aisp Total Calculated JSS',
+        store=True
+    )
+
+    brac_total_calculated_jss = fields.Float(
+        string='Brac Total Calculated JSS',
+        store=True,
+    )
+
+    @api.depends('aisp_id')
+    def _compute_remaining_jss(self):
+        for record in self:
+            sale_orders = self.env['sale.order'].sudo().search(
+                [('partner_id', '=', record.aisp_id.id), ('state', '=', 'sale'), ('is_jss_paid', '=', False),
+                 ('date_order', '>=', record.aisp_id.last_interest_calculated_at)])
+            total_brac_contribution = sum(sale_orders.mapped('brac_contribution_jss'))
+            total_aisp_contribution = sum(sale_orders.mapped('aisp_contribution_jss'))
+            record.remaining_jss_by_aisp = total_aisp_contribution
+            record.remaining_jss_by_brac = total_brac_contribution
+            record.aisp_total_calculated_jss = total_aisp_contribution + record.opening_aisp_calculated_jss + record.jss_interest_aisp + record.cumulative_jss_by_aisp
+            record.brac_total_calculated_jss = total_brac_contribution + record.opening_brac_calculated_jss + record.jss_interest_brac + record.cumulative_jss_by_brac
+
+    effictive_brac_contribution = fields.Float(string='Effective BRAC Contribution', tracking=True)
     total_jss_amount = fields.Float(
         string='Total JSS Amount',
         related='aisp_id.total_jss_amount',
-        store=True,
-        readonly=True
-    )
-    aisp_jss_interest = fields.Float(
-        string='JSS Interest',
-        related='aisp_id.jss_interest',
-        store=True,
-        readonly=True
+        store=True, tracking=True
     )
     available_jss_balance = fields.Float(
-        string='Available JSS Balance',
-        related='aisp_id.grand_total_jss',
-        store=True,
-        readonly=True
+        string='Payable JSS Balance',
+        compute='_compute_available_jss_balance', tracking=True
     )
-    # payment_amount = fields.Float(string='Payment Amount')
+
+    # retirement related fields
+    retirement_date = fields.Date(string='Retirement Date', related='aisp_id.retirement_date', store=True)
+    service_duration = fields.Float(string='Service Duration', related='aisp_id.service_duration', store=True)
+
+    retirement_rule_line_id = fields.Many2one('brac.jss.retirement.rule.line', string='Retirement Rule Line')
+    brac_conrtibution_percentage = fields.Float(string='BRAC Contribution Percentage')
+
+    def button_available_jss_balance(self):
+        retirement_rule = self.env['ir.config_parameter'].sudo().get_param(
+            'joint_saving_scheme.jss_retirement_rule_id')
+        if not retirement_rule:
+            raise UserError(_('Please configure JSS Retirement Rule'))
+        for record in self:
+            retirement_percentage = self.env['brac.jss.retirement.rule.line'].sudo().search(
+                [('retirement_jss_id', '=', int(retirement_rule)), ('from_year', '<=', record.service_duration),
+                 ('to_year', '>=', record.service_duration)])
+            if not retirement_percentage:
+                raise UserError(_('No Retirement Percentage found for this service duration.'))
+            record.retirement_rule_line_id = retirement_percentage
+            percentage = retirement_percentage.brac_contribution_percentage
+            record.brac_conrtibution_percentage = percentage
+            record.effictive_brac_contribution = record.brac_total_calculated_jss * percentage / 100
+            record.available_jss_balance = record.aisp_total_calculated_jss + record.effictive_brac_contribution
+
+            # payment_amount = fields.Float(string='Payment Amount')
+
+    @api.depends('aisp_total_calculated_jss', 'effictive_brac_contribution', 'brac_conrtibution_percentage')
+    def _compute_available_jss_balance(self):
+        for record in self:
+            record.effictive_brac_contribution = record.brac_total_calculated_jss * record.brac_conrtibution_percentage / 100
+            record.available_jss_balance = record.aisp_total_calculated_jss + record.effictive_brac_contribution
+
     reference = fields.Char(string='Reference')
     jss_payment_date = fields.Datetime(string='JSS Payment Date', default=lambda self: fields.Datetime.now())
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
-                             string='State', readonly=True, default='draft', tracking=True)
+                             string='State', default='draft', tracking=True)
     journal_id = fields.Many2one('account.journal', string="Journal", help="Journal for Incentive",
                                  domain=[('type', 'in', ('bank', 'cash'))],
                                  default=lambda self: int(self.env['ir.config_parameter'].sudo().get_param(
-                                     'aisp_incentive.incentive_journal')), required=True)
+                                     'aisp_incentive.incentive_journal')), required=True, tracking=True)
 
     debit_account_id = fields.Many2one('account.account', string="Debit Account", help="Debit Journal for Incentive",
                                        domain=[('account_type', '=', 'expense')],
                                        default=lambda self: int(self.env['ir.config_parameter'].sudo().get_param(
-                                           'aisp_incentive.incentive_expense_account')), required=True)
+                                           'aisp_incentive.incentive_expense_account')), required=True, tracking=True)
     is_paid = fields.Boolean(string="Is Paid", default=False)
-    move_id = fields.Many2one('account.move', string="Journal Entry", readonly=True)
+    move_id = fields.Many2one('account.move', string="Journal Entry")
     approval_stage_id = fields.Many2one('approval.line', string="Approval Stage",
                                         domain="[('config_id.approval_type', '=', 'jss_payment')]",
-                                        readonly=True, default=lambda self: self.env['approval.line'].search([
-            ('config_id.approval_type', '=', 'jss_payment')
-        ], order='sequence', limit=1).id,
-                                        help="Current approval stage.")
-    is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
+                                        default=lambda self: self.env['approval.line'].search([
+                                            ('config_id.approval_type', '=', 'jss_payment')
+                                        ], order='sequence', limit=1).id,
+                                        help="Current approval stage.", tracking=True)
+    is_approved = fields.Boolean(string="Is Approved", default=False,
                                  help="Indicates if the JSS Payment is fully approved.")
     approval_history_line_ids = fields.One2many('jss.payment.approval.history', 'jss_payment_id',
                                                 string="Approval History")
@@ -167,54 +258,41 @@ class JSSPayment(models.Model):
 
     def button_register_payment(self):
         for record in self:
-            # jss_journal = record.env['ir.config_parameter'].sudo().get_param('joint_saving_scheme.jss_journal')
-            #
-            # jss_expense_account = record.env['ir.config_parameter'].sudo().get_param(
-            #     'joint_saving_scheme.jss_expense_account')
-            #
-            # if not jss_journal:
-            #     raise UserWarning(_("Default Incentive Journal not set in Configuration"))
-            # if not jss_expense_account:
-            #     raise UserError(_("Default Incentive Expense Account not set in Configuration"))
-            for rec in record:
-                if rec.state != 'approved':
-                    raise UserError("Please approve the incentive first.")
-                available_jss_balance = rec.available_jss_balance
-                if not available_jss_balance:
-                    raise UserError(_("There are no incentive_amount to register payment."))
+            if record.state != 'approved':
+                raise UserError("Please approve the incentive first.")
+            available_balance = record.available_jss_balance
+            if not available_balance:
+                record.button_available_jss_balance()
+                # raise UserError(_("There are no incentive_amount to register payment."))
 
-                # journal = record.env['account.journal'].sudo().browse(int(incentive_journal))
-
-                move = record.env['account.move'].create({
-                    'journal_id': record.journal_id.id,
-                    'name': '/',
-                    'state': 'draft',
-                    'date': fields.date.today(),
-                    'ref': f"JSS Payment for {rec.aisp_id.name}",
-                    'line_ids': [(0, 0, {
-                        'account_id': rec.debit_account_id.id,
-                        'credit': 0,
-                        'debit': available_jss_balance,
-                        'name': rec.aisp_id.name,
-                    }), (0, 0, {
-                        'account_id': rec.journal_id.default_account_id.id,
-                        'credit': available_jss_balance,
-                        'debit': 0,
-                        'name': rec.aisp_id.name,
-                    })]
-                })
-                move.action_post()
-                _logger.info('Incentive: %s is posted for ASC: %s' % (rec.aisp_id.name, rec.aisp_id.asc_id.name))
-                rec.is_paid = True
-                rec.move_id = move.id
-                rec.reference = move.name
-                return {
-                    'type': 'ir.actions.act_window',
-                    'name': _('Journal Entries'),
-                    'res_model': 'account.move',
-                    'view_mode': 'tree,form',
-                    'domain': [('id', '=', move.id)],
-                }
+            move = self.env['account.move'].create({
+                'journal_id': record.journal_id.id,
+                'date': fields.date.today(),
+                'ref': f"JSS Payment for {record.aisp_id.name}",
+                'line_ids': [(0, 0, {
+                    'account_id': record.debit_account_id.id,
+                    'credit': 0,
+                    'debit': available_balance,
+                    'name': record.aisp_id.name,
+                }), (0, 0, {
+                    'account_id': record.journal_id.default_account_id.id,
+                    'credit': available_balance,
+                    'debit': 0,
+                    'name': record.aisp_id.name,
+                })]
+            })
+            move.action_post()
+            record.is_paid = True
+            record.move_id = move.id
+            record.reference = move.name
+            record.aisp_id.sale_order_ids.write({'is_jss_paid': True})
+            return {
+                'type': 'ir.actions.act_window',
+                'name': _('Journal Entries'),
+                'res_model': 'account.move',
+                'view_mode': 'tree,form',
+                'domain': [('id', '=', move.id)],
+            }
 
 
 class ApprovalHistory(models.Model):
@@ -224,9 +302,9 @@ class ApprovalHistory(models.Model):
     name = fields.Char(string="Name")
     date = fields.Datetime(string="Date")
     from_stage_id = fields.Many2one('approval.line', string="From Stage",
-                                    domain="[('config_id.approval_type', '=', 'capex_budget')]", readonly=True)
+                                    domain="[('config_id.approval_type', '=', 'jss_payment')]", readonly=True)
     to_stage_id = fields.Many2one('approval.line', string="To Stage",
-                                  domain="[('config_id.approval_type', '=', 'capex_budget')]", readonly=True)
+                                  domain="[('config_id.approval_type', '=', 'jss_payment')]", readonly=True)
     user_id = fields.Many2one('res.users', string="User")
     jss_payment_id = fields.Many2one('jss.payment', string="JSS Payment")
     notes = fields.Text(string="Notes", readonly=True)

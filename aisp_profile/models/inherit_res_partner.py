@@ -166,6 +166,20 @@ class AISP(models.Model):
     first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', store=True, copy=False)
     last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', store=True, copy=False)
     retirement_date = fields.Date(string='Retirement Date', copy=False)
+    service_duration = fields.Float(string='Service Duration', compute='_compute_service_duration', store=True,
+                                    copy=False)
+
+    @api.depends('date_of_joining', 'retirement_date')
+    def _compute_service_duration(self):
+        for rec in self:
+            if rec.date_of_joining and rec.retirement_date:
+                rec.service_duration = (rec.retirement_date - rec.date_of_joining).days / 365
+            else:
+                if rec.date_of_joining:
+                    rec.service_duration = (fields.Date.today() - rec.date_of_joining).days / 365
+                else:
+                    rec.service_duration = 0
+
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
         ('due_to_inactivity', 'Due to Inactivity'),
@@ -443,7 +457,7 @@ class AISP(models.Model):
                         rec.date_of_discontinuation = fields.Date.today()
                         break
 
-    @api.depends('sale_order_ids', 'sale_order_ids.invoice_status','sale_order_ids.invoice_ids.payment_state')
+    @api.depends('sale_order_ids', 'sale_order_ids.invoice_status', 'sale_order_ids.invoice_ids.payment_state')
     def _compute_sale_date(self):
         sale_order_obj = self.env['sale.order'].sudo()
 

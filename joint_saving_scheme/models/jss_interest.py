@@ -176,8 +176,8 @@ class JSSInterest(models.Model):
 
                     'jss_interest_aisp': line.jss_interest_aisp,
                     'jss_interest_brac': line.jss_interest_brac,
-                    'total_jss_interest_amount': line.jss_interest_aisp + line.jss_interest_brac,
-                    'last_interest_calculated_at': line.date,
+                    'total_jss_interest_amount': line.total_jss_interest,
+                    'last_interest_calculated_at': rec.to_date,
                 })
                 line.is_calculated = True
                 line.sale_order_ids.write({'is_jss_calculated': True})

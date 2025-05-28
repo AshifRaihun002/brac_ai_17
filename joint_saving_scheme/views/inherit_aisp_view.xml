@@ -14,7 +14,7 @@
                                     <button name="action_view_interest_lines"
                                             type="object"
                                             class="oe_stat_button"
-                                            icon="fa-refresh">
+                                            icon="fa-refresh" groups="joint_saving_scheme.group_edit_jss_payment">
                                         <div class="o_field_widget o_stat_info">
                                             <span class="o_stat_text">Interest History</span>
                                         </div>
@@ -34,7 +34,8 @@
                                     <field name="total_jss_amount" readonly="1"/>
                                     <field name="grand_total_jss" readonly="1"/>
                                 </group>
-                                <group string="JSS Interest Calculation">
+                                <group string="JSS Interest Calculation"
+                                       groups="joint_saving_scheme.group_edit_jss_payment">
                                     <group string="AISP JSS Calculation">
                                         <field name="last_interest_calculated_at"
                                                readonly="not has_edit_permission"/>
@@ -48,8 +49,8 @@
                                         <field name="opening_brac_calculated_jss"
                                                readonly="not has_edit_permission"/>
                                         <field name="jss_interest_brac" readonly="not has_edit_permission"/>
-                                        <field name="total_jss_interest_amount" readonly="1"/>
                                         <field name="cumulative_jss_by_brac" readonly="not has_edit_permission"/>
+                                        <field name="total_jss_interest_amount" readonly="1"/>
                                     </group>
                                 </group>
 

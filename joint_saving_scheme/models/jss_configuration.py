@@ -50,7 +50,8 @@ class RetirementJSSRule(models.Model):
 
 class RetirementJssRuleLine(models.Model):
     _name = 'brac.jss.retirement.rule.line'
-    served_years = fields.Float(string='Served Years')
+    from_year = fields.Float(string='Serve Years From')
+    to_year = fields.Float(string='Served Years To')
     brac_contribution_percentage = fields.Float(string='BRAC Contribution Percentage (%)')
     retirement_jss_id = fields.Many2one('brac.jss.retirement.rule', string='Rule')
 

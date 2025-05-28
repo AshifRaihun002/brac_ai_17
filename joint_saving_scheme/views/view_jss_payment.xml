@@ -25,25 +25,49 @@
                     <button name="action_approve_stage" type="object" string="Approve"
                             class="btn-success" invisible="is_approved == True"/>
                     <button name="action_send_back" type="object" string="Sent Back" class="btn-info"
-                            invisible="is_approved == True or state in ('draft','cancel')"/>
-                    <button name="button_register_payment" string="Register Payment"
-                            groups="account.group_account_manager" type="object"
+                            invisible="is_approved == True or state in ('draft','cancel')" readonly="1"/>
+                    <button name="button_available_jss_balance" string="Calculate Payment"
+                            groups="joint_saving_scheme.group_edit_jss_payment" type="object"
                             class="btn-success" invisible="is_approved != True or is_paid == True"/>
-                    <field name="state" widget="statusbar"/>
-                    <field name="approval_stage_id" widget="statusbar"/>
+                    <button name="button_register_payment" string="Register Payment"
+                            groups="joint_saving_scheme.group_edit_jss_payment" type="object"
+                            class="btn-primary" invisible="is_approved != True or is_paid == True"/>
+                    <field name="state" widget="statusbar" readonly="1"/>
+                    <field name="approval_stage_id" widget="statusbar" readonly="1"/>
                 </header>
                 <sheet>
+
                     <group>
-                        <field name="aisp_id" domain="[('aisp_status', '=', 'retired')]"/>
+                        <field name="aisp_id" domain="[('aisp_status', '=', 'retired')]" readonly="is_paid == True"/>
                         <field name="opening_jss_amount" readonly="1"/>
-                        <field name="total_jss_amount" readonly="1"/>
-                        <field name="aisp_jss_interest" readonly="1"/>
+                        <field name="total_jss_by_aisp" readonly="1"/>
+                        <field name="total_jss_by_brac" readonly="1"/>
                         <field name="available_jss_balance" readonly="1"/>
-                        <field name="reference"/>
-                        <field name="jss_payment_date"/>
-                        <field name="journal_id"/>
-                        <field name="debit_account_id"/>
-                        <field name="move_id"/>
+                        <field name="reference" readonly="1"/>
+                        <field name="jss_payment_date" readonly="is_paid == True"/>
+                        <field name="journal_id" readonly="is_paid == True"/>
+                        <field name="debit_account_id" readonly="is_paid == True"/>
+                        <field name="move_id" readonly="1"/>
+                        <field name="retirement_date" readonly="1"/>
+                        <field name="service_duration" readonly="1"/>
+                        <field name="brac_conrtibution_percentage" readonly="is_paid == True"/>
+                    </group>
+                    <group>
+                        <group string="Aisp JSS Details">
+                            <field name="opening_aisp_calculated_jss" readonly="1"/>
+                            <field name="jss_interest_aisp" readonly="1"/>
+                            <field name="cumulative_jss_by_aisp" readonly="1"/>
+                            <field name="remaining_jss_by_aisp" readonly="1"/>
+                            <field name="aisp_total_calculated_jss" readonly="1"/>
+                        </group>
+                        <group string="BRAC JSS Details">
+                            <field name="opening_brac_calculated_jss" readonly="1"/>
+                            <field name="jss_interest_brac" readonly="1"/>
+                            <field name="cumulative_jss_by_brac" readonly="1"/>
+                            <field name="remaining_jss_by_brac" readonly="1"/>
+                            <field name="brac_total_calculated_jss" readonly="1"/>
+                            <field name="effictive_brac_contribution" readonly="is_paid == True"/>
+                        </group>
                     </group>
                     <notebook>
                         <page string="Approval History">
@@ -60,7 +84,11 @@
                         </page>
                     </notebook>
                 </sheet>
-
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -76,7 +104,8 @@
         </field>
     </record>
 
-    <menuitem id="menu_jss_payment_root"  parent="aisp_profile.root_aisp_profile_menu" name="Joint Saving Scheme" sequence="10"/>
+    <menuitem id="menu_jss_payment_root" parent="aisp_profile.root_aisp_profile_menu"
+              groups="joint_saving_scheme.group_edit_jss_payment" name="Joint Saving Scheme" sequence="10"/>
     <menuitem id="menu_jss_payment" name="JSS Payments" parent="menu_jss_payment_root"
-              action="action_jss_payment" sequence="20" groups="account.group_account_manager"/>
+              action="action_jss_payment" sequence="20" groups="joint_saving_scheme.group_edit_jss_payment"/>
 </odoo>

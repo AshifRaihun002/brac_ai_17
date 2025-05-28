@@ -10,7 +10,6 @@
             <tree>
                 <field name="id"/>
                 <field name="rule_name"/>
-                <field name="retirement_jss_line_ids" string="Rule Lines" widget="one2many_list"/>
             </tree>
         </field>
     </record>
@@ -22,16 +21,18 @@
         <field name="arch" type="xml">
             <form string="Retirement JSS Rule">
                 <sheet>
-                    <notebook>
+                    <group>
                         <group>
                             <field name="id"/>
                             <field name="rule_name"/>
                         </group>
-
-                        <page>
+                    </group>
+                    <notebook>
+                        <page string="Retirement JSS Lines">
                             <field name="retirement_jss_line_ids">
                                 <tree editable="bottom">
-                                    <field name="served_years"/>
+                                    <field name="from_year"/>
+                                    <field name="to_year"/>
                                     <field name="brac_contribution_percentage"/>
                                 </tree>
                             </field>
@@ -48,7 +49,8 @@
         <field name="model">brac.jss.retirement.rule.line</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="served_years"/>
+                <field name="from_year"/>
+                <field name="to_year"/>
                 <field name="brac_contribution_percentage"/>
                 <field name="retirement_jss_id"/>
             </tree>
@@ -64,7 +66,8 @@
                 <sheet>
                     <group>
                         <field name="retirement_jss_id"/>
-                        <field name="served_years"/>
+                        <field name="from_year"/>
+                        <field name="to_year"/>
                         <field name="brac_contribution_percentage"/>
                     </group>
                 </sheet>

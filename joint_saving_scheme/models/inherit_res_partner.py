@@ -64,10 +64,10 @@ class JSSInheritAISP(models.Model):
                 rec.jss_interest_calculated = rec.opening_jss_amount * int(
                     jss_interest_percentage) / 100 if jss_interest_percentage else 0
 
-    @api.depends('jss_interest', 'jss_interest_calculated')
-    def _compute_total_jss_interest_amount(self):
-        for rec in self:
-            rec.total_jss_interest_amount = rec.jss_interest + rec.jss_interest_calculated
+    # @api.depends('jss_interest', 'jss_interest_calculated')
+    # def _compute_total_jss_interest_amount(self):
+    #     for rec in self:
+    #         rec.total_jss_interest_amount = rec.jss_interest + rec.jss_interest_calculated
 
     # def calculate_opening_balance_interest(self):
     #     for rec in self:
@@ -139,5 +139,5 @@ class JSSInheritAISP(models.Model):
             record.total_jss_by_aisp = total_aisp_contribution
             record.total_jss_by_brac = total_brac_contribution
             total_jss_amount = record.opening_aisp_calculated_jss + record.opening_brac_calculated_jss if record.opening_aisp_calculated_jss else total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
-            record.total_jss_interest_amount = total_jss_amount
+            record.total_jss_amount = total_jss_amount
             record.grand_total_jss = total_jss_amount + record.jss_interest_aisp + record.jss_interest_brac if record.jss_interest_aisp else total_jss_amount + record.jss_interest
