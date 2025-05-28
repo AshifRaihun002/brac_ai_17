@@ -16,7 +16,8 @@ class PartnerZeroSalesWizard(models.TransientModel):
             ('date_order', '>=', self.start_date),
             ('date_order', '<=', self.end_date),
             ('state', '=', 'sale'),
-            ('partner_id.is_aisp', '=', True)
+            ('partner_id.is_aisp', '=', True),
+            ('partner_id.aisp_status', '=', 'active'),
         ]
         if self.zone_ids:
             domain.append(('asc_id.zone_id', 'in', self.zone_ids.ids))

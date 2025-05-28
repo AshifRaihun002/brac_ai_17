@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+    <record id="view_brac_jss_interest_tree" model="ir.ui.view">
+        <field name="name">brac.jss.interest.tree</field>
+        <field name="model">brac.jss.interest</field>
+        <field name="arch" type="xml">
+            <tree string="JSS Interest">
+                <field name="name"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="status"/>
+                <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
+                       domain="[('zone_id', 'in', zone_ids)]"/>
+                <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
+                       domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_brac_jss_interest_form" model="ir.ui.view">
+        <field name="name">brac.jss.interest.form</field>
+        <field name="model">brac.jss.interest</field>
+        <field name="arch" type="xml">
+            <form string="JSS Interest">
+                <header>
+                    <field name="status" widget="statusbar"/>
+                    <button name="calculate_jss_interest" string="Calculate Interest" type="object"
+                            class="btn-success" invisible="status != 'draft'"/>
+                    <button name="action_confirm" string="Confirm Interest" type="object"
+                            class="btn-primary" invisible="status == 'confirmed'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_interest_lines"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-refresh">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">All Lines</span>
+                            </div>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="zone_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        <field name="region_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('zone_id', 'in', zone_ids)]"/>
+                        <field name="asc_ids" widget="many2many_tags" options="{'no_create': True}"
+                               domain="[('zone_id', 'in', zone_ids), ('region_id', 'in', region_ids)]"/>
+                    </group>
+                    <notebook>
+                        <page string="Interest Lines">
+                            <field name="jss_interest_lines">
+                                <tree editable="bottom">
+                                    <field name="date"/>
+                                    <field name="aisp_id"/>
+                                    <field name="brac_aisp_id"/>
+                                    <field name="opening_balance_aisp"/>
+                                    <field name="jss_interest_aisp"/>
+                                    <field name="cumulative_jss_contribution_aisp"/>
+                                    <field name="closing_balance_aisp"/>
+
+                                    <field name="opening_balance_brac"/>
+                                    <field name="jss_interest_brac"/>
+                                    <field name="cumulative_jss_contribution_brac"/>
+                                    <field name="closing_balance_brac"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_brac_jss_interest_line_tree" model="ir.ui.view">
+        <field name="name">brac.jss.interest.line.tree</field>
+        <field name="model">brac.jss.interest.line</field>
+        <field name="arch" type="xml">
+            <tree string="JSS Interest Line">
+                <field name="date"/>
+                <field name="aisp_id"/>
+                <field name="brac_aisp_id"/>
+                <field name="asc_id"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="opening_balance_aisp"/>
+                <field name="jss_interest_aisp"/>
+                <field name="cumulative_jss_contribution_aisp"/>
+                <field name="closing_balance_aisp"/>
+
+                <field name="opening_balance_brac"/>
+                <field name="jss_interest_brac"/>
+                <field name="cumulative_jss_contribution_brac"/>
+                <field name="closing_balance_brac"/>
+
+                <field name="total_opening_balance"/>
+                <field name="total_jss_interest"/>
+                <field name="total_closing_balance"/>
+
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_brac_jss_interest_line_form" model="ir.ui.view">
+        <field name="name">brac.jss.interest.line.form</field>
+        <field name="model">brac.jss.interest.line</field>
+        <field name="arch" type="xml">
+            <form string="JSS Interest Line">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_orders"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-refresh">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Sale Orders</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <group string="JSS Details">
+                        <field name="jss_interest_id" readonly="1"/>
+                        <field name="date"  readonly="1"/>
+                        <field name="aisp_id" readonly="1"/>
+                        <field name="brac_aisp_id" readonly="1"/>
+                        <field name="zone_id" readonly="1"/>
+                        <field name="region_id" readonly="1"/>
+                        <field name="asc_id" readonly="1"/>
+                        <field name="from_date" readonly="1"/>
+                        <field name="to_date" readonly="1"/>
+                        <field name="total_opening_balance" readonly="1"/>
+                        <field name="total_jss_interest" readonly="1"/>
+                        <field name="total_closing_balance" readonly="1"/>
+                    </group>
+                    <group string="Balance Calculation">
+                        <group string="AISP Balance">
+                            <field name="opening_balance_aisp" readonly="1"/>
+                            <field name="jss_interest_aisp" readonly="1"/>
+                            <field name="cumulative_jss_contribution_aisp" readonly="1"/>
+                            <field name="closing_balance_aisp" readonly="1"/>
+                        </group>
+                        <group string="BRAC's Balance">
+                            <field name="opening_balance_brac" readonly="1"/>
+                            <field name="jss_interest_brac" readonly="1"/>
+                            <field name="cumulative_jss_contribution_brac" readonly="1"/>
+                            <field name="closing_balance_brac" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_brac_jss_interest" model="ir.actions.act_window">
+        <field name="name">JSS Interest</field>
+        <field name="res_model">brac.jss.interest</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create JSS Interest records.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_brac_jss_interest_line" model="ir.actions.act_window">
+        <field name="name">JSS Interest Lines</field>
+        <field name="res_model">brac.jss.interest.line</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- Menus -->
+    <!--    <menuitem id="menu_brac_jss_interest_root" name="JSS Interest" parent="menu_jss_payment_root" sequence="10"/>-->
+    <menuitem id="menu_brac_jss_interest" name="JSS Interest" parent="menu_jss_payment_root"
+              action="action_brac_jss_interest" sequence="10"/>
+    <!--    <menuitem id="menu_brac_jss_interest_line" name="JSS Interest Lines" parent="menu_brac_jss_interest_root" action="action_brac_jss_interest_line" sequence="20"/>-->
+</odoo>

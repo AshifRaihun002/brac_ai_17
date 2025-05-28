@@ -31,6 +31,7 @@ class StageChangeWizardAISP(models.TransientModel):
                                          copy=False)
     discontinuation_note = fields.Text(string='Discontinuation Note')
     retirement_form = fields.Binary(string='Retirement Form Attachment')
+    retirement_date = fields.Date(string='Retirement Date', copy=False)
 
     @api.model
     def default_get(self, fields):
@@ -53,6 +54,8 @@ class StageChangeWizardAISP(models.TransientModel):
         if self.aisp_status != 'active':
             # Update the context to pass the discontinuation_reason to the write method
             self.aisp_id.date_of_discontinuation = fields.date.today()
+            if self.aisp_status != 'retired':
+                self.aisp_id.retirement_date = self.retirement_date
             self.aisp_id.discontinuation_reason = self.discontinuation_reason
             self.aisp_id.retirement_reason = self.retirement_reason
             self.aisp_id.retirement_form = self.retirement_form
