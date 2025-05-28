@@ -40,6 +40,16 @@
                         <field name="jss_payable_account"/>
                     </setting>
                 </block>
+                <block title="JSS Payment Configuration" name="jss_payment_setting_container" >
+                    <setting id="brac_jss_interest_amount" string="JSS Interest % contributed by BRAC"
+                             help="Set the JSS Interest Percentage for BRAC.">
+                        <field name="jss_interest_percentage"/>
+                    </setting>
+                    <setting id="brac_retirement_rule" string="Retirement Rule of BRAC"
+                             help="Set the Retirement Rule of BRAC.">
+                        <field name="jss_retirement_rule_id"/>
+                    </setting>
+                </block>
             </block>
         </field>
     </record>

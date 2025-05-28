@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!-- Tree View for Retirement JSS Rule -->
+    <record id="view_retirement_jss_rule_tree" model="ir.ui.view">
+        <field name="name">brac.jss.retirement.rule.tree</field>
+        <field name="model">brac.jss.retirement.rule</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="id"/>
+                <field name="rule_name"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View for Retirement JSS Rule -->
+    <record id="view_retirement_jss_rule_form" model="ir.ui.view">
+        <field name="name">brac.jss.retirement.rule.form</field>
+        <field name="model">brac.jss.retirement.rule</field>
+        <field name="arch" type="xml">
+            <form string="Retirement JSS Rule">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="id"/>
+                            <field name="rule_name"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Retirement JSS Lines">
+                            <field name="retirement_jss_line_ids">
+                                <tree editable="bottom">
+                                    <field name="from_year"/>
+                                    <field name="to_year"/>
+                                    <field name="brac_contribution_percentage"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree View for Retirement JSS Rule Line -->
+    <record id="view_retirement_jss_rule_line_tree" model="ir.ui.view">
+        <field name="name">brac.jss.retirement.rule.line.tree</field>
+        <field name="model">brac.jss.retirement.rule.line</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="from_year"/>
+                <field name="to_year"/>
+                <field name="brac_contribution_percentage"/>
+                <field name="retirement_jss_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Form View for Retirement JSS Rule Line -->
+    <record id="view_retirement_jss_rule_line_form" model="ir.ui.view">
+        <field name="name">brac.jss.retirement.rule.line.form</field>
+        <field name="model">brac.jss.retirement.rule.line</field>
+        <field name="arch" type="xml">
+            <form string="Retirement JSS Rule Line">
+                <sheet>
+                    <group>
+                        <field name="retirement_jss_id"/>
+                        <field name="from_year"/>
+                        <field name="to_year"/>
+                        <field name="brac_contribution_percentage"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <!-- Action for Retirement JSS Rule -->
+    <record id="action_retirement_jss_rule" model="ir.actions.act_window">
+        <field name="name">Retirement JSS Rules</field>
+        <field name="res_model">brac.jss.retirement.rule</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create the retirement rules for JSS here.
+            </p>
+        </field>
+    </record>
+
+
+    <menuitem id="menu_retirement_jss_rule"
+              name="Retirement Rules"
+              parent="joint_saving_scheme.menu_jss_payment_root"
+              action="joint_saving_scheme.action_retirement_jss_rule"
+              sequence="20"/>
+
+</odoo>

@@ -8,6 +8,8 @@
             <field name="payment_term_id" position="after">
                 <field name="payment_status"/>
                 <field name="brac_payment_method"/>
+                <field name="brac_payment_ids" widget="many2many_tags"/>
+                <field name="brac_payment_journal_ids" widget="many2many_tags"/>
             </field>
         </field>
     </record>
