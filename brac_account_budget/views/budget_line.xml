@@ -30,7 +30,7 @@
 <!--                <field name="budget_type" invisible="1"/>-->
             </xpath>
             <xpath expr="//field[@name='general_budget_id']" position="attributes">
-                <attribute name="column_invisible">1</attribute>
+                <attribute name="column_invisible">0</attribute>
             </xpath>
             <!--           <xpath expr="//field[@name='analytic_account_id']" position="attributes">-->
             <!--              <attribute name="column_invisible">1 </attribute>-->
