@@ -907,51 +907,132 @@ class BracAccountBudgetLines(models.Model):
                 raise ValidationError(
                     _("You have to enter at least a budgetary position or analytic account or account on a budget line."))
 
-    def _compute_practical_amount(self):
-        # super()._compute_practical_amount()
-        for line in self:
-            acc_ids = line.account_id.ids
-            date_to = line.date_to
-            date_from = line.date_from
-            if line.analytic_account_id.id:
-                analytic_line_obj = self.env['account.analytic.line']
-                domain = [('account_id', '=', line.analytic_account_id.id),
-                          ('date', '>=', date_from),
-                          ('date', '<=', date_to),
-                          ]
-                if acc_ids:
-                    domain += [('general_account_id', 'in', acc_ids)]
+    # def _compute_practical_amount(self):
+    #     # super()._compute_practical_amount()
+    #     for line in self:
+    #         acc_ids = line.account_id.ids
+    #         date_to = line.date_to
+    #         date_from = line.date_from
+    #         if line.analytic_account_id.id:
+    #             analytic_line_obj = self.env['account.analytic.line']
+    #             domain = [('account_id', '=', line.analytic_account_id.id),
+    #                       ('date', '>=', date_from),
+    #                       ('date', '<=', date_to),
+    #                       ]
+    #             if acc_ids:
+    #                 domain += [('general_account_id', 'in', acc_ids)]
+    #
+    #             where_query = analytic_line_obj._where_calc(domain)
+    #             analytic_line_obj._apply_ir_rules(where_query, 'read')
+    #             from_clause, where_clause, where_clause_params = where_query.get_sql()
+    #             select = "SELECT SUM(amount) from " + from_clause + " where " + where_clause
+    #
+    #         else:
+    #             aml_obj = self.env['account.move.line']
+    #             domain = [('account_id', 'in',
+    #                        line.account_id.ids),
+    #                       ('date', '>=', date_from),
+    #                       ('date', '<=', date_to),
+    #                       ('parent_state', '=', 'posted')
+    #                       ]
+    #             where_query = aml_obj._where_calc(domain)
+    #             aml_obj._apply_ir_rules(where_query, 'read')
+    #             from_clause, where_clause, where_clause_params = where_query.get_sql()
+    #             select = "SELECT sum(credit)-sum(debit) from " + from_clause + " where " + where_clause
+    #
+    #         self.env.cr.execute(select, where_clause_params)
+    #         line.practical_amount = self.env.cr.fetchone()[0] or 0.0
 
-                where_query = analytic_line_obj._where_calc(domain)
-                analytic_line_obj._apply_ir_rules(where_query, 'read')
-                from_clause, where_clause, where_clause_params = where_query.get_sql()
-                select = "SELECT SUM(amount) from " + from_clause + " where " + where_clause
+    def _compute_practical_amount(self):
+        for line in self:
+            practical_amount = 0.0
+            date_from = line.date_from
+            date_to = line.date_to
+
+            if line.general_budget_id and line.analytic_account_id:
+                # case 1: if user selects both budgetary position and analytic account
+                account_ids = line.general_budget_id.account_ids.ids
+                domain = [
+                    ('account_id', '=', line.analytic_account_id.id),
+                    ('general_account_id', 'in', account_ids),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to)
+                ]
+                analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
+                practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+
+            elif line.general_budget_id:
+                # case 2: if user selects only budgetary position
+                account_ids = line.general_budget_id.account_ids.ids
+                domain = [
+                    ('account_id', 'in', account_ids),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to),
+                    ('parent_state', '=', 'posted')
+                ]
+                aml_lines = self.env['account.move.line'].sudo().search(domain)
+                if line.account_head_name == 'revenue':
+                    practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
+                else:
+                    practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+
+            elif line.account_id and line.analytic_account_id:
+                # case 3: if user selects only analytic account
+                domain = [
+                    ('account_id', '=', line.analytic_account_id.id),
+                    ('general_account_id', '=', line.account_id.id),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to)
+                ]
+                analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
+                practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+
+            elif line.account_id:
+                # case 4: if user selects only account
+                domain = [
+                    ('account_id', '=', line.account_id.id),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to),
+                    ('parent_state', '=', 'posted')
+                ]
+                aml_lines = self.env['account.move.line'].sudo().search(domain)
+                if line.account_head_name == 'revenue':
+                    practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
+                else:
+                    practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
 
             else:
-                aml_obj = self.env['account.move.line']
-                domain = [('account_id', 'in',
-                           line.account_id.ids),
-                          ('date', '>=', date_from),
-                          ('date', '<=', date_to),
-                          ('parent_state', '=', 'posted')
-                          ]
-                where_query = aml_obj._where_calc(domain)
-                aml_obj._apply_ir_rules(where_query, 'read')
-                from_clause, where_clause, where_clause_params = where_query.get_sql()
-                select = "SELECT sum(credit)-sum(debit) from " + from_clause + " where " + where_clause
+                # case 5: if user doesn't select anything
+                practical_amount = 0.0
 
-            self.env.cr.execute(select, where_clause_params)
-            line.practical_amount = self.env.cr.fetchone()[0] or 0.0
+            line.practical_amount = practical_amount
 
     def action_open_practical_budget_entries(self):
+        self.ensure_one()
+
+        domain = [
+            ('date', '>=', self.date_from),
+            ('date', '<=', self.date_to),
+            ('parent_state', '=', 'posted'),
+        ]
+
+        if self.general_budget_id:
+            account_ids = self.general_budget_id.account_ids.ids
+            if account_ids:
+                domain.append(('account_id', 'in', account_ids))
+            else:
+                domain.append(('id', '=', False))
+        elif self.account_id:
+            domain.append(('account_id', '=', self.account_id.id))
+        else:
+            domain.append(('id', '=', False))
+
         return {
             'name': 'Practical Budget Entries',
             'type': 'ir.actions.act_window',
             'view_mode': 'tree',
             'res_model': 'account.move.line',
-            'domain': [('account_id', '=', self.account_id.id),
-                       ('date', '>=', self.date_from),
-                       ('date', '<=', self.date_to)],
+            'domain': domain,
             'context': {'create': False, 'edit': False, 'delete': False},
             'target': 'current',
         }
