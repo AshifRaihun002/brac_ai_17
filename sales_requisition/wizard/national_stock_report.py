@@ -28,7 +28,7 @@ class NationalStockReport(models.TransientModel):
         if self.start_date > self.end_date:
             raise ValidationError('The From Date must be earlier than the To Date.')
 
-        stock_move_obj = self.env['stock.move.line']
+        stock_move_obj = self.env['stock.move.line'].sudo()
         road_maps = self.env['misl.roadmap'].search([])
         bull_stations = self.env['bull.station'].search([])
         product_ids = self.env['product.product'].search([('is_eligible_jss', '=', True), ('tracking', '=', 'lot')])
@@ -65,4 +65,50 @@ class NationalStockReport(models.TransientModel):
                                 product_id.display_name]:
                                 bs_data[road_map.name][product_id.display_name][lot.name] = {}
 
+                            supply_chain_location = self.env['stock.warehouse'].search([
+                                ('bull_station_id', '=', bull_station.id),
+                            ]).lot_stock_id
+
+                            lab_locations = self.env['stock.warehouse'].search([
+                                ('bull_station_id', '=', bull_station.id),
+                            ]).lab_location_id
+
+                            sc_incoming = stock_move_obj.search([
+                                ('product_id', '=', product_id.id),
+                                ('location_id', '=', supply_chain_location.id),
+                                ('lot_id', '=', lot.id),
+                                ('date', '>=', date_from),
+                                ('date', '<=', date_to),
+                                ('state', '=', 'done'),
+                            ])
+
+                            sc_outgoing = stock_move_obj.search([
+                                ('product_id', '=', product_id.id),
+                                ('location_dest_id', '=', supply_chain_location.id),
+                                ('lot_id', '=', lot.id),
+                                ('date', '>=', date_from),
+                                ('date', '<=', date_to),
+                                ('state', '=', 'done'),
+                            ])
+
+                            lab_incoming = stock_move_obj.search([
+                                ('product_id', '=', product_id.id),
+                                ('location_id', '=', lab_locations.id),
+                                ('lot_id', '=', lot.id),
+                                ('date', '>=', date_from),
+                                ('date', '<=', date_to),
+                                ('state', '=', 'done'),
+                            ])
+
+                            lab_outgoing = stock_move_obj.search([
+                                ('product_id', '=', product_id.id),
+                                ('location_dest_id', '=', lab_locations.id),
+                                ('lot_id', '=', lot.id),
+                                ('date', '>=', date_from),
+                                ('date', '<=', date_to),
+                                ('state', '=', 'done'),
+                            ])
+
+                            sc_closing = sum(sc_incoming.mapped('quantity')) - sum(sc_outgoing.mapped('quantity'))
+                            lab_closing = sum(lab_incoming.mapped('quantity')) - sum(lab_outgoing.mapped('quantity'))
 

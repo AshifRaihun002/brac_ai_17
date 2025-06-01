@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_national_stock_report_form" model="ir.ui.view">
+        <field name="name">National Stock Report</field>
+        <field name="model">national.stock.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="National Stock Report">
+                <group>
+                    <field name="start_date"/>
+                    <field name="end_date"/>
+                    <field name="report_type"/>
+                    <field name="bull_station_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="roadmap_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="fetch_data" string="Download Excel Report" type="object"
+                            class="btn-outline-success"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_national_stock_report_form" model="ir.actions.act_window">
+        <field name="name">National Stock Report</field>
+        <field name="res_model">national.stock.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_national_stock_report_form"/>
+        <field name="target">new</field>
+    </record>
+
+
+    <menuitem id="menu_national_stock_report"
+              name="National Stock Report"
+              action="sales_requisition.action_national_stock_report_form"
+              parent="stock.menu_warehouse_report"
+              sequence="150"/>
+</odoo>
