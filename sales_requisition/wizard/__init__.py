@@ -26,3 +26,4 @@ from . import vie_evaporation_loss_excel
 
 from . import da_evaporation_loss_report
 from . import da_evaporation_loss_excel
+from . import national_stock_report
