@@ -69,20 +69,11 @@ class NationalStockReport(models.TransientModel):
                                 ('bull_station_id', '=', bull_station.id),
                             ]).lot_stock_id
 
-                            lab_locations = self.env['stock.warehouse'].search([
+                            lab_location = self.env['stock.warehouse'].search([
                                 ('bull_station_id', '=', bull_station.id),
                             ]).lab_location_id
 
                             sc_incoming = stock_move_obj.search([
-                                ('product_id', '=', product_id.id),
-                                ('location_id', '=', supply_chain_location.id),
-                                ('lot_id', '=', lot.id),
-                                ('date', '>=', date_from),
-                                ('date', '<=', date_to),
-                                ('state', '=', 'done'),
-                            ])
-
-                            sc_outgoing = stock_move_obj.search([
                                 ('product_id', '=', product_id.id),
                                 ('location_dest_id', '=', supply_chain_location.id),
                                 ('lot_id', '=', lot.id),
@@ -91,9 +82,18 @@ class NationalStockReport(models.TransientModel):
                                 ('state', '=', 'done'),
                             ])
 
+                            sc_outgoing = stock_move_obj.search([
+                                ('product_id', '=', product_id.id),
+                                ('location_id', '=', supply_chain_location.id),
+                                ('lot_id', '=', lot.id),
+                                ('date', '>=', date_from),
+                                ('date', '<=', date_to),
+                                ('state', '=', 'done'),
+                            ])
+
                             lab_incoming = stock_move_obj.search([
                                 ('product_id', '=', product_id.id),
-                                ('location_id', '=', lab_locations.id),
+                                ('location_dest_id', '=', lab_location.id),
                                 ('lot_id', '=', lot.id),
                                 ('date', '>=', date_from),
                                 ('date', '<=', date_to),
@@ -102,7 +102,7 @@ class NationalStockReport(models.TransientModel):
 
                             lab_outgoing = stock_move_obj.search([
                                 ('product_id', '=', product_id.id),
-                                ('location_dest_id', '=', lab_locations.id),
+                                ('location_id', '=', lab_location.id),
                                 ('lot_id', '=', lot.id),
                                 ('date', '>=', date_from),
                                 ('date', '<=', date_to),
