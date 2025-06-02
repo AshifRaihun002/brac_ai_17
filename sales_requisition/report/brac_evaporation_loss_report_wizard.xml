@@ -416,5 +416,15 @@
             <field name="binding_type">report</field>
         </record>
 
+        <record id="national_stock_report_xlxs_action" model="ir.actions.report">
+            <field name="name">National Stock Excel Report</field>
+            <field name="model">national.stock.report.wizard</field>
+            <field name="report_type">xlsx</field>
+            <field name="report_name">sales_requisition.national_stock_report_xlsx</field>
+            <field name="report_file">sales_requisition.national_stock_report_xlsx</field>
+            <field name="binding_model_id" ref="sales_requisition.model_national_stock_report_wizard"/>
+            <field name="binding_type">report</field>
+        </record>
+
     </data>
 </odoo>

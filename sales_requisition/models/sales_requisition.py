@@ -250,7 +250,7 @@ class SalesRequisition(models.Model):
     _name = 'sales.requisition'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Sales Requisition'
-    _order = 'final_approval_time desc'
+    _order = 'id desc'
 
     # def _get_default_type(self):
     #     self.env.registry.clear_cache()
