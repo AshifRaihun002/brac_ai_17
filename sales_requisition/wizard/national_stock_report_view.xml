@@ -14,7 +14,7 @@
                     <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
                 </group>
                 <footer>
-                    <button name="fetch_data" string="Download Excel Report" type="object"
+                    <button name="download_excel_action" string="Download Excel Report" type="object"
                             class="btn-outline-success"/>
                 </footer>
             </form>

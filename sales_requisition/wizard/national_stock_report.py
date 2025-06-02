@@ -1,6 +1,5 @@
 from odoo import fields, models, api
 from datetime import datetime, timedelta
-from collections import defaultdict
 from odoo.exceptions import ValidationError
 
 
@@ -19,96 +18,113 @@ class NationalStockReport(models.TransientModel):
 
     def fetch_data(self):
         self.ensure_one()
-        report_data = defaultdict(
-            lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: [0.0, 0.0, 0.0]))))
-
-        data = {}
         date_from = datetime.combine(self.start_date, datetime.min.time())
         date_to = datetime.combine(self.end_date, datetime.max.time())
+
         if self.start_date > self.end_date:
             raise ValidationError('The From Date must be earlier than the To Date.')
 
         stock_move_obj = self.env['stock.move.line'].sudo()
-        road_maps = self.env['misl.roadmap'].search([])
-        bull_stations = self.env['bull.station'].search([])
-        product_ids = self.env['product.product'].search([('is_eligible_jss', '=', True), ('tracking', '=', 'lot')])
-        if self.bull_station_ids:
-            bull_stations = self.bull_station_ids
-        if self.roadmap_ids:
-            road_maps = self.roadmap_ids
-        if self.product_ids:
-            product_ids = self.product_ids
+        road_maps = self.roadmap_ids or self.env['misl.roadmap'].search([])
+        bull_stations = self.bull_station_ids or self.env['bull.station'].search([])
+        product_ids = self.product_ids or self.env['product.product'].search([
+            ('is_eligible_jss', '=', True), ('tracking', '=', 'lot')
+        ])
 
-        lot_ids = self.env['stock.lot'].search([('product_id', 'in', product_ids.ids), ('product_qty', '>', 0)])
+        lot_ids = self.env['stock.lot'].search([
+            ('product_id', 'in', product_ids.ids),
+            ('product_qty', '>', 0)
+        ])
+
+        # Main data dict: bull_station_name -> data
+        full_data = {}
 
         for bull_station in bull_stations:
             bs_data = {}
-            if bull_station.name not in data:
-                data[bull_station.name] = {}
+
+            warehouse = self.env['stock.warehouse'].search([
+                ('bull_station_id', '=', bull_station.id)
+            ], limit=1)
+
+            if not warehouse:
+                continue
+
+            supply_chain_location = warehouse.lot_stock_id
+            lab_location = warehouse.lab_location_id
+
             for road_map in road_maps:
-                rm_sc_sum = 0
-                rm_lab_sum = 0
-                rm_cls_sum = 0
-                if road_map.name not in bs_data:
-                    bs_data[road_map.name] = {}
-                for product_id in product_ids:
-                    p_sc_sum = 0
-                    p_lab_sum = 0
-                    p_cls_sum = 0
-                    if product_id.name not in bs_data[road_map.name]:
-                        bs_data[road_map.name][product_id.display_name] = {}
-                    for lot in lot_ids:
-                        if lot.product_id.id == product_id.id:
-                            if not lot.animal_id.id or lot.animal_id.roadmap_id.id != road_map.id:
-                                continue
-                            if lot.name not in bs_data[road_map.name][
-                                product_id.display_name]:
-                                bs_data[road_map.name][product_id.display_name][lot.name] = {}
+                roadmap_data = {}
 
-                            supply_chain_location = self.env['stock.warehouse'].search([
-                                ('bull_station_id', '=', bull_station.id),
-                            ]).lot_stock_id
+                for product in product_ids:
+                    product_data = {}
+                    product_total_sc = 0
+                    product_total_lab = 0
 
-                            lab_location = self.env['stock.warehouse'].search([
-                                ('bull_station_id', '=', bull_station.id),
-                            ]).lab_location_id
+                    for lot in lot_ids.filtered(
+                            lambda l: l.product_id.id == product.id and l.animal_id and l.animal_id.roadmap_id.id == road_map.id):
+                        sc_in = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_dest_id', '=', supply_chain_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+                        sc_out = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_id', '=', supply_chain_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+                        lab_in = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_dest_id', '=', lab_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+                        lab_out = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_id', '=', lab_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
 
-                            sc_incoming = stock_move_obj.search([
-                                ('product_id', '=', product_id.id),
-                                ('location_dest_id', '=', supply_chain_location.id),
-                                ('lot_id', '=', lot.id),
-                                ('date', '>=', date_from),
-                                ('date', '<=', date_to),
-                                ('state', '=', 'done'),
-                            ])
+                        sc_qty = sum(sc_in.mapped('quantity')) - sum(sc_out.mapped('quantity'))
+                        lab_qty = sum(lab_in.mapped('quantity')) - sum(lab_out.mapped('quantity'))
+                        total_qty = sc_qty + lab_qty
 
-                            sc_outgoing = stock_move_obj.search([
-                                ('product_id', '=', product_id.id),
-                                ('location_id', '=', supply_chain_location.id),
-                                ('lot_id', '=', lot.id),
-                                ('date', '>=', date_from),
-                                ('date', '<=', date_to),
-                                ('state', '=', 'done'),
-                            ])
+                        product_data[lot.name] = {
+                            'sc': sc_qty,
+                            'lab': lab_qty,
+                            'total': total_qty,
+                        }
 
-                            lab_incoming = stock_move_obj.search([
-                                ('product_id', '=', product_id.id),
-                                ('location_dest_id', '=', lab_location.id),
-                                ('lot_id', '=', lot.id),
-                                ('date', '>=', date_from),
-                                ('date', '<=', date_to),
-                                ('state', '=', 'done'),
-                            ])
+                        product_total_sc += sc_qty
+                        product_total_lab += lab_qty
 
-                            lab_outgoing = stock_move_obj.search([
-                                ('product_id', '=', product_id.id),
-                                ('location_id', '=', lab_location.id),
-                                ('lot_id', '=', lot.id),
-                                ('date', '>=', date_from),
-                                ('date', '<=', date_to),
-                                ('state', '=', 'done'),
-                            ])
+                    if product_data:
+                        product_data['__total__'] = {
+                            'sc': product_total_sc,
+                            'lab': product_total_lab,
+                            'total': product_total_sc + product_total_lab,
+                        }
+                        roadmap_data[product.display_name] = product_data
 
-                            sc_closing = sum(sc_incoming.mapped('quantity')) - sum(sc_outgoing.mapped('quantity'))
-                            lab_closing = sum(lab_incoming.mapped('quantity')) - sum(lab_outgoing.mapped('quantity'))
+                if roadmap_data:
+                    bs_data[road_map.name] = roadmap_data
+
+            if bs_data:
+                full_data[bull_station.name] = bs_data
+
+        return full_data
+
+    def download_excel_action(self):
+        report = self.env.ref("sales_requisition.national_stock_report_xlxs_action")
+        data = self.fetch_data()
+        action = report.report_action(self, data)
+        action.update({'close_on_report_download': True})
+        return action
+
 
