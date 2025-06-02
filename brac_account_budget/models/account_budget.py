@@ -103,7 +103,7 @@ class BracAccountBudget(models.Model):
                     practical_amount = abs(months[month_num].get('practical_amount', 0)) if head_type == 'positive' else \
                         months[month_num].get('practical_amount', 0)
                     actual_post_percent = (
-                            practical_amount / rev_month_wise_totals.get(month, {}).get('planned', 0) * 100) if (
+                            practical_amount / rev_month_wise_totals.get(month, {}).get('practical', 0) * 100) if (
                             rev_month_wise_totals.get(month, {}).get('planned',
                                                                      0) > 0 and head_name != 'Revenue') else 0
                     percentage = abs(months[month_num].get('percentage', 0)) if head_type == 'positive' else months[
@@ -164,7 +164,7 @@ class BracAccountBudget(models.Model):
             total_planned = rev_month_wise_totals[month]['planned']
             total_planned_post_percent = rev_month_wise_totals[month]['planned_post_percent']
 
-            total_practical = rev_month_wise_totals.get(month, {}).get('planned', 0)
+            total_practical = rev_month_wise_totals.get(month, {}).get('practical', 0)
             total_difference = total_practical - total_planned
             total_variance = round((total_difference / total_planned) * 100, 2) if total_planned > 0 else 0
 
@@ -334,7 +334,7 @@ class BracAccountBudget(models.Model):
                                                       bold_format=bold_format, center_format=center_format,
                                                       currency_format=currency_format)
             row = sade_data['end_row']
-            cogs_month_wise_totals = sade_data['month_wise_totals']
+            sade_month_wise_totals = sade_data['month_wise_totals']
 
         # ================ Gross Profit Calculation ================
 
@@ -352,11 +352,14 @@ class BracAccountBudget(models.Model):
             revenue_planned = rev_month_wise_totals.get(month, {}).get('planned', 0)
             revenue_practical = rev_month_wise_totals.get(month, {}).get('practical', 0)
 
+            direct_cost_planned = direct_cost_month_wise_totals.get(month, {}).get('planned', 0)
+            direct_cost_practical = direct_cost_month_wise_totals.get(month, {}).get('practical', 0)
+
             cogs_planned = cogs_month_wise_totals.get(month, {}).get('planned', 0)
             cogs_practical = cogs_month_wise_totals.get(month, {}).get('practical', 0)
 
-            gross_profit_planned = revenue_planned - cogs_planned
-            gross_profit_practical = revenue_practical - cogs_practical
+            gross_profit_planned = revenue_planned - direct_cost_planned
+            gross_profit_practical = revenue_practical - direct_cost_practical
             gross_profit_difference = gross_profit_practical - gross_profit_planned
             gross_profit_var_percent = (
                                                gross_profit_difference / gross_profit_planned) * 100 if gross_profit_planned > 0 else 0
@@ -405,11 +408,14 @@ class BracAccountBudget(models.Model):
             revenue_planned = rev_month_wise_totals.get(month, {}).get('planned', 0)
             revenue_practical = rev_month_wise_totals.get(month, {}).get('practical', 0)
 
+            direct_cost_planned = direct_cost_month_wise_totals.get(month, {}).get('planned', 0)
+            direct_cost_practical = direct_cost_month_wise_totals.get(month, {}).get('practical', 0)
+
             sade_planned = sade_month_wise_totals.get(month, {}).get('planned', 0)
             sade_practical = sade_month_wise_totals.get(month, {}).get('practical', 0)
 
-            operating_profit_planned = revenue_planned - sade_planned
-            operating_profit_practical = revenue_practical - sade_practical
+            operating_profit_planned = revenue_planned - direct_cost_planned - sade_planned
+            operating_profit_practical = revenue_practical - direct_cost_practical - sade_practical
             operating_profit_difference = operating_profit_practical - operating_profit_planned
             operating_profit_var_percent = (
                 (operating_profit_difference / operating_profit_planned) * 100
@@ -444,6 +450,18 @@ class BracAccountBudget(models.Model):
 
         row += 1  # Increment row for further calculations
 
+        total_interest_expenses = budget.get('interest_income__ci', '')
+        total_interest_expenses_monthly={}
+        if total_interest_expenses:
+            interest_data = self._head_wise_budget_format(worksheet=worksheet, start_row=row, month_data=month_data,
+                                                      head_name='Interest Income/ (Expense) on Capital Investment',
+                                                      total_head_item=total_interest_expenses,
+                                                      bold_format=bold_format, center_format=center_format,
+                                                      currency_format=currency_format)
+            row = interest_data['end_row']
+            total_interest_expenses_monthly = interest_data['month_wise_totals']
+
+
         # ================ Net Profit / (Loss) Before Tax Calculation ================
         worksheet.write(row, 0, "Net Profit/(Loss) Before Tax", bold_format)
         col = 1
@@ -457,19 +475,25 @@ class BracAccountBudget(models.Model):
         # You can replace 'Interest Income / (Expense)' with the actual key used in the budget data.
         # interest_income_expense_data = budget.get('Interest Income / (Expense) on Capital Investment', {})
         interest_income_expense_data = budget.get('interest_income__ci', {})
-        interest_income_month_wise_totals = {}
 
         # Loop over each month to calculate net profit
         for month in month_data:
             operating_profit_planned = row_total_operating_profit_planned  # Already calculated
             operating_profit_practical = row_total_operating_profit_practical  # Already calculated
+            revenue_planned = rev_month_wise_totals.get(month, {}).get('planned', 0)
+            revenue_practical = rev_month_wise_totals.get(month, {}).get('practical', 0)
 
-            interest_income_planned = interest_income_expense_data.get(month, {}).get('planned', 0)
-            interest_income_practical = interest_income_expense_data.get(month, {}).get('practical', 0)
+            direct_cost_planned = direct_cost_month_wise_totals.get(month, {}).get('planned', 0)
+            direct_cost_practical = direct_cost_month_wise_totals.get(month, {}).get('practical', 0)
+
+            sade_planned = sade_month_wise_totals.get(month, {}).get('planned', 0)
+            sade_practical = sade_month_wise_totals.get(month, {}).get('practical', 0)
+            interest_income_planned = total_interest_expenses_monthly.get(month, {}).get('planned', 0)
+            interest_income_practical = total_interest_expenses_monthly.get(month, {}).get('practical', 0)
 
             # Net Profit Before Tax = Operating Profit + Interest Income (or subtract if it's an expense)
-            net_profit_planned = operating_profit_planned + interest_income_planned
-            net_profit_practical = operating_profit_practical + interest_income_practical
+            net_profit_planned = revenue_planned - direct_cost_planned - sade_planned - interest_income_planned
+            net_profit_practical = revenue_practical - direct_cost_practical - sade_practical - interest_income_practical
             net_profit_difference = net_profit_practical - net_profit_planned
             net_profit_var_percent = (net_profit_difference / net_profit_planned) * 100 if net_profit_planned > 0 else 0
 
@@ -506,6 +530,20 @@ class BracAccountBudget(models.Model):
 
         # ================ Net Profit / (Loss) After Tax Calculation ================
         # Assuming this row is calculated after Net Profit Before Tax
+
+        total_tax_expenses = budget.get('itp', '')
+        income_tax_month_wise_totals = {}
+        if total_tax_expenses:
+            tax_data = self._head_wise_budget_format(worksheet=worksheet, start_row=row, month_data=month_data,
+                                                          head_name='Income Tax Provision',
+                                                          total_head_item=total_tax_expenses,
+                                                          bold_format=bold_format, center_format=center_format,
+                                                          currency_format=currency_format)
+            row = tax_data['end_row']
+            income_tax_month_wise_totals = tax_data['month_wise_totals']
+
+
+
         worksheet.write(row, 0, "Net Profit/(Loss) After Tax", bold_format)
         col = 1
 
@@ -517,7 +555,7 @@ class BracAccountBudget(models.Model):
         # Assuming that 'Income Tax Provision' data exists in the budget under a specific key.
         # income_tax_provision_data = budget.get('Income Tax Provision', {})
         income_tax_provision_data = budget.get('itp', {})
-        income_tax_month_wise_totals = {}
+
 
         # Margin data place
         gross_profit__budget_margin = 0
@@ -526,16 +564,26 @@ class BracAccountBudget(models.Model):
         for month in month_data:
             net_profit_before_tax_planned = row_total_net_profit_planned  # Already calculated
             net_profit_before_tax_practical = row_total_net_profit_practical  # Already calculated
+            revenue_planned = rev_month_wise_totals.get(month, {}).get('planned', 0)
+            revenue_practical = rev_month_wise_totals.get(month, {}).get('practical', 0)
 
-            income_tax_provision_planned = income_tax_provision_data.get(month, {}).get('planned', 0)
-            income_tax_provision_practical = income_tax_provision_data.get(month, {}).get('practical', 0)
+            direct_cost_planned = direct_cost_month_wise_totals.get(month, {}).get('planned', 0)
+            direct_cost_practical = direct_cost_month_wise_totals.get(month, {}).get('practical', 0)
+
+            sade_planned = sade_month_wise_totals.get(month, {}).get('planned', 0)
+            sade_practical = sade_month_wise_totals.get(month, {}).get('practical', 0)
+            interest_income_planned = total_interest_expenses_monthly.get(month, {}).get('planned', 0)
+            interest_income_practical = total_interest_expenses_monthly.get(month, {}).get('practical', 0)
+
+            income_tax_provision_planned = income_tax_month_wise_totals.get(month, {}).get('planned', 0)
+            income_tax_provision_practical = income_tax_month_wise_totals.get(month, {}).get('practical', 0)
 
             gross_net_effective_tax_rate_month_wise_totals[month]['planned'] += income_tax_provision_planned
             gross_net_effective_tax_rate_month_wise_totals[month]['practical'] += income_tax_provision_practical
 
             # Net Profit After Tax = Net Profit Before Tax - Income Tax Provision
-            net_profit_after_tax_planned = net_profit_before_tax_planned - income_tax_provision_planned
-            net_profit_after_tax_practical = net_profit_before_tax_practical - income_tax_provision_practical
+            net_profit_after_tax_planned = revenue_planned - direct_cost_planned - sade_planned - interest_income_planned- income_tax_provision_planned
+            net_profit_after_tax_practical = revenue_practical - direct_cost_practical - sade_practical - interest_income_practical - income_tax_provision_practical
             net_profit_after_tax_difference = net_profit_after_tax_practical - net_profit_after_tax_planned
             net_profit_after_tax_var_percent = (
                 (net_profit_after_tax_difference / net_profit_after_tax_planned) * 100
@@ -657,8 +705,12 @@ class BracAccountBudget(models.Model):
         # Populate the nested dictionary
         for line in budget_lines:
             # head = line.account_head.name
+            budgetary_position = line.general_budget_id
             head = line.account_head_name
-            coa = line.account_id.name
+            if budgetary_position:
+                coa = line.general_budget_id.name
+            else:
+                coa = line.account_id.name
             month = line.month
 
             # Initialize head level if it doesn't exist
@@ -960,6 +1012,19 @@ class BracAccountBudgetLines(models.Model):
                 ]
                 analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
                 practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+            elif line.account_id:
+                # case 4: if user selects only account
+                domain = [
+                    ('account_id', '=', line.account_id.id),
+                    ('date', '>=', date_from),
+                    ('date', '<=', date_to),
+                    ('parent_state', '=', 'posted')
+                ]
+                aml_lines = self.env['account.move.line'].sudo().search(domain)
+                if line.account_head_name == 'revenue':
+                    practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
+                else:
+                    practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
 
             elif line.general_budget_id:
                 # case 2: if user selects only budgetary position
@@ -986,21 +1051,6 @@ class BracAccountBudgetLines(models.Model):
                 ]
                 analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
                 practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
-
-            elif line.account_id:
-                # case 4: if user selects only account
-                domain = [
-                    ('account_id', '=', line.account_id.id),
-                    ('date', '>=', date_from),
-                    ('date', '<=', date_to),
-                    ('parent_state', '=', 'posted')
-                ]
-                aml_lines = self.env['account.move.line'].sudo().search(domain)
-                if line.account_head_name == 'revenue':
-                    practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
-                else:
-                    practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
-
             else:
                 # case 5: if user doesn't select anything
                 practical_amount = 0.0
