@@ -995,67 +995,248 @@ class BracAccountBudgetLines(models.Model):
     #         self.env.cr.execute(select, where_clause_params)
     #         line.practical_amount = self.env.cr.fetchone()[0] or 0.0
 
+    # def _compute_practical_amount(self):
+    #     for line in self:
+    #         practical_amount = 0.0
+    #         date_from = line.date_from
+    #         date_to = line.date_to
+    #
+    #         if line.general_budget_id and line.analytic_account_id:
+    #             # case 1: if user selects both budgetary position and analytic account
+    #             account_ids = line.general_budget_id.account_ids.ids
+    #             domain = [
+    #                 ('account_id', '=', line.analytic_account_id.id),
+    #                 ('general_account_id', 'in', account_ids),
+    #                 ('date', '>=', date_from),
+    #                 ('date', '<=', date_to)
+    #             ]
+    #             analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
+    #             practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+    #         elif line.account_id:
+    #             # case 4: if user selects only account
+    #             domain = [
+    #                 ('account_id', '=', line.account_id.id),
+    #                 ('date', '>=', date_from),
+    #                 ('date', '<=', date_to),
+    #                 ('parent_state', '=', 'posted')
+    #             ]
+    #             aml_lines = self.env['account.move.line'].sudo().search(domain)
+    #             if line.account_head_name == 'revenue':
+    #                 practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
+    #             else:
+    #                 practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+    #
+    #         elif line.general_budget_id:
+    #             # case 2: if user selects only budgetary position
+    #             account_ids = line.general_budget_id.account_ids.ids
+    #             domain = [
+    #                 ('account_id', 'in', account_ids),
+    #                 ('date', '>=', date_from),
+    #                 ('date', '<=', date_to),
+    #                 ('parent_state', '=', 'posted')
+    #             ]
+    #             aml_lines = self.env['account.move.line'].sudo().search(domain)
+    #             if line.account_head_name == 'revenue':
+    #                 practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
+    #             else:
+    #                 practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+    #
+    #         elif line.account_id and line.analytic_account_id:
+    #             # case 3: if user selects only analytic account
+    #             domain = [
+    #                 ('account_id', '=', line.analytic_account_id.id),
+    #                 ('general_account_id', '=', line.account_id.id),
+    #                 ('date', '>=', date_from),
+    #                 ('date', '<=', date_to)
+    #             ]
+    #             analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
+    #             practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+    #         else:
+    #             # case 5: if user doesn't select anything
+    #             practical_amount = 0.0
+    #
+    #         line.practical_amount = practical_amount
+
+    # def _compute_practical_amount(self):
+    #     for line in self:
+    #         if line.crossovered_budget_id.budget_type == 'budget_profitloss':
+    #             practical_amount = 0.0
+    #             date_from = line.date_from
+    #             date_to = line.date_to
+    #
+    #             if line.general_budget_id and line.analytic_account_id:
+    #                 # case 1: if user selects both budgetary position and analytic account -> Farhan
+    #                 account_ids = line.general_budget_id.account_ids.ids
+    #                 domain = [
+    #                     ('account_id', '=', line.analytic_account_id.id),
+    #                     ('general_account_id', 'in', account_ids),
+    #                     ('date', '>=', date_from),
+    #                     ('date', '<=', date_to)
+    #                 ]
+    #                 analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
+    #                 practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+    #
+    #             elif line.account_id and not line.analytic_account_id:
+    #                 # case 2: if user selects only account
+    #                 domain = [
+    #                     ('account_id', '=', line.account_id.id),
+    #                     ('date', '>=', date_from),
+    #                     ('date', '<=', date_to),
+    #                     ('parent_state', '=', 'posted')
+    #                 ]
+    #                 aml_lines = self.env['account.move.line'].sudo().search(domain)
+    #                 if line.account_id.account_type in ['income', 'income_other']:
+    #                     practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
+    #                 else:
+    #                     practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+    #
+    #             elif line.general_budget_id:
+    #                 # case 3: if user selects only budgetary position
+    #                 account_ids = line.general_budget_id.account_ids.ids
+    #                 domain = [
+    #                     ('account_id', 'in', account_ids),
+    #                     ('date', '>=', date_from),
+    #                     ('date', '<=', date_to),
+    #                     ('parent_state', '=', 'posted')
+    #                 ]
+    #                 aml_lines = self.env['account.move.line'].sudo().search(domain)
+    #                 if line.account_id.account_type in ['income', 'income_other']:
+    #                     practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
+    #                 else:
+    #                     practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+    #
+    #             elif line.account_id and line.analytic_account_id:
+    #                 # case 4: if user selects only analytic account
+    #                 domain = [
+    #                     ('account_id', '=', line.analytic_account_id.id),
+    #                     ('general_account_id', '=', line.account_id.id),
+    #                     ('date', '>=', date_from),
+    #                     ('date', '<=', date_to)
+    #                 ]
+    #                 analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
+    #                 practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+    #
+    #             else:
+    #                 # case 5: if user doesn't select anything
+    #                 practical_amount = 0.0
+    #
+    #             line.practical_amount = practical_amount
+    #
+    #         elif line.crossovered_budget_id.budget_type == 'budget_opex':
+    #             practical_amount = 0.0
+    #             date_from = line.date_from
+    #             date_to = line.date_to
+    #             if line.account_id and line.analytic_account_id:
+    #                 domain = [
+    #                     ('account_id', '=', line.analytic_account_id.id),
+    #                     ('general_account_id', '=', line.account_id.id),
+    #                     ('date', '>=', date_from),
+    #                     ('date', '<=', date_to)
+    #                 ]
+    #                 analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
+    #                 practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+    #
+    #             elif line.account_id and not line.analytic_account_id:
+    #                 domain = [
+    #                     ('account_id', '=', line.account_id.id),
+    #                     ('date', '>=', date_from),
+    #                     ('date', '<=', date_to),
+    #                     ('parent_state', '=', 'posted')
+    #                 ]
+    #                 aml_lines = self.env['account.move.line'].sudo().search(domain)
+    #                 practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+    #
+    #             else:
+    #                 practical_amount = 0.0
+    #
+    #             line.practical_amount = practical_amount
+    #
+    #         else:
+    #             line.practical_amount = 0.0
+
     def _compute_practical_amount(self):
         for line in self:
-            practical_amount = 0.0
+            line.practical_amount = 0.0
+
+            budget_type = line.crossovered_budget_id.budget_type
             date_from = line.date_from
             date_to = line.date_to
 
-            if line.general_budget_id and line.analytic_account_id:
-                # case 1: if user selects both budgetary position and analytic account
-                account_ids = line.general_budget_id.account_ids.ids
-                domain = [
-                    ('account_id', '=', line.analytic_account_id.id),
-                    ('general_account_id', 'in', account_ids),
-                    ('date', '>=', date_from),
-                    ('date', '<=', date_to)
-                ]
-                analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
-                practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
-            elif line.account_id:
-                # case 4: if user selects only account
-                domain = [
-                    ('account_id', '=', line.account_id.id),
-                    ('date', '>=', date_from),
-                    ('date', '<=', date_to),
-                    ('parent_state', '=', 'posted')
-                ]
-                aml_lines = self.env['account.move.line'].sudo().search(domain)
-                if line.account_head_name == 'revenue':
-                    practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
-                else:
-                    practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+            if not date_from or not date_to:
+                continue
 
-            elif line.general_budget_id:
-                # case 2: if user selects only budgetary position
-                account_ids = line.general_budget_id.account_ids.ids
-                domain = [
-                    ('account_id', 'in', account_ids),
-                    ('date', '>=', date_from),
-                    ('date', '<=', date_to),
-                    ('parent_state', '=', 'posted')
-                ]
-                aml_lines = self.env['account.move.line'].sudo().search(domain)
-                if line.account_head_name == 'revenue':
-                    practical_amount = sum(aml.credit - aml.debit for aml in aml_lines)
-                else:
-                    practical_amount = sum(aml.debit - aml.credit for aml in aml_lines)
+            if budget_type == 'budget_profitloss':
+                line.practical_amount = self._compute_pl_amount(line, date_from, date_to)
 
-            elif line.account_id and line.analytic_account_id:
-                # case 3: if user selects only analytic account
-                domain = [
-                    ('account_id', '=', line.analytic_account_id.id),
-                    ('general_account_id', '=', line.account_id.id),
-                    ('date', '>=', date_from),
-                    ('date', '<=', date_to)
-                ]
-                analytic_lines = self.env['account.analytic.line'].sudo().search(domain)
-                practical_amount = sum(analytic_line.amount for analytic_line in analytic_lines)
+            elif budget_type == 'budget_opex':
+                line.practical_amount = self._compute_opex_amount(line, date_from, date_to)
+
+    def _compute_pl_amount(self, line, date_from, date_to):
+        domain_aml = [('date', '>=', date_from), ('date', '<=', date_to), ('parent_state', '=', 'posted')]
+        domain_analytic = [('date', '>=', date_from), ('date', '<=', date_to)]
+
+        if line.general_budget_id and line.analytic_account_id:
+            # case 1: If there are both analytic account and budgetary position selected -> Farhan
+            domain_analytic += [
+                ('account_id', '=', line.analytic_account_id.id),
+                ('general_account_id', 'in', line.general_budget_id.account_ids.ids),
+            ]
+            amount = sum(line.amount for line in self.env['account.analytic.line'].sudo().search(domain_analytic))
+            if line.account_head_name in ['sade', 'direct_cost', 'itp']:
+                actual_amount = ((-1) * amount)
             else:
-                # case 5: if user doesn't select anything
-                practical_amount = 0.0
+                actual_amount = amount
 
-            line.practical_amount = practical_amount
+            return actual_amount
+
+        elif line.account_id and not line.analytic_account_id:
+            # case 2: If there is only account selected -> Farhan
+            domain_aml += [('account_id', '=', line.account_id.id)]
+            amls = self.env['account.move.line'].sudo().search(domain_aml)
+            return sum((aml.credit - aml.debit) if line.account_id.account_type in ['income', 'income_other']
+                       else (aml.debit - aml.credit) for aml in amls)
+
+        elif line.general_budget_id:
+            # case 3: If there is only budgetary position selected -> Farhan
+            domain_aml += [('account_id', 'in', line.general_budget_id.account_ids.ids)]
+            amls = self.env['account.move.line'].sudo().search(domain_aml)
+            return sum((aml.credit - aml.debit) if aml.account_id.account_type in ['income', 'income_other']
+                       else (aml.debit - aml.credit) for aml in amls)
+
+        elif line.account_id and line.analytic_account_id:
+            # case 4: If there are both analytic account and account selected -> Farhan
+            domain_analytic += [
+                ('account_id', '=', line.analytic_account_id.id),
+                ('general_account_id', '=', line.account_id.id),
+            ]
+            amount = sum(line.amount for line in self.env['account.analytic.line'].sudo().search(domain_analytic))
+            if line.account_head_name in ['sade', 'direct_cost', 'itp']:
+                actual_amount = ((-1) * amount)
+            else:
+                actual_amount = amount
+
+            return actual_amount
+
+        return 0.0
+
+    def _compute_opex_amount(self, line, date_from, date_to):
+        domain_aml = [('date', '>=', date_from), ('date', '<=', date_to), ('parent_state', '=', 'posted')]
+        domain_analytic = [('date', '>=', date_from), ('date', '<=', date_to)]
+
+        if line.account_id and line.analytic_account_id:
+            domain_analytic += [
+                ('account_id', '=', line.analytic_account_id.id),
+                ('general_account_id', '=', line.account_id.id),
+            ]
+            return sum(line.amount for line in self.env['account.analytic.line'].sudo().search(domain_analytic))
+
+        elif line.account_id:
+            domain_aml += [('account_id', '=', line.account_id.id)]
+            amls = self.env['account.move.line'].sudo().search(domain_aml)
+            return sum(aml.debit - aml.credit for aml in amls)
+
+        return 0.0
+
 
     def action_open_practical_budget_entries(self):
         self.ensure_one()
