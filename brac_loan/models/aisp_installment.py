@@ -21,6 +21,7 @@ class AispInstallment(models.Model):
     adjustment_move_id = fields.Many2one("account.move")
 
     def pay(self):
+        self.ensure_one()
         return self.with_context(loan_installment_id=self.id).aisp_loan_id.invoice_id.line_ids.action_register_payment()
 
     @api.onchange('status')
