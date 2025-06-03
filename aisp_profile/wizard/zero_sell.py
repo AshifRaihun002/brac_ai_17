@@ -19,19 +19,22 @@ class PartnerZeroSalesWizard(models.TransientModel):
             ('partner_id.is_aisp', '=', True),
             ('partner_id.aisp_status', '=', 'active'),
         ]
+        demographic_domain = []
         if self.zone_ids:
-            domain.append(('asc_id.zone_id', 'in', self.zone_ids.ids))
+            demographic_domain.append(('zone_id', 'in', self.zone_ids.ids))
         if self.region_ids:
-            domain.append(('asc_id.region_id', 'in', self.region_ids.ids))
+            demographic_domain.append(('region_id', 'in', self.region_ids.ids))
         if self.asc_ids:
-            domain.append(('asc_id', 'in', self.asc_ids.ids))
+            demographic_domain.append(('asc_id', 'in', self.asc_ids.ids))
+        domain.extend(demographic_domain)
         invoices = self.env['sale.order'].search(domain)
         sold_partner_ids = invoices.mapped('partner_id').ids
-
+        aisp_domain = [('id', 'not in', sold_partner_ids), ('is_aisp', '=', True)]
+        aisp_domain.extend(demographic_domain)
         return {
             'type': 'ir.actions.act_window',
             'name': 'AISPS with Zero Sales',
             'res_model': 'res.partner',
             'view_mode': 'tree,form',
-            'domain': [('id', 'not in', sold_partner_ids), ('is_aisp', '=', True)],
+            'domain':aisp_domain ,
         }

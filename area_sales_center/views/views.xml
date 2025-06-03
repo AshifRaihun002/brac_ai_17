@@ -6,6 +6,11 @@
         <field name="model">misl.area.sales.center</field>
         <field name="arch" type="xml">
             <form string="Area Sales Center">
+                <header>
+                    <button name="button_validate_union_thana" type="object" class="oe_stat_button" groups="base.group_erp_manager">
+                        Validate Union/Upazilla
+                    </button>
+                </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_stock_quant" icon="fa-cubes" type="object" class="oe_stat_button">
