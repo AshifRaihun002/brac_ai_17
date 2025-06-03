@@ -2,6 +2,7 @@
 
 from odoo import models, fields, api
 from odoo.osv import expression
+from odoo.exceptions import UserError
 
 
 # class ASCHrEmployee(models.Model):
@@ -98,11 +99,11 @@ class AreaSalesCenter(models.Model):
         ('fri', 'Friday'),
         ('sat', 'Saturday'),
         ('sun', 'Sunday')
-    ], string="Sales Day", required=True,tracking=True)
+    ], string="Sales Day", required=True, tracking=True)
     # sales_days_ids = fields.Many2many('misl.sale.day', string='Sales Days')
     # Computed fields
-    number_of_ln2 = fields.Integer(string='Number of LN2 container',tracking=True)
-    ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', default=0,tracking=True)
+    number_of_ln2 = fields.Integer(string='Number of LN2 container', tracking=True)
+    ln2_capacity = fields.Integer(string='LN2 Capacity (Liter)', default=0, tracking=True)
     # number_of_ln2 = fields.Integer(string='Number of LN2')
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container')
@@ -131,6 +132,28 @@ class AreaSalesCenter(models.Model):
     #         if rec.roadmap_id:
     #             if not rec.zone_id:
     #                 rec.zone_id = rec.roadmap_id.zone_id
+
+    def button_validate_union_thana(self):
+        for rec in self:
+            self_thanas = rec.thana_ids.ids
+            unions = rec.union_ids
+            other_thana_ids = list( set(unions.thana_id.ids) - set(self_thanas))
+            other_thanas = self.env['misl.thana'].sudo().search([('id', 'in', other_thana_ids)])
+
+            # if other_thanas:
+            #     warning = {'warning': {
+            #         'title': 'Multiple Thana Warning',
+            #         'message': f"Union has been assigned to Thana {other_thanas}",
+            #         'type': 'warning'
+            #     }}
+            #     return warning
+            aisps_in_unions = self.env['res.partner'].sudo().search([('union_id', 'in', unions.ids)])
+            aisp_asc_ids = aisps_in_unions.union_id.asc_id.ids
+            other_asc_ids = list(set(aisp_asc_ids) - set([rec.id]))
+            other_ascs = self.env['misl.area.sales.center'].sudo().search([('id', 'in', other_asc_ids)])
+
+            if other_asc_ids or other_thanas:
+                raise UserError(f"Union has been assigned to Thana {[thana.name for thana in other_thanas]} and ASC {[asc.name for asc in other_ascs]}")
 
     def _compute_can_edit(self):
         for rec in self:

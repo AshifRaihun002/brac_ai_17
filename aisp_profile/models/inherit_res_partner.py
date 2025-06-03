@@ -140,8 +140,12 @@ class AISP(models.Model):
     age = fields.Integer(string='Age', compute='_compute_aisp_age', copy=False)
     date_of_discontinuation = fields.Date(string='Date of Discontinuation', copy=False, tracking=True)
     training_date_from = fields.Date(string='Training Date From', copy=False, tracking=True)
+    govt_training_date_from = fields.Date(string='Other Training Date From', copy=False, tracking=True)
     training_date_to = fields.Date(string='Training Date To', copy=False, tracking=True)
+    govt_training_date_to = fields.Date(string='Other Training Date To', copy=False, tracking=True)
     training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False, tracking=True)
+    govt_training_duration = fields.Char(string='Other Training Duration',copy=False, tracking=True)
+    govt_training_institution = fields.Char(string='Other Training Institution', copy=False, tracking=True)
     training_institution = fields.Selection([
         ('bau', 'Bangladesh Agricultural University (BAU)'),
         ('sau', 'Sylhet Agricultural University (SAU)'),
@@ -153,6 +157,8 @@ class AISP(models.Model):
         ('bmr', 'Bangobandu Seikh Mojibur Rahman Agricultural University (BMRAU)'),
         ('ccbf', 'Central Cattle Breeding Farm & AI Lab (CCBF) Savar')
     ], string='Training Institution', copy=False, tracking=True)
+
+
     internship_date_from = fields.Date(string='Internship Date From', copy=False)
     internship_date_to = fields.Date(string='Internship Date To', copy=False)
     internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration', copy=False)

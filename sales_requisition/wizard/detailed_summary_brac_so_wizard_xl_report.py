@@ -41,10 +41,12 @@ class SalesReportXlsx(models.AbstractModel):
             asc_names = {}
 
             for line in sales_data['data']:
-                aisp = line['aisp_name']
-                asc = line['asc_name']
+                if not line:
+                    continue
+                aisp = line.get('aisp_name', '')
+                asc = line.get('asc_name', '')
                 am = line.get('am_name') or asc
-                prod = line['product_name']
+                prod = line.get('product_name', '')
                 qty = line.get('product_qty', 0.0)
                 amt = line.get('total_price', 0.0)
 
@@ -65,10 +67,10 @@ class SalesReportXlsx(models.AbstractModel):
             sheet.merge_range(row_offset - 3, col_count - 2, row_offset - 3, col_count - 1, f"To: {docs[0].to_date}",
                               bold)
 
-            sheet.merge_range(row_offset, 0, row_offset + 1, 0, 'SL No', bold)
-            sheet.merge_range(row_offset, 1, row_offset + 1, 1, 'Name of AM', bold)
-            sheet.merge_range(row_offset, 2, row_offset + 1, 2, 'Name of ASC', bold)
-            sheet.merge_range(row_offset, 3, row_offset + 1, 3, 'AISP Name', bold)
+            # sheet.merge_range(row_offset, 0, row_offset + 1, 0, 'SL No', bold)
+            # sheet.merge_range(row_offset, 1, row_offset + 1, 1, 'Name of AM', bold)
+            # sheet.merge_range(row_offset, 2, row_offset + 1, 2, 'Name of ASC', bold)
+            # sheet.merge_range(row_offset, 3, row_offset + 1, 3, 'AISP Name', bold)
 
             for i, prod in enumerate(all_products):
                 col_start = 4 + i * 2
@@ -76,12 +78,14 @@ class SalesReportXlsx(models.AbstractModel):
                 sheet.write(row_offset + 1, col_start, 'Qty', bold)
                 sheet.write(row_offset + 1, col_start + 1, 'Amount', bold)
 
-            sheet.write(row_offset, 4 + len(all_products) * 2, 'Grand Total Qty', bold)
-            sheet.write(row_offset, 4 + len(all_products) * 2 + 1, 'Grand Total Amount', bold)
+            # sheet.write(row_offset, 4 + len(all_products) * 2, 'Grand Total Qty', bold)
+            # sheet.write(row_offset, 4 + len(all_products) * 2 + 1, 'Grand Total Amount', bold)
 
             # 4. Fill data
             row = row_offset + 2
             for idx, (asc, aisp) in enumerate(pivot_data):
+                if idx + 1 == len(pivot_data):
+                    continue
                 am = am_names[(asc, aisp)]
                 sheet.write(row, 0, idx + 1, center)
                 sheet.write(row, 1, am, center)
@@ -106,11 +110,11 @@ class SalesReportXlsx(models.AbstractModel):
             for col in range(1, 4):
                 sheet.write(row, col, '', center_bold)
 
-            for j, prod in enumerate(all_products):
-                total_qty = sum(pivot_data[k][prod][0] for k in pivot_data)
-                total_amt = sum(pivot_data[k][prod][1] for k in pivot_data)
-                sheet.write(row, 4 + j * 2, total_qty, right_align_format_bold)
-                sheet.write(row, 4 + j * 2 + 1, total_amt, right_align_format_bold)
+            # for j, prod in enumerate(all_products):
+            #     total_qty = sum(pivot_data[k][prod][0] for k in pivot_data)
+            #     total_amt = sum(pivot_data[k][prod][1] for k in pivot_data)
+            #     sheet.write(row, 4 + j * 2, total_qty, right_align_format_bold)
+            #     sheet.write(row, 4 + j * 2 + 1, total_amt, right_align_format_bold)
 
             gt_qty = sum(sum(p[0] for p in d.values()) for d in pivot_data.values())
             gt_amt = sum(sum(p[1] for p in d.values()) for d in pivot_data.values())
