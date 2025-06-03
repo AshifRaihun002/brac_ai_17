@@ -81,7 +81,7 @@ class NationalStockReportXlsx(models.AbstractModel):
                         product_lab_total += lab_stock
                         product_cls_total += total_closing
 
-                    worksheet.merge_range(row, 1, row, 3, f"Total {product_name}", total_row_format)
+                    worksheet.merge_range(row, 0, row, 3, f"Total {product_name}", total_row_format)
                     worksheet.write(row, 4, product_sc_total, final_row_number_format)
                     worksheet.write(row, 5, product_lab_total, final_row_number_format)
                     worksheet.write(row, 6, product_cls_total, final_row_number_format)
