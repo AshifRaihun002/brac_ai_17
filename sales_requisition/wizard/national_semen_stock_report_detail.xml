@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_national_semen_stock_report_form" model="ir.ui.view">
+        <field name="name">National Stock Report</field>
+        <field name="model">national.semen.stock.report.detail.wizard</field>
+        <field name="arch" type="xml">
+            <form string="National Semen Stock Report (Detail)">
+                <group>
+                    <field name="start_date"/>
+                    <field name="end_date"/>
+<!--                    <field name="report_type"/>-->
+<!--                    <field name="bull_station_ids" widget="many2many_tags" options="{'no_create': True}"/>-->
+                    <field name="roadmap_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="product_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="download_excel_action" string="Download Excel Report" type="object"
+                            class="btn-outline-success"/>
+
+                    <button name="cancel" string="Cancel" class="btn-outline-danger" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_national_semen_stock_report_form" model="ir.actions.act_window">
+        <field name="name">National Semen Stock Report (Detail)</field>
+        <field name="res_model">national.semen.stock.report.detail.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_national_semen_stock_report_form"/>
+        <field name="target">new</field>
+    </record>
+
+
+    <menuitem id="menu_national_semen_stock_report"
+              name="National Semen Stock Report (Detail)"
+              action="sales_requisition.action_national_semen_stock_report_form"
+              parent="stock.menu_warehouse_report"
+              sequence="155"/>
+</odoo>

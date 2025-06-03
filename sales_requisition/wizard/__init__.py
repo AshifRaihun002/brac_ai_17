@@ -28,3 +28,5 @@ from . import da_evaporation_loss_report
 from . import da_evaporation_loss_excel
 from . import national_stock_report
 from . import national_stock_report_excel
+from . import national_semen_stock_report_detail
+from . import national_stock_report_details_excel
