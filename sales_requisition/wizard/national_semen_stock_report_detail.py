@@ -1,6 +1,5 @@
 from odoo import models, fields, api, _
 
-
 from odoo import fields, models, api
 from datetime import datetime, timedelta
 from odoo.exceptions import ValidationError
@@ -34,6 +33,11 @@ class NationalSemenStockReport(models.TransientModel):
             ('is_eligible_jss', '=', True), ('tracking', '=', 'lot')
         ])
 
+        lot_ids = self.env['stock.lot'].search([
+            ('product_id', 'in', product_ids.ids),
+            ('product_qty', '>', 0)
+        ])
+
         result = {}
 
         for roadmap in road_maps:
@@ -49,8 +53,18 @@ class NationalSemenStockReport(models.TransientModel):
 
             for product in product_ids:
                 product_data = {}
-                requisition_qty = self.env['sales.requisition.line'].sudo().search([
+
+                distribution_qty = self.env['transfer.distribution.line'].sudo().search([
                     ('product_id', '=', product.id),
+                    ('roadmap_id', '=', roadmap.id),
+                    ('transfer_id.transfer_date', '>=', date_from),
+                    ('transfer_id.transfer_date', '<=', date_to),
+                    ('transfer_id.state', '=', 'confirm')
+                ])
+                distribution_qty_sum = sum(distribution_qty.mapped('demand_quantity'))
+
+                requisition_qty = self.env['sales.requisition.line'].sudo().search([
+                    ('product_id', '=', product.product_tmpl_id.id),
                     ('requisition_id.roadmap_id', '=', roadmap.id),
                     ('requisition_id.requisition_date', '>=', date_from),
                     ('requisition_id.requisition_date', '<=', date_to),
@@ -94,48 +108,59 @@ class NationalSemenStockReport(models.TransientModel):
                     sc_location = warehouse.lot_stock_id
                     lab_location = warehouse.lab_location_id
 
-                    sc_in = stock_move_obj.search([
-                        ('product_id', '=', product.id),
-                        ('location_dest_id', '=', sc_location.id),
-                        ('date', '<=', date_to),
-                        ('state', '=', 'done'),
-                    ])
-                    sc_out = stock_move_obj.search([
-                        ('product_id', '=', product.id),
-                        ('location_id', '=', sc_location.id),
-                        ('date', '<=', date_to),
-                        ('state', '=', 'done'),
-                    ])
-                    sc_qty = sum(sc_in.mapped('quantity')) - sum(sc_out.mapped('quantity'))
+                    bs_sc_qty = 0.0
+                    bs_lab_qty = 0.0
+                    bs_total_qty = 0.0
+                    for lot in lot_ids.filtered(
+                            lambda l: l.product_id.id == product.id and l.animal_id and l.animal_id.roadmap_id.id == roadmap.id):
+                        sc_in = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_dest_id', '=', sc_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+                        sc_out = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_id', '=', sc_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+                        sc_qty = sum(sc_in.mapped('quantity')) - sum(sc_out.mapped('quantity'))
 
-                    lab_in = stock_move_obj.search([
-                        ('product_id', '=', product.id),
-                        ('location_dest_id', '=', lab_location.id),
-                        ('date', '<=', date_to),
-                        ('state', '=', 'done'),
-                    ])
-                    lab_out = stock_move_obj.search([
-                        ('product_id', '=', product.id),
-                        ('location_id', '=', lab_location.id),
-                        ('date', '<=', date_to),
-                        ('state', '=', 'done'),
-                    ])
-                    lab_qty = sum(lab_in.mapped('quantity')) - sum(lab_out.mapped('quantity'))
+                        lab_in = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_dest_id', '=', lab_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+                        lab_out = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_id', '=', lab_location.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+                        lab_qty = sum(lab_in.mapped('quantity')) - sum(lab_out.mapped('quantity'))
 
-                    total_qty = sc_qty + lab_qty
-                    total_bull_station_stock += total_qty
+                        total_qty = sc_qty + lab_qty
+                        bs_sc_qty += sc_qty
+                        bs_lab_qty += lab_qty
+                        bs_total_qty += total_qty
 
                     station_key = bull_station.name.lower() if bull_station.name else bull_station.name.lower().replace(
                         ' ', '_')
-                    product_data[f"{station_key}_sc"] = sc_qty
-                    product_data[f"{station_key}_lab"] = lab_qty
-                    product_data[f"{station_key}_total"] = total_qty
+                    product_data[f"{station_key}_sc"] = bs_sc_qty
+                    product_data[f"{station_key}_lab"] = bs_lab_qty
+                    product_data[f"{station_key}_total"] = bs_total_qty
 
                 product_data.update({
                     'requisition_qty': requisition_qty_sum,
+                    'distributed_qty': distribution_qty_sum,
                     'sale_order_qty': sale_order_qty,
                     'sales_stock': sales_stock_qty,
-                    'total_bull_station_stock': total_bull_station_stock,
                 })
 
                 roadmap_data[product.display_name] = product_data
