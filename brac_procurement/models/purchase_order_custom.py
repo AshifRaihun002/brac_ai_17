@@ -1030,7 +1030,7 @@ class AccountPaymentInherit(models.Model):
                                                                                             force_balance)
         account_move_line_id = self.env.context.get('active_id',)
         active_model = self.env.context.get('active_model')
-        if active_model == 'account.move.line':
+        if active_model == 'account.move.line' and not self.env.context.get('default_is_loan'):
             if not account_move_line_id:
                 return line_vals_list
 
