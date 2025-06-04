@@ -492,8 +492,8 @@ class BracAccountBudget(models.Model):
             interest_income_practical = total_interest_expenses_monthly.get(month, {}).get('practical', 0)
 
             # Net Profit Before Tax = Operating Profit + Interest Income (or subtract if it's an expense)
-            net_profit_planned = revenue_planned - direct_cost_planned - sade_planned - interest_income_planned
-            net_profit_practical = revenue_practical - direct_cost_practical - sade_practical - interest_income_practical
+            net_profit_planned = revenue_planned - direct_cost_planned - sade_planned + interest_income_planned
+            net_profit_practical = revenue_practical - direct_cost_practical - sade_practical + interest_income_practical
             net_profit_difference = net_profit_practical - net_profit_planned
             net_profit_var_percent = (net_profit_difference / net_profit_planned) * 100 if net_profit_planned > 0 else 0
 
@@ -582,8 +582,8 @@ class BracAccountBudget(models.Model):
             gross_net_effective_tax_rate_month_wise_totals[month]['practical'] += income_tax_provision_practical
 
             # Net Profit After Tax = Net Profit Before Tax - Income Tax Provision
-            net_profit_after_tax_planned = revenue_planned - direct_cost_planned - sade_planned - interest_income_planned- income_tax_provision_planned
-            net_profit_after_tax_practical = revenue_practical - direct_cost_practical - sade_practical - interest_income_practical - income_tax_provision_practical
+            net_profit_after_tax_planned = revenue_planned - direct_cost_planned - sade_planned + interest_income_planned- income_tax_provision_planned
+            net_profit_after_tax_practical = revenue_practical - direct_cost_practical - sade_practical + interest_income_practical - income_tax_provision_practical
             net_profit_after_tax_difference = net_profit_after_tax_practical - net_profit_after_tax_planned
             net_profit_after_tax_var_percent = (
                 (net_profit_after_tax_difference / net_profit_after_tax_planned) * 100
