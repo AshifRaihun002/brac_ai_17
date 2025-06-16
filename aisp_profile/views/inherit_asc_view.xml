@@ -8,6 +8,15 @@
             <field name="inherit_id" ref="area_sales_center.view_area_sales_center_form"/>
             <field name="priority" eval="8"/>
             <field name="arch" type="xml">
+                <xpath expr="//sheet" position="before">
+                    <header>
+                        <button name="button_validate_union_thana" type="object" class="oe_stat_button"
+                                groups="base.group_erp_manager">
+                            Validate Union/Upazilla
+                        </button>
+                    </header>
+
+                </xpath>
                 <xpath expr="//field[@name='number_of_semen_capacity']" position="after">
                     <field name="number_of_AISP" string="Number of Total AISP"/>
                 </xpath>

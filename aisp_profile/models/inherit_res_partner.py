@@ -28,6 +28,35 @@ class InheritASC(models.Model):
             rec.number_of_union_covered = union_covered
             rec.number_of_union_not_covered = max((rec.number_of_union - union_covered), 0)
 
+    def button_validate_union_thana(self):
+        for rec in self:
+            self_thanas = rec.thana_ids.ids
+            unions = rec.union_ids
+            other_thana_ids = list(set(unions.thana_id.ids) - set(self_thanas))
+            other_thanas = self.env['misl.thana'].sudo().search([('id', 'in', other_thana_ids)])
+
+            # if other_thanas:
+            #     warning = {'warning': {
+            #         'title': 'Multiple Thana Warning',
+            #         'message': f"Union has been assigned to Thana {other_thanas}",
+            #         'type': 'warning'
+            #     }}
+            #     return warning
+            aisps_in_unions = self.env['res.partner'].sudo().search([('union_id.asc_id', '=', self.id)])
+            aisp_asc_ids = aisps_in_unions.asc_id.ids
+            other_asc_ids = list(set(aisp_asc_ids) - set([rec.id]))
+            other_ascs = self.env['misl.area.sales.center'].sudo().search([('id', 'in', other_asc_ids)])
+
+            if other_asc_ids or other_thanas:
+                if other_ascs:
+                    union_common_to_asc = list(set(other_ascs.aisp_ids.union_id.ids) & set(rec.aisp_ids.union_id.ids))
+                    union_names = self.env['misl.union'].sudo().search([('id', 'in', union_common_to_asc)]).mapped('name')
+                    raise UserError(
+                        f"{union_names} has missing assignment of Thana {[thana.name for thana in other_thanas]} and assigned to ASC {[asc.name for asc in other_ascs]}")
+                else:
+                    raise UserError(
+                        f"Union has missing assignment of Thana {[thana.name for thana in other_thanas]}")
+
 
 class AISP(models.Model):
     _inherit = 'res.partner'
@@ -144,7 +173,7 @@ class AISP(models.Model):
     training_date_to = fields.Date(string='Training Date To', copy=False, tracking=True)
     govt_training_date_to = fields.Date(string='Other Training Date To', copy=False, tracking=True)
     training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False, tracking=True)
-    govt_training_duration = fields.Char(string='Other Training Duration',copy=False, tracking=True)
+    govt_training_duration = fields.Char(string='Other Training Duration', copy=False, tracking=True)
     govt_training_institution = fields.Char(string='Other Training Institution', copy=False, tracking=True)
     training_institution = fields.Selection([
         ('bau', 'Bangladesh Agricultural University (BAU)'),
@@ -157,7 +186,6 @@ class AISP(models.Model):
         ('bmr', 'Bangobandu Seikh Mojibur Rahman Agricultural University (BMRAU)'),
         ('ccbf', 'Central Cattle Breeding Farm & AI Lab (CCBF) Savar')
     ], string='Training Institution', copy=False, tracking=True)
-
 
     internship_date_from = fields.Date(string='Internship Date From', copy=False)
     internship_date_to = fields.Date(string='Internship Date To', copy=False)

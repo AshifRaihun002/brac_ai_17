@@ -133,28 +133,28 @@ class AreaSalesCenter(models.Model):
     #             if not rec.zone_id:
     #                 rec.zone_id = rec.roadmap_id.zone_id
 
-    def button_validate_union_thana(self):
-        for rec in self:
-            self_thanas = rec.thana_ids.ids
-            unions = rec.union_ids
-            other_thana_ids = list(set(unions.thana_id.ids) - set(self_thanas))
-            other_thanas = self.env['misl.thana'].sudo().search([('id', 'in', other_thana_ids)])
-
-            # if other_thanas:
-            #     warning = {'warning': {
-            #         'title': 'Multiple Thana Warning',
-            #         'message': f"Union has been assigned to Thana {other_thanas}",
-            #         'type': 'warning'
-            #     }}
-            #     return warning
-            aisps_in_unions = self.env['res.partner'].sudo().search([('union_id.asc_id', '=', self.id)])
-            aisp_asc_ids = aisps_in_unions.asc_id.ids
-            other_asc_ids = list(set(aisp_asc_ids) - set([rec.id]))
-            other_ascs = self.env['misl.area.sales.center'].sudo().search([('id', 'in', other_asc_ids)])
-
-            if other_asc_ids or other_thanas:
-                raise UserError(
-                    f"Union has missing assignment of Thana {[thana.name for thana in other_thanas]} and assigned to ASC {[asc.name for asc in other_ascs]}")
+    # def button_validate_union_thana(self):
+    #     for rec in self:
+    #         self_thanas = rec.thana_ids.ids
+    #         unions = rec.union_ids
+    #         other_thana_ids = list(set(unions.thana_id.ids) - set(self_thanas))
+    #         other_thanas = self.env['misl.thana'].sudo().search([('id', 'in', other_thana_ids)])
+    #
+    #         # if other_thanas:
+    #         #     warning = {'warning': {
+    #         #         'title': 'Multiple Thana Warning',
+    #         #         'message': f"Union has been assigned to Thana {other_thanas}",
+    #         #         'type': 'warning'
+    #         #     }}
+    #         #     return warning
+    #         aisps_in_unions = self.env['res.partner'].sudo().search([('union_id.asc_id', '=', self.id)])
+    #         aisp_asc_ids = aisps_in_unions.asc_id.ids
+    #         other_asc_ids = list(set(aisp_asc_ids) - set([rec.id]))
+    #         other_ascs = self.env['misl.area.sales.center'].sudo().search([('id', 'in', other_asc_ids)])
+    #
+    #         if other_asc_ids or other_thanas:
+    #             raise UserError(
+    #                 f"Union has missing assignment of Thana {[thana.name for thana in other_thanas]} and assigned to ASC {[asc.name for asc in other_ascs]}")
 
     def _compute_can_edit(self):
         for rec in self:
