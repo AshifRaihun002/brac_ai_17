@@ -29,7 +29,7 @@ class AdvanceReturn(models.Model):
         for ar in self:
             if ar.return_amount > ar.advance_amount:
                 raise ValidationError(_('Advance amount cannot be greater than Advance amount'))
-            if ar.return_amount < ar.remaining_amount:
+            if ar.return_amount > ar.remaining_amount:
                 raise ValidationError(_('Advance amount cannot be greater than remaining advance amount'))
             if ar.return_amount <= 0.0:
                 raise ValidationError(_('Advance amount cannot be 0 or Negative amount'))
@@ -48,6 +48,8 @@ class AdvanceReturn(models.Model):
     def confirm(self):
         for record in self:
             if record.state == 'draft':
+                if record.return_amount > record.remaining_amount:
+                    raise ValidationError(_('Return amount cannot be greater than remaining advance amount'))
                 record.post_journal_entry()
                 record.state = 'confirmed'
 
