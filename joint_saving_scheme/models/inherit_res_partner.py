@@ -20,7 +20,7 @@ class JSSInheritAISP(models.Model):
     jss_interest_brac = fields.Float(string='Opening Interest BRAC', tracking=True)
 
     last_interest_calculated_at = fields.Datetime(string='Last Opening Balance Calculated at',
-                                                  default=datetime.datetime(2024, 12, 1, 0, 0, 0), tracking=True)
+                                                  default=datetime.datetime(2024, 7, 1, 0, 0, 0), tracking=True)
     total_jss_by_aisp = fields.Float(string='Total Contribution by AISP', compute='_compute_total_jss_amount',
                                      store=True)
     cumulative_jss_by_aisp = fields.Float(string='Cumulative JSS by AISP')

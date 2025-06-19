@@ -33,10 +33,10 @@
                 <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->
-                    <field name="district_id" class="o_address_state" placeholder="District"
+                    <field name="district_id" class="o_address_state" placeholder="District" required="1"
                            domain="[('region_id', '=', region_id)]"
                            options="{'no_quick_create': True}"/>
-                    <field name="thana_id" class="o_address_state" placeholder="Upazila"
+                    <field name="thana_id" class="o_address_state" placeholder="Upazila" required="1"
                            options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]"/>
                     <field name="union_id" class="o_address_state" placeholder="Union"
                            options="{'no_quick_create': True}" domain="[('thana_id', '=', thana_id)]"/>
@@ -149,10 +149,10 @@
                                        required="is_aisp == True and not is_admin"
                                        widget='image' class="oe_avatar m-0" options='{"zoom": true }'/>
                                 <field name="aisp_dls_id" invisible="is_aisp != True"/>
-                                <field name="date_of_joining" invisible="is_aisp != True"/>
+                                <field name="date_of_joining" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="last_sale_date" invisible="is_aisp != True"/>
 
-                                <field name="date_of_closing_aie" invisible="is_aisp != True"/>
+                                <field name="date_of_closing_aie" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="training_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
                                 required="aisp_status=='training'"/>
                                 <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"

@@ -19,15 +19,18 @@ class JssInterestLine(models.Model):
     brac_aisp_id = fields.Char(related='aisp_id.aisp_id', string='AISP ID', store=True)
     zone_id = fields.Many2one('misl.zone', related='aisp_id.zone_id', string='Zone', store=True, tracking=True)
     region_id = fields.Many2one('misl.region', related='aisp_id.region_id', string='Region', store=True, tracking=True)
-    asc_id = fields.Many2one('misl.area.sales.center', related='aisp_id.asc_id', string='ASC', store=True, tracking=True)
+    asc_id = fields.Many2one('misl.area.sales.center', related='aisp_id.asc_id', string='ASC', store=True,
+                             tracking=True)
     from_date = fields.Date(string='From Date', related='jss_interest_id.from_date')
     to_date = fields.Date(string='To Date', related='jss_interest_id.to_date')
     opening_balance_aisp = fields.Float(string='Opening Balance AISP', tracking=True)
     opening_balance_brac = fields.Float(string='Opening Balance BRAC', tracking=True)
     closing_balance_aisp = fields.Float(string='Closing Balance AISP', tracking=True)
     closing_balance_brac = fields.Float(string='Closing Balance BRAC', tracking=True)
-    total_opening_balance = fields.Float(string='Total Opening Balance', compute='_compute_total_opening_balance', tracking=True)
-    total_closing_balance = fields.Float(string='Total Closing Balance', compute='_compute_total_closing_balance', tracking=True)
+    total_opening_balance = fields.Float(string='Total Opening Balance', compute='_compute_total_opening_balance',
+                                         tracking=True)
+    total_closing_balance = fields.Float(string='Total Closing Balance', compute='_compute_total_closing_balance',
+                                         tracking=True)
     cumulative_jss_contribution_brac = fields.Float(string='JSS Contribution BRAC', tracking=True)
     cumulative_jss_contribution_aisp = fields.Float(string='JSS Contribution AISP', tracking=True)
 
@@ -74,8 +77,11 @@ class JSSInterest(models.Model):
     zone_ids = fields.Many2many('misl.zone', string='Zones', tracking=True)
     region_ids = fields.Many2many('misl.region', string='Regions', tracking=True)
     asc_ids = fields.Many2many('misl.area.sales.center', string='Area Sales Center(ASC)s', tracking=True)
-    jss_interest_lines = fields.One2many('brac.jss.interest.line', 'jss_interest_id', string='JSS Interest Lines', tracking=True)
-    status = fields.Selection([('draft', 'Draft'), ('confirmed', 'Confirmed')], default='draft', string='Status', tracking=True)
+    aisp_ids = fields.Many2many('res.partner', string='AISPs', tracking=True)
+    jss_interest_lines = fields.One2many('brac.jss.interest.line', 'jss_interest_id', string='JSS Interest Lines',
+                                         tracking=True)
+    status = fields.Selection([('draft', 'Draft'), ('confirmed', 'Confirmed')], default='draft', string='Status',
+                              tracking=True)
 
     def calculate_jss_interest(self):
         domain = [('is_aisp', '=', True), ('aisp_status', '=', 'active')]
@@ -94,6 +100,10 @@ class JSSInterest(models.Model):
                 domain.append(('asc_id', 'in', rec.asc_ids.ids))
             else:
                 rec.asc_ids = self.env['misl.area.sales.center'].search([])
+            if rec.aisp_ids:
+                domain.append(('id', 'in', rec.aisp_ids.ids))
+            else:
+                rec.aisp_ids = self.env['res.partner'].search(domain)
             rec.jss_interest_lines.unlink()
             sale_order = self.env['sale.order'].sudo()
             aisp_ids = self.env['res.partner'].search(domain)
@@ -128,8 +138,11 @@ class JSSInterest(models.Model):
                 sold_order_in_time_range = sale_order.search(
                     [('partner_id', '=', aisp.id), ('state', '=', 'sale'), ('date_order', '>=', rec.from_date),
                      ('date_order', '<=', rec.to_date), ('is_jss_calculated', '=', False)])
-                jss_interest_aisp = opening_balance_aisp * float(jss_interest_percentage) / 100
-                jss_interest_brac = opening_balance_brac * float(jss_interest_percentage) / 100
+                days_from_last_jss_calculated = (fields.datetime.now() - max(aisp.last_interest_calculated_at)).days
+                jss_interest_aisp = opening_balance_aisp * float(
+                    jss_interest_percentage) / 100 * (days_from_last_jss_calculated / 365)
+                jss_interest_brac = opening_balance_brac * float(
+                    jss_interest_percentage) / 100 * (days_from_last_jss_calculated / 365)
                 jss_interest = jss_interest_aisp + jss_interest_brac
 
                 cumulative_jss_contribution_brac = sum(sold_order_in_time_range.mapped('brac_contribution_jss'))
