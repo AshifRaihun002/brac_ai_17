@@ -1,0 +1,720 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_pedigree_bull">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="brac_animal_profile.pedigree_bull_external_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div style="border-bottom: 3px solid black !important;">
+                                <h2 style="font-weight:bold; color: black; text-align: center; font-size: 25pt;">
+                                    OFFICIAL PEDIGREE
+                                </h2>
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-5" style="border: 2px solid #000; padding: 10px !important;">
+                                <p>
+                                    <strong>ID:</strong>
+                                    <span t-esc="o.name or 'B24HFx2028'"/>
+                                </p>
+                                <p>
+                                    <strong>Name:</strong>
+                                    <span t-esc="o.animal_name or ''"/>
+                                </p>
+                                <p>
+                                    <strong>Sex:</strong>
+                                    <span t-if="o.gender == 'male'">Male</span>
+                                    <span t-elif="o.gender == 'female'">Female</span>
+                                    <span t-else="">N/A</span>
+                                </p>
+                                <p>
+                                    <strong>DOB:</strong>
+                                    <span t-esc="o.date_of_birth.strftime('%d %B, %Y') or ''"/>
+                                </p>
+                                <p>
+                                    <strong>Animal Type:</strong>
+                                    <span t-esc="o.animal_type or 'Bull'"/>
+                                </p>
+                                <p>
+                                    <strong>Coat Color:</strong>
+                                    <span t-esc="o.animal_coat_color or ''"/>
+                                </p>
+                                <p>
+                                    <strong>Age:</strong>
+                                    <span t-esc="o.age or ''" t-options='{"widget": "float", "precision": 2}'/>
+                                </p>
+                                <p>
+                                    <strong>Body weight:</strong>
+                                    <t t-if="o.body_weight_line_ids">
+                                        <span t-esc="o.body_weight_line_ids[-1].body_weight or 241"/>
+                                        kg
+                                    </t>
+                                    <t t-else="">
+                                    </t>
+                                </p>
+                                <p>
+                                    <strong>Breed:</strong>
+                                    <span t-esc="o.breed_id.name or 'Holstein Friesian Cross'"/>
+                                </p>
+                                <p>
+                                    <strong>Genotype:</strong>
+                                    <span t-esc="o.blood_percentage_id.name or '75% HF - 25% L'"/>
+                                </p>
+                            </div>
+
+                            <div class="col-6 text-end" style="margin-left:50px;">
+                                <img t-if="o.animal_image"
+                                     t-att-src="image_data_uri(o.animal_image)"
+                                     style="width: 100%; height: auto; border: 2px solid #000; padding: 5px;"/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-5">
+                                <h5 style="text-decoration: underline;">Sire Information</h5>
+                                <p>
+                                    <strong>ID &amp; Name:</strong>
+                                    <span t-esc="o.sire_id or ''"/>,
+                                    <span t-esc="o.sire_name or ''"/>
+                                </p>
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 12px; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #e54304; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">Breed</th>
+                                            <th style="border: 1px solid #000;">Source</th>
+                                            <th style="border: 1px solid #000;">PA MY</th>
+                                            <th style="border: 1px solid #000;">Fertility</th>
+                                            <th style="border: 1px solid #000;">Coat Color</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_breed_id.name or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_source_txt or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_pta_milk or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_fertility_index or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_coat_color or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table class="table table-bordered" style="width:100%; font-size: 12px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #e54304; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">Sire TPI</th>
+                                            <th style="border: 1px solid #000;">Sire PTA Milk</th>
+                                            <th style="border: 1px solid #000;">Daughter Fertility Index</th>
+                                            <th style="border: 1px solid #000;">Beta Casein</th>
+                                            <th style="border: 1px solid #000;">PTA Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_tpi or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_pta_milk or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_daughter_fertility_index or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_beta_casein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.sire_pta_type or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="col-6" style="margin-left:50px;">
+                                <h5 style="text-decoration: underline;">Paternal Grand Sire (PGS)
+                                </h5>
+                                <p>
+                                    <strong>ID &amp; Name:</strong>
+                                    <span t-esc="o.p_grand_sire_id or ''"/>,
+                                    <span t-esc="o.p_grand_sire_name or ''"/>
+                                </p>
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 11px; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">ID &amp; Name</th>
+                                            <th style="border: 1px solid #000;">Breed Source</th>
+                                            <th style="border: 1px solid #000;">PA MY Fertility</th>
+                                            <th style="border: 1px solid #000;">Coat Color</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.p_grand_sire_id or '') +
+                                                             (o.p_grand_sire_name and ', ' + o.p_grand_sire_name or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.p_grand_sire_breed_id.name or '') +
+                                                             (o.p_grand_sire_source and ', ' + dict(o._fields['p_grand_sire_source'].selection).get(o.p_grand_sire_source, '') or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_sire_fertility_index or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_sire_flc or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">TPI</th>
+                                            <th style="border: 1px solid #000;">PTA Milk</th>
+                                            <th style="border: 1px solid #000;">Daughter Fertility</th>
+                                            <th style="border: 1px solid #000;">Beta Casein</th>
+                                            <th style="border: 1px solid #000;">PTA Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_sire_tpi or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_sire_pta_milk or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_sire_daughter_fertility_index or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_sire_beta_casein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_sire_pta_type or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <h5 style="text-decoration: underline; margin-top: 10px;">
+                                    Paternal Grand Dam (PGD)
+                                </h5>
+                                <p>
+                                    <strong>ID &amp; Name:</strong>
+                                    <span t-esc="o.p_grand_dam_id or ''"/>,
+                                    <span t-esc="o.p_grand_dam_name or ''"/>
+                                </p>
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 11px; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">ID &amp; Name</th>
+                                            <th style="border: 1px solid #000;">Breed Source</th>
+                                            <th style="border: 1px solid #000;">TPI</th>
+                                            <th style="border: 1px solid #000;">PTA Milk</th>
+                                            <th style="border: 1px solid #000;">Milk Yield</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.p_grand_dam_id or '') + (o.p_grand_dam_name and ', ' + o.p_grand_dam_name or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.p_grand_dam_breed_id.name or '') + (o.p_grand_dam_source and ', ' + dict(o._fields['p_grand_dam_source'].selection).get(o.p_grand_dam_source, '') or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_tpi or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_pta_milk or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_milk_yield or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">Fat (%)</th>
+                                            <th style="border: 1px solid #000;">Protein (%)</th>
+                                            <th style="border: 1px solid #000;">SCS</th>
+                                            <th style="border: 1px solid #000;">PL</th>
+                                            <th style="border: 1px solid #000;">Beta Casein</th>
+                                            <th style="border: 1px solid #000;">PTA Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_fat or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_protein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_scs or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_pl or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_beta_casein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.p_grand_dam_pta_type or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-5">
+                                <h5 style="margin-top: 15px; text-decoration: underline;">Dam Information</h5>
+                                <p style="font-size: 13px; margin: 0;">
+                                    ID &amp; Name:
+                                    <span t-esc="o.dam_id or ''"/>
+                                    <span t-if="o.dam_name">,
+                                        <span t-esc="o.dam_name"/>
+                                    </span>
+                                    <br/>
+                                    <span t-esc="o.dam_breed_id.name or ''"/>
+                                    <span t-if="o.dam_source">,
+                                        <span t-esc="dict(o._fields['dam_source'].selection).get(o.dam_source, '')"/>
+                                    </span>
+                                </p>
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 12px; margin-top: 5px; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #196F3D;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">ID &amp; Name</th>
+                                            <th style="border: 1px solid #000;">Breed Source</th>
+                                            <th style="border: 1px solid #000;">MY Fertility</th>
+                                            <th style="border: 1px solid #000;">Coat Color</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.dam_id or '') + (o.dam_name and ', ' + o.dam_name or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.dam_breed_id.name or '') + (o.dam_source and ', ' + dict(o._fields['dam_source'].selection).get(o.dam_source, '') or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.dam_fertility_index or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.dam_coat_color or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 12px; margin-top: 0; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #196F3D;">
+                                        <tr>
+                                            <th>TPI</th>
+                                            <th>PTA Milk</th>
+                                            <th>Beta Casein</th>
+                                            <th>SCS</th>
+                                            <th>PTA Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr>
+                                            <td>
+                                                <span t-esc="o.dam_tpi or ''"/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="o.dam_pta_milk or ''"/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="o.dam_beta_casein or ''"/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="o.dam_scs or ''"/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="o.dam_pta_type or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <table class="table table-bordered" style="width:100%; font-size: 12px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #196F3D;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">Fat</th>
+                                            <th style="border: 1px solid #000;">Protein</th>
+                                            <th style="border: 1px solid #000;">L1 Milk Yield</th>
+                                            <th style="border: 1px solid #000;">L2 Milk Yield</th>
+                                            <th style="border: 1px solid #000;">L3 Milk Yield</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.dam_fat or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.dam_protein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.dam_l1_milk_yield or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.dam_l2_milk_yield or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.dam_l3_milk_yield or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="col-6" style="margin-left:50px;">
+                                <h5 style="text-decoration: underline;">
+                                    Maternal Grand Sire (MGS)
+                                </h5>
+
+                                <p style="font-size: 13px; margin: 0;">
+                                    ID &amp; Name:
+                                    <span t-esc="o.m_grand_sire_id or ''"/>
+                                    <span t-if="o.m_grand_sire_name">,
+                                        <span t-esc="o.m_grand_sire_name"/>
+                                    </span>
+                                    <br/>
+                                    <span t-esc="o.m_grand_sire_breed_id.name or ''"/>
+                                    <span t-if="o.m_grand_sire_source_txt or ''"/>
+                                </p>
+
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 11px; margin-bottom:0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">ID &amp; Name</th>
+                                            <th style="border: 1px solid #000;">Breed Source</th>
+                                            <th style="border: 1px solid #000;">TPI</th>
+                                            <th style="border: 1px solid #000;">PTA Milk</th>
+                                            <th style="border: 1px solid #000;">Daughter Fertility</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.m_grand_sire_id or '') + (o.m_grand_sire_name and ', ' + o.m_grand_sire_name or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.m_grand_sire_breed_id.name or '') + (o.m_grand_sire_source and ', ' + dict(o._fields['m_grand_sire_source'].selection).get(o.m_grand_sire_source, '') or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_tpi or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_pta_milk or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_daughter_fertility_index or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">Fat (%)</th>
+                                            <th style="border: 1px solid #000;">Protein (%)</th>
+                                            <th style="border: 1px solid #000;">SCS</th>
+                                            <th style="border: 1px solid #000;">PL</th>
+                                            <th style="border: 1px solid #000;">Beta Casein</th>
+                                            <th style="border: 1px solid #000;">PTA Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_fat or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_protein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_scs or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_pl or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_beta_casein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_sire_pta_type or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+
+                                <h5 style="text-decoration: underline;">
+                                    Maternal Grand Dam (MGD)
+                                </h5>
+
+                                <p style="font-size: 13px; margin: 0;">
+                                    ID &amp; Name:
+                                    <span t-esc="o.m_grand_sire_id or ''"/>
+                                    <span t-if="o.m_grand_dam_name">
+                                        <span t-esc="o.m_grand_dam_name"/>
+                                    </span>
+                                    <br/>
+                                    <span t-esc="o.m_grand_dam_breed_id.name or ''"/>
+                                    <span t-if="o.m_grand_dam_source_txt or ''"/>
+                                </p>
+
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 11px; margin-bottom:0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">ID &amp; Name</th>
+                                            <th style="border: 1px solid #000;">Breed Source</th>
+                                            <th style="border: 1px solid #000;">TPI</th>
+                                            <th style="border: 1px solid #000;">PTA Milk</th>
+                                            <th style="border: 1px solid #000;">Milk Yield</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.m_grand_dam_id or '') + (o.m_grand_dam_name and ', ' + o.m_grand_dam_name or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="(o.m_grand_dam_breed_id.name or '') + (o.m_grand_dam_source and ', ' + dict(o._fields['m_grand_dam_source'].selection).get(o.m_grand_dam_source, '') or '')"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_tpi or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_pta_milk or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_milk_yield or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-bordered"
+                                       style="width:100%; font-size: 11px; margin-top: 0; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">TPI</th>
+                                            <th style="border: 1px solid #000;">PTA Milk</th>
+                                            <th style="border: 1px solid #000;">Beta Casein</th>
+                                            <th style="border: 1px solid #000;">SCS</th>
+                                            <th style="border: 1px solid #000;">PTA Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_tpi or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_pta_milk or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_beta_casein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_scs or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_pta_type or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top:0;">
+                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                        <tr style="border: 1px solid #000;">
+                                            <th style="border: 1px solid #000;">Fat</th>
+                                            <th style="border: 1px solid #000;">Protein</th>
+                                            <th style="border: 1px solid #000;">L1 Milk Yield</th>
+                                            <th style="border: 1px solid #000;">L2 Milk Yield</th>
+                                            <th style="border: 1px solid #000;">L3 Milk Yield</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody style="text-align:center;">
+                                        <tr style="border: 1px solid #000;">
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_fat or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_protein or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_l1_milk_yield or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_l2_milk_yield or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000;">
+                                                <span t-esc="o.m_grand_dam_l3_milk_yield or ''"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-6">
+                                <h5 style="text-decoration: underline;">Milk Composition</h5>
+
+                                <t t-set="latest_line" t-value="None"/>
+                                <t t-set="latest_date" t-value="'0000-00-00'"/>
+
+                                <t t-foreach="o.milk_composition_test_line_ids" t-as="line">
+                                    <t t-if="line.date and str(line.date) &gt; latest_date">
+                                        <t t-set="latest_line" t-value="line"/>
+                                        <t t-set="latest_date" t-value="str(line.date)"/>
+                                    </t>
+                                </t>
+
+                                <t t-if="latest_line">
+                                    <table class="table table-bordered" style="width: 100%; font-size: 11px;">
+                                        <thead style="text-align: center; background-color: #d81b60; color: #fff;">
+                                            <tr style="border: 1px solid #000;">
+                                                <th style="border: 1px solid #000;">Fat (%)</th>
+                                                <th style="border: 1px solid #000;">Total Solid</th>
+                                                <th style="border: 1px solid #000;">SNF</th>
+                                                <th style="border: 1px solid #000;">Protein</th>
+                                                <th style="border: 1px solid #000;">Density</th>
+                                                <th style="border: 1px solid #000;">Lactose</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody style="text-align: center;">
+                                            <tr style="border: 1px solid #000;">
+                                                <td style="border: 1px solid #000;">
+                                                    <span t-esc="latest_line.fat"/>
+                                                </td>
+                                                <td style="border: 1px solid #000;">
+                                                    <span t-esc="latest_line.total_solid"/>
+                                                </td>
+                                                <td style="border: 1px solid #000;">
+                                                    <span t-esc="latest_line.snf"/>
+                                                </td>
+                                                <td style="border: 1px solid #000;">
+                                                    <span t-esc="latest_line.protein"/>
+                                                </td>
+                                                <td style="border: 1px solid #000;">
+                                                    <span t-esc="latest_line.density"/>
+                                                </td>
+                                                <td style="border: 1px solid #000;">
+                                                    <span t-esc="latest_line.lactose"/>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </t>
+                                <t t-else="">
+                                    <p style="font-size: 10px; color: #999;">No milk composition test data available.
+                                    </p>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+
+                            </div>
+                            <div class="col-6 text-center">
+                                <p>
+                                    <u>
+                                        <strong>Authorized By</strong>
+                                    </u>
+                                </p>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="pedigree_bull_external_layout">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <t t-if="not company">
+            <t t-if="company_id">
+                <t t-set="company" t-value="company_id"/>
+            </t>
+            <t t-elif="o and 'company_id' in o and o.company_id.sudo()">
+                <t t-set="company" t-value="o.company_id.sudo()"/>
+            </t>
+            <t t-else="else">
+                <t t-set="company" t-value="res_company"/>
+            </t>
+        </t>
+        <t t-call="brac_animal_profile.pedigree_bull_external_layout_standard">
+            <t t-out="0"/>
+        </t>
+    </template>
+
+    <template id="pedigree_bull_external_layout_standard">
+        <div t-attf-class="header o_company_#{company.id}_layout" style="padding: 10px 0;">
+            <div class="row pt-2">
+                <div class="col-8">
+                    <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 150px;"
+                         alt="Logo"/>
+                </div>
+            </div>
+        </div>
+
+        <div t-attf-class="article o_report_layout_standard o_company_#{company.id}_layout"
+             style="padding: 20px; font-family: Arial, sans-serif; font-size: 12pt;">
+            <t t-out="0"/>
+        </div>
+
+        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout"
+             style="font-size: 9pt; padding: 10px 0;">
+            <div class="row">
+                <div class="col-6">
+                    <strong>Printing Date &amp; Time:</strong>
+                    <t t-esc="(datetime.datetime.now() + relativedelta(hours=6)).strftime('%d-%m-%Y %H:%M:%S')"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <record id="action_pedigree_bull_report" model="ir.actions.report">
+        <field name="name">Pedigree Bull Report</field>
+        <field name="model">animal.profile</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">brac_animal_profile.report_pedigree_bull</field>
+        <field name="report_file">brac_animal_profile.report_pedigree_bull</field>
+        <field name="binding_model_id" ref="brac_animal_profile.model_animal_profile"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Pedigree - %s' % (object.name)</field>
+    </record>
+</odoo>
