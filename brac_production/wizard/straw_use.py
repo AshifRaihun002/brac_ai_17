@@ -43,6 +43,35 @@ class StrawUseReport(models.Model):
                 ])
                 produced_qty += sum(produced_moves.mapped('quantity'))
 
+            mos = self.env['mrp.production'].sudo().search([
+                ('date_finished', '>=', date_from),
+                ('date_finished', '<=', date_to),
+                ('bull_station_id', '=', self.bull_station_id.id),
+                ('state', '=', 'done')
+            ])
+
+            printing_loss = 0.0
+            freezing_loss = 0.0
+            final_evaluation = 0.0
+            other_loss = 0.0
+
+            for mo in mos:
+                straw_product_in_mo = None
+                for move in mo.move_raw_ids:
+                    if move.product_id.id == product.id and move.product_id.is_straw:
+                        straw_product_in_mo = move.product_id
+                        break
+
+                if not straw_product_in_mo:
+                    continue
+
+                checks = mo.check_ids
+                printing_loss += sum(checks.mapped('filling_qty')) + sum(checks.mapped('sealing_qty')) + sum(
+                    checks.mapped('printing_qty'))
+                freezing_loss += sum(checks.mapped('freezing_zone_damage_straw'))
+                final_evaluation += sum(checks.mapped('qc_related_straw_loss'))
+                other_loss += sum(checks.mapped('other_freezing_straw_loss'))
+
             loss = consumption_qty - produced_qty
             try:
                 loss_percentage = (loss / consumption_qty) * 100
@@ -55,7 +84,11 @@ class StrawUseReport(models.Model):
                 'consumption_qty': consumption_qty,
                 'produced_qty': produced_qty,
                 'loss': loss,
-                'loss_percentage': loss_percentage
+                'loss_percentage': loss_percentage,
+                'printing_loss': printing_loss,
+                'freezing_loss': freezing_loss,
+                'final_evaluation': final_evaluation,
+                'other_loss': other_loss,
             }
 
             report_data.append(report_dict)
