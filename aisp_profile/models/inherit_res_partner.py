@@ -28,6 +28,35 @@ class InheritASC(models.Model):
             rec.number_of_union_covered = union_covered
             rec.number_of_union_not_covered = max((rec.number_of_union - union_covered), 0)
 
+    def button_validate_union_thana(self):
+        for rec in self:
+            self_thanas = rec.thana_ids.ids
+            unions = rec.union_ids
+            other_thana_ids = list(set(unions.thana_id.ids) - set(self_thanas))
+            other_thanas = self.env['misl.thana'].sudo().search([('id', 'in', other_thana_ids)])
+
+            # if other_thanas:
+            #     warning = {'warning': {
+            #         'title': 'Multiple Thana Warning',
+            #         'message': f"Union has been assigned to Thana {other_thanas}",
+            #         'type': 'warning'
+            #     }}
+            #     return warning
+            aisps_in_unions = self.env['res.partner'].sudo().search([('union_id.asc_id', '=', self.id)])
+            aisp_asc_ids = aisps_in_unions.asc_id.ids
+            other_asc_ids = list(set(aisp_asc_ids) - set([rec.id]))
+            other_ascs = self.env['misl.area.sales.center'].sudo().search([('id', 'in', other_asc_ids)])
+
+            if other_asc_ids or other_thanas:
+                if other_ascs:
+                    union_common_to_asc = list(set(other_ascs.aisp_ids.union_id.ids) & set(rec.aisp_ids.union_id.ids))
+                    union_names = self.env['misl.union'].sudo().search([('id', 'in', union_common_to_asc)]).mapped('name')
+                    raise UserError(
+                        f"{union_names} has missing assignment of Thana {[thana.name for thana in other_thanas]} and assigned to ASC {[asc.name for asc in other_ascs]}")
+                else:
+                    raise UserError(
+                        f"Union has missing assignment of Thana {[thana.name for thana in other_thanas]}")
+
 
 class AISP(models.Model):
     _inherit = 'res.partner'
@@ -140,8 +169,12 @@ class AISP(models.Model):
     age = fields.Integer(string='Age', compute='_compute_aisp_age', copy=False)
     date_of_discontinuation = fields.Date(string='Date of Discontinuation', copy=False, tracking=True)
     training_date_from = fields.Date(string='Training Date From', copy=False, tracking=True)
+    govt_training_date_from = fields.Date(string='Other Training Date From', copy=False, tracking=True)
     training_date_to = fields.Date(string='Training Date To', copy=False, tracking=True)
+    govt_training_date_to = fields.Date(string='Other Training Date To', copy=False, tracking=True)
     training_duration = fields.Char(string='Training Duration', compute='_compute_duration', copy=False, tracking=True)
+    govt_training_duration = fields.Char(string='Other Training Duration', copy=False, tracking=True)
+    govt_training_institution = fields.Char(string='Other Training Institution', copy=False, tracking=True)
     training_institution = fields.Selection([
         ('bau', 'Bangladesh Agricultural University (BAU)'),
         ('sau', 'Sylhet Agricultural University (SAU)'),
@@ -153,6 +186,7 @@ class AISP(models.Model):
         ('bmr', 'Bangobandu Seikh Mojibur Rahman Agricultural University (BMRAU)'),
         ('ccbf', 'Central Cattle Breeding Farm & AI Lab (CCBF) Savar')
     ], string='Training Institution', copy=False, tracking=True)
+
     internship_date_from = fields.Date(string='Internship Date From', copy=False)
     internship_date_to = fields.Date(string='Internship Date To', copy=False)
     internship_duration = fields.Char(string='Internship Duration', compute='_compute_intern_duration', copy=False)
@@ -165,6 +199,21 @@ class AISP(models.Model):
     total_sales = fields.Float(string='Total Sales', copy=False)
     first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', store=True, copy=False)
     last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', store=True, copy=False)
+    retirement_date = fields.Date(string='Retirement Date', copy=False)
+    service_duration = fields.Float(string='Service Duration', compute='_compute_service_duration', store=True,
+                                    copy=False)
+
+    @api.depends('date_of_joining', 'retirement_date')
+    def _compute_service_duration(self):
+        for rec in self:
+            if rec.date_of_joining and rec.retirement_date:
+                rec.service_duration = (rec.retirement_date - rec.date_of_joining).days / 365
+            else:
+                if rec.date_of_joining:
+                    rec.service_duration = (fields.Date.today() - rec.date_of_joining).days / 365
+                else:
+                    rec.service_duration = 0
+
     discontinuation_reason = fields.Selection(string='Discontinuation Reason', selection=[
         ('other', 'Other'),
         ('due_to_inactivity', 'Due to Inactivity'),
@@ -442,7 +491,7 @@ class AISP(models.Model):
                         rec.date_of_discontinuation = fields.Date.today()
                         break
 
-    @api.depends('sale_order_ids', 'sale_order_ids.invoice_status','sale_order_ids.invoice_ids.payment_state')
+    @api.depends('sale_order_ids', 'sale_order_ids.invoice_status', 'sale_order_ids.invoice_ids.payment_state')
     def _compute_sale_date(self):
         sale_order_obj = self.env['sale.order'].sudo()
 

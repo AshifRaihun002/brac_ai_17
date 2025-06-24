@@ -29,20 +29,28 @@ class SaleOrder(models.Model):
         store=True,
     )
 
+    brac_payment_ids = fields.Many2many('account.payment', string="BRAC Payments", readonly=True)
+    brac_payment_journal_ids = fields.Many2many('account.journal', string="BRAC Payment Methods", readonly=True)
+
     @api.depends('invoice_ids.payment_state', 'invoice_ids.amount_residual', 'invoice_ids.state')
     def _compute_brac_payment_method(self):
         for rec in self:
             if rec.invoice_ids:
                 invoices = rec.invoice_ids.filtered(lambda x: x.state == 'posted')
                 all_payments = []
+                all_payment_ids = []
                 for invoice in invoices:
 
                     if invoice.invoice_payments_widget:
                         invoice_payment_widget = invoice.invoice_payments_widget.get('content')
                         if invoice_payment_widget:
                             invoice_payments = [x.get('journal_name') for x in invoice_payment_widget]
+                            invoice_payment_ids = [x.get('account_payment_id') for x in invoice_payment_widget]
                             all_payments.extend(invoice_payments)
-
+                            all_payment_ids.extend(invoice_payment_ids)
+                payment_ids = self.env['account.payment'].sudo().search([('id', 'in', all_payment_ids)])
+                rec.brac_payment_ids = payment_ids
+                rec.brac_payment_journal_ids = payment_ids.journal_id
                 unique_payments = list(set(all_payments))
                 if len(unique_payments) == 0:
                     rec.brac_payment_method = 'none'
