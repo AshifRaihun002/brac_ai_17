@@ -152,32 +152,53 @@
                                 <field name="date_of_joining" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
                                 <field name="last_sale_date" invisible="is_aisp != True"/>
 
-                                <field name="date_of_closing_aie" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="training_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
-                                required="aisp_status=='training'"/>
+                                <field name="date_of_closing_aie" invisible="is_aisp != True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="training_date_from"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
+                                       required="aisp_status=='training'"/>
                                 <field name="training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
-                                required="aisp_status=='training'"/>
-                                <field name="training_certificate" invisible="is_aisp != True or aisp_status == 'selection'" widget='image' class="oe_avatar m-0" options='{"zoom": true }'
-                                required="aisp_status=='training' and not is_admin"/>
-                                <field name="training_institution" invisible="is_aisp != True or aisp_status == 'selection'"
-                                required="aisp_status=='training'"/>
-                                <field name="training_duration" invisible="is_aisp != True or aisp_status == 'selection' or not is_admin"/>
-                                <field name="internship_date_from" invisible="is_aisp != True or aisp_status == 'selection'"
-                                required="aisp_status=='training'"/>
-                                <field name="internship_date_to" invisible="is_aisp != True or aisp_status == 'selection'"
-                                required="aisp_status=='training' "/>
-                                <field name="internship_duration" invisible="aisp_status != 'training' or not is_admin"/>
-                                <field name="date_of_discontinuation" invisible="is_aisp != True" readonly="not can_edit_aisp"/>
-                                <field name="discontinuation_reason" invisible="is_aisp != True or aisp_status=='retired'" readonly="not can_edit_aisp"/>
-                                <field name="discontinuation_note" invisible="is_aisp != True or aisp_status=='retired'" readonly="not can_edit_aisp"/>
-                                <field name="retirement_reason" invisible="is_aisp != True or aisp_status!='retired'" readonly="not can_edit_aisp"/>
-                                <field name="retirement_form" invisible="is_aisp != True or aisp_status!='retired'"  widget='image' class="oe_avatar m-0" options='{"zoom": true }' readonly="not can_edit_aisp"/>
+                                       required="aisp_status=='training'"/>
+                                <field name="training_certificate"
+                                       invisible="is_aisp != True or aisp_status == 'selection'" widget='image'
+                                       class="oe_avatar m-0" options='{"zoom": true }'
+                                       required="aisp_status=='training' and not is_admin"/>
+                                <field name="training_institution"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
+                                       required="aisp_status=='training'"/>
+                                <field name="training_duration"
+                                       invisible="is_aisp != True or aisp_status == 'selection' or not is_admin"/>
+                                <field name="internship_date_from"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
+                                       required="aisp_status=='training'"/>
+                                <field name="internship_date_to"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"
+                                       required="aisp_status=='training' "/>
+                                <field name="internship_duration"
+                                       invisible="aisp_status != 'training' or not is_admin"/>
+                                <field name="date_of_discontinuation" invisible="is_aisp != True"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="discontinuation_reason"
+                                       invisible="is_aisp != True or aisp_status=='retired'"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="discontinuation_note" invisible="is_aisp != True or aisp_status=='retired'"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="retirement_reason" invisible="is_aisp != True or aisp_status!='retired'"
+                                       readonly="not can_edit_aisp"/>
+                                <field name="retirement_form" invisible="is_aisp != True or aisp_status!='retired'"
+                                       widget='image' class="oe_avatar m-0" options='{"zoom": true }'
+                                       readonly="not can_edit_aisp"/>
 
                                 <field name="govt_training_date_from"
                                        invisible="is_aisp != True or aisp_status == 'selection'"/>
-                                <field name="govt_training_date_to" invisible="is_aisp != True or aisp_status == 'selection'"/>
+                                <field name="govt_training_date_to"
+                                       invisible="is_aisp != True or aisp_status == 'selection'"/>
                                 <field name="govt_training_duration"
                                        invisible="is_aisp != True or aisp_status == 'selection'"/>
+                                <field name="govt_training_certificate"
+                                       invisible="is_aisp != True or aisp_status == 'selection'" widget='image'
+                                       class="oe_avatar m-0" options='{"zoom": true }'
+                                       required="aisp_status=='training' and not is_admin"/>
                                 <field name="govt_training_institution"
                                        invisible="is_aisp != True or aisp_status == 'selection'"/>
                             </group>
