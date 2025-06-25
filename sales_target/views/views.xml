@@ -131,6 +131,7 @@
                 <field name="name"/>
                 <field name="asc_id"/>
                 <field name="zone_id"/>
+                <field name="fiscal_year"/>
                 <field name="state"/>
                 <field name="approval_stage_id"/>
                 <!--                <field name="region_id"/>-->
