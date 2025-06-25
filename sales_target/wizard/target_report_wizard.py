@@ -247,7 +247,7 @@ class SalesTargetWizard(models.TransientModel):
                             aisp_data[zone_name][region_name][line.aisp_id.id]['total_achieve'] += achieved_value
 
                             # aisp_data[zone_name][region_name][line.aisp_id.id].update(line_data)
-                            sl_no += 1  # Increment serial number for each line
+                    sl_no += 1  # Increment serial number for each line
 
             for zone_name in sorted(aisp_data.keys()):
                 for region_name in sorted(aisp_data[zone_name].keys()):
