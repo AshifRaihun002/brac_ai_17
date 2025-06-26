@@ -28,6 +28,9 @@ class JSSInheritAISP(models.Model):
                                      store=True)
     cumulative_jss_by_brac = fields.Float(string='Cumulative Contribution by BRAC')
 
+    residual_balance_aisp = fields.Float(string='Residual Balance AISP', tracking=True, default=0.0)
+    residual_balance_brac = fields.Float(string='Residual Balance BRAC', tracking=True, default=0.0)
+
     total_jss_amount = fields.Float(string='Total JSS Amount', compute='_compute_total_jss_amount', store=True)
     total_jss_interest_amount = fields.Float(string='Total JSS Interest Amount')
     grand_total_jss = fields.Float(string='JSS Grand Total', compute='_compute_total_jss_amount', store=True)
@@ -138,6 +141,20 @@ class JSSInheritAISP(models.Model):
             # record.cumulative_jss_by_brac = cumulative_brac_contribution
             record.total_jss_by_aisp = total_aisp_contribution
             record.total_jss_by_brac = total_brac_contribution
-            total_jss_amount = record.opening_aisp_calculated_jss + record.opening_brac_calculated_jss if record.opening_aisp_calculated_jss else total_brac_contribution + total_aisp_contribution + record.opening_jss_amount
+            if not record.last_interest_calculated_at or record.last_interest_calculated_at <= datetime.datetime(2024,
+                                                                                                                 12, 1,
+                                                                                                                 0, 0,
+                                                                                                                 0):
+                total_jss_amount = total_brac_contribution + total_aisp_contribution + record.opening_jss_amount + record.jss_interest
+                record.cumulative_jss_by_aisp = total_aisp_contribution
+                record.cumulative_jss_by_brac = total_brac_contribution
+            else:
+                total_jss_amount = record.opening_jss_amount + record.jss_interest + record.total_jss_by_aisp+record.total_jss_by_brac
             record.total_jss_amount = total_jss_amount
-            record.grand_total_jss = total_jss_amount + record.jss_interest_aisp + record.jss_interest_brac if record.jss_interest_aisp else total_jss_amount + record.jss_interest
+            if not record.last_interest_calculated_at or record.last_interest_calculated_at <= datetime.datetime(2024,
+                                                                                                                 12, 1,
+                                                                                                                 0, 0,
+                                                                                                                 0):
+                record.grand_total_jss = total_jss_amount
+            else:
+                record.grand_total_jss = total_jss_amount + record.jss_interest_aisp + record.jss_interest_brac + record.jss_interest
