@@ -157,4 +157,4 @@ class JSSInheritAISP(models.Model):
                                                                                                                  0):
                 record.grand_total_jss = total_jss_amount
             else:
-                record.grand_total_jss = total_jss_amount + record.jss_interest_aisp + record.jss_interest_brac + record.jss_interest
+                record.grand_total_jss = total_jss_amount + record.jss_interest_aisp + record.jss_interest_brac
