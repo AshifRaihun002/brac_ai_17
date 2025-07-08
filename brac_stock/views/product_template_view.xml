@@ -11,7 +11,10 @@
                         <field name="is_semen_container"/>
                         <label for="is_semen_container"/>
                     </span>
-
+                    <span class="d-inline-block">
+                        <field name="is_ln2_container"/>
+                        <label for="is_ln2_container"/>
+                    </span>
                     <span class="d-inline-block">
                         <field name="is_ln2_product"/>
                         <label for="is_ln2_product"/>
