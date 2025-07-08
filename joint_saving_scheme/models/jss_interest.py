@@ -116,12 +116,12 @@ class JSSInterest(models.Model):
                 if not aisp.eligible_for_jss:
                     continue
                 if not aisp.opening_aisp_calculated_jss:
-                    opening_balance_aisp = aisp.opening_jss_amount * 2 / 3
+                    opening_balance_aisp = aisp.opening_jss_amount * 2 / 3 - aisp.residual_balance_aisp
                 else:
                     opening_balance_aisp = aisp.opening_aisp_calculated_jss
 
                 if not aisp.opening_brac_calculated_jss:
-                    opening_balance_brac = aisp.opening_jss_amount / 3
+                    opening_balance_brac = aisp.opening_jss_amount / 3 - aisp.residual_balance_brac
                 else:
                     opening_balance_brac = aisp.opening_brac_calculated_jss
 
@@ -138,7 +138,10 @@ class JSSInterest(models.Model):
                 sold_order_in_time_range = sale_order.search(
                     [('partner_id', '=', aisp.id), ('state', '=', 'sale'), ('date_order', '>=', rec.from_date),
                      ('date_order', '<=', rec.to_date), ('is_jss_calculated', '=', False)])
-                days_from_last_jss_calculated = (fields.datetime.now() - max(aisp.last_interest_calculated_at)).days
+                if not aisp.opening_brac_calculated_jss:
+                    days_from_last_jss_calculated = (fields.datetime.combine(rec.to_date, fields.datetime.max.time()) - aisp.last_interest_calculated_at).days + 154
+                else:
+                    days_from_last_jss_calculated = (fields.datetime.combine(rec.to_date, fields.datetime.max.time()) - aisp.last_interest_calculated_at).days
                 jss_interest_aisp = opening_balance_aisp * float(
                     jss_interest_percentage) / 100 * (days_from_last_jss_calculated / 365)
                 jss_interest_brac = opening_balance_brac * float(
@@ -147,6 +150,9 @@ class JSSInterest(models.Model):
 
                 cumulative_jss_contribution_brac = sum(sold_order_in_time_range.mapped('brac_contribution_jss'))
                 cumulative_jss_contribution_aisp = sum(sold_order_in_time_range.mapped('aisp_contribution_jss'))
+                if not aisp.opening_aisp_calculated_jss:
+                    cumulative_jss_contribution_aisp = cumulative_jss_contribution_aisp + aisp.residual_balance_aisp
+                    cumulative_jss_contribution_brac = cumulative_jss_contribution_brac + aisp.residual_balance_brac
                 closing_balance_aisp = opening_balance_aisp + cumulative_jss_contribution_aisp + jss_interest_aisp + opening_jss_interest_aisp
                 closing_balance_brac = opening_balance_brac + cumulative_jss_contribution_brac + jss_interest_brac + opening_jss_interest_brac
                 # closing_balance_aisp = opening_balance_aisp + cumulative_jss_contribution_brac + cumulative_jss_contribution_aisp + jss_interest_aisp + opening_interest
@@ -190,7 +196,7 @@ class JSSInterest(models.Model):
                     'jss_interest_aisp': line.jss_interest_aisp,
                     'jss_interest_brac': line.jss_interest_brac,
                     'total_jss_interest_amount': line.total_jss_interest,
-                    'last_interest_calculated_at': rec.to_date,
+                    'last_interest_calculated_at': line.date,
                 })
                 line.is_calculated = True
                 line.sale_order_ids.write({'is_jss_calculated': True})
