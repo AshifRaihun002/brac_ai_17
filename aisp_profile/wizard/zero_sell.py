@@ -29,7 +29,7 @@ class PartnerZeroSalesWizard(models.TransientModel):
         domain.extend(demographic_domain)
         invoices = self.env['sale.order'].search(domain)
         sold_partner_ids = invoices.mapped('partner_id').ids
-        aisp_domain = [('id', 'not in', sold_partner_ids), ('is_aisp', '=', True)]
+        aisp_domain = [('id', 'not in', sold_partner_ids), ('is_aisp', '=', True),('aisp_status', '=', 'active')]
         aisp_domain.extend(demographic_domain)
         return {
             'type': 'ir.actions.act_window',

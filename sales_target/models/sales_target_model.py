@@ -185,7 +185,7 @@ class SalesTarget(models.Model):
     @api.depends('product_sales_target_line_ids.target_value')
     def _compute_yearly_sales_target_quantity(self):
         for record in self:
-            record.yearly_sales_target_quantity = sum(record.product_sales_target_line_ids.mapped('target_value'))
+            record.yearly_sales_target_quantity = round(sum(record.product_sales_target_line_ids.mapped('target_value')))
 
     @api.depends('yearly_sales_target_quantity')
     def _compute_weekly_target_quantity(self):

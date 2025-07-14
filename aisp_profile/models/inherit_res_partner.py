@@ -121,6 +121,7 @@ class AISP(models.Model):
 
     education_certificate = fields.Binary(string='Education Certificate', copy=False)
     training_certificate = fields.Binary(string='Training Certificate', copy=False)
+    govt_training_certificate = fields.Binary(string='Training Certificate', copy=False)
     whatsapp_number = fields.Char(string='WhatsApp Number', copy=False)
     nominee_name = fields.Char(string='1st Nominee Name', copy=False)
     nominee_nid = fields.Char(string='1st Nominee NID', copy=False)

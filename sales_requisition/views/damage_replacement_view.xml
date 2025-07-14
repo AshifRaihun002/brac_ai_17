@@ -98,7 +98,7 @@
                                         <field name="is_approved" column_invisible="1"/>
                                         <field name="product_id" readonly="is_approved == True"
                                                options="{'no_create_edit': True, 'no_create':True}"
-                                               domain="['|',('is_eligible_jss', '=', True),('is_semen_container','=',True)]"/>
+                                               domain="['|','|',('is_eligible_jss', '=', True),('is_semen_container','=',True),('is_ln2_container','=',True)]"/>
                                         <field name="specification" readonly="1"/>
                                         <field name="quantity" readonly="is_approved == True"/>
                                         <field name="product_uom" readonly="1"/>
