@@ -8,30 +8,30 @@
             <t t-out="0"/>
         </div>
 
-        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">
-            <div class="row border">
-                <div class="col-12">
-                    <table class="table table-bordered">
-                        <tbody>
-                            <tr>
-                                <td>Developed By. MISL</td>
-                                <td>User:
-                                    <t t-esc="env.user.name"/>
-                                </td>
-                                <td>Printing Date &amp; Time:
-                                    <t t-esc="current_time"/>
-                                </td>
-                                <td>Page:
-                                    <span class="page"/>
-                                    of
-                                    <span class="topage"/>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
+<!--        <div t-attf-class="footer o_standard_footer o_company_#{company.id}_layout">-->
+<!--            <div class="row border">-->
+<!--                <div class="col-12">-->
+<!--                    <table class="table table-bordered">-->
+<!--                        <tbody>-->
+<!--                            <tr>-->
+<!--                                <td>Developed By. MISL</td>-->
+<!--                                <td>User:-->
+<!--                                    <t t-esc="env.user.name"/>-->
+<!--                                </td>-->
+<!--                                <td>Printing Date &amp; Time:-->
+<!--                                    <t t-esc="current_time"/>-->
+<!--                                </td>-->
+<!--                                <td>Page:-->
+<!--                                    <span class="page"/>-->
+<!--                                    of-->
+<!--                                    <span class="topage"/>-->
+<!--                                </td>-->
+<!--                            </tr>-->
+<!--                        </tbody>-->
+<!--                    </table>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
     </template>
 
     <template id="voucher_entry_external_layout">
@@ -81,29 +81,31 @@
                             </div>
 
                             <!-- Reference and Date Section -->
-                            <p>
-                                <strong>Code:</strong>
+                            <div class="row">
+                                <div class="col-4" style="text-align: left;">
+                                    <p>
+                                        <strong>Code:</strong>
 
-                            </p>
-                            <p>
-                                <strong>Voucher No:</strong>
-                                <t t-esc="doc.name"/>
-                            </p>
-                            <p>
-                                <strong>Date:</strong>
-                                <t t-esc="doc.date"/>
-                            </p>
-
-                            <!-- Explanation Section -->
-                            <div>
-                                <p>
-                                    <strong>Project:</strong>
-                                    <t t-esc="doc.company_id.name"/>
-                                </p>
-                                <p>
-                                    <strong>Location:</strong>
-                                    <t t-esc="doc.company_id.street"/>
-                                </p>
+                                    </p>
+                                    <p>
+                                        <strong>Voucher No:</strong>
+                                        <t t-esc="doc.name"/>
+                                    </p>
+                                    <p>
+                                        <strong>Date:</strong>
+                                        <t t-esc="doc.date"/>
+                                    </p>
+                                </div>
+                                <div class="col-8" style="text-align: right;">
+                                    <p>
+                                        <strong>Project:</strong>
+                                        <t t-esc="doc.company_id.name"/>
+                                    </p>
+                                    <p>
+                                        <strong>Location:</strong>
+                                        <t t-esc="doc.company_id.street"/>
+                                    </p>
+                                </div>
                             </div>
 
                             <!-- Main Table: Explanation, Account, Amount -->
@@ -182,23 +184,27 @@
                             </table>
 
                             <!-- Payment Received and Signatures -->
-                            <div style="margin-top: 20px;">
-                                <p>
-                                    <strong>Payment Received:</strong>
-                                    ___________________________
-                                </p>
-                                <p>
-                                    <strong>Originator:</strong>
-                                    ___________________________
-                                </p>
-                                <p>
-                                    <strong>Checker:</strong>
-                                    ___________________________
-                                </p>
-                                <p>
-                                    <strong>Authorized Signature:</strong>
-                                    ___________________________
-                                </p>
+                            <div class="row" style="margin-top: 20px;">
+                                <div class="col-6" style="text-align: left;">
+                                    <p>
+                                        <strong>Payment Received:</strong>
+                                        ___________________________
+                                    </p>
+                                    <p>
+                                        <strong>Originator:</strong>
+                                        ___________________________
+                                    </p>
+                                </div>
+                                <div class="col-6" style="text-align: right;">
+                                    <p>
+                                        <strong>Checker:</strong>
+                                        ___________________________
+                                    </p>
+                                    <p>
+                                        <strong>Authorized Signature:</strong>
+                                        ___________________________
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
