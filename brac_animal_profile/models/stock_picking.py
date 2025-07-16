@@ -44,6 +44,7 @@ class StockPicking(models.Model):
                                     'bull_station_id': bull_station.id if bull_station else False
                                 }
                                 animal = self.env['animal.profile'].sudo().create(animal_vals)
+                                purchase_line.animal_id = animal.id
 
                                 picking.animal_id = animal.id
 
