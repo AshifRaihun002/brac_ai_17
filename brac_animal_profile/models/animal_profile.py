@@ -299,14 +299,46 @@ class AnimalProfile(models.Model):
     in_lactating_stage = fields.Boolean(string="In Lactating Stage", tracking=True)
     embryo_transfer_id = fields.Many2one('embryo.transfer', string="Embryo Transfer")
     asset_id = fields.Many2one('account.asset', string="Asset")
-    book_value = fields.Float(string="Book Value")
+    book_value = fields.Float(string="Book Value", compute="_compute_book_value", store=False)
+    asset_count = fields.Integer(string="Asset Count", compute="_compute_asset_count")
 
-    @api.onchange('asset_id')
-    def onchange_asset_id(self):
-        if self.asset_id:
-            self.book_value = self.asset_id.book_value
-        else:
-            self.book_value = 0
+    def _compute_asset_count(self):
+        for record in self:
+            assets = self.env['account.asset'].sudo().search([('animal_id', '=', record.id)])
+            record.asset_count = len(assets) if assets else 0
+
+    @api.depends('purchase_order_id', 'purchase_order_id.order_line',
+                 'purchase_order_id.order_line.animal_id')
+    def _compute_book_value(self):
+        for record in self:
+            if record.purchase_order_id and record.purchase_order_id.order_line:
+                for line in record.purchase_order_id.order_line:
+                    if line.animal_id.id == record.id:
+                        record.book_value = line.price_total
+                        break
+                    else:
+                        record.book_value = 0
+            else:
+                record.book_value = 0
+
+    def action_view_asset(self):
+        self.ensure_one()
+        asset = self.env['account.asset'].sudo().search([('animal_id', '=', self.id)], limit=1)
+        return {
+            'name': _('Asset'),
+            'view_mode': 'list,form',
+            'res_model': 'account.asset',
+            'type': 'ir.actions.act_window',
+            'domain': [('id', '=', asset.id)],
+            'context': {'create': False, 'delete': False}
+        }
+
+    # @api.onchange('asset_id')
+    # def onchange_asset_id(self):
+    #     if self.asset_id:
+    #         self.book_value = self.asset_id.book_value
+    #     else:
+    #         self.book_value = 0
 
     def _compute_et_count(self):
         for record in self:
