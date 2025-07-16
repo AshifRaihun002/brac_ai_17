@@ -20,6 +20,13 @@ class PurchaseOrderLine(models.Model):
                                help="Breed of the Animal")
     animal_id = fields.Many2one('animal.profile', string="Animal ID", help="Animal ID of the Animal")
 
+    def _prepare_account_move_line(self, move=False):
+        result = super()._prepare_account_move_line(move=move)
+
+        result['animal_id'] = self.animal_id.id if self.animal_id else False
+
+        return result
+
 
 class AccountMoveLine(models.Model):
     _inherit = 'account.move.line'
