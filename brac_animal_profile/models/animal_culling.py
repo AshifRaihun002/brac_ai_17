@@ -51,11 +51,14 @@ class AnimalCulling(models.Model):
     sale_reason = fields.Text(string="Sale Reason")
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", help="Bull Station of the Animal")
 
-    @api.depends('animal_id')
+    @api.depends('animal_id', 'animal_id.purchase_order_id', 'animal_id.purchase_order_id.order_line', 'animal_id.purchase_order_id.order_line.animal_id')
     def _compute_book_value(self):
         for record in self:
-            if record.animal_id and record.animal_id.purchase_order_id:
-                record.book_value = record.animal_id.purchase_order_id.amount_total
+            if record.animal_id and record.animal_id.purchase_order_id and record.animal_id.purchase_order_id.order_line:
+                for line in record.animal_id.purchase_order_id.order_line:
+                    if line.animal_id == record.animal_id:
+                        record.book_value = line.price_total
+                        break
             else:
                 record.book_value = 0
 
