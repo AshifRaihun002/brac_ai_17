@@ -18,3 +18,36 @@ class PurchaseOrderLine(models.Model):
                                           help="Blood Percentage of the Animal")
     breed_id = fields.Many2one('animal.breed', related='product_id.breed_id', string="Breed",
                                help="Breed of the Animal")
+    animal_id = fields.Many2one('animal.profile', string="Animal ID", help="Animal ID of the Animal")
+
+    def _prepare_account_move_line(self, move=False):
+        result = super()._prepare_account_move_line(move=move)
+
+        result['animal_id'] = self.animal_id.id if self.animal_id else False
+
+        return result
+
+
+class AccountMoveLine(models.Model):
+    _inherit = 'account.move.line'
+
+    animal_id = fields.Many2one('animal.profile', string="Animal ID", help="Animal ID of the Animal")
+
+
+class AccountAsset(models.Model):
+    _inherit = 'account.asset'
+
+    animal_id = fields.Many2one('animal.profile', string="Bull", help="Animal ID of the Animal")
+
+
+class AccountMove(models.Model):
+    _inherit = 'account.move'
+
+    def _auto_create_asset(self):
+        assets = super(AccountMove, self)._auto_create_asset()
+        for asset in assets:
+            for line in asset.original_move_line_ids:
+                if line.animal_id:
+                    asset.write({'animal_id': line.animal_id.id})
+
+        return assets

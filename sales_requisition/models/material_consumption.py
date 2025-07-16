@@ -72,7 +72,8 @@ class MaterialConsumption(models.Model):
 
             self.picking_id = picking.id
             self.sudo().write({'state': 'done'})
-            self.action_post_journal_entry()
+
+        self.action_post_journal_entry()
 
     def action_post_journal_entry(self):
         self.ensure_one()
@@ -83,14 +84,13 @@ class MaterialConsumption(models.Model):
 
             analytic_account = self.warehouse_id.analytic_account_id
 
-            # Check product and category constraints
             if (
-                    product.type == 'product'  # Storable
-                    and product.standard_price > 0  # Cost Price > 0
-                    and product_category.property_cost_method == 'average'  # Cost Method = AVCO
-                    and product_category.property_valuation == 'real_time'  # Valuation = Automated
+                    product.type == 'product'
+                    and product.standard_price > 0
+                    and product_category.property_cost_method == 'average'
+                    and product_category.property_valuation == 'real_time'
             ):
-                amount = product.standard_price * line.quantity  # Cost Price * Quantity
+                amount = product.standard_price * line.quantity
                 accounts_data = product.product_tmpl_id.get_product_accounts()
                 location = self.adjustment_location_id
                 if location.valuation_in_account_id:
@@ -99,7 +99,6 @@ class MaterialConsumption(models.Model):
                     account = accounts_data['stock_output']
                 expense_account = product.property_account_expense_id or product.categ_id.property_account_expense_categ_id
 
-                # Create Journal Entry
                 journal_entry_vals = {
                     'date': self.date,
                     'ref': f"{self.name} - {product.name}",
@@ -126,7 +125,7 @@ class MaterialConsumption(models.Model):
                 }
 
                 move = self.env['account.move'].sudo().create(journal_entry_vals)
-                move.action_post()  # Post the journal entry
+                move.action_post()
 
 
 class MaterialConsumptionLine(models.Model):
