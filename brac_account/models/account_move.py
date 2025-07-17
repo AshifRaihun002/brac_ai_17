@@ -46,12 +46,12 @@ class AccountMove(models.Model):
             lock_date = self.env.company.period_lock_date
             all_users_lock_date = self.env.company.fiscalyear_lock_date
             if lock_date:
-                if accounting_date > lock_date and not self.env.user.has_group('account.group_account_manager'):
+                if accounting_date < lock_date and not self.env.user.has_group('account.group_account_manager'):
                     raise UserError(_("You cannot post a journal entry before the accounting lock date! Please contact with Administrator!"))
 
-            if all_users_lock_date:
-                if accounting_date > all_users_lock_date:
-                    raise UserError(_("You cannot post a journal entry after the accounting lock date!"))
+            # if all_users_lock_date:
+            #     if accounting_date > all_users_lock_date:
+            #         raise UserError(_("You cannot post a journal entry after the accounting lock date!"))
 
         return super().action_post()
 
