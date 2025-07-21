@@ -13,7 +13,24 @@ class AccountAsset(models.Model):
     short_code = fields.Char(string='Code', help='Short code of the Asset Model')
     salvage_value = fields.Monetary(string='Not Depreciable Value', default=1.0,
                                     help="It is the amount you plan to have that you cannot depreciate.")
-
+    product_id = fields.Many2one('product.product', string='Product')
+    quantity = fields.Float(string='Quantity')
+    # bull_count = fields.Integer(string='Bull Count', compute='_compute_bull_count')
+    #
+    # def _compute_bull_count(self):
+    #     for record in self:
+    #         record.bull_count = self.env['animal.profile'].search_count([('asset_id', '=', record.id)])
+    #
+    # def action_view_animal_profile(self):
+    #     bulls = self.env['animal.profile'].search([('asset_id', '=', self.id)])
+    #     return {
+    #         'name': 'Animal Profiles',
+    #         'view_type': 'form',
+    #         'view_mode': 'tree,form',
+    #         'res_model': 'animal.profile',
+    #         'type': 'ir.actions.act_window',
+    #         'domain': [('id', 'in', bulls.ids)],
+    #     }
 
     def validate(self):
         # Call the original validate method using super to keep existing functionality

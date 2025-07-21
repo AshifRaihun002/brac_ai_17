@@ -17,6 +17,8 @@ class InheritAccountMove(models.Model):
                         'asset_user_id': line.asset_user_id.id,
                         'asset_location_id': line.asset_location_id.id,
                         'department_id': line.department_id.id,
+                        'product_id': line.product_id.id,
+                        'quantity': 1 if line.account_id.multiple_assets_per_line else line.quantity
                     })
 
         return assets
