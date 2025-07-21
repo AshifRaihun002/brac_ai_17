@@ -24,12 +24,21 @@
                     <field name="asset_user_id"/>
                     <field name="asset_location_id"/>
                     <field name="department_id"/>
+                    <field name="product_id" options="{'no_create': True}" domain="[('detailed_type', '=', 'product')]"/>
+                    <field name="quantity"/>
                 </group>
             </xpath>
 
             <xpath expr="//sheet/notebook/page[@name='main_page']/group[1]/group[4]/field[@name='analytic_distribution']" position="attributes">
                 <attribute name="required">state!='model'</attribute>
             </xpath>
+
+<!--            <xpath expr="//sheet/div[@name='button_box']" position="inside">-->
+<!--                <button name="action_view_animal_profile" type="object"  class="oe_stat_button" icon="fa-arrow-circle-up"-->
+<!--                        invisible="bull_count == 0">-->
+<!--                    <field name="bull_count" widget="statinfo" string="Bulls"/>-->
+<!--                </button>-->
+<!--            </xpath>-->
         </field>
     </record>
 
