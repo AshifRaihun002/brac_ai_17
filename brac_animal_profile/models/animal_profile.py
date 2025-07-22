@@ -299,8 +299,17 @@ class AnimalProfile(models.Model):
     in_lactating_stage = fields.Boolean(string="In Lactating Stage", tracking=True)
     embryo_transfer_id = fields.Many2one('embryo.transfer', string="Embryo Transfer")
     asset_id = fields.Many2one('account.asset', string="Asset")
-    book_value = fields.Float(string="Book Value", compute="_compute_book_value", store=False)
+    book_value = fields.Float(string="Purchase Value", compute="_compute_book_value", store=False)
+    asset_value = fields.Float(string="Asset Value", compute="_compute_asset_value")
     asset_count = fields.Integer(string="Asset Count", compute="_compute_asset_count")
+
+    def _compute_asset_value(self):
+        for record in self:
+            asset = self.env['account.asset'].sudo().search([('animal_id', '=', record.id)], limit=1)
+            if asset:
+                record.asset_value = asset.original_value
+            else:
+                record.asset_value = 0
 
     def _compute_asset_count(self):
         for record in self:
