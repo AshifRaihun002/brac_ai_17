@@ -47,7 +47,8 @@ class AnimalCulling(models.Model):
     state = fields.Selection([('draft', 'Draft'), ('approval_pending', 'Approval Pending'), ('approved', 'Approved')],
                              string='State', readonly=True, default='draft', tracking=True)
     approval_history_line_ids = fields.One2many('animal.approval.history', 'culling_id', string="Approval History")
-    book_value = fields.Float(string="Book Value", compute='_compute_book_value', store=True)
+    book_value = fields.Float(string="Purchase Value", compute='_compute_book_value', store=True)
+    asset_value = fields.Float(string="Asset Value", compute='_compute_asset_value')
     sale_reason = fields.Text(string="Sale Reason")
     bull_station_id = fields.Many2one('bull.station', string="Bull Station", help="Bull Station of the Animal")
 
@@ -62,6 +63,13 @@ class AnimalCulling(models.Model):
             else:
                 record.book_value = 0
 
+    def _compute_asset_value(self):
+        for record in self:
+            asset = self.env['account.asset'].sudo().search([('animal_id', '=', record.animal_id.id)], limit=1)
+            if asset:
+                record.asset_value = asset.original_value
+            else:
+                record.asset_value = 0
 
     def _log_approval_history(self, from_stage, to_stage, notes=''):
         self.env['animal.approval.history'].create({
