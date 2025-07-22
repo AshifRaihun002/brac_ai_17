@@ -58,10 +58,45 @@
         </field>
     </record>
 
-    <menuitem id="asset_parent" name="Assets" groups="account.group_account_readonly" web_icon="brac_fixed_asset,static/description/icon.png"/>
+    <menuitem id="asset_parent"
+              name="Assets"
+              groups="account.group_account_readonly"
+              web_icon="brac_fixed_asset,static/description/icon.png"/>
 
-    <record id="account_asset.menu_action_account_asset_form" model="ir.ui.menu">
-        <field name="parent_id" ref="brac_fixed_asset.asset_parent"/>
-        <field name="sequence">10</field>
+<!--    <record id="account_asset.menu_action_account_asset_form" model="ir.ui.menu">-->
+<!--        <field name="parent_id" ref="brac_fixed_asset.asset_parent"/>-->
+<!--        <field name="sequence">10</field>-->
+<!--    </record>-->
+
+    <record id="action_account_asset_form_running" model="ir.actions.act_window">
+        <field name="name">Running Assets</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">account.asset</field>
+        <field name="view_mode">tree,kanban,pivot,form</field>
+        <field name="domain">[('state', '!=', 'model'), ('state', '=', 'open')]</field>
     </record>
+
+    <record id="action_account_asset_form_all" model="ir.actions.act_window">
+        <field name="name">All Assets</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">account.asset</field>
+        <field name="view_mode">tree,kanban,pivot,form</field>
+    </record>
+
+    <menuitem id="menu_brac_fixed_asset"
+              name="Fixed Assets"
+              parent="brac_fixed_asset.asset_parent"
+              sequence="10"/>
+
+    <menuitem id="menu_brac_fixed_asset_running"
+              name="Assets (Running)"
+              parent="brac_fixed_asset.menu_brac_fixed_asset"
+              action="action_account_asset_form_running"
+              sequence="10"/>
+
+    <menuitem id="menu_brac_fixed_asset_all"
+              name="All Assets"
+              parent="brac_fixed_asset.menu_brac_fixed_asset"
+              action="action_account_asset_form_all"
+              sequence="20"/>
 </odoo>
