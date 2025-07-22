@@ -61,6 +61,7 @@
                                    options="{'no_create_edit': True, 'no_create':True}"/>
                             <field name="animal_name"/>
                             <field name="book_value"/>
+                            <field name="asset_value"/>
                             <field name="culling_type" readonly="is_approved == True"/>
                             <field name="approval_type" readonly="is_approved == True"/>
                             <field name="sale_reason" readonly="is_approved == True" invisible="culling_type != 'sale'"/>
