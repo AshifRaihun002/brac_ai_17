@@ -5,75 +5,64 @@
             <t t-foreach="docs" t-as="o">
                 <t t-call="brac_animal_profile.pedigree_bull_external_layout">
                     <div class="page">
-                        <div class="row">
-                            <div style="border-bottom: 3px solid black !important;">
-                                <h2 style="font-weight:bold; color: black; text-align: center; font-size: 25pt;">
-                                    OFFICIAL PEDIGREE
-                                </h2>
-                            </div>
-                        </div>
-
-                        <div class="row mt-4">
-                            <div class="col-5" style="border: 2px solid #000; padding: 10px !important;">
-                                <p>
+                        <div class="row mt-2">
+                            <div class="col-5">
+                                <p style="font-weight: bold; font-size: 20px;">
                                     <strong>ID:</strong>
-                                    <span t-esc="o.name or 'B24HFx2028'"/>
-                                </p>
-                                <p>
+                                    <t t-esc="o.name or 'B24HFx2028'"/>;
+
                                     <strong>Name:</strong>
-                                    <span t-esc="o.animal_name or ''"/>
+                                    <t t-esc="o.animal_name or ''"/>
                                 </p>
-                                <p>
-                                    <strong>Sex:</strong>
-                                    <span t-if="o.gender == 'male'">Male</span>
-                                    <span t-elif="o.gender == 'female'">Female</span>
-                                    <span t-else="">N/A</span>
-                                </p>
-                                <p>
-                                    <strong>DOB:</strong>
-                                    <span t-esc="o.date_of_birth.strftime('%d %B, %Y') or ''"/>
-                                </p>
-                                <p>
-                                    <strong>Animal Type:</strong>
-                                    <span t-esc="o.animal_type or 'Bull'"/>
-                                </p>
-                                <p>
-                                    <strong>Coat Color:</strong>
-                                    <span t-esc="o.animal_coat_color or ''"/>
-                                </p>
-                                <p>
-                                    <strong>Age:</strong>
-                                    <span t-esc="o.age or ''" t-options='{"widget": "float", "precision": 2}'/>
-                                </p>
-                                <p>
-                                    <strong>Body weight:</strong>
-                                    <t t-if="o.body_weight_line_ids">
-                                        <span t-esc="o.body_weight_line_ids[-1].body_weight or 241"/>
-                                        kg
-                                    </t>
-                                    <t t-else="">
-                                    </t>
-                                </p>
-                                <p>
-                                    <strong>Breed:</strong>
-                                    <span t-esc="o.breed_id.name or 'Holstein Friesian Cross'"/>
-                                </p>
-                                <p>
-                                    <strong>Genotype:</strong>
-                                    <span t-esc="o.blood_percentage_id.name or '75% HF - 25% L'"/>
-                                </p>
+
+                                <strong>Sex:</strong>
+                                <span t-if="o.gender == 'male'">Male</span>
+                                <span t-elif="o.gender == 'female'">Female</span>
+                                <span t-else="">N/A</span>
+
+
+                                <strong>DOB:</strong>
+                                <span t-esc="o.date_of_birth.strftime('%d %B, %Y') or ''"/>
+                                <br/>
+
+                                <strong>Animal Type:</strong>
+                                <span t-field="o.animal_type"/>
+                                <br/>
+                                <strong>Coat Color:</strong>
+                                <span t-esc="o.animal_coat_color or ''"/>
+                                <br/>
+                                <strong>Age:</strong>
+                                <span t-esc="o.age or ''" t-options='{"widget": "float", "precision": 2}'/>
+                                <br/>
+                                <strong>Body weight:</strong>
+                                <t t-if="o.body_weight_line_ids">
+                                    <span t-esc="o.body_weight_line_ids[-1].body_weight or 241"/>
+                                    kg
+                                </t>
+                                <t t-else="">
+                                </t>
+                                <br/>
+                                <strong>Breed:</strong>
+                                <span t-esc="o.breed_id.name or 'Holstein Friesian Cross'"/>
+                                <br/>
+                                <strong>Genotype:</strong>
+                                <span t-esc="o.blood_percentage_id.name or '75% HF - 25% L'"/>
                             </div>
 
                             <div class="col-6 text-end" style="margin-left:50px;">
                                 <img t-if="o.animal_image"
                                      t-att-src="image_data_uri(o.animal_image)"
-                                     style="width: 100%; height: auto; border: 2px solid #000; padding: 5px;"/>
+                                     style="width: 250px; height: 250px; border: 5px solid #000; padding: 5px;"/>
                             </div>
                         </div>
 
-                        <div class="row mb-3">
+                        <div class="row mt-3" style="border-bottom: 3px solid black;">
+
+                        </div>
+
+                        <div class="row mb-3 mt-3" style="font-size: 10px;">
                             <div class="col-5">
-                                <h5 style="text-decoration: underline;">Sire Information</h5>
+                                <span style="text-decoration: underline; font-weight: bold;">Sire Information</span>
                                 <p>
                                     <strong>ID &amp; Name:</strong>
                                     <span t-esc="o.sire_id or ''"/>,
@@ -81,7 +70,7 @@
                                 </p>
                                 <table class="table table-bordered"
                                        style="width:100%; font-size: 12px; margin-bottom: 0;">
-                                    <thead style="text-align:center; background-color: #e54304; color: #fff;">
+                                    <thead style="text-align:center; background-color: #196F3D; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">Breed</th>
                                             <th style="border: 1px solid #000;">Source</th>
@@ -110,8 +99,8 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table class="table table-bordered" style="width:100%; font-size: 12px; margin-top: 0;">
-                                    <thead style="text-align:center; background-color: #e54304; color: #fff;">
+                                <table class="table table-bordered" style="width:100%; font-size: 10px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #196F3D; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">Sire TPI</th>
                                             <th style="border: 1px solid #000;">Sire PTA Milk</th>
@@ -142,16 +131,16 @@
                                 </table>
                             </div>
                             <div class="col-6" style="margin-left:50px;">
-                                <h5 style="text-decoration: underline;">Paternal Grand Sire (PGS)
-                                </h5>
+                                <span style="text-decoration: underline; font-weight: bold;">Paternal Grand Sire (PGS)
+                                </span>
                                 <p>
                                     <strong>ID &amp; Name:</strong>
                                     <span t-esc="o.p_grand_sire_id or ''"/>,
                                     <span t-esc="o.p_grand_sire_name or ''"/>
                                 </p>
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 11px; margin-bottom: 0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                       style="width:100%; font-size: 10px; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #196F3D; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">ID &amp; Name</th>
                                             <th style="border: 1px solid #000;">Breed Source</th>
@@ -179,8 +168,8 @@
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top: 0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                <table class="table table-bordered" style="width:100%; font-size: 10px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #196F3D; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">TPI</th>
                                             <th style="border: 1px solid #000;">PTA Milk</th>
@@ -210,17 +199,17 @@
                                     </tbody>
                                 </table>
 
-                                <h5 style="text-decoration: underline; margin-top: 10px;">
+                                <span style="text-decoration: underline; margin-top: 10px; font-weight: bold;">
                                     Paternal Grand Dam (PGD)
-                                </h5>
+                                </span>
                                 <p>
                                     <strong>ID &amp; Name:</strong>
                                     <span t-esc="o.p_grand_dam_id or ''"/>,
                                     <span t-esc="o.p_grand_dam_name or ''"/>
                                 </p>
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 11px; margin-bottom: 0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                       style="width:100%; font-size: 10px; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #f200cd; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">ID &amp; Name</th>
                                             <th style="border: 1px solid #000;">Breed Source</th>
@@ -250,8 +239,8 @@
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top: 0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                <table class="table table-bordered" style="width:100%; font-size: 10px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #f200cd; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">Fat (%)</th>
                                             <th style="border: 1px solid #000;">Protein (%)</th>
@@ -287,10 +276,10 @@
                             </div>
                         </div>
 
-                        <div class="row mt-3">
+                        <div class="row mt-3" style="font-size: 10px;">
                             <div class="col-5">
-                                <h5 style="margin-top: 15px; text-decoration: underline;">Dam Information</h5>
-                                <p style="font-size: 13px; margin: 0;">
+                                <span style="margin-top: 15px; text-decoration: underline; font-weight: bold;">Dam Information</span>
+                                <p style="font-size: 10px; margin: 0;">
                                     ID &amp; Name:
                                     <span t-esc="o.dam_id or ''"/>
                                     <span t-if="o.dam_name">,
@@ -303,8 +292,8 @@
                                     </span>
                                 </p>
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 12px; margin-top: 5px; margin-bottom: 0;">
-                                    <thead style="text-align:center; background-color: #196F3D;">
+                                       style="width:100%; font-size: 10px; margin-top: 5px; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #f200cd;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">ID &amp; Name</th>
                                             <th style="border: 1px solid #000;">Breed Source</th>
@@ -330,8 +319,8 @@
                                     </tbody>
                                 </table>
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 12px; margin-top: 0; margin-bottom: 0;">
-                                    <thead style="text-align:center; background-color: #196F3D;">
+                                       style="width:100%; font-size: 10px; margin-top: 0; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #f200cd;">
                                         <tr>
                                             <th>TPI</th>
                                             <th>PTA Milk</th>
@@ -360,8 +349,8 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table class="table table-bordered" style="width:100%; font-size: 12px; margin-top: 0;">
-                                    <thead style="text-align:center; background-color: #196F3D;">
+                                <table class="table table-bordered" style="width:100%; font-size: 10px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #f200cd;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">Fat</th>
                                             <th style="border: 1px solid #000;">Protein</th>
@@ -393,11 +382,11 @@
                             </div>
 
                             <div class="col-6" style="margin-left:50px;">
-                                <h5 style="text-decoration: underline;">
+                                <span style="text-decoration: underline; font-weight: bold;">
                                     Maternal Grand Sire (MGS)
-                                </h5>
+                                </span>
 
-                                <p style="font-size: 13px; margin: 0;">
+                                <p style="font-size: 10px; margin: 0;">
                                     ID &amp; Name:
                                     <span t-esc="o.m_grand_sire_id or ''"/>
                                     <span t-if="o.m_grand_sire_name">,
@@ -409,8 +398,8 @@
                                 </p>
 
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 11px; margin-bottom:0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                       style="width:100%; font-size: 10px; margin-bottom:0;">
+                                    <thead style="text-align:center; background-color: #196F3D; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">ID &amp; Name</th>
                                             <th style="border: 1px solid #000;">Breed Source</th>
@@ -440,8 +429,8 @@
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top: 0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                <table class="table table-bordered" style="width:100%; font-size: 10px; margin-top: 0;">
+                                    <thead style="text-align:center; background-color: #196F3D; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">Fat (%)</th>
                                             <th style="border: 1px solid #000;">Protein (%)</th>
@@ -476,11 +465,11 @@
                                 </table>
 
 
-                                <h5 style="text-decoration: underline;">
+                                <span style="text-decoration: underline; font-weight: bold;" >
                                     Maternal Grand Dam (MGD)
-                                </h5>
+                                </span>
 
-                                <p style="font-size: 13px; margin: 0;">
+                                <p style="font-size: 10px; margin: 0;">
                                     ID &amp; Name:
                                     <span t-esc="o.m_grand_sire_id or ''"/>
                                     <span t-if="o.m_grand_dam_name">
@@ -492,8 +481,8 @@
                                 </p>
 
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 11px; margin-bottom:0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                       style="width:100%; font-size: 10px; margin-bottom:0;">
+                                    <thead style="text-align:center; background-color: #f200cd; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">ID &amp; Name</th>
                                             <th style="border: 1px solid #000;">Breed Source</th>
@@ -524,8 +513,8 @@
                                 </table>
 
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 11px; margin-top: 0; margin-bottom: 0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                       style="width:100%; font-size: 10px; margin-top: 0; margin-bottom: 0;">
+                                    <thead style="text-align:center; background-color: #f200cd; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">TPI</th>
                                             <th style="border: 1px solid #000;">PTA Milk</th>
@@ -555,8 +544,8 @@
                                     </tbody>
                                 </table>
 
-                                <table class="table table-bordered" style="width:100%; font-size: 11px; margin-top:0;">
-                                    <thead style="text-align:center; background-color: #000; color: #fff;">
+                                <table class="table table-bordered" style="width:100%; font-size: 10px; margin-top:0;">
+                                    <thead style="text-align:center; background-color: #f200cd; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">Fat</th>
                                             <th style="border: 1px solid #000;">Protein</th>
@@ -590,7 +579,7 @@
 
                         <div class="row mt-3">
                             <div class="col-6">
-                                <h5 style="text-decoration: underline;">Milk Composition</h5>
+                                <h5 style="text-decoration: underline; font-weight: bold; font-size:11px;">Milk Composition</h5>
 
                                 <t t-set="latest_line" t-value="None"/>
                                 <t t-set="latest_date" t-value="'0000-00-00'"/>
@@ -603,8 +592,8 @@
                                 </t>
 
                                 <t t-if="latest_line">
-                                    <table class="table table-bordered" style="width: 100%; font-size: 11px;">
-                                        <thead style="text-align: center; background-color: #d81b60; color: #fff;">
+                                    <table class="table table-bordered" style="width: 100%; font-size: 10px;">
+                                        <thead style="text-align: center; color: #fff;">
                                             <tr style="border: 1px solid #000;">
                                                 <th style="border: 1px solid #000;">Fat (%)</th>
                                                 <th style="border: 1px solid #000;">Total Solid</th>
@@ -644,18 +633,6 @@
                                 </t>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-6">
-
-                            </div>
-                            <div class="col-6 text-center">
-                                <p>
-                                    <u>
-                                        <strong>Authorized By</strong>
-                                    </u>
-                                </p>
-                            </div>
-                        </div>
 
                     </div>
                 </t>
@@ -683,10 +660,18 @@
 
     <template id="pedigree_bull_external_layout_standard">
         <div t-attf-class="header o_company_#{company.id}_layout" style="padding: 10px 0;">
-            <div class="row pt-2">
-                <div class="col-8">
+            <div class="row pt-2" style="border-bottom: 10px solid #f200cd;">
+                <div class="col-3">
                     <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 150px;"
                          alt="Logo"/>
+                </div>
+                <div class="col-6 text-center" style="padding:30px;">
+                    <h3 style="font-weight:bold; color: black; text-align: center; font-size: 25pt;">
+                        OFFICIAL PEDIGREE
+                    </h3>
+                </div>
+                <div class="col-3">
+
                 </div>
             </div>
         </div>
