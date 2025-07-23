@@ -45,20 +45,20 @@ class BullStationReturnWizard(models.TransientModel):
     damage_location_id = fields.Many2one('stock.location', string='Damage Location')
     action_type = fields.Selection([('replace', 'Replace'), ('return', 'Return')], string='Action Type', required=True)
 
-    # @api.model
-    # def default_get(self, fields_list):
-    #     res = super().default_get(fields_list)
-    #     damage_replacement_request = self.env['damage.replacement.request'].browse(self.env.context.get('active_id'))
-    #     if not damage_replacement_request:
-    #         return res
-    #
-    #     asc = damage_replacement_request.asc_id
-    #     if not asc.damage_location_id:
-    #         raise UserError(_(f"Please select a damage location for the area sales center {asc.name}"))
-    #
-    #     res["damage_location_id"] = asc.damage_location_id.id
-    #
-    #     return res
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        damage_replacement_request = self.env['damage.replacement.request'].browse(self.env.context.get('active_id'))
+        if not damage_replacement_request:
+            return res
+
+        asc = damage_replacement_request.asc_id
+        if not asc.damage_location_id:
+            raise UserError(_(f"Please select a damage location for the area sales center {asc.name}"))
+
+        res["damage_location_id"] = asc.damage_location_id.id
+
+        return res
 
     def action_confirm(self):
         # Get the active damage replacement request record
@@ -77,8 +77,8 @@ class BullStationReturnWizard(models.TransientModel):
                                                               type_id=type_id, action_type='replace')
         if self.action_type == 'return':
             from_location_id = damage_replacement_request.asc_id.warehouse_id.lot_stock_id.id
-            # to_location_id = self.damage_location_id.id
-            to_location_id = self.bull_station_id.warehouse_id.wh_dmg_loc_id.id
+            to_location_id = self.damage_location_id.id
+            # to_location_id = self.bull_station_id.warehouse_id.wh_dmg_loc_id.id
             type_id = damage_replacement_request.asc_id.warehouse_id.int_type_id.id
             return damage_replacement_request._create_picking(from_location_id=from_location_id,
                                                               to_location_id=to_location_id,
