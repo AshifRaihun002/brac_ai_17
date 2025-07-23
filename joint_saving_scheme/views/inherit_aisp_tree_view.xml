@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit AISP Tree View to add Last Sale Date -->
+    <record id="view_aisp_tree_inherit_jss" model="ir.ui.view">
+        <field name="name">aisp.tree.view.inherit.jss</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="aisp_profile.view_partner_zero_sales_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='asc_id']" position="after">
+                <field name="last_sale_date" string="Last Sale Date"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

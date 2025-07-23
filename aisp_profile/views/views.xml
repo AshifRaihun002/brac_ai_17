@@ -197,8 +197,7 @@
                                        invisible="is_aisp != True or aisp_status == 'selection'"/>
                                 <field name="govt_training_certificate"
                                        invisible="is_aisp != True or aisp_status == 'selection'" widget='image'
-                                       class="oe_avatar m-0" options='{"zoom": true }'
-                                       required="aisp_status=='training' and not is_admin"/>
+                                       class="oe_avatar m-0" options='{"zoom": true }'/>
                                 <field name="govt_training_institution"
                                        invisible="is_aisp != True or aisp_status == 'selection'"/>
                             </group>
