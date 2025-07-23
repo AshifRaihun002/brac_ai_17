@@ -7,7 +7,7 @@
                     <div class="page">
                         <div class="row mt-2">
                             <div class="col-5">
-                                <p style="font-weight: bold; font-size: 20px;">
+                                <p style="font-weight: bold; font-size: 17px;">
                                     <strong>ID:</strong>
                                     <t t-esc="o.name or 'B24HFx2028'"/>;
 
@@ -69,7 +69,7 @@
                                     <span t-esc="o.sire_name or ''"/>
                                 </p>
                                 <table class="table table-bordered"
-                                       style="width:100%; font-size: 12px; margin-bottom: 0;">
+                                       style="width:100%; font-size: 10px; margin-bottom: 0;">
                                     <thead style="text-align:center; background-color: #196F3D; color: #fff;">
                                         <tr style="border: 1px solid #000;">
                                             <th style="border: 1px solid #000;">Breed</th>
