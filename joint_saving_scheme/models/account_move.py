@@ -50,8 +50,9 @@ class InheritAccountMove(models.Model):
     def action_register_payment(self):
         for rec in self:
             if rec.move_type == 'out_invoice':
-                if rec.line_ids[0].sale_line_ids[0].order_id.state != 'sale':
-                    raise ValidationError('Ensure Sale order is confirmed')
+                if rec.invoice_line_ids.sale_line_ids:
+                    if rec.invoice_line_ids[0].sale_line_ids[0].order_id.state != 'sale':
+                        raise ValidationError('Ensure Sale order is confirmed')
         return super().action_register_payment()
 
     @api.depends('move_type')
