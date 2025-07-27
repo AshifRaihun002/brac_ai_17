@@ -33,13 +33,22 @@
                 <xpath expr="//sheet/group[1]/group[1]/div[1]/field[@name='street2']" position="after">
                     <!--                    <field name="division_id" class="o_address_state" placeholder="Division"-->
                     <!--                           options="{'no_quick_create': True}"/>-->
-                    <field name="district_id" class="o_address_state" placeholder="District" required="1"
+                    <field name="district_id" class="o_address_state" placeholder="District" required="is_aisp == True"
                            domain="[('region_id', '=', region_id)]"
-                           options="{'no_quick_create': True}"/>
-                    <field name="thana_id" class="o_address_state" placeholder="Upazila" required="1"
-                           options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]"/>
+                           options="{'no_quick_create': True}" invisible="is_aisp != True and is_customer != True"/>
+
+                    <field name="district_id" class="o_address_state" placeholder="District"
+                           options="{'no_quick_create': True}" invisible="is_aisp == True or is_customer == True"/>
+
+                    <field name="thana_id" class="o_address_state" placeholder="Upazila" required="is_aisp == True"
+                           options="{'no_quick_create': True}" domain="[('district_id', '=', district_id)]" invisible="is_aisp != True and is_customer != True"/>
+                    <field name="thana_id" class="o_address_state" placeholder="Upazila" required="is_aisp == True"
+                           options="{'no_quick_create': True}"  invisible="is_aisp == True or is_customer == True"/>
+
                     <field name="union_id" class="o_address_state" placeholder="Union"
-                           options="{'no_quick_create': True}" domain="[('thana_id', '=', thana_id)]"/>
+                           options="{'no_quick_create': True}" domain="[('thana_id', '=', thana_id)]" invisible="is_aisp != True and is_customer != True"/>
+                    <field name="union_id" class="o_address_state" placeholder="Union"
+                           options="{'no_quick_create': True}" invisible="is_aisp == True or is_customer == True"/>
 
                     <field name="village" class="o_address_state" placeholder="Village"
                            options="{'no_quick_create': True}"/>
@@ -197,8 +206,7 @@
                                        invisible="is_aisp != True or aisp_status == 'selection'"/>
                                 <field name="govt_training_certificate"
                                        invisible="is_aisp != True or aisp_status == 'selection'" widget='image'
-                                       class="oe_avatar m-0" options='{"zoom": true }'
-                                       required="aisp_status=='training' and not is_admin"/>
+                                       class="oe_avatar m-0" options='{"zoom": true }'/>
                                 <field name="govt_training_institution"
                                        invisible="is_aisp != True or aisp_status == 'selection'"/>
                             </group>

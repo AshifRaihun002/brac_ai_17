@@ -1,3 +1,5 @@
+import datetime
+
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 from markupsafe import Markup
@@ -50,7 +52,8 @@ class InheritASC(models.Model):
             if other_asc_ids or other_thanas:
                 if other_ascs:
                     union_common_to_asc = list(set(other_ascs.aisp_ids.union_id.ids) & set(rec.aisp_ids.union_id.ids))
-                    union_names = self.env['misl.union'].sudo().search([('id', 'in', union_common_to_asc)]).mapped('name')
+                    union_names = self.env['misl.union'].sudo().search([('id', 'in', union_common_to_asc)]).mapped(
+                        'name')
                     raise UserError(
                         f"{union_names} has missing assignment of Thana {[thana.name for thana in other_thanas]} and assigned to ASC {[asc.name for asc in other_ascs]}")
                 else:
@@ -121,7 +124,7 @@ class AISP(models.Model):
 
     education_certificate = fields.Binary(string='Education Certificate', copy=False)
     training_certificate = fields.Binary(string='Training Certificate', copy=False)
-    govt_training_certificate = fields.Binary(string='Training Certificate', copy=False)
+    govt_training_certificate = fields.Binary(string='Other Training Certificate', copy=False)
     whatsapp_number = fields.Char(string='WhatsApp Number', copy=False)
     nominee_name = fields.Char(string='1st Nominee Name', copy=False)
     nominee_nid = fields.Char(string='1st Nominee NID', copy=False)
@@ -198,8 +201,8 @@ class AISP(models.Model):
     is_customer = fields.Boolean(string='Is Customer', default=False, copy=False)
     is_aisp = fields.Boolean(string='Is AISP', default=False, copy=False)
     total_sales = fields.Float(string='Total Sales', copy=False)
-    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', store=True, copy=False)
-    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', store=True, copy=False)
+    first_sale_date = fields.Date(string='First Sale Date', compute='_compute_sale_date', copy=False)
+    last_sale_date = fields.Date(string='Last Sale Date', compute='_compute_sale_date', copy=False,default=datetime.date(2024, 12, 1), tracking=True)
     retirement_date = fields.Date(string='Retirement Date', copy=False)
     service_duration = fields.Float(string='Service Duration', compute='_compute_service_duration', store=True,
                                     copy=False)
@@ -519,7 +522,7 @@ class AISP(models.Model):
                 order='date_order desc',
                 limit=1
             )
-            record.last_sale_date = last_sale_order.date_order if last_sale_order else False
+            record.last_sale_date = last_sale_order.date_order if last_sale_order else  datetime.date(2024, 12, 1)
             record.action_inactive_aisp()
 
     yearly_sales = fields.Float(string='Yearly Sales')

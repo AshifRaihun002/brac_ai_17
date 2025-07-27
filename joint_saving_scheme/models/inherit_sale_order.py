@@ -57,7 +57,10 @@ class SaleOrder(models.Model):
         for order in self:
             # Calculate the quantity or any other attributes needed for the new line
             # Assuming the quantity and other attributes are predefined or calculated somehow:
-            # quantity = 10  # Placeholder for actual calculation logic
+            # quantity = 10 # Placeholder for actual calculation logic
+            lines = order.order_line.filtered(lambda line: line.is_jss_line)
+            if lines:
+                raise ValidationError("JSS line already exists for this order.")
             if order.partner_id.eligible_for_jss and jss_product_id and int(aisp_contributed_jss) > 0:
                 total_jss_quantity = sum(line.product_uom_qty for line in order.order_line if line.is_eligible_jss)
                 if total_jss_quantity > 0:
