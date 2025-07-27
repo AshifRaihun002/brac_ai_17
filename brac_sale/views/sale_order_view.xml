@@ -1,44 +1,159 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
-    <record id="sale_order_view_form_payment_status" model="ir.ui.view">
-        <field name="name">sale.order.view.form.payment.status</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form"/>
-        <field name="arch" type="xml">
-            <field name="payment_term_id" position="after">
-                <field name="payment_status"/>
-                <field name="brac_payment_method"/>
-                <field name="brac_payment_ids" widget="many2many_tags"/>
-                <field name="brac_payment_journal_ids" widget="many2many_tags"/>
+    <data>
+        <record id="sale_order_view_form_payment_status" model="ir.ui.view">
+            <field name="name">sale.order.view.form.payment.status</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form"/>
+            <field name="arch" type="xml">
+                <field name="payment_term_id" position="after">
+                    <field name="is_bullstation_sale" invisible="1"/>
+                    <field name="payment_status" invisible="is_bullstation_sale"/>
+                    <field name="brac_payment_method" invisible="is_bullstation_sale"/>
+                    <field name="brac_payment_ids" widget="many2many_tags" invisible="is_bullstation_sale"/>
+                    <field name="brac_payment_journal_ids" widget="many2many_tags" invisible="is_bullstation_sale"/>
+                </field>
+                <xpath expr="//sheet/notebook/page[@name='order_lines']/field[1]/tree[1]/field[@name='product_template_id']"
+                       position="before">
+                    <field name="bullstation_product_ids" column_invisible="1"/>
+                </xpath>
+                <xpath expr="//sheet/notebook/page[@name='order_lines']/field[1]/tree[1]/field[@name='product_template_id']"
+                       position="attributes">
+                    <attribute name="domain">[('id','in',bullstation_product_ids)]</attribute>
+                </xpath>
             </field>
-        </field>
-    </record>
+        </record>
 
-    <record id="sale_stock_order_view_form_delivery" model="ir.ui.view">
-        <field name="name">sale.stock.order.view.form.delivery</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
-        <field name="arch" type="xml">
-            <button name="action_view_delivery" position="before">
-                <field name="can_show_delivery_button" invisible="1"/>
-            </button>
-            <button name="action_view_delivery" position="attributes">
-                <attribute name="invisible">not can_show_delivery_button</attribute>
-            </button>
-        </field>
-    </record>
-
-    <record id="sale_order_view_tree_payment_status" model="ir.ui.view">
-        <field name="name">sale.order.view.tree.payment.status</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.sale_order_tree"/>
-        <field name="arch" type="xml">
-            <field name="invoice_status" position="after">
-                <field name="payment_status" widget="badge" decoration-success="payment_status == 'fully_paid'"
-                       decoration-info="payment_status == 'partial_paid'"
-                       decoration-warning="payment_status == 'not_paid'"/>
-                <field name="brac_payment_method"/>
+        <record id="sale_stock_order_view_form_delivery" model="ir.ui.view">
+            <field name="name">sale.stock.order.view.form.delivery</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale_stock.view_order_form_inherit_sale_stock"/>
+            <field name="arch" type="xml">
+                <button name="action_view_delivery" position="before">
+                    <field name="can_show_delivery_button" invisible="1"/>
+                </button>
+                <button name="action_view_delivery" position="attributes">
+                    <attribute name="invisible">not can_show_delivery_button</attribute>
+                </button>
             </field>
-        </field>
-    </record>
+        </record>
+
+        <record id="sale_order_view_tree_payment_status" model="ir.ui.view">
+            <field name="name">sale.order.view.tree.payment.status</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.sale_order_tree"/>
+            <field name="arch" type="xml">
+                <field name="invoice_status" position="after">
+                    <field name="payment_status" widget="badge" decoration-success="payment_status == 'fully_paid'"
+                           decoration-info="payment_status == 'partial_paid'"
+                           decoration-warning="payment_status == 'not_paid'"/>
+                    <field name="brac_payment_method"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="asc_saleorder_inherited_view" model="ir.ui.view">
+            <field name="name">asc.sale.order.inherited.view</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sales_requisition.sale_order_form_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@name='area_sales_center']" position="before">
+                    <field name="is_bullstation_sale" force_save="1" invisible="1"/>
+                </xpath>
+                <xpath expr="//group[@name='area_sales_center']" position="inside">
+                        <field name="bull_station_id" invisible="is_bullstation_sale != True"/>
+                </xpath>
+                <xpath expr="//field[@name='requisition_id']" position="attributes">
+                    <attribute name="invisible">is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='asc_id']" position="attributes">
+                    <attribute name="invisible">is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='region_id']" position="attributes">
+                    <attribute name="invisible">is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='roadmap_id']" position="attributes">
+                    <attribute name="invisible">is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='zone_id']" position="attributes">
+                    <attribute name="invisible">is_bullstation_sale</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="aisp_saleorder_inherited_view" model="ir.ui.view">
+            <field name="name">aisp.sale.order.inherited.view</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="aisp_profile.view_order_form_inherit_sale"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='partner_id']" position="before">
+                    <field name="is_bullstation_sale" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="attributes">
+                    <attribute name="invisible">is_bullstation_sale == True</attribute>
+                </xpath>
+                <xpath expr="//field[@name='aisp_id']" position="attributes">
+                    <attribute name="invisible">is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='partner_id']" position="after">
+                    <field name="partner_id" domain="[]" invisible="not is_bullstation_sale"/>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_order_form_with_jss_inherit" model="ir.ui.view">
+            <field name="name">view.order.form.with.jss.inherit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="joint_saving_scheme.view_order_form_with_insurance"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='brac_contribution_jss']" position="before">
+                    <field name="is_bullstation_sale" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='brac_contribution_jss']" position="attributes">
+                    <attribute name="invisible">not is_aisp or is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='aisp_contribution_jss']" position="attributes">
+                    <attribute name="invisible">not is_aisp or is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='number_of_semen']" position="attributes">
+                    <attribute name="invisible">not is_aisp or is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='amount_of_semen_sales']" position="attributes">
+                    <attribute name="invisible">not is_aisp or is_bullstation_sale</attribute>
+                </xpath>
+            </field>
+        </record>
+        <record id="view_order_tree_with_insurance_inherit" model="ir.ui.view">
+            <field name="name">view.order.tree.with.insurance.inherit</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="insurance_premium.view_order_form_with_insurance"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='aisp_insurance_amount']" position="before">
+                    <field name="is_bullstation_sale" invisible="1"/>
+                </xpath>
+                <xpath expr="//field[@name='aisp_insurance_amount']" position="attributes">
+                    <attribute name="invisible">not is_aisp or is_bullstation_sale</attribute>
+                </xpath>
+                <xpath expr="//field[@name='brac_insurance_amount']" position="attributes">
+                    <attribute name="invisible">not is_aisp or is_bullstation_sale</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_sale_bull_station" model="ir.actions.act_window">
+            <field name="name"> Bull Station Sale</field>
+            <field name="res_model">sale.order</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('is_bullstation_sale','=',True)]</field>
+            <field name="context">{'default_is_bullstation_sale':True}</field>
+        </record>
+
+        <menuitem id="menu_bull_station_sale"
+                  action="action_sale_bull_station"
+                  name="Bull Station Sale"
+                  parent="sale.sale_menu_root"
+                  groups="account.group_account_manager"
+                  sequence= "6"
+
+        />
+    </data>
 </odoo>
