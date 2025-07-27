@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Custom Tree View for AISPS with Zero Sales -->
+    <record id="view_partner_zero_sales_tree" model="ir.ui.view">
+        <field name="name">res.partner.zero.sales.tree</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <tree string="AISPS with Zero Sales">
+                <field name="name" string="AISP Name"/>
+                <field name="phone" class="o_force_ltr" optional="show"/>
+                <field name="zone_id" string="Zone"/>
+                <field name="region_id" string="Region"/>
+                <field name="asc_id" string="Area Sales Center"/>
+                <field name="aisp_status" string="Status"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Action for AISPS with Zero Sales -->
+    <record id="action_partner_zero_sales" model="ir.actions.act_window">
+        <field name="name">AISPS with Zero Sales</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_aisp', '=', True), ('aisp_status', '=', 'active')]</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter"/>
+        <field name="context">{'search_default_filter_aisp': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No AISPS with zero sales found for the selected criteria.
+            </p>
+        </field>
+    </record>
+</odoo>

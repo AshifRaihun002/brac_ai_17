@@ -33,6 +33,8 @@ class InheritAccountMove(models.Model):
                              store=True)
     has_edit_permission = fields.Boolean(string='Has Edit Permission', default=False,
                                          compute='_compute_has_edit_permission')
+    is_jss_move = fields.Boolean(string='Is JSS Move', default=False)
+    jss_invoice_move_id = fields.Many2one('account.move', string='JSS Invoice Move')
 
     def button_cancel(self):
         payment_obj = self.env['account.payment']
@@ -83,6 +85,8 @@ class InheritAccountMove(models.Model):
                                 'move_type': 'entry',
                                 'ref': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
                                 'journal_id': int(jss_journal),
+                                'is_jss_move': True,
+                                'jss_invoice_move_id': record.id,
                                 'date': line.sale_line_ids[0].order_id.date_order,
                                 'line_ids': [(0, 0, {
                                     'name': 'JSS-' + line.move_name + '-' + line.move_id.partner_id.display_name,
@@ -115,8 +119,13 @@ class InheritAccountMove(models.Model):
                             jss_move.action_post()
 
     def action_post(self):
-        res = super().action_post()
+        for rec in self:
+            jss_moves = self.search([('jss_invoice_move_id', '=', rec.id),('state', '!=', 'cancel')])
+            move_strs = jss_moves.mapped('name')
+            if move_strs:
+                raise ValidationError(f'JSS move(s) {", ".join(move_strs)} for invoice {rec.name} already posted.')
         self._check_has_jss_line()
+        res = super().action_post()
         return res
 
     def action_view_jss_journals(self):

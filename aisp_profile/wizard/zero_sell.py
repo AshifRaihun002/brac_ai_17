@@ -36,5 +36,8 @@ class PartnerZeroSalesWizard(models.TransientModel):
             'name': 'AISPS with Zero Sales',
             'res_model': 'res.partner',
             'view_mode': 'tree,form',
-            'domain':aisp_domain ,
+            'domain': aisp_domain,
+            'views': [(self.env.ref('aisp_profile.view_partner_zero_sales_tree').id, 'tree'),
+                     (False, 'form')],
+            'target': 'current',
         }

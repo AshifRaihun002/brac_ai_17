@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.0.45',
+    'version': '17.0.0.46',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'sale', 'roadmap_conf', 'area_sales_center', 'sale_management', 'sales_team', 'hr',
@@ -33,6 +33,7 @@ Long description of module's purpose
         'views/inherit_report_view.xml',
         'views/inherit_sale_order_view.xml',
         'views/aisp_setting_view.xml',
+        'views/aisp_zero_sales_views.xml',
         'wizard/zero_sell_wizard.xml',
         # 'views/inherit_sale_setting.xml',
         'views/templates.xml',
