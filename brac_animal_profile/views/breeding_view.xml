@@ -9,6 +9,8 @@
                     <button name="button_create_calf" type="object" string="Create Calf" class="btn-success"
                             invisible="calf_count != 0"
                             confirm="Are you sure want to create a calf?"/>
+
+                    <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -151,11 +153,13 @@
         <field name="name">animal.breeding.tree</field>
         <field name="model">animal.breeding</field>
         <field name="arch" type="xml">
-            <tree>
+            <tree decoration-success="state == 'done'" decoration-info="state == 'in_progress'">
                 <field name="name"/>
                 <field name="bull_station_id"/>
                 <field name="animal_id"/>
                 <field name="animal_name"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-info="state == 'in_progress'"/>
             </tree>
         </field>
     </record>
