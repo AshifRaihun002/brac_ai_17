@@ -19,6 +19,18 @@ class AnimalBreeding(models.Model):
     calf_animal_ids = fields.One2many('animal.profile', 'breeding_id', string="Calves")
     pregnancy_day_count = fields.Integer(string="Pregnancy Day Count", help="Pregnancy Day Count",
                                          compute='_compute_pregnancy_day_count')
+    state = fields.Selection([('draft', 'Draft'), ('in_progress', 'In Progress'), ('done', 'Done')],
+                             string="Status", default='draft', compute='_compute_state', store=True)
+
+    @api.depends('breeding_line_ids', 'calf_count')
+    def _compute_state(self):
+        for record in self:
+            if record.breeding_line_ids and record.calf_count == 0:
+                record.state = 'in_progress'
+            elif record.breeding_line_ids and record.calf_count > 0:
+                record.state = 'done'
+            else:
+                record.state = 'draft'
 
     def update_sire_and_dam_info(self, calf, sire_id, dam_id):
         """
