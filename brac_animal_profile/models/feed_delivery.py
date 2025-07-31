@@ -1,7 +1,6 @@
-from email.policy import default
-
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.tools.float_utils import float_round
 
 
 class FeedDelivery(models.Model):
@@ -94,8 +93,8 @@ class FeedDelivery(models.Model):
             'move_ids_without_package': [(0, 0, {
                 'name': 'Feed Delivery Line',
                 'product_id': line.product_id.id,
-                'product_uom_qty': line.quantity,
-                'quantity': line.quantity,
+                'product_uom_qty': float_round(line.quantity, precision_rounding=line.uom_id.rounding, rounding_method='HALF-UP'),
+                'quantity': float_round(line.quantity, precision_rounding=line.uom_id.rounding, rounding_method='HALF-UP'),
                 'location_id': self.location_id.id,
                 'location_dest_id': destination_location.id,
                 'feed_delivery_line_id': line.id,
