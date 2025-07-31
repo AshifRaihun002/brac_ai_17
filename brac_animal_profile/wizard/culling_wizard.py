@@ -40,9 +40,11 @@ class CullingWizard(models.TransientModel):
             'culling_id': self.culling_id.id,
             'company_id': self.company_id.id,
             'date_order': self.sale_date if self.sale_date else fields.Date.context_today(self),
+            'is_bullstation_sale': True,
+            'bull_station_id': self.bull_station_id.id,
             'order_line': [(0, 0, {
                 'product_id': self.product_id.id,
-                'product_uom_qty': 1,  # Adjust this as per the logic
+                'product_uom_qty': 1,
                 'product_uom': self.product_id.uom_id.id,
                 'price_unit': self.price,
             })],
@@ -52,10 +54,9 @@ class CullingWizard(models.TransientModel):
 
         sale_order.culling_id = self.culling_id
 
-        # Update the sale_order_id in the Animal Culling record
         self.culling_id.sale_order_id = sale_order.id
+        self.animal_id.state = 'culling'
 
-        # Optionally, you can return an action to open the sale order or close the wizard
         return {
             'name': 'Sale Order',
             'type': 'ir.actions.act_window',
