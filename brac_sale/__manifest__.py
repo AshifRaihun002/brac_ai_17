@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '17.0.0.21',
 
     # any module necessary for this one to work correctly
-    'depends': ['base', 'stock','sale_management','joint_saving_scheme','sales_team', 'account', 'sale_stock', 'sales_requisition'],
+    'depends': ['base', 'stock','sale_management','joint_saving_scheme','sales_team', 'account', 'sale_stock', 'sales_requisition','insurance_premium'],
 
     # always loaded
     'data': [

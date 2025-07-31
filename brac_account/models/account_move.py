@@ -30,6 +30,8 @@ class AccountMoveLine(models.Model):
                     cache[arguments] = {str(line.move_id.bill_bull_station_id.analytic_account_id.id): 100}
                 elif line.move_id.move_type == 'entry' and line.payment_id and line.payment_id.bull_station_id and line.payment_id.bull_station_id.analytic_account_id:
                     cache[arguments] = {str(line.payment_id.bull_station_id.analytic_account_id.id): 100}
+                elif  line.move_id.move_type == 'out_invoice' and line.move_id.bill_bull_station_id and line.move_id.bill_bull_station_id.analytic_account_id:
+                    cache[arguments] = {str(line.move_id.bill_bull_station_id.analytic_account_id.id): 100}
                 else:
                     cache[arguments] = self.env['account.analytic.distribution.model']._get_distribution(arguments)
             line.analytic_distribution = cache[arguments] or line.analytic_distribution

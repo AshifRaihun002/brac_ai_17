@@ -32,6 +32,16 @@ class SaleOrder(models.Model):
     brac_payment_ids = fields.Many2many('account.payment', string="BRAC Payments", readonly=True)
     brac_payment_journal_ids = fields.Many2many('account.journal', string="BRAC Payment Methods", readonly=True)
 
+    is_bullstation_sale = fields.Boolean(string='Is Bullstation Sale', default=False)
+    bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+
+    @api.depends('is_bullstation_sale', 'bull_station_id')
+    def _compute_warehouse_id(self):
+        res = super()._compute_warehouse_id()
+        for order in self:
+            if order.is_bullstation_sale and order.bull_station_id:
+                order.warehouse_id = order.bull_station_id.warehouse_id
+        return res
     @api.depends('invoice_ids.payment_state', 'invoice_ids.amount_residual', 'invoice_ids.state')
     def _compute_brac_payment_method(self):
         for rec in self:
