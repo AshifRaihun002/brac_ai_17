@@ -12,11 +12,34 @@ from functools import reduce
 class BracOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
-
     # delivered_lot_ids =  fields.Many2many('stock.lot', 'brac_sale_reserved_lot_rel', domain="[('product_id','=',product_id)]", copy=False)
-    is_ratio_done = fields.Boolean(string="Is ratio done",default=False)
+    is_ratio_done = fields.Boolean(string="Is ratio done", default=False)
     is_free_product = fields.Boolean(string='Is Free Product', default=False)
+    is_bullstation_sale = fields.Boolean(related='order_id.is_bullstation_sale', string='Is Bullstation Sale',
+                                         store=True)
+    bullstation_product_ids = fields.Binary(string='Product IDs', compute='_compute_product_ids')
+    bull_station_id = fields.Many2one('bull.station', related='order_id.bull_station_id', store=True,
+                                      string='Bull Station')
 
+    def _prepare_invoice_line(self, **optional_values):
+        res = super()._prepare_invoice_line(**optional_values)
+        if self.is_bullstation_sale:
+            res.update(
+                {
+                    'is_bullstation_sale': self.is_bullstation_sale,
+                    'bull_station_id': self.order_id.bull_station_id.id,
+                    'analytic_distribution': {self.order_id.bull_station_id.analytic_account_id.id: 100}
+                }
+            )
+        return res
+
+    @api.depends('is_bullstation_sale')
+    def _compute_product_ids(self):
+        for line in self:
+            if line.is_bullstation_sale:
+                line.bullstation_product_ids = self.env['product.template'].search([]).ids
+            else:
+                line.bullstation_product_ids = self.env['product.template'].search([('sale_ok', '=', True)]).ids
 
 
 class BracOrder(models.Model):
@@ -47,14 +70,12 @@ class BracOrder(models.Model):
                                 })
                             else:
                                 existing_free_line.write({
-                                    'product_uom_qty': existing_free_line.product_uom_qty + (promo_line.free_quantity * line.product_uom_qty),
+                                    'product_uom_qty': existing_free_line.product_uom_qty + (
+                                            promo_line.free_quantity * line.product_uom_qty),
 
                                 })
 
-
-
-
-    def simplify_ratio(self,*args):
+    def simplify_ratio(self, *args):
         """Simplify the ratio for any number of input values, including floats."""
         # Convert floats to a common integer representation
         # Multiply by a factor to eliminate decimal points
@@ -69,14 +90,13 @@ class BracOrder(models.Model):
 
         # Use reduce to apply gcd across all the scaled numbers
         if not scaled_args:
-            scaled_args =[0]
+            scaled_args = [0]
         common_divisor = reduce(gcd, scaled_args)
 
         # Divide all the arguments by the common divisor to simplify the ratio
-        return tuple(x // common_divisor if common_divisor !=0 else 0 for x in scaled_args)
+        return tuple(x // common_divisor if common_divisor != 0 else 0 for x in scaled_args)
 
-
-    def get_mother_warhouse_info(self,quants):
+    def get_mother_warhouse_info(self, quants):
         mother_warehouse = {}
         quants = quants.sudo()
 
@@ -115,7 +135,7 @@ class BracOrder(models.Model):
 
         return mother_warehouse
 
-    def _create_sale_order_lines(self,line_id):
+    def _create_sale_order_lines(self, line_id):
         """Distribute the sale order line quantity between product variants based on stock ratio."""
         vals_list = []
 
@@ -123,7 +143,6 @@ class BracOrder(models.Model):
         product_variants = self.env['product.product'].search([
             ('product_tmpl_id', '=', line_id.product_id.product_tmpl_id.id)
         ])
-
 
         mother_warehouse = {}
 
@@ -133,7 +152,7 @@ class BracOrder(models.Model):
                 variant,  # Only gather stock for the current variant
                 self.warehouse_id.lot_stock_id,
                 strict=False
-            ).filtered(lambda q: q.quantity- q.reserved_quantity > 0)
+            ).filtered(lambda q: q.quantity - q.reserved_quantity > 0)
 
             if not quants:
                 continue  # If no available stock for this variant, skip
@@ -151,13 +170,15 @@ class BracOrder(models.Model):
 
         # If no stock found, raise an error
         if not mother_warehouse:
-            raise UserError(_(f"No available stock for the product({line_id.product_id.product_tmpl_id.name}) variants in the source warehouse."))
+            raise UserError(
+                _(f"No available stock for the product({line_id.product_id.product_tmpl_id.name}) variants in the source warehouse."))
 
         # Step 4: Calculate final_ration_move and distribute the quantity accordingly
         ratio_sum = sum(warehouse['total'] for warehouse in mother_warehouse.values())
         total_product_qty = line_id.product_uom_qty
         if ratio_sum < total_product_qty:
-            raise UserError(_(f"No available stock for the product({line_id.product_id.product_tmpl_id.name}) variants in the source warehouse."))
+            raise UserError(
+                _(f"No available stock for the product({line_id.product_id.product_tmpl_id.name}) variants in the source warehouse."))
         reminder_product_qty = total_product_qty
         for warehouse_id, warehouse in mother_warehouse.items():
             # Calculate the quantity to allocate for this warehouse based on stock ratio
@@ -169,8 +190,6 @@ class BracOrder(models.Model):
             else:
                 need_to_move = round(need_to_move)
 
-
-
             # Get the first quant in the list (ensure the list isn't empty)
             first_quant = self.env['stock.quant'].browse(warehouse['quant_id'][0]) if warehouse['quant_id'] else None
 
@@ -180,7 +199,7 @@ class BracOrder(models.Model):
             if need_to_move <= 0:
                 if need_to_move == 0 and line_id.product_id.id == first_quant.lot_id.product_id.id:
                     line_id.write({'product_uom_qty': round(need_to_move),
-                        "is_ratio_done": True})
+                                   "is_ratio_done": True})
                 continue
 
             # Search for an existing sale order line for this product, order, and warehouse
@@ -191,8 +210,8 @@ class BracOrder(models.Model):
                 # ('lot_id', '=', first_quant.lot_id.id)
             ], limit=1)
 
-            if round(need_to_move) <= 0: #This is for handling after rounding if order line is 0
-                if existing_order_line.product_uom_qty> 0:
+            if round(need_to_move) <= 0:  # This is for handling after rounding if order line is 0
+                if existing_order_line.product_uom_qty > 0:
                     existing_order_line.write({
                         'product_uom_qty': round(need_to_move),
                         "is_ratio_done": True
@@ -203,10 +222,10 @@ class BracOrder(models.Model):
             if existing_order_line:
                 # Update the existing line's quantity by adding the new quantity
                 existing_order_line.write({
-                    'product_uom_qty':  round(need_to_move),
+                    'product_uom_qty': round(need_to_move),
                     # You can update other fields like price, discount, etc. if needed
                     # 'price_unit': self.price_unit,  # For example, if you want to update the price
-                    "is_ratio_done":True
+                    "is_ratio_done": True
                 })
             else:
                 # Create a new sales order line
@@ -215,10 +234,10 @@ class BracOrder(models.Model):
                     'product_id': first_quant.lot_id.product_id.id,  # Access product_id from the first quant's lot
                     'product_uom_qty': round(need_to_move),  # Set the allocated quantity
                     'product_uom': line_id.product_uom.id,
-                    'is_ratio_done':True
-                     # Keep the price the same for simplicity, adjust if needed
+                    'is_ratio_done': True
+                    # Keep the price the same for simplicity, adjust if needed
                 }
-                if len(mother_warehouse) <=1:
+                if len(mother_warehouse) <= 1:
                     line_id.unlink()
                 vals_list.append(order_line_vals)
             reminder_product_qty -= round(need_to_move)
@@ -234,13 +253,13 @@ class BracOrder(models.Model):
                 # Add other conditions if necessary, e.g., lot_id if you're dealing with lots:
                 # ('lot_id', '=', first_quant.lot_id.id)
             ])
-            if reminder_product_qty !=total_product_qty:
+            if reminder_product_qty != total_product_qty:
                 for line in existing_order_line:
                     qty_available = line.product_id.with_context(
                         warehouse=self.warehouse_id.id
                     ).qty_available
 
-                    if qty_available>reminder_product_qty:
+                    if qty_available > reminder_product_qty:
                         line.write({
                             'product_uom_qty': line.product_uom_qty + reminder_product_qty,
                             # You can update other fields like price, discount, etc. if needed
@@ -248,7 +267,7 @@ class BracOrder(models.Model):
                             "is_ratio_done": True
                         })
                         break
-            #This for Qty 1 handle
+            # This for Qty 1 handle
             if reminder_product_qty == 1 and total_product_qty == 1:
                 for line in existing_order_line:
                     qty_available = line.product_id.with_context(
@@ -264,18 +283,18 @@ class BracOrder(models.Model):
                         })
                         break
 
-
-
     def action_confirm(self):
         for rec in self:
-            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and  len(l.product_template_id.product_variant_ids) and l.product_id.tracking != 'none')
+            sol_ids = rec.order_line.filtered(lambda l: l.product_id.is_eligible_jss and len(
+                l.product_template_id.product_variant_ids) and l.product_id.tracking != 'none')
             for sol_id in sol_ids:
                 if not sol_id.is_ratio_done:
                     rec._create_sale_order_lines(sol_id)
 
             rec._apply_promotion()
             zero_qty_sol_ids = rec.order_line.filtered(
-                lambda l: l.product_id.is_eligible_jss and  l.product_uom_qty<=0 and len(l.product_template_id.product_variant_ids))
+                lambda l: l.product_id.is_eligible_jss and l.product_uom_qty <= 0 and len(
+                    l.product_template_id.product_variant_ids))
             if zero_qty_sol_ids:
                 zero_qty_sol_ids.unlink()
 
@@ -301,3 +320,11 @@ class BracOrder(models.Model):
     #     """Override to check stock before creating invoices."""
     #     self._check_stock_availability()  # Validate stock before generating invoice
     #     return super(BracOrder, self)._create_invoices(grouped=grouped, final=final)
+
+    def _prepare_invoice(self):
+        invoice_vals = super()._prepare_invoice()
+        if self.bull_station_id:
+            invoice_vals.update({
+                'bill_bull_station_id': self.bull_station_id.id,
+            })
+        return invoice_vals
