@@ -34,7 +34,7 @@ class RoadmapWiseReportXlsx(models.AbstractModel):
 
         worksheet.merge_range(0, 0, 0, 9, company.name, company_header_format)
         worksheet.merge_range(1, 0, 1, 9, f"{company.street}", company_address_format)
-        worksheet.merge_range(2, 0, 2, 9, "Stock Report", report_format)
+        worksheet.merge_range(2, 0, 2, 9, f"Stock Report - {docs[0].bull_station_id.name}", report_format)
         worksheet.write(3, 0, f"From: {docs[0].from_date}", bold_format)
         worksheet.write(3, 9, f"To: {docs[0].to_date}", bold_format)
         headers = [
