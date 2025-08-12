@@ -36,4 +36,10 @@
               parent="stock.menu_warehouse_report"
               groups="sales_requisition.group_breed_wise_sc_semen_stock_report"
               sequence="120"/>
+
+    <menuitem id="menu_account_supply_chain_stock_report_wizard"
+              name="Accounts Stock Report (Supply Chain)"
+              action="sales_requisition.action_supply_chain_stock_report_wizard"
+              web_icon="sales_requisition,static/img/stock.png"
+              sequence="50"/>
 </odoo>
