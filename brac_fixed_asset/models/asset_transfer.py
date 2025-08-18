@@ -7,14 +7,15 @@ class AssetTransfer(models.Model):
     _inherit = ['mail.thread', 'mail.activity.mixin', 'image.mixin']
     _description = 'Asset Transfer'
 
-    name = fields.Char(string='Transfer Reference', required=True, copy=False, readonly=True, index=True, default='New')
+    name = fields.Char(string='Asset Transfer Reference', required=True, copy=False, readonly=True, index=True, default='New')
     asset_id = fields.Many2one('account.asset', string='Asset', required=True, domain="[('state', '!=', 'model')]")
     asset_account_id = fields.Many2one('account.account', string='Account', related='asset_id.account_asset_id')
-    from_location = fields.Many2one('stock.warehouse', string='From Location', required=True)
-    to_location = fields.Many2one('stock.warehouse', string='To Location', required=True)
+    from_location = fields.Many2one('stock.warehouse', string='From Location')
+    to_location = fields.Many2one('stock.warehouse', string='To Location')
     transfer_date = fields.Date(string='Transfer Date', required=True, default=fields.Date.today)
     state = fields.Selection([
         ('draft', 'Draft'),
+        ('transfer', 'Transferred'),
         ('done', 'Done'),
         ('cancel', 'Cancelled'),
     ], string='Status', default='draft')
@@ -41,6 +42,7 @@ class AssetTransfer(models.Model):
     def onchange_asset_id(self):
         for rec in self:
             if rec.asset_id:
+                rec.product_id = rec.asset_id.product_id if rec.asset_id.product_id else False
                 rec.from_location = rec.asset_id.asset_location_id
                 rec.from_department_id = rec.asset_id.department_id
                 rec.from_user_id = rec.asset_id.asset_user_id
@@ -50,16 +52,20 @@ class AssetTransfer(models.Model):
 
     @api.model
     def create(self, vals):
-        # Generate the sequence for the transfer reference
         if 'name' not in vals or vals['name'] == 'New':
             vals['name'] = self.env['ir.sequence'].next_by_code('asset.transfer')
 
-        # Call the super method to create the record
         return super(AssetTransfer, self).create(vals)
 
     def action_transfer(self):
-        # Logic to handle the asset transfer
         self.ensure_one()
+
+        if not self.from_location or not self.to_location:
+            raise UserError(_("Please select both from and to locations."))
+
+        if not self.product_id:
+            raise UserError(_("Please select a product to transfer."))
+
         picking = self.env['stock.picking'].sudo().create({
             'origin': self.name,
             'location_id': self.from_location.lot_stock_id.id,
@@ -80,6 +86,7 @@ class AssetTransfer(models.Model):
         })
 
         self.picking_id = picking.id
+        self.state = 'transfer'
 
         return {
             'name': _('Stock Picking'),
@@ -116,6 +123,7 @@ class AssetTransfer(models.Model):
 
             rec.debit_note_id = debit_note.id
             rec.credit_note_id = credit_note.id
+            rec.state = 'done'
 
     def prepare_debit_note(self, from_ho_account_id, to_ho_account_id, from_analytic_account_id, to_analytic_account_id,
                            depreciation_account_id, depreciated_value, transfer_date):
@@ -149,9 +157,9 @@ class AssetTransfer(models.Model):
             })]
         })
 
-    def action_close(self):
-        for rec in self:
-            rec.state = 'done'
+    # def action_close(self):
+    #     for rec in self:
+    #         rec.state = 'done'
 
     def action_cancel(self):
         for record in self:
