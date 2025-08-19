@@ -17,7 +17,7 @@ class BullStationTransfer(models.Model):
     )
     inisiator = fields.Many2one(
         comodel_name='res.users',
-        string='Inisiator',
+        string='Initiator',
         default=lambda self: self.env.user,
     )
     state = fields.Selection([
@@ -104,6 +104,42 @@ class BullStationTransfer(models.Model):
     date = fields.Date(
         string='Date', tracking=True, default=lambda self: fields.Date.context_today(self)
     )
+    # debit_note_id = fields.Many2one('debit.note', string='Debit Note')
+    # credit_note_id = fields.Many2one('credit.note', string='Credit Note')
+    #
+    # def create_credit_note(self, from_warehouse, to_warehouse):
+    #     self.ensure_one()
+    #     company = self.env.company
+    #     default_journal = company.debit_note_journal_id
+    #     default_from_account = company.debit_note_from_account_id
+    #     default_to_account = company.debit_note_to_account_id
+    #
+    #     if not default_journal or not default_from_account or not default_to_account:
+    #         raise UserError(_("Please configure Debit/Credit Note Journal and Accounts in Company Settings."))
+    #
+    #     credit_note = self.env['credit.note'].create({
+    #         'note_type': 'inter_cost_center',
+    #         'date': self.date,
+    #         'from_analytic_account_id': from_warehouse.analytic_account_id.id,
+    #         'to_analytic_account_id': to_warehouse.analytic_account_id.id,
+    #         'journal_id': default_journal.id,
+    #         'from_ho_account_id': default_from_account.id,
+    #         'to_ho_account_id': default_to_account.id,
+    #     })
+    #
+    #     credit_note.bull_station_transfer_id = self.id
+    #     self.credit_note_id = credit_note.id
+    #
+    # def action_view_credit_note(self):
+    #     self.ensure_one()
+    #     return {
+    #         'type': 'ir.actions.act_window',
+    #         'name': 'Credit Note',
+    #         'res_model': 'credit.note',
+    #         'view_mode': 'tree,form',
+    #         'domain': [('id', '=', self.credit_note_id.id)],
+    #         'context': {'create': False, 'edit': False, 'delete': False},
+    #     }
 
     @api.depends('stage_id.user_ids')
     def _compute_is_user_approver(self):
@@ -162,59 +198,143 @@ class BullStationTransfer(models.Model):
             }
         }
 
+    # def create_stock_picking(self):
+    #     """Creates a stock picking and associates it with the ASC transfer lines."""
+    #     self.ensure_one()
+    #
+    #     if not self.line_ids:
+    #         raise UserError("No product lines to transfer. Please add products to proceed.")
+    #
+    #     if self.state != 'done':
+    #         raise UserError("The transfer must be in 'Done' state to create a picking.")
+    #
+    #     picking_type = self.env['stock.picking.type'].search([
+    #         ('code', '=', 'internal'),
+    #         ('warehouse_id', '=', self.from_warehouse.id)
+    #     ], limit=1)
+    #
+    #     if not picking_type:
+    #         raise UserError(f"No internal picking type found for warehouse {self.from_warehouse.name}.")
+    #
+    #     # Create the picking
+    #     picking = self.env['stock.picking'].create({
+    #         'picking_type_id': picking_type.id,
+    #         'location_id': self.from_location.id,
+    #         'location_dest_id': self.to_location.id,
+    #         'origin': self.name,
+    #         'bull_transfer_id': self.id,
+    #         'move_type': 'direct',
+    #     })
+    #
+    #     # Create stock moves for each product line
+    #     for line in self.line_ids:
+    #         if line.product_qty <= 0:
+    #             continue
+    #
+    #         move = self.env['stock.move'].create({
+    #             'name': line.product_id.display_name,
+    #             'product_id': line.product_id.id,
+    #             'product_uom_qty': line.product_qty,
+    #             'product_uom': line.product_uom.id,
+    #             'picking_id': picking.id,
+    #             'location_id': self.from_location.id,
+    #             'location_dest_id': self.to_location.id,
+    #             'bull_transfer_line_id': line.id,  # Link move to the line
+    #         })
+    #
+    #         # Link move to the line
+    #         line.write({'move_ids': [(4, move.id)]})
+    #
+    #     # Update the state of the transfer
+    #     self.write({
+    #         'state': 'done',
+    #     })
+    #     # self.create_credit_note(self.from_warehouse, self.to_warehouse)
+    #
+    #     return picking
+
     def create_stock_picking(self):
-        """Creates a stock picking and associates it with the ASC transfer lines."""
         self.ensure_one()
 
         if not self.line_ids:
             raise UserError("No product lines to transfer. Please add products to proceed.")
 
         if self.state != 'done':
-            raise UserError("The transfer must be in 'Done' state to create a picking.")
+            raise UserError("The transfer must be in 'Approved' state to create a picking.")
 
-        picking_type = self.env['stock.picking.type'].search([
+        company = self.env.company
+        adjustment_location = company.bull_station_adjustment_location_id
+        if not adjustment_location:
+            raise UserError("Please configure the Bull Station Adjustment Location in the company settings.")
+
+        picking_type_out = self.env['stock.picking.type'].sudo().search([
             ('code', '=', 'internal'),
             ('warehouse_id', '=', self.from_warehouse.id)
         ], limit=1)
 
-        if not picking_type:
-            raise UserError(f"No internal picking type found for warehouse {self.from_warehouse.name}.")
+        picking_type_in = self.env['stock.picking.type'].sudo().search([
+            ('code', '=', 'internal'),
+            ('warehouse_id', '=', self.to_warehouse.id)
+        ], limit=1)
 
-        # Create the picking
-        picking = self.env['stock.picking'].create({
-            'picking_type_id': picking_type.id,
-            'location_id': self.from_location.id,
-            'location_dest_id': self.to_location.id,
-            'origin': self.name,
-            'bull_transfer_id': self.id,
-            'move_type': 'direct',
-        })
+        if not picking_type_out or not picking_type_in:
+            raise UserError("Missing internal picking types for the source or destination warehouse.")
 
-        # Create stock moves for each product line
+        move_lines_out = []
         for line in self.line_ids:
-            if line.product_qty <= 0:
-                continue
-
-            move = self.env['stock.move'].create({
+            move_lines_out.append((0, 0, {
                 'name': line.product_id.display_name,
                 'product_id': line.product_id.id,
                 'product_uom_qty': line.product_qty,
+                'price_unit': line.product_id.standard_price,
                 'product_uom': line.product_uom.id,
-                'picking_id': picking.id,
                 'location_id': self.from_location.id,
-                'location_dest_id': self.to_location.id,
-                'bull_transfer_line_id': line.id,  # Link move to the line
-            })
+                'location_dest_id': adjustment_location.id,
+                'bull_transfer_line_id': line.id,
+            }))
 
-            # Link move to the line
-            line.write({'move_ids': [(4, move.id)]})
-
-        # Update the state of the transfer
-        self.write({
-            'state': 'done',
+        picking_out = self.env['stock.picking'].sudo().create({
+            'move_ids_without_package': move_lines_out,
+            'picking_type_id': picking_type_out.id,
+            'location_id': self.from_location.id,
+            'location_dest_id': adjustment_location.id,
+            'origin': self.name,
+            'scheduled_date': self.date,
+            'bull_transfer_id': self.id,
         })
 
-        return picking
+        picking_out.sudo().with_context(force_period_date=self.date).button_validate()
+
+        move_lines_in = []
+        for line in self.line_ids:
+            move_lines_in.append((0, 0, {
+                'name': line.to_product_id.display_name,
+                'product_id': line.to_product_id.id,
+                'product_uom_qty': line.product_qty,
+                'product_uom': line.product_uom.id,
+                'price_unit': line.product_id.standard_price,
+                'location_id': adjustment_location.id,
+                'location_dest_id': self.to_location.id,
+                'bull_transfer_line_id': line.id,
+            }))
+
+        picking_in = self.env['stock.picking'].sudo().create({
+            'move_ids_without_package': move_lines_in,
+            'picking_type_id': picking_type_in.id,
+            'location_id': adjustment_location.id,
+            'location_dest_id': self.to_location.id,
+            'origin': self.name,
+            'scheduled_date': self.date,
+            'bull_transfer_id': self.id,
+        })
+
+        picking_in.sudo().with_context(force_period_date=self.date).button_validate()
+
+        self.message_post(
+            body=_("Two internal transfers have been created for the transfer: %s → Adjustment → %s.") % (
+                self.from_bullstation.name, self.to_bullstation.name
+            )
+        )
 
     def cancel_bullstation(self):
         """Cancel Bull Station Transfer with state change"""
@@ -307,6 +427,11 @@ class BullStationTransferProductLine(models.Model):
         string='Product',
         required=True
     )
+    to_product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='To Product',
+        required=True
+    )
     uom_category_id = fields.Many2one(
         comodel_name='uom.category',
         string='UoM Category',
@@ -314,6 +439,7 @@ class BullStationTransferProductLine(models.Model):
     )
     product_uom = fields.Many2one(
         comodel_name='uom.uom',
+        related='product_id.uom_id',
         string='UOM',
         required=True
     )
@@ -465,3 +591,28 @@ class StockMove(models.Model):
         string='Bull Transfer Line',
         help="The transfer line associated with this stock move."
     )
+#
+#
+# class CreditNote(models.Model):
+#     _inherit = 'credit.note'
+#
+#     bull_station_transfer_id = fields.Many2one(
+#         comodel_name='brac.bullstation.transfer',
+#         string='Bull Station Transfer'
+#     )
+#
+#     def send_credit_note(self):
+#         res = super(CreditNote, self).send_credit_note()
+#         for rec in self:
+#             if rec.bull_station_transfer_id and rec.debit_note_id:
+#                 rec.debit_note_id.bull_station_transfer_id = rec.bull_station_transfer_id
+#         return res
+#
+#
+# class DebitNote(models.Model):
+#     _inherit = 'debit.note'
+#
+#     bull_station_transfer_id = fields.Many2one(
+#         comodel_name='brac.bullstation.transfer',
+#         string='Bull Station Transfer'
+#     )
