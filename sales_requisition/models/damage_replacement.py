@@ -48,41 +48,96 @@ class BullStationReturnWizard(models.TransientModel):
     @api.model
     def default_get(self, fields_list):
         res = super().default_get(fields_list)
-        damage_replacement_request = self.env['damage.replacement.request'].browse(self.env.context.get('active_id'))
-        if not damage_replacement_request:
+
+        active_ids = self.env.context.get("active_ids") or []
+        if not active_ids:
+            active_id = self.env.context.get("active_id")
+            if active_id:
+                active_ids = [active_id]
+
+        if not active_ids:
             return res
 
-        asc = damage_replacement_request.asc_id
+        damage_replacements = self.env["damage.replacement.request"].sudo().browse(active_ids)
+
+        asc_ids = damage_replacements.mapped("asc_id")
+        if len(asc_ids) != 1:
+            raise UserError(_("You can only return requests for one Area Sales Center (ASC) at a time."))
+
+        asc = asc_ids[0]
         if not asc.damage_location_id:
-            raise UserError(_(f"Please select a damage location for the area sales center {asc.name}"))
+            raise UserError(_("Please select a damage location for the area sales center %s") % asc.name)
 
         res["damage_location_id"] = asc.damage_location_id.id
-
         return res
 
-    def action_confirm(self):
-        # Get the active damage replacement request record
-        damage_replacement_request = self.env['damage.replacement.request'].browse(self.env.context.get('active_id'))
-        if not damage_replacement_request:
-            raise UserError(_("No active Damage Replacement record found."))
+    # @api.model
+    # def default_get(self, fields_list):
+    #     res = super().default_get(fields_list)
+    #     damage_replacement_request = self.env['damage.replacement.request'].browse(self.env.context.get('active_id'))
+    #     if not damage_replacement_request:
+    #         return res
+    #
+    #     asc = damage_replacement_request.asc_id
+    #     if not asc.damage_location_id:
+    #         raise UserError(_(f"Please select a damage location for the area sales center {asc.name}"))
+    #
+    #     res["damage_location_id"] = asc.damage_location_id.id
+    #
+    #     return res
 
-        # Set the locations based on the selected bull station
-        damage_replacement_request.bull_station_for_returning = self.bull_station_id
-        if self.action_type == 'replace':
-            from_location_id = self.bull_station_id.warehouse_id.lot_stock_id.id
-            to_location_id = damage_replacement_request.asc_id.warehouse_id.lot_stock_id.id
-            type_id = damage_replacement_request.asc_id.warehouse_id.int_type_id.id
-            return damage_replacement_request._create_picking(from_location_id=from_location_id,
-                                                              to_location_id=to_location_id,
-                                                              type_id=type_id, action_type='replace')
-        if self.action_type == 'return':
-            from_location_id = damage_replacement_request.asc_id.warehouse_id.lot_stock_id.id
-            to_location_id = self.damage_location_id.id
-            # to_location_id = self.bull_station_id.warehouse_id.wh_dmg_loc_id.id
-            type_id = damage_replacement_request.asc_id.warehouse_id.int_type_id.id
-            return damage_replacement_request._create_picking(from_location_id=from_location_id,
-                                                              to_location_id=to_location_id,
-                                                              type_id=type_id, action_type='return')
+    def action_confirm(self):
+        damage_replacements = self.env["damage.replacement.request"].browse(self.env.context.get("active_ids", []))
+        if not damage_replacements:
+            raise UserError(_("No active Damage Replacement records found."))
+
+        pickings = self.env['stock.picking']
+        for rec in damage_replacements:
+            rec.bull_station_for_returning = self.bull_station_id
+            if self.action_type == "replace":
+                from_location_id = self.damage_location_id.id
+                to_location_id = rec.asc_id.warehouse_id.lot_stock_id.id
+                type_id = rec.asc_id.warehouse_id.int_type_id.id
+                pickings |= rec._create_picking(from_location_id, to_location_id, type_id, action_type="replace")
+            elif self.action_type == "return":
+                from_location_id = rec.asc_id.warehouse_id.lot_stock_id.id
+                to_location_id = self.damage_location_id.id
+                type_id = rec.asc_id.warehouse_id.int_type_id.id
+                pickings |= rec._create_picking(from_location_id, to_location_id, type_id, action_type="return")
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Stock Pickings"),
+            "res_model": "stock.picking",
+            "view_mode": "tree,form",
+            "domain": [("id", "in", pickings.ids)],
+            "target": "current",
+        }
+
+
+    # def action_confirm(self):
+    #     # Get the active damage replacement request record
+    #     damage_replacement_request = self.env['damage.replacement.request'].browse(self.env.context.get('active_id'))
+    #     if not damage_replacement_request:
+    #         raise UserError(_("No active Damage Replacement record found."))
+    #
+    #     # Set the locations based on the selected bull station
+    #     damage_replacement_request.bull_station_for_returning = self.bull_station_id
+    #     if self.action_type == 'replace':
+    #         from_location_id = self.damage_location_id.id
+    #         to_location_id = damage_replacement_request.asc_id.warehouse_id.lot_stock_id.id
+    #         type_id = damage_replacement_request.asc_id.warehouse_id.int_type_id.id
+    #         return damage_replacement_request._create_picking(from_location_id=from_location_id,
+    #                                                           to_location_id=to_location_id,
+    #                                                           type_id=type_id, action_type='replace')
+    #     if self.action_type == 'return':
+    #         from_location_id = damage_replacement_request.asc_id.warehouse_id.lot_stock_id.id
+    #         to_location_id = self.damage_location_id.id
+    #         # to_location_id = self.bull_station_id.warehouse_id.wh_dmg_loc_id.id
+    #         type_id = damage_replacement_request.asc_id.warehouse_id.int_type_id.id
+    #         return damage_replacement_request._create_picking(from_location_id=from_location_id,
+    #                                                           to_location_id=to_location_id,
+    #                                                           type_id=type_id, action_type='return')
 
 
 class DamageReplacement(models.Model):
@@ -158,6 +213,32 @@ class DamageReplacement(models.Model):
     has_cancel_permission = fields.Boolean(string='Has Cancel Permission',
                                            default=lambda self: self.env.user.has_group('base.group_erp_manager'),
                                            compute='_compute_has_edit_permission')
+
+    def generate_damage_return(self):
+        if not self:
+            raise UserError(_("No records selected."))
+
+        asc_ids = self.mapped("asc_id").ids
+        if not asc_ids or len(asc_ids) > 1:
+            raise UserError(_("You can only return requests for one Area Sales Center (ASC) at a time."))
+
+        asc = self[0].asc_id
+        if not asc.damage_location_id:
+            raise UserError(_("Please select a damage location for ASC %s") % asc.name)
+
+        return {
+            "type": "ir.actions.act_window",
+            "name": _("Select Location for Return"),
+            "res_model": "bull.station.return.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {
+                "default_action_type": "return",
+                "default_damage_location_id": asc.damage_location_id.id,
+                "active_ids": self.ids,
+                "active_model": "damage.replacement.request",
+            },
+        }
 
     def _compute_has_edit_permission(self):
         for rec in self:
@@ -301,7 +382,6 @@ class DamageReplacement(models.Model):
 
     def _create_picking(self, from_location_id=None, to_location_id=None, type_id=None, action_type='return'):
 
-        self.ensure_one()
         picking = self.env['stock.picking'].sudo().create({
             'origin': self.name,
             'location_id': from_location_id,
@@ -325,14 +405,7 @@ class DamageReplacement(models.Model):
                 'damage_replacement_type': action_type
             })
         self.stock_picking_id = picking.id
-        return {
-            'name': _('Stock Picking'),
-            'view_type': 'form',
-            'view_mode': 'form',
-            'res_model': 'stock.picking',
-            'type': 'ir.actions.act_window',
-            'res_id': picking.id,
-        }
+        return picking
 
     def move_to_damage_stock(self):
         for rec in self:
@@ -368,7 +441,7 @@ class DamageReplacement(models.Model):
                     raise ValidationError('You need to assign Area Sales Center(ASC).')
                 return {
                     'type': 'ir.actions.act_window',
-                    'name': _('Set Bull Station for Replacement'),
+                    'name': _('Select Location for Return'),
                     'res_model': 'bull.station.return.wizard',
                     'view_mode': 'form',
                     'target': 'new',
