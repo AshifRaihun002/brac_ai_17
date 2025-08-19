@@ -15,7 +15,7 @@ Long description of module's purpose
     # Check https://github.com/odoo/odoo/blob/15.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Uncategorized',
-    'version': '17.0.1.69',
+    'version': '17.0.1.70',
 
     # any module necessary for this one to work correctly
     'depends': ['base', 'brac_approval', 'aisp_profile', 'sale_management', 'stock', 'brac_animal_profile',
@@ -56,6 +56,7 @@ Long description of module's purpose
         'views/material_consumption_view.xml',
         'views/inherit_product_product.xml',
         'views/area_sales_sales_center_view.xml',
+        'views/damage_replace_bs_view.xml',
         'wizard/send_back_view.xml',
         'wizard/sale_order_wizard_view.xml',
         'wizard/sale_req_wizard_view.xml',

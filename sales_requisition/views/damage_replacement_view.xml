@@ -26,13 +26,13 @@
 <!--                                invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent', 'damage_replacement_aisp') or is_fully_replaced == True"/>-->
                         <button name="action_replace" type="object" string="Replace"
                                 class="btn-primary" groups="sales_requisition.damage_replacement_can_replace"
-                                invisible="is_approved != True or state == 'cancel'"/>
+                                invisible="is_approved != True or state == 'cancel' or is_fully_replaced == True"/>
                         <button name="action_return" type="object" string="Return"
                                 class="btn-info" groups="sales_requisition.damage_return_group"
                                 invisible="is_approved != True or damage_type in ('damage_replacement_supply_chain', 'damage_replacement_delivery_agent') or is_fully_returned == True"/>
-                        <button name="move_to_damage_stock" type="object" string="Move to Damage"
-                                class="btn-info" groups="sales_requisition.damage_return_group"
-                                invisible="is_approved != True or damage_type in ('damage_replacement_asc','damage_replacement_aisp') or is_fully_returned == True"/>
+<!--                        <button name="move_to_damage_stock" type="object" string="Move to Damage"-->
+<!--                                class="btn-info" groups="sales_requisition.damage_return_group"-->
+<!--                                invisible="is_approved != True or damage_type in ('damage_replacement_asc','damage_replacement_aisp') or is_fully_returned == True"/>-->
                         <field name="state" widget="statusbar"/>
 
                         <field name="approval_stage_id" widget="statusbar"/>
@@ -355,6 +355,16 @@
             <field name="view_mode">form</field>
             <field name="target">new</field>
             <field name="view_id" ref="view_bull_station_return_wizard_form"/>
+        </record>
+
+        <record id="action_generate_return" model="ir.actions.server">
+            <field name="name">Return</field>
+            <field name="model_id" ref="sales_requisition.model_damage_replacement_request"/>
+            <field name="binding_model_id" ref="sales_requisition.model_damage_replacement_request"/>
+            <field name="state">code</field>
+            <field name="code">
+                action = records.generate_damage_return()
+            </field>
         </record>
 
         <!--        <record id="action_damage_management" model="ir.actions.act_window">-->
