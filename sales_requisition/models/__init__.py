@@ -14,3 +14,4 @@ from . import hr_employee
 from . import material_consumption
 from . import stock_move
 from . import product_template
+from . import damage_replace_bull_station

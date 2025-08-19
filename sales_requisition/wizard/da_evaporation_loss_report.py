@@ -20,7 +20,7 @@ class DaEvaporationLossReport(models.TransientModel):
 
         product = self.env['product.product'].sudo().search([('is_ln2_product', '=', True)], limit=1)
         move_line = self.env['stock.move.line'].sudo()
-        # asc_locations = self.env['stock.location'].sudo().search([('is_asc_location', '=', True)])
+        asc_locations = self.env['stock.location'].sudo().search([('is_asc_location', '=', True)])
 
         if not product:
             raise UserError(_("No LN2 product found!"))
@@ -44,7 +44,7 @@ class DaEvaporationLossReport(models.TransientModel):
 
             distribution_qty = sum(move_line.search(
                 [('product_id', '=', product.id), ('location_id', '=', location.id), ('date', '>=', date_from),
-                 ('date', '<=', date_to), ('state', '=', 'done')]).mapped('quantity'))
+                 ('date', '<=', date_to), ('location_dest_id', 'in', asc_locations.ids), ('state', '=', 'done')]).mapped('quantity'))
 
             closing_qty = opening_qty + received_qty - distribution_qty
 

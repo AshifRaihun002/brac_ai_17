@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_damage_replacement_to_bull_tree" model="ir.ui.view">
+        <field name="name">damage.replacement.to.bull.tree</field>
+        <field name="model">damage.replacement.to.bull</field>
+        <field name="arch" type="xml">
+            <tree string="Damage Replacement (ASC to Bull Station)">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="from_location_id"/>
+                <field name="to_location_id"/>
+                <field name="responsible_user_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_damage_replacement_to_bull_form" model="ir.ui.view">
+        <field name="name">damage.replacement.to.bull.form</field>
+        <field name="model">damage.replacement.to.bull</field>
+        <field name="arch" type="xml">
+            <form string="Damage Replacement (ASC to Bull Station)">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="button_quality_check" type="object" string="Quality Check" class="btn-info"
+                            invisible="state != 'confirmed'"/>
+
+                    <button name="button_done" type="object" class="btn-success" invisible="state != 'quality_check'"
+                            confirm="Are you sure want to confirm?" string="Done"/>
+
+                    <button name="action_cancel" type="object" string="Cancel" class="btn-danger"
+                            invisible="state != 'draft'"/>
+
+                    <field name="state" readonly="1" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                             <field name="date"/>
+                            <field name="from_location_id" string="Source Location" domain="[('usage', '=', 'internal')]"/>
+                            <field name="to_location_id" string="Destination Location" domain="[('usage', '=', 'internal')]"/>
+                            <field name="responsible_user_id"/>
+                            <field name="picking_id" readonly="1" force_save="1" invisible="picking_id == False"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines">
+                            <field name="damage_replacement_to_bull_line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"/>
+                                    <field name="quantity" readonly="parent.state != 'draft'" force_save="1"/>
+                                    <field name="damage_quantity" readonly="1"/>
+                                    <field name="good_quantity" readonly="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="damage_replace_quality_form" model="ir.ui.view">
+        <field name="name">damage.replace.quality.form</field>
+        <field name="model">damage.replace.quality</field>
+        <field name="arch" type="xml">
+            <form string="Damage Replacement Quality">
+                    <sheet>
+                        <group>
+                            <field name="damage_replacement_to_bull_id" options="{'no_create': True}" readonly="1"/>
+                        </group>
+
+                        <notebook>
+                            <page string="Damage Lines">
+                                <field name="damage_replace_quality_line_ids">
+                                    <tree editable="bottom" create="0">
+                                        <field name="product_id" readonly="1" force_save="1"/>
+                                        <field name="quantity" readonly="1" force_save="1"/>
+                                        <field name="damage_quantity"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <footer>
+                        <button name="button_confirm" string="Confirm" type="object"
+                                class="btn-success" icon="fa-check" confirm="Are you sure want to Confirm?"/>
+                        <button string="Cancel" class="btn-danger" special="cancel" icon="fa-close"/>
+                    </footer>
+                </form>
+        </field>
+    </record>
+
+    <record id="action_damage_replacement_to_bull" model="ir.actions.act_window">
+        <field name="name">Damage Replacement (ASC to Bull Station)</field>
+        <field name="res_model">damage.replacement.to.bull</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_damage_replacement_to_bull_root"
+              name="Damage Replacement (ASC to Bull Station)"
+              parent="menu_damage_management"
+              action="action_damage_replacement_to_bull"
+              sequence="200"/>
+</odoo>

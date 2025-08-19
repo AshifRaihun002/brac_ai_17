@@ -108,5 +108,12 @@
             <field name="prefix">MA-C-</field>
             <field name="padding">5</field>
         </record>
+
+        <record id="damage_replacement_asc_to_bull_seq" model="ir.sequence">
+            <field name="name">Damage Replacement ASC to Bull</field>
+            <field name="code">damage.replacement.to.bull</field>
+            <field name="prefix">DMG/REP/ASC/BULL/</field>
+            <field name="padding">5</field>
+        </record>
     </data>
 </odoo>
