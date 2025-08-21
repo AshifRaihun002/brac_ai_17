@@ -27,6 +27,18 @@
                         </h2>
                     </div>
 
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking" type="object" class="oe_stat_button" icon="fa-car"
+                                invisible="picking_count == 0">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="picking_count"/>
+                                </span>
+                                <span class="o_stat_text">Transfers</span>
+                            </div>
+                        </button>
+                    </div>
+
                     <group>
                         <group>
                             <field name="date" required="1" readonly="state in ('done','cancel')"/>

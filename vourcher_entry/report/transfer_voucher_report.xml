@@ -168,15 +168,19 @@
                             </table>
 
                             <!-- Signatures Section -->
-                            <div style="margin-top: 20px;">
-                                <p>
-                                    <strong>Accountant:</strong>
-                                    ___________________________
-                                </p>
-                                <p>
-                                    <strong>Authorized By:</strong>
-                                    ___________________________
-                                </p>
+                            <div class="row" style="margin-top: 20px;">
+                                <div class="col-6" style="text-align: left;">
+                                    <p>
+                                        <strong>Accountant:</strong>
+                                        ___________________________
+                                    </p>
+                                </div>
+                                <div class="col-6" style="text-align: right;">
+                                    <p>
+                                        <strong>Authorized By:</strong>
+                                        ___________________________
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
