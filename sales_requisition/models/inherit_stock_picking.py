@@ -20,6 +20,7 @@ class StockPicking(models.Model):
     is_picking_readonly = fields.Boolean(string='Is Picking Readonly', default=False)
     is_source_confirm_button_invisible = fields.Boolean(string='Is Source Confirm Button Invisible', default=False,
                                                         compute='_compute_is_source_confirm_button_invisible')
+    material_consumption_id = fields.Many2one('material.consumption', string='Material Consumption')
 
     def _compute_is_source_confirm_button_invisible(self):
         for picking in self:

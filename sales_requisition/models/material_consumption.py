@@ -22,6 +22,23 @@ class MaterialConsumption(models.Model):
     line_ids = fields.One2many('material.consumption.line', 'consumption_id',
                                string="Material Consumption Lines")
     picking_id = fields.Many2one('stock.picking', string='Stock Picking', readonly=True)
+    picking_ids = fields.One2many('stock.picking', 'material_consumption_id', string='Transfers')
+    picking_count = fields.Integer(compute='_compute_picking_count', string='Transfers')
+
+    @api.depends('picking_ids')
+    def _compute_picking_count(self):
+        for rec in self:
+            rec.picking_count = len(rec.picking_ids) if rec.picking_ids else 0
+
+    def action_view_picking(self):
+        self.ensure_one()
+        return {
+            'name': 'Transfers',
+            'view_mode': 'tree,form',
+            'res_model': 'stock.picking',
+            'type': 'ir.actions.act_window',
+            'domain': [('id', 'in', self.picking_ids.ids)]
+        }
 
     @api.model
     def create(self, vals):
@@ -65,12 +82,13 @@ class MaterialConsumption(models.Model):
                     limit=1).id,
                 'origin': self.name,
                 'scheduled_date': self.date,
+                'material_consumption_id': self.id
             }
 
             picking = self.env['stock.picking'].sudo().create(picking_vals)
             picking.sudo().button_validate()
 
-            self.picking_id = picking.id
+            # self.picking_id = picking.id
             self.sudo().write({'state': 'done'})
 
         self.action_post_journal_entry()
