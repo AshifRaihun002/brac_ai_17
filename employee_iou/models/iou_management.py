@@ -408,7 +408,7 @@ class EmployeeIouManagement(models.Model):
 
             # Optionally, update the loan state to reflect the creation of the journal entry
             iou.state = 'disbursed'
-            iou.disbursed_date = datetime.today()
+            # iou.disbursed_date = datetime.today()
 
     def adjust_amount(self):
         return {
