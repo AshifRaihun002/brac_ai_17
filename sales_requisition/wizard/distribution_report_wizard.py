@@ -538,9 +538,52 @@ class DistributionReportWizard(models.TransientModel):
                         # # Opening stock calculation
                         # closing_stock = closing_inbound_moves - closing_outbound_moves
 
-                        closing = (
-                                opening_stock + received_from_lab + total_receive_from_other_bull_station + total_adjustment_qty -
-                                total_distribution_to_da_asc - distributed_to_other - qc_check - ncp)
+                        sql_inbound_outbound_closing = """
+                                                SELECT
+                                                    SUM(
+                                                      CASE 
+                                                        WHEN location_dest_id = %(stock_loc)s 
+                                                         AND location_id <> %(stock_loc)s 
+                                                        THEN quantity 
+                                                        ELSE 0 
+                                                      END
+                                                    ) AS inbound_moves,
+
+                                                    SUM(
+                                                      CASE 
+                                                        WHEN location_id = %(stock_loc)s
+                                                         AND location_dest_id <> %(stock_loc)s
+                                                        THEN quantity
+                                                        ELSE 0
+                                                      END
+                                                    ) AS outbound_moves
+
+                                                  FROM stock_move_line
+                                                 WHERE product_id = %(product_id)s
+                                                   AND lot_id = %(lot_id)s
+                                                   AND state = 'done'
+                                                   AND date <= %(date_to)s
+                                                   -- Filter only lines that actually involve this_stock_location 
+                                                   AND (
+                                                        location_id = %(stock_loc)s 
+                                                     OR location_dest_id = %(stock_loc)s
+                                                   )
+                                                """
+
+                        params_inbound_outbound_closing = {
+                            'stock_loc': this_stock_location.id,
+                            'product_id': product_id.id,
+                            'lot_id': lot.id,
+                            'date_to': date_to,
+                        }
+                        self.env.cr.execute(sql_inbound_outbound_closing, params_inbound_outbound_closing)
+                        row = self.env.cr.fetchone()
+                        inbound_moves, outbound_moves = row[0] or 0, row[1] or 0
+                        closing = inbound_moves - outbound_moves
+
+                        # closing = (
+                        #         opening_stock + received_from_lab + total_receive_from_other_bull_station + total_adjustment_qty -
+                        #         total_distribution_to_da_asc - distributed_to_other - qc_check - ncp)
 
                         data['roadmap'] = road_map.name
                         data['breed_name'] = product_id.display_name
