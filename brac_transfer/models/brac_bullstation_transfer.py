@@ -104,6 +104,16 @@ class BullStationTransfer(models.Model):
     date = fields.Date(
         string='Date', tracking=True, default=lambda self: fields.Date.context_today(self)
     )
+
+    inter_cost_center = fields.Boolean(string='Inter-Cost Center', default=False, tracking=True)
+    is_transferred = fields.Boolean(string='Is Transferred', default=False, tracking=True)
+    is_received = fields.Boolean(string='Is Received', default=False, tracking=True)
+
+
+    def button_create_transfer(self):
+        for rec in self:
+            rec.is_transferred = True
+
     # debit_note_id = fields.Many2one('debit.note', string='Debit Note')
     # credit_note_id = fields.Many2one('credit.note', string='Credit Note')
     #
@@ -262,11 +272,6 @@ class BullStationTransfer(models.Model):
         if self.state != 'done':
             raise UserError("The transfer must be in 'Approved' state to create a picking.")
 
-        company = self.env.company
-        adjustment_location = company.bull_station_adjustment_location_id
-        if not adjustment_location:
-            raise UserError("Please configure the Bull Station Adjustment Location in the company settings.")
-
         picking_type_out = self.env['stock.picking.type'].sudo().search([
             ('code', '=', 'internal'),
             ('warehouse_id', '=', self.from_warehouse.id)
@@ -280,61 +285,89 @@ class BullStationTransfer(models.Model):
         if not picking_type_out or not picking_type_in:
             raise UserError("Missing internal picking types for the source or destination warehouse.")
 
-        move_lines_out = []
-        for line in self.line_ids:
-            move_lines_out.append((0, 0, {
-                'name': line.product_id.display_name,
-                'product_id': line.product_id.id,
-                'product_uom_qty': line.product_qty,
-                'price_unit': line.product_id.standard_price,
-                'product_uom': line.product_uom.id,
+        company = self.env.company
+        adjustment_location = company.bull_station_adjustment_location_id
+        if self.inter_cost_center:
+            if not adjustment_location:
+                raise UserError("Please configure the Bull Station Adjustment Location in the company settings.")
+
+            move_lines_out = []
+            for line in self.line_ids:
+                move_lines_out.append((0, 0, {
+                    'name': line.product_id.display_name,
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.product_qty,
+                    'price_unit': line.product_id.standard_price,
+                    'product_uom': line.product_uom.id,
+                    'location_id': self.from_location.id,
+                    'location_dest_id': adjustment_location.id,
+                    'bull_transfer_line_id': line.id,
+                }))
+
+            picking_out = self.env['stock.picking'].sudo().create({
+                'move_ids_without_package': move_lines_out,
+                'picking_type_id': picking_type_out.id,
                 'location_id': self.from_location.id,
                 'location_dest_id': adjustment_location.id,
-                'bull_transfer_line_id': line.id,
-            }))
+                'origin': self.name,
+                'scheduled_date': self.date,
+                'bull_transfer_id': self.id,
+            })
 
-        picking_out = self.env['stock.picking'].sudo().create({
-            'move_ids_without_package': move_lines_out,
-            'picking_type_id': picking_type_out.id,
-            'location_id': self.from_location.id,
-            'location_dest_id': adjustment_location.id,
-            'origin': self.name,
-            'scheduled_date': self.date,
-            'bull_transfer_id': self.id,
-        })
+            picking_out.sudo().with_context(force_period_date=self.date).button_validate()
 
-        picking_out.sudo().with_context(force_period_date=self.date).button_validate()
+            move_lines_in = []
+            for line in self.line_ids:
+                move_lines_in.append((0, 0, {
+                    'name': line.to_product_id.display_name,
+                    'product_id': line.to_product_id.id,
+                    'product_uom_qty': line.product_qty,
+                    'product_uom': line.product_uom.id,
+                    'price_unit': line.product_id.standard_price,
+                    'location_id': adjustment_location.id,
+                    'location_dest_id': self.to_location.id,
+                    'bull_transfer_line_id': line.id,
+                }))
 
-        move_lines_in = []
-        for line in self.line_ids:
-            move_lines_in.append((0, 0, {
-                'name': line.to_product_id.display_name,
-                'product_id': line.to_product_id.id,
-                'product_uom_qty': line.product_qty,
-                'product_uom': line.product_uom.id,
-                'price_unit': line.product_id.standard_price,
+            picking_in = self.env['stock.picking'].sudo().create({
+                'move_ids_without_package': move_lines_in,
+                'picking_type_id': picking_type_in.id,
                 'location_id': adjustment_location.id,
                 'location_dest_id': self.to_location.id,
-                'bull_transfer_line_id': line.id,
-            }))
+                'origin': self.name,
+                'scheduled_date': self.date,
+                'bull_transfer_id': self.id,
+            })
 
-        picking_in = self.env['stock.picking'].sudo().create({
-            'move_ids_without_package': move_lines_in,
-            'picking_type_id': picking_type_in.id,
-            'location_id': adjustment_location.id,
-            'location_dest_id': self.to_location.id,
-            'origin': self.name,
-            'scheduled_date': self.date,
-            'bull_transfer_id': self.id,
-        })
+            picking_in.sudo().with_context(force_period_date=self.date).button_validate()
 
-        picking_in.sudo().with_context(force_period_date=self.date).button_validate()
-
-        self.message_post(
-            body=_("Two internal transfers have been created for the transfer: %s → Adjustment → %s.") % (
-                self.from_bullstation.name, self.to_bullstation.name
+            self.message_post(
+                body=_("Two internal transfers (%s, %s) have been created for the transfer: %s → Adjustment → %s.") % (
+                    picking_out.name, picking_in.name, self.from_bullstation.name, self.to_bullstation.name
+                )
             )
-        )
+
+        else:
+            picking = self.env['stock.picking'].sudo().create({
+                'move_ids_without_package': [(0, 0, {
+                    'name': line.product_id.display_name,
+                    'product_id': line.product_id.id,
+                    'product_uom_qty': line.product_qty,
+                    'product_uom': line.product_uom.id,
+                    'location_id': self.from_location.id,
+                    'location_dest_id': self.to_location.id,
+                    'bull_transfer_line_id': line.id,
+                }) for line in self.line_ids],
+                'picking_type_id': picking_type_out.id,
+                'location_id': self.from_location.id,
+                'location_dest_id': self.to_location.id,
+                'origin': self.name,
+                'scheduled_date': self.date,
+                'bull_transfer_id': self.id,
+            })
+
+            self.message_post(body=_("The transfer has been completed. Picking: %s") % picking.name)
+
 
     def cancel_bullstation(self):
         """Cancel Bull Station Transfer with state change"""
