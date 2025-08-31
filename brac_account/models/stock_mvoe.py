@@ -1,5 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.tools import frozendict, format_date, float_compare, Query
+from odoo.exceptions import UserError
 
 
 class StockMove(models.Model):
@@ -50,3 +51,12 @@ class StockMove(models.Model):
 
         return result
 
+    def _get_src_account(self, accounts_data):
+        """ Returns the payable account of the vendor if the move is a purchase move --> Farhan """
+        self.ensure_one()
+        if self.purchase_line_id:
+            if not self.purchase_line_id.partner_id or not self.purchase_line_id.partner_id.property_account_payable_id:
+                raise UserError(_("Vendor doesn't have a payable account configured. Please configure a payable account for the vendor '%s'.") % self.partner_id.name)
+            return self.purchase_line_id.partner_id.property_account_payable_id.id
+
+        return super()._get_src_account(accounts_data)
