@@ -41,6 +41,7 @@ class AccountMove(models.Model):
     _inherit = 'account.move'
 
     bill_bull_station_id = fields.Many2one('bull.station', string='Bull Station')
+    purchase_journal_entry_id = fields.Many2one('account.move', string='Purchase Journal Entry')
 
     def action_post(self):
         for move in self:
@@ -55,7 +56,73 @@ class AccountMove(models.Model):
             #     if accounting_date > all_users_lock_date:
             #         raise UserError(_("You cannot post a journal entry after the accounting lock date!"))
 
-        return super().action_post()
+        res = super().action_post()
+        for move in self:
+            if move.move_type == 'in_invoice':
+                if not move.purchase_journal_entry_id:
+                    po_related_line = move.invoice_line_ids.filtered(lambda l: l.purchase_line_id or l.purchase_order_id)
+                    if po_related_line:
+                        partner = move.partner_id
+                        if not partner.property_account_payable_id:
+                            raise UserError(
+                                _("Vendor %s does not have a payable account configured.") % partner.display_name)
+
+                        move_lines_vals = []
+                        total_amount = 0.0
+
+                        for line in po_related_line:
+                            accounts_data = line.product_id.product_tmpl_id.get_product_accounts()
+                            stock_input_acc = accounts_data.get('stock_input')
+                            if not stock_input_acc:
+                                raise UserError(
+                                    _("No stock incoming account defined on product %s") % line.product_id.display_name)
+
+                            line_amount = line.price_subtotal or line.debit or line.credit
+                            total_amount += line_amount
+
+                            move_lines_vals.append((0, 0, {
+                                'name': _('Stock Incoming for %s') % line.product_id.display_name,
+                                'account_id': stock_input_acc.id,
+                                'credit': line_amount,
+                                'debit': 0.0,
+                                'partner_id': partner.id,
+                                'product_id': line.product_id.id,
+                            }))
+
+                        move_lines_vals.append((0, 0, {
+                            'name': _('Vendor Payable'),
+                            'account_id': partner.property_account_payable_id.id,
+                            'debit': total_amount,
+                            'credit': 0.0,
+                            'partner_id': partner.id,
+                        }))
+
+                        journal = move.journal_id
+                        if not journal:
+                            raise UserError(_("No journal found for the Bill %s") % move.name)
+
+                        extra_move = self.env['account.move'].sudo().create({
+                            'journal_id': journal.id,
+                            'date': move.date,
+                            'ref': _('Extra Journal Entry for %s') % move.name,
+                            'line_ids': move_lines_vals,
+                        })
+
+                        move.purchase_journal_entry_id = extra_move.id
+                        extra_move.sudo().action_post()
+
+                if move.purchase_journal_entry_id and move.purchase_journal_entry_id.state == 'draft':
+                    move.purchase_journal_entry_id.sudo().action_post()
+
+        return res
+
+    def button_draft(self):
+        res = super().button_draft()
+        for move in self:
+            if move.purchase_journal_entry_id:
+                move.purchase_journal_entry_id.sudo().button_draft()
+        return res
+
 
     def action_register_payment(self):
         result = super().action_register_payment()
