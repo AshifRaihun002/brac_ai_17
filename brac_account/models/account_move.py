@@ -121,6 +121,8 @@ class AccountMove(models.Model):
         for move in self:
             if move.purchase_journal_entry_id:
                 move.purchase_journal_entry_id.sudo().button_draft()
+                move.purchase_journal_entry_id.sudo().unlink()
+                move.purchase_journal_entry_id = False
         return res
 
 
