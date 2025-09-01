@@ -85,9 +85,9 @@ class SalesTarget(models.Model):
     is_approved = fields.Boolean(string="Is Approved", readonly=True, default=False,
                                  help="Indicates if the Sales target is fully approved.")
     target_achieved_percentage = fields.Float(string="Yearly target Percentage",
-                                              compute='_compute_target_achieved_percentage', store=True)
+                                              compute='_compute_target_achieved_percentage', store=False)
     yearly_target_achieved_quantity = fields.Float(string="Yearly Target Achieved Quantity",
-                                                   compute='_compute_target_achieved_percentage', store=True)
+                                                   compute='_compute_target_achieved_percentage', store=False)
     aisp_sales_target_line_ids = fields.One2many('brac.aisp.sales.target.line', 'sales_target_id',
                                                  string="AISP Sales Target Lines")
     # target_line_ids = fields.One2many('brac.sales.target.line', 'target_id', string="Sales Target Lines")
@@ -192,8 +192,8 @@ class SalesTarget(models.Model):
         for record in self:
             record.weekly_target_quantity = int(record.yearly_sales_target_quantity / 52)
 
-    @api.depends('yearly_sales_target_quantity', 'product_sales_target_line_ids.target_achieved',
-                 'product_sales_target_line_ids.target_value')
+    # @api.depends('yearly_sales_target_quantity', 'product_sales_target_line_ids.target_achieved',
+    #              'product_sales_target_line_ids.target_value')
     def _compute_target_achieved_percentage(self):
         for record in self:
             if not record.product_sales_target_line_ids:
