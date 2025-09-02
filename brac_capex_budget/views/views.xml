@@ -45,7 +45,7 @@
                 <attribute name="domain"> [('budget_type', '=', 'budget_opex')]</attribute>
             </xpath>
             <xpath expr="//field[@name='budget_code']" position="before">
-                <field name="budget_type"/>
+                <field name="budget_type" required="1"/>
                 <field name="capex_budget_id" readonly="1" invisible="budget_type != 'capex'"/>
             </xpath>
             <xpath expr="//field[@name='budget_code']" position="attributes">
