@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-import re
 
 from odoo import models, fields, api
 from datetime import date
@@ -9,8 +8,18 @@ import calendar
 class InheritPurchaseReq(models.Model):
     _inherit = 'brac.purchase.requisition'
 
+    budget_type = fields.Selection([('capex', 'CAPEX'), ('opex', 'OPEX')], default='opex', string='Budget Type',
+                                   compute='_compute_budget_type')
     capex_budget_id = fields.Many2one('brac.capex.budget', string='CAPEX Budget')
     is_exceeding_budget = fields.Boolean(string="Exceeded budget", default=False, compute='_compute_budget_exceeding')
+
+    @api.depends('capex_budget_id')
+    def _compute_budget_type(self):
+        for rec in self:
+            if rec.capex_budget_id:
+                rec.budget_type = 'capex'
+            else:
+                rec.budget_type = 'opex'
 
     # @api.onchange('line_ids.is_exceeding_budget')
     # def onchange_is_exceding(self):
@@ -34,6 +43,10 @@ class InheritPurchasereqLine(models.Model):
 
     is_exceeding_budget = fields.Boolean(string="Exceeded budget", default=False, compute='_compute_exceeding_budget',
                                          store=True)
+    capex_budget_id = fields.Many2one('brac.capex.budget', string='CAPEX Budget',
+                                      related='requisition_id.capex_budget_id')
+    budget_type = fields.Selection([('capex', 'CAPEX'), ('opex', 'OPEX')], default='opex', string='Budget Type',
+                                   related='requisition_id.budget_type')
 
     @api.depends('product_uom_qty', 'product_id')
     def _compute_exceeding_budget(self):
