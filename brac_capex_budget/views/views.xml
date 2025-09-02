@@ -41,7 +41,17 @@
                     Requisition Quantity Is More Than Budget
                 </div>
             </xpath>
-
+            <xpath expr="//field[@name='budget_code']" position="attributes">
+                <attribute name="domain"> [('budget_type', '=', 'budget_opex')]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='budget_code']" position="before">
+                <field name="budget_type" required="1"/>
+                <field name="capex_budget_id" readonly="1" invisible="budget_type != 'capex'"/>
+            </xpath>
+            <xpath expr="//field[@name='budget_code']" position="attributes">
+                <attribute name="string">OPEX Budget</attribute>
+                <attribute name="invisible">budget_type != 'opex'</attribute>
+            </xpath>
             <xpath expr="//sheet" position="inside">
                 <field name="is_exceeding_budget" force_save="1" invisible="1"/>
             </xpath>
