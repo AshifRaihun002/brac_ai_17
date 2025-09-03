@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-from odoo import http,_
+from odoo import http, _
 from odoo.http import request
 import json
 from odoo.exceptions import UserError
+
 
 class AispProfileController(http.Controller):
     def authenticate_token(self):
@@ -11,14 +12,16 @@ class AispProfileController(http.Controller):
             IrHttp._auth_method_outlook()
         except Exception as e:
             raise UserError(_("Authentication failed: %s") % str(e))
+
     def _json_response(self, data, status=200):
         return http.Response(
             json.dumps(data),
             status=status,
             content_type='application/json'
         )
-    @http.route('/aisp_profile/get', type='http', auth='none', methods=['GET'])
-    def get_aisp(self,aisp_id=None, **kw):
+
+    @http.route('/aisp_profile/get', type='http', cors='*', csrf=False, auth='none', methods=['GET'])
+    def get_aisp(self, aisp_id=None, **kw):
         # self.authenticate_token()
         aisp_dict_list = []
         if not aisp_id:
