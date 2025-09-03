@@ -1,13 +1,14 @@
 import datetime
-
+import requests
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 from markupsafe import Markup
 from odoo.http import request
 from urllib import parse
 from odoo.osv import expression
+import logging
 
-
+_logger = logging.getLogger(__name__)
 class InheritASC(models.Model):
     _inherit = 'misl.area.sales.center'
 
@@ -384,6 +385,23 @@ class AISP(models.Model):
                 rec.is_aisp = False
             if rec.is_aisp:
                 rec.is_customer = False
+    def create_user_on_web_server(self):
+        """
+        Calls the external API to create a user on the web server.
+        """
+        base_url = 'http://180.94.20.141:8000/api/auth/create-user'
+        headers = {'accept': 'application/json', 'Content-Type': 'application/json'}
+        for rec in self:
+            data = {
+                "aisp_id": rec.aisp_id,
+                "mobile_number": rec.mobile,
+                "full_name": rec.name,
+            }
+            response = requests.post(base_url, json=data, headers=headers)
+            if response.status_code != 201:
+                raise UserError(f"Failed to create user on web server. Error: {response.text}")
+            else:
+                _logger.info(f"User created successfully on web server. Response: {response.text}")
 
     def action_approve_stage(self):
         self.ensure_one()
@@ -412,6 +430,7 @@ class AISP(models.Model):
                     'approval_status': 'approved',
                     'aisp_status': 'training'
                 })
+                self.create_user_on_web_server()
 
     def action_send_back(self):
         if self.is_aisp:
