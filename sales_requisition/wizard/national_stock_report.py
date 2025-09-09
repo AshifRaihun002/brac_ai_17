@@ -46,6 +46,10 @@ class NationalStockReport(models.TransientModel):
                 ('bull_station_id', '=', bull_station.id)
             ], limit=1)
 
+            other_bull_station = self.env['bull.station'].sudo().search([('id', '!=', bull_station.id)], limit=1)
+            other_bull_warehouse = other_bull_station.warehouse_id
+            other_bs_stock = other_bull_warehouse.lot_stock_id
+
             if not warehouse:
                 continue
 
@@ -59,6 +63,7 @@ class NationalStockReport(models.TransientModel):
                     product_data = {}
                     product_total_sc = 0
                     product_total_lab = 0
+                    product_total_other_bs = 0
 
                     for lot in lot_ids.filtered(
                             lambda l: l.product_id.id == product.id and l.animal_id and l.animal_id.roadmap_id.id == road_map.id):
@@ -76,6 +81,23 @@ class NationalStockReport(models.TransientModel):
                             ('date', '<=', date_to),
                             ('state', '=', 'done'),
                         ])
+
+                        other_bs_in = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_dest_id', '=', other_bs_stock.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+
+                        other_bs_out = stock_move_obj.search([
+                            ('product_id', '=', product.id),
+                            ('location_id', '=', other_bs_stock.id),
+                            ('lot_id', '=', lot.id),
+                            ('date', '<=', date_to),
+                            ('state', '=', 'done'),
+                        ])
+
                         lab_in = stock_move_obj.search([
                             ('product_id', '=', product.id),
                             ('location_dest_id', '=', lab_location.id),
@@ -92,23 +114,29 @@ class NationalStockReport(models.TransientModel):
                         ])
 
                         sc_qty = sum(sc_in.mapped('quantity')) - sum(sc_out.mapped('quantity'))
+                        other_bs_total = sum(other_bs_in.mapped('quantity')) - sum(other_bs_out.mapped('quantity'))
                         lab_qty = sum(lab_in.mapped('quantity')) - sum(lab_out.mapped('quantity'))
-                        total_qty = sc_qty + lab_qty
+                        total_sc_qty = sc_qty + other_bs_total
+                        total_qty = sc_qty + lab_qty + other_bs_total
 
                         product_data[lot.name] = {
                             'sc': sc_qty,
+                            'other_bs': other_bs_total,
                             'lab': lab_qty,
+                            'total_sc': total_sc_qty,
                             'total': total_qty,
                         }
 
                         product_total_sc += sc_qty
                         product_total_lab += lab_qty
+                        product_total_other_bs += other_bs_total
 
                     if product_data:
                         product_data['__total__'] = {
                             'sc': product_total_sc,
                             'lab': product_total_lab,
-                            'total': product_total_sc + product_total_lab,
+                            'total_sc': product_total_sc + product_total_other_bs,
+                            'total': product_total_sc + product_total_lab + product_total_other_bs,
                         }
                         roadmap_data[product.display_name] = product_data
 
