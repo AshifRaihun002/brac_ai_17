@@ -60,7 +60,15 @@ class AccountMove(models.Model):
         for move in self:
             if move.move_type == 'in_invoice':
                 if not move.purchase_journal_entry_id:
-                    po_related_line = move.invoice_line_ids.filtered(lambda l: l.purchase_line_id or l.purchase_order_id)
+                    po_related_line = move.invoice_line_ids.filtered(
+                        lambda l: (
+                                (l.purchase_line_id or l.purchase_order_id)
+                                and l.product_id
+                                and l.product_id.detailed_type == "product"
+                                and l.product_id.categ_id.property_valuation == "real_time"
+                                and l.product_id.categ_id.property_cost_method == "average"
+                        )
+                    )
                     if po_related_line:
                         partner = move.partner_id
                         if not partner.property_account_payable_id:
