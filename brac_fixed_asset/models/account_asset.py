@@ -15,6 +15,7 @@ class AccountAsset(models.Model):
                                     help="It is the amount you plan to have that you cannot depreciate.")
     product_id = fields.Many2one('product.product', string='Product')
     quantity = fields.Float(string='Quantity')
+    sub_location_id = fields.Many2one('stock.location', string='Sub Location')
     # bull_count = fields.Integer(string='Bull Count', compute='_compute_bull_count')
     #
     # def _compute_bull_count(self):
