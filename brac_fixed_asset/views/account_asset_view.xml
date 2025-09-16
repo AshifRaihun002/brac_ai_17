@@ -21,9 +21,10 @@
 
             <xpath expr="//sheet/notebook/page[@name='main_page']/group[1]/group[5]" position="after">
                 <group string="Asset Responsible">
-                    <field name="asset_user_id"/>
-                    <field name="asset_location_id"/>
-                    <field name="department_id"/>
+                    <field name="asset_user_id" options="{'no_create': True}"/>
+                    <field name="asset_location_id" options="{'no_create': True}"/>
+                    <field name="sub_location_id" options="{'no_create': True}"/>
+                    <field name="department_id" options="{'no_create': True}"/>
                     <field name="product_id" options="{'no_create': True}" domain="[('detailed_type', '=', 'product')]"/>
                     <field name="quantity"/>
                 </group>
