@@ -51,12 +51,12 @@ class StockMove(models.Model):
 
         return result
 
-    def _get_src_account(self, accounts_data):
-        """ Returns the payable account of the vendor if the move is a purchase move --> Farhan """
-        self.ensure_one()
-        if self.purchase_line_id and self.product_id.detailed_type == "product" and self.product_id.categ_id.property_valuation == "real_time" and self.product_id.categ_id.property_cost_method == "average":
-            if not self.purchase_line_id.partner_id or not self.purchase_line_id.partner_id.property_account_payable_id:
-                raise UserError(_("Vendor doesn't have a payable account configured. Please configure a payable account for the vendor '%s'.") % self.partner_id.name)
-            return self.purchase_line_id.partner_id.property_account_payable_id.id
-
-        return super()._get_src_account(accounts_data)
+    # def _get_src_account(self, accounts_data):
+    #     """ Returns the payable account of the vendor if the move is a purchase move --> Farhan """
+    #     self.ensure_one()
+    #     if self.purchase_line_id and self.product_id.detailed_type == "product" and self.product_id.categ_id.property_valuation == "real_time" and self.product_id.categ_id.property_cost_method == "average":
+    #         if not self.purchase_line_id.partner_id or not self.purchase_line_id.partner_id.property_account_payable_id:
+    #             raise UserError(_("Vendor doesn't have a payable account configured. Please configure a payable account for the vendor '%s'.") % self.partner_id.name)
+    #         return self.purchase_line_id.partner_id.property_account_payable_id.id
+    #
+    #     return super()._get_src_account(accounts_data)
