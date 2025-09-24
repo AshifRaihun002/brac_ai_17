@@ -132,10 +132,10 @@ class ProductionBudgetLine(models.Model):
     _name = 'brac.production.budget.line'
     _description = 'Production Budget Line'
 
-    _sql_constraints = [
-        ('unique_combination', 'unique( product_id, month)',
-         'The combination of product and month must be unique!')
-    ]
+    # _sql_constraints = [
+    #     ('unique_combination', 'unique( product_id, month)',
+    #      'The combination of product and month must be unique!')
+    # ]
     name = fields.Char(string="Name")
     production_budget_id = fields.Many2one('brac.production.budget', string="Production Budget", required=True)
     product_id = fields.Many2one('product.product', string="Product", required=True)
