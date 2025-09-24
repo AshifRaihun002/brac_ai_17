@@ -14,7 +14,7 @@
 <!--                                invisible="state not in ('done') or is_transferred == True"/>-->
                         <button string="Create Transfer" name="create_stock_picking" type="object" class="btn-success" groups="brac_transfer.group_bull_transfer_approver"
                                 invisible="transfer_status == 'full' or picking_count != 0 or state != 'done'"/>
-                        <button string="Cancel" name="cancel_bullstation" type="object" class="oe_highlight" invisible="state not in ('draft', 'approval_pending') or not is_user_approver"/>
+                        <button string="Cancel" name="cancel_bullstation" type="object" class="oe_highlight" invisible="state not in ('draft', 'approval_pending')"/>
                         <field name="stage_id" domain="[('config_id.approval_type','=','bullstation_transfer')]"  widget="statusbar"/>
                         <field name="state" state="draft,sent,done,cancel" widget="statusbar"/>
 
