@@ -10,10 +10,10 @@
                         <field name="is_user_approver" invisible="1"/>
                         <button string="Approve" name="approve_bullstation" type="object" class="oe_highlight" invisible="state in ('done', 'cancel') or not is_user_approver"/>
                         <button string="Send Back" name="send_back_note" type="object" class="btn btn-warning" invisible="state in ('draft','done', 'cancel') or not is_user_approver"/>
-                        <button name="button_create_transfer" type="object" class="oe_highlight" string="Transfer"
-                                invisible="state not in ('done') or is_transferred == True"/>
-                        <button string="Receive" name="create_stock_picking" type="object" class="btn-success" groups="brac_transfer.group_bull_transfer_approver"
-                                invisible="transfer_status == 'full' or picking_count != 0 or is_transferred != True or is_received == True"/>
+<!--                        <button name="button_create_transfer" type="object" class="oe_highlight" string="Transfer"-->
+<!--                                invisible="state not in ('done') or is_transferred == True"/>-->
+                        <button string="Create Transfer" name="create_stock_picking" type="object" class="btn-success" groups="brac_transfer.group_bull_transfer_approver"
+                                invisible="transfer_status == 'full' or picking_count != 0 or state != 'done'"/>
                         <button string="Cancel" name="cancel_bullstation" type="object" class="oe_highlight" invisible="state not in ('draft', 'approval_pending') or not is_user_approver"/>
                         <field name="stage_id" domain="[('config_id.approval_type','=','bullstation_transfer')]"  widget="statusbar"/>
                         <field name="state" state="draft,sent,done,cancel" widget="statusbar"/>
@@ -40,16 +40,18 @@
                                 <field name="name" readonly="1" force_save="1"/>
                                 <field name="inisiator" readonly="1" force_save="1"/>
                                 <field name="date" readonly="1" force_save="1"/>
-                                <field name="inter_cost_center"/>
+                                <field name="inter_cost_center" readonly="state in ('done', 'cancel')" force_save="1"/>
                                 <field name="from_bullstation" readonly="state in ('done', 'cancel')" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                                 <field name="to_bullstation" readonly="state in ('done', 'cancel')" force_save="1" options="{'no_open': True, 'no_create': True}"/>
                             </group>
                             <group>
-                                <field name="from_warehouse" force_save="1" options="{'no_open': True, 'no_create': True}"/>
+                                <field name="from_warehouse" force_save="1" options="{'no_open': True, 'no_create': True}"
+                                       readonly="state in ('done', 'cancel')"/>
                                 <field name="from_location" readonly="state in ('done', 'cancel')" force_save="1"
                                        options="{'no_open': True, 'no_create': True}"
                                        domain="[('warehouse_id','=',from_warehouse), ('usage','=', 'internal')]"/>
-                                <field name="to_warehouse" force_save="1" options="{'no_open': True, 'no_create': True}"/>
+                                <field name="to_warehouse" force_save="1" options="{'no_open': True, 'no_create': True}"
+                                       readonly="state in ('done', 'cancel')"/>
                                 <field name="to_location" readonly="state in ('done', 'cancel')" force_save="1"
                                        options="{'no_open': True, 'no_create': True}"
                                        domain="[('warehouse_id','=',to_warehouse), ('usage','=', 'internal')]"/>
