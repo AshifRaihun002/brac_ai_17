@@ -29,6 +29,7 @@ class BracTermsCondition(models.Model):
         ],
         default='ltm', string="Term And Condition Type", required=True
     )
+    active = fields.Boolean(string="Active", default=True)
 
     @api.constrains('assign_user_id')
     def _check_many2many_field_items(self):
