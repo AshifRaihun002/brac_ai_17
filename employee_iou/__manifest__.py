@@ -1,6 +1,6 @@
 {
     'name': 'Employee IOU Management',
-    'version': '17.0.1.3',
+    'version': '17.0.1.4',
     'category': 'Human Resources',
     'sequence': 1,
     'summary': 'Manage Employee IOU',
