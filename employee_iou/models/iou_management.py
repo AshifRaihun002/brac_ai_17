@@ -76,7 +76,7 @@ class EmployeeIouManagement(models.Model):
     adjustment_date = fields.Date(string='Adjustment Date', tracking=True)
     adjustment_account_id = fields.Many2one('account.account', string='Iou Adjust Account', required=False, store=True,
                                             tracking=True)
-    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', tracking=True, readonly=True)
+    account_move_id = fields.Many2one('account.move', string='IOU Journal Entry', tracking=True, readonly=False)
 
     reason_of_iou = fields.Text(string='Iou Reason', required=True, tracking=True)
     total_expense = fields.Float(string='Total Expense', compute='_compute_total_expense')
@@ -366,6 +366,18 @@ class EmployeeIouManagement(models.Model):
                 'iou_id': self.id,  # Pass the current record ID dynamically
             },
         }
+
+    def cancel_iou(self):
+        for rec in self:
+            if rec.state == 'disbursed':
+                # show record name in error
+                raise ValidationError(
+                    _("The IOU '%s' is already disbursed. You cannot cancel this record.")
+                    % rec.display_name
+                )
+            else:
+                rec.write({'state': 'cancel'})
+
 
     def action_create_journal_entry(self):
         for iou in self:

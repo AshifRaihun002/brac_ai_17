@@ -471,9 +471,18 @@ class QuotationOrder(models.Model):
             ('state', 'not in', ['cancel'])  # Exclude draft and canceled states
         ], limit=1)
 
-        if existing_po:
+        # if existing_po:
+        #     raise ValidationError(
+        #         "A Purchase Order has already been created for this Quotation Order and is not canceled.")
+
+        lines_with_remaining_qty = [
+            line for line in self.qo_vender_ids if line.product_qty > line.total_po_qty
+        ]
+
+        if not lines_with_remaining_qty:
             raise ValidationError(
-                "A Purchase Order has already been created for this Quotation Order and is not canceled.")
+                _("A Purchase Order cannot be created as all quantities in the Quotation Order are already fulfilled.")
+            )
 
         # Check purchase order and update in Quotation order po count
         for rec in self:
@@ -504,7 +513,7 @@ class QuotationOrder(models.Model):
                     'requisition_line_id': line.requisition_line_id.id,
                     'product_id': line.product_id.id,
                     # 'specification': line.specification,
-                    'product_qty': line.product_qty,
+                    'product_qty': line.product_qty - line.total_po_qty,
                     'product_uom': line.unit_of_measure.id,
                     'price_unit': line.price_unit if self.purchase_process == 'local_purchase' else line.foreign_price_unit,
                     # 'foreign_currency': line.foreign_price_unit if self.purchase_process == 'local_purchase' else line.price_unit,
