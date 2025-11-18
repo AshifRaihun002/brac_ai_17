@@ -41,7 +41,7 @@
                             name="action_confirm"
                             type="object"
                             class="oe_highlight"
-                            invisible="state in ('manager_approve', 'done','disbursed','approval_pending', 'adjusted')"/>
+                            invisible="state in ('manager_approve', 'done','disbursed','approval_pending', 'adjusted','cancel')"/>
 
                     <button string="Book Expense"
                             name="adjust_amount"
@@ -51,7 +51,7 @@
                     <button string="Approve" groups="employee_iou.group_iou_manager"
                             name="approve_iou"
                             type="object"
-                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted','manager_approve') or not is_user_approver"/>
+                            class="oe_highlight" invisible="state in ('done','disbursed','draft', 'adjusted','manager_approve','cancel') or not is_user_approver"/>
 
                     <button string="Send Back" name="send_back_note" type="object" class="oe_highlight" groups="employee_iou.group_iou_manager"
                             invisible="state in ('cancel','done','draft','disbursed', 'adjusted','manager_approve') or not is_user_approver"/>
@@ -61,6 +61,8 @@
                             confirm="Are you sure you want to disburse this IOU?"/>
                     <button string="Adjust" name="action_adjust" type="object" class="oe_highlight" invisible="state not in ('disbursed')"
                             groups="employee_iou.group_iou_accountant" confirm="are you sure you want to adjust the IOU?"/>
+                    <button string="Cancel" name="cancel_iou" class="btn btn-danger" type="object" confirm="are you sure you want to Cancel the IOU?"
+                             invisible="state in ('disbursed','cancel')" groups="employee_iou.group_iou_cancel"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,manager_approve,approval_pending,disbursed,done"/>
                 </header>
                 <sheet>
@@ -128,7 +130,7 @@
                                 <field name="adjustment_account_id" widget="many2one"
                                        readonly="state in ('adjusted','disbursed','cancel')" invisible="1"/>
                                 <field name="repayment_journal_id" readonly="state in ('adjusted','adjusted', 'cancel')" options="{'no_create': True, 'no_edit':True}"/>
-                                <field name="account_move_id" widget="many2one"/>
+                                <field name="account_move_id" widget="many2one" readonly="1" force_save="1"/>
                                 <field name="adjustment_move_id" readonly="1" force_save="1"/>
                             </group>
                         </page>
