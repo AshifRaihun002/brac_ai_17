@@ -8,6 +8,22 @@
             <xpath expr="//field[@name='property_account_expense_id']" position="after">
                 <field name="overhead_suspense_account_id"/>
             </xpath>
+
+            <xpath expr="//sheet/div[@name='options']" position="inside">
+                <span class="d-inline-block">
+                    <field name="is_buck_semen"/>
+                    <label for="is_buck_semen"/>
+                </span>
+
+                <span class="d-inline-block">
+                    <field name="is_jamunapari_semen"/>
+                    <label for="is_jamunapari_semen"/>
+                </span>
+            </xpath>
+
+            <xpath expr="//group[@name='group_general']/field[@name='uom_po_id']" position="after">
+                <field name="cost_type_id" options="{'no_create': True}"/>
+            </xpath>
         </field>
     </record>
 </odoo>

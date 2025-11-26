@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="costing_sheet_view_form" model="ir.ui.view">
+        <field name="name">costing.sheet.view.form</field>
+        <field name="model">costing.sheet</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="button_select_products" type="object" string="Select Products"
+                            class="btn-success" icon="fa-search"/>
+
+                    <button name="button_print_cost_sheet" type="object" string="Print Cost Sheet"
+                            class="btn-info" icon="fa-print"/>
+
+                    <button name="action_recompute_costing" type="object" string="Recompute Costing"
+                            class="btn-info" icon="fa-calculator"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                            <field name="bull_station_id" options="{'no_create': True}"/>
+                            <field name="total_production"/>
+                            <field name="ln2_quantity"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page name="costing_line" string="Costing">
+                            <field name="costing_line_ids">
+                                <tree editable="bottom" create="false" delete="false">
+<!--                                    <field name="cost_type_id" options="{'no_create_edit': True, 'no_create':True}"/>-->
+                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
+                                           domain="[('type', '=', 'product')]"/>
+                                    <field name="depreciation_on_bull"/>
+                                    <field name="cost"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page name="costing_inventory_line" string="Inventory">
+                            <field name="costing_sheet_inventory_line_ids">
+                                <tree>
+                                    <field name="product_id"/>
+                                    <field name="opening_qty"/>
+                                    <field name="opening_rate"/>
+                                    <field name="opening_total"/>
+                                    <field name="received_qty"/>
+                                    <field name="received_rate"/>
+                                    <field name="received_total"/>
+                                    <field name="production_qty"/>
+                                    <field name="production_rate"/>
+                                    <field name="production_total"/>
+                                    <field name="sales_qty"/>
+                                    <field name="sales_rate"/>
+                                    <field name="sales_total"/>
+                                    <field name="closing_qty"/>
+                                    <field name="closing_rate"/>
+                                    <field name="closing_total"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="costing_sheet_view_tree" model="ir.ui.view">
+        <field name="name">costing.sheet.view.tree</field>
+        <field name="model">costing.sheet</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="bull_station_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_costing_sheet" model="ir.actions.act_window">
+        <field name="type">ir.actions.act_window</field>
+        <field name="name">Costing Sheet</field>
+        <field name="res_model">costing.sheet</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="warehouse_ln2_distribution_from" model="ir.ui.view">
+        <field name="name">warehouse.ln2.distribution.form</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="ln2_distribution_rate"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_costing_sheet"
+              name="Costing Sheet"
+              parent="brac_costing.root_costing_menu"
+              action="action_costing_sheet"
+              sequence="20"/>
+</odoo>
