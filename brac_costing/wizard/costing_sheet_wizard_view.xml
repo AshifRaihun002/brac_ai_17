@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="costing_product_wizard_view" model="ir.ui.view">
+        <field name="name">Costing Product From Wizard</field>
+        <field name="model">costing.product.wizard</field>
+        <field name="type">form</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="bull_station_id" options="{'no_create': True}" readonly="1"/>
+<!--                        <field name="analytic_account_id" options="{'no_create': True}" readonly="1"/>-->
+                        <field name="product_ids" options="{'no_create': True}" widget="many2many_tags" domain="[('is_eligible_jss', '=', True)]"/>
+                    </group>
+                </group>
+<!--                <notebook>-->
+<!--                    <page name="Products">-->
+<!--                        <field name="wizard_line_ids">-->
+<!--                            <tree>-->
+<!--                                <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"-->
+<!--                                       domain="[('detailed_type', '=', 'product')]"/>-->
+<!--                                <field name="depreciation_on_bull"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+<!--                    </page>-->
+<!--                </notebook>-->
+                <footer>
+                    <button name="button_confirm" class="btn-outline-success" type="object"
+                            string="Generate Costing Sheet"
+                            confirm="Are you sure want to generate costing sheet?"/>
+
+                    <button special="cancel" string="Cancel" class="btn-outline-danger"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
