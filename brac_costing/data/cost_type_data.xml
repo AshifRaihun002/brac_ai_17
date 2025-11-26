@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="cost_type_3" model="cost.type">
+            <field name="name">Lab material</field>
+            <field name="code">LAB_MAT</field>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="cost_type_4" model="cost.type">
+            <field name="name">LN2, Sheath, AI Card</field>
+            <field name="code">LN2_SHEATH</field>
+            <field name="sequence">2</field>
+        </record>
+
+        <record id="cost_type_5" model="cost.type">
+            <field name="name">Straw</field>
+            <field name="code">STRAW</field>
+            <field name="sequence">3</field>
+        </record>
+
+        <record id="cost_type_1" model="cost.type">
+            <field name="name">OH without Feed &amp; deprecation on bull</field>
+            <field name="code">OH_FEED_DEP</field>
+            <field name="sequence">4</field>
+        </record>
+
+        <record id="cost_type_2" model="cost.type">
+            <field name="name">Bull Feed</field>
+            <field name="code">BULL_FEED</field>
+            <field name="sequence">4</field>
+        </record>
+
+<!--        <record id="cost_type_7" model="cost.type">-->
+<!--            <field name="name">OH</field>-->
+<!--            <field name="code">OH</field>-->
+<!--        </record>-->
+
+        <record id="cost_type_8" model="cost.type">
+            <field name="name">Wages</field>
+            <field name="code">WAGE</field>
+            <field name="sequence">8</field>
+        </record>
+    </data>
+</odoo>
