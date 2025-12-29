@@ -1,7 +1,7 @@
-from cgitb import reset
-
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
+
+from datetime import datetime, timedelta
 
 
 class SaleOrder(models.Model):
@@ -42,6 +42,28 @@ class SaleOrder(models.Model):
                 order.aisp_contribution_jss = 0
                 order.brac_contribution_jss = 0
 
+    def last_day_of_month(year, month):
+        # Next month's 1st day, then subtract 1 day
+        next_month = month + 1 if month < 12 else 1
+        next_year = year if month < 12 else year + 1
+        return datetime(next_year, next_month, 1) - timedelta(days=1)
+
+    def check_ln2_amount(self):
+        month_1st_date = fields.Date.today().replace(day=1)
+        month_end_day = self.last_day_of_month(fields.Date.today().year, fields.Date.today().month)
+        ln2_limit_qty = float(self.env['ir.config_parameter'].sudo().get_param(
+            'joint_saving_scheme.ln2_limit_qty'))
+        if not ln2_limit_qty:
+            raise ValidationError('Please set the LN2 limit quantity in the configuration parameters.')
+        for rec in self:
+            this_months_ln2 = self.sudo().search([('partner_id', '=', rec.partner_id.id), ('state', '=', 'sale'),
+                                                  ('date_order', '>=', month_1st_date),
+                                                  ('date_order', '<=', month_end_day)])
+            total_ln2_qty = sum(line.product_uom_qty for line in this_months_ln2 if line.product_id.is_ln2_product)
+            if total_ln2_qty > ln2_limit_qty:
+                raise ValidationError(f'LN2 quantity for this month exceeds the limit of {ln2_limit_qty}.')
+        return True
+
     def action_confirm(self):
         # First, call the super method to ensure the normal confirmation process occurs
 
@@ -59,6 +81,7 @@ class SaleOrder(models.Model):
             # Assuming the quantity and other attributes are predefined or calculated somehow:
             # quantity = 10 # Placeholder for actual calculation logic
             lines = order.order_line.filtered(lambda line: line.is_jss_line)
+            self.check_ln2_amount()
             if lines:
                 raise ValidationError("JSS line already exists for this order.")
             if order.partner_id.eligible_for_jss and jss_product_id and int(aisp_contributed_jss) > 0:
@@ -83,7 +106,7 @@ class SaleOrder(models.Model):
     def action_cancel(self):
         result = super().action_cancel()
         for order in self:
-            not_cancel_invs=order.invoice_ids.filtered(lambda inv: inv.state != 'cancel')
+            not_cancel_invs = order.invoice_ids.filtered(lambda inv: inv.state != 'cancel')
             if not_cancel_invs.ids:
                 raise ValidationError('Please cancel the invoices before order cancellation')
             order._compute_aisp_contribution_jss()

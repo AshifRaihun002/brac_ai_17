@@ -63,6 +63,10 @@ class JSSConfiguration(models.TransientModel):
                                     config_parameter='joint_saving_scheme.eligible_years')
     eligible_sales_quantity = fields.Integer(string='Quantity for JSS eligibility',
                                              config_parameter='joint_saving_scheme.eligible_sales_quantity')
+
+    ln2_limit_qty = fields.Integer(string='Free LN2 Quantity Limit',
+                                             config_parameter='joint_saving_scheme.ln2_limit_qty')
+
     jss_product_id = fields.Many2one(
         'product.product',
         domain=[('detailed_type', '=', 'service')],

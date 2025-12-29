@@ -25,6 +25,7 @@
 
                                 <group string="JSS Details">
                                     <field name="has_edit_permission" invisible="1"/>
+                                    <field name="will_jss_effect" readonly="not has_edit_permission"/>
                                     <field name="eligible_for_jss" readonly="not has_edit_permission"/>
                                     <field name="jss_start_date" readonly="not has_edit_permission"/>
                                     <field name="opening_jss_amount" readonly="not has_edit_permission"/>
