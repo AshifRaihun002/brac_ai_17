@@ -499,28 +499,31 @@ class AISP(models.Model):
             },
         }
 
+    @api.model
     def action_inactive_aisp(self):
-        for rec in self:
-            if rec.is_aisp:
-                sale_order_obj = self.env['sale.order'].sudo()
-                buffer_days = self.env['ir.config_parameter'].sudo().get_param(
-                    'aisp_profile.inactive_buffer_days')
-                if buffer_days:
-                    last_sale_order = sale_order_obj.search(
-                        [('partner_id', '=', rec.id), ('state', 'in', ('sale', 'done'))],
-                        # Replace 'partner_id' with the appropriate field
-                        order='date_order desc',
-                        limit=1
-                    )
-                    if not rec.is_inactive_mail_sent and last_sale_order and (
-                            fields.date.today() - last_sale_order.date_order.date()).days >= int(buffer_days) - 7:
-                        # rec.send_inactivation_email()
-                        rec.is_inactive_mail_sent = True
-                    if last_sale_order and (fields.date.today() - last_sale_order.date_order.date()).days >= int(
-                            buffer_days):
-                        rec.aisp_status = 'inactive'
-                        rec.date_of_discontinuation = fields.Date.today()
-                        break
+        partners=self.env['res.partner'].sudo().search([('is_aisp', '=', True),('aisp_status', '=', 'active')])
+        for rec in partners:
+            sale_order_obj = self.env['sale.order'].sudo()
+            buffer_days = self.env['ir.config_parameter'].sudo().get_param(
+                'aisp_profile.inactive_buffer_days')
+            if not buffer_days:
+                raise UserError("Inactive Buffer Days is not set.")
+
+            last_sale_order = sale_order_obj.search(
+                [('partner_id', '=', rec.id), ('state', 'in', ('sale', 'done'))],
+                # Replace 'partner_id' with the appropriate field
+                order='date_order desc',
+                limit=1
+            )
+                # if not rec.is_inactive_mail_sent and last_sale_order and (
+                #         fields.date.today() - last_sale_order.date_order.date()).days >= int(buffer_days) - 7:
+                #     # rec.send_inactivation_email()
+                #     rec.is_inactive_mail_sent = True
+            if last_sale_order and (fields.date.today() - last_sale_order.date_order.date()).days >= int(
+                    buffer_days):
+                rec.aisp_status = 'inactive'
+                rec.date_of_discontinuation = fields.Date.today()
+
 
     @api.depends('sale_order_ids', 'sale_order_ids.invoice_status', 'sale_order_ids.invoice_ids.payment_state')
     def _compute_sale_date(self):
@@ -550,7 +553,7 @@ class AISP(models.Model):
                 limit=1
             )
             record.last_sale_date = last_sale_order.date_order if last_sale_order else  datetime.date(2024, 12, 1)
-            record.action_inactive_aisp()
+            # record.action_inactive_aisp()
 
     yearly_sales = fields.Float(string='Yearly Sales')
     avg_monthly_sales = fields.Float(string='Average Monthly Sales')
