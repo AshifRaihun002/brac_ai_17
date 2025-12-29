@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="seq_cost_sheet" model="ir.sequence">
+            <field name="name">Costing</field>
+            <field name="code">costing.type</field>
+            <field name="prefix">COSTING-%(year)s-%(month)s-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

@@ -38,7 +38,7 @@ class NationalStockReportXlsx(models.AbstractModel):
         worksheet.merge_range(2, 0, 2, 6, "National Stock Report", report_format)
         worksheet.write(3, 0, f"From: {docs[0].start_date}", bold_format)
         worksheet.write(3, 6, f"To: {docs[0].end_date}", bold_format)
-        headers = ["SL No", "Roadmap", "Product", "Lot", "Supply Chain Stock", "Lab Stock", "Total Closing"]
+        headers = ["SL No", "Roadmap", "Breed", "Bull", "Supply Chain Stock", "Other Supply Chain Stock", "Total SC Stock", "Lab Stock", "Total Closing"]
 
         row = 5
         sl_no = 1
@@ -55,6 +55,8 @@ class NationalStockReportXlsx(models.AbstractModel):
             for roadmap_name, roadmap_data in bs_data.items():
                 for product_name, product_data in roadmap_data.items():
                     product_sc_total = 0
+                    product_other_sc_total = 0
+                    product_total_sc_total = 0
                     product_lab_total = 0
                     product_cls_total = 0
 
@@ -63,6 +65,8 @@ class NationalStockReportXlsx(models.AbstractModel):
                             continue
 
                         sc_stock = lot_vals.get('sc', 0)
+                        other_sc_stock = lot_vals.get('other_bs', 0)
+                        total_sc_stock = lot_vals.get('total_sc', 0)
                         lab_stock = lot_vals.get('lab', 0)
                         total_closing = lot_vals.get('total', 0)
 
@@ -71,20 +75,26 @@ class NationalStockReportXlsx(models.AbstractModel):
                         worksheet.write(row, 2, product_name, center_format)
                         worksheet.write(row, 3, lot_name, center_format)
                         worksheet.write(row, 4, sc_stock, number_format)
-                        worksheet.write(row, 5, lab_stock, number_format)
-                        worksheet.write(row, 6, total_closing, number_format)
+                        worksheet.write(row, 5, other_sc_stock, number_format)
+                        worksheet.write(row, 6, total_sc_stock, number_format)
+                        worksheet.write(row, 7, lab_stock, number_format)
+                        worksheet.write(row, 8, total_closing, number_format)
 
                         sl_no += 1
                         row += 1
 
                         product_sc_total += sc_stock
+                        product_other_sc_total += other_sc_stock
+                        product_total_sc_total += total_sc_stock
                         product_lab_total += lab_stock
                         product_cls_total += total_closing
 
                     worksheet.merge_range(row, 0, row, 3, f"Total {product_name}", total_row_format)
                     worksheet.write(row, 4, product_sc_total, final_row_number_format)
-                    worksheet.write(row, 5, product_lab_total, final_row_number_format)
-                    worksheet.write(row, 6, product_cls_total, final_row_number_format)
+                    worksheet.write(row, 5, product_other_sc_total, final_row_number_format)
+                    worksheet.write(row, 6, product_total_sc_total, final_row_number_format)
+                    worksheet.write(row, 7, product_lab_total, final_row_number_format)
+                    worksheet.write(row, 8, product_cls_total, final_row_number_format)
                     row += 1
 
             row += 2

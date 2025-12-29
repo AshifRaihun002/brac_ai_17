@@ -8,6 +8,7 @@ from datetime import timedelta
 class JSSInheritAISP(models.Model):
     _inherit = 'res.partner'
 
+    will_jss_effect = fields.Boolean(string='Will JSS Effect', default=False, tracking=True)
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', default=False, tracking=True)
     jss_start_date = fields.Date(string='JSS Start Date')
 
@@ -108,7 +109,7 @@ class JSSInheritAISP(models.Model):
             total_sales = orders.order_line.filtered(lambda l: l.product_id.is_eligible_jss).mapped('product_uom_qty')
             total_sales_amount = sum(total_sales)
 
-            if total_years >= int(eligible_years) and total_sales_amount >= int(eligible_sales_qty):
+            if total_years >= int(eligible_years) and total_sales_amount >= int(eligible_sales_qty) and rec.will_jss_effect:
                 if not rec.jss_start_date:
                     rec.jss_start_date = fields.Date.today()
                 rec.eligible_for_jss = True

@@ -71,6 +71,7 @@
             <form string="BRAC Purchase Terms And Condition" create="true" edit="true">
                 <sheet>
                     <group>
+                        <field name="active"/>
                         <field name="name"/>
                         <field name="company_id" widget="company"/>
                         <field name="assign_employee_ids" widget="many2many_tags"/>

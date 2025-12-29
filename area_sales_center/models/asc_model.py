@@ -108,6 +108,9 @@ class AreaSalesCenter(models.Model):
     # number_of_semen_container = fields.Integer(string='Number of Semen Containers')
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container')
     number_of_semen_capacity = fields.Integer(string='Number of Semen Container Capacity (Dozes)')
+    number_of_semen_dozes = fields.Integer(string='Number of Semen Dozes', compute='_compute_semen_dozes')
+    semen_capacity_percentage = fields.Float(string='Semen Capacity Percentage', compute='_compute_semen_dozes',
+                                             default=0.0)
 
     union_ids = fields.One2many('misl.union', 'asc_id', string='Union Names')
     # Other fields
@@ -125,6 +128,21 @@ class AreaSalesCenter(models.Model):
     # district_domain = fields.Binary(string='District Domain', compute='_compute_district_domain')
     # upazila_domain = fields.Binary(string='Upazila Domain', compute='_compute_upazila_domain')
     # union_domain = fields.Binary(string='Union Domain', compute='_compute_union_domain')
+
+    def _compute_semen_dozes(self):
+        semen_products = self.env['product.product'].sudo().search([('is_eligible_jss', '=', True)])
+        for record in self:
+            if semen_products:
+                quants = self.env['stock.quant'].search([
+                    ('product_id', 'in', semen_products.ids),
+                    ('location_id', '=', record.warehouse_id.lot_stock_id.id)
+                ])
+                record.number_of_semen_dozes = sum(quants.mapped('quantity'))
+                record.semen_capacity_percentage = (
+                                                               record.number_of_semen_dozes / record.number_of_semen_capacity) * 100 if record.number_of_semen_capacity else 0.0
+            else:
+                record.number_of_semen_dozes = 0
+                record.semen_capacity_percentage = 0.0
 
     # @api.onchange('roadmap_id')
     # def _onchange_roadmap_id(self):

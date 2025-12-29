@@ -342,8 +342,8 @@ class PurchaseOrderXlsx(models.AbstractModel):
             sheet.write(row, 17, record['state'], text_format)
 
         total_row = len(data['products']) + 2  # 2 header rows + data rows
-        total_subtotal = sum(record['subtotal'] for record in data['products'])
-        total_quantity = sum(record['product_qty'] for record in data['products'])
+        total_subtotal = sum(record['subtotal'] or 0 for record in data['products'])
+        total_quantity = sum(record['product_qty'] or 0 for record in data['products'])
 
         # Write totals
         sheet.write(total_row, 10, 'TOTAL', total_format)  # Label cell (e.g., under 'Product UOM')

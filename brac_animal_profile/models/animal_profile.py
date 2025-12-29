@@ -10,7 +10,7 @@ class AnimalProfile(models.Model):
     _description = 'Animal Profile'
     _rec_names_search = ['animal_name', 'name', 'bs_animal_id']
 
-    name = fields.Char(string="Animal ID", default='New', required=True, copy=False)
+    name = fields.Char(string="Animal ID", default='New', required=True, copy=False, tracking=True)
     animal_image = fields.Binary(string="Image", help="Upload a file, document, or picture")
     bs_animal_id = fields.Char(string='Bull Station ID', tracking=True, help='ID of the Animal at Bull Station')
     state = fields.Selection([('quarantine', 'Quarantine'),
@@ -302,6 +302,7 @@ class AnimalProfile(models.Model):
     book_value = fields.Float(string="Purchase Value", compute="_compute_book_value", store=False)
     asset_value = fields.Float(string="Asset Value", compute="_compute_asset_value")
     asset_count = fields.Integer(string="Asset Count", compute="_compute_asset_count")
+    active = fields.Boolean(default=True)
 
     def _compute_asset_value(self):
         for record in self:

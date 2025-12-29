@@ -29,6 +29,7 @@ class BracTermsCondition(models.Model):
         ],
         default='ltm', string="Term And Condition Type", required=True
     )
+    active = fields.Boolean(string="Active", default=True)
 
     @api.constrains('assign_user_id')
     def _check_many2many_field_items(self):
@@ -78,6 +79,7 @@ class PurchaseTermsTemplate(models.Model):
         help="This field is used to set Purchase Order Template",
         store=True
     )
+    active = fields.Boolean(string="Active", default=True)
 
     @api.constrains('assign_employee_ids')
     def _check_many2many_field_items(self):
