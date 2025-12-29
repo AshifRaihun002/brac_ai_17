@@ -19,6 +19,7 @@ class StageChangeWizardAISP(models.TransientModel):
         ('other', 'Other'),
         ('due_to_inactivity', 'Due to Inactivity'),
         ('due_to_discontinuation', 'Due to Discontinuation'),
+        ('death', 'Due to Death'),
         ('due_to_disagreement', 'Due to Disagreement'),
         ('due_to_termination', 'Due to Termination'),
     ])

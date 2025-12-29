@@ -14,6 +14,7 @@ class InheritASC(models.Model):
 
     aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
     number_of_AISP = fields.Integer(string='Number of Total AISP', compute='_calculated_aisp_covered')
+    number_of_active_AISP = fields.Integer(string='Number of Active AISP', compute='_calculated_aisp_covered')
     number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
     number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
 
@@ -21,6 +22,7 @@ class InheritASC(models.Model):
     def _calculated_aisp_covered(self):
         for rec in self:
             rec.number_of_AISP = len(rec.aisp_ids)
+            active_aisp=[aisp for aisp in rec.aisp_ids if aisp.aisp_status in ('active')]
             unions_list = rec.aisp_ids.union_id.ids
             expantion_union_list = [union_id for union_id in unions_list if
                                     union_id not in rec.union_ids.ids]
@@ -85,6 +87,12 @@ class AISP(models.Model):
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', store=True, string='Region', copy=False)
     union_id = fields.Many2one('misl.union', string='Union', copy=False, tracking=True)
     thana_id = fields.Many2one('misl.thana', string='Upazila', copy=False, tracking=True)
+
+    @api.constrains('union_id')
+    def _validate_union_asc(self):
+        for rec in self:
+            if rec.union_id.asc_id != rec.asc_id:
+                raise UserError(f'This Union in under {rec.union_id.asc_id.name}, Cannot assign to new ASC')
     target_value = fields.Integer(string='Target Value', copy=False)
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
     father_name = fields.Char(string=r"Father's/Husband's Name", copy=False, tracking=True)
