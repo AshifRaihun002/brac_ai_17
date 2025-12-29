@@ -314,7 +314,7 @@ class BullStationTransfer(models.Model):
                 'bull_transfer_id': self.id,
             })
 
-            picking_out.sudo().with_context(force_period_date=self.date).button_validate()
+            # picking_out.sudo().with_context(force_period_date=self.date).button_validate()
 
             move_lines_in = []
             for line in self.line_ids:
@@ -339,7 +339,7 @@ class BullStationTransfer(models.Model):
                 'bull_transfer_id': self.id,
             })
 
-            picking_in.sudo().with_context(force_period_date=self.date).button_validate()
+            # picking_in.sudo().with_context(force_period_date=self.date).button_validate()
 
             self.message_post(
                 body=_("Two internal transfers (%s, %s) have been created for the transfer: %s → Adjustment → %s.") % (
@@ -446,6 +446,13 @@ class BullStationTransfer(models.Model):
         # Create the Bull Station Transfer record
         return super(BullStationTransfer, self).create(vals)
 
+    def unlink(self):
+        for record in self:
+            if record.state != 'draft':
+                raise UserError(_("You can only delete a Bull Station Transfer in draft state!"))
+
+        return super(BullStationTransfer, self).unlink()
+
 
 class BullStationTransferProductLine(models.Model):
     _name = 'brac.bullstation.transfer.product.line'
@@ -512,7 +519,7 @@ class BullStationTransferProductLine(models.Model):
             for move in line.move_ids:
                 if move.state == 'done':  # Ensure the move is completed
                     received_qty += sum(move_line.quantity for move_line in move.move_line_ids)
-            line.received_qty = received_qty
+            line.received_qty = (received_qty / 2) if line.transfer_id.inter_cost_center else received_qty
 
     @api.depends('product_qty', 'received_qty')
     def _compute_transfer_status(self):

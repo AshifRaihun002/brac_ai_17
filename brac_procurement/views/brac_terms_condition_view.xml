@@ -8,6 +8,7 @@
             <form string="BRAC Terms And Condition" create="true" edit="true">
                 <sheet>
                     <group>
+                        <field name="active"/>
                         <field name="name"/>
                         <field name="company_id"/>
                         <field name="terms_type" widget="radio"/>

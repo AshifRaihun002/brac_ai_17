@@ -2,3 +2,12 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 brac_costing.access_bom_landed_cost_lines,access_bom_landed_cost_lines,brac_costing.model_bom_landed_cost_lines,base.group_user,1,1,1,1
 brac_costing.access_landed_cost_difference,access_landed_cost_difference,brac_costing.model_landed_cost_difference,base.group_user,1,1,1,1
 brac_costing.access_diff_landed_cost_lines,access_diff_landed_cost_lines,brac_costing.model_diff_landed_cost_lines,base.group_user,1,1,1,1
+
+brac_costing.access_cost_type,access_cost_type,brac_costing.model_cost_type,base.group_user,1,1,1,1
+brac_costing.access_costing_sheet,access_costing_sheet,brac_costing.model_costing_sheet,base.group_user,1,1,1,1
+brac_costing.access_costing_sheet_line,access_costing_sheet_line,brac_costing.model_costing_sheet_line,base.group_user,1,1,1,1
+brac_costing.access_costing_sheet_inventory_line,access_costing_sheet_inventory_line,brac_costing.model_costing_sheet_inventory_line,base.group_user,1,1,1,1
+brac_costing.access_cost_type_line,access_cost_type_line,brac_costing.model_cost_type_line,base.group_user,1,1,1,1
+brac_costing.access_costing_product_wizard,access_costing_product_wizard,brac_costing.model_costing_product_wizard,base.group_user,1,1,1,1
+brac_costing.access_costing_product_wizard_line,access_costing_product_wizard_line,brac_costing.model_costing_product_wizard_line,base.group_user,1,1,1,1
+

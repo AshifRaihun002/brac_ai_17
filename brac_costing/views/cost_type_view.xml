@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="cost_type_view_tree" model="ir.ui.view">
+        <field name="name">cost.type.tree</field>
+        <field name="model">cost.type</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="cost_type_view_form" model="ir.ui.view">
+        <field name="name">cost.type.form</field>
+        <field name="model">cost.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code" readonly="1" force_save="1"/>
+                    </group>
+
+                    <notebook>
+                        <page name="product_mapping" string="Product Mapping">
+                            <field name="cost_type_line_ids">
+                                <tree editable="bottom">
+                                    <field name="product_id" options="{'no_create_edit': True, 'no_create':True}"
+                                           domain="[('type', '=', 'product')]"/>
+                                    <field name="cost_product_ids" options="{'no_create_edit': True, 'no_create':True}"
+                                           domain="[('type', '=', 'product')]" widget="many2many_tags"/>
+                                    <field name="account_ids" options="{'no_create_edit': True, 'no_create':True}" widget="many2many_tags"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cost_type" model="ir.actions.act_window">
+        <field name="type">ir.actions.act_window</field>
+        <field name="name">Cost Types</field>
+        <field name="res_model">cost.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="root_costing_menu"
+              name="Costing"
+              sequence="30"
+              web_icon="brac_costing,static/description/budget.png"/>
+
+    <menuitem id="menu_cost_config"
+              name="Configuration"
+              parent="brac_costing.root_costing_menu"
+              sequence="50"/>
+
+    <menuitem id="menu_cost_type"
+              name="Cost Types"
+              parent="brac_costing.menu_cost_config"
+              action="action_cost_type"
+              sequence="10"/>
+</odoo>
