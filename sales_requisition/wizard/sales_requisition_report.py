@@ -114,13 +114,12 @@ class SalesRequisitionReportWizard(models.TransientModel):
             domain.append(('asc_id.region_id', 'in', self.region_ids.ids))
         if self.asc_ids:
             domain.append(('asc_id', 'in', self.asc_ids.ids))
-        # if self.district_ids:
-        #     domain.append(('asc_id', 'in', self.district_ids.ids))
         if self.requisition_type:
             domain.append(('type', '=', self.requisition_type))
         if self.product_category_ids:
             domain.append(('requisition_line_ids.product_id.categ_id', 'in', self.product_category_ids.ids))
-        if self.report_type == 'semen_requisition':
+        # if self.report_type == 'semen_requisition':
+        if self.requisition_type == 'semen_requisition':
             if self.product_template_ids:
                 domain.append(('requisition_line_ids.product_id', 'in', self.product_template_ids.ids))
         else:
@@ -163,87 +162,122 @@ class SalesRequisitionReportWizard(models.TransientModel):
                     'sales_day': sales_day
                 }
 
+            # for line in requisition.requisition_line_ids:
+            #     # Filter products based on selected categories or specific products
+            #     if (not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
+            #             (not self.product_ids or line.product_id in self.product_ids):
+            #         if self.requisition_type == 'semen_requisition':
+            #             product_name = line.product_id.name
+            #         else:
+            #             product_name = line.product_variant_id.name
+            #         product_qty = line.product_qty
+            #         product_received_qty = line.received_qty
+            #         product_distributed_qty = line.distribution_qty
+            #         requisition_date = requisition.requisition_date
+
             for line in requisition.requisition_line_ids:
                 # Filter products based on selected categories or specific products
-                if (not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
-                        (not self.product_ids or line.product_id in self.product_ids):
-                    if self.requisition_type == 'semen_requisition':
-                        product_name = line.product_id.name
-                    else:
-                        product_name = line.product_variant_id.name
-                    product_qty = line.product_qty
-                    product_received_qty = line.received_qty
-                    product_distributed_qty = line.distribution_qty
-                    requisition_date = requisition.requisition_date
+                # if (not self.product_category_ids or line.product_id.categ_id in self.product_category_ids) and \
+                #         (not self.product_ids or line.product_id in self.product_ids):
+                product_name = False
+                if self.requisition_type == 'semen_requisition':
+                    if line.product_id:
+                        if line.product_id.id not in self.product_template_ids.ids:
+                            continue
+                        if not self.product_template_ids or line.product_id.id in self.product_template_ids.ids:
+                            product_name = line.product_id.name
+                else:
+                    if line.product_variant_id:
+                        if line.product_variant_id.id not in self.product_ids.ids:
+                            continue
 
-                    for month_name, (start, end) in months_in_range.items():
-                        if start <= requisition_date <= end:
-                            # Initialize monthly and weekly sales with 0 for all weeks and months
-                            if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name][product_name]:
-                                monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'] = [0, 0, 0,
-                                                                                                               0]
-                            # For both weekly and monthly reports, accumulate monthly totals
-                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
-                                0] += product_qty
-                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
-                                2] += product_received_qty
-                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
-                                3] += product_distributed_qty
-                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
-                                1] += line.product_id.with_context(
-                                from_date=start, to_date=end, warehouse=warehouse.id
-                            ).qty_available
-                            # aggregated_data[zone][region][asc_name][month_name] += product_qty
-                            # For weekly report, segment the month into weeks based on sales_day
-                        if self.report_type == 'weekly':
-                            weeks = self._segment_weeks_by_sales_day(start, end, sales_day)
-                            for week_num, (week_start, week_end) in weeks.items():
-                                week_key = f'week{week_num}'
-                                if week_key not in aggregated_data[zone][region][asc_name][product_name][month_name]:
-                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key] = [0, 0,
-                                                                                                                   0, 0]
-                                if week_start <= requisition_date <= week_end:
-                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
-                                        0] += product_qty
-                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
-                                        2] += product_received_qty
-                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
-                                        3] += product_distributed_qty
-                                    aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
-                                        1] += line.product_id.with_context(
-                                        from_date=start, to_date=end, warehouse=warehouse.id
-                                    ).qty_available
-                            if len(weeks) == 4:
-                                aggregated_data[zone][region][asc_name][product_name][month_name]['week5'] = [0, 0,
-                                                                                                              0, 0]
+                        if not self.product_ids or line.product_variant_id.id in self.product_ids.ids:
+                            product_name = line.product_variant_id.name
+                product_qty = line.product_qty
+                product_received_qty = line.received_qty
+                product_distributed_qty = line.distribution_qty
+                requisition_date = requisition.requisition_date
 
-                    # # Aggregate product quantity for each AISP
-                    # aggregated_data[zone][region][asc_name][product_name] += product_qty
-                    # asc_totals[asc_name] += product_qty
-                    # region_totals[region] += product_qty
-                    # zone_totals[zone] += product_qty
-                    #
-                    # # Compute opening stock for each product in the ASC's warehouse
-                    # opening_stock = line.product_id.with_context(
-                    #     from_date=self.from_date, to_date=self.to_date, warehouse=warehouse.id
-                    # ).qty_available
-                    #
-                    # # Add the opening stock to the final report data
-                    # row = {
-                    #     'serial_no': serial_no,
-                    #     'zone': zone,
-                    #     'region': region,
-                    #     'asc_name': asc_name,
-                    #     'aisp_id': asc_details[asc_name]['aisp_id'],
-                    #     'product_name': product_name,
-                    #     'product_quantity': product_qty,
-                    #     'opening_stock': opening_stock,  # Add opening stock for the product in the ASC's warehouse
-                    #     'asc_product_quantity': asc_totals[asc_name],  # Total for ASC
-                    #     'region_product_quantity': region_totals[region],  # Total for Region
-                    #     'zone_product_quantity': zone_totals[zone],  # Total for Zone
-                    # }
-                    # final_report_data.append(row)
-                    # serial_no += 1
+                for month_name, (start, end) in months_in_range.items():
+                    if start <= requisition_date <= end:
+                        # Initialize monthly and weekly sales with 0 for all weeks and months
+                        if f'{month_name}_sales' not in monthly_totals[zone][region][asc_name][product_name]:
+                            monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'] = [0, 0, 0,
+                                                                                                           0]
+                        # For both weekly and monthly reports, accumulate monthly totals
+                        monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
+                            0] += product_qty
+                        monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
+                            2] += product_received_qty
+                        monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
+                            3] += product_distributed_qty
+                        # monthly_totals[zone][region][asc_name][product_name][f'{month_name}_sales'][
+                        #     1] += line.product_id.with_context(
+                        #     from_date=start, to_date=end, warehouse=warehouse.id
+                        # ).qty_available
+
+                        if asc_details[asc_name]['warehouse']:
+                            if self.requisition_type == 'semen_requisition':
+                                stock = line.product_id.with_context(
+                                    warehouse=asc_details[asc_name]['warehouse']
+                                ).qty_available
+                            else:
+                                stock = line.product_variant_id.with_context(
+                                    warehouse=asc_details[asc_name]['warehouse']
+                                ).qty_available
+                            monthly_totals[zone][region][asc_name][product_name][month_name][1] += stock
+
+                        # aggregated_data[zone][region][asc_name][month_name] += product_qty
+                        # For weekly report, segment the month into weeks based on sales_day
+                    if self.report_type == 'weekly':
+                        weeks = self._segment_weeks_by_sales_day(start, end, sales_day)
+                        for week_num, (week_start, week_end) in weeks.items():
+                            week_key = f'week{week_num}'
+                            if week_key not in aggregated_data[zone][region][asc_name][product_name][month_name]:
+                                aggregated_data[zone][region][asc_name][product_name][month_name][week_key] = [0, 0,
+                                                                                                               0, 0]
+                            if week_start <= requisition_date <= week_end:
+                                aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                    0] += product_qty
+                                aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                    2] += product_received_qty
+                                aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                    3] += product_distributed_qty
+                                aggregated_data[zone][region][asc_name][product_name][month_name][week_key][
+                                    1] += line.product_id.with_context(
+                                    from_date=start, to_date=end, warehouse=warehouse.id
+                                ).qty_available
+                        if len(weeks) == 4:
+                            aggregated_data[zone][region][asc_name][product_name][month_name]['week5'] = [0, 0,
+                                                                                                          0, 0]
+
+                # # Aggregate product quantity for each AISP
+                # aggregated_data[zone][region][asc_name][product_name] += product_qty
+                # asc_totals[asc_name] += product_qty
+                # region_totals[region] += product_qty
+                # zone_totals[zone] += product_qty
+                #
+                # # Compute opening stock for each product in the ASC's warehouse
+                # opening_stock = line.product_id.with_context(
+                #     from_date=self.from_date, to_date=self.to_date, warehouse=warehouse.id
+                # ).qty_available
+                #
+                # # Add the opening stock to the final report data
+                # row = {
+                #     'serial_no': serial_no,
+                #     'zone': zone,
+                #     'region': region,
+                #     'asc_name': asc_name,
+                #     'aisp_id': asc_details[asc_name]['aisp_id'],
+                #     'product_name': product_name,
+                #     'product_quantity': product_qty,
+                #     'opening_stock': opening_stock,  # Add opening stock for the product in the ASC's warehouse
+                #     'asc_product_quantity': asc_totals[asc_name],  # Total for ASC
+                #     'region_product_quantity': region_totals[region],  # Total for Region
+                #     'zone_product_quantity': zone_totals[zone],  # Total for Zone
+                # }
+                # final_report_data.append(row)
+                # serial_no += 1
         final_report_data = []
         serial_no = 1
         months_dict = {}
@@ -353,47 +387,44 @@ class SalesRequisitionReportWizard(models.TransientModel):
         return weeks
 
     def preview_pdf_report(self, report_type: str = "qweb-html"):
-        if self.report_type == 'monthly':
-            # if self.report_type == 'monthly' and self.requisition_type:
-            report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
-            report.sudo().write({"report_type": report_type})
-            return report.report_action(self)
-
-        elif self.report_type == 'weekly':
-            # elif self.report_type == 'weekly' and self.requisition_type:
-            report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
-            report.sudo().write({"report_type": report_type})
-            return report.report_action(self)
+        try:
+            if self.report_type == 'monthly':
+                report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
+                report.sudo().write({"report_type": report_type})
+                return report.report_action(self)
+            elif self.report_type == 'weekly':
+                report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
+                report.sudo().write({"report_type": report_type})
+                return report.report_action(self)
+        except Exception as e:
+            raise UserError(f"Error generating report: {str(e)}")
 
     def print_pdf_report(self):
-        if self.report_type == 'monthly':
-            # if self.report_type == 'monthly' and self.requisition_type:
-            report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
-            report.sudo().write({"report_type": "qweb-pdf"})
-            data = self.action_fetch_data()
-            # return report.report_action(self, data=data)
-            return report.report_action(self)
+        try:
+            if self.report_type == 'monthly':
+                report = self.env.ref("sales_requisition.action_sales_requisition_monthly_wizard_report")
+                report.sudo().write({"report_type": "qweb-pdf"})
+                return report.report_action(self)
+            elif self.report_type == 'weekly':
+                report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
+                report.sudo().write({"report_type": "qweb-pdf"})
+                return report.report_action(self)
+        except Exception as e:
+            raise UserError(f"Error generating PDF report: {str(e)}")
 
-        elif self.report_type == 'weekly':
-            # elif self.report_type == 'weekly' and self.requisition_type:
-            report = self.env.ref("sales_requisition.action_sales_requisition_weekly_wizard_report")
-            report.sudo().write({"report_type": "qweb-pdf"})
-            data = self.action_fetch_data()
-            # return report.report_action(self, data=data)
-            return report.report_action(self)
-
-    # SR:xlxs-report(monthly)
     def download_sr_excel_report(self):
-        if self.report_type == 'monthly':
-            report = self.env.ref("sales_requisition.brac_sales_requisition_monthly_excel_action")
-            data = self.action_fetch_data()
-            action = report.report_action(self, data)
-            action.update({'close_on_report_download': True})
-            return action
-
-        elif self.report_type == 'weekly':
-            report = self.env.ref("sales_requisition.brac_sales_requisition_weekly_excel_action")
-            data = self.action_fetch_data()
-            action = report.report_action(self, data)
-            action.update({'close_on_report_download': True})
-            return action
+        try:
+            if self.report_type == 'monthly':
+                report = self.env.ref("sales_requisition.brac_sales_requisition_monthly_excel_action")
+                data = self.action_fetch_data()
+                action = report.report_action(self, data)
+                action.update({'close_on_report_download': True})
+                return action
+            elif self.report_type == 'weekly':
+                report = self.env.ref("sales_requisition.brac_sales_requisition_weekly_excel_action")
+                data = self.action_fetch_data()
+                action = report.report_action(self, data)
+                action.update({'close_on_report_download': True})
+                return action
+        except Exception as e:
+            raise UserError(f"Error generating Excel report: {str(e)}")
