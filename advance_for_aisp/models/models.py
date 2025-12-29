@@ -33,8 +33,13 @@ class AdvanceManagement(models.Model):
     aisp_id = fields.Many2one('res.partner', string="AISP", required=True, ondelete='restrict', tracking=True,
                               domain=[('is_aisp', '=', True)])
     aisp_brac_id = fields.Char(string="AISP ID", related='aisp_id.aisp_id', store=True)
-    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", related='aisp_id.asc_id',
+    asc_id = fields.Many2one('misl.area.sales.center', string="Area Sales Center(ASC)", compute='_compute_asc_id',
                              store=True)
+    @api.depends('aisp_id')
+    def _compute_asc_id(self):
+        for rec in self:
+            rec.asc_id = rec.aisp_id.asc_id
+
     zone = fields.Many2one('misl.zone', string="Zone", related='asc_id.zone_id', store=True)
     region = fields.Many2one('misl.region', string="Region", related='asc_id.region_id', store=True)
     date_of_advance = fields.Date(string="Date of Advance", default=fields.Date.today(), required=True)

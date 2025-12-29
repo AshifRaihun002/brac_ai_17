@@ -1,18 +1,20 @@
 import datetime
-
+import requests
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
 from markupsafe import Markup
 from odoo.http import request
 from urllib import parse
 from odoo.osv import expression
+import logging
 
-
+_logger = logging.getLogger(__name__)
 class InheritASC(models.Model):
     _inherit = 'misl.area.sales.center'
 
     aisp_ids = fields.One2many('res.partner', 'asc_id', string='Artificial Insemination Service Providers', store=True)
     number_of_AISP = fields.Integer(string='Number of Total AISP', compute='_calculated_aisp_covered')
+    number_of_active_AISP = fields.Integer(string='Number of Active AISP', compute='_calculated_aisp_covered')
     number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
     number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
 
@@ -20,6 +22,7 @@ class InheritASC(models.Model):
     def _calculated_aisp_covered(self):
         for rec in self:
             rec.number_of_AISP = len(rec.aisp_ids)
+            active_aisp=[aisp for aisp in rec.aisp_ids if aisp.aisp_status in ('active')]
             unions_list = rec.aisp_ids.union_id.ids
             expantion_union_list = [union_id for union_id in unions_list if
                                     union_id not in rec.union_ids.ids]
@@ -84,6 +87,12 @@ class AISP(models.Model):
     region_id = fields.Many2one('misl.region', related='asc_id.region_id', store=True, string='Region', copy=False)
     union_id = fields.Many2one('misl.union', string='Union', copy=False, tracking=True)
     thana_id = fields.Many2one('misl.thana', string='Upazila', copy=False, tracking=True)
+
+    @api.constrains('union_id')
+    def _validate_union_asc(self):
+        for rec in self:
+            if rec.union_id.asc_id != rec.asc_id:
+                raise UserError(f'This Union in under {rec.union_id.asc_id.name}, Cannot assign to new ASC')
     target_value = fields.Integer(string='Target Value', copy=False)
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
     father_name = fields.Char(string=r"Father's/Husband's Name", copy=False, tracking=True)
@@ -384,6 +393,23 @@ class AISP(models.Model):
                 rec.is_aisp = False
             if rec.is_aisp:
                 rec.is_customer = False
+    def create_user_on_web_server(self):
+        """
+        Calls the external API to create a user on the web server.
+        """
+        base_url = 'http://180.94.20.141:8000/api/auth/create-user'
+        headers = {'accept': 'application/json', 'Content-Type': 'application/json'}
+        for rec in self:
+            data = {
+                "aisp_id": rec.aisp_id,
+                "mobile_number": rec.mobile,
+                "full_name": rec.name,
+            }
+            response = requests.post(base_url, json=data, headers=headers)
+            if response.status_code != 201:
+                raise UserError(f"Failed to create user on web server. Error: {response.text}")
+            else:
+                _logger.info(f"User created successfully on web server. Response: {response.text}")
 
     def action_approve_stage(self):
         self.ensure_one()
@@ -412,6 +438,7 @@ class AISP(models.Model):
                     'approval_status': 'approved',
                     'aisp_status': 'training'
                 })
+                self.create_user_on_web_server()
 
     def action_send_back(self):
         if self.is_aisp:

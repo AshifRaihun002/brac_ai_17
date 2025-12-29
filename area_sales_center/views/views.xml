@@ -46,6 +46,7 @@
                             <field name="ln2_capacity"/>
                             <field name="number_of_semen_container"/>
                             <field name="number_of_semen_capacity"/>
+                            <field name="semen_capacity_percentage" readonly="1"/>
                             <field name="creation_date" readonly="1"/>
                         </group>
                     </group>
