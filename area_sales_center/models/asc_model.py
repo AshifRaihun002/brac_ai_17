@@ -109,7 +109,7 @@ class AreaSalesCenter(models.Model):
     number_of_semen_container = fields.Integer(string='Number of Semen Containers', compute='_compute_semen_container')
     number_of_semen_capacity = fields.Integer(string='Number of Semen Container Capacity (Dozes)')
     number_of_semen_dozes = fields.Integer(string='Number of Semen Dozes', compute='_compute_semen_dozes')
-    semen_capacity_percentage = fields.Float(string='Semen Capacity Percentage', compute='_compute_semen_dozes',
+    semen_capacity_percentage = fields.Float(string='Semen Capacity Percentage %', compute='_compute_semen_dozes',
                                              default=0.0)
 
     union_ids = fields.One2many('misl.union', 'asc_id', string='Union Names')

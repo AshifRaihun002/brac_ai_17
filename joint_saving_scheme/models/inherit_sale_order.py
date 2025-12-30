@@ -61,7 +61,13 @@ class SaleOrder(models.Model):
                                                   ('date_order', '<=', month_end_day)])
             total_ln2_qty = sum(line.product_uom_qty for line in this_months_ln2 if line.product_id.is_ln2_product)
             if total_ln2_qty > ln2_limit_qty:
-                raise ValidationError(f'LN2 quantity for this month exceeds the limit of {ln2_limit_qty}.')
+                warning = {'warning': {
+                        'title': 'Ln2 Quantity Exceed Warning',
+                        'message': f"LN2 quantity for this month exceeds the limit of {ln2_limit_qty}.",
+                        'type': 'warning'
+                    }}
+                return warning
+                # raise ValidationError(f'LN2 quantity for this month exceeds the limit of {ln2_limit_qty}.')
         return True
 
     def action_confirm(self):
