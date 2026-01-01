@@ -17,7 +17,7 @@ class SaleOrder(models.Model):
     amount_of_semen_sales = fields.Integer(string='Amount of Semen Sales',
                                            store=True, readonly=True)
     is_aisp = fields.Boolean(string='Is AISP', related='partner_id.is_aisp')
-
+    will_bypass_ln2_check = fields.Boolean(string='Will Bypass LN2 Check', default=False, copy=False)
     def _compute_aisp_contribution_jss(self):
         for order in self:
             eligible_products_count = sum(
@@ -42,7 +42,7 @@ class SaleOrder(models.Model):
                 order.aisp_contribution_jss = 0
                 order.brac_contribution_jss = 0
 
-    def last_day_of_month(year, month):
+    def last_day_of_month(self, year, month):
         # Next month's 1st day, then subtract 1 day
         next_month = month + 1 if month < 12 else 1
         next_year = year if month < 12 else year + 1
@@ -87,7 +87,8 @@ class SaleOrder(models.Model):
             # Assuming the quantity and other attributes are predefined or calculated somehow:
             # quantity = 10 # Placeholder for actual calculation logic
             lines = order.order_line.filtered(lambda line: line.is_jss_line)
-            self.check_ln2_amount()
+            if not order.will_bypass_ln2_check:
+                self.check_ln2_amount()
             if lines:
                 raise ValidationError("JSS line already exists for this order.")
             if order.partner_id.eligible_for_jss and jss_product_id and int(aisp_contributed_jss) > 0:
