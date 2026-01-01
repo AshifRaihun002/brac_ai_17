@@ -93,6 +93,9 @@
                         <div class="col-5 text-center" style="display:flex; align-items:center;">
                             <h4>BRAC AI ENTERPRISE</h4>
                             <P>Purchase Register Report</P>
+                            <h6 t-if="filter_data.get('report_type_display')" style="color: #228B22; font-weight: bold;">
+                            <t t-esc="filter_data.get('report_type_display')"/>
+                        </h6>
                         </div>
                         <div class="col-4 text-right">
                         </div>

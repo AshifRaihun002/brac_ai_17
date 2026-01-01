@@ -160,6 +160,19 @@ class PurchaseOrderReportWizard(models.TransientModel):
         :param dict query_row_data: dictionary holding query row dict data
         :param list report_data: List keep/append in columns value for report
         """
+        procurement_method_mapping = {
+            'quotation_method': 'Quotation Method',
+            'framework_purchase': 'Framework Purchase',
+            'direct_purchase': 'Direct Purchase',
+            'ltm': 'LTM',
+            'dp-ss': 'DP-SS',
+            'otm': 'OTM',
+        }
+
+        name_of_method = procurement_method_mapping.get(
+            query_row_data.get('name_of_method', ''),
+            query_row_data.get('name_of_method', '')
+        )
         report_data.append(
             {
                 'project_name': query_row_data['project_name'],
@@ -167,7 +180,7 @@ class PurchaseOrderReportWizard(models.TransientModel):
                 'req_date': query_row_data['req_date'],
                 'po_issue_date': query_row_data['po_issue_date'],
                 'po_name': query_row_data['po_name'],
-                'name_of_method': query_row_data['name_of_method'],
+                'name_of_method': name_of_method,
                 'purchase_type': query_row_data['purchase_type'],
                 'lot_number': query_row_data['lot_number'],
                 'vendor_name': query_row_data['vendor_name'],
@@ -193,7 +206,23 @@ class PurchaseOrderReportWizard(models.TransientModel):
         filter_info = {
             'start_date': self.start_date if self.start_date else '',
             'end_date': self.end_date if self.end_date else '',
+            'report_type': self.report_type or '',
         }
+        if self.report_type == 'supply_wise':
+            filter_info['report_type_display'] = 'Supply Wise Report'
+        elif self.report_type == 'item_wise':
+            filter_info['report_type_display'] = 'Item Wise Report'
+        elif self.report_type == 'pm_wise':
+            filter_info['report_type_display'] = 'Procurement Method Wise Report'
+        elif self.report_type == 'requisition_wise':
+            filter_info['report_type_display'] = 'Requisition Wise Report'
+        elif self.report_type == 'category_wise':
+            filter_info['report_type_display'] = 'Category Wise Report'
+        elif self.report_type == 'po':
+            filter_info['report_type_display'] = 'Purchase Order Report'
+        else:
+            filter_info['report_type_display'] = 'Purchase Register Report'
+
         if self.vendor_ids:
             vendor_name = [vendor_id.name for vendor_id in self.vendor_ids] if self.vendor_ids else 'All'
             filter_info.update({'vendor_name': vendor_name})
@@ -296,6 +325,14 @@ class PurchaseOrderXlsx(models.AbstractModel):
             'valign': 'vcenter', 'align': 'center', 'bold': True, 'bg_color': '#FFFF99', 'border': 1
         })
         header_format_title = workbook.add_format({'align': 'center', 'bold': True, 'bg_color': '#228B22', 'border': 1})
+        header_format_subtitle = workbook.add_format({
+            'align': 'center', 'bold': True, 'bg_color': '#90EE90', 'border': 1,
+            'font_size': 12
+        })
+        header_format_date_range = workbook.add_format({
+            'align': 'center', 'bold': True, 'bg_color': '#E6F3FF', 'border': 1,
+            'font_size': 11
+        })
         total_format = workbook.add_format({'bold': True, 'border': 1, 'bg_color': '#D9EAD3'})
         text_format = workbook.add_format({
             'border': 1, 'valign': 'vcenter', 'indent': 1
@@ -305,50 +342,85 @@ class PurchaseOrderXlsx(models.AbstractModel):
         # Write headers
         headers = [
             'Project Name', 'Requisition ID', 'Requisition Name', 'Requisition Date', 'PO Name',
-            'Procurement Method', 'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name', 'Product UOM',
+            'Procurement Method', 'Purchase Type', 'Lot Number', 'PO Issue Date', 'Vendor Name', 'Product Name', 'Product UOM',
             'Product Quantity', 'Unit Price', 'Subtotal', 'Delivery Date', 'Company Person Name',
             'Category Name', 'State'
         ]
 
         sheet.merge_range(0, 0, 0, 26, 'BRAC AI Enterise Purchase Regester Report', header_format_title)
 
+        if docs.report_type == 'supply_wise':
+            subtitle = 'Supply Wise Report'
+        elif docs.report_type == 'item_wise':
+            subtitle = 'Item Wise Report'
+        elif docs.report_type == 'pm_wise':
+            subtitle = 'Procurement Method Wise Report'
+        elif docs.report_type == 'requisition_wise':
+            subtitle = 'Requisition Wise Report'
+        elif docs.report_type == 'category_wise':
+            subtitle = 'Category Wise Report'
+        elif docs.report_type == 'po':
+            subtitle = 'Purchase Order Report'
+        else:
+            subtitle = 'Purchase Register Report'
+
+            # Write subtitle
+        sheet.merge_range(1, 0, 1, 26, subtitle, header_format_subtitle)
+        start_date_str = docs.start_date.strftime('%d-%b-%Y') if docs.start_date else ''
+        end_date_str = docs.end_date.strftime('%d-%b-%Y') if docs.end_date else ''
+        date_range_text = f'Date Range: {start_date_str} to {end_date_str}'
+        sheet.merge_range(2, 0, 2, 18, date_range_text, header_format_date_range)
+
         # Set column widths for better spacing
         for index, header in enumerate(headers):
             sheet.set_column(index, index, len(header) + 5)
 
         for col, header in enumerate(headers):
-            sheet.write(1, col, header, header_format)
+            sheet.write(3, col, header, header_format)
+
+        procurement_method_mapping = {
+            'quotation_method': 'Quotation Method',
+            'framework_purchase': 'Framework Purchase',
+            'direct_purchase': 'Direct Purchase',
+            'ltm': 'LTM',
+            'dp-ss': 'DP-SS',
+            'otm': 'OTM',
+        }
 
         # Write data rows
-        for row, record in enumerate(data['products'], start=2):
+        for row, record in enumerate(data['products'], start=4):
+            procurement_method = procurement_method_mapping.get(
+                record['name_of_method'],
+                record['name_of_method']  # Fallback to original value if not in mapping
+            )
             sheet.write(row, 0, record['project_name'], text_format)
             sheet.write(row, 1, record['req_id'], text_format)
             sheet.write(row, 2, record['req_name'], text_format)
             sheet.write(row, 3, str(record['req_date']), text_format)
             sheet.write(row, 4, record['po_name'], text_format)
-            sheet.write(row, 5, record['name_of_method'], text_format)
-            sheet.write(row, 5, record['purchase_type'], text_format)
-            sheet.write(row, 6, record['lot_number'], text_format)
-            sheet.write(row, 7, str(record['po_issue_date']), text_format)
-            sheet.write(row, 8, record['vendor_name'], text_format)
-            sheet.write(row, 9, record['product_name'], text_format)
-            sheet.write(row, 10, record['product_uom'], text_format)
-            sheet.write(row, 11, record['product_qty'], number_format)
-            sheet.write(row, 12, record['unit_price'], number_format)
-            sheet.write(row, 13, record['subtotal'], number_format)
-            sheet.write(row, 14, str(record['delivery_date']), text_format)
-            sheet.write(row, 15, record['company_person_name'], text_format)
-            sheet.write(row, 16, record['category_name'], text_format)
-            sheet.write(row, 17, record['state'], text_format)
+            sheet.write(row, 5,  procurement_method, text_format)
+            sheet.write(row, 6, record['purchase_type'], text_format)
+            sheet.write(row, 7, record['lot_number'], text_format)
+            sheet.write(row, 8, str(record['po_issue_date']), text_format)
+            sheet.write(row, 9, record['vendor_name'], text_format)
+            sheet.write(row, 10, record['product_name'], text_format)
+            sheet.write(row, 11, record['product_uom'], text_format)
+            sheet.write(row, 12, record['product_qty'], number_format)
+            sheet.write(row, 13, record['unit_price'], number_format)
+            sheet.write(row, 14, record['subtotal'], number_format)
+            sheet.write(row, 15, str(record['delivery_date']), text_format)
+            sheet.write(row, 16, record['company_person_name'], text_format)
+            sheet.write(row, 17, record['category_name'], text_format)
+            sheet.write(row, 18, record['state'], text_format)
 
-        total_row = len(data['products']) + 2  # 2 header rows + data rows
+        total_row = len(data['products']) + 3  # 2 header rows + data rows
         total_subtotal = sum(record['subtotal'] or 0 for record in data['products'])
         total_quantity = sum(record['product_qty'] or 0 for record in data['products'])
 
         # Write totals
-        sheet.write(total_row, 10, 'TOTAL', total_format)  # Label cell (e.g., under 'Product UOM')
-        sheet.write(total_row, 11, total_quantity, total_format)  # PO Quantity total
-        sheet.write(total_row, 13, total_subtotal, total_format)  # Subtotal t
+        sheet.write(total_row, 11, 'TOTAL', total_format)  # Label cell (e.g., under 'Product UOM')
+        sheet.write(total_row, 12, total_quantity, total_format)  # PO Quantity total
+        sheet.write(total_row, 14, total_subtotal, total_format)  # Subtotal t
 
         # Close the workbook and prepare the binary data
         workbook.close()
