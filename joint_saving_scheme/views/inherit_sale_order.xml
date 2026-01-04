@@ -14,6 +14,7 @@
                 <group name="sale_semen" invisible="not is_aisp">
                     <field name="number_of_semen" invisible="not is_aisp"/>
                     <field name="amount_of_semen_sales" invisible="not is_aisp"/>
+                    <field name="will_bypass_ln2_check" invisible="not is_aisp" groups="joint_saving_scheme.group_edit_ln2"/>
                 </group>
             </xpath>
         </field>
