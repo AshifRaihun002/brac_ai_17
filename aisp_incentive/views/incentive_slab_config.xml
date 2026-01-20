@@ -14,6 +14,7 @@
                             <page string="Incentive Slabs">
                                 <field name="incentive_slab_ids">
                                     <tree editable="bottom" string="Incentive Slabs">
+                                        <field name="name"/>
                                         <field name="from_amount"/>
                                         <field name="to_amount"/>
                                         <field name="incentive_amount"/>
