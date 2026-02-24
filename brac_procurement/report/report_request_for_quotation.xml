@@ -253,8 +253,8 @@
                                         <!--                                        <t t-esc="order_line_total"/> -->
                                     </b>
                                     <br/>
-                                    <b style="color:red;">*</b>Note: For detailed specification additional papers may be
-                                    affixed
+<!--                                    <b style="color:red;">*</b>Note: For detailed specification additional papers may be-->
+<!--                                    affixed-->
                                 </p>
                                 <h6>
                                     <U>
@@ -280,7 +280,7 @@
                             </div>
                         </div>
                         <div class="row pt-1">
-                            <t t-foreach="o.terms_condition_id.assign_user_id" t-as="assign_person">
+                            <t t-foreach="o.terms_condition_id.assign_user_id.sorted('id')" t-as="assign_person">
                                 <div class="col-6 pt-5">
                                     <t t-if="assign_person.digitized_signature">
                                         <img t-att-src="image_data_uri(assign_person.digitized_signature)"
