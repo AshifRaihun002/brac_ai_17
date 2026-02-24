@@ -33,6 +33,7 @@ class IncentiveSlab(models.Model):
     _description = 'Incentive Slab'
 
     incentive_rule_id = fields.Many2one('aisp.incentive.rule', string='Incentive Rule')
+    name = fields.Char(string='Name')
     from_amount = fields.Float(string='From Quantity')
     to_amount = fields.Float(string='To Quantity')
     incentive_amount = fields.Float(string='Incentive Amount per Unit')
@@ -82,6 +83,7 @@ class AISPIncentiveLine(models.Model):
     sales_quantity = fields.Integer(string='Sales Quantity', compute='_compute_sales_quantity', store=True)
     incentive_amount = fields.Float(string='Incentive Amount', compute='_compute_incentive_amount', store=True)
     average_sales_qty = fields.Float(string='Average Sales Quantity', compute='_compute_average_sales_qty', store=True)
+    config_slab_name = fields.Char(string='Name')
 
     def get_number_of_months(self):
         self.ensure_one()
@@ -139,10 +141,13 @@ class AISPIncentiveLine(models.Model):
                 exiting_to_amount = slab.to_amount
                 if slab.from_amount <= rec.average_sales_qty <= slab.to_amount:
                     rec.incentive_amount = slab.incentive_amount * rec.sales_quantity
+                    rec.config_slab_name = slab.name
                     break
             if exiting_to_amount < rec.average_sales_qty:
                 rec.incentive_amount = incentive_rule.incentive_slab_ids.sorted(key=lambda x: x.to_amount)[
                                            -1].incentive_amount * rec.sales_quantity
+                rec.config_slab_name = incentive_rule.incentive_slab_ids.sorted(key=lambda x: x.to_amount)[
+                    -1].name
             if rec.incentive_amount == 0:
                 rec.unlink()
 

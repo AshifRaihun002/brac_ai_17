@@ -8,7 +8,7 @@ from datetime import timedelta
 class JSSInheritAISP(models.Model):
     _inherit = 'res.partner'
 
-    will_jss_effect = fields.Boolean(string='Will JSS Effect', default=False, tracking=True)
+    will_jss_effect = fields.Boolean(string='Will JSS Effect', default=True, tracking=True)
     eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme', default=False, tracking=True)
     jss_start_date = fields.Date(string='JSS Start Date')
 

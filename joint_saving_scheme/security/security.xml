@@ -9,5 +9,9 @@
             <field name="category_id" ref="base.module_category_sales_sales"/>
             <field name="name">JSS Payment Edit Group</field>
         </record>
+        <record id="group_edit_ln2" model="res.groups">
+            <field name="category_id" ref="base.module_category_sales_sales"/>
+            <field name="name">LN2 Consumption Edit Group</field>
+        </record>
     </data>
 </odoo>
