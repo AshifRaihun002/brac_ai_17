@@ -232,6 +232,8 @@ class EvaporationLossReportWizard(models.TransientModel):
             [("is_ln2_product", "=", True)]
         )
 
+        move_line = self.env["stock.move.line"].sudo()
+
         result = {}
         if not self.asc_ids:
             raise ValidationError("Please select Area Sales Center.")
@@ -240,10 +242,21 @@ class EvaporationLossReportWizard(models.TransientModel):
             warehouse_opening_stock = 0
             received_ln2 = 0
             for product in product_ids:
-                opening_stock = product.with_context(
-                    to_date=self.from_date, warehouse=asc_id.warehouse_id.id
-                ).qty_available
-                warehouse_opening_stock += opening_stock
+                opening_in = sum(move_line.search([('product_id', '=', product.id),
+                                                   ('location_dest_id', '=', asc_id.warehouse_id.lot_stock_id.id),
+                                                   ('date', '<=', self.from_date),
+                                                   ('state', '=', 'done')]).mapped('quantity'))
+
+                opening_out = sum(move_line.search([('product_id', '=', product.id),
+                                                    ('location_id', '=', asc_id.warehouse_id.lot_stock_id.id),
+                                                    ('date', '<=', self.from_date),
+                                                    ('state', '=', 'done')]).mapped('quantity'))
+
+                opening_qty = opening_in - opening_out
+                # opening_stock = product.with_context(
+                #     to_date=self.from_date, warehouse=asc_id.warehouse_id.id
+                # ).qty_available
+                warehouse_opening_stock += opening_qty
 
             ev_sudo = self.env["evaporation.loss"].sudo()
             dist_sudo = self.env["transfer.distribution"].sudo()
