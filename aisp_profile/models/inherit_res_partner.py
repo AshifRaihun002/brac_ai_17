@@ -18,7 +18,7 @@ class InheritASC(models.Model):
     number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
     number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
 
-    @api.depends('aisp_ids')
+    @api.depends('aisp_ids','aisp_ids.union_id','aisp.aisp_status')
     def _calculated_aisp_covered(self):
         for rec in self:
             rec.number_of_AISP = len(rec.aisp_ids)
@@ -91,7 +91,7 @@ class AISP(models.Model):
     @api.constrains('union_id')
     def _validate_union_asc(self):
         for rec in self:
-            if rec.union_id.asc_id != rec.asc_id:
+            if rec.union_id.asc_id and rec.union_id.asc_id != rec.asc_id:
                 raise UserError(f'This Union in under {rec.union_id.asc_id.name}, Cannot assign to new ASC')
     target_value = fields.Integer(string='Target Value', copy=False)
     # eligible_for_jss = fields.Boolean(string='Eligible for Joint Saving Scheme')
