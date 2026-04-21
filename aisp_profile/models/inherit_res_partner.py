@@ -18,7 +18,7 @@ class InheritASC(models.Model):
     number_of_union_covered = fields.Integer(string='Number of Unions Covered', compute='_calculated_aisp_covered')
     number_of_union_not_covered = fields.Integer(string='Blank Union', compute='_calculated_aisp_covered')
 
-    @api.depends('aisp_ids','aisp_ids.union_id','aisp.aisp_status')
+    @api.depends('aisp_ids','aisp_ids.union_id','aisp_ids.aisp_status')
     def _calculated_aisp_covered(self):
         for rec in self:
             rec.number_of_AISP = len(rec.aisp_ids)
